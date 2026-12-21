@@ -1,0 +1,48 @@
+# Automatic checks
+
+Every pull request and every commit on `main` runs `.github/workflows/ci.yml`. On your own computer,
+`pnpm check` runs the same checks except those marked "GitHub only".
+
+| Job                                             | What it stops                                                                                              |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Format, lint, types, ratchets                   | Unformatted or unsafe code, a forbidden import between layers, a broken rule from section 6 of the roadmap |
+| Tests and coverage                              | A failing test, or coverage below `coverage-floors.json`                                                   |
+| New dependencies (GitHub only)                  | A new package with a known vulnerability, or with a licence outside `.github/dependency-review.yml`        |
+| Security analysis (GitHub only)                 | Unsafe patterns that CodeQL finds in the code and in these workflows                                       |
+| Actions are what their label says (GitHub only) | A pinned action whose commit is not the version written beside it                                          |
+| Changed limits need approval (GitHub only)      | A change to a floor, baseline, approved image or budget that Ivaylo has not approved                       |
+| **required**                                    | A merge while any job above failed, was cancelled or did not run                                           |
+
+## Settings only an owner can make
+
+These cannot be set from code. Until they are, the checks run but do not block a merge.
+
+1. **Make the checks compulsory.** Open
+   [Rules, new branch ruleset](https://github.com/RodnaPamet/rodnapamet/settings/rules/new?target=branch).
+   Name it `main`, set enforcement to "Active", and add the default branch as target. Tick:
+   - Restrict deletions
+   - Require a pull request before merging
+   - Require status checks to pass, with "Require branches to be up to date", and add the check `required`
+   - Block force pushes
+2. **Approve changed limits.** Open
+   [Environments](https://github.com/RodnaPamet/rodnapamet/settings/environments), create
+   `guarded-changes`, tick "Required reviewers" and add yourself.
+3. **Scan for secrets.** Open
+   [Advanced Security](https://github.com/RodnaPamet/rodnapamet/settings/security_analysis) and enable
+   "Private vulnerability reporting", "Dependabot alerts", "Secret Protection" and "Push protection".
+4. **Workflows of strangers.** Open
+   [Actions, general](https://github.com/RodnaPamet/rodnapamet/settings/actions), choose "Require
+   approval for all external contributors" and "Read repository contents" for the workflow token.
+
+## Adding a job
+
+Add it to `ci.yml` and to the `needs` list of `required`; rule R19 fails if you forget. Pin actions by
+commit with the version in a comment. If a job may be skipped, write the reason into
+`.github/scripts/check-required.sh` and a test for it.
+
+## Proof that each gate fails
+
+A gate that has never failed proves nothing. Most are tested in this repository: the coverage gate
+and the ratchets run on projects with planted faults, and the scripts of the `required` job have
+their own tests. The jobs marked "GitHub only" are proven in step 1H with one throwaway pull request
+each, linked here.
