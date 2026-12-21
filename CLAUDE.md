@@ -8,7 +8,7 @@ stories, family trees, crests, and a way to find one's kin. The plan is
 
 ```
 pnpm install          Node 24 and pnpm 10, both named in this repository
-pnpm check            everything below, in the order CI runs it
+pnpm check            everything below; the slow parts run side by side
 pnpm format           rewrites files to the agreed format
 pnpm lint             ESLint with types, including which workspace may import which
 pnpm typecheck
