@@ -1,0 +1,30 @@
+packages:
+  - apps/*
+  - packages/*
+  - tooling/*
+
+# One version of each shared dependency for the whole repository.
+# docs/adr/0002-pinned-versions.md says what must change before each can move.
+catalog:
+  '@types/node': 24.19.5
+  '@types/react': 19.3.4
+  '@types/react-dom': 19.3.0
+  '@vitest/coverage-istanbul': 5.1.2
+  fast-check: 4.11.1
+  react: 19.3.0
+  react-dom: 19.3.0
+  typescript: 6.0.3
+  vite: 8.4.5
+  vitest: 5.1.2
+  zod: 4.6.7
+
+# Packages run no install scripts unless listed here.
+onlyBuiltDependencies: []
+
+saveExact: true
+engineStrict: true
+autoInstallPeers: false
+strictPeerDependencies: true
+
+# A hijacked release is usually found within hours. Waiting two days keeps it out of here.
+minimumReleaseAge: 2880

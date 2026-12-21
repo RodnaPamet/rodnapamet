@@ -1,0 +1,32 @@
+{
+  "name": "rodnapamet",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=24.7 <25"
+  },
+  "scripts": {
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm coverage:gate && pnpm ratchets",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r --parallel typecheck",
+    "test": "pnpm -r --workspace-concurrency=3 test",
+    "coverage:gate": "node tooling/coverage-gate/src/cli.ts",
+    "ratchets": "node tooling/ratchets/src/cli.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.5.3",
+    "@types/node": "catalog:",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.3",
+    "typescript": "catalog:",
+    "typescript-eslint": "8.77.0",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}
