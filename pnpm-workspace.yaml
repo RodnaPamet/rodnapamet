@@ -14,12 +14,15 @@ catalog:
   react: 19.3.0
   react-dom: 19.3.0
   typescript: 6.0.3
-  vite: 8.4.5
+  vite: 8.4.4
   vitest: 5.1.2
   zod: 4.6.7
 
 # Packages run no install scripts unless listed here.
 onlyBuiltDependencies: []
+ignoredBuiltDependencies:
+  - '@prisma/engines' # Fetches its migration program when it is first needed instead.
+  - prisma
 
 saveExact: true
 engineStrict: true
@@ -28,3 +31,10 @@ strictPeerDependencies: true
 
 # A hijacked release is usually found within hours. Waiting two days keeps it out of here.
 minimumReleaseAge: 2880
+
+# Prisma's command line contains a web interface that needs React but does not ask for it.
+packageExtensions:
+  '@prisma/studio-core':
+    dependencies:
+      react: 19.3.0
+      react-dom: 19.3.0

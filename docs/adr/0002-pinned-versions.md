@@ -16,7 +16,7 @@ Every version is exact. Versions used by more than one workspace are in the cata
 
 | Package                                    | Pinned | Newest                 | It can move when                                                                                  |
 | ------------------------------------------ | ------ | ---------------------- | ------------------------------------------------------------------------------------------------- |
-| typescript                                 | 6.0.3  | 7.1.2                  | typescript-eslint and Expo support version 7. typescript-eslint 8.77 requires below 6.1           |
+| typescript                                 | 6.0.3  | 7.1.2                  | typescript-eslint and Expo support version 7. typescript-eslint 8.76 requires below 6.1           |
 | react, react-dom                           | 19.3.0 | 19.3.1                 | the React Native version in Expo's current SDK uses it, because React must be the same everywhere |
 | prisma, @prisma/client, @prisma/adapter-pg | 7.10.1 | 8 (release candidate)  | version 8 is final and its adapter passes the tests in `packages/db`                              |
 | node                                       | 24     | 24 (long-term support) | the next even version enters long-term support                                                    |

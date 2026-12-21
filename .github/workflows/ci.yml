@@ -42,6 +42,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/install
+      - run: pnpm db:start
       - run: pnpm test
       - run: pnpm coverage:gate
 

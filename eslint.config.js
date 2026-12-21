@@ -23,6 +23,33 @@ export const LAYERS = {
   'tooling/ratchets': ['repository'],
 };
 
+const DATABASE_DRIVERS = {
+  regex: '^(?:pg|pg-.+|@prisma/.+|prisma)(?:/|$)',
+  message: 'Only packages/db talks to the database.',
+};
+
+/** @type {import('eslint').Linter.Config} */
+export const sqlRule = {
+  name: 'sql-lives-in-packages-db',
+  files: ['{apps,packages}/**/*.{ts,tsx}'],
+  ignores: ['packages/db/**'],
+  rules: {
+    'no-restricted-syntax': [
+      'error',
+      ...[
+        'MemberExpression[property.name=/^\\$(?:query|execute)Raw/]',
+        'MemberExpression[property.value=/^\\$(?:query|execute)Raw/]',
+        'Property[key.name=/^\\$(?:query|execute)Raw/]',
+        'Literal[value=/\\bset_config\\b/]',
+        'TemplateElement[value.raw=/\\bset_config\\b/]',
+      ].map((selector) => ({
+        selector,
+        message: 'SQL and the viewer setting belong in packages/db, where row-level security is.',
+      })),
+    ],
+  },
+};
+
 /** @type {import('eslint').Linter.Config[]} */
 export const layerRules = Object.entries(LAYERS).map(([workspace, allowed]) => ({
   name: `layers/${workspace}`,
@@ -36,6 +63,7 @@ export const layerRules = Object.entries(LAYERS).map(([workspace, allowed]) => (
             regex: `^@rodnapamet/(?!(?:${allowed.length ? allowed.join('|') : '-'})(?:/|$))`,
             message: `${workspace} may import only: ${allowed.join(', ') || 'nothing internal'}. See LAYERS in eslint.config.js.`,
           },
+          ...(workspace === 'packages/db' ? [] : [DATABASE_DRIVERS]),
           {
             regex: '^(?:\\.\\./)+(?:apps|packages|tooling)/',
             message: 'Import another workspace by its package name, not by path.',
@@ -82,6 +110,7 @@ export default tseslint.config(
     },
   },
   ...layerRules,
+  sqlRule,
   {
     name: 'command-line-tools-may-print',
     files: ['tooling/*/src/cli.ts'],

@@ -14,6 +14,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -p tsconfig.json && pnpm -r --parallel typecheck",
     "test": "pnpm -r --workspace-concurrency=3 test",
+    "db:start": "packages/db/scripts/local-postgres.sh start",
+    "db:stop": "packages/db/scripts/local-postgres.sh stop",
     "coverage:gate": "node tooling/coverage-gate/src/cli.ts",
     "ratchets": "node tooling/ratchets/src/cli.ts"
   },
@@ -25,7 +27,7 @@
     "eslint-plugin-react-hooks": "7.1.1",
     "prettier": "3.10.3",
     "typescript": "catalog:",
-    "typescript-eslint": "8.77.0",
+    "typescript-eslint": "8.76.0",
     "vite": "catalog:",
     "vitest": "catalog:"
   }

@@ -1,7 +1,7 @@
 import { openRepository } from '@rodnapamet/repository';
 import { Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
-import { LAYERS, layerRules } from '../../../eslint.config.js';
+import { LAYERS, layerRules, sqlRule } from '../../../eslint.config.js';
 
 const linter = new Linter();
 const packages = Object.keys(LAYERS).filter((workspace) => !workspace.startsWith('apps/'));
@@ -37,5 +37,29 @@ describe('layers', () => {
   it('refuses a way around the package name', () => {
     expect(problems('packages/domain', '../../../packages/db/src/index.ts')).toBe(1);
     expect(problems('packages/domain', './names.ts')).toBe(0);
+  });
+});
+
+describe('SQL', () => {
+  const check = (code: string, workspace = 'packages/core') =>
+    linter.verify(code, [...layerRules, sqlRule], `${workspace}/src/a.ts`).length;
+
+  it.each([
+    'tx.$queryRaw`SELECT 1`;',
+    "tx.$executeRawUnsafe('SELECT 1');",
+    "tx['$queryRaw'](x);",
+    'const { $queryRaw } = tx;',
+    `run("SELECT set_config('app.user_id', 'x', true)");`,
+    'run(`SELECT set_config(${name})`);',
+    "import 'pg';",
+    "import 'pg/lib/client.js';",
+    "import '@prisma/client';",
+  ])('is refused outside packages/db: %s', (code) => {
+    expect(check(code)).toBe(1);
+    expect(check(code, 'packages/db')).toBe(0);
+  });
+
+  it('does not disturb other code', () => {
+    expect(check("import 'pgp'; tx.person.findMany({ take: 1 }); run('SELECT');")).toBe(0);
   });
 });

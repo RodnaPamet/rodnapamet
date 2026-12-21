@@ -1,0 +1,63 @@
+// The shape of the tables, for the typed client. Rights, policies and checks are in the SQL of the
+// migrations, because Prisma cannot express them.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Something that happened, waiting to be delivered to whoever needs to know.
+model OutboxEvent {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  /// Order of delivery within one aggregate.
+  position      BigInt    @unique @default(autoincrement())
+  aggregateType String    @map("aggregate_type")
+  aggregateId   String    @map("aggregate_id") @db.Uuid
+  name          String
+  /// Ids only, never personal data.
+  data          Json      @default("{}")
+  memberId      String?   @map("member_id") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  deliveredAt   DateTime? @map("delivered_at") @db.Timestamptz(3)
+
+  @@map("outbox")
+}
+
+/// Who did what, and why. Rows are never changed or removed.
+model AuditEntry {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// The member who acted, or nothing when the system did.
+  memberId    String?  @map("member_id") @db.Uuid
+  action      String
+  reason      String?
+  subjectType String?  @map("subject_type")
+  subjectId   String?  @map("subject_id") @db.Uuid
+
+  @@index([subjectType, subjectId])
+  @@index([memberId])
+  @@map("audit_log")
+}
+
+/// The answer to a request that must not happen twice.
+model IdempotencyKey {
+  memberId    String   @map("member_id") @db.Uuid
+  key         String
+  /// Tells a repeated request from a different one that reuses the key.
+  requestHash String   @map("request_hash")
+  status      Int?
+  response    Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@id([memberId, key])
+  @@index([expiresAt])
+  @@map("idempotency_key")
+}

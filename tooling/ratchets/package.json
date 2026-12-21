@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "@typescript-eslint/parser": "8.77.0",
+    "@typescript-eslint/parser": "8.76.0",
     "@vitest/coverage-istanbul": "catalog:",
     "eslint": "10.17.0",
     "vite": "catalog:",
