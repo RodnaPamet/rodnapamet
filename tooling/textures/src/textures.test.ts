@@ -1,0 +1,160 @@
+import { readdirSync, statSync } from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
+import { describe, expect, it } from 'vitest';
+import { clothTile, GREEN, RED } from './cloth.ts';
+import { edge, type Edge } from './edge.ts';
+import type { Image } from './image.ts';
+import { makeTextures } from './make.ts';
+import { clouds, hash } from './noise.ts';
+import { grain, sheet } from './parchment.ts';
+
+function pixel({ width, pixels }: Image, x: number, y: number): number[] {
+  return [...pixels.slice((y * width + x) * 4, (y * width + x) * 4 + 4)];
+}
+
+function mean(image: Image): number[] {
+  return [0, 1, 2, 3].map((channel) => {
+    const values = image.pixels.filter((_, index) => index % 4 === channel);
+    return values.reduce<number>((sum, value) => sum + value, 0) / values.length;
+  });
+}
+
+/** Average difference between two columns, over all rows. */
+function difference(image: Image, left: number, right: number): number {
+  let sum = 0;
+  for (let y = 0; y < image.height; y += 1) {
+    const [a, b] = [pixel(image, left, y), pixel(image, right, y)];
+    sum += a.reduce((total, value, channel) => total + Math.abs(value - (b[channel] ?? 0)), 0);
+  }
+  return sum / image.height;
+}
+
+/** Whether the join of two copies looks like any other place in the image. */
+function expectNoSeam(image: Image): void {
+  const inside = Array.from({ length: 40 }, (_, i) => difference(image, i * 4 + 9, i * 4 + 10));
+  expect(difference(image, image.width - 1, 0)).toBeLessThanOrEqual(Math.max(...inside) * 1.15);
+}
+
+describe('noise', () => {
+  it('is repeatable and between 0 and 1', () => {
+    expect(hash(3, 4, 5)).toBe(hash(3, 4, 5));
+    expect(hash(3, 4, 5)).not.toBe(hash(4, 3, 5));
+    for (let i = 0; i < 500; i += 1) {
+      const value = clouds(i / 500, (i * 7) / 500, 4, 5, 1);
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe('cloth', () => {
+  it('has the colours of the site and no seam', () => {
+    const red = clothTile(RED, 240, 88);
+    const green = clothTile(GREEN, 240, 94);
+    for (const [image, colour] of [
+      [red, [207, 36, 17]],
+      [green, [24, 95, 34]],
+    ] as const) {
+      const average = mean(image);
+      for (const [channel, value] of colour.entries()) {
+        expect(Math.abs((average[channel] ?? 0) - value)).toBeLessThan(12);
+      }
+      expect(average[3]).toBe(255);
+      expectNoSeam(image);
+    }
+  });
+});
+
+describe('edge', () => {
+  const options: Edge = {
+    cloth: RED,
+    side: 'bottom',
+    width: 240,
+    height: 38,
+    teeth: 6,
+    depth: 17,
+    trim: { colour: [214, 170, 48], width: 3, strength: 1 },
+    shadow: 9,
+  };
+
+  it('is cloth on one side and clear on the other', () => {
+    const bottom = edge(options);
+    const top = edge({ ...options, side: 'top', shadow: 0 });
+    for (let x = 0; x < 240; x += 1) {
+      expect(pixel(bottom, x, 0)[3]).toBe(255);
+      expect(pixel(bottom, x, 37)[3]).toBeLessThan(80);
+      expect(pixel(top, x, 27)[3]).toBe(255);
+    }
+    expect(mean(top)[3]).toBeLessThan(255);
+    expectNoSeam(bottom);
+  });
+
+  it('has as many teeth as asked', () => {
+    const image = edge({ ...options, shadow: 0 });
+    const lengths = Array.from({ length: 240 }, (_, x) =>
+      Array.from({ length: 38 }, (__, y) => pixel(image, x, y)[3] ?? 0).reduce((a, b) => a + b, 0),
+    );
+    const middle = (Math.max(...lengths) + Math.min(...lengths)) / 2;
+    const rises = lengths.filter(
+      (value, x) => value > middle && (lengths.at(x - 1) ?? 0) <= middle,
+    );
+    expect(rises).toHaveLength(6);
+  });
+
+  it('casts a dark shadow only when asked', () => {
+    const dark = (image: Image) =>
+      Array.from({ length: 240 }, (_, x) => pixel(image, x, 34)).filter(
+        ([red = 0, green = 0, blue = 0, opacity = 0]) => opacity > 5 && red + green + blue < 60,
+      ).length;
+    expect(dark(edge(options))).toBeGreaterThan(20);
+    expect(dark(edge({ ...options, shadow: 0 }))).toBe(0);
+  });
+});
+
+describe('parchment', () => {
+  it('is darker at the corners than in the middle', () => {
+    const image = sheet(80, 120);
+    const light = (x: number, y: number) =>
+      pixel(image, x, y)
+        .slice(0, 3)
+        .reduce((a, b) => a + b, 0);
+    for (const [x, y] of [
+      [0, 0],
+      [79, 0],
+      [0, 119],
+      [79, 119],
+    ] as const) {
+      expect(light(x, y)).toBeLessThan(light(40, 60) - 150);
+    }
+  });
+
+  it('has a grain without a seam', () => {
+    expectNoSeam(grain(320));
+  });
+});
+
+describe('the files in packages/ui', () => {
+  const folder = path.join(import.meta.dirname, '../../../packages/ui/assets/textures');
+
+  it('are what this code draws', { timeout: 60_000 }, async () => {
+    const textures = await makeTextures();
+    expect(readdirSync(folder).toSorted()).toEqual(textures.map(({ name }) => name).toSorted());
+    for (const { name, data } of textures) {
+      const [drawn, stored] = await Promise.all([bytes(data), bytes(path.join(folder, name))]);
+      expect(stored, name).toHaveLength(drawn.length);
+      const sample = drawn.filter((_, index) => index % 97 === 0);
+      const same = stored.filter((_, index) => index % 97 === 0);
+      const apart = sample.reduce((sum, value, i) => sum + Math.abs(value - (same.at(i) ?? 0)), 0);
+      // Compression may differ a little between computers.
+      expect(apart / sample.length, name).toBeLessThan(3);
+    }
+  });
+
+  it('stay small', () => {
+    const sizes = readdirSync(folder).map((name) => statSync(path.join(folder, name)).size);
+    expect(sizes.reduce((sum, size) => sum + size, 0) / 1024).toBeLessThan(300);
+  });
+});
+
+const bytes = (file: Buffer | string) => sharp(file).raw().toBuffer();

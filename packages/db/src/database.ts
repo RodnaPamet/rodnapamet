@@ -1,0 +1,72 @@
+import { PrismaPg } from '@prisma/adapter-pg';
+import type { Member, Viewer } from '@rodnapamet/domain';
+import { PrismaClient, type Prisma } from './generated/client.ts';
+
+export interface DatabaseOptions {
+  /** Address for the role rodnapamet_app, which answers people's requests. */
+  readonly appUrl: string;
+  /** Address for the role rodnapamet_system, used by the worker and by sign-in. */
+  readonly systemUrl: string;
+  readonly maxConnections?: number;
+}
+
+/**
+ * The only two ways to reach the data. There is no third: neither the client nor its connections
+ * leave this package.
+ */
+export interface Database {
+  /** Runs the work as this person. Tables show only what their policies allow that person. */
+  readonly withViewer: <T>(
+    viewer: Viewer,
+    work: (tx: ViewerTransaction) => Promise<T>,
+  ) => Promise<T>;
+  /** Runs the work as the system. The reason goes to the audit log first, also if the work fails. */
+  readonly withSystem: <T>(
+    reason: string,
+    work: (tx: SystemTransaction) => Promise<T>,
+  ) => Promise<T>;
+  readonly close: () => Promise<void>;
+}
+
+type RawSql = '$queryRaw' | '$queryRawUnsafe' | '$executeRaw' | '$executeRawUnsafe';
+type Transaction = Omit<Prisma.TransactionClient, RawSql>;
+
+/** The two kinds are different types, so work written for the system cannot run for a person. */
+export type ViewerTransaction = Transaction & { readonly runsAs?: 'viewer' };
+export type SystemTransaction = Transaction & { readonly runsAs?: 'system' };
+
+export function openDatabase({ appUrl, systemUrl, maxConnections }: DatabaseOptions): Database {
+  const connect = (connectionString: string) =>
+    new PrismaClient({
+      adapter: new PrismaPg({ connectionString, ...(maxConnections && { max: maxConnections }) }),
+    });
+  const app = connect(appUrl);
+  const system = connect(systemUrl);
+
+  return {
+    withViewer: (viewer, work) => {
+      const setting = viewer.kind === 'member' ? memberId(viewer) : '';
+      return app.$transaction(async (tx) => {
+        // "true" limits the setting to this transaction. The connection is reused for someone else.
+        await tx.$executeRaw`SELECT set_config('app.user_id', ${setting}, true)`;
+        return work(tx);
+      });
+    },
+    withSystem: async (reason, work) => {
+      if (reason.trim() === '') throw new Error('Work by the system needs a reason.');
+      await system.auditEntry.create({ data: { action: 'system.work', reason } });
+      return system.$transaction(work);
+    },
+    close: async () => {
+      await Promise.all([app.$disconnect(), system.$disconnect()]);
+    },
+  };
+}
+
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu;
+
+/** An empty id would turn a member into nobody without a word, so anything odd is refused. */
+function memberId({ id }: Member): string {
+  if (!UUID.test(id)) throw new Error('A member id must be a UUID.');
+  return id;
+}

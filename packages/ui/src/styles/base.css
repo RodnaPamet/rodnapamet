@@ -1,0 +1,67 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  /* A place that a link leads to must not hide under the fixed header. */
+  scroll-padding-top: calc(var(--rp-space-header) + 20px);
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* The reader's own switch for large text. Every size is counted from this one. */
+html[data-text='large'] {
+  font-size: 125%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  color: var(--rp-colour-ink);
+  background: var(--rp-colour-paper);
+  font-family: var(--rp-font-text);
+  font-size: var(--rp-text-body);
+  line-height: var(--rp-line-body);
+}
+
+/* One sheet of parchment lies still behind the whole page. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  z-index: -1;
+  background:
+    url('../../assets/textures/paper-grain.webp') 0 0 / 160px,
+    url('../../assets/textures/paper-sheet.webp') center / cover;
+}
+
+a {
+  color: var(--rp-colour-link);
+}
+
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--rp-colour-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--rp-colour-white);
+}
+
+@media print {
+  body::before {
+    display: none;
+  }
+}

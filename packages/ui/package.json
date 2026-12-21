@@ -1,0 +1,45 @@
+{
+  "name": "@rodnapamet/ui",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens": "./src/tokens.ts",
+    "./testing": "./src/testing/index.ts",
+    "./styles.css": "./src/styles/index.css",
+    "./assets/*": "./assets/*"
+  },
+  "scripts": {
+    "tokens": "node src/styles/write-tokens.ts",
+    "test": "vitest run && node ../../tooling/coverage-gate/src/cli.ts stamp",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fontsource-variable/alegreya": "5.3.1",
+    "@fontsource/ponomar": "5.3.1",
+    "@rodnapamet/domain": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@testing-library/user-event": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "@vitest/coverage-istanbul": "catalog:",
+    "axe-core": "catalog:",
+    "fontkit": "3.1.1",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

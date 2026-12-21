@@ -1,0 +1,38 @@
+@import '@fontsource-variable/alegreya/wght.css';
+@import '@fontsource-variable/alegreya/wght-italic.css';
+@import '@fontsource/ponomar/400.css';
+
+/*
+ * What is shown for the moment before our fonts arrive: Times, stretched until its lines are as long
+ * and as high as ours, so that nothing on the page jumps. The numbers are checked by fonts.test.ts.
+ */
+@font-face {
+  font-family: 'Alegreya Fallback';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif');
+  size-adjust: 102.55%;
+  ascent-override: 99.07%;
+  descent-override: 33.64%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Ponomar Fallback';
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif');
+  size-adjust: 99.29%;
+  ascent-override: 115.83%;
+  descent-override: 46.33%;
+  line-gap-override: 0%;
+}
+
+/* Alegreya has no Ѭ and ѭ. They come from Ponomar, and only when a text contains them. */
+@font-face {
+  font-family: 'Borrowed Letters';
+  src: url('@fontsource/ponomar/files/ponomar-cyrillic-ext-400-normal.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+046C-046D;
+}
+
+:root {
+  --rp-font-text: 'Alegreya Variable', 'Borrowed Letters', 'Alegreya Fallback', serif;
+  --rp-font-heading: 'Ponomar', 'Ponomar Fallback', serif;
+}

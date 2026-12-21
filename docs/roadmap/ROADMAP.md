@@ -162,7 +162,7 @@ inflect-compliance is the reference for the mechanism, not for the numbers. Its 
 
 How the gate works (1.3):
 
-- **Untested files count, with all their branches.** They are found on disk and instrumented with the same settings as tested files. An empty entry would add no branches and flatter the result.
+- **Untested files count, with all their branches.** Each test runner measures every source file, also those no test loads, and the gate compares its report with the files on disk. A file that is missing, or that has conditions but reports no branches, fails the gate.
 - **A scope is measured only by its own test runner.** Reports from another runner for the same file are dropped, because their branch maps differ.
 - **Nothing suspicious passes.** The gate fails on a missing report, a report from another commit, a scope without files, a scope without branches, a file that contains conditions but reports none, or a missing merge base.
 - **Floors only rise.** The script compares with the merge base, and on `main` with the previous commit.
@@ -210,6 +210,7 @@ A ratchet is a repository-wide rule with a recorded baseline that may only get s
 | R16 | Skipped or focused tests | 0 |
 | R17 | Destructive migrations; the previous release's tests must pass on the new schema | 0 |
 | R18 | Every table, bucket and index with personal data registers how it is exported, erased and withdrawn | 100% |
+| R19 | Automatic checks use actions pinned by commit, start read-only, never run on `pull_request_target`, and all feed the `required` job | 0 |
 
 New advisories and expired exemptions open an issue with a 14-day limit. They do not turn unrelated pull requests red.
 
@@ -373,8 +374,8 @@ in turn is blocked.
 
 ```
 Read ROADMAP section 6. Build tooling/coverage-gate: collect Istanbul JSON from each scope's own
-runner, instrument files on disk that no report mentions with the same settings, group by scope,
-compare with coverage-floors.json, and measure lines and branches changed since the merge base.
+runner, fail for files on disk that a report leaves out, group by scope, compare with
+coverage-floors.json, and measure lines and branches changed since the merge base.
 Implement every rule in "How the gate works". Print the ten files with most uncovered branches. Test
 each failure with a fixture, including: an untested file with 8 branches, two different maps for one
 file, a report from another commit, a scope without branches, a lowered floor, a shallow clone. Done
@@ -389,7 +390,7 @@ Build tooling/ratchets. Each rule is a module with id, title and measure(); each
 file. The runner fails when a count is worse than at the merge base, when a rule finds nothing to
 inspect unless marked pending, and when a pending rule has something to inspect. Better counts are
 recorded by a scheduled job, not by feature work. Exemptions carry a reason and an expiry date.
-Implement R2, R7, R8, R13, R15 and R16 with the TypeScript parser. Done when every rule has a test
+Implement R2, R7, R8, R13, R15, R16 and R19, with real parsers. Done when every rule has a test
 that plants a violation and sees it fail, and "pnpm ratchets" prints one line per rule.
 ```
 

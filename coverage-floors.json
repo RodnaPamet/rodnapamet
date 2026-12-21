@@ -1,0 +1,174 @@
+{
+  "scopes": [
+    {
+      "path": "packages/domain/",
+      "workspace": "packages/domain",
+      "floors": {
+        "branches": 95,
+        "functions": 95,
+        "lines": 95,
+        "statements": 95
+      }
+    },
+    {
+      "path": "packages/domain/src/visibility/",
+      "workspace": "packages/domain",
+      "floors": {
+        "branches": 100,
+        "functions": 100,
+        "lines": 100,
+        "statements": 100
+      },
+      "pending": "3.6"
+    },
+    {
+      "path": "packages/domain/src/kinship/",
+      "workspace": "packages/domain",
+      "floors": {
+        "branches": 100,
+        "functions": 100,
+        "lines": 100,
+        "statements": 100
+      },
+      "pending": "8.4"
+    },
+    {
+      "path": "packages/contracts/",
+      "workspace": "packages/contracts",
+      "floors": {
+        "branches": 90,
+        "functions": 90,
+        "lines": 90,
+        "statements": 90
+      },
+      "pending": "1.6"
+    },
+    {
+      "path": "packages/db/",
+      "workspace": "packages/db",
+      "floors": {
+        "branches": 90,
+        "functions": 90,
+        "lines": 90,
+        "statements": 90
+      }
+    },
+    {
+      "path": "packages/core/",
+      "workspace": "packages/core",
+      "floors": {
+        "branches": 90,
+        "functions": 90,
+        "lines": 90,
+        "statements": 90
+      },
+      "pending": "1.8"
+    },
+    {
+      "path": "packages/core/src/policies/",
+      "workspace": "packages/core",
+      "floors": {
+        "branches": 100,
+        "functions": 100,
+        "lines": 100,
+        "statements": 100
+      },
+      "pending": "3.6"
+    },
+    {
+      "path": "packages/ui/",
+      "workspace": "packages/ui",
+      "floors": {
+        "branches": 85,
+        "functions": 85,
+        "lines": 85,
+        "statements": 85
+      }
+    },
+    {
+      "path": "apps/web/",
+      "workspace": "apps/web",
+      "floors": {
+        "branches": 85,
+        "functions": 85,
+        "lines": 85,
+        "statements": 85
+      },
+      "pending": "1.6"
+    },
+    {
+      "path": "apps/web/app/",
+      "workspace": "apps/web",
+      "floors": {
+        "branches": 85,
+        "functions": 85,
+        "lines": 85,
+        "statements": 85
+      },
+      "pending": "1.6"
+    },
+    {
+      "path": "apps/worker/",
+      "workspace": "apps/worker",
+      "floors": {
+        "branches": 85,
+        "functions": 85,
+        "lines": 85,
+        "statements": 85
+      },
+      "pending": "1.7"
+    },
+    {
+      "path": "apps/mobile/",
+      "workspace": "apps/mobile",
+      "floors": {
+        "branches": 85,
+        "functions": 85,
+        "lines": 85,
+        "statements": 85
+      },
+      "pending": "7.1"
+    },
+    {
+      "path": "tooling/repository/",
+      "workspace": "tooling/repository",
+      "floors": {
+        "branches": 90,
+        "functions": 90,
+        "lines": 90,
+        "statements": 90
+      }
+    },
+    {
+      "path": "tooling/coverage-gate/",
+      "workspace": "tooling/coverage-gate",
+      "floors": {
+        "branches": 90,
+        "functions": 90,
+        "lines": 90,
+        "statements": 90
+      }
+    },
+    {
+      "path": "tooling/ratchets/",
+      "workspace": "tooling/ratchets",
+      "floors": {
+        "branches": 90,
+        "functions": 90,
+        "lines": 90,
+        "statements": 90
+      }
+    },
+    {
+      "path": "tooling/textures/",
+      "workspace": "tooling/textures",
+      "floors": {
+        "branches": 90,
+        "functions": 90,
+        "lines": 90,
+        "statements": 90
+      }
+    }
+  ],
+  "exclusions": []
+}

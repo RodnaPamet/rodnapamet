@@ -1,0 +1,25 @@
+{
+  "name": "@rodnapamet/coverage-gate",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run && node ../../tooling/coverage-gate/src/cli.ts stamp",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@rodnapamet/repository": "workspace:*",
+    "istanbul-lib-coverage": "3.2.2",
+    "typescript": "catalog:"
+  },
+  "devDependencies": {
+    "@types/istanbul-lib-coverage": "2.0.6",
+    "@types/node": "catalog:",
+    "@vitest/coverage-istanbul": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}
