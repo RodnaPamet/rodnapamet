@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findings, repositoryOf } from '../../tests/memory.ts';
+import { findings, measure } from '../../tests/memory.ts';
 import { provenance } from './provenance.ts';
 
 const REGISTER = 'docs/provenance.md';
@@ -14,7 +14,7 @@ describe('R15 provenance', () => {
       [FONT]: '',
       'src/a.ts': '',
     };
-    expect(provenance.measure(repositoryOf(files))).toEqual({ inspected: 1, findings: [] });
+    expect(measure(provenance, files)).toEqual({ inspected: 1, findings: [] });
   });
 
   it.each([FONT, 'apps/web/public/a.svg', 'packages/domain/data/places.json'])(

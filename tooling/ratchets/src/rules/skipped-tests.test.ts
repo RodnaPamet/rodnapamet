@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { excerpts, repositoryOf } from '../../tests/memory.ts';
+import { excerpts, measure } from '../../tests/memory.ts';
 import { skippedTests } from './skipped-tests.ts';
 
 const check = (text: string) => excerpts(skippedTests, { 'src/a.test.ts': text });
@@ -32,6 +32,6 @@ describe('R16 skipped tests', () => {
 
   it('inspects only tests', () => {
     const files = { 'src/a.ts': "it.skip('a');", 'e2e/b.spec.ts': '' };
-    expect(skippedTests.measure(repositoryOf(files))).toEqual({ inspected: 1, findings: [] });
+    expect(measure(skippedTests, files)).toEqual({ inspected: 1, findings: [] });
   });
 });

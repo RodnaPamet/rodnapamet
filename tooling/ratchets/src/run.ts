@@ -30,7 +30,7 @@ export function runRatchets({ root, baseRef, rules, today, print }: RatchetOptio
   const results = rules.map((rule) => {
     try {
       const { now, before } = readBaselines(root, git, base, rule);
-      const measurement = rule.measure(repository);
+      const measurement = rule.measure(repository, (file) => readAt(git, base, file));
       const { count, problems, notices } = judge(measurement, now, before, today);
       const state = problems.length > 0 ? 'FAIL' : now.pending ? 'wait' : 'ok';
       print(

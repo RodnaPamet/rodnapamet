@@ -17,6 +17,7 @@ pnpm typecheck
 pnpm test             all workspaces; inside one workspace: pnpm exec vitest
 pnpm coverage:gate    compares the reports of the last test run with coverage-floors.json
 pnpm ratchets         the repository's own rules, one line each
+pnpm openapi          writes packages/contracts/openapi.json again after a contract changed
 pnpm build            the site as visitors get it
 ```
 

@@ -40,9 +40,15 @@ function isExecutable(statement: ts.Statement): boolean {
     ts.isTypeAliasDeclaration(statement) ||
     ts.isImportDeclaration(statement) ||
     ts.isExportDeclaration(statement) ||
-    ts.isEmptyStatement(statement)
+    ts.isEmptyStatement(statement) ||
+    isDeclared(statement)
   );
 }
+
+/** "declare const a: number;" tells the compiler something and leaves nothing to run. */
+const isDeclared = (statement: ts.Statement) =>
+  ts.canHaveModifiers(statement) &&
+  ts.getModifiers(statement)?.some(({ kind }) => kind === ts.SyntaxKind.DeclareKeyword) === true;
 
 function isCondition(node: ts.Node): boolean {
   return (

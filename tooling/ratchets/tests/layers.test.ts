@@ -38,6 +38,15 @@ describe('layers', () => {
     expect(problems('packages/domain', '../../../packages/db/src/index.ts')).toBe(1);
     expect(problems('packages/domain', './names.ts')).toBe(0);
   });
+
+  it('keeps the database out of pages and routes', () => {
+    for (const way of ['@rodnapamet/db', '../src/server/database.ts', './server/database']) {
+      expect(problems('apps/web/app', way)).toBe(1);
+      expect(problems('apps/web/src/home', way)).toBe(1);
+    }
+    expect(problems('apps/web/src/server', '@rodnapamet/db')).toBe(0);
+    expect(problems('apps/web/src/server', './database.ts')).toBe(0);
+  });
 });
 
 describe('SQL', () => {

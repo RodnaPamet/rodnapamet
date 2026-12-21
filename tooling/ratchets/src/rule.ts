@@ -14,11 +14,14 @@ export interface Measurement {
   readonly findings: readonly Finding[];
 }
 
+export type ReadBefore = (file: string) => string | undefined;
+
 export interface Rule {
   /** Number in section 6 of the roadmap. */
   readonly id: `R${number}`;
   readonly title: string;
-  readonly measure: (repository: Repository) => Measurement;
+  /** "readBefore" gives a file as it was where the branch began, for rules about changes. */
+  readonly measure: (repository: Repository, readBefore: ReadBefore) => Measurement;
 }
 
 export function lineAt(text: string, position: number): number {

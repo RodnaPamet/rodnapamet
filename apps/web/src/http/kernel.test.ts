@@ -1,0 +1,370 @@
+import { aboutPerson, defineContract, Refusal, type ErrorBody } from '@rodnapamet/contracts';
+import { VISITOR, type Member, type Viewer } from '@rodnapamet/domain';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
+import { EVERYONE, MEMBERS } from './access.ts';
+import { createKernel, type Ledger } from './kernel.ts';
+import { perHour, perMinute } from './rate-limit.ts';
+import type { RequestRecord } from './record.ts';
+
+const ANA: Member = { kind: 'member', id: '0193f3a5-0000-7000-8000-000000000001' };
+
+let viewer: Viewer;
+let records: RequestRecord[];
+let ledger: { [K in keyof Ledger]: ReturnType<typeof vi.fn<Ledger[K]>> };
+
+const defineRoute = createKernel({
+  viewerOf: () => Promise.resolve(viewer),
+  ledger: () => ledger,
+  secret: () => 'secret of the test',
+  log: (record) => records.push(record),
+});
+
+beforeEach(() => {
+  viewer = VISITOR;
+  records = [];
+  work.mockClear();
+  ledger = {
+    count: vi.fn(() =>
+      Promise.resolve({ requests: 1, startsAgain: new Date(Date.now() + 30_000) }),
+    ),
+    begin: vi.fn(() => Promise.resolve({ state: 'new' as const })),
+    finish: vi.fn(() => Promise.resolve()),
+    abandon: vi.fn(() => Promise.resolve()),
+  };
+});
+
+const renameVillage = defineContract({
+  method: 'PUT',
+  path: '/api/v1/villages/{id}',
+  summary: 'Give a village another name',
+  params: z.object({ id: z.coerce.number() }),
+  query: z.object({ notify: z.stringbool().default(false) }),
+  body: z.object({ name: z.string().min(2), region: z.object({ slug: z.string() }).optional() }),
+  response: z.object({ id: z.number(), name: z.string() }),
+});
+
+const work = vi.fn((question: { params: { id: number }; body: { name: string } }) => ({
+  id: question.params.id,
+  name: question.body.name,
+}));
+const rename = defineRoute({
+  contract: renameVillage,
+  access: EVERYONE,
+  rateLimit: perMinute(5),
+  handler: work,
+});
+
+interface Sent {
+  readonly body?: unknown;
+  readonly headers?: Record<string, string>;
+  readonly query?: string;
+  readonly id?: string;
+}
+
+async function send(route: typeof rename, { body, headers, query = '', id = '7' }: Sent = {}) {
+  const request = new Request(`https://example.test/api/v1/villages/${id}${query}`, {
+    method: route.contract.method,
+    headers: { 'content-type': 'application/json', ...headers },
+    ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+  });
+  const response = await route(request, { params: Promise.resolve({ id }) });
+  return { response, status: response.status, body: (await response.json()) as unknown };
+}
+
+const refusalOf = ({ body }: { body: unknown }) => (body as ErrorBody).error;
+
+describe('a request that is right', () => {
+  it('reaches the handler checked and converted', async () => {
+    const answer = await send(rename, { body: { name: 'Бов' }, query: '?notify=true' });
+    expect(answer).toMatchObject({ status: 200, body: { id: 7, name: 'Бов' } });
+    expect(work).toHaveBeenCalledWith({
+      params: { id: 7 },
+      query: { notify: true },
+      body: { name: 'Бов' },
+      viewer: VISITOR,
+      requestId: answer.response.headers.get('x-request-id'),
+    });
+  });
+
+  it('is written down without what was asked', async () => {
+    const { response } = await send(rename, { body: { name: 'Бов' } });
+    expect(records).toEqual([
+      {
+        requestId: response.headers.get('x-request-id'),
+        route: 'PUT /api/v1/villages/{id}',
+        status: 200,
+        milliseconds: expect.any(Number) as number,
+      },
+    ]);
+    expect(response.headers.get('server-timing')).toMatch(/^total;dur=\d+$/u);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+  });
+
+  it('gets only what the contract names, with its status', async () => {
+    const route = defineRoute({
+      contract: { ...renameVillage, status: 201 },
+      access: EVERYONE,
+      rateLimit: perHour(5),
+      handler: () => ({ id: 1, name: 'Бов', editorEmail: 'ana@example.invalid' }),
+    });
+    const answer = await send(route, { body: { name: 'Бов' } });
+    expect(answer).toMatchObject({ status: 201 });
+    expect(answer.body).toEqual({ id: 1, name: 'Бов' });
+  });
+});
+
+describe('a request that is wrong', () => {
+  it('hears which fields to correct, and not what stood in them', async () => {
+    const body = { name: 'Б', region: { slug: 5 } };
+    const answer = await send(rename, { id: 'seven', query: '?notify=maybe', body });
+    expect(answer.status).toBe(400);
+    expect(refusalOf(answer)).toEqual({
+      code: 'bad_request',
+      message: 'The request does not match its contract.',
+      requestId: answer.response.headers.get('x-request-id'),
+      fields: ['params.id', 'query.notify', 'body.name', 'body.region.slug'],
+    });
+    expect(work).not.toHaveBeenCalled();
+    expect(records).toMatchObject([{ status: 400, refusal: 'bad_request' }]);
+  });
+
+  it.each<[string, Sent, number]>([
+    ['is not JSON', { body: '{"name":' }, 400],
+    ['is not text at all', { headers: { 'content-type': 'image/png' }, body: 'x' }, 400],
+    ['comes from a form', { headers: { 'content-type': 'text/plain' }, body: '{}' }, 400],
+    ['has no body', {}, 400],
+    ['is too large', { body: { name: 'а'.repeat(60_000) } }, 413],
+  ])('is refused when it %s', async (_, sent, status) => {
+    expect((await send(rename, sent)).status).toBe(status);
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it('may be as large as the declaration allows', async () => {
+    const route = defineRoute({
+      contract: renameVillage,
+      access: EVERYONE,
+      rateLimit: perMinute(5),
+      maxBytes: 20,
+      handler: work,
+    });
+    expect((await send(route, { body: { name: 'Bov' } })).status).toBe(200);
+    expect((await send(route, { body: { name: 'Bov by the river' } })).status).toBe(413);
+  });
+});
+
+describe('who may ask', () => {
+  const handler = vi.fn(({ viewer: { id } }: { viewer: Member }) => ({ id: 1, name: id }));
+  const members = defineRoute({
+    contract: renameVillage,
+    access: MEMBERS,
+    rateLimit: perMinute(5),
+    handler,
+  });
+
+  it('is decided before anything is read', async () => {
+    const answer = await send(members, { body: '{' });
+    expect(answer.status).toBe(401);
+    expect(refusalOf(answer).code).toBe('unauthenticated');
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('is passed on to the handler', async () => {
+    viewer = ANA;
+    expect((await send(members, { body: { name: 'Бов' } })).body).toEqual({ id: 1, name: ANA.id });
+  });
+
+  it('tells a member that the account is not enough', async () => {
+    viewer = ANA;
+    const staff = defineRoute({
+      contract: renameVillage,
+      access: { who: 'Nobody', admits: (viewer): viewer is never => !viewer },
+      rateLimit: perMinute(5),
+      handler,
+    });
+    expect(refusalOf(await send(staff, { body: { name: 'Бов' } })).code).toBe('forbidden');
+  });
+});
+
+describe('how often one may ask', () => {
+  it('ends with a time to come back', async () => {
+    ledger.count.mockResolvedValue({ requests: 6, startsAgain: new Date(Date.now() + 12_300) });
+    const answer = await send(rename, { body: { name: 'Бов' } });
+    expect(answer.status).toBe(429);
+    expect(answer.response.headers.get('retry-after')).toMatch(/^1[23]$/u);
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it('never says "zero seconds"', async () => {
+    ledger.count.mockResolvedValue({ requests: 6, startsAgain: new Date(0) });
+    const { response } = await send(rename, { body: { name: 'Бов' } });
+    expect(response.headers.get('retry-after')).toBe('1');
+  });
+
+  it('is counted for each address of the network and each member, under names that tell nothing', async () => {
+    const from = (address: string) => ({ headers: { 'x-forwarded-for': address } });
+    await send(rename, from('192.0.2.1'));
+    await send(rename, from('198.51.100.9, 192.0.2.1'));
+    await send(rename, from('192.0.2.2'));
+    await send(rename);
+    viewer = ANA;
+    await send(rename, from('192.0.2.1'));
+    const buckets = ledger.count.mock.calls.map(([bucket]) => bucket);
+    expect(buckets[1]).toBe(buckets[0]);
+    expect(new Set(buckets).size).toBe(4);
+    for (const bucket of buckets) expect(bucket).toMatch(/^[0-9a-f]{64}$/u);
+    expect(ledger.count.mock.calls[0]?.[1]).toBe(60);
+  });
+
+  it('can be left open, with a reason', async () => {
+    const open = defineRoute({
+      contract: renameVillage,
+      access: EVERYONE,
+      rateLimit: { unlimited: 'Only a test.' },
+      handler: work,
+    });
+    await send(open, { body: { name: 'Бов' } });
+    expect(ledger.count).not.toHaveBeenCalled();
+  });
+});
+
+describe('what goes wrong on our side', () => {
+  const broken = (handler: () => never) =>
+    defineRoute({ contract: renameVillage, access: EVERYONE, rateLimit: perMinute(5), handler });
+
+  it('is not explained to the caller, and is written down without personal data', async () => {
+    const route = broken(() => {
+      throw new TypeError('No village for ana@example.invalid', { cause: 'Ана' });
+    });
+    const answer = await send(route, { body: { name: 'Бов' } });
+    expect(answer.status).toBe(500);
+    expect(refusalOf(answer).message).toBe('Something broke on our side.');
+    expect(records).toMatchObject([
+      {
+        status: 500,
+        refusal: 'internal',
+        broken: { name: 'TypeError', cause: { name: 'string' } },
+      },
+    ]);
+    expect(records[0]?.broken?.at[0]).toContain('kernel.test.ts');
+    expect(JSON.stringify([answer.body, records])).not.toMatch(/ana@|Ана/u);
+  });
+
+  it('includes an answer that breaks the contract', async () => {
+    work.mockReturnValueOnce({ id: 1 } as never);
+    expect((await send(rename, { body: { name: 'Бов' } })).status).toBe(500);
+  });
+
+  it('includes a database that can not count', async () => {
+    ledger.count.mockRejectedValue(new Error('down'));
+    expect((await send(rename, { body: { name: 'Бов' } })).status).toBe(500);
+    expect(records[0]?.broken?.cause?.name).toBe('Error');
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it('does not include a refusal by the work itself', async () => {
+    const route = broken(() => {
+      throw new Refusal('not_found');
+    });
+    expect((await send(route, { body: { name: 'Бов' } })).status).toBe(404);
+    expect(records[0]).not.toHaveProperty('broken');
+  });
+});
+
+describe('a write with an Idempotency-Key', () => {
+  const again = { body: { name: 'Бов' }, headers: { 'idempotency-key': 'key-000001' } };
+
+  beforeEach(() => {
+    viewer = ANA;
+  });
+
+  it('is remembered with its answer', async () => {
+    await send(rename, again);
+    const [member, key, hash] = ledger.begin.mock.calls[0] ?? [];
+    expect([member, key]).toEqual([ANA, 'key-000001']);
+    expect(hash).toMatch(/^[0-9a-f]{64}$/u);
+    expect(ledger.finish).toHaveBeenCalledWith(ANA, 'key-000001', 200, { id: 7, name: 'Бов' });
+  });
+
+  it('gets the same answer again without doing the work', async () => {
+    ledger.begin.mockResolvedValue({ state: 'answered', status: 201, body: { id: 9 } });
+    expect(await send(rename, again)).toMatchObject({ status: 201, body: { id: 9 } });
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it.each(['running', 'different'] as const)('is refused while the first is %s', async (state) => {
+    ledger.begin.mockResolvedValue({ state });
+    expect((await send(rename, again)).status).toBe(409);
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it('can be tried again after a failure', async () => {
+    work.mockImplementationOnce(() => {
+      throw new Error('broken');
+    });
+    expect((await send(rename, again)).status).toBe(500);
+    expect(ledger.abandon).toHaveBeenCalledWith(ANA, 'key-000001');
+    expect(ledger.finish).not.toHaveBeenCalled();
+  });
+
+  it('is told apart by what it says', async () => {
+    await send(rename, again);
+    await send(rename, { ...again, body: { name: 'Искрец' } });
+    await send(rename, { ...again, id: '8' });
+    expect(new Set(ledger.begin.mock.calls.map(([, , hash]) => hash)).size).toBe(3);
+  });
+
+  it('needs a member and a proper key, so that nobody relies on a promise we do not keep', async () => {
+    expect((await send(rename, { ...again, headers: { 'idempotency-key': 'x' } })).status).toBe(
+      400,
+    );
+    viewer = VISITOR;
+    expect((await send(rename, again)).status).toBe(400);
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it('means nothing for a request that only reads', async () => {
+    const contract = defineContract({
+      method: 'GET',
+      path: '/api/v1/villages',
+      summary: 'All villages',
+      response: z.object({}),
+    });
+    const list = defineRoute({
+      contract,
+      access: EVERYONE,
+      rateLimit: perMinute(5),
+      handler: () => ({}),
+    });
+    const { headers } = again;
+    const response = await list(new Request('https://example.test/api/v1/villages', { headers }));
+    expect(response.status).toBe(200);
+    expect(ledger.begin).not.toHaveBeenCalled();
+  });
+});
+
+/** The compiler reads this part. If a line stops being a mistake, the check of the types fails. */
+describe('a declaration does not compile', () => {
+  const contract = renameVillage;
+  const [access, rateLimit, handler] = [EVERYONE, perMinute(1), work];
+
+  it('without an access rule, a rate limit or a contract', () => {
+    // @ts-expect-error -- "access" is missing.
+    defineRoute({ contract, rateLimit, handler });
+    // @ts-expect-error -- "rateLimit" is missing.
+    defineRoute({ contract, access, handler });
+    // @ts-expect-error -- "contract" is missing.
+    defineRoute({ access, rateLimit, handler });
+    expect(rateLimit).toEqual({ requests: 1, seconds: 60 });
+  });
+
+  it('when it returns a person that did not go through redact()', () => {
+    const person = aboutPerson(z.object({ name: z.string() }));
+    type ShownPerson = z.input<typeof person>;
+    const show = { ...renameVillage, response: z.object({ person }) };
+    // @ts-expect-error -- A plain object is not "Shown".
+    const plain = (): { person: ShownPerson } => ({ person: { name: 'Ана' } });
+    defineRoute({ contract: show, access, rateLimit, handler: plain });
+    expect(person.parse({ name: 'Ана' })).toEqual({ name: 'Ана' });
+  });
+});

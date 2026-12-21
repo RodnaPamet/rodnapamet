@@ -2,7 +2,7 @@ import type { Repository } from '@rodnapamet/repository';
 import type { Finding, Rule } from '../src/rule.ts';
 
 /** A repository that exists only in the test. */
-export function repositoryOf(files: Record<string, string>): Repository {
+function repositoryOf(files: Record<string, string>): Repository {
   return {
     files: Object.keys(files),
     read: (file) => {
@@ -13,9 +13,13 @@ export function repositoryOf(files: Record<string, string>): Repository {
   };
 }
 
-export function findings(rule: Rule, files: Record<string, string>): readonly Finding[] {
-  return rule.measure(repositoryOf(files)).findings;
-}
+type Files = Record<string, string>;
 
-export const excerpts = (rule: Rule, files: Record<string, string>) =>
-  findings(rule, files).map(({ excerpt }) => excerpt);
+export const measure = (rule: Rule, files: Files, before: Files = {}) =>
+  rule.measure(repositoryOf(files), (file) => before[file]);
+
+export const findings = (rule: Rule, files: Files, before?: Files): readonly Finding[] =>
+  measure(rule, files, before).findings;
+
+export const excerpts = (rule: Rule, files: Files, before?: Files) =>
+  findings(rule, files, before).map(({ excerpt }) => excerpt);

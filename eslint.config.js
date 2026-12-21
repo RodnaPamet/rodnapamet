@@ -5,7 +5,8 @@ import tseslint from 'typescript-eslint';
 
 /**
  * Which workspace may import which. This is the architecture in section 4 of the roadmap.
- * A new workspace must be added here before anything can import it.
+ * A new workspace must be added here before anything can import it. A folder inside a workspace may
+ * have a line of its own below it, which then counts for that folder instead.
  *
  * @type {Record<string, string[]>}
  */
@@ -15,13 +16,21 @@ export const LAYERS = {
   'packages/db': ['domain', 'contracts'],
   'packages/core': ['domain', 'contracts', 'db'],
   'packages/ui': ['domain'],
-  'apps/web': ['domain', 'contracts', 'db', 'core', 'ui'],
+  // Pages ask src/server, which knows who is looking. They never reach the database themselves (R6).
+  'apps/web': ['domain', 'contracts', 'core', 'ui'],
+  'apps/web/src/server': ['domain', 'contracts', 'db', 'core'],
+  'apps/web/tests': ['domain', 'contracts', 'db', 'core', 'ui'],
   'apps/worker': ['domain', 'contracts', 'db', 'core'],
   'apps/mobile': ['domain', 'contracts'],
   'tooling/repository': [],
   'tooling/coverage-gate': ['repository'],
   'tooling/ratchets': ['repository'],
   'tooling/textures': [],
+};
+
+const OPENED_DATABASE = {
+  regex: '/server/database(?:\\.ts)?$',
+  message: 'Only the files beside it may open the database. Everything else asks a use case.',
 };
 
 const DATABASE_DRIVERS = {
@@ -65,6 +74,7 @@ export const layerRules = Object.entries(LAYERS).map(([workspace, allowed]) => (
             message: `${workspace} may import only: ${allowed.join(', ') || 'nothing internal'}. See LAYERS in eslint.config.js.`,
           },
           ...(workspace === 'packages/db' ? [] : [DATABASE_DRIVERS]),
+          OPENED_DATABASE,
           {
             regex: '^(?:\\.\\./)+(?:apps|packages|tooling)/',
             message: 'Import another workspace by its package name, not by path.',

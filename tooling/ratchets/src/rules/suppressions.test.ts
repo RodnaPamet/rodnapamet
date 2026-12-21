@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { excerpts, findings, repositoryOf } from '../../tests/memory.ts';
+import { excerpts, findings, measure } from '../../tests/memory.ts';
 import { suppressions } from './suppressions.ts';
 
 const check = (text: string) => excerpts(suppressions, { 'src/a.tsx': text });
@@ -48,6 +48,6 @@ describe('R2 suppressions', () => {
 
   it('inspects scripts of every kind, but not type declarations', () => {
     const files = { 'a.ts': '', 'b.mjs': '', 'c.jsx': '', 'd.d.ts': '', 'e.md': '' };
-    expect(suppressions.measure(repositoryOf(files)).inspected).toBe(3);
+    expect(measure(suppressions, files).inspected).toBe(3);
   });
 });

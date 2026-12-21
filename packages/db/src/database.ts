@@ -1,6 +1,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import type { Member, Viewer } from '@rodnapamet/domain';
 import { PrismaClient, type Prisma } from './generated/client.ts';
+import { openLedger, type RequestLedger } from './requests.ts';
 
 export interface DatabaseOptions {
   /** Address for the role rodnapamet_app, which answers people's requests. */
@@ -25,6 +26,8 @@ export interface Database {
     reason: string,
     work: (tx: SystemTransaction) => Promise<T>,
   ) => Promise<T>;
+  /** What the API needs to know about requests, before and after it answers them. */
+  readonly requests: RequestLedger;
   readonly close: () => Promise<void>;
 }
 
@@ -43,15 +46,18 @@ export function openDatabase({ appUrl, systemUrl, maxConnections }: DatabaseOpti
   const app = connect(appUrl);
   const system = connect(systemUrl);
 
+  const withViewer: Database['withViewer'] = (viewer, work) => {
+    const setting = viewer.kind === 'member' ? memberId(viewer) : '';
+    return app.$transaction(async (tx) => {
+      // "true" limits the setting to this transaction. The connection is reused for someone else.
+      await tx.$executeRaw`SELECT set_config('app.user_id', ${setting}, true)`;
+      return work(tx);
+    });
+  };
+
   return {
-    withViewer: (viewer, work) => {
-      const setting = viewer.kind === 'member' ? memberId(viewer) : '';
-      return app.$transaction(async (tx) => {
-        // "true" limits the setting to this transaction. The connection is reused for someone else.
-        await tx.$executeRaw`SELECT set_config('app.user_id', ${setting}, true)`;
-        return work(tx);
-      });
-    },
+    withViewer,
+    requests: openLedger(app, withViewer),
     withSystem: async (reason, work) => {
       if (reason.trim() === '') throw new Error('Work by the system needs a reason.');
       await system.auditEntry.create({ data: { action: 'system.work', reason } });

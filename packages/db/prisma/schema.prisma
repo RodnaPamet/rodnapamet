@@ -61,3 +61,14 @@ model IdempotencyKey {
   @@index([expiresAt])
   @@map("idempotency_key")
 }
+
+/// How often each caller has asked lately. Rows are gone within hours.
+model RateLimit {
+  /// A keyed hash of the address of the API and of who asks. It does not lead back to a person.
+  bucket   String   @id
+  used     Int
+  resetsAt DateTime @map("resets_at") @db.Timestamptz(3)
+
+  @@index([resetsAt])
+  @@map("rate_limit")
+}

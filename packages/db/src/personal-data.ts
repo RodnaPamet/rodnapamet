@@ -41,4 +41,8 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'Repeats answers the member already received, and expires within days.',
   },
+  rate_limit: {
+    personal: false,
+    why: 'Holds counters under a keyed hash, which leads to nobody, and is emptied within hours.',
+  },
 };

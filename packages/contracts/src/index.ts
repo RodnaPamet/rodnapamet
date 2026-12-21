@@ -1,0 +1,15 @@
+export { API } from './api.ts';
+export { createClient, type Client, type ClientOptions } from './client.ts';
+export {
+  defineContract,
+  type Answer,
+  type Contract,
+  type Input,
+  type Method,
+  type Question,
+  type Result,
+} from './contract.ts';
+export { ERROR_CODES, errorBody, Refusal, type ErrorBody, type ErrorCode } from './error.ts';
+export { getHealth, getReadiness } from './health.ts';
+export { describeApi } from './openapi.ts';
+export { aboutPerson } from './person.ts';

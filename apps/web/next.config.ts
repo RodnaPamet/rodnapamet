@@ -8,7 +8,12 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   // These are TypeScript sources, not built packages.
-  transpilePackages: ['@rodnapamet/domain', '@rodnapamet/ui'],
+  transpilePackages: [
+    '@rodnapamet/contracts',
+    '@rodnapamet/db',
+    '@rodnapamet/domain',
+    '@rodnapamet/ui',
+  ],
   images: {
     // The lower one is for photographs behind other things.
     qualities: [45, 75],
