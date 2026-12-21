@@ -9,6 +9,7 @@ allow-licenses:
   - Apache-2.0
   - BlueOak-1.0.0
   - BSD-2-Clause
+  - BSD-2-Clause-Views # The same with one more sentence. Allowed by Ivaylo on 22 December 2026.
   - BSD-3-Clause
   - CC-BY-4.0
   - CC0-1.0
