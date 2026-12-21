@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { findings, repositoryOf } from '../../tests/memory.ts';
+import { provenance } from './provenance.ts';
+
+const REGISTER = 'docs/provenance.md';
+const FONT = 'packages/ui/fonts/a.woff2';
+const register = (...rows: string[]) =>
+  ['# Provenance', '', '| File | Source | Licence |', '| --- | --- | --- |', ...rows].join('\n');
+
+describe('R15 provenance', () => {
+  it('accepts files with a source and licence', () => {
+    const files = {
+      [REGISTER]: register(`| \`${FONT}\` | Google Fonts | OFL-1.1 |`),
+      [FONT]: '',
+      'src/a.ts': '',
+    };
+    expect(provenance.measure(repositoryOf(files))).toEqual({ inspected: 1, findings: [] });
+  });
+
+  it.each([FONT, 'apps/web/public/a.svg', 'packages/domain/data/places.json'])(
+    'finds %s without an entry',
+    (file) => {
+      const expected = [{ file, line: 1, excerpt: `no entry in ${REGISTER}` }];
+      expect(findings(provenance, { [file]: '' })).toEqual(expected);
+      expect(findings(provenance, { [file]: '', [REGISTER]: register() })).toEqual(expected);
+    },
+  );
+
+  it.each([
+    ['an unknown licence', '| Old site | Unknown, ask Ivaylo |', 'licence is unknown'],
+    ['no licence', '| Old site | |', 'licence is unknown'],
+    ['no source', '| | OFL-1.1 |', 'source is empty'],
+  ])('refuses an entry with %s', (_name, rest, problem) => {
+    const files = { [REGISTER]: register(`| \`${FONT}\` ${rest}`), [FONT]: '' };
+    expect(findings(provenance, files)).toEqual([
+      { file: REGISTER, line: 5, excerpt: `${FONT}: ${problem}` },
+    ]);
+  });
+
+  it('refuses an entry for a file that is gone', () => {
+    const files = { [REGISTER]: register('| `old.png` | Ours | Ours |') };
+    expect(findings(provenance, files)).toEqual([
+      { file: REGISTER, line: 5, excerpt: 'old.png: no such file' },
+    ]);
+  });
+});

@@ -1,0 +1,24 @@
+{
+  "name": "@rodnapamet/ratchets",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run && node ../../tooling/coverage-gate/src/cli.ts stamp",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@formatjs/icu-messageformat-parser": "3.5.23",
+    "@rodnapamet/repository": "workspace:*",
+    "typescript": "catalog:",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@typescript-eslint/parser": "8.77.0",
+    "@vitest/coverage-istanbul": "catalog:",
+    "eslint": "10.17.0",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}
