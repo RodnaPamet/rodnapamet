@@ -51,3 +51,6 @@ packageExtensions:
 overrides:
   '@prisma/config>effect': 3.22.6 # GHSA-7589-6fvf-x4pw
   'prisma>mysql2': 3.25.0 # GHSA-f763-mv98-7rv9
+  # Parts of a web interface of Prisma's that we do not use. The licence of the first is not one of ours.
+  '@prisma/studio-core>elkjs': '-'
+  '@visx/vendor>d3-delaunay': '-'
