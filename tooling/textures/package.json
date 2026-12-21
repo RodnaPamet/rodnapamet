@@ -1,0 +1,20 @@
+{
+  "name": "@rodnapamet/textures",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "make": "node src/cli.ts",
+    "test": "vitest run && node ../../tooling/coverage-gate/src/cli.ts stamp",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "sharp": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@vitest/coverage-istanbul": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

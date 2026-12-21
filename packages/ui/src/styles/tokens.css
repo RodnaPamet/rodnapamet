@@ -1,0 +1,40 @@
+/* Written by "pnpm tokens" from src/tokens.ts. Do not edit. */
+:root {
+  --rp-colour-ink: #000000;
+  --rp-colour-ink-soft: #3d2b14;
+  --rp-colour-white: #ffffff;
+  --rp-colour-paper: #e3c580;
+  --rp-colour-paper-light: #eedda5;
+  --rp-colour-paper-dark: #d6a856;
+  --rp-colour-heading: #fce896;
+  --rp-colour-gold: #daa520;
+  --rp-colour-red: #d20c07;
+  --rp-colour-red-cloth: #cf2411;
+  --rp-colour-green-cloth: #185f22;
+  --rp-colour-link: #8a0904;
+  --rp-colour-link-on-pill: #a80a05;
+  --rp-colour-map-fill: #37855f;
+  --rp-colour-map-active: #0b5a3c;
+  --rp-colour-map-border: #f6efd2;
+  --rp-colour-success: #0a4a2b;
+  --rp-text-small: 0.875rem;
+  --rp-text-body: 1rem;
+  --rp-text-menu: 1.25rem;
+  --rp-text-lead: 1.3125rem;
+  --rp-text-heading-green: 1.8331rem;
+  --rp-text-heading-red: 2.6669rem;
+  --rp-line-body: 1.36;
+  --rp-line-heading-green: 2.6669rem;
+  --rp-line-heading-red: 3.5rem;
+  --rp-space-target: 44px;
+  --rp-space-gutter: 10px;
+  --rp-space-section: 26.67px;
+  --rp-space-header: 60px;
+  --rp-space-page: 1024px;
+  --rp-space-film: 640px;
+  --rp-space-map: 600px;
+  --rp-shadow-heading: 4px 4px 4px #000;
+  --rp-shadow-link: 1px 1px 1px #888;
+  --rp-shadow-film: 3px 3px 3px #777;
+  --rp-shadow-pill: 5px 5px 5px #7777;
+}

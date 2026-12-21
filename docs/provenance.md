@@ -6,5 +6,22 @@ not know stay out of this repository, because it is public.
 
 The first cell is the path from the repository root, in backticks.
 
-| File | Source | Licence | Changes we made |
-| ---- | ------ | ------- | --------------- |
+| File                                            | Source                                 | Licence                       | Changes we made |
+| ----------------------------------------------- | -------------------------------------- | ----------------------------- | --------------- |
+| `packages/ui/assets/brand/logo.webp`            | РоднаПаметъ, logo of www.rodnapamet.bg | Own work, all rights reserved | PNG to WebP     |
+| `packages/ui/assets/brand/mark.webp`            | РоднаПаметъ, mark of www.rodnapamet.bg | Own work, all rights reserved | PNG to WebP     |
+| `packages/ui/assets/textures/green-bottom.webp` | Drawn by `tooling/textures`            | Own work, all rights reserved | None            |
+| `packages/ui/assets/textures/green-cloth.webp`  | Drawn by `tooling/textures`            | Own work, all rights reserved | None            |
+| `packages/ui/assets/textures/green-top.webp`    | Drawn by `tooling/textures`            | Own work, all rights reserved | None            |
+| `packages/ui/assets/textures/paper-grain.webp`  | Drawn by `tooling/textures`            | Own work, all rights reserved | None            |
+| `packages/ui/assets/textures/paper-sheet.webp`  | Drawn by `tooling/textures`            | Own work, all rights reserved | None            |
+| `packages/ui/assets/textures/red-bottom.webp`   | Drawn by `tooling/textures`            | Own work, all rights reserved | None            |
+| `packages/ui/assets/textures/red-cloth.webp`    | Drawn by `tooling/textures`            | Own work, all rights reserved | None            |
+| `packages/ui/assets/textures/red-top.webp`      | Drawn by `tooling/textures`            | Own work, all rights reserved | None            |
+
+## Files that come from packages
+
+These are not in the repository, but the site serves them.
+
+- `@fontsource-variable/alegreya`: Alegreya, by The Alegreya Project Authors, OFL-1.1.
+- `@fontsource/ponomar`: Ponomar, by The Ponomar Project Authors, OFL-1.1.

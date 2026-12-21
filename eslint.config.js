@@ -21,6 +21,7 @@ export const LAYERS = {
   'tooling/repository': [],
   'tooling/coverage-gate': ['repository'],
   'tooling/ratchets': ['repository'],
+  'tooling/textures': [],
 };
 
 const DATABASE_DRIVERS = {
