@@ -1,4 +1,4 @@
-# РоднаПаметъ
+# РоднаПамет
 
 A platform for Bulgarian families: every town and village with its own open archive, recorded family
 stories, family trees, crests, and a way to find one's kin. The plan is
@@ -9,6 +9,7 @@ stories, family trees, crests, and a way to find one's kin. The plan is
 ```
 pnpm install          Node 24 and pnpm 10, both named in this repository
 pnpm check            everything below; the slow parts run side by side
+pnpm dev              the site on this computer, at http://localhost:3000
 pnpm db:start         a throwaway PostgreSQL for the tests; "pnpm db:stop" deletes it
 pnpm format           rewrites files to the agreed format
 pnpm lint             ESLint with types, including which workspace may import which
@@ -16,6 +17,7 @@ pnpm typecheck
 pnpm test             all workspaces; inside one workspace: pnpm exec vitest
 pnpm coverage:gate    compares the reports of the last test run with coverage-floors.json
 pnpm ratchets         the repository's own rules, one line each
+pnpm build            the site as visitors get it
 ```
 
 `coverage:gate` and `ratchets` compare with `origin/main`, so fetch it first.

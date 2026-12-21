@@ -1,2 +1,12 @@
 export { contrast } from './colour.ts';
 export * from './tokens.ts';
+export * from './components/Footer.tsx';
+export * from './components/Form.tsx';
+export * from './components/Header.tsx';
+export * from './components/Parchment.tsx';
+export * from './components/PhotoSection.tsx';
+export * from './components/ReadingTools.tsx';
+export * from './components/RegionMap.tsx';
+export * from './components/ScrollMore.tsx';
+export * from './components/Stripe.tsx';
+export * from './components/VideoFrame.tsx';

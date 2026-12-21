@@ -1,0 +1,19 @@
+.film {
+  /* Until the film arrives, and for those who do not want it: the colours of the meadow. */
+  background: linear-gradient(#4b4a2e, #c9bd76 45%, #6c7a2a 75%, #39480f);
+}
+
+.motion {
+  position: absolute;
+  right: 12px;
+  bottom: 24px;
+  display: grid;
+  place-items: center;
+  width: var(--rp-space-target);
+  height: var(--rp-space-target);
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 80%);
+  color: var(--rp-colour-ink);
+  cursor: pointer;
+}

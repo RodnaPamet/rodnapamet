@@ -1,0 +1,154 @@
+{
+  "site": {
+    "name": "RodnaPamet",
+    "description": "Recordings, pictures and family histories from every Bulgarian town and village.",
+    "home": "RodnaPamet, back to the start",
+    "skip": "Skip to the content"
+  },
+  "menu": {
+    "label": "Menu",
+    "collection": "Collection",
+    "feast": "Celebration",
+    "creed": "Creed",
+    "company": "Community",
+    "signIn": "Sign in",
+    "more": "More"
+  },
+  "tools": {
+    "largeText": "Large text",
+    "largeTextSign": "A+",
+    "otherLanguage": "Български"
+  },
+  "home": {
+    "title": "RodnaPamet - welcome!",
+    "meadowPause": "Stop the motion",
+    "meadowPlay": "Start the motion",
+    "collection": {
+      "film": "A film about RodnaPamet",
+      "aim": "RodnaPamet keeps for the generations of Bulgarians to come:",
+      "what": "The true values of Bulgarian families;<break></break>Stories and legends that began in small towns and villages.",
+      "how": "With your help we can keep the dearest memories of our forebears just as they were: modest but wise in the ways of life, with beautiful hands roughened by work, and a great heart beating for Bulgaria.",
+      "map": "Discover the riches of Bulgaria's legacy:",
+      "remember": "Keep the memory of someone you love for future generations <link>here</link>."
+    },
+    "feast": {
+      "about": "The RodnaPamet.Bulgaria association is run by people with one aim: to love and celebrate Bulgarian customs and traditions."
+    },
+    "creed": {
+      "belief": "We believe that love for one's own family is the key that unites us and carries the strength of spirit that faith in Bulgaria's future needs.",
+      "house": "An old Bulgarian house with a wooden balcony on a cobbled street",
+      "ask": "\"Do not ask what Bulgaria gave you, but say what you have done for Her\""
+    },
+    "team": {
+      "title": "Our band",
+      "join": "You can share your ideas or help the cause <link>here</link>",
+      "us": "This is us:",
+      "people": {
+        "ivo": {
+          "name": "Ivo",
+          "role": "unknown soldier"
+        },
+        "stefan": {
+          "name": "Stefan",
+          "role": "lead developer, voivode"
+        },
+        "tosha": {
+          "name": "Tosha",
+          "role": "artist, standard-bearer"
+        },
+        "dancho": {
+          "name": "Dancho",
+          "role": "developer, flag-bearer"
+        },
+        "veli": {
+          "name": "Veli Vim",
+          "role": "performer, the one with the brains"
+        },
+        "ivan": {
+          "name": "Ivan",
+          "role": "komita"
+        },
+        "dobri": {
+          "name": "Dobri",
+          "role": "messenger"
+        }
+      }
+    },
+    "supporters": {
+      "title": "Companions",
+      "call": "Share the love for this undertaking and be one of us."
+    },
+    "company": {
+      "motto": "<em>\"Deeds are needed, not words\"</em> - V. I. Kunchev"
+    },
+    "signIn": {
+      "email": "E-mail",
+      "passwordLabel": "Password",
+      "submit": "Continue",
+      "soon": "Sign-in to the new site opens soon."
+    },
+    "register": {
+      "title": "Join",
+      "name": "First and family name",
+      "email": "E-mail",
+      "passwordLabel": "Password",
+      "repeat": "Repeat the password",
+      "submit": "Continue",
+      "soon": "Registration on the new site opens soon."
+    },
+    "app": {
+      "title": "App",
+      "call": "Keep the memory of someone you love for future generations.",
+      "soon": "The new phone app is on its way."
+    }
+  },
+  "map": {
+    "label": "Map of the regions of Bulgaria",
+    "list": "All regions"
+  },
+  "region": {
+    "title": "{name} region",
+    "soon": "This will be the archive of every town and village in the region: stories, pictures, books and family histories.",
+    "back": "Back to the map"
+  },
+  "regions": {
+    "blagoevgrad": "Blagoevgrad",
+    "burgas": "Burgas",
+    "varna": "Varna",
+    "veliko-tarnovo": "Veliko Tarnovo",
+    "vidin": "Vidin",
+    "vratsa": "Vratsa",
+    "gabrovo": "Gabrovo",
+    "dobrich": "Dobrich",
+    "kardzhali": "Kardzhali",
+    "kyustendil": "Kyustendil",
+    "lovech": "Lovech",
+    "montana": "Montana",
+    "pazardzhik": "Pazardzhik",
+    "pernik": "Pernik",
+    "pleven": "Pleven",
+    "plovdiv": "Plovdiv",
+    "razgrad": "Razgrad",
+    "ruse": "Ruse",
+    "silistra": "Silistra",
+    "sliven": "Sliven",
+    "smolyan": "Smolyan",
+    "sofia": "Sofia City",
+    "sofia-oblast": "Sofia",
+    "stara-zagora": "Stara Zagora",
+    "targovishte": "Targovishte",
+    "haskovo": "Haskovo",
+    "shumen": "Shumen",
+    "yambol": "Yambol"
+  },
+  "footer": {
+    "label": "More from this site",
+    "dedication": "For Grandma Rosi",
+    "copyright": "RodnaPamet © {years}"
+  },
+  "notFound": {
+    "title": "There is no such page",
+    "text": "The address may be old or contain a mistake.",
+    "back": "Back to the start"
+  }
+}

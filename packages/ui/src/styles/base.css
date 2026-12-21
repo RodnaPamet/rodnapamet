@@ -40,7 +40,7 @@ body::before {
   height: 100lvh;
   z-index: -1;
   background:
-    url('../../assets/textures/paper-grain.webp') 0 0 / 160px,
+    url('../../assets/textures/paper-grain.webp') 0 0 / 256px,
     url('../../assets/textures/paper-sheet.webp') center / cover;
 }
 

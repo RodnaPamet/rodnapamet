@@ -1,0 +1,37 @@
+.column {
+  max-width: var(--rp-space-page);
+  margin-inline: auto;
+  /* The upper edge of the text stays clear of the zigzag of the stripe above. */
+  padding: calc(var(--rp-space-section) + 24px) var(--rp-space-gutter)
+    calc(var(--rp-space-section) + 14px);
+  text-align: center;
+}
+
+.lead,
+.strong {
+  margin-block: 1.33em;
+  font-size: var(--rp-text-lead);
+  text-wrap: pretty;
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.column > :first-child {
+  margin-top: 0;
+}
+
+.column > :last-child {
+  margin-bottom: 0;
+}
+
+.tall {
+  min-height: 55svh;
+}
+
+@media (width >= 768px) and (width < 1200px) {
+  .column {
+    max-width: min(100%, 970px);
+  }
+}

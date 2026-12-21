@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`has the parts of the first site in the same order, in bg 1`] = `
+[
+  "Сборник",
+  "Празник",
+  "Верую",
+  "Чета",
+  "Съратници",
+  "Задруга",
+  "Вход",
+  "Бъди",
+  "Приложение",
+]
+`;
+
+exports[`has the parts of the first site in the same order, in en 1`] = `
+[
+  "Collection",
+  "Celebration",
+  "Creed",
+  "Our band",
+  "Companions",
+  "Community",
+  "Sign in",
+  "Join",
+  "App",
+]
+`;

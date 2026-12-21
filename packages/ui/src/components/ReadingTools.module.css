@@ -1,0 +1,23 @@
+.tool {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--rp-space-target);
+  min-height: var(--rp-space-target);
+  padding-inline: 8px;
+  border: 0;
+  background: none;
+  color: var(--rp-colour-link-on-pill);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tool:hover {
+  text-decoration: underline;
+}
+
+.tool[aria-pressed='true'] {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}

@@ -1,4 +1,4 @@
-# РоднаПаметъ: roadmap to a production platform
+# РоднаПамет: roadmap to a production platform
 
 > Version 2, 21 December 2026, after an adversarial review by four independent reviewers (60 findings, see section 11).
 > Living document. Each step is one pull request with its own prompt. A step's number is its permanent name: add 5.12, never renumber.
@@ -49,7 +49,7 @@ Defaults hold until Ivaylo says otherwise. Each is recorded in `docs/adr/` when 
 | D3 | Rollout in stages, releases A to D | **Decided** by Ivaylo, 21 Dec 2026 |
 | D4 | New contributors are reviewed before publishing. After 5 accepted items they publish directly, **except** items with living people, recordings, children, or documents dated after 1950, which are always reviewed | Default |
 | D5 | Books, photos, recordings and maps are accepted only if out of copyright (author dead for 70 years), the contributor's own work, or with written permission. Owning a print is not owning its copyright | Default |
-| D6 | Headings, menus and existing texts keep their pre-1945 spelling exactly. Help, errors and forms use modern spelling. Readers can switch everything to modern | Default |
+| D6 | All texts use today's Bulgarian spelling, on every page and in the apps. Only the logo keeps the old one | **Decided** by Ivaylo, 22 Dec 2026 |
 | D7 | Containers in an EU region with managed Postgres and object storage. Provider chosen in 1.10 | Default |
 | D8 | A dedicated graph database is part of the product. Neo4j Community unless the benchmark in 10.6 favours another. Dropping it needs Ivaylo | Default |
 | D9 | Paid plans are not built. Donations go through an outside provider (2.7). Entitlement checks exist from 3.3 so plans can come later | Default |
@@ -62,9 +62,9 @@ Defaults hold until Ivaylo says otherwise. Each is recorded in `docs/adr/` when 
 
 | Release | Contents | Phases |
 | --- | --- | --- |
-| **A. Сборникъ** | New site, catalogue of settlements, open archive | 0 to 6 |
+| **A. Сборник** | New site, catalogue of settlements, open archive | 0 to 6 |
 | **A2. Mobile** | Interview and photo capture on iOS and Android | 7 |
-| **B. Родъ** | Family trees in 2D and 3D, family crests | 8, 9 |
+| **B. Род** | Family trees in 2D and 3D, family crests | 8, 9 |
 | **C. Сродници** | Kin search, connected trees, messages, communities | 10 |
 | **D. Съзвездие** | Regional and national family graph, general availability | 11, 12 |
 
@@ -496,9 +496,9 @@ shows every token, no layout shifts while fonts load, and each file has a proven
 Set up next-intl with bg and en, a language switch and localized public addresses. Write
 packages/domain/orthography: folding from pre-1945 to modern spelling returns every valid modern
 form (ѣ gives я or е, as in бѣлъ and бѣли; ѫ gives ъ or а, as in сѫ), and transliteration follows
-the official Streamlined System plus common diaspora variants. Add the reader's switch to modern
-spelling. Property test: folding a modern word returns that word. Turn on R7 and R8. Done when both
-languages are complete and the switch changes every old-spelling text on a page.
+the official Streamlined System plus common diaspora variants. Both serve search: old documents and
+names are found from today's spelling. Property test: folding a modern word returns that word. Turn
+on R7 and R8. Done when both languages are complete and no text of ours uses the old spelling.
 ```
 
 **2.3 Core components**
@@ -508,7 +508,7 @@ Build in packages/ui, each with component, axe and visual tests in both widths: 
 parchment pill menu and the "Разбор" button on phones, Stripe (red, green, empty), Parchment
 section, PhotoSection with the fixed background and its iOS fallback, RibbonButton, underlined
 TextField, gold-edged VideoFrame, ScrollMore ("Още"), Footer, cookie dialog, Alert, Loader with the
-embroidery, and a visible "Голѣмъ текстъ" switch. Real labels, visible focus, 44 px targets and AA
+embroidery, and a visible "Голям текст" switch. Real labels, visible focus, 44 px targets and AA
 contrast are required even where the old site lacks them; record each such change in
 docs/design/deviations.md. Done when the gallery shows every state and all tests pass.
 ```
@@ -516,8 +516,8 @@ docs/design/deviations.md. Done when the gallery shows every state and all tests
 **2.4 Home page**
 
 ```
-Rebuild the home page with the original texts and order: hero video, Сборникъ with film and map,
-Праздникъ, Верую, Чета, Съратници, Задруга, Входъ, Бѫди, Приложение, footer. Redraw the region map
+Rebuild the home page with the original texts and order: hero video, Сборник with film and map,
+Празник, Верую, Чета, Съратници, Задруга, Вход, Бъди, Приложение, footer. Redraw the region map
 (today PNG layers with gold numbers) as SVG with the same colours, hover state and numbers, usable
 by keyboard and touch. Until the app is released, Приложение says "Очаквайте" with an e-mail sign-up
 instead of dead store badges. Respect reduced motion and data saver. Produce a side-by-side sheet,
@@ -582,7 +582,7 @@ is acknowledged.
 Integrate better-auth with our database: e-mail and password (argon2id), confirmation, reset, Google
 and Apple, a one-time code by phone for people without e-mail, cookie sessions on web, and for
 mobile one revocable session per device with sliding expiry. Session list and sign-out everywhere.
-Use the existing Входъ and Бѫди sections. Answers never reveal whether an account exists. Throttle
+Use the existing Вход and Бъди sections. Answers never reveal whether an account exists. Throttle
 by account and by address; show a privacy-friendly challenge only on suspicion instead of reCAPTCHA.
 Done when tests show that revoking one device ends only that device, and that sign-in timing does
 not reveal accounts.
@@ -851,7 +851,7 @@ Done when each reason has an end-to-end test and a removed file is unreachable a
 Build a search table with only publicly visible fields, exempt from R4 with that reason; results are
 read again through the viewer's rights. Bulgarian stemming runs in packages/domain, old spelling is
 folded. Filters for place, period, kind and family name; highlighted extracts; browsing by region,
-decade and collection; "Случаенъ записъ" for a random recording. The settlement page shows its
+decade and collection; "Случаен запис" for a random recording. The settlement page shows its
 archive as a timeline. Totals never include hidden items. Done when the plan uses the index with two
 million generated items and the leak crawler covers search.
 ```

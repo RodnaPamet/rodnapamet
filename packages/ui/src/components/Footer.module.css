@@ -1,0 +1,32 @@
+.footer {
+  padding: calc(var(--rp-space-section) + 14px) var(--rp-space-section) 80px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 10px;
+}
+
+.links a {
+  display: inline-grid;
+  place-items: center;
+  min-height: var(--rp-space-target);
+  padding-inline: 7px;
+  color: var(--rp-colour-ink);
+  letter-spacing: 3pt;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.links a:hover {
+  text-decoration: underline;
+}
+
+.note {
+  letter-spacing: 3pt;
+  text-transform: uppercase;
+}

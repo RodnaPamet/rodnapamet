@@ -1,0 +1,63 @@
+.place {
+  position: fixed;
+  z-index: 10;
+  inset: auto 0 calc(10px + env(safe-area-inset-bottom));
+  text-align: center;
+  pointer-events: none;
+}
+
+.pill {
+  min-height: var(--rp-space-target);
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 80%);
+  color: var(--rp-colour-ink);
+  box-shadow: var(--rp-shadow-pill);
+  font: inherit;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pill {
+    animation: bounce 2s ease infinite;
+    transform-origin: bottom;
+  }
+}
+
+/* A page without JavaScript has a scroll bar and needs no button. */
+@media (scripting: none) {
+  .place {
+    display: none;
+  }
+}
+
+@media print {
+  .place {
+    display: none;
+  }
+}
+
+@keyframes bounce {
+  0%,
+  10%,
+  57%,
+  100% {
+    transform: none;
+  }
+
+  30% {
+    transform: scale(0.9, 1.1);
+  }
+
+  50% {
+    transform: scale(1.1, 0.9) translateY(-20px);
+  }
+
+  64% {
+    transform: translateY(-3px);
+  }
+}

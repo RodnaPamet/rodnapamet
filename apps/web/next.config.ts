@@ -1,0 +1,21 @@
+import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
+import { MEDIA_URL } from './src/media.ts';
+
+const media = new URL(MEDIA_URL);
+
+const config: NextConfig = {
+  reactStrictMode: true,
+  poweredByHeader: false,
+  // These are TypeScript sources, not built packages.
+  transpilePackages: ['@rodnapamet/domain', '@rodnapamet/ui'],
+  images: {
+    // The lower one is for photographs behind other things.
+    qualities: [45, 75],
+    remotePatterns: [
+      { protocol: media.protocol === 'http:' ? 'http' : 'https', hostname: media.hostname },
+    ],
+  },
+};
+
+export default createNextIntlPlugin('./src/i18n/request.ts')(config);

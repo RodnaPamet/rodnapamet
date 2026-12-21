@@ -1,0 +1,43 @@
+// @vitest-environment jsdom
+import { screen, within } from '@testing-library/react';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { show } from '../../tests/show.tsx';
+import { routing } from '../i18n/routing.ts';
+import { Home } from './Home.tsx';
+
+beforeEach(() => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+});
+
+it.each(routing.locales)('has the parts of the first site in the same order, in %s', (locale) => {
+  const { container } = show(<Home />, locale);
+  const stripes = [...container.querySelectorAll('[id]:has(> h2)')];
+  expect(stripes.map(({ id }) => id)).toEqual(
+    'Video Pedigree About Team Supporters Mission Login Register App'.split(' '),
+  );
+  expect(stripes.map(({ textContent }) => textContent)).toMatchSnapshot();
+});
+
+it('shows one film about what we collect', () => {
+  show(<Home />);
+  const film = screen.getByLabelText('Филм за РоднаПамет');
+  const types = [...film.querySelectorAll('source')].map(({ type }) => type);
+  expect(types).toEqual(['video/mp4', 'video/webm']);
+});
+
+it('leads to all 28 regions, in the order of the alphabet', () => {
+  show(<Home />, 'en');
+  const map = screen.getByRole('group', { name: 'Map of the regions of Bulgaria' });
+  const links = within(map).getAllByRole('link');
+  expect(links).toHaveLength(28);
+  expect(links[0]?.getAttribute('href')).toBe('/en/region/blagoevgrad');
+  const names = links.map((link) => link.getAttribute('aria-label') ?? '');
+  expect(names).toEqual(names.toSorted((a, b) => a.localeCompare(b, 'en')));
+});
+
+it('takes no passwords before accounts exist', () => {
+  const { container } = show(<Home />);
+  const fields = [...container.querySelectorAll('input, form button')];
+  expect(fields).toHaveLength(8);
+  expect(fields.every((field) => field.matches(':disabled'))).toBe(true);
+});

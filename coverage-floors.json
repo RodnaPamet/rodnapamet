@@ -93,8 +93,7 @@
         "functions": 85,
         "lines": 85,
         "statements": 85
-      },
-      "pending": "1.6"
+      }
     },
     {
       "path": "apps/web/app/",
@@ -104,8 +103,7 @@
         "functions": 85,
         "lines": 85,
         "statements": 85
-      },
-      "pending": "1.6"
+      }
     },
     {
       "path": "apps/worker/",

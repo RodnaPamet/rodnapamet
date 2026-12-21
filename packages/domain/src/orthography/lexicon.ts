@@ -85,7 +85,6 @@ export const EXCEPTIONS: Readonly<Record<string, string>> = {
   нѣмъ: 'ням',
   'праздн*': 'празн',
   прѫтъ: 'прът',
-  роднапаметъ: 'роднапаметъ', // The name of this platform, in any spelling.
   'свѣтл*': 'светл',
   'снѣгова*': 'снегова',
   срѣда: 'сряда',

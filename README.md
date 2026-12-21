@@ -1,4 +1,4 @@
-# РоднаПаметъ
+# РоднаПамет
 
 A platform for Bulgarian families: every town and village with its own open archive, recorded family
 stories, family trees, family crests, and a way to find one's kin.
@@ -11,5 +11,5 @@ codebase for web, iOS and Android.
 
 ## Rights
 
-Copyright РоднаПаметъ. All rights reserved. The code is published so that it can be read. It may not be
+Copyright РоднаПамет. All rights reserved. The code is published so that it can be read. It may not be
 copied, changed or reused without written permission.

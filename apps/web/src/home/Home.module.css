@@ -1,0 +1,30 @@
+.logo {
+  margin: 0;
+}
+
+.house {
+  width: 80%;
+  height: auto;
+}
+
+.team {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 30px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.167rem;
+}
+
+.team b {
+  display: block;
+  font-size: var(--rp-text-lead);
+}
+
+@media (width < 768px) {
+  .team {
+    flex-direction: column;
+  }
+}

@@ -28,7 +28,9 @@ catalog:
 # Packages run no install scripts unless listed here.
 onlyBuiltDependencies: []
 ignoredBuiltDependencies:
+  - '@parcel/watcher' # Its programs, and those of swc, arrive as ready-made packages.
   - '@prisma/engines' # Fetches its migration program when it is first needed instead.
+  - '@swc/core'
   - prisma
 
 saveExact: true

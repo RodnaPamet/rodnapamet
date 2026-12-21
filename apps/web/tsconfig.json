@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["node", "react", "react-dom", "next", "next/image-types/global"],
+    "incremental": true,
+    "tsBuildInfoFile": "node_modules/.cache/tsconfig.tsbuildinfo",
+    "plugins": [{ "name": "next" }]
+  },
+  // Named first, or the empty description inside Next wins and the language has no type.
+  "files": [".next/types/root-params.d.ts"],
+  "include": ["src", "tests", "*.ts", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
