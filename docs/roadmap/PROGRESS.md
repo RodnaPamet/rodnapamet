@@ -11,3 +11,4 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 1.4  | Ratchets                | #1           |
 | 1.5  | Database                | #1           |
 | 2.1  | Tokens, fonts, textures | #1           |
+| 2.2  | Spelling rules (part)   | #1           |

@@ -30,6 +30,7 @@ These cannot be set from code. Until they are, the checks run but do not block a
 3. **Scan for secrets.** Open
    [Advanced Security](https://github.com/RodnaPamet/rodnapamet/settings/security_analysis) and enable
    "Private vulnerability reporting", "Dependabot alerts", "Secret Protection" and "Push protection".
+   "Dependency graph" is on since 21 December 2026; without it the job "New dependencies" fails.
 4. **Workflows of strangers.** Open
    [Actions, general](https://github.com/RodnaPamet/rodnapamet/settings/actions), choose "Require
    approval for all external contributors" and "Read repository contents" for the workflow token.

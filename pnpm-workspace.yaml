@@ -45,3 +45,9 @@ packageExtensions:
     dependencies:
       react: 19.3.0
       react-dom: 19.3.0
+
+# Newer than what Prisma's command line asks for, because its own choices have known security holes.
+# Each line can go once Prisma asks for the same version or a later one.
+overrides:
+  '@prisma/config>effect': 3.22.6 # GHSA-7589-6fvf-x4pw
+  'prisma>mysql2': 3.25.0 # GHSA-f763-mv98-7rv9
