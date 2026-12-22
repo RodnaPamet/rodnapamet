@@ -40,8 +40,8 @@ export interface AccountTexts extends Readonly<
   readonly passwordHint: string;
   readonly done: ReactNode;
   readonly refused: Readonly<Record<Refused, ReactNode>>;
-  /** The page was opened without the link from the letter. */
-  readonly noLink: ReactNode;
+  /** The page was opened without the link from the letter. Only pages that need one have this. */
+  readonly noLink?: ReactNode;
   readonly wrong: Readonly<Record<Field | 'egn', string>>;
 }
 

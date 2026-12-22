@@ -46,6 +46,7 @@ export function Account({
     profile: to(profile),
   };
   const failed = t('failed', { email: OUR_EMAIL });
+  const isFromLetter = way === 'confirm' || way === 'newPassword';
 
   return (
     <>
@@ -69,11 +70,10 @@ export function Account({
           sentTo: t('sentTo'),
           otherAddress: t('otherAddress'),
           done: t.rich(`${way}.done`, links),
-          noLink: t('noLink'),
+          ...(isFromLetter && { noLink: t('noLink') }),
           refused: {
             notYou: t.rich('notYou', links),
-            gone:
-              way === 'confirm' || way === 'newPassword' ? t.rich(`${way}.gone`, links) : failed,
+            gone: isFromLetter ? t.rich(`${way}.gone`, links) : failed,
             tooMany: t('tooMany'),
             failed,
           },

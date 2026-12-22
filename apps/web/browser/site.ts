@@ -52,7 +52,9 @@ export const DEVICES = [
 export const test = plain.extend({
   page: async ({ page, baseURL }, use) => {
     const mistakes: string[] = [];
-    page.on('pageerror', ({ message }) => mistakes.push(message));
+    page.on('pageerror', ({ message }) => {
+      if (!isInterrupted(message, baseURL)) mistakes.push(message);
+    });
     await page.clock.setFixedTime('2026-12-22T09:00:00+02:00');
     await page.route(
       ({ origin }) => origin !== baseURL,
@@ -71,6 +73,15 @@ export const test = plain.extend({
     expect(mistakes, 'errors in the scripts of the page').toEqual([]);
   },
 });
+
+/**
+ * WebKit complains like this when somebody leaves a page that is still waiting for an answer, even
+ * if the page deals with it. Requests to our own server can not fail these checks in any other way.
+ */
+const isInterrupted = (message: string, ours: string | undefined) =>
+  ours !== undefined &&
+  message.startsWith(`/${new URL(ours).host}/`) &&
+  message.endsWith(' due to access control checks.');
 
 function placeholder(asked: URLSearchParams): string {
   const { width, height } = PICTURES.find(({ src }) => src === asked.get('url')) ?? {
