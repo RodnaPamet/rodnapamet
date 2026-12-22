@@ -45,8 +45,11 @@ test('what was written stays when it does not arrive', async ({ page }) => {
 
 test('nobody meets the field that is there for programs', async ({ page }) => {
   await open(page, PAGES.contact.bg);
+  const button = page.getByRole('button', { name: 'Изпрати' });
+  // Until its script works the button is off, and the Tab key would pass it by.
+  await expect(button).toBeEnabled();
   await page.getByLabel('Съобщение').focus();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Изпрати' })).toBeFocused();
+  await expect(button).toBeFocused();
   await expect(page.getByLabel('Остави това поле празно')).toBeHidden();
 });
