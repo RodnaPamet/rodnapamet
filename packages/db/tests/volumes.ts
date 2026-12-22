@@ -83,6 +83,35 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT now() - interval '8 days' * (1 - n / $1::float) AS at) AS moment`,
   },
+  authenticator: {
+    rows: 20_000,
+    why: 'One member in ten, if it is offered well.',
+    sql: `INSERT INTO authenticator (member_id, secret, created_at, confirmed_at, last_step)
+      SELECT pg_temp.member(n), decode(repeat(md5(n::text), 3), 'hex'), now(), now(), 1
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  recovery_code: {
+    rows: 200_000,
+    why: 'Ten for each app.',
+    sql: `INSERT INTO recovery_code (member_id, hash)
+      SELECT pg_temp.member(1 + n / 10), '$test$' || md5(n::text)
+      FROM generate_series(0, $1::integer - 1) AS n`,
+  },
+  half_session: {
+    rows: 2000,
+    why: 'Only a day of members who sign in with an app.',
+    sql: `INSERT INTO half_session (id, created_at, member_id)
+      SELECT pg_temp.new_id(n), now() - interval '1 day' * (1 - n / $1::float), pg_temp.member(n)
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  account_notice: {
+    rows: 1000,
+    why: 'Only a week of members who change something about their second step.',
+    sql: `INSERT INTO account_notice (id, created_at, member_id, kind, told_at)
+      SELECT pg_temp.new_id(n), at, pg_temp.member(n), 'app_added', at
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT now() - interval '7 days' * (1 - n / $1::float) AS at) AS moment`,
+  },
   identity_code: {
     rows: 1000,
     why: 'Only a day of those whose address the provider does not vouch for.',

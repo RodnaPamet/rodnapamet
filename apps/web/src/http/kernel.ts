@@ -81,8 +81,8 @@ export interface Browser {
   readonly ticket: string | undefined;
   /** Gives it a ticket for such a visit. */
   readonly giveTicket: (ticket: string) => void;
-  /** Notes that whoever uses it has proved that this address is theirs. */
-  readonly remember: (address: string) => void;
+  /** Notes that whoever uses it has proved that these addresses are theirs. */
+  readonly remember: (...addresses: readonly string[]) => void;
 }
 
 /** What Next calls. The contract stays readable, so that a test can compare it with the folder. */
@@ -190,8 +190,8 @@ async function answer<C extends Contract, V extends Viewer>(
       giveTicket: (ticket) => {
         cookies.push(ticketCookie(request, ticket));
       },
-      remember: (address) => {
-        cookies.push(knownCookie(request, ports.secret(), address));
+      remember: (...addresses) => {
+        cookies.push(knownCookie(request, ports.secret(), addresses));
       },
     };
     // A member always has a session, but the compiler can not see that the two come together.

@@ -1,4 +1,5 @@
 import type { LinkAndPassword, NewPasswordWish } from '@rodnapamet/contracts';
+import { TAKE_BACK_DAYS } from '@rodnapamet/domain';
 import { holdMemberOf, takeBack } from './former-contact.ts';
 import { hashPassword } from './hash.ts';
 import { askForProof, openLink, useUp, type AccountTools } from './links.ts';
@@ -10,7 +11,9 @@ export const wishForPassword = (wish: NewPasswordWish, tools: AccountTools): Pro
 /**
  * Whoever knew the old password is signed out everywhere, and so is everybody else. If the address or the
  * telephone was changed in the last days, that is undone too: this is how members get their account back
- * from somebody who has taken it. Answers with the address that the link has proved.
+ * from somebody who has taken it. So does an authenticator app that was added in these days, because it
+ * would shut the member out. An older one stays: whoever has the mailbox does not get past it. Answers
+ * with the address that the link has proved.
  */
 export async function replacePassword(
   { token, password }: LinkAndPassword,
@@ -26,11 +29,13 @@ export async function replacePassword(
     await tx.addressProof.deleteMany({ where: { email, purpose } });
     const member = await holdMemberOf(tx, email, now);
     const memberId = member.id;
-    // The password first. Whoever signs in with the old one at this moment waits for us here, and is
-    // then refused: see signIn.
     await setPassword(tx, memberId, hash, now);
     await tx.session.deleteMany({ where: { memberId } });
     await tx.contactCode.deleteMany({ where: { memberId } });
+    const lately = { gt: new Date(now.getTime() - TAKE_BACK_DAYS * 86_400_000) };
+    await tx.authenticator.deleteMany({
+      where: { memberId, OR: [{ confirmedAt: null }, { confirmedAt: lately }] },
+    });
     await takeBack(tx, member, email, now);
   });
   return { email };

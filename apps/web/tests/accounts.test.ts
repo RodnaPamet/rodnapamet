@@ -3,7 +3,7 @@ import * as api from '@rodnapamet/contracts';
 import type { Task } from '@rodnapamet/contracts/task';
 import { answerProof, sendContactCode } from '@rodnapamet/core/accounts/letters';
 import { sendPhoneCode, textContactCode } from '@rodnapamet/core/accounts/texts';
-import { memoryPost, memorySms } from '@rodnapamet/core/testing';
+import { memoryPost, memorySms, shownByApp } from '@rodnapamet/core/testing';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { connect, useDatabase } from './connect.ts';
@@ -29,6 +29,10 @@ beforeEach(async () => {
   vi.spyOn(process.stdout, 'write').mockReturnValue(true);
   vi.stubEnv('RATE_LIMIT_SECRET', 'also only for this test, and long enough');
   vi.stubEnv('LINK_SECRET', LINK_SECRET);
+  vi.stubEnv(
+    'SECOND_STEP_KEYS',
+    'for apps, and only for this test, and long enough'.replaceAll(' ', '-'),
+  );
   database = await testDatabase();
   useDatabase(database);
 });
@@ -236,6 +240,7 @@ describe('with what a member signs in', () => {
       email: OTHER,
       phone: null,
       hasPassword: true,
+      secondStep: null,
       canChangeUntil: expect.stringMatching(/^\d{4}-.*Z$/u) as string,
     });
     const credentials = { email: OTHER, password: PASSWORD };
@@ -301,6 +306,69 @@ describe('with what a member signs in', () => {
       ask(api.askForContactCode, { body: { id: randomUUID(), kind: 'email', email: OTHER } });
     for (let time = 1; time <= 5; time += 1) await wish(ana);
     await expect(wish(boris)).rejects.toMatchObject({ code: 'rate_limited' });
+  });
+});
+
+describe('a member with an authenticator app', () => {
+  const credentials = { email: EMAIL, password: PASSWORD };
+
+  /** Turns the second step on. The app shows its next code, because each code counts once. */
+  async function addApp(ask: api.Client) {
+    const { key } = await ask(api.addAuthenticator);
+    const shown = (later = 0) => shownByApp(key, new Date(Date.now() + later));
+    const { recoveryCodes } = await ask(api.confirmAuthenticator, { body: { code: shown() } });
+    return { recoveryCodes, next: () => shown(30_000) };
+  }
+
+  /** What the first step brings. */
+  const half = (answer: Promise<unknown>) =>
+    answer.then(
+      () => undefined,
+      (error: unknown) => (error as api.Refusal).details.secondStep?.id,
+    );
+
+  it('signs in with two steps', async () => {
+    const atHome = await join();
+    const { next } = await addApp(atHome);
+    const { ask, last } = connect({ 'user-agent': FIREFOX });
+
+    const id = await half(ask(api.signIn, { body: credentials }));
+    expect(last()?.status).toBe(401);
+    expect(last()?.headers.getSetCookie()).toEqual([]);
+    await expect(ask(api.listSessions)).rejects.toMatchObject(refused);
+
+    expect(await ask(api.finishSignIn, { body: { id: String(id), code: next() } })).toEqual({});
+    expect(
+      last()
+        ?.headers.getSetCookie()
+        .map((cookie) => cookie.split('=', 1).join()),
+    ).toEqual(['__Host-session', '__Host-known']);
+    expect(await devicesOf(ask)).toHaveLength(2);
+  });
+
+  it('does so in the app on the telephone too', async () => {
+    const { recoveryCodes } = await addApp(await join());
+    const device = 'Телефонът на Ана';
+    const { ask } = connect();
+    const id = await half(ask(api.signInWithApp, { body: { ...credentials, device } }));
+
+    const body = { id: String(id), code: recoveryCodes[0] ?? '', device };
+    const { token } = await ask(api.finishSignInInApp, { body });
+    expect(await devicesOf(app(token))).toContainEqual([device, true]);
+    const { secondStep } = await app(token)(api.getAccount);
+    expect(secondStep).toMatchObject({ recoveryCodesLeft: 9 });
+  });
+
+  it('can get new recovery codes, and can do without the app again', async () => {
+    const ask = await join();
+    const { recoveryCodes: old } = await addApp(ask);
+    const { recoveryCodes } = await ask(api.renewRecoveryCodes);
+    expect(recoveryCodes).toHaveLength(10);
+    expect(recoveryCodes).not.toEqual(old);
+
+    expect(await ask(api.removeAuthenticator)).toEqual({});
+    expect(await ask(api.getAccount)).toMatchObject({ secondStep: null });
+    expect(await browser()(api.signIn, { body: credentials })).toEqual({});
   });
 });
 

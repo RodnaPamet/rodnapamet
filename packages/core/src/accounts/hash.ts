@@ -19,6 +19,29 @@ export async function hashPassword(password: string): Promise<string> {
   return written(salt, await hashWith(password, salt, COST, HASH_BYTES));
 }
 
+/**
+ * Hashes for words that belong together. They share their salt, so that one calculation tells which of
+ * them somebody has typed. Chance has to make the words: two that are the same would show it.
+ */
+export async function hashTogether(words: readonly string[]): Promise<readonly string[]> {
+  const salt = randomBytes(SALT_BYTES);
+  const hashes: string[] = [];
+  // One after another, because each of them needs so much memory.
+  for (const word of words)
+    hashes.push(written(salt, await hashWith(word, salt, COST, HASH_BYTES)));
+  return hashes;
+}
+
+/** The hash of this word among those that were made together, or nothing. */
+export async function whichIs(
+  word: string,
+  hashes: readonly string[],
+): Promise<string | undefined> {
+  const { salt, expected, ...cost } = read(hashes[0] ?? NOBODY);
+  const hash = await hashWith(word, salt, cost, expected.length);
+  return hashes.find((text) => timingSafeEqual(hash, read(text).expected));
+}
+
 /** The hash of no password at all. */
 const NOBODY = written(randomBytes(SALT_BYTES), randomBytes(HASH_BYTES));
 

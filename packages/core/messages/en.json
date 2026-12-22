@@ -61,11 +61,36 @@
     "formerAddress": {
       "subject": "Your address belonged to another account",
       "text": "Hello!\n\nSomebody, probably you, wants to join RodnaPamet with this address. Until a few days ago it opened another account, so it cannot open a new one yet.\n\nIf that account is yours and you did not change its address, take it back with a new password:\n{forgotten}\n\nIf you want a new account, try again in {days} days or answer this letter.\n\nRodnaPamet\n"
+    },
+    "appAdded": {
+      "subject": "Your sign-in has a second step",
+      "text": "Hello!\n\nTo sign in to your RodnaPamet account you now need a code from an app on your phone as well. On your other devices you will have to sign in again.\n\nKeep your recovery codes in a safe place. They let you in if you lose the phone.\n\nIf you did not want this, choose a new password here within {days} days:\n{forgotten}\n\nThat turns the second step off and signs everybody else out of your account.\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
+    },
+    "appRemoved": {
+      "subject": "The second step is off",
+      "text": "Hello!\n\nTo sign in to your RodnaPamet account you no longer need a code from an app. The recovery codes do not work any more either.\n\nIf you wanted this, you do not have to do anything.\n\nIf you did not, ask for a new password at once here:\n{forgotten}\n\nThen turn the second step on again.\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
+    },
+    "codesRenewed": {
+      "subject": "You have new recovery codes",
+      "text": "Hello!\n\nNew recovery codes have just been made in your RodnaPamet account. The old ones no longer work.\n\nIf you wanted this, you do not have to do anything.\n\nIf you did not, ask for a new password at once here:\n{forgotten}\n\nThen make new codes once more.\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
+    },
+    "codeUsed": {
+      "subject": "Signed in with a recovery code",
+      "text": "Hello!\n\nSomebody, probably you, has just signed in to your RodnaPamet account with a recovery code. That code no longer works. Codes left: {left}.\n\nIf there are only a few, make new ones on the page “Ways to sign in” in your profile.\n\nIf it was not you, ask for a new password at once here:\n{forgotten}\n\nThen make new recovery codes.\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
+    },
+    "codesMissed": {
+      "subject": "Several wrong codes at sign-in",
+      "text": "Hello!\n\nSomebody passed the first step of the sign-in to your RodnaPamet account, but then typed a wrong code several times. Nobody gets in without the right code.\n\nIf it was you, try again or use a recovery code.\n\nIf it was not you, somebody may know your password. Choose a new one here:\n{forgotten}\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
     }
   },
   "phone": {
     "code": "Your RodnaPamet code: {code}. It works for {minutes} minutes. Do not tell it to anybody.\n\n@{site} #{code}",
     "phoneRemoved": "This number no longer opens your RodnaPamet account. Not what you wanted? Write to us: {team}",
-    "emailAdded": "An e-mail address was added to your RodnaPamet account. Not what you wanted? Write to us: {team}"
+    "emailAdded": "An e-mail address was added to your RodnaPamet account. Not what you wanted? Write to us: {team}",
+    "appAdded": "To sign in to your RodnaPamet account you now need a code from an app too. Not what you wanted? Write to us: {team}",
+    "appRemoved": "To sign in to your RodnaPamet account you no longer need a code from an app. Not what you wanted? Write to us: {team}",
+    "codesRenewed": "Your RodnaPamet account has new recovery codes. Not what you wanted? Write to us: {team}",
+    "codeUsed": "Somebody signed in to your RodnaPamet account with a recovery code. Not you? Write to us: {team}",
+    "codesMissed": "Somebody typed wrong codes to sign in to your RodnaPamet account. Not you? Write to us: {team}"
   }
 }

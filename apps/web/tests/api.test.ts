@@ -17,6 +17,7 @@ beforeEach(() => {
   vi.spyOn(process.stdout, 'write').mockReturnValue(true);
   vi.stubEnv('RATE_LIMIT_SECRET', 'only for this test, and long enough for it');
   vi.stubEnv('LINK_SECRET', 'also only for this test, and long enough for it');
+  vi.stubEnv('SECOND_STEP_KEYS', 'only-for-this-test-and-long-enough-for-it');
 });
 
 describe('every address of the API', () => {

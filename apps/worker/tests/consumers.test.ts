@@ -57,7 +57,19 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'text-contact-code': async (db) => example(await contactCode(db, { phone: '+359881234567' })),
   'tell-of-new-contact': async (db) => example(await formerContact(db)),
   'text-of-new-contact': async (db) => example(await formerContact(db)),
+  'tell-of-second-step': async (db) => example(await accountNotice(db, await member(db))),
+  'text-of-second-step': async (db) =>
+    example(await accountNotice(db, await member(db, { phone: '+359881234567' }))),
 };
+
+async function accountNotice(db: TestDatabase, memberId: string) {
+  const id = randomUUID();
+  const createdAt = testTools().clock.now();
+  await db.withSystem('Prepare a test', (tx) =>
+    tx.accountNotice.createMany({ data: { id, memberId, createdAt, kind: 'code_used' } }),
+  );
+  return id;
+}
 
 async function contactCode(db: TestDatabase, contact: Contact) {
   const memberId = await memberWithNewPassword(db);
@@ -82,16 +94,22 @@ async function formerContact(db: TestDatabase) {
   return id;
 }
 
-async function memberWithNewPassword(db: TestDatabase) {
+async function member(db: TestDatabase, contact: Contact = { email: 'ana@example.org' }) {
   const id = randomUUID();
-  const now = testTools().clock.now();
-  await db.withSystem('Prepare a test', async (tx) => {
-    await tx.member.createMany({
-      data: { id, createdAt: now, email: 'ana@example.org', language: 'bg' },
-    });
-    await tx.password.createMany({ data: { memberId: id, hash: '$argon2id$', changedAt: now } });
-  });
+  const createdAt = testTools().clock.now();
+  await db.withSystem('Prepare a test', (tx) =>
+    tx.member.createMany({ data: { id, createdAt, language: 'bg', ...contact } }),
+  );
   return id;
+}
+
+async function memberWithNewPassword(db: TestDatabase) {
+  const memberId = await member(db);
+  const changedAt = testTools().clock.now();
+  await db.withSystem('Prepare a test', (tx) =>
+    tx.password.createMany({ data: { memberId, hash: '$argon2id$', changedAt } }),
+  );
+  return memberId;
 }
 
 async function contactMessage(db: TestDatabase) {

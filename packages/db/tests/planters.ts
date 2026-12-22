@@ -94,6 +94,35 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [randomUUID(), member.id],
     );
   },
+  authenticator: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO authenticator (member_id, secret, created_at, confirmed_at, last_step)
+       VALUES ($1, 'sealed', now(), now(), 1)`,
+      [member.id],
+    );
+  },
+  recovery_code: async (db, member) => {
+    await PLANTERS['authenticator']?.(db, member);
+    await db.admin.query(`INSERT INTO recovery_code (member_id, hash) VALUES ($1, '$test$')`, [
+      member.id,
+    ]);
+  },
+  half_session: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO half_session (id, created_at, member_id) VALUES ($1, now(), $2)`,
+      [randomUUID(), member.id],
+    );
+  },
+  account_notice: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO account_notice (id, created_at, member_id, kind)
+       VALUES ($1, now(), $2, 'app_added')`,
+      [randomUUID(), member.id],
+    );
+  },
   identity_code: (db, { id }) =>
     db.admin.query(
       `INSERT INTO identity_code (id, created_at, provider, subject, email, language)

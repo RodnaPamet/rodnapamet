@@ -1,8 +1,9 @@
 import { Refusal, type Credentials } from '@rodnapamet/contracts';
-import type { Database } from '@rodnapamet/db';
+import { holdMember, type Database } from '@rodnapamet/db';
 import type { Clock } from '../clock.ts';
+import { enter, entered } from './entrance.ts';
 import { isPassword } from './hash.ts';
-import { beginSession, type Device, type NewSession } from './session.ts';
+import type { Device, NewSession } from './session.ts';
 
 export interface SignInTools {
   readonly database: Pick<Database, 'withSystem'>;
@@ -23,11 +24,12 @@ export async function signIn(
   );
   const isRight = await isPassword(password, known?.hash);
   if (!known || !isRight) throw new Refusal('unauthenticated');
-  return database.withSystem('Sign in', async (tx) => {
-    // Changes nothing, but holds the password: a new one that is set at this moment comes before us,
-    // and then we stop here, or after us, and then it ends our session too.
-    const { count } = await tx.password.updateMany({ where: known, data: { hash: known.hash } });
-    if (count === 0) throw new Refusal('unauthenticated');
-    return beginSession(tx, known.memberId, device, clock.now());
+  const entrance = await database.withSystem('Sign in', async (tx) => {
+    // A new password that is set at this moment comes before us, and then we stop here, or after us, and
+    // then it ends our session too.
+    await holdMember(tx, { id: known.memberId });
+    if ((await tx.password.count({ where: known })) === 0) throw new Refusal('unauthenticated');
+    return enter(tx, known.memberId, device, clock.now());
   });
+  return entered(entrance);
 }

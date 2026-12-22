@@ -95,8 +95,9 @@ describe('the program', { timeout: 20_000 }, () => {
     const ended = Promise.all([text(program.stdout), text(program.stderr), once(program, 'exit')]);
     return { program, ended };
   };
+  const onlyForTheSite = ['RATE_LIMIT_SECRET', 'SECOND_STEP_KEYS'];
   const onServer = Object.fromEntries(
-    Object.entries(SERVER_SETTINGS).filter(([name]) => name !== 'RATE_LIMIT_SECRET'),
+    Object.entries(SERVER_SETTINGS).filter(([name]) => !onlyForTheSite.includes(name)),
   );
 
   it('ends by itself when the server asks', async () => {

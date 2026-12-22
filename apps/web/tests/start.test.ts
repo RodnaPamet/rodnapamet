@@ -32,6 +32,7 @@ it.each([
   'SYSTEM_DATABASE_URL',
   'RATE_LIMIT_SECRET',
   'LINK_SECRET',
+  'SECOND_STEP_KEYS',
   'SITE_URL',
 ])('does not start on a server without %s', async (name) => {
   expect(await start({ ...onServer, [name]: '' })).toContain(`  ${name} is missing.\n`);

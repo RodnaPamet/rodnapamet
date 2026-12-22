@@ -1,5 +1,6 @@
 export { CODE_MINUTES, NUMBER_DAYS } from './accounts/code.ts';
 export { isGuessable, PASSWORD_LENGTH } from './accounts/password.ts';
+export { newRecoveryCode, RECOVERY_CODES, recoveryCodeIn } from './accounts/recovery-code.ts';
 export {
   deviceOf,
   FRESH_MINUTES,

@@ -252,11 +252,19 @@ describe('tidying', () => {
     await PLANTERS['contact_message']?.(db, newMember());
     await db.admin.query(`UPDATE contact_message SET created_at = now() - interval '31 days'`);
     await PLANTERS['contact_message']?.(db, newMember());
-    for (const proof of ['address_proof', 'phone_code', 'identity_code', 'contact_code']) {
+    const proofs = ['address_proof', 'phone_code', 'identity_code', 'contact_code', 'half_session'];
+    for (const proof of proofs) {
       await PLANTERS[proof]?.(db, newMember());
       await db.admin.query(`UPDATE ${proof} SET created_at = now() - interval '25 hours'`);
       await PLANTERS[proof]?.(db, newMember());
     }
+    await PLANTERS['account_notice']?.(db, newMember());
+    await db.admin.query(`UPDATE account_notice SET created_at = now() - interval '8 days'`);
+    await PLANTERS['account_notice']?.(db, newMember());
+    await PLANTERS['authenticator']?.(db, newMember());
+    await db.admin.query(`UPDATE authenticator SET confirmed_at = NULL, last_step = NULL`);
+    await PLANTERS['authenticator']?.(db, newMember());
+    await db.admin.query(`UPDATE authenticator SET created_at = now() - interval '25 hours'`);
     await PLANTERS['former_contact']?.(db, newMember());
     await db.admin.query(`UPDATE former_contact SET until = now() - interval '25 hours'`);
     await PLANTERS['former_contact']?.(db, newMember());
@@ -272,10 +280,12 @@ describe('tidying', () => {
     ]);
     expect((await db.admin.query('SELECT key FROM idempotency_key')).rowCount).toBe(0);
     expect((await db.admin.query('SELECT id FROM contact_message')).rowCount).toBe(1);
-    expect((await db.admin.query('SELECT id FROM address_proof')).rowCount).toBe(1);
-    expect((await db.admin.query('SELECT id FROM phone_code')).rowCount).toBe(1);
-    expect((await db.admin.query('SELECT id FROM identity_code')).rowCount).toBe(1);
-    expect((await db.admin.query('SELECT id FROM contact_code')).rowCount).toBe(1);
+    for (const kept of [...proofs, 'account_notice']) {
+      expect([kept, (await db.admin.query(`SELECT id FROM ${kept}`)).rowCount]).toEqual([kept, 1]);
+    }
+    expect(
+      (await db.admin.query('SELECT confirmed_at IS NULL AS open FROM authenticator')).rows,
+    ).toEqual([{ open: false }]);
     expect((await db.admin.query('SELECT id FROM former_contact')).rowCount).toBe(1);
     expect((await db.admin.query('SELECT id FROM session')).rowCount).toBe(0);
   });

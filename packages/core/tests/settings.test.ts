@@ -21,12 +21,16 @@ const PROGRAMS: readonly [
   (environment: Environment) => SiteSettings | WorkerSettings,
   readonly (keyof typeof DEVELOPMENT)[],
 ][] = [
-  ['the site', siteSettings, [...DATABASES, 'RATE_LIMIT_SECRET', 'LINK_SECRET', 'SITE_URL']],
+  [
+    'the site',
+    siteSettings,
+    [...DATABASES, 'RATE_LIMIT_SECRET', 'LINK_SECRET', 'SECOND_STEP_KEYS', 'SITE_URL'],
+  ],
   [
     'the worker',
     workerSettings,
     (Object.keys(DEVELOPMENT) as (keyof typeof DEVELOPMENT)[]).filter(
-      (name) => !['RATE_LIMIT_SECRET', 'STAGING_SMS_MAILBOX'].includes(name),
+      (name) => !['RATE_LIMIT_SECRET', 'SECOND_STEP_KEYS', 'STAGING_SMS_MAILBOX'].includes(name),
     ),
   ],
 ];
@@ -141,6 +145,18 @@ describe('a server', () => {
   it.each(['RATE_LIMIT_SECRET', 'LINK_SECRET'])('refuses a short %s', (name) => {
     expect(problemsOf(() => siteSettings({ ...ALL, [name]: PASSWORD }))).toEqual([
       `${name} is shorter than 32 characters.`,
+    ]);
+  });
+
+  it('takes several keys for the apps, the newest first', () => {
+    const [newer, older] = ['b'.repeat(32), 'a'.repeat(32)];
+    const keysOf = (SECOND_STEP_KEYS: string) =>
+      siteSettings({ ...ALL, SECOND_STEP_KEYS }).secondStepKeys;
+
+    expect(keysOf(older)).toEqual([older]);
+    expect(keysOf(`${newer} ${older}`)).toEqual([newer, older]);
+    expect(problemsOf(() => keysOf(`${newer} short`))).toEqual([
+      'SECOND_STEP_KEYS has a key shorter than 32 characters.',
     ]);
   });
 

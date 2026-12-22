@@ -5,6 +5,7 @@ import en from '../../messages/en.json' with { type: 'json' };
 import type { Clock } from '../clock.ts';
 import { fill } from '../fill.ts';
 import type { Sms } from '../sms.ts';
+import { NOTICES } from './notices.ts';
 import { liveSince } from './phone-code.ts';
 import { codeFor, type Call } from './tokens.ts';
 
@@ -76,6 +77,26 @@ export async function textOfNewContact(
   }
   await database.withSystem('Note that a former telephone knows of a change', (tx) =>
     tx.formerContact.updateMany({ where: { id }, data: { textedAt: clock.now() } }),
+  );
+}
+
+/** Tells members who have only a telephone. The others get a letter, which can say more. */
+export async function textOfSecondStep(
+  id: string,
+  { database, sms, clock, teamMailbox }: TextTools,
+): Promise<void> {
+  const notice = await database.withSystem('Read whose telephone hears of the second step', (tx) =>
+    tx.accountNotice.findUnique({
+      where: { id, toldAt: null, member: { email: null } },
+      select: { kind: true, member: { select: { phone: true, language: true } } },
+    }),
+  );
+  if (!notice?.member.phone) return;
+  const { kind, member } = notice;
+  const text = fill(TEXTS[member.language][NOTICES[kind]], { team: teamMailbox });
+  await sms.send({ id: `${id}.text`, to: notice.member.phone, text });
+  await database.withSystem('Note that a telephone knows of the second step', (tx) =>
+    tx.accountNotice.updateMany({ where: { id }, data: { toldAt: clock.now() } }),
   );
 }
 

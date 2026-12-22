@@ -3,28 +3,28 @@
 One row per step that has a pull request. Status is not written here: read it from GitHub, for example
 `gh api repos/RodnaPamet/rodnapamet/pulls/<number> --jq .state`.
 
-| Step | Title                   | Pull request |
-| ---- | ----------------------- | ------------ |
-| 1.1  | Monorepo and toolchain  | #1           |
-| 1.2  | Continuous integration  | #1           |
-| 1.3  | Coverage gate           | #1           |
-| 1.4  | Ratchets                | #1           |
-| 1.5  | Database                | #1           |
-| 1.6  | HTTP kernel, contracts  | #3           |
-| 1.7  | Jobs and outbox         | #4           |
-| 1.8  | Storage, mail, settings | #5           |
-| 1.9  | Test bench              | #6, #7       |
-| 1.10 | Staging (part)          | #8, #19      |
-| 2.1  | Tokens, fonts, textures | #1           |
-| 2.2  | Languages and spelling  | #1, #2       |
-| 2.3  | Core components (part)  | #2           |
-| 2.4  | Home page (part)        | #2           |
-| 2.5  | Pages, old addresses    | #9           |
-| 2.6  | Patterns, new sections  | #10, #11     |
-| 2.7  | Supporters, contact     | #12          |
-| 2H   | Hardening               | #13          |
-| 3.1  | Sign-in (part)          | #14 to #18   |
-| 3.2  | Safer sign-in (part)    | #20, #24     |
+| Step | Title                   | Pull request  |
+| ---- | ----------------------- | ------------- |
+| 1.1  | Monorepo and toolchain  | #1            |
+| 1.2  | Continuous integration  | #1            |
+| 1.3  | Coverage gate           | #1            |
+| 1.4  | Ratchets                | #1            |
+| 1.5  | Database                | #1            |
+| 1.6  | HTTP kernel, contracts  | #3            |
+| 1.7  | Jobs and outbox         | #4            |
+| 1.8  | Storage, mail, settings | #5            |
+| 1.9  | Test bench              | #6, #7        |
+| 1.10 | Staging (part)          | #8, #19       |
+| 2.1  | Tokens, fonts, textures | #1            |
+| 2.2  | Languages and spelling  | #1, #2        |
+| 2.3  | Core components (part)  | #2            |
+| 2.4  | Home page (part)        | #2            |
+| 2.5  | Pages, old addresses    | #9            |
+| 2.6  | Patterns, new sections  | #10, #11      |
+| 2.7  | Supporters, contact     | #12           |
+| 2H   | Hardening               | #13           |
+| 3.1  | Sign-in (part)          | #14 to #18    |
+| 3.2  | Safer sign-in (part)    | #20, #24, #25 |
 
 What the steps marked "part" still need:
 
@@ -39,8 +39,9 @@ What the steps marked "part" still need:
 - 2H: VoiceOver, TalkBack and the keyboard, each tried by a person: [2H.md](../hardening/2H.md).
 - 3.1: the buttons for Google and Apple, once there are keys for both (`docs/settings.md`). The old form also
   asked for a name: it comes back with the profile itself, in 3.3, because nothing shows a name before that.
-- 3.2: the authenticator app with recovery codes, passkeys, and the written way back into a lost account. It
-  has to help the next owner of a number whose old account has nothing else (ADR 0012).
+- 3.2: the pages for the authenticator app, passkeys, and the written way back into a lost account. It has to
+  help the next owner of a number whose old account has nothing else, and whoever has lost the app and all
+  recovery codes (ADR 0012).
 - 2.7: the proof on staging follows with 1.10.
 
 What later steps must not forget:

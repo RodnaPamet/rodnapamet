@@ -12,10 +12,11 @@ const providers = once(() => {
   return openProviders({ keys, returnTo: siteUrl + returnFromProvider.path, clock: systemClock });
 });
 
-const tools = (): accounts.VisitTools & accounts.SessionTools => ({
+const tools = (): accounts.VisitTools & accounts.SecondStepTools & accounts.SessionTools => ({
   database: openedDatabase(),
   clock: systemClock,
   linkSecret: settings().linkSecret,
+  secondStepKeys: settings().secondStepKeys,
   providers: providers(),
 });
 
@@ -35,6 +36,7 @@ export const replacePassword = withTools(accounts.replacePassword);
 export const signIn = withTools(accounts.signIn);
 export const wishForCode = withTools(accounts.wishForCode);
 export const signInWithCode = withTools(accounts.signInWithCode);
+export const finishSignIn = withTools(accounts.finishSignIn);
 export const goToProvider = withTools(accounts.goToProvider);
 export const signInWithProvider = withTools(accounts.signInWithProvider);
 export const signInWithMailedCode = withTools(accounts.signInWithMailedCode);
@@ -47,3 +49,7 @@ export const wishForContact = withTools(accounts.wishForContact);
 export const changeContact = withTools(accounts.changeContact);
 export const removeContact = withTools(accounts.removeContact);
 export const changePassword = withTools(accounts.changePassword);
+export const startApp = withTools(accounts.startApp);
+export const confirmApp = withTools(accounts.confirmApp);
+export const removeApp = withTools(accounts.removeApp);
+export const renewRecoveryCodes = withTools(accounts.renewRecoveryCodes);

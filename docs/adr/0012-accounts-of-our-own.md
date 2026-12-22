@@ -24,7 +24,7 @@ We would have switched off or replaced most of it, and then followed the repairs
 ## Decision
 
 - **Rules, use cases and tables are ours**, in the usual places: `packages/domain/src/accounts`,
-  `packages/core/src/accounts` and nine tables.
+  `packages/core/src/accounts` and thirteen tables.
 - **Cryptography is not.** Argon2id, HMAC and random numbers come from Node. What Google, Apple and passkeys
   need will come from small libraries for exactly that (`jose`, `@simplewebauthn/server`).
 - **An address is proved before there is an account.** Until then only a wish is kept, for a day. The link in
@@ -89,6 +89,26 @@ We would have switched off or replaced most of it, and then followed the repairs
     counts, because whoever had the address before a thief is not the thief.
   - Until those days are over nobody else can use the old address or number for an account. The page says so,
     and only to whoever has just proved that it is theirs.
+- **Members can ask for a second step: a code from an authenticator app** (step 3.2). Then a stolen password, a
+  read letter and a moved telephone number each open nothing alone.
+  - It works with every app that knows RFC 6238, so nobody needs one of a certain company. The code is ours,
+    after the one in inflect-compliance, because it is thirty lines around an HMAC from Node. The tests hold
+    the examples of the RFC against it. The QR code is drawn by `uqr`, on our server, so no page of ours loads
+    a picture from elsewhere.
+  - Each way in stops at the same place and gives an id. This id, together with a code, begins the session. It
+    lives for ten minutes and takes five tries.
+  - Ten recovery codes come with it. Each works once and is shown once: the database holds them only as
+    argon2id, as it holds passwords. A letter says when one was used.
+  - Every code from the app counts once, also if somebody reads it over a shoulder.
+  - Ten wrong codes in a day are the end for that day, because a code is only one of a million. Recovery
+    codes still work then, so nobody can shut a member out in this way. The member hears that somebody has
+    their first step.
+  - Turning it on or off and making new recovery codes needs a fresh sign-in, and the member hears of each.
+    Turning it on signs the other devices out.
+  - A new password by letter does not turn it off, or the mailbox would be enough again. Only an app that is
+    less than 7 days old goes with it: a thief could have added that one to shut the member out.
+  - The secret of each app is encrypted with a key that is not in the database (`SECOND_STEP_KEYS`), and
+    bound to its member. A copy of the database lets nobody make codes.
 - **Google and Apple only tell us who somebody is.** We ask them for an address and nothing else, and keep
   no key to anything there. What they say counts after `jose` has checked its signature against their keys,
   for whom it is, its age and that it belongs to this visit.
@@ -127,6 +147,10 @@ We would have switched off or replaced most of it, and then followed the repairs
   need another way through that wall (phase 7).
 - A text message is the weakest of our ways in: numbers are moved to another card by deceit. Nothing here
   helps against that while the number still counts.
+- Whoever loses the app and all recovery codes writes to our team. Until the last part of step 3.2 is written
+  the team has no way to help them.
+- Without `SECOND_STEP_KEYS` only recovery codes open the accounts with an app. The key belongs in the backup
+  of the settings, away from that of the database.
 - The 90 days are our assumption. We found no rule or promise that says how long an operator in Bulgaria waits
   before it gives a number away. If one waits less, the next owner gets in without a question.
 - The next owner of a number can lie and say that the old account is theirs, if it has nothing but the number.

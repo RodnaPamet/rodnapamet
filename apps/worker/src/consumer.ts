@@ -4,8 +4,14 @@ import {
   sendIdentityCode,
   tellOfNewContact,
   tellOfNewPassword,
+  tellOfSecondStep,
 } from '@rodnapamet/core/accounts/letters';
-import { sendPhoneCode, textContactCode, textOfNewContact } from '@rodnapamet/core/accounts/texts';
+import {
+  sendPhoneCode,
+  textContactCode,
+  textOfNewContact,
+  textOfSecondStep,
+} from '@rodnapamet/core/accounts/texts';
 import type { Clock } from '@rodnapamet/core/clock';
 import { acknowledge, handOver } from '@rodnapamet/core/contact';
 import type { FileStore } from '@rodnapamet/core/files';
@@ -97,5 +103,15 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'text-of-new-contact',
     events: ['contact.changed'],
     handle: ({ about }, context) => textOfNewContact(about, context),
+  },
+  {
+    name: 'tell-of-second-step',
+    events: ['account_notice.added'],
+    handle: ({ about }, context) => tellOfSecondStep(about, context),
+  },
+  {
+    name: 'text-of-second-step',
+    events: ['account_notice.added'],
+    handle: ({ about }, context) => textOfSecondStep(about, context),
   },
 ];
