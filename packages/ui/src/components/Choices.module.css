@@ -1,0 +1,36 @@
+.choices {
+  width: min(100%, 300px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+
+.choices legend {
+  padding: 0;
+  color: var(--rp-colour-ink-soft);
+}
+
+.choices label {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-height: var(--rp-space-target);
+  padding-block: 9px;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.choices input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 1px 0 0;
+  accent-color: var(--rp-colour-red);
+}
+
+.choices small {
+  display: block;
+  font-size: var(--rp-text-body);
+}

@@ -3,7 +3,7 @@
   margin-inline: auto;
 }
 
-.form fieldset {
+.form > fieldset {
   display: grid;
   justify-items: center;
   gap: 22px;
@@ -23,7 +23,7 @@
   color: var(--rp-colour-ink-soft);
 }
 
-.field input {
+.field :is(input, textarea, select) {
   width: 100%;
   min-height: var(--rp-space-target);
   padding: 4px 2px;
@@ -34,6 +34,31 @@
   color: var(--rp-colour-ink);
   font: inherit;
   font-size: var(--rp-text-lead);
+}
+
+.field textarea {
+  padding: 6px 8px;
+  border: 2px solid var(--rp-colour-ink);
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.field input[type='file'] {
+  padding-block: 10px;
+  border-bottom-style: dashed;
+  font-size: inherit;
+}
+
+.field input[type='file']::file-selector-button {
+  min-height: 36px;
+  margin-right: 12px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--rp-colour-paper-light);
+  color: var(--rp-colour-link-on-pill);
+  font: inherit;
+  cursor: pointer;
 }
 
 .hint,
@@ -47,6 +72,7 @@
 }
 
 .button {
+  display: inline-block;
   width: min(100%, 340px);
   min-height: var(--rp-space-target);
   padding: 10pt;
@@ -56,6 +82,8 @@
   color: var(--rp-colour-white);
   font: inherit;
   font-weight: 700;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
 

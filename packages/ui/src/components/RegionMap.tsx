@@ -20,10 +20,13 @@ export function RegionMap({
   label,
   listLabel,
   regions,
+  mark,
 }: {
   readonly label: string;
   readonly listLabel: string;
   readonly regions: readonly RegionLink[];
+  /** One village or town, where it lies on the drawing. */
+  readonly mark?: { readonly name: string; readonly at: readonly [x: number, y: number] };
 }) {
   const [active, setActive] = useState<string>();
   /** Reached with the keyboard: its edge is drawn once more, because later regions cover it. */
@@ -74,6 +77,11 @@ export function RegionMap({
                 {count}
               </text>
             ),
+        )}
+        {mark && (
+          <g role="img" aria-label={mark.name} className={css['mark']}>
+            <circle cx={mark.at[0]} cy={mark.at[1]} r="13" />
+          </g>
         )}
         {chosen && (
           <text {...at(chosen.centre)} className={css['name']} aria-hidden="true">

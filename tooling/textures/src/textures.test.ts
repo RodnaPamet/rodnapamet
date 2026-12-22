@@ -9,6 +9,7 @@ import { makeTextures } from './make.ts';
 import { clouds, hash } from './noise.ts';
 import { grain, sheet } from './parchment.ts';
 import { makeSigns } from './signs.ts';
+import { border, BORDER_SIZE, star, STAR_SIZE, type Pattern } from './stitches.ts';
 
 function pixel({ width, pixels }: Image, x: number, y: number): number[] {
   return [...pixels.slice((y * width + x) * 4, (y * width + x) * 4 + 4)];
@@ -132,6 +133,21 @@ describe('parchment', () => {
 
   it('has a grain without a seam', () => {
     expectNoSeam(grain(256));
+  });
+});
+
+describe('stitches', () => {
+  it.each([
+    ['border', border, BORDER_SIZE],
+    ['star', star, STAR_SIZE],
+  ] as [string, Pattern, number][])('the %s is the same from every side', (_, pattern, size) => {
+    for (let row = 0; row < size; row += 1) {
+      for (let column = 0; column < size; column += 1) {
+        const stitch = pattern(column, row);
+        expect(pattern(row, column)).toBe(stitch);
+        expect(pattern(size - 1 - column, row)).toBe(stitch);
+      }
+    }
   });
 });
 

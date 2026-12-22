@@ -1,0 +1,66 @@
+.window {
+  height: min(70svh, 640px);
+  min-height: 420px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.plane {
+  position: relative;
+  margin: 0 auto;
+}
+
+.plane svg {
+  position: absolute;
+  max-width: none;
+  fill: none;
+  stroke: var(--rp-colour-ink-soft);
+  stroke-width: 2;
+}
+
+.card {
+  position: absolute;
+  display: grid;
+  align-content: center;
+  padding: 4px 10px 4px 28px;
+  border: 1px solid var(--rp-colour-ink-soft);
+  border-radius: 3px;
+  background: #f8edcb;
+  color: var(--rp-colour-ink);
+  box-shadow: 2px 2px 3px #7779;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.card b {
+  font-size: 1.0625rem;
+  line-height: 1.2;
+}
+
+/* The embroidered edge: one colour for each side of the family. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 3px;
+  width: 18px;
+  mask: url('../../assets/textures/stitch-edge.svg') center / 18px;
+}
+
+.mother::before {
+  background: var(--rp-colour-red-cloth);
+}
+
+.father::before {
+  background: var(--rp-colour-green-cloth);
+}
+
+.card:hover {
+  background: var(--rp-colour-white);
+}
+
+.card[aria-pressed='true'] {
+  outline: 4px solid var(--rp-colour-gold);
+  background: var(--rp-colour-white);
+}

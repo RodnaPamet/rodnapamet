@@ -53,6 +53,13 @@
   font-size: 32px;
 }
 
+.mark circle {
+  fill: var(--rp-colour-red-cloth);
+  stroke: var(--rp-colour-heading);
+  stroke-width: 6;
+  pointer-events: none;
+}
+
 .list {
   margin-top: 10px;
 }

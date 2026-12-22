@@ -2,6 +2,7 @@ import { clothTile, GREEN, RED } from './cloth.ts';
 import { edge, type Edge } from './edge.ts';
 import { toWebp } from './image.ts';
 import { grain, sheet } from './parchment.ts';
+import { border, BORDER_SIZE, star, STAR_SIZE, toSvg } from './stitches.ts';
 
 /** Everything is drawn at twice its size on the page, for sharp screens. */
 const TILE = 1080;
@@ -40,10 +41,14 @@ export async function makeTextures(): Promise<Texture[]> {
     'paper-sheet': [sheet(800, 1200), 80],
     'paper-grain': [grain(256), 60, 40],
   } as const;
-  return Promise.all(
-    Object.entries(images).map(async ([name, [image, quality, alphaQuality]]) => ({
-      name: `${name}.webp`,
-      data: await toWebp(image, quality, alphaQuality),
-    })),
-  );
+  return [
+    ...(await Promise.all(
+      Object.entries(images).map(async ([name, [image, quality, alphaQuality]]) => ({
+        name: `${name}.webp`,
+        data: await toWebp(image, quality, alphaQuality),
+      })),
+    )),
+    { name: 'stitch-edge.svg', data: toSvg(BORDER_SIZE, border) },
+    { name: 'stitch-star.svg', data: toSvg(STAR_SIZE, star) },
+  ];
 }

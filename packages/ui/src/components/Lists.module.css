@@ -1,0 +1,99 @@
+.facts {
+  margin: 1.33em 0 2em;
+  text-align: left;
+}
+
+.facts > div {
+  padding-block: 8px;
+  border-bottom: 1px solid var(--rp-colour-ink-soft);
+}
+
+.facts dt {
+  color: var(--rp-colour-ink-soft);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.rows li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  min-height: 48px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rp-colour-ink-soft);
+}
+
+.rows a {
+  font-size: var(--rp-text-lead);
+}
+
+.rows a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.rows li:hover {
+  background: var(--rp-colour-paper-light);
+}
+
+.end {
+  margin-left: auto;
+}
+
+.window {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table caption {
+  padding-bottom: 10px;
+  font-size: var(--rp-text-lead);
+  font-weight: 700;
+}
+
+.table :is(th, td) {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rp-colour-ink-soft);
+  vertical-align: top;
+}
+
+.table thead th {
+  border-bottom: 2px solid var(--rp-colour-gold);
+  background: url('../../assets/textures/green-cloth.webp') 0 0 / 540px 94px;
+  color: var(--rp-colour-heading);
+  white-space: nowrap;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 24px;
+  margin-block: var(--rp-space-section);
+}
+
+.pager a {
+  display: grid;
+  place-items: center;
+  min-height: var(--rp-space-target);
+}

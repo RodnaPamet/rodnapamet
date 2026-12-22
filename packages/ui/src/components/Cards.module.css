@@ -1,0 +1,99 @@
+.frame {
+  margin: 0 auto;
+}
+
+.frame > :first-child {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border: 2px solid var(--rp-colour-gold);
+  box-shadow: var(--rp-shadow-film);
+}
+
+.frame figcaption {
+  margin-top: 12px;
+  font-style: italic;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  /* Four beside each other, fewer where they would get narrow. */
+  flex: 0 1 max(220px, (100% - 60px) / 4);
+  overflow-wrap: anywhere;
+}
+
+.card a {
+  display: block;
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+/* The whole card can be pressed, and is still one link with a short name. */
+.card a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.card p {
+  margin: 0;
+}
+
+.picture {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border: 2px solid var(--rp-colour-gold);
+  box-shadow: var(--rp-shadow-film);
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.red {
+  background: url('../../assets/textures/red-cloth.webp') 0 0 / 540px 88px;
+}
+
+.green {
+  background: url('../../assets/textures/green-cloth.webp') 0 0 / 540px 94px;
+}
+
+/* On cloth stands the star of the embroideries. */
+.picture:is(.red, .green)::before {
+  content: '';
+  position: absolute;
+  inset: 12% 0 24%;
+  background: var(--rp-colour-heading);
+  mask: url('../../assets/textures/stitch-star.svg') center / contain no-repeat;
+}
+
+.kind {
+  position: absolute;
+  inset: auto 0 0 auto;
+  padding: 2px 12px;
+  border-radius: 14px 0 0;
+  background:
+    url('../../assets/textures/paper-grain.webp') 0 0 / 256px,
+    var(--rp-colour-paper-light);
+  color: var(--rp-colour-link-on-pill);
+}
+
+@media (width < 560px) {
+  .card {
+    flex-basis: 100%;
+  }
+}
