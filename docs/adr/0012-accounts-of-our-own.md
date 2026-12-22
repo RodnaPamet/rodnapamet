@@ -34,7 +34,9 @@ We would have switched off or replaced most of it, and then followed the repairs
   answer the same, and the letter says the rest. Signing in does the same work for an unknown address. A test
   measures the time.
 - **A link carries its own signature** and stands behind the `#` of the address, which browsers do not send to
-  servers. Neither the database nor a log has anything that would open an account.
+  servers. Neither the database nor a log has anything that would open an account. The signature is for the
+  whole wish, with its address and time. The id alone would not do: the sender chooses it, and could use it
+  again for the address of somebody else.
 - **One session per device.** The database keeps the hash of its token. A browser has the token in a cookie
   that scripts can not read and other sites can not use to change anything, an app sends it in a header. A
   session ends after 30 days without a visit (app: 90), and in any case after 180 (app: 365).

@@ -111,6 +111,20 @@ describe('the link in the letter', () => {
     });
   });
 
+  it('belongs to one wish, even if a later one has the same id', async () => {
+    const { letterFor, tools } = await accounts();
+    const id = randomUUID();
+    const wish = { id, password: PASSWORD, language: 'bg' as const };
+    await wishForAccount({ ...wish, email: 'stranger@example.org' }, tools);
+    const token = await letterFor(id);
+    await openAccount({ token, password: PASSWORD }, BROWSER, tools);
+    await wishForAccount({ ...wish, email: EMAIL }, tools);
+
+    await expect(openAccount({ token, password: PASSWORD }, BROWSER, tools)).rejects.toMatchObject({
+      code: 'not_found',
+    });
+  });
+
   it('of the second letter does not open the account again', async () => {
     const { database, wishAccount, tools } = await accounts();
     const first = await wishAccount();

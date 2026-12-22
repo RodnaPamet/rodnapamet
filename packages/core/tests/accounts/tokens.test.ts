@@ -1,6 +1,13 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { hashOfToken, idInLink, linkToken, newSessionToken } from '../../src/accounts/tokens.ts';
+import {
+  hashOfToken,
+  idInLink,
+  isLinkOf,
+  linkToken,
+  newSessionToken,
+  type Wish,
+} from '../../src/accounts/tokens.ts';
 
 describe('the token of a session', () => {
   it('cannot be guessed and goes into a cookie as it is', () => {
@@ -19,22 +26,36 @@ describe('the token of a session', () => {
 
 describe('the token in a link', () => {
   const secret = randomBytes(16).toString('hex');
-  const id = randomUUID();
-  const token = linkToken(secret, 'new_account', id);
+  const wish: Wish = {
+    id: randomUUID(),
+    purpose: 'new_account',
+    email: 'ana@example.org',
+    createdAt: new Date('2027-03-01T08:00:00Z'),
+  };
+  const token = linkToken(secret, wish);
 
   it('says which wish it belongs to', () => {
     expect(token).toMatch(/^[\w-]{64}$/u);
-    expect(idInLink(secret, 'new_account', token)).toBe(id);
+    expect(idInLink(token)).toBe(wish.id);
+    expect(isLinkOf(secret, wish, token)).toBe(true);
   });
 
   it.each([
-    ['for something else', () => idInLink(secret, 'new_password', token)],
-    ['signed by somebody else', () => idInLink(randomUUID(), 'new_account', token)],
-    ['with another id', () => idInLink(secret, 'new_account', `AAAA${token.slice(4)}`)],
-    ['that lost its end', () => idInLink(secret, 'new_account', token.slice(0, -4))],
-    ['that is only an id', () => idInLink(secret, 'new_account', id)],
-    ['that is empty', () => idInLink(secret, 'new_account', '')],
-  ])('is worth nothing %s', (_, read) => {
-    expect(read()).toBeUndefined();
+    ['another thing', { purpose: 'new_password' as const }],
+    ['another address', { email: 'boris@example.org' }],
+    ['another time', { createdAt: new Date('2027-03-01T08:00:00.001Z') }],
+    ['another wish', { id: randomUUID() }],
+  ])('is worth nothing for %s', (_, change) => {
+    expect(isLinkOf(secret, { ...wish, ...change }, token)).toBe(false);
+  });
+
+  it.each([
+    ['signed by somebody else', linkToken(randomUUID(), wish)],
+    ['that lost its end', token.slice(0, -4)],
+    ['that is only an id', wish.id],
+    ['that is empty', ''],
+  ])('is worth nothing %s', (_, wrong) => {
+    expect(isLinkOf(secret, wish, wrong)).toBe(false);
+    expect(idInLink(wrong)).toMatch(/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/u);
   });
 });

@@ -35,7 +35,7 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
   /** What the worker does for one wish. Answers the token in the letter, or nothing if it has none. */
   const letterFor = async (id: string) => {
     await answerProof(id, tools);
-    const letter = post.letters.find((each) => each.id === `${id}.letter`);
+    const letter = post.letters.findLast((each) => each.id === `${id}.letter`);
     return /#(?<token>[\w-]+)/u.exec(letter?.text ?? '')?.groups?.['token'] ?? '';
   };
   const wishAccount = async (email = EMAIL, password = PASSWORD) => {

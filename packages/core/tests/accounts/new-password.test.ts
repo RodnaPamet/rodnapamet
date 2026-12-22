@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { SystemTransaction } from '@rodnapamet/db';
 import { describe, expect, it } from 'vitest';
-import { replacePassword, signIn } from '../../src/accounts/index.ts';
+import { replacePassword, signIn, wishForPassword } from '../../src/accounts/index.ts';
 import { accounts, BROWSER, count, EMAIL, HOUR, PASSWORD, PHONE } from './tools.ts';
 
 const NEW = 'бял божур край реката';
@@ -79,6 +79,26 @@ describe('a new password', () => {
     await join();
 
     for (const token of [randomUUID(), 'A'.repeat(64)]) {
+      await expect(replacePassword({ token, password: NEW }, tools)).rejects.toMatchObject({
+        code: 'not_found',
+      });
+    }
+  });
+
+  it('needs the link of this very wish, not of an earlier one with the same id', async () => {
+    const { join, letterFor, tools, clock } = await accounts();
+    const stranger = 'stranger@example.org';
+    await join();
+    await join(stranger);
+    const id = randomUUID();
+    await wishForPassword({ id, email: stranger, language: 'bg' }, tools);
+    const token = await letterFor(id);
+    await replacePassword({ token, password: NEW }, tools);
+
+    for (const email of [EMAIL, stranger]) {
+      clock.advance(1);
+      await wishForPassword({ id, email, language: 'bg' }, tools);
+
       await expect(replacePassword({ token, password: NEW }, tools)).rejects.toMatchObject({
         code: 'not_found',
       });

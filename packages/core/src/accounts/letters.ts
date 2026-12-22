@@ -63,18 +63,18 @@ export async function answerProof(id: string, tools: LetterTools): Promise<void>
   const proof = await database.withSystem('Read what is asked for an address', async (tx) => {
     const found = await tx.addressProof.findUnique({ where: { id, answeredAt: null } });
     if (!found) return undefined;
-    const { email, purpose, language } = found;
+    const { email } = found;
     const since = new Date(now.getTime() - DAY);
     const letters = await tx.addressProof.count({ where: { email, answeredAt: { gt: since } } });
     const members = await tx.member.count({ where: { email } });
-    return { email, purpose, language, isMember: members > 0, hasEnough: letters >= MOST_LETTERS };
+    return { ...found, isMember: members > 0, hasEnough: letters >= MOST_LETTERS };
   });
   if (!proof) return;
 
   const { email, purpose, language, isMember, hasEnough } = proof;
   if (!hasEnough) {
     const { kind, to }: Answer = ANSWERS[purpose][isMember ? 'member' : 'stranger'];
-    const link = to && `${LETTER_PAGES[language][to]}#${linkToken(linkSecret, purpose, id)}`;
+    const link = to && `${LETTER_PAGES[language][to]}#${linkToken(linkSecret, proof)}`;
     await write(tools, { id: `${id}.letter`, to: email, language, kind, link });
   }
   await database.withSystem('Note that an address has its letter', (tx) =>

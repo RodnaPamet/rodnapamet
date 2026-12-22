@@ -2,7 +2,7 @@ import { Refusal } from '@rodnapamet/contracts';
 import { emit, type Database, type SystemTransaction } from '@rodnapamet/db';
 import { VISITOR } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
-import { idInLink, type LinkPurpose } from './tokens.ts';
+import { idInLink, isLinkOf, type LinkPurpose } from './tokens.ts';
 
 /** How long the link in a letter works. The letters say it too. */
 export const LINK_HOURS: Readonly<Record<LinkPurpose, number>> = {
@@ -48,13 +48,12 @@ export async function openLink(
   token: string,
   { database, clock, linkSecret }: AccountTools,
 ) {
-  const id = idInLink(linkSecret, purpose, token);
-  if (id === undefined) throw new Refusal('not_found');
+  const id = idInLink(token);
   const since = new Date(clock.now().getTime() - LINK_HOURS[purpose] * HOUR);
   const proof = await database.withSystem('Look up what a link is for', (tx) =>
     tx.addressProof.findUnique({ where: { id, purpose, createdAt: { gt: since } } }),
   );
-  if (!proof) throw new Refusal('not_found');
+  if (!proof || !isLinkOf(linkSecret, proof, token)) throw new Refusal('not_found');
   return proof;
 }
 
