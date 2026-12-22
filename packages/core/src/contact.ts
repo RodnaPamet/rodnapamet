@@ -4,6 +4,7 @@ import type { Viewer } from '@rodnapamet/domain';
 import bg from '../messages/bg.json' with { type: 'json' };
 import en from '../messages/en.json' with { type: 'json' };
 import type { Clock } from './clock.ts';
+import { fill } from './fill.ts';
 import type { Post } from './mail.ts';
 
 /** Our letters to people are in the language of the page they wrote on. The team reads Bulgarian. */
@@ -88,7 +89,3 @@ export async function acknowledge(id: string, desk: Desk): Promise<void> {
     tx.contactMessage.updateMany({ where: { id }, data: { acknowledgedAt: now } }),
   );
 }
-
-/** Puts words in their places in one pass, so that braces in what somebody wrote stay as they are. */
-const fill = (template: string, words: Readonly<Record<string, string>>) =>
-  template.replaceAll(/\{(\w+)\}/gu, (place, name: string) => words[name] ?? place);

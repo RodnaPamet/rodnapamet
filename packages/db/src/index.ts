@@ -9,3 +9,4 @@ export type { DeliveredEvent, Deliveries, Delivery, Failure } from './deliveries
 export { emit, type EventData, type EventName, type NewEvent } from './events.ts';
 export type { Count, Earlier, RequestLedger } from './requests.ts';
 export { DATA_HANDLING, type DataHandling } from './personal-data.ts';
+export type { Sessions, SignedIn } from './sessions.ts';

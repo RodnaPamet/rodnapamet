@@ -20,7 +20,7 @@ const PROGRAMS: readonly [
   (environment: Environment) => SiteSettings | WorkerSettings,
   readonly (keyof typeof DEVELOPMENT)[],
 ][] = [
-  ['the site', siteSettings, [...DATABASES, 'RATE_LIMIT_SECRET']],
+  ['the site', siteSettings, [...DATABASES, 'RATE_LIMIT_SECRET', 'LINK_SECRET']],
   [
     'the worker',
     workerSettings,
@@ -114,6 +114,7 @@ describe('a server', () => {
     ],
     ['FILES_URL', 'http://files.internal', 'is not encrypted'],
     ['FILES_URL', 'https://127.0.0.1', 'leads to the server itself'],
+    ['SITE_URL', 'http://site.invalid', 'is not encrypted'],
     ['SMTP_URL', 'smtp://localhost', 'leads to the server itself'],
     ['SMTP_URL', 'http://mail.internal', 'is not an address that begins with smtps:// or smtp://'],
     [
@@ -130,11 +131,9 @@ describe('a server', () => {
     expect(problemsOf(() => workerSettings(environment))).toEqual([`${name} ${problem}.`]);
   });
 
-  it('refuses a short secret', () => {
-    const environment = { ...ALL, RATE_LIMIT_SECRET: PASSWORD };
-
-    expect(problemsOf(() => siteSettings(environment))).toEqual([
-      'RATE_LIMIT_SECRET is shorter than 32 characters.',
+  it.each(['RATE_LIMIT_SECRET', 'LINK_SECRET'])('refuses a short %s', (name) => {
+    expect(problemsOf(() => siteSettings({ ...ALL, [name]: PASSWORD }))).toEqual([
+      `${name} is shorter than 32 characters.`,
     ]);
   });
 
@@ -192,6 +191,16 @@ describe('the settings of the worker', () => {
 
   it('knows who reads what visitors write', () => {
     expect(workerSettings(ALL).teamMailbox).toBe('team@site.invalid');
+  });
+
+  it('has the address of the site without anything after its name', () => {
+    expect(workerSettings({ ...ALL, SITE_URL: 'https://site.invalid/en/' }).siteUrl).toBe(
+      'https://site.invalid',
+    );
+  });
+
+  it('signs links with the same secret with which the site looks at them', () => {
+    expect(workerSettings(ALL).linkSecret).toBe(siteSettings(ALL).linkSecret);
   });
 
   it('knows the usual ports', () => {

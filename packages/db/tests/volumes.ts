@@ -14,6 +14,41 @@ interface Volume {
 
 /** In an order in which every row finds the rows that it points to. */
 export const VOLUMES: Readonly<Record<string, Volume>> = {
+  member: {
+    rows: 100_000,
+    why: 'The accounts of the plan.',
+    sql: `INSERT INTO member (id, created_at, email, language)
+      SELECT pg_temp.member(n), now() - interval '1 year' * n / $1, 'name' || n || '@example.org',
+        CASE WHEN n % 5 = 0 THEN 'en' ELSE 'bg' END::language
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  password: {
+    rows: 100_000,
+    why: 'Nearly everybody has one.',
+    sql: `INSERT INTO password (member_id, hash, changed_at)
+      SELECT id, '$argon2id$v=19$m=47104,t=1,p=1$' || md5(id::text) || '$' || md5(email), created_at
+      FROM member LIMIT $1`,
+  },
+  session: {
+    rows: 200_000,
+    why: 'A telephone and a computer for each member.',
+    sql: `INSERT INTO session (id, member_id, token_hash, kind, device, created_at, last_used_at,
+        idle_seconds, expires_at, ends_at)
+      SELECT pg_temp.new_id(n), pg_temp.member(1 + n % ($1 / 2)), sha256(n::text::bytea),
+        CASE WHEN n % 2 = 0 THEN 'app' ELSE 'web' END::session_kind, 'Firefox, Windows', at, at,
+        2592000, at + interval '30 days', at + interval '180 days'
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT now() - interval '29 days' * (1 - n / $1::float) AS at) AS moment`,
+  },
+  address_proof: {
+    rows: 12_000,
+    why: 'A day in which as many people sign up as are let in: 500 an hour.',
+    sql: `INSERT INTO address_proof (id, created_at, purpose, email, password_hash, language, answered_at)
+      SELECT pg_temp.new_id(n), at, 'new_account', 'new' || n || '@example.org',
+        '$argon2id$v=19$m=47104,t=1,p=1$' || md5(n::text) || '$' || md5(n::text), 'bg', at
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT now() - interval '1 day' * (1 - n / $1::float) AS at) AS moment`,
+  },
   audit_log: {
     rows: 2_000_000,
     why: 'Each member does twenty things in a year that are written down.',

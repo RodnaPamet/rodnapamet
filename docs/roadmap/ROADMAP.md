@@ -93,7 +93,7 @@ No dates are given: the pace depends on reviews, lawyers, stores and field tests
 | Files | S3-compatible storage in the EU, multipart uploads straight to it | Never on an application server's disk |
 | Maps | MapLibre with our own tiles, after a redrawn version of today's region map | No per-view fees, no third-party tracking |
 | 3D | three.js through react-three-fiber | Web first, embedded in the app |
-| Sessions | `better-auth`: cookies on web, one revocable session per device on mobile | inflect-compliance has no mobile sign-in to follow |
+| Sessions | Our own code (ADR 0012): cookies on web, one revocable session per device on mobile | `better-auth`, planned at first, does not fit our database roles, letters and contracts |
 
 ```
 apps/
@@ -580,7 +580,7 @@ is acknowledged.
 **3.1 Sign-up and sign-in**
 
 ```
-Integrate better-auth with our database: e-mail and password (argon2id), confirmation, reset, Google
+Build accounts in our database (ADR 0012): e-mail and password (argon2id), confirmation, reset, Google
 and Apple, a one-time code by phone for people without e-mail, cookie sessions on web, and for
 mobile one revocable session per device with sliding expiry. Session list and sign-out everywhere.
 Use the existing Вход and Бъди sections. Answers never reveal whether an account exists. Throttle

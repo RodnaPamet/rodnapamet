@@ -1,4 +1,10 @@
 import { randomUUID } from 'node:crypto';
+import {
+  openAccount,
+  replacePassword,
+  wishForAccount,
+  wishForPassword,
+} from '@rodnapamet/core/accounts';
 import { receiveContactMessage } from '@rodnapamet/core/contact';
 import { memoryPost } from '@rodnapamet/core/testing';
 import { emit, type DeliveredEvent } from '@rodnapamet/db';
@@ -14,7 +20,26 @@ import { expectTwiceIsOnce } from './twice.ts';
 const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = {
   'hand-over-contact-message': async (db) => example(await contactMessage(db)),
   'acknowledge-contact-message': async (db) => example(await contactMessage(db)),
+  'answer-address-proof': async (database) => {
+    const id = randomUUID();
+    const wish = { id, email: 'ana@example.org', language: 'bg' } as const;
+    await wishForPassword(wish, { ...testTools(), database });
+    return example(id);
+  },
+  'tell-of-new-password': async (db) => example(await memberWithNewPassword(db)),
 };
+
+async function memberWithNewPassword(db: TestDatabase) {
+  const id = randomUUID();
+  const now = testTools().clock.now();
+  await db.withSystem('Prepare a test', async (tx) => {
+    await tx.member.createMany({
+      data: { id, createdAt: now, email: 'ana@example.org', language: 'bg' },
+    });
+    await tx.password.createMany({ data: { memberId: id, hash: '$argon2id$', changedAt: now } });
+  });
+  return id;
+}
 
 async function contactMessage(db: TestDatabase) {
   const id = randomUUID();
@@ -65,6 +90,39 @@ describe('a message to us', () => {
     });
     expect(post.letters.map(({ to }) => to)).toEqual(['team@example.org', 'ana@example.org']);
     expect(post.letters.map((letter) => letter.id)).toEqual([`${id}.team`, `${id}.sender`]);
+  });
+});
+
+describe('an account', () => {
+  it('begins with a letter, and each new password is told in another', async () => {
+    const database = await testDatabase();
+    const post = memoryPost();
+    const tools = { ...testTools(), database, post };
+    const worker = startWorker({
+      database,
+      tools,
+      consumers: CONSUMERS,
+      log: () => undefined,
+      pauseMs: 10,
+    });
+    onTestFinished(() => worker.stop(0));
+    const letter = (count: number) =>
+      vi.waitFor(() => {
+        expect(post.letters).toHaveLength(count);
+        return post.letters.at(-1)?.text ?? '';
+      });
+    const tokenIn = (text: string) => /#(?<token>[\w-]{64})/u.exec(text)?.groups?.['token'] ?? '';
+    const wish = { email: 'ana@example.org', language: 'bg' } as const;
+    const [first, second] = ['три синджира роби', 'покарали синджир роби'];
+
+    await wishForAccount({ ...wish, id: randomUUID(), password: first }, tools);
+    const device = { kind: 'web', name: '' } as const;
+    await openAccount({ token: tokenIn(await letter(1)), password: first }, device, tools);
+    await wishForPassword({ ...wish, id: randomUUID() }, tools);
+    await replacePassword({ token: tokenIn(await letter(2)), password: second }, tools);
+
+    expect(tokenIn(await letter(3))).toBe('');
+    expect(post.letters.map(({ to }) => to)).toEqual(Array(3).fill(wish.email));
   });
 });
 

@@ -1,3 +1,19 @@
+export {
+  askForNewPassword,
+  confirmSignUp,
+  endOtherSessions,
+  endSession,
+  listSessions,
+  setNewPassword,
+  signIn,
+  signInWithApp,
+  signOut,
+  signUp,
+  type AccountWish,
+  type Credentials,
+  type LinkAndPassword,
+  type NewPasswordWish,
+} from './accounts.ts';
 export { API } from './api.ts';
 export { createClient, type Client, type ClientOptions } from './client.ts';
 export { CONTACT_LIMITS, sendContactMessage, type ContactMessage } from './contact.ts';

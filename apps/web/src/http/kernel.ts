@@ -1,17 +1,20 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { Refusal, type Answer, type Contract, type Input } from '@rodnapamet/contracts';
-import { whereItBroke, type Member, type Viewer } from '@rodnapamet/domain';
+import type { NewSession, SignedIn } from '@rodnapamet/core/accounts';
+import type { Log } from '@rodnapamet/core/log';
+import { deviceOf, VISITOR, whereItBroke, type Member, type Viewer } from '@rodnapamet/domain';
 import type { Access } from './access.ts';
 import { readJson } from './body.ts';
 import { callerOf } from './caller.ts';
 import type { RateLimit } from './rate-limit.ts';
-import type { Log } from '@rodnapamet/core/log';
+import { sessionCookie } from './session.ts';
 
 /** What the kernel needs from the rest of the server. Tests give it simpler ones. */
 export interface Ports {
   /** Whether the request has the password, if the site is behind one. */
   readonly mayEnter: (request: Request) => boolean;
-  readonly viewerOf: (request: Request) => Promise<Viewer>;
+  /** Who has signed in on the device that asks, if anybody. */
+  readonly whoAsks: (request: Request) => Promise<SignedIn | undefined>;
   readonly ledger: () => Ledger;
   /** Makes the names of counters useless to whoever reads them. */
   readonly secret: () => string;
@@ -45,11 +48,39 @@ export interface Declaration<C extends Contract, V extends Viewer> {
    * Only requests that are right count, so nobody can use it up with nonsense.
    */
   readonly rateLimitForAll?: RateLimit;
-  readonly handler: (
-    question: Input<C> & { readonly viewer: V; readonly requestId: string },
-  ) => Promise<Answer<C>> | Answer<C>;
+  /**
+   * How often anybody may ask about the same thing, from wherever, for example about one e-mail
+   * address. It stops those who come from many places. Only requests that are right count.
+   */
+  readonly rateLimitFor?: {
+    readonly limit: RateLimit;
+    readonly what: (input: Input<C>) => string;
+  };
+  /**
+   * The request or its answer has a password or a token. It is then never remembered for an
+   * Idempotency-Key, because that would write the secret down.
+   */
+  readonly isSecret?: true;
+  readonly handler: (question: Asked<C, V>) => Promise<Answer<C>> | Answer<C>;
   /** Largest body that is read. 100 KB if left out. Files do not come this way. */
   readonly maxBytes?: number;
+}
+
+type Asked<C extends Contract, V extends Viewer> = Input<C> & {
+  readonly viewer: V;
+  /** The session with which a member asks. */
+  readonly session: V extends Member ? string : undefined;
+  readonly browser: Browser;
+  readonly requestId: string;
+};
+
+export interface Browser {
+  /** What members read in the list of their devices, such as "Firefox, Windows". */
+  readonly name: string;
+  /** Signs this browser in with the answer, if the request succeeds. */
+  readonly keep: (session: NewSession) => void;
+  /** The opposite. */
+  readonly forget: () => void;
 }
 
 /** What Next calls. The contract stays readable, so that a test can compare it with the folder. */
@@ -61,6 +92,7 @@ export interface Route {
 interface Outcome {
   readonly status: number;
   readonly body: unknown;
+  readonly cookie?: string | undefined;
 }
 
 const IDEMPOTENCY_KEY = /^[\w-]{8,100}$/u;
@@ -103,6 +135,7 @@ export function createKernel(ports: Ports) {
           'server-timing': `total;dur=${milliseconds}`,
           'x-request-id': requestId,
           ...(wait !== undefined && { 'retry-after': `${wait}` }),
+          ...(outcome.cookie !== undefined && { 'set-cookie': outcome.cookie }),
         },
       });
     };
@@ -117,22 +150,47 @@ async function answer<C extends Contract, V extends Viewer>(
   params: object | undefined,
   requestId: string,
 ): Promise<Outcome> {
-  const { contract, access, rateLimit, rateLimitForAll, handler } = declaration;
+  const { contract, access, rateLimit, rateLimitFor, rateLimitForAll, handler } = declaration;
   if (!access.isOutsideTheWall && !ports.mayEnter(request)) throw new Refusal('unauthenticated');
-  const viewer = await ports.viewerOf(request);
+  if (contract.method !== 'GET' && isFromAnotherSite(request)) throw new Refusal('forbidden');
+  const signedIn = await ports.whoAsks(request);
+  const viewer: Viewer = signedIn?.member ?? VISITOR;
   const caller = viewer.kind === 'member' ? viewer.id : callerOf(request);
   await count(ports, contract, rateLimit, caller);
   if (!access.admits(viewer)) {
     throw new Refusal(viewer.kind === 'visitor' ? 'unauthenticated' : 'forbidden');
   }
   const input = await read(contract, request, params, declaration.maxBytes ?? 100_000);
-  return once(ports, contract, viewer, request, input, async () => {
+  return once(ports, declaration, viewer, request, input, async () => {
+    if (rateLimitFor) {
+      await count(ports, contract, rateLimitFor.limit, `about ${rateLimitFor.what(input)}`);
+    }
     if (rateLimitForAll) await count(ports, contract, rateLimitForAll, 'everybody');
-    const result = await handler({ ...input, viewer, requestId });
+    let cookie: string | undefined;
+    const browser: Browser = {
+      name: deviceOf(request.headers.get('user-agent') ?? ''),
+      keep: (session) => {
+        cookie = sessionCookie(request, session);
+      },
+      forget: () => {
+        cookie = sessionCookie(request);
+      },
+    };
+    // A member always has a session, but the compiler can not see that the two come together.
+    const session = signedIn?.session as Asked<C, V>['session'];
+    const result = await handler({ ...input, viewer, session, browser, requestId });
     // Drops everything that the contract does not name. What does not fit is our mistake.
-    return { status: contract.status ?? 200, body: await contract.response.parseAsync(result) };
+    const body: unknown = await contract.response.parseAsync(result);
+    return { status: contract.status ?? 200, body, cookie };
   });
 }
+
+/**
+ * Whether a page of somebody else makes the browser ask. Such a page could use the session of whoever
+ * looks at it. Browsers do not let pages change this header; programs and old browsers do not send it.
+ */
+const isFromAnotherSite = ({ headers }: Request) =>
+  /^(?:cross|same)-site$/u.test(headers.get('sec-fetch-site') ?? '');
 
 async function count(
   { ledger, secret }: Ports,
@@ -181,7 +239,10 @@ async function read<C extends Contract>(
  */
 async function once(
   { ledger }: Ports,
-  { method, path }: Contract,
+  {
+    contract: { method, path },
+    isSecret,
+  }: Pick<Declaration<Contract, never>, 'contract' | 'isSecret'>,
   viewer: Viewer,
   request: Request,
   input: object,
@@ -189,7 +250,7 @@ async function once(
 ): Promise<Outcome> {
   const key = request.headers.get('idempotency-key');
   if (key === null || method === 'GET') return work();
-  if (viewer.kind !== 'member' || !IDEMPOTENCY_KEY.test(key)) {
+  if (viewer.kind !== 'member' || isSecret || !IDEMPOTENCY_KEY.test(key)) {
     throw new Refusal('bad_request', { fields: ['idempotency-key'] });
   }
   const { begin, finish, abandon } = ledger();

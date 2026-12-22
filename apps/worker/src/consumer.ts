@@ -1,3 +1,4 @@
+import { answerProof, tellOfNewPassword } from '@rodnapamet/core/accounts/letters';
 import type { Clock } from '@rodnapamet/core/clock';
 import { acknowledge, handOver } from '@rodnapamet/core/contact';
 import type { FileStore } from '@rodnapamet/core/files';
@@ -22,6 +23,10 @@ export interface Tools {
   readonly clock: Clock;
   /** The mailbox that the team reads. */
   readonly teamMailbox: string;
+  /** Signs the links in letters. The site knows it too. */
+  readonly linkSecret: string;
+  /** The address of the site, without a slash at the end. */
+  readonly siteUrl: string;
 }
 
 export interface Context extends Tools {
@@ -42,5 +47,15 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'acknowledge-contact-message',
     events: ['contact_message.handed_over'],
     handle: ({ about }, context) => acknowledge(about, context),
+  },
+  {
+    name: 'answer-address-proof',
+    events: ['address_proof.asked'],
+    handle: ({ about }, context) => answerProof(about, context),
+  },
+  {
+    name: 'tell-of-new-password',
+    events: ['password.changed'],
+    handle: ({ about }, context) => tellOfNewPassword(about, context),
   },
 ];

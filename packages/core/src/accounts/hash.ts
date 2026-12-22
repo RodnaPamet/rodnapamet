@@ -1,0 +1,55 @@
+import { argon2, randomBytes, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
+
+/** The first choice of the OWASP Password Storage Cheat Sheet. The memory is in KiB: 46 MiB. */
+const COST = { memory: 47_104, passes: 1, parallelism: 1 };
+const SALT_BYTES = 16;
+const HASH_BYTES = 32;
+
+type Cost = typeof COST;
+
+const derive = promisify(argon2);
+/** The same letter can be typed in more than one way, for example й on some telephones. */
+const hashWith = (password: string, salt: Buffer, cost: Cost, tagLength: number) =>
+  derive('argon2id', { message: password.normalize('NFKC'), nonce: salt, tagLength, ...cost });
+
+/** Slow on purpose, and in the format that every library for argon2 reads. */
+export async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(SALT_BYTES);
+  return written(salt, await hashWith(password, salt, COST, HASH_BYTES));
+}
+
+/** The hash of no password at all. */
+const NOBODY = written(randomBytes(SALT_BYTES), randomBytes(HASH_BYTES));
+
+/**
+ * Whether it is the password. Without a hash the answer is no, after the same work as always, so
+ * the time does not tell whether there is an account.
+ */
+export async function isPassword(password: string, hash: string = NOBODY): Promise<boolean> {
+  const { salt, expected, ...cost } = read(hash);
+  return timingSafeEqual(await hashWith(password, salt, cost, expected.length), expected);
+}
+
+function written(salt: Buffer, hash: Buffer): string {
+  const { memory, passes, parallelism } = COST;
+  const [saltText, hashText] = [salt, hash].map((bytes) =>
+    bytes.toString('base64').replaceAll('=', ''),
+  );
+  return `$argon2id$v=19$m=${memory},t=${passes},p=${parallelism}$${saltText}$${hashText}`;
+}
+
+const FORMAT =
+  /^\$argon2id\$v=19\$m=(?<memory>\d+),t=(?<passes>\d+),p=(?<parallelism>\d+)\$(?<salt>[\w+/]+)\$(?<hash>[\w+/]+)$/u;
+
+function read(text: string): Cost & { readonly salt: Buffer; readonly expected: Buffer } {
+  const { memory, passes, parallelism, salt = '', hash = '' } = FORMAT.exec(text)?.groups ?? {};
+  if (!hash) throw new Error('This is not a hash that we have written.');
+  return {
+    memory: Number(memory),
+    passes: Number(passes),
+    parallelism: Number(parallelism),
+    salt: Buffer.from(salt, 'base64'),
+    expected: Buffer.from(hash, 'base64'),
+  };
+}

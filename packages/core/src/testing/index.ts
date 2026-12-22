@@ -72,6 +72,8 @@ export const SERVER_SETTINGS = {
   APP_DATABASE_URL: `postgres://rodnapamet_app:${PASSWORD}@db.invalid:5432/rodnapamet`,
   SYSTEM_DATABASE_URL: `postgres://rodnapamet_system:${PASSWORD}@db.invalid:5432/rodnapamet`,
   RATE_LIMIT_SECRET: randomBytes(16).toString('hex'),
+  LINK_SECRET: randomBytes(16).toString('hex'),
+  SITE_URL: 'https://site.invalid',
   FILES_URL: 'https://files.invalid',
   FILES_REGION: 'eu-central',
   FILES_BUCKET: 'originals',

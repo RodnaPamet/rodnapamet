@@ -66,6 +66,8 @@ const EVENTS_AT_ONCE = 500;
 const DAYS_KEPT = 7;
 /** How long messages from the form stay, in case the letter with one gets lost. Visitors are told. */
 const MESSAGE_DAYS = 30;
+/** Longer than any link in a letter works. */
+const PROOF_DAYS = 1;
 
 export function openDeliveries(system: PrismaClient): Deliveries {
   /** Says when it may be taken again, by the clock of the database, which all workers share. */
@@ -162,6 +164,8 @@ export function openDeliveries(system: PrismaClient): Deliveries {
       await system.contactMessage.deleteMany({
         where: { createdAt: { lt: before(MESSAGE_DAYS) } },
       });
+      await system.addressProof.deleteMany({ where: { createdAt: { lt: before(PROOF_DAYS) } } });
+      await system.session.deleteMany({ where: { expiresAt: { lt: now } } });
       await system.idempotencyKey.deleteMany({ where: { expiresAt: { lt: now } } });
       await system.rateLimit.deleteMany({ where: { resetsAt: { lt: now } } });
     },

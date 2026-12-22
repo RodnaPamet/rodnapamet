@@ -11,6 +11,8 @@ export const DEVELOPMENT = {
   APP_DATABASE_URL: 'postgres://rodnapamet_app@127.0.0.1:54329/rodnapamet',
   SYSTEM_DATABASE_URL: 'postgres://rodnapamet_system@127.0.0.1:54329/rodnapamet',
   RATE_LIMIT_SECRET: 'only for development, never on a server',
+  LINK_SECRET: 'for links in development, never on a server',
+  SITE_URL: 'http://localhost:3000',
   FILES_URL: 'http://127.0.0.1:54330',
   FILES_REGION: 'development',
   FILES_BUCKET: 'development',
@@ -81,14 +83,19 @@ const optional = {
     .optional(),
 };
 
+const secret = required.min(32, { error: 'is shorter than 32 characters' });
+
 const site = z.object({
   ...databases,
   ...optional,
-  RATE_LIMIT_SECRET: required.min(32, { error: 'is shorter than 32 characters' }),
+  RATE_LIMIT_SECRET: secret,
+  LINK_SECRET: secret,
 });
 
 const worker = z.object({
   ...databases,
+  LINK_SECRET: secret,
+  SITE_URL: address('https:', 'http:'),
   FILES_URL: address('https:', 'http:'),
   FILES_REGION: required,
   FILES_BUCKET: required,
@@ -122,7 +129,9 @@ function problemOnServer(name: Name, value: string): string | undefined {
   }
   if (url && isThisComputer(url)) return 'leads to the server itself';
   if (name.endsWith('_DATABASE_URL') && !url?.password) return 'has no password';
-  if (name === 'FILES_URL' && url?.protocol !== 'https:') return 'is not encrypted';
+  if ((name === 'FILES_URL' || name === 'SITE_URL') && url?.protocol !== 'https:') {
+    return 'is not encrypted';
+  }
   return undefined;
 }
 
@@ -156,6 +165,8 @@ function read<Schema extends typeof site | typeof worker>(
 export interface SiteSettings {
   readonly database: { readonly appUrl: string; readonly systemUrl: string };
   readonly rateLimitSecret: string;
+  /** Tells whether a link comes from one of our letters. The worker has the same. */
+  readonly linkSecret: string;
   /** Only on a site that is not for everyone. */
   readonly stagingPassword: string | undefined;
 }
@@ -166,6 +177,7 @@ export function siteSettings(environment: Environment): SiteSettings {
   return {
     database: databasesOf(values),
     rateLimitSecret: values.RATE_LIMIT_SECRET,
+    linkSecret: values.LINK_SECRET,
     stagingPassword: values.STAGING_PASSWORD,
   };
 }
@@ -176,6 +188,10 @@ export interface WorkerSettings {
   readonly mail: SmtpOptions;
   /** Where the team reads what visitors write. */
   readonly teamMailbox: string;
+  /** Signs the links in our letters. */
+  readonly linkSecret: string;
+  /** To which they lead, without a slash at the end. */
+  readonly siteUrl: string;
 }
 
 export function workerSettings(environment: Environment): WorkerSettings {
@@ -206,5 +222,7 @@ export function workerSettings(environment: Environment): WorkerSettings {
       from: values.MAIL_FROM,
     },
     teamMailbox: values.TEAM_MAILBOX,
+    linkSecret: values.LINK_SECRET,
+    siteUrl: values.SITE_URL.origin,
   };
 }

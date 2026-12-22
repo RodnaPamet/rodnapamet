@@ -10,8 +10,9 @@ export VERSION
 for name in ADMIN OWNER APP SYSTEM STAGING; do
   export "${name}_PASSWORD=$(openssl rand -hex 16)"
 done
-RATE_LIMIT_SECRET=$(openssl rand -hex 32) FILES_SECRET_ACCESS_KEY=$(openssl rand -hex 16)
-export RATE_LIMIT_SECRET FILES_SECRET_ACCESS_KEY
+RATE_LIMIT_SECRET=$(openssl rand -hex 32) LINK_SECRET=$(openssl rand -hex 32)
+FILES_SECRET_ACCESS_KEY=$(openssl rand -hex 16)
+export RATE_LIMIT_SECRET LINK_SECRET FILES_SECRET_ACCESS_KEY
 
 for image in site worker; do
   docker buildx build --quiet --load --file deploy/Dockerfile --target "$image" \
