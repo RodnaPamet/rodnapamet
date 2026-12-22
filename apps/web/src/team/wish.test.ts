@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+import { filled } from './texts.ts';
+import { wishOf } from './wish.ts';
+
+const ID = '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b';
+
+describe('what somebody of our team looks for', () => {
+  it.each([
+    [' rada@example.com ', { by: 'email', email: 'rada@example.com' }],
+    ['088 123 4567', { by: 'phone', phone: '+359881234567' }],
+    [ID, { by: 'id', id: ID }],
+    [ID.toUpperCase(), { by: 'id', id: ID }],
+  ])('%s is recognised by its look', (text, wish) => {
+    expect(wishOf(text)).toEqual(wish);
+  });
+
+  it.each(['', 'Рада Петрова', 'rada@', '02 123 45', ID.slice(1)])(
+    '"%s" is none of these',
+    (text) => {
+      expect(wishOf(text)).toBeUndefined();
+    },
+  );
+});
+
+describe('a text with places in it', () => {
+  it('gets its words, whatever stands in them', () => {
+    expect(filled('{a} и {b}, {a}', { a: 1, b: '$&' })).toBe('1 и $&, 1');
+  });
+});

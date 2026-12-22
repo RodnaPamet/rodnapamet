@@ -4,6 +4,7 @@ import type { OwnProfile, ProfileOutcome } from '@rodnapamet/contracts';
 import { Alert } from '@rodnapamet/ui';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import type { Locale } from '../i18n/routing.ts';
+import { isOfTeam } from '../team/OnlyTeam.tsx';
 import { AboutForm, type AboutTexts } from './AboutForm.tsx';
 import { Devices } from './Devices.tsx';
 import { Greeting, type GreetingText } from './Greeting.tsx';
@@ -25,6 +26,7 @@ export function Profile({
   form,
   birthday,
   devices,
+  team,
   children,
 }: {
   readonly paths: Readonly<Record<'profile' | 'name', string>>;
@@ -37,6 +39,8 @@ export function Profile({
   readonly form: AboutTexts;
   readonly birthday: NonNullable<ComponentProps<typeof AboutForm>['birthday']>;
   readonly devices: Pick<ComponentProps<typeof Devices>, 'paths' | 'texts' | 'children'>;
+  /** The page for our team, and what it is called. Nobody else sees the way there. */
+  readonly team: Readonly<Record<'href' | 'title', string>>;
   /** Stands above everything until we know the name. */
   readonly children: ReactNode;
 }) {
@@ -114,6 +118,11 @@ export function Profile({
         }}
         onGone={onGone}
       />
+      {isOfTeam(own) && (
+        <p>
+          <a href={team.href}>{team.title}</a>
+        </p>
+      )}
     </>
   );
 }

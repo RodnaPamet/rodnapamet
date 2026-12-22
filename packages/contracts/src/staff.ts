@@ -56,6 +56,8 @@ export const findMember = defineContract({
         roles: roles(),
         leavesAt: leavesAt(),
         isSuspended: z.boolean(),
+        /** Nobody of our team works on their own account. */
+        isYou: z.boolean(),
       })
       .nullable(),
   }),

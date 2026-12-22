@@ -1,0 +1,69 @@
+import { findMember, getProfile, giveRole, openMember, suspendMember } from '@rodnapamet/contracts';
+import { wordsOfRecord } from '@rodnapamet/core/console/texts';
+import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
+import type { Metadata } from 'next';
+import { useLocale, useTranslations } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { MemberShell } from '../../../src/accounts/MemberShell.tsx';
+import { OUR_EMAIL } from '../../../src/contact/our-email.ts';
+import { MESSAGES } from '../../../src/i18n/messages.ts';
+import { addressesFor, addressOf } from '../../../src/shell/places.ts';
+import { Team } from '../../../src/team/Team.tsx';
+
+const HERE = '/ekip';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('team');
+  return {
+    title: t('title'),
+    alternates: addressesFor(HERE, await getLocale()),
+    robots: { index: false },
+  };
+}
+
+/** The same page for everybody. The API gives what stands in it only to our team. */
+export default function Page() {
+  const t = useTranslations('team');
+  const profile = useTranslations('profile');
+  const language = useLocale();
+  const record = addressOf('/ekip/zapis', language);
+  return (
+    <MemberShell here={HERE}>
+      <Stripe tone="red" level={1}>
+        {t('title')}
+      </Stripe>
+      <Parchment>
+        <noscript>
+          <Alert>{profile('noScript', { email: OUR_EMAIL })}</Alert>
+        </noscript>
+        <Lead>{t.rich('about', { record: (words) => <a href={record}>{words}</a> })}</Lead>
+        <Team
+          paths={{
+            profile: getProfile.path,
+            find: findMember.path,
+            open: openMember.path,
+            suspend: suspendMember.path,
+            role: giveRole.path,
+            record,
+          }}
+          home={addressOf('/', language)}
+          language={language}
+          texts={MESSAGES[language].team}
+          words={wordsOfRecord(language)}
+          missing={{
+            loading: t('loading'),
+            notLoaded: t('notLoaded'),
+            again: profile('again'),
+            notYou: profile('notYou'),
+            signIn: profile('signIn'),
+            notTeam: t('notTeam'),
+          }}
+        />
+        <p>
+          <a href={addressOf('/moyat-profil', language)}>{profile('title')}</a>
+        </p>
+      </Parchment>
+      <Stripe tone="red" />
+    </MemberShell>
+  );
+}

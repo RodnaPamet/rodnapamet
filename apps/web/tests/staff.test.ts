@@ -53,6 +53,13 @@ async function people() {
 
 const wish = { by: 'email', email: BOYAN } as const;
 
+it('tells members which rights they have here and now', async () => {
+  const { ana, boyan } = await people();
+  const rolesOf = async ({ ask }: ReturnType<typeof connect>) => (await ask(api.getProfile)).roles;
+  expect(await rolesOf(ana)).toEqual(['admin']);
+  expect(await rolesOf(boyan)).toEqual([]);
+});
+
 /** Asks the way somebody would who writes their own requests: our own caller refuses such a body. */
 const send = (who: ReturnType<typeof connect>, method: string, path: string, body?: object) =>
   bring(

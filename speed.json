@@ -20,6 +20,8 @@
   "passkeys": { "address": "/moyat-profil/klyuchove", "perSecond": 1, "limit": 100 },
   "own-data": { "address": "/moyat-profil/danni", "perSecond": 1, "limit": 100 },
   "consents": { "address": "/moyat-profil/saglasiya", "perSecond": 1, "limit": 100 },
+  "team": { "address": "/ekip", "perSecond": 1, "limit": 100 },
+  "record": { "address": "/ekip/zapis", "perSecond": 1, "limit": 100 },
   "region": { "address": "/oblast/gabrovo", "perSecond": 17, "limit": 100 },
   "not-found": {
     "address": "/nyama-takava-stranitsa",

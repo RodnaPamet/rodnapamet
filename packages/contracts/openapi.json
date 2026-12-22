@@ -2197,9 +2197,16 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": ["trusted", "steward", "moderator", "admin"]
+                      }
                     }
                   },
-                  "required": ["profile", "sessions", "leavesAt", "suspension"]
+                  "required": ["profile", "sessions", "leavesAt", "suspension", "roles"]
                 }
               }
             }
@@ -3280,9 +3287,12 @@
                             },
                             "isSuspended": {
                               "type": "boolean"
+                            },
+                            "isYou": {
+                              "type": "boolean"
                             }
                           },
-                          "required": ["id", "since", "roles", "leavesAt", "isSuspended"]
+                          "required": ["id", "since", "roles", "leavesAt", "isSuspended", "isYou"]
                         },
                         {
                           "type": "null"

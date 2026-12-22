@@ -38,6 +38,8 @@ export const OWN_PLACES = [
   '/moyat-profil/klyuchove',
   '/moyat-profil/saglasiya',
   '/moyat-profil/danni',
+  '/ekip',
+  '/ekip/zapis',
 ] as const satisfies readonly Place[];
 
 /** Every page that visitors can open. Any other address is answered with "not found". */

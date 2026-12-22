@@ -8,7 +8,10 @@ export const GET = defineRoute({
   contract: getProfile,
   access: MEMBERS,
   rateLimit: perMinute(60),
-  handler: ({ viewer: member, session }) => accounts.profileOf({ member, session }),
+  handler: async ({ viewer: member, session, standing }) => ({
+    ...(await accounts.profileOf({ member, session })),
+    roles: [...new Set(standing.roles)],
+  }),
 });
 
 export const POST = defineRoute({

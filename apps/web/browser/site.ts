@@ -29,6 +29,8 @@ export const PAGES = {
   passkeys: { bg: '/moyat-profil/klyuchove', en: '/en/my-profile/passkeys' },
   consents: { bg: '/moyat-profil/saglasiya', en: '/en/my-profile/consents' },
   'own-data': { bg: '/moyat-profil/danni', en: '/en/my-profile/my-data' },
+  team: { bg: '/ekip', en: '/en/team' },
+  record: { bg: '/ekip/zapis', en: '/en/team/record' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
@@ -89,6 +91,31 @@ export const CONSENTS = [
   },
 ];
 
+/** What stands in the record: a colleague opened an account, and somebody got a role on the server. */
+export const ACTS = [
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b01',
+    at: '2026-12-21T15:20:00.000Z',
+    action: 'member_opened',
+    by: { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b02', name: 'Рада' },
+    to: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b03',
+    purpose: 'recovery',
+    reason: 'Искане 3F2A-91BC, нов телефон',
+  },
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b04',
+    at: '2026-12-21T09:30:00.000Z',
+    action: 'roles_changed',
+    by: null,
+    to: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b02',
+    purpose: null,
+    reason: null,
+  },
+];
+
+/** The pages that only our team sees. Whoever opens them here belongs to it. */
+const TEAM_PAGES: readonly string[] = [PAGES.team, PAGES.record].flatMap(({ bg, en }) => [bg, en]);
+
 /** Goes to somebody whose mailbox is not at Google. */
 export const LETTER = { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6d', email: 'rada@example.com' };
 
@@ -117,12 +144,21 @@ export const test = plain.extend({
 
     await page.route('/api/v1/profile', (route) =>
       route.fulfill({
-        json: { profile: null, sessions: DEVICES, leavesAt: null, suspension: null },
+        json: {
+          profile: null,
+          sessions: DEVICES,
+          leavesAt: null,
+          suspension: null,
+          roles: TEAM_PAGES.includes(new URL(page.url()).pathname) ? ['admin'] : [],
+        },
       }),
     );
     await page.route('/api/v1/account', (route) => route.fulfill({ json: ACCOUNT }));
     await page.route('/api/v1/consents', (route) =>
       route.fulfill({ json: { consents: CONSENTS } }),
+    );
+    await page.route('/api/v1/staff/acts*', (route) =>
+      route.fulfill({ json: { acts: ACTS, next: null } }),
     );
     await page.route('/api/v1/provider-visits/confirmations', (route) =>
       route.fulfill({ json: { letter: LETTER } }),

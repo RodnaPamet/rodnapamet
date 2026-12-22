@@ -42,6 +42,7 @@ export async function findMember(
       roles: shownRoles(found.roles),
       leavesAt: found.departure?.dueAt.toISOString() ?? null,
       isSuspended: found.suspension !== null,
+      isYou: found.id === staff.member.id,
     }
   );
 }

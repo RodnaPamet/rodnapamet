@@ -612,6 +612,131 @@
     "sending": "Saving…",
     "stays": "Done. Your profile stays."
   },
+  "team": {
+    "title": "For our team",
+    "about": "Here we find the account of somebody who has written or called. Every search and every opening stays in <record>the record</record>, which the whole team reads.",
+    "loading": "Looking whether you are one of our team…",
+    "notLoaded": "We could not see whether you are one of our team.",
+    "notTeam": "This page is for our team. If you are one of us, sign in again with both steps.",
+    "failed": "That did not work. Try again. If it still does not, load the page again: your rights may have changed.",
+    "gone": "This account is no longer there.",
+    "changed": "Something about this account has changed in the meantime. Look for it again.",
+    "tooMany": "Those were many tries at once. Wait a little and try again.",
+    "close": "Close",
+    "find": {
+      "title": "Find an account",
+      "who": "E-mail, telephone or number of an account",
+      "whoHint": "All of it, as the person has told us. There is no search by name.",
+      "submit": "Search",
+      "sending": "Searching…",
+      "nobody": "There is no such account.",
+      "wrong": "This is not an e-mail address, a Bulgarian mobile number or the number of an account."
+    },
+    "account": {
+      "title": "Account found",
+      "number": "Number of the account",
+      "since": "Made on",
+      "state": "State",
+      "open": "open",
+      "suspended": "suspended",
+      "leaves": "will be deleted on {day}",
+      "roles": "Roles",
+      "noRoles": "none",
+      "roleSince": "{role} since {day}",
+      "acts": "What has happened to this account",
+      "isYou": "This is your own account. Only somebody else of our team can work on it.",
+      "isTeam": "This is the account of somebody of our team. Only an administrator can suspend it or change its roles."
+    },
+    "opening": {
+      "title": "Open the data",
+      "purpose": "What you need it for",
+      "reason": "Reason",
+      "reasonHint": "At least {count} characters. Give the number of the request or of the account. No names, e-mail addresses or telephone numbers: the record stays for {years} years.",
+      "submit": "Open",
+      "sending": "Opening…",
+      "wrong": {
+        "reason": "Check the reason. It cannot hold an e-mail address, a telephone number or an ЕГН."
+      }
+    },
+    "opened": {
+      "title": "Data of the account",
+      "none": "none",
+      "name": "Name",
+      "age": "Age",
+      "ages": {
+        "unknown": "not known",
+        "young": "under 18",
+        "grown": "18 or older"
+      },
+      "email": "E-mail",
+      "phone": "Telephone",
+      "language": "Language",
+      "languages": {
+        "bg": "Bulgarian",
+        "en": "English"
+      },
+      "byWord": "Password",
+      "has": "yes",
+      "app": "App for the second step",
+      "appSince": "since {day}",
+      "codes": "Recovery codes left",
+      "passkeys": "Passkeys",
+      "providers": "Also signs in with",
+      "used": "Last used",
+      "notUsed": "not signed in anywhere now",
+      "suspension": "Suspended",
+      "until": "until {day}",
+      "noEnd": "without an end",
+      "death": "Somebody has told us that this person has died."
+    },
+    "suspend": {
+      "title": "Suspend the account",
+      "ground": "Ground",
+      "cause": "How we found out",
+      "explanation": "What happened",
+      "explanationHint": "At least {count} characters. The member reads exactly this. Name the law or the rule that was broken, but not who wrote to us.",
+      "days": "For how many days",
+      "daysHint": "Up to {count}. Leave it empty if the end is not clear.",
+      "submit": "Suspend the account",
+      "sending": "Suspending…",
+      "taken": "The account is suspended already.",
+      "wrong": {
+        "explanation": "Check the explanation. No ЕГН, please.",
+        "days": "Write a number from 1 to {count}, or leave the field empty."
+      },
+      "done": "The account is suspended. We have written to the member why."
+    },
+    "lift": {
+      "title": "Open the account again",
+      "how": "The member can add and write again. We will tell them that the account is open.",
+      "done": "The account is open again. We have written to the member."
+    },
+    "roles": {
+      "title": "Change the roles",
+      "give": "Give the role “{role}”",
+      "take": "Take away the role “{role}”",
+      "giveHow": "The member will hear of the new role from us.",
+      "takeHow": "The role ends at once, and the member will hear of it from us.",
+      "noApp": "First the member has to add an app for the second step in “My profile”.",
+      "done": "Done. We have written to the member which roles they have now."
+    },
+    "record": {
+      "title": "Who did what",
+      "about": "Here stands what our team has done and what has happened to accounts. Nobody can change or delete it.",
+      "loading": "Reading the record…",
+      "notLoaded": "We could not read the record.",
+      "none": "There is nothing here yet.",
+      "onlyTo": "Only what has happened to the account {id}.",
+      "onlyBy": "Only what the account {id} has done.",
+      "all": "Show everything",
+      "more": "Show older ones",
+      "by": "Done by:",
+      "site": "the site itself",
+      "to": "To the account:",
+      "allTo": "everything about it",
+      "reason": "Why:"
+    }
+  },
   "notFound": {
     "title": "There is no such page",
     "text": "The address may be old or contain a mistake.",
