@@ -174,6 +174,14 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: "The name, and until they are 18 the day on which that is. We keep nobody's date of birth.",
   },
+  departure: {
+    personal: true,
+    member: 'member_id',
+    exported: true,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'That the member has asked to be deleted, and on which day it happens.',
+  },
   extra_allowance: {
     personal: true,
     member: 'member_id',
@@ -216,7 +224,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     exported: false,
     erased: 'keep',
     withdrawn: 'keep',
-    why: 'The hash of a code. The telephone to which the code goes stays for a day at most.',
+    why: 'The hash of a code. The telephone to which the code goes stays for a day at most, and not after an erasure.',
   },
   consent: {
     personal: true,
@@ -224,7 +232,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     exported: true,
     erased: 'keep',
     withdrawn: 'keep',
-    why: 'Proof of what somebody has agreed to. After an erasure the id no longer leads to a person.',
+    why: 'Proof of what somebody has agreed to, until five years after its end. After an erasure the id no longer leads to a person.',
   },
   consent_withdrawal: {
     personal: true,

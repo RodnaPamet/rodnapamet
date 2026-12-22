@@ -1,3 +1,4 @@
+import type { FileStore } from '@rodnapamet/core/files';
 import type { DeliveredEvent } from '@rodnapamet/db';
 import type { TestDatabase } from '@rodnapamet/db/testing';
 import { expect } from 'vitest';
@@ -28,10 +29,18 @@ export async function expectTwiceIsOnce(
   event: DeliveredEvent,
 ): Promise<void> {
   const context = { ...testTools(), database, signal: new AbortController().signal };
-  const before = await contents(database);
+  const everything = async () => [await contents(database), await lists(context.files)];
+  const before = await everything();
   await handle(event, context);
-  const once = await contents(database);
+  const once = await everything();
   expect(once, 'The example must make the consumer do something.').not.toEqual(before);
   await handle(event, context);
-  expect(await contents(database)).toEqual(once);
+  expect(await everything()).toEqual(once);
+}
+
+/** What stands in the lists beside our files. */
+async function lists(files: FileStore) {
+  const found = new Map<string, unknown>();
+  for await (const key of files.list('gone')) found.set(key, await files.read(key));
+  return found;
 }

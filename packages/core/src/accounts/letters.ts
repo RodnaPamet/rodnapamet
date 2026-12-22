@@ -6,7 +6,7 @@ import type { Clock } from '../clock.ts';
 import { SLIP_PAGES } from '../consent/slip-message.ts';
 import { fill } from '../fill.ts';
 import type { Post } from '../mail.ts';
-import { NOTICES } from './notices.ts';
+import { NOTICES, wordsOf } from './notices.ts';
 import { liveSince } from './phone-code.ts';
 import { codeFor, linkToken, newsSlipOf, slipCodeFor, type LinkPurpose } from './tokens.ts';
 
@@ -55,6 +55,7 @@ export const LETTER_PAGES = {
     stop: '/spri-promyanata',
     join: '/potvardi-novini',
     profile: '/moyat-profil',
+    data: '/moyat-profil/danni',
   },
   en: {
     home: '/en',
@@ -64,6 +65,7 @@ export const LETTER_PAGES = {
     stop: '/en/stop-change',
     join: '/en/confirm-news',
     profile: '/en/my-profile',
+    data: '/en/my-profile/my-data',
   },
 } as const;
 
@@ -242,24 +244,23 @@ export async function tellOfNewPassword(memberId: string, tools: LetterTools): P
   );
 }
 
-/** Tells members of what has happened to the second step of their sign-in. */
-export async function tellOfSecondStep(id: string, tools: LetterTools): Promise<void> {
+/** Tells members of what has happened to their account: to the second step, or that it is to go. */
+export async function tellOfNotice(id: string, tools: LetterTools): Promise<void> {
   const { database, clock } = tools;
-  const news = await database.withSystem('Read who hears of the second step', async (tx) => {
+  const news = await database.withSystem('Read who hears of their account', async (tx) => {
     const notice = await tx.accountNotice.findUnique({
       where: { id, toldAt: null },
       select: { kind: true, memberId: true, member: { select: { email: true, language: true } } },
     });
     if (!notice?.member.email) return undefined;
-    const { kind, memberId, member } = notice;
-    const left = await tx.recoveryCode.count({ where: { memberId } });
-    return { kind, to: notice.member.email, language: member.language, left };
+    const words = await wordsOf(tx, notice);
+    const { kind, member } = notice;
+    return words && { kind, to: notice.member.email, language: member.language, words };
   });
   if (!news) return;
-  const { kind, to, language, left } = news;
-  const words = { left: String(left) };
+  const { kind, to, language, words } = news;
   await write(tools, { id: `${id}.letter`, to, language, kind: NOTICES[kind], words });
-  await database.withSystem('Note that a member knows of the second step', (tx) =>
+  await database.withSystem('Note that a member knows of their account', (tx) =>
     tx.accountNotice.updateMany({ where: { id }, data: { toldAt: clock.now() } }),
   );
 }
@@ -278,10 +279,11 @@ export async function write(
   { id, to, language, kind, words }: AccountLetter,
 ): Promise<void> {
   const { subject, text } = LETTERS[language][kind];
-  const { home, forgotten, profile } = LETTER_PAGES[language];
+  const { home, forgotten, profile, data } = LETTER_PAGES[language];
   const usual = {
     home: siteUrl + home,
     profile: siteUrl + profile,
+    data: siteUrl + data,
     forgotten: siteUrl + forgotten,
     days: String(TAKE_BACK_DAYS),
   };

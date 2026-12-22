@@ -44,6 +44,7 @@ export const accountOf = (
       take: MOST_PASSKEYS,
       select: { id: true, device: true, createdAt: true, usedAt: true },
     });
+    const departure = await tx.departure.findUnique({ where: { memberId: id } });
     return {
       ...contacts,
       hasPassword: passwords > 0,
@@ -54,6 +55,7 @@ export const accountOf = (
         since: createdAt.toISOString(),
         lastUsedAt: usedAt?.toISOString() ?? null,
       })),
+      leavesAt: departure?.dueAt.toISOString() ?? null,
     };
   });
 

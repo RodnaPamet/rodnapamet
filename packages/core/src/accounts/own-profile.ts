@@ -28,9 +28,11 @@ export const profileOf = (
     const day = kept?.grownUpOn?.toISOString().slice(0, 10) ?? null;
     // The worker clears the day once it has come, but not at midnight.
     const grownUpOn = ageOf({ grownUpOn: day }, dayInBulgaria(now)) === 'young' ? day : null;
+    const departure = await tx.departure.findUnique({ where: { memberId: member.id } });
     return {
       profile: kept && { name: kept.name, grownUpOn },
       sessions: await readSessions(tx, session, now),
+      leavesAt: departure?.dueAt.toISOString() ?? null,
     };
   });
 

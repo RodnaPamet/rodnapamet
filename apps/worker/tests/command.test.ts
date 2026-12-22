@@ -91,6 +91,13 @@ it.each([['replay'], ['replay', 'search', 'first'], ['admin'], ['help']])(
   },
 );
 
+it('deletes again who had left us, after a backup', async () => {
+  const db = await testDatabase();
+  const { code, text } = await command(db, 'forget-again');
+  expect(code).toBe(0);
+  expect(text).toBe('Ended 0 consents and deleted 0 members again.');
+});
+
 it('works until it is told to stop, and logs what breaks', async () => {
   const db = await testDatabase();
   expect(await command(db)).toEqual({ code: 0, text: '' });

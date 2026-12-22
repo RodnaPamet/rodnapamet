@@ -3,11 +3,12 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   NoSuchKey,
+  paginateListObjectsV2,
   PutObjectCommand,
   S3Client,
   S3ServiceException,
 } from '@aws-sdk/client-s3';
-import { checkedKey, checkedType, FileExists, type FileStore } from './files.ts';
+import { checkedFolder, checkedKey, checkedType, FileExists, type FileStore } from './files.ts';
 
 export interface S3Options {
   readonly endpoint: string;
@@ -71,6 +72,12 @@ export function s3Files({ bucket, milliseconds = 30_000, ...options }: S3Options
     },
     remove: async (key) => {
       await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: checkedKey(key) }));
+    },
+    list: async function* (folder) {
+      const asked = { Bucket: bucket, Prefix: checkedFolder(folder) };
+      for await (const { Contents = [] } of paginateListObjectsV2({ client }, asked)) {
+        for (const { Key } of Contents) if (Key !== undefined) yield Key;
+      }
     },
   };
 }

@@ -28,6 +28,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.3  | Roles and rights        | #30 to #32      |
 | 3.4  | Who is seen             | #33             |
 | 3.5  | Consent                 | #34, #35        |
+| 3.6  | Data requests (part)    | #36             |
 
 What the steps marked "part" still need:
 
@@ -70,7 +71,13 @@ What later steps must not forget:
   ([visibility.md](../visibility.md)).
 - 3.7: what our team opens about a person beyond `redact()` needs a reason, and lists for the team go through
   `redact()` too.
-- 3.6: how long the record of a consent stays after it has ended, and what becomes of it when its member goes.
+- 3.6: the copy of all one's data, and requests from people without an account and from heirs.
+- 3.8: the ids of accounts from the old site are calculated from their old ids, so that a second import meets
+  the list of who has left ([ADR 0017](../adr/0017-leaving.md)).
+- 6.3: when there are backups, "Данни в профила ти" says how long somebody who has left is still in them, and
+  [restore.md](../procedures/restore.md) gets the commands. The bucket with the files is not taken back to an
+  older state together with the database.
+- 8.x: the first history that keeps values about people encrypts them with a key per person.
 - 3.7: our team takes a consent back for somebody who calls (`takeBackByTelephone`), and finds it without the
   slip. The number to call has to be named.
 - 5.4, 5.6 and 7.3: the form for a photo or an interview calls `recordConsents`, shows or prints the slip, and

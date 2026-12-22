@@ -8,6 +8,11 @@ import { memoryFiles } from '../src/testing/index.ts';
 
 const newKey = () => `originals/${randomUUID()}`;
 const bytesOf = (text: string) => new TextEncoder().encode(text);
+async function listed(files: FileStore, folder: string): Promise<string[]> {
+  const keys = [];
+  for await (const key of files.list(folder)) keys.push(key);
+  return keys;
+}
 const picture = { bytes: bytesOf('a picture'), type: 'image/jpeg' };
 
 describe.each<[string, () => FileStore]>([
@@ -74,6 +79,20 @@ describe.each<[string, () => FileStore]>([
     expect(await files.read(key)).toBeUndefined();
   });
 
+  it('lists the files of one folder', async () => {
+    const files = open();
+    const folder = `gone/${randomUUID()}`;
+    const inIt = ['a', 'b', 'deeper/c'].map((name) => `${folder}/${name}`);
+    for (const key of [...inIt, `${folder}-too/d`]) await files.put(key, picture);
+
+    expect((await listed(files, folder)).toSorted()).toEqual(inIt);
+    expect(await listed(files, `gone/${randomUUID()}`)).toEqual([]);
+  });
+
+  it.each(['', '/gone', 'gone/', 'gone/../other'])('refuses the folder "%s"', async (folder) => {
+    await expect(listed(open(), folder)).rejects.toThrow('A folder is made of');
+  });
+
   it('is not changed by whoever holds the same bytes', async () => {
     const files = open();
     const key = newKey();
@@ -131,6 +150,21 @@ describe('files in S3', () => {
     await expect(s3Files({ ...inject('storage'), endpoint }).read(newKey())).rejects.toThrow(
       'half an answer',
     );
+  });
+
+  it('lists more files than the storage tells at once', async () => {
+    const endpoint = await answering(({ url = '' }, response) => {
+      const isSecond = url.includes('continuation-token=more');
+      const next = isSecond ? '' : '<NextContinuationToken>more</NextContinuationToken>';
+      response.setHeader('content-type', 'application/xml');
+      response.end(
+        `<ListBucketResult><IsTruncated>${!isSecond}</IsTruncated>${next}` +
+          `<Contents><Key>gone/${isSecond ? 'b' : 'a'}</Key></Contents></ListBucketResult>`,
+      );
+    });
+    const files = s3Files({ ...inject('storage'), endpoint });
+
+    expect(await listed(files, 'gone')).toEqual(['gone/a', 'gone/b']);
   });
 
   it('gives up on a storage that does not answer', async () => {

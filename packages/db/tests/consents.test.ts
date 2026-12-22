@@ -65,17 +65,50 @@ const rowsIn = async (table: string) =>
 
 describe('the record of consents', () => {
   it.each(
-    ['consent', 'consent_withdrawal'].flatMap((table) =>
-      (['rodnapamet_app', 'rodnapamet_system'] as const).flatMap((role) =>
-        [
+    (['rodnapamet_app', 'rodnapamet_system'] as const).flatMap((role) =>
+      [
+        ...['consent', 'consent_withdrawal'].flatMap((table) => [
           `UPDATE ${table} SET taken_by = taken_by`,
-          `DELETE FROM ${table}`,
           `TRUNCATE ${table}`,
-        ].map((sql) => ({ role, sql })),
-      ),
+        ]),
+        'DELETE FROM consent_withdrawal',
+        ...(role === 'rodnapamet_app' ? ['DELETE FROM consent'] : []),
+      ].map((sql) => ({ role, sql })),
     ),
   )('refuses "$sql" to $role', async ({ role, sql }) => {
     await expect(db.as(role, newMember().id, sql)).rejects.toThrow('permission denied');
+  });
+
+  it('stays for five years after the consent has ended, and then goes with its slip', async () => {
+    const [slipWithBoth, oldSlip] = [await slip(), await slip()];
+    const stands = await agree({ slip_id: slipWithBoth });
+    const [old, together, recent] = [
+      await agree({ slip_id: oldSlip }),
+      await agree({ slip_id: slipWithBoth, purpose: 'photo', thing_id: randomUUID() }),
+      await agree(),
+    ];
+    await db.admin.query(
+      `INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
+       VALUES ($1, now() - interval '5 years 2 days', 'code'),
+         ($2, now() - interval '5 years 2 days', 'code'),
+         ($3, now() - interval '5 years' + interval '2 days', 'account')`,
+      [old, together, recent],
+    );
+    await db.deliveries.tidy();
+    const { rows } = await db.admin.query<{ id: string }>('SELECT id FROM consent');
+    expect(rows.map(({ id }) => id).toSorted()).toEqual([stands, recent].toSorted());
+    expect(await ended()).toEqual(new Set([recent]));
+    expect((await db.admin.query('SELECT id FROM consent_slip')).rows).toEqual([
+      { id: slipWithBoth },
+    ]);
+  });
+
+  it('can not be deleted before that, whatever our code asks for', async () => {
+    const [stands, over] = [await agree(), await agree()];
+    await takeBack(over);
+    await db.as('rodnapamet_system', undefined, 'DELETE FROM consent');
+    const { rows } = await db.admin.query('SELECT id FROM consent');
+    expect(rows).toEqual(expect.arrayContaining([{ id: stands }, { id: over }]));
   });
 
   it('is not written by members themselves', async () => {
@@ -223,6 +256,8 @@ describe('R18: what we keep because of a consent goes with it', () => {
 
   it('and the telephone of a slip after a day', async () => {
     const [old, fresh] = [await slip(), await slip()];
+    await agree({ slip_id: old });
+    await agree({ slip_id: fresh });
     await db.admin.query(`UPDATE consent_slip SET phone = '+359881234567', created_at = now()`);
     await db.admin.query(
       `UPDATE consent_slip SET created_at = now() - interval '25 hours' WHERE id = $1`,

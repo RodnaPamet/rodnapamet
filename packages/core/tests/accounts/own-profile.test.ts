@@ -20,6 +20,7 @@ describe('the profile', () => {
     expect(await profileOf(her, tools)).toEqual({
       profile: null,
       sessions: await sessionsOf(her, tools),
+      leavesAt: null,
     });
   });
 

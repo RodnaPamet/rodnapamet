@@ -1,0 +1,93 @@
+import {
+  eraseMember,
+  holdMember,
+  type Database,
+  type SignedIn,
+  type SystemTransaction,
+} from '@rodnapamet/db';
+import { LEAVING_DAYS, RECOVERY_OPEN_DAYS } from '@rodnapamet/domain';
+import type { Clock } from '../clock.ts';
+import { refuseStale } from './fresh.ts';
+import { notify } from './notices.ts';
+import { hold } from './own-account.ts';
+
+const DAY = 86_400_000;
+/** How many accounts go in one round. The next round begins at once if there are more. */
+const MOST_AT_ONCE = 100;
+
+export interface DepartureTools {
+  readonly database: Pick<Database, 'withSystem'>;
+  readonly clock: Clock;
+}
+
+/**
+ * A member wants their account to go. It stays as it is for two weeks more, because they may think again,
+ * and because it may be somebody else who asks. Whoever asks twice does not wait longer.
+ */
+export const leave = (
+  { member: { id: memberId }, session }: SignedIn,
+  { database, clock }: DepartureTools,
+): Promise<void> =>
+  database.withSystem('Note that a member leaves us', async (tx) => {
+    const now = clock.now();
+    await hold(tx, memberId);
+    await refuseStale(tx, session, now);
+    const dueAt = new Date(now.getTime() + LEAVING_DAYS * DAY);
+    const data = { memberId, dueAt };
+    const { count } = await tx.departure.createMany({ data, skipDuplicates: true });
+    if (count > 0) await notify(tx, memberId, 'leaving', now);
+  });
+
+/** The member has thought again. As long as the account is there, this is never too late. */
+export const stay = (
+  { member: { id } }: SignedIn,
+  { database, clock }: DepartureTools,
+): Promise<void> =>
+  database.withSystem('Note that a member stays after all', async (tx) => {
+    await hold(tx, id);
+    await keep(tx, id, clock.now());
+  });
+
+/** The account of a held member does not go, if it was about to. */
+export async function keep(tx: SystemTransaction, memberId: string, now: Date): Promise<void> {
+  const { count } = await tx.departure.deleteMany({ where: { memberId } });
+  if (count > 0) await notify(tx, memberId, 'staying', now);
+}
+
+/**
+ * Whose time has come. Not as long as our team looks at who an account belongs to: the thief may have
+ * asked for this, and an account that is gone can be given back to nobody.
+ */
+const isDue = (now: Date) => {
+  const goesOn = {
+    finishedAt: null,
+    droppedAt: null,
+    openedAt: { gt: new Date(now.getTime() - RECOVERY_OPEN_DAYS * DAY) },
+  };
+  return { dueAt: { lte: now }, member: { recoveries: { none: goesOn } } };
+};
+
+/**
+ * Deletes the accounts whose two weeks are over, each on its own, so that one that cannot be deleted does
+ * not keep the others. Answers whether there may be more.
+ */
+export async function eraseDue({ database, clock }: DepartureTools): Promise<boolean> {
+  const where = isDue(clock.now());
+  const due = await database.withSystem('Look whose two weeks are over', (tx) =>
+    tx.departure.findMany({ where, orderBy: { dueAt: 'asc' }, take: MOST_AT_ONCE }),
+  );
+  const mistakes: unknown[] = [];
+  for (const { memberId } of due) {
+    await database
+      .withSystem('Delete the account of a member who has left us', async (tx) => {
+        const member = await holdMember(tx, { id: memberId });
+        // They may have thought again while we waited for them.
+        const isStillDue = (await tx.departure.count({ where: { ...where, memberId } })) > 0;
+        if (member && isStillDue) await eraseMember(tx, member, clock.now());
+      })
+      .catch((mistake: unknown) => mistakes.push(mistake));
+  }
+  const [cause] = mistakes;
+  if (cause !== undefined) throw new Error('Not every account could be deleted.', { cause });
+  return due.length === MOST_AT_ONCE;
+}

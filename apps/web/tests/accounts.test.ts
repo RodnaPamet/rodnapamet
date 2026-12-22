@@ -329,6 +329,7 @@ describe('with what a member signs in', () => {
       secondStep: null,
       passkeys: [],
       canChangeUntil: expect.stringMatching(/^\d{4}-.*Z$/u) as string,
+      leavesAt: null,
     });
     const credentials = { email: OTHER, password: PASSWORD };
     expect(await browser()(api.signIn, { body: credentials })).toEqual({});
@@ -393,6 +394,44 @@ describe('with what a member signs in', () => {
       ask(api.askForContactCode, { body: { id: randomUUID(), kind: 'email', email: OTHER } });
     for (let time = 1; time <= 5; time += 1) await wish(ana);
     await expect(wish(boris)).rejects.toMatchObject({ code: 'rate_limited' });
+  });
+});
+
+describe('a member who wants to leave', () => {
+  it('keeps the profile for a while, and can think again', async () => {
+    const ask = await join();
+    await ask(api.leave);
+    const leaving = expect.stringMatching(/^\d{4}-.*Z$/u) as string;
+    expect(await ask(api.getAccount)).toMatchObject({ leavesAt: leaving });
+    expect(await ask(api.getProfile)).toMatchObject({ leavesAt: leaving });
+
+    // Anybody who still signs in is asked, and not kept out.
+    const other = browser();
+    await other(api.signIn, { body: { email: EMAIL, password: PASSWORD } });
+    await other(api.stay);
+    expect(await ask(api.getAccount)).toMatchObject({ leavesAt: null });
+  });
+
+  it('says so only soon after signing in, but may stay at any time', async () => {
+    const ask = await join();
+    await ask(api.leave);
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 60 * 60 * 1000 });
+    try {
+      await ask(api.stay);
+      const again = { code: 'sign_in_again', status: 401 };
+      await expect(ask(api.leave)).rejects.toMatchObject(again);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('is nobody else', async () => {
+    const { ask } = connect();
+    await Promise.all(
+      [ask(api.leave), ask(api.stay)].map((answer) =>
+        expect(answer).rejects.toMatchObject(refused),
+      ),
+    );
   });
 });
 

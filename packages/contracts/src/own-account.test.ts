@@ -58,6 +58,7 @@ it('says of an account no more than its owner needs', () => {
     phone: '+359881234567',
     hasPassword: false,
     canChangeUntil: null,
+    leavesAt: null,
     secondStep: { since: '2027-03-01T08:00:00.000Z', recoveryCodesLeft: 9 },
     passkeys: [
       { id: ID, device: 'Safari, iOS', since: '2027-03-01T08:00:00.000Z', lastUsedAt: null },

@@ -4,19 +4,20 @@ import {
   sendIdentityCode,
   tellOfNewContact,
   tellOfNewPassword,
-  tellOfSecondStep,
+  tellOfNotice,
 } from '@rodnapamet/core/accounts/letters';
 import { tellOfRecovery, textOfRecovery } from '@rodnapamet/core/accounts/recovery-news';
 import {
   sendPhoneCode,
   textContactCode,
   textOfNewContact,
-  textOfSecondStep,
+  textOfNotice,
 } from '@rodnapamet/core/accounts/texts';
 import type { Clock } from '@rodnapamet/core/clock';
 import { sendSlip } from '@rodnapamet/core/consent/slip-message';
 import { acknowledge, handOver } from '@rodnapamet/core/contact';
 import type { FileStore } from '@rodnapamet/core/files';
+import { noteErased, noteWithdrawn } from '@rodnapamet/core/gone';
 import type { Post } from '@rodnapamet/core/mail';
 import type { Sms } from '@rodnapamet/core/sms';
 import type { Database, DeliveredEvent, EventName } from '@rodnapamet/db';
@@ -109,12 +110,12 @@ export const CONSUMERS: readonly Consumer[] = [
   {
     name: 'tell-of-second-step',
     events: ['account_notice.added'],
-    handle: ({ about }, context) => tellOfSecondStep(about, context),
+    handle: ({ about }, context) => tellOfNotice(about, context),
   },
   {
     name: 'text-of-second-step',
     events: ['account_notice.added'],
-    handle: ({ about }, context) => textOfSecondStep(about, context),
+    handle: ({ about }, context) => textOfNotice(about, context),
   },
   {
     name: 'tell-of-recovery',
@@ -130,5 +131,15 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'send-consent-slip',
     events: ['consent_slip.made'],
     handle: ({ about }, context) => sendSlip(about, context),
+  },
+  {
+    name: 'note-erased-member',
+    events: ['member.erased'],
+    handle: ({ about }, context) => noteErased(about, context),
+  },
+  {
+    name: 'note-ended-consent',
+    events: ['consent.withdrawn'],
+    handle: ({ about }, context) => noteWithdrawn(about, context),
   },
 ];

@@ -1,4 +1,4 @@
-import { dayInBulgaria, type Broken } from '@rodnapamet/domain';
+import { CONSENT_RECORD_YEARS, dayInBulgaria, type Broken } from '@rodnapamet/domain';
 import { sweepWithdrawn } from './consents.ts';
 import type { EventData, EventName } from './events.ts';
 import type { PrismaClient } from './generated/client.ts';
@@ -189,6 +189,12 @@ export function openDeliveries(system: PrismaClient): Deliveries {
         data: { phone: null },
       });
       await sweepWithdrawn(system);
+      const longAgo = new Date(now);
+      longAgo.setUTCFullYear(now.getUTCFullYear() - CONSENT_RECORD_YEARS);
+      await system.consent.deleteMany({
+        where: { withdrawal: { withdrawnAt: { lt: longAgo } } },
+      });
+      await system.consentSlip.deleteMany({ where: { consents: { none: {} } } });
       // We need the day only until it has come.
       await system.profile.updateMany({
         where: { grownUpOn: { lte: new Date(dayInBulgaria(now)) } },

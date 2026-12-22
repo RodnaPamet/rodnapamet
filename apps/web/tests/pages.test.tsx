@@ -15,6 +15,7 @@ import * as ways from '../app/[locale]/moyat-profil/vhod/page.tsx';
 import * as newPassword from '../app/[locale]/nova-tayna-duma/page.tsx';
 import * as contact from '../app/[locale]/pishi-ni/page.tsx';
 import * as confirm from '../app/[locale]/potvardi-adresa/page.tsx';
+import * as ownData from '../app/[locale]/moyat-profil/danni/page.tsx';
 import * as consents from '../app/[locale]/moyat-profil/saglasiya/page.tsx';
 import * as slip from '../app/[locale]/ottegli-saglasie/page.tsx';
 import * as confirmNews from '../app/[locale]/potvardi-novini/page.tsx';
@@ -170,6 +171,7 @@ describe('the other pages', () => {
     ],
     [slip, 'Оттегли съгласие', '/ottegli-saglasie', 'Take a consent back', '/en/withdraw-consent'],
     [consents, 'Съгласия', '/moyat-profil/saglasiya', 'Consents', '/en/my-profile/consents'],
+    [ownData, 'Данните ми', '/moyat-profil/danni', 'My data', '/en/my-profile/my-data'],
     [newPassword, 'Нова тайна дума', '/nova-tayna-duma', 'New password', '/en/new-password'],
     [
       arrival,

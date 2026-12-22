@@ -1,0 +1,21 @@
+# After an older copy of the database has come back
+
+For whoever looks after the server. There are no backups yet: they come with the servers (steps 1.10 and
+6.3), and this page then gets the commands for them. What stands here is what the code asks for already.
+
+An older copy also brings back the members who have left us since it was made, and the consents that have
+ended since. They must be gone again **before anybody can open the site**.
+
+1. Keep visitors out, and keep the worker stopped, or it writes to people who have left.
+2. Bring the copy back. Leave the bucket with the files as it is, because the list of who has left is there,
+   under `gone/`.
+3. Bring the database up to date with the migrations, as before every new version of the site.
+4. `pnpm worker forget-again`. It deletes and ends everything on the list once more and says how much there
+   was. It sends no letters. If it stops with a mistake, start it again: what is done stays done.
+5. Run it a second time. Now it has to say 0 and 0.
+6. Start the worker, then let visitors in. Letters that had just not been sent when the copy was made go out
+   now, so a few people may get one twice.
+
+**What this does not bring back.** Whoever asked to be deleted after the copy was made, and whose 14 days are
+not over, has to ask again. The copy knows nothing of it, and neither does the list. The same is true for
+everything else that somebody wrote or changed after the copy was made.

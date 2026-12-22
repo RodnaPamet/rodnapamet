@@ -1,5 +1,6 @@
 import type { LinkAndPassword, NewPasswordWish } from '@rodnapamet/contracts';
 import { TAKE_BACK_DAYS } from '@rodnapamet/domain';
+import { keep } from './departure.ts';
 import { holdMemberOf, takeBack } from './former-contact.ts';
 import { hashPassword } from './hash.ts';
 import { askForProof, openLink, useUp, type AccountTools } from './links.ts';
@@ -13,7 +14,8 @@ export const wishForPassword = (wish: NewPasswordWish, tools: AccountTools): Pro
  * telephone was changed in the last days, that is undone too: this is how members get their account back
  * from somebody who has taken it. An authenticator app and passkeys that were added in these days go too:
  * the app would shut the member out, and a passkey would let the other one in. Older ones stay: whoever
- * has the mailbox does not get past the app. Answers with the address that the link has proved.
+ * has the mailbox does not get past the app. An account that was about to be deleted stays, because the
+ * other one may have asked for that. Answers with the address that the link has proved.
  */
 export async function replacePassword(
   { token, password }: LinkAndPassword,
@@ -38,6 +40,7 @@ export async function replacePassword(
     });
     await tx.passkey.deleteMany({ where: { memberId, createdAt: lately } });
     await takeBack(tx, member, email, now);
+    await keep(tx, memberId, now);
   });
   return { email };
 }

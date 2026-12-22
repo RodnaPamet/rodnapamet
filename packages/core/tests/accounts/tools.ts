@@ -30,13 +30,13 @@ import {
   sendContactCode,
   sendIdentityCode,
   tellOfNewContact,
-  tellOfSecondStep,
+  tellOfNotice,
 } from '../../src/accounts/letters.ts';
 import {
   sendPhoneCode,
   textContactCode,
   textOfNewContact,
-  textOfSecondStep,
+  textOfNotice,
 } from '../../src/accounts/texts.ts';
 import { openProviders } from '../../src/providers.ts';
 import {
@@ -200,8 +200,8 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
       'SELECT id FROM account_notice WHERE told_at IS NULL ORDER BY created_at',
     );
     for (const { id } of news.rows) {
-      await tellOfSecondStep(id, tools);
-      await textOfSecondStep(id, tools);
+      await tellOfNotice(id, tools);
+      await textOfNotice(id, tools);
     }
     return {
       letters: post.letters.slice(before.letters).map(({ to, subject }) => ({ to, subject })),

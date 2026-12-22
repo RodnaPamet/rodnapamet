@@ -26,6 +26,7 @@ export const PAGES = {
   ways: { bg: '/moyat-profil/vhod', en: '/en/my-profile/sign-in' },
   passkeys: { bg: '/moyat-profil/klyuchove', en: '/en/my-profile/passkeys' },
   consents: { bg: '/moyat-profil/saglasiya', en: '/en/my-profile/consents' },
+  'own-data': { bg: '/moyat-profil/danni', en: '/en/my-profile/my-data' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
@@ -63,6 +64,7 @@ export const ACCOUNT = {
   secondStep: null,
   passkeys: [],
   canChangeUntil: '2026-12-22T07:10:00.000Z',
+  leavesAt: null,
 };
 
 /** What they have agreed to: our news, and that one recording is published. */
@@ -112,7 +114,7 @@ export const test = plain.extend({
     );
 
     await page.route('/api/v1/profile', (route) =>
-      route.fulfill({ json: { profile: null, sessions: DEVICES } }),
+      route.fulfill({ json: { profile: null, sessions: DEVICES, leavesAt: null } }),
     );
     await page.route('/api/v1/account', (route) => route.fulfill({ json: ACCOUNT }));
     await page.route('/api/v1/consents', (route) =>

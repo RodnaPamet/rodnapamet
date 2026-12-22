@@ -79,6 +79,9 @@ export function visitOf(state: string) {
   return { provider: provider().parse(where), language: language().parse(tongue) };
 }
 
+/** When the account goes, and everything in it. Null if its member has not asked for that. */
+export const leavesAt = () => z.iso.datetime().nullable();
+
 /** The devices on which a member is signed in, the one used last first. */
 export const openSessions = () =>
   z

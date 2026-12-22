@@ -1,7 +1,7 @@
 import { MOST_PASSKEYS } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
-import { emailAddress, mobileNumber, newPassword, shortCode } from './fields.ts';
+import { emailAddress, leavesAt, mobileNumber, newPassword, shortCode } from './fields.ts';
 
 const done = z.object({});
 /** Made by the sender. The same request sent again, after an answer got lost, counts once. */
@@ -39,6 +39,7 @@ export const getAccount = defineContract({
         }),
       )
       .max(MOST_PASSKEYS),
+    leavesAt: leavesAt(),
   }),
 });
 
@@ -77,6 +78,20 @@ export const changePassword = defineContract({
   path: '/api/v1/account/password',
   summary: 'Sets the password, and signs all your other devices out',
   body: z.object({ password: newPassword() }),
+  response: done,
+});
+
+export const leave = defineContract({
+  method: 'POST',
+  path: '/api/v1/account/departure',
+  summary: 'Deletes your account and everything in it, two weeks from now',
+  response: done,
+});
+
+export const stay = defineContract({
+  method: 'DELETE',
+  path: '/api/v1/account/departure',
+  summary: 'Keeps your account after all',
   response: done,
 });
 

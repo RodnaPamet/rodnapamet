@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import bg from '../../messages/bg.json' with { type: 'json' };
 import { renewRecoveryCodes } from '../../src/accounts/index.ts';
-import { tellOfSecondStep } from '../../src/accounts/letters.ts';
+import { tellOfNotice } from '../../src/accounts/letters.ts';
 import { NOTICES } from '../../src/accounts/notices.ts';
-import { textOfSecondStep } from '../../src/accounts/texts.ts';
+import { textOfNotice } from '../../src/accounts/texts.ts';
 import { accounts, NUMBER, SITE } from './tools.ts';
 
 const { account, phone } = bg;
@@ -46,8 +46,8 @@ describe('the news of the second step', () => {
     const sent = [post.letters.length, sms.messages.length];
     const { rows } = await database.admin.query<{ id: string }>('SELECT id FROM account_notice');
     for (const id of [...rows.map((row) => row.id), randomUUID()]) {
-      await tellOfSecondStep(id, tools);
-      await textOfSecondStep(id, tools);
+      await tellOfNotice(id, tools);
+      await textOfNotice(id, tools);
     }
 
     expect([post.letters.length, sms.messages.length]).toEqual(sent);

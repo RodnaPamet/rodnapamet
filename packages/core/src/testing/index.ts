@@ -1,6 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import type { Clock } from '../clock.ts';
-import { checkedKey, checkedType, FileExists, type KeptFile, type FileStore } from '../files.ts';
+import {
+  checkedFolder,
+  checkedKey,
+  checkedType,
+  FileExists,
+  type FileStore,
+  type KeptFile,
+} from '../files.ts';
 import { checkedLetter, type Letter, type Post } from '../mail.ts';
 import { checkedMessage, type Sms, type TextMessage } from '../sms.ts';
 import { asSettings, testProviderKeys } from './providers.ts';
@@ -46,6 +53,10 @@ export function memoryFiles(): FileStore {
       promised(() => {
         files.delete(checkedKey(key));
       }),
+    list: async function* (folder) {
+      const beginning = checkedFolder(folder);
+      yield* await promised(() => [...files.keys()].filter((key) => key.startsWith(beginning)));
+    },
   };
 }
 

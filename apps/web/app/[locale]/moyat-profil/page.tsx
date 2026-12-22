@@ -32,6 +32,7 @@ export default function Page() {
   const about = useTranslations('profile.about');
   const device = useTranslations('profile.devices');
   const consents = useTranslations('consents.own');
+  const ownData = useTranslations('ownData');
   const locale = useLocale();
   const ways = addressOf('/moyat-profil/vhod', locale);
   return (
@@ -59,6 +60,7 @@ export default function Page() {
             close: t('close'),
             nameChanged: t('nameChanged'),
             young: t('young', { day: '{day}', email: OUR_EMAIL }),
+            leaving: t('leaving', { day: '{day}' }),
             tooYoung: t('tooYoung', { email: OUR_EMAIL }),
           }}
           form={{
@@ -105,6 +107,9 @@ export default function Page() {
         </Profile>
         <p>
           <a href={addressOf('/moyat-profil/saglasiya', locale)}>{consents('link')}</a>
+        </p>
+        <p>
+          <a href={addressOf('/moyat-profil/danni', locale)}>{ownData('title')}</a>
         </p>
       </Parchment>
       <Stripe tone="red" />
