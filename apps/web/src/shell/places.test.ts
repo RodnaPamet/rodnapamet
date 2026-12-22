@@ -5,7 +5,7 @@ import { routing } from '../i18n/routing.ts';
 import { REGION_SLUGS, isRegion } from '../regions.ts';
 import { addressesFor, addressOf } from './places.ts';
 import { MISSING_PAGE } from './missing.ts';
-import { PLACES, regionPage } from './site-map.ts';
+import { PATTERNS, PLACES, isPage, isPattern, regionPage } from './site-map.ts';
 
 const VIDIN = regionPage('vidin');
 
@@ -26,21 +26,29 @@ describe('addresses', () => {
   });
 });
 
-describe('the list of pages', () => {
+describe('the lists of pages', () => {
   const listed = new Set(
-    PLACES.map((place) => (typeof place === 'string' ? place : place.pathname)),
+    [...PLACES, ...PATTERNS].map((place) => (typeof place === 'string' ? place : place.pathname)),
   );
 
-  it('has everything that has an address', () => {
+  it('have everything that has an address', () => {
     expect([...listed].toSorted()).toEqual(Object.keys(routing.pathnames).toSorted());
   });
 
   // proxy.ts answers for any other address, so a page that is not listed can not be opened.
-  it('has everything that lies in the folder "app"', () => {
+  it('have everything that lies in the folder "app"', () => {
     const cwd = path.join(import.meta.dirname, '../../app/[locale]');
     const pages = globSync('**/page.tsx', { cwd }).map((file) => `/${path.dirname(file)}`);
     expect(pages.map((page) => page.replace('/.', '/')).toSorted()).toEqual(
       [...listed, MISSING_PAGE].toSorted(),
+    );
+  });
+});
+
+describe('the samples for new sections', () => {
+  it('are not among the pages for visitors', () => {
+    expect(PATTERNS.map((sample) => [isPage(`/bg${sample}`), isPattern(`/bg${sample}`)])).toEqual(
+      PATTERNS.map(() => [false, true]),
     );
   });
 });

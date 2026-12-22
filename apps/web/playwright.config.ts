@@ -1,8 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { SERVER_SETTINGS } from '@rodnapamet/core/testing';
-
-const PORT = '3100';
-const SITE = `http://127.0.0.1:${PORT}`;
+import { SITE, TEST_SITE } from './browser/servers.ts';
 
 /** Tests in real browsers, of the site as "pnpm build" made it. docs/browser-tests.md explains them. */
 export default defineConfig({
@@ -20,7 +18,7 @@ export default defineConfig({
       maxDiffPixels: 50, // On a long page the rule alone would miss a word.
     },
   },
-  use: { baseURL: SITE, contextOptions: { reducedMotion: 'reduce' } },
+  use: { baseURL: SITE.url, contextOptions: { reducedMotion: 'reduce' } },
   projects: [
     { name: 'chromium-wide', use: devices['Desktop Chrome'] },
     { name: 'chromium-phone', use: devices['Pixel 7'] },
@@ -28,10 +26,10 @@ export default defineConfig({
     { name: 'webkit-wide', use: devices['Desktop Safari'], testIgnore: 'budget.test.ts' },
     { name: 'webkit-phone', use: devices['iPhone 15'], testIgnore: 'budget.test.ts' },
   ],
-  webServer: {
+  webServer: [SITE, TEST_SITE].map(({ url, env }) => ({
     command: 'pnpm start',
-    url: `${SITE}/api/v1/health`,
+    url: `${url}/api/v1/health`,
     // Next would answer only under this name, and in a container that is the container's own.
-    env: { ...SERVER_SETTINGS, PORT, HOSTNAME: '0.0.0.0' },
-  },
+    env: { ...SERVER_SETTINGS, HOSTNAME: '0.0.0.0', ...env },
+  })),
 });

@@ -1,0 +1,10 @@
+.note {
+  max-width: var(--rp-space-page);
+  margin: 32px auto;
+  padding-inline: var(--rp-space-gutter);
+  text-align: center;
+}
+
+.steward {
+  font-style: italic;
+}

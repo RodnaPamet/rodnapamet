@@ -15,10 +15,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { MEDIA } from '../media.ts';
-import { REGION_SLUGS } from '../regions.ts';
 import { Letters } from '../shell/Letters.tsx';
 import { addressOf } from '../shell/places.ts';
-import { regionPage } from '../shell/site-map.ts';
+import { useRegionLinks } from '../shell/region-links.ts';
 import css from './Home.module.css';
 import { Meadow } from './Meadow.tsx';
 
@@ -133,13 +132,6 @@ function Logo({ eager = false }: { readonly eager?: boolean }) {
 function Collection() {
   const t = useTranslations('home.collection');
   const map = useTranslations('map');
-  const regions = useTranslations('regions');
-  const locale = useLocale();
-  const links = REGION_SLUGS.map((slug) => ({
-    slug,
-    name: regions(slug),
-    href: addressOf(regionPage(slug), locale),
-  })).toSorted((a, b) => a.name.localeCompare(b.name, 'bg'));
   return (
     <Parchment>
       <VideoFrame label={t('film')}>
@@ -151,7 +143,7 @@ function Collection() {
       <Lead>{t.rich('what', { break: () => <br /> })}</Lead>
       <Lead>{t('how')}</Lead>
       <p>{t('map')}</p>
-      <RegionMap label={map('label')} listLabel={map('list')} regions={links} />
+      <RegionMap label={map('label')} listLabel={map('list')} regions={useRegionLinks()} />
       <Lead>{t.rich('remember', { link: linkTo('#App') })}</Lead>
     </Parchment>
   );

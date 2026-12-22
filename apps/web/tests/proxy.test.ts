@@ -78,6 +78,28 @@ it.each([
   expect(unstable_doesMiddlewareMatch({ config, nextConfig: {}, url })).toBe(looks);
 });
 
+describe('the samples for new sections', () => {
+  const SAMPLES = [
+    ['/obraztsi', '/bg/obraztsi'],
+    ['/en/patterns/tree', '/en/obraztsi/darvo'],
+  ] as const;
+
+  it.each(SAMPLES)('%s does not exist for visitors', async (path) => {
+    expect((await visit(path)).leads).toMatch(/^\/(?:bg|en)\/missing$/u);
+  });
+
+  it.each(SAMPLES)('%s is there on the computer of whoever builds the site', async (path, page) => {
+    vi.stubEnv('NODE_ENV', 'development');
+    expect(await visit(path)).toMatchObject({ leads: page, moved: false });
+  });
+
+  it.each(SAMPLES)('%s is there on a test site', async (path, page) => {
+    vi.stubEnv('STAGING_PASSWORD', PASSWORD);
+    const authorization = `Basic ${btoa(`somebody:${PASSWORD}`)}`;
+    expect(await visit(path, { authorization })).toMatchObject({ leads: page, moved: false });
+  });
+});
+
 describe('a test site', () => {
   beforeEach(() => {
     vi.stubEnv('STAGING_PASSWORD', PASSWORD);
