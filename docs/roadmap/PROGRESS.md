@@ -26,6 +26,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.1  | Sign-in (part)          | #14 to #18      |
 | 3.2  | Safer sign-in           | #20, #24 to #29 |
 | 3.3  | Roles and rights        | #30 to #32      |
+| 3.4  | Who is seen             | #33             |
 
 What the steps marked "part" still need:
 
@@ -66,6 +67,12 @@ What later steps must not forget:
   address for that yet.
 - 3.7: the console opens, approves and ends the recovery of an account, as `docs/procedures/account-recovery.md`
   says, and shows when an account was last used. Until then our team can help nobody who has lost every way in.
+- 3.6: an account whose owner has died must be closed before the family sees them as deceased
+  ([visibility.md](../visibility.md)).
+- 3.7: what our team opens about a person beyond `redact()` needs a reason, and lists for the team go through
+  `redact()` too.
+- 3H: the leak crawler can use `syntheticTree()` for its families, and measures how long an answer about a
+  hidden person takes.
 - 3.x and later: a page for members is the same for everybody and asks the API for what is personal
   (ADR 0010).
 - 3.x to 5.x: the parts for new sections are described in `docs/design/patterns.md`. A sample that has become
@@ -73,5 +80,13 @@ What later steps must not forget:
 - 4.4: the first visit to a page that is made on demand must have its hashes too (ADR 0010).
 - 5.x: old addresses of pictures and films (`/images`, `/uploads`, `/video`) get their new places when the
   archive has them. Until then they are "not found".
+- 5.x: a source proves a death only once one of us has looked at the item in the archive.
+- 5.7: a report "this person is alive" writes the doubt `reported_alive` at once, before the review.
+- 8.1: the database refuses a second link between the same child and parent, ids are random, and version, size
+  and pages of an answer are made from what `redactTree()` returns. It needs the whole tree in memory.
+- 8.3: more than two parents may tell of an adoption. To be decided with the page for relatives. What a living
+  person allows their relatives to see is a new part of the context of `redact()`.
+- 8.4: a record that does not fit its relatives gets the doubt `unlikely` when it is saved.
+- 10.3: the former name of somebody deceased is shown to relatives and to nobody else.
 - 7.x: passkeys in the app need two files on our site that name it, and an answer from Android names the app
   instead of the site (ADR 0012).

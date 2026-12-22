@@ -7,3 +7,4 @@ export {
   type SyntheticUnion,
 } from './families.ts';
 export { seededRandom, type Random } from './random.ts';
+export { syntheticTree, WRITERS } from './trees.ts';

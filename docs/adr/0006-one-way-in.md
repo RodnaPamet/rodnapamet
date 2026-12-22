@@ -26,7 +26,7 @@ remember are forgotten sooner or later, and a changed answer breaks phones that 
 - **The API only grows.** Rule R20 compares `openapi.json` with the one on `main` and refuses what an
   installed app would trip over. A change like that needs `/api/v2`.
 - **People have their own type.** `aboutPerson` accepts only `Shown<T>`, and only the visibility function
-  of step 3.6 will make one. Pages can not import the database, so there is no way around it.
+  makes one (ADR 0015, rule R6). Pages can not import the database, so there is no way around it.
 
 ## Other options
 
