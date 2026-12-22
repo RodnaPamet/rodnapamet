@@ -57,6 +57,12 @@ export {
   type Question,
   type Result,
 } from './contract.ts';
+export {
+  confirmDataRequest,
+  sendDataRequest,
+  type ConfirmedRequest,
+  type DataRequest,
+} from './data-requests.ts';
 export { ERROR_CODES, errorBody, Refusal, type ErrorBody, type ErrorCode } from './error.ts';
 export { ACCOUNT_LIMITS, emailAddress, visitOf } from './fields.ts';
 export { getHealth, getReadiness } from './health.ts';

@@ -16,6 +16,13 @@ import {
 import type { Clock } from '@rodnapamet/core/clock';
 import { sendSlip } from '@rodnapamet/core/consent/slip-message';
 import { acknowledge, handOver } from '@rodnapamet/core/contact';
+import {
+  acknowledgeRequest,
+  askToConfirm,
+  bringAnswer,
+  handOverRequest,
+  tellOfMoreTime,
+} from '@rodnapamet/core/data-requests/letters';
 import type { FileStore } from '@rodnapamet/core/files';
 import { noteErased, noteWithdrawn } from '@rodnapamet/core/gone';
 import type { Post } from '@rodnapamet/core/mail';
@@ -141,5 +148,31 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'note-ended-consent',
     events: ['consent.withdrawn'],
     handle: ({ about }, context) => noteWithdrawn(about, context),
+  },
+  {
+    name: 'ask-to-confirm-data-request',
+    events: ['data_request.sent'],
+    handle: ({ about }, context) => askToConfirm(about, context),
+  },
+  {
+    name: 'hand-over-data-request',
+    events: ['data_request.confirmed'],
+    handle: ({ about }, context) => handOverRequest(about, context),
+  },
+  {
+    // Only what the team has is acknowledged.
+    name: 'acknowledge-data-request',
+    events: ['data_request.handed_over'],
+    handle: ({ about }, context) => acknowledgeRequest(about, context),
+  },
+  {
+    name: 'tell-of-more-time',
+    events: ['data_request.extended'],
+    handle: ({ about }, context) => tellOfMoreTime(about, context),
+  },
+  {
+    name: 'bring-answer',
+    events: ['data_request.closed'],
+    handle: ({ about }, context) => bringAnswer(about, context),
   },
 ];

@@ -9,6 +9,53 @@
       "text": "Hello!\n\nYour message has reached us. We will read it and answer you at this address.\nIf you want to add something, just answer this letter.\n\nIf the message is not yours, somebody gave your address instead of their own. Then you do not have to do anything.\n\nRodnaPamet\n"
     }
   },
+  "request": {
+    "confirm": {
+      "subject": "Confirm your request",
+      "text": "Hello!\n\nSomebody, probably you, has written to us about personal data with this address. To hand the request to our team, open the link:\n\n{link}\n\nThe link works for {days} days.\n\nIf it was not you, you do not have to do anything. Without this link nobody will read the request, and we will delete it soon.\n\nRodnaPamet\n"
+    },
+    "received": {
+      "subject": "Our team has request {number}",
+      "text": "Hello!\n\nOur team has your request about personal data. Its number is {number}. We will answer you at this address by {day}.\n\nWe may first ask you some questions, to be sure that we give the data to the right person. We never ask for a copy or a picture of an identity card or another identity document. Please do not send us one.\n\nIf you want to add something, just answer this letter.\n\nRodnaPamet\n"
+    },
+    "extended": {
+      "subject": "Request {number}: we need more time",
+      "text": "Hello!\n\nWe need more time for request {number}. We will answer you by {day}.\n\nThis is why:\n\n{because}\n\nIf you think that we are wrong, you can complain to the Commission for Personal Data Protection (https://cpdp.bg) or go to court.\n\nRodnaPamet\n"
+    },
+    "done": {
+      "subject": "Our answer to request {number}",
+      "text": "Hello!\n\nThis is our answer to request {number}:\n\n{answer}\n\nIf you think that we are wrong, you can complain to the Commission for Personal Data Protection (https://cpdp.bg) or go to court.\n\nRodnaPamet\n"
+    },
+    "refused": {
+      "subject": "Our answer to request {number}",
+      "text": "Hello!\n\nWe cannot do what you ask in request {number}. This is why:\n\n{answer}\n\nIf you think that we are wrong, you can complain to the Commission for Personal Data Protection (https://cpdp.bg) or go to court.\n\nRodnaPamet\n"
+    },
+    "team": {
+      "subject": "Request about personal data {number}",
+      "text": "A new request from the page “A request about personal data”. The address is confirmed.\n\nNumber: {number}\nAnswer by: {day}\n\nName: {name}\nAddress: {email}\nLanguage: {language}\nAbout: {subject}\nWants: {wish}\n\nBefore you answer, read how we handle these requests: docs/procedures/data-requests.md. Do not say that we have data about somebody until it is clear who asks. Do not ask for a copy of an identity card.\n\n----\n\n{details}\n",
+      "languages": {
+        "bg": "Bulgarian",
+        "en": "English"
+      },
+      "subjects": {
+        "self": "themselves",
+        "deceased": "somebody who has died: {person}",
+        "represented": "somebody they act for: {person}"
+      },
+      "wishes": {
+        "copy": "to see what data we have, or get a copy",
+        "correction": "us to correct something",
+        "deletion": "us to delete something",
+        "stop": "us to stop using the data"
+      },
+      "due": {
+        "title": "Requests about personal data that wait for an answer",
+        "text": "These requests about personal data wait for an answer:\n\n{requests}\n\nThe time is set by law. If it is too short, tell the person why before it is over.\n",
+        "soon": "{number}: by {day}",
+        "late": "{number}: was due on {day}"
+      }
+    }
+  },
   "account": {
     "newAccount": {
       "subject": "Confirm your address",

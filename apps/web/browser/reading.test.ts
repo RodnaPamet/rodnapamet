@@ -123,12 +123,14 @@ test.describe('without JavaScript', () => {
 
   const forms = [
     'contact',
+    'data-request',
     'phone',
     'reminder',
     'confirm',
     'new-password',
     'stop',
     'confirm-news',
+    'confirm-request',
     'slip',
   ] as const;
   for (const type of [...forms, ...personal]) {

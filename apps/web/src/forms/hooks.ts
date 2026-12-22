@@ -42,3 +42,21 @@ export function useSameId(): (words: object) => string {
     return last.current.id;
   }, []);
 }
+
+const LINK = /^#(?<token>[\w-]{64})$/u;
+
+function whenLinkChanges(listener: () => void) {
+  window.addEventListener('hashchange', listener);
+  return () => {
+    window.removeEventListener('hashchange', listener);
+  };
+}
+
+/** What the link of a letter carries behind the #, or nothing. Browsers send that part nowhere. */
+export function useLink(): string {
+  return useSyncExternalStore(
+    whenLinkChanges,
+    () => LINK.exec(location.hash)?.groups?.['token'] ?? '',
+    () => '',
+  );
+}

@@ -67,6 +67,23 @@ export const objectionToken = (secret: string, { id, memberId, openedAt }: Asked
 export const isObjectionTo = (secret: string, asked: Asked, token: string): boolean =>
   isSame(token, objectionToken(secret, asked));
 
+/** Somebody asks about personal data without an account, as the database keeps it. */
+export interface AskedAboutData {
+  readonly id: string;
+  readonly email: string;
+  readonly createdAt: Date;
+}
+
+/** What stands in the link with which they say that the address is theirs. */
+export const requestToken = (secret: string, { id, email, createdAt }: AskedAboutData): string =>
+  Buffer.concat([
+    bytesOf(id),
+    seal(secret, ['data_request', id, email, createdAt.getTime()]),
+  ]).toString('base64url');
+
+export const isRequestToken = (secret: string, asked: AskedAboutData, token: string): boolean =>
+  isSame(token, requestToken(secret, asked));
+
 const bytesOf = (id: string) => Buffer.from(id.replaceAll('-', ''), 'hex');
 
 const signature = (secret: string, { id, purpose, email, createdAt }: Wish) =>

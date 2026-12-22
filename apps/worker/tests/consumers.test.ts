@@ -12,9 +12,16 @@ import {
 } from '@rodnapamet/core/accounts';
 import { recordConsents } from '@rodnapamet/core/consent';
 import { receiveContactMessage } from '@rodnapamet/core/contact';
+import { confirmRequest, receiveRequest } from '@rodnapamet/core/data-requests';
 import { openProviders } from '@rodnapamet/core/providers';
 import { memoryPost, memorySms, testProviders } from '@rodnapamet/core/testing';
-import { emit, takeBackConsent, type Contact, type DeliveredEvent } from '@rodnapamet/db';
+import {
+  emit,
+  takeBackConsent,
+  type Contact,
+  type DeliveredEvent,
+  type SystemTransaction,
+} from '@rodnapamet/db';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { VISITOR } from '@rodnapamet/domain';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -67,6 +74,28 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'send-consent-slip': async (db) => example(await consentSlip(db)),
   'note-erased-member': () => Promise.resolve(example(randomUUID())),
   'note-ended-consent': async (db) => example(await endedConsent(db)),
+  'ask-to-confirm-data-request': async (db) => example(await dataRequest(db)),
+  'hand-over-data-request': async (db) => example(await dataRequest(db, CONFIRMED)),
+  'acknowledge-data-request': async (db) => example(await dataRequest(db, CONFIRMED)),
+  'tell-of-more-time': async (db) =>
+    example(
+      await dataRequest(db, {
+        ...CONFIRMED,
+        extendedAt: NOW,
+        extendedBy: randomUUID(),
+        extendedBecause: 'Търсим в хартиения архив.',
+      }),
+    ),
+  'bring-answer': async (db) =>
+    example(
+      await dataRequest(db, {
+        ...CONFIRMED,
+        closedAt: NOW,
+        closedBy: randomUUID(),
+        outcome: 'done',
+        answer: 'Готово.',
+      }),
+    ),
 };
 
 async function consentSlip(database: TestDatabase) {
@@ -173,6 +202,28 @@ async function contactMessage(db: TestDatabase) {
   return id;
 }
 
+const NOW = testTools().clock.now();
+const CONFIRMED = { confirmedAt: NOW, answerBy: new Date('2027-04-01') };
+
+type Change = Parameters<SystemTransaction['dataRequest']['updateMany']>[0]['data'];
+
+/** What somebody without an account asks about their data, and what has become of it since. */
+async function dataRequest(database: TestDatabase, change: Change = {}) {
+  const id = randomUUID();
+  const asked = {
+    id,
+    name: 'Ана',
+    email: 'ana@example.org',
+    language: 'bg',
+    subject: 'self',
+    wish: 'copy',
+    details: 'Здравейте!',
+  } as const;
+  await receiveRequest(VISITOR, asked, { ...testTools(), database });
+  await database.withSystem('Prepare a test', (tx) => tx.dataRequest.updateMany({ data: change }));
+  return id;
+}
+
 const example = (about: string = randomUUID()): DeliveredEvent => ({
   id: randomUUID(),
   name: 'village.renamed',
@@ -210,6 +261,32 @@ describe('a message to us', () => {
     });
     expect(post.letters.map(({ to }) => to)).toEqual(['team@example.org', 'ana@example.org']);
     expect(post.letters.map((letter) => letter.id)).toEqual([`${id}.team`, `${id}.sender`]);
+  });
+});
+
+describe('a request about personal data', () => {
+  it('goes to the team once the address is right, and then whoever asked hears so', async () => {
+    const database = await testDatabase();
+    const post = memoryPost();
+    const tools = { ...testTools(), database, post };
+    const id = await dataRequest(database);
+    const worker = startWorker({
+      database,
+      tools,
+      consumers: CONSUMERS,
+      log: () => undefined,
+      pauseMs: 10,
+    });
+    onTestFinished(() => worker.stop(0));
+    const kinds = (count: number) =>
+      vi.waitFor(() => {
+        expect(post.letters).toHaveLength(count);
+        return post.letters.map((letter) => letter.id.replace(`${id}.`, ''));
+      });
+    expect(await kinds(1)).toEqual(['confirm']);
+    const token = post.letters[0]?.text.split(/[#\n]/u).find((part) => part.length === 64) ?? '';
+    await confirmRequest(token, tools);
+    expect(await kinds(3)).toEqual(['confirm', 'team', 'received']);
   });
 });
 

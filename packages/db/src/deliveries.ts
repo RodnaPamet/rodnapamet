@@ -1,4 +1,10 @@
-import { CONSENT_RECORD_YEARS, dayInBulgaria, type Broken } from '@rodnapamet/domain';
+import {
+  CONSENT_RECORD_YEARS,
+  dayInBulgaria,
+  REQUEST_LINK_DAYS,
+  REQUEST_RECORD_YEARS,
+  type Broken,
+} from '@rodnapamet/domain';
 import { sweepWithdrawn } from './consents.ts';
 import type { EventData, EventName } from './events.ts';
 import type { PrismaClient } from './generated/client.ts';
@@ -189,12 +195,19 @@ export function openDeliveries(system: PrismaClient): Deliveries {
         data: { phone: null },
       });
       await sweepWithdrawn(system);
-      const longAgo = new Date(now);
-      longAgo.setUTCFullYear(now.getUTCFullYear() - CONSENT_RECORD_YEARS);
       await system.consent.deleteMany({
-        where: { withdrawal: { withdrawnAt: { lt: longAgo } } },
+        where: { withdrawal: { withdrawnAt: { lt: yearsBefore(now, CONSENT_RECORD_YEARS) } } },
       });
       await system.consentSlip.deleteMany({ where: { consents: { none: {} } } });
+      await system.dataRequest.deleteMany({
+        where: {
+          OR: [
+            // A day longer than the link works.
+            { confirmedAt: null, createdAt: { lt: before(REQUEST_LINK_DAYS + 1) } },
+            { closedAt: { lt: yearsBefore(now, REQUEST_RECORD_YEARS) } },
+          ],
+        },
+      });
       // We need the day only until it has come.
       await system.profile.updateMany({
         where: { grownUpOn: { lte: new Date(dayInBulgaria(now)) } },
@@ -207,6 +220,12 @@ export function openDeliveries(system: PrismaClient): Deliveries {
       await system.rateLimit.deleteMany({ where: { resetsAt: { lt: now } } });
     },
   };
+}
+
+function yearsBefore(moment: Date, years: number): Date {
+  const before = new Date(moment);
+  before.setUTCFullYear(moment.getUTCFullYear() - years);
+  return before;
 }
 
 interface Taken {

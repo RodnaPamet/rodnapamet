@@ -132,6 +132,14 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'With which profile at Google or Apple the member signs in.',
   },
+  data_request: {
+    personal: true,
+    member: 'email',
+    exported: false,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'What somebody asked without an account. Nobody has proved to the account that it was them. One that we still owe an answer stays until it has one.',
+  },
   address_proof: {
     personal: true,
     member: 'email',

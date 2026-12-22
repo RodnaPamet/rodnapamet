@@ -40,6 +40,16 @@ export { familyNameFor, patronymicOf, type Sex } from './names/forms.ts';
 export { isSameName } from './names/same.ts';
 export { bulgarianMobile } from './phone/number.ts';
 export { whereItBroke, type Broken } from './privacy/broken.ts';
+export {
+  answerBy,
+  REQUEST_LINK_DAYS,
+  REQUEST_RECORD_YEARS,
+  REQUEST_SUBJECTS,
+  REQUEST_WISHES,
+  requestNumber,
+  type RequestSubject,
+  type RequestWish,
+} from './privacy/data-request.ts';
 export { containsEgn, isValidEgn } from './privacy/egn.ts';
 export { VISITOR, type Member, type Viewer, type Visitor } from './privacy/viewer.ts';
 export { latinSpellings, toLatin } from './orthography/latin.ts';

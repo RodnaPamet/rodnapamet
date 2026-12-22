@@ -43,6 +43,15 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
        VALUES ($1, $2, $3, 'Здравейте!', 'bg', $4)`,
       [randomUUID(), nameOf(member), emailOf(member), member.id],
     ),
+  // One with an answer. What still waits for ours outlives the account.
+  data_request: (db, member) =>
+    db.admin.query(
+      `INSERT INTO data_request (id, created_at, name, email, language, subject, wish, details,
+         confirmed_at, answer_by, closed_at, closed_by, outcome, answer)
+       VALUES ($1, now(), $2, $3, 'bg', 'self', 'copy', 'Моля за копие.',
+         now(), current_date + 30, now(), $4, 'done', 'Ето го.')`,
+      [randomUUID(), nameOf(member), emailOf(member), randomUUID()],
+    ),
   member: (db, member) =>
     db.admin.query(
       `INSERT INTO member (id, email, phone, phone_proved_at, language)

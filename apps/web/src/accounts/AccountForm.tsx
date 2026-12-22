@@ -2,11 +2,11 @@
 
 import { containsEgn } from '@rodnapamet/domain';
 import { Alert, FormColumn, RibbonButton, TextButton, TextField } from '@rodnapamet/ui';
-import { useState, useSyncExternalStore, type ReactNode, type SyntheticEvent } from 'react';
+import { useState, type ReactNode, type SyntheticEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { ask, type Refused } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
-import { useFirstMistake, useSameId, useWorks } from '../forms/hooks.ts';
+import { useFirstMistake, useLink, useSameId, useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { WAYS, type AccountWay, type Field, type Way } from './account-ways.ts';
 import { SecondStep, type SecondStepProps } from './SecondStep.tsx';
@@ -201,20 +201,3 @@ export function AccountForm({
     </>
   );
 }
-
-const LINK = /^#(?<token>[\w-]{64})$/u;
-
-function whenLinkChanges(listener: () => void) {
-  window.addEventListener('hashchange', listener);
-  return () => {
-    window.removeEventListener('hashchange', listener);
-  };
-}
-
-/** What the link of a letter carries behind the #, or nothing. Browsers send that part nowhere. */
-const useLink = () =>
-  useSyncExternalStore(
-    whenLinkChanges,
-    () => LINK.exec(location.hash)?.groups?.['token'] ?? '',
-    () => '',
-  );

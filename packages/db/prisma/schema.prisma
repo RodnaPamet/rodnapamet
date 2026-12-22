@@ -124,6 +124,82 @@ model ContactMessage {
   @@map("contact_message")
 }
 
+/// Somebody asks about personal data without an account. It counts once they have opened the link that we
+/// sent to their address, but the month for our answer runs from the day on which they asked.
+model DataRequest {
+  /// Made by the sender, so that a request that is sent twice counts once.
+  id              String          @id @db.Uuid
+  createdAt       DateTime        @map("created_at") @db.Timestamptz(3)
+  /// Who asks, and where our answer goes.
+  name            String
+  email           String
+  language        Language
+  /// About whom, and what they want.
+  subject         RequestSubject
+  /// Nobody if it is about whoever asks.
+  personName      String?         @map("person_name")
+  wish            RequestWish
+  details         String
+  confirmedAt     DateTime?       @map("confirmed_at") @db.Timestamptz(3)
+  /// The last day for our answer.
+  answerBy        DateTime?       @map("answer_by") @db.Date
+  /// When the team got it, and when it last heard that the day comes near.
+  handedOverAt    DateTime?       @map("handed_over_at") @db.Timestamptz(3)
+  remindedOn      DateTime?       @map("reminded_on") @db.Date
+  /// Who of the team, here and below. These ids stay when somebody leaves us.
+  extendedAt      DateTime?       @map("extended_at") @db.Timestamptz(3)
+  extendedBy      String?         @map("extended_by") @db.Uuid
+  extendedBecause String?         @map("extended_because")
+  closedAt        DateTime?       @map("closed_at") @db.Timestamptz(3)
+  closedBy        String?         @map("closed_by") @db.Uuid
+  outcome         RequestOutcome?
+  /// As it stands in our letter.
+  answer          String?
+  /// Which letters whoever asked has had, so that none comes twice.
+  letters         RequestLetter[]
+
+  @@index([createdAt])
+  @@index([email, createdAt])
+  @@index([answerBy])
+  @@index([closedAt])
+  @@map("data_request")
+}
+
+/// The same names as in the domain.
+enum RequestSubject {
+  self
+  deceased
+  represented
+
+  @@map("request_subject")
+}
+
+enum RequestWish {
+  copy
+  correction
+  deletion
+  stop
+
+  @@map("request_wish")
+}
+
+enum RequestOutcome {
+  done
+  refused
+
+  @@map("request_outcome")
+}
+
+enum RequestLetter {
+  confirm
+  received
+  extended
+  done
+  refused
+
+  @@map("request_letter")
+}
+
 /// Somebody with an account. What others may see of a person is not here.
 model Member {
   id            String   @id @default(uuid(7)) @db.Uuid

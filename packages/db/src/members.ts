@@ -45,6 +45,10 @@ export async function eraseMember(
   await tx.contactMessage.deleteMany({ where: { memberId: id } });
   if (email !== null) {
     await tx.contactMessage.deleteMany({ where: { email } });
+    // One that waits for our answer stays, because whoever asks still wants it.
+    await tx.dataRequest.deleteMany({
+      where: { email, OR: [{ confirmedAt: null }, { closedAt: { not: null } }] },
+    });
     await tx.addressProof.deleteMany({ where: { email } });
     await tx.identityCode.deleteMany({ where: { email } });
   }

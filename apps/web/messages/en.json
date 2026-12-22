@@ -181,6 +181,46 @@
     },
     "use": "We use what you write only to answer you. There is more in \"<link>Personal data</link>\"."
   },
+  "dataRequest": {
+    "title": "A request about personal data",
+    "invitation": "Ask what we keep about you, or ask for a copy, a correction or a deletion. You do not need a profile.",
+    "account": "If you have a profile, the quickest way is \"<link>My data</link>\".",
+    "deadline": "We will answer within one month. If we need more time, we will write to you why. By law that is two more months at most.",
+    "identity": "First we will make sure that the data is about you. We may ask you questions, but we never ask for a copy or a picture of an identity document.",
+    "deceased": "We give data about somebody who has died to their heirs and to others with a legal interest.",
+    "form": {
+      "subject": "Who is it about",
+      "subjects": {
+        "self": "Me",
+        "deceased": "Somebody who has died",
+        "represented": "Somebody for whom I act"
+      },
+      "personName": "Name of that person",
+      "wish": "What do you want",
+      "wishes": {
+        "copy": "To see the data",
+        "correction": "A correction",
+        "deletion": "A deletion",
+        "stop": "That you do not use the data"
+      },
+      "details": "Details",
+      "detailsHint": "Where is the data: in which village, whose tree, which picture? Up to {count} characters. Please do not write a Bulgarian personal number (ЕГН).",
+      "sent": "One step is left. We sent you a letter. Press the link in it within {days} days, and your request reaches our team.",
+      "tooMany": "We can not take more requests at the moment. What you wrote is still in the fields. Try again later, or write to {email}.",
+      "failed": "The request was not sent. What you wrote is still in the fields. Try again, or write to {email}.",
+      "wrong": {
+        "details": "Check the details. They can have up to {count} characters."
+      }
+    },
+    "use": "We use what you write only for your request. There is more in \"<link>Personal data</link>\".",
+    "confirm": {
+      "title": "Confirm your request",
+      "how": "Press the button, and your request about personal data reaches our team.",
+      "submit": "Confirm",
+      "done": "Done, we have your request. Its number is {number}. We will answer you by {day}.",
+      "gone": "This link is too old. Make <again>a new request</again>."
+    }
+  },
   "supporters": {
     "title": "Companions",
     "call": "Share the love for this undertaking and be one of us.",
@@ -202,12 +242,13 @@
     "contact": "From the page \"<link>Write to us</link>\" we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering you (Article 6(1)(f) of the General Data Protection Regulation).",
     "account": "For your profile we keep what it needs to work. All of it is listed in \"<link>The data in your profile</link>\".",
     "news": "To send you news without a profile we keep your e-mail address and your consent: with which text, in which language and when it was given. An address that you do not confirm is deleted within two days. You can <link>take the consent back</link> at any time with the code from our letter. Of the code we keep only a fingerprint. Within one hour after that we delete the address, and only the record remains that the consent was given and when it was taken back. After {years} years we delete that too. The legal basis is your consent (Article 6(1)(a) of the Regulation), and for the record our duty to prove it (Article 7(1)).",
+    "requests": "If you make a request about personal data, we keep your name, your e-mail address and the request in order to carry it out. A request that you do not confirm is deleted within ten days. We keep the others for {years} years after our answer, so that we can prove what we did. The legal basis is our duty by law (Article 6(1)(c) of the Regulation), and for those years our legitimate interest (point (f)).",
     "counting": "Because of abuse, we count the messages and the attempts to sign in from each network address, e-mail and telephone number. For two days at most we keep only a code that tells nothing without our key.",
     "cookies": "The site does not track visitors. It sets two cookies, and only when you sign in. Without the first it could not recognise you. The second remembers for a year that somebody has signed in from here, so that a stranger who guesses your password does not get in your way. Whether you chose large text and whether you are signed in is also noted by your browser, only for itself.",
     "network": "The server receives the network address of your device, as with any other site.",
     "rights": {
       "title": "Your rights",
-      "ask": "You can ask us what data we have about you, get a copy of it, and ask us to correct or delete it.",
+      "ask": "You can <link>ask us what data we have about you</link>, get a copy of it, and ask us to correct or delete it. You do not need a profile for that.",
       "complain": "You can also complain to the <link>Commission for Personal Data Protection</link> of Bulgaria."
     },
     "company": {
