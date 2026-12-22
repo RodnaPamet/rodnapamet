@@ -50,13 +50,15 @@ Defaults hold until Ivaylo says otherwise. Each is recorded in `docs/adr/` when 
 | D4 | New contributors are reviewed before publishing. After 5 accepted items they publish directly, **except** items with living people, recordings, children, or documents dated after 1950, which are always reviewed | Default |
 | D5 | Books, photos, recordings and maps are accepted only if out of copyright (author dead for 70 years), the contributor's own work, or with written permission. Owning a print is not owning its copyright | Default |
 | D6 | All texts use today's Bulgarian spelling, on every page and in the apps. Only the logo keeps the old one | **Decided** by Ivaylo, 22 Dec 2026 |
-| D7 | Containers in an EU region with managed Postgres and object storage. Provider chosen in 1.10 | Default |
+| D7 | Containers in an EU region with managed Postgres and object storage. The provider is Google Cloud | Provider **decided** by Ivaylo, 22 Dec 2026 |
 | D8 | A dedicated graph database is part of the product. Neo4j Community unless the benchmark in 10.6 favours another. Dropping it needs Ivaylo | Default |
-| D9 | Paid plans are not built. Donations go through an outside provider (2.7). Entitlement checks exist from 3.3 so plans can come later | Default |
+| D9 | Paid plans are not built. No donations for now (**decided** by Ivaylo, 22 Dec 2026). Entitlement checks exist from 3.3 so plans can come later | Default |
 | D10 | Minimum age 14. Under 18: cannot be found, messaged by strangers, or publish living people | Default |
 | D11 | Code licence: all rights reserved. Anyone can read it, nobody may reuse it | Default |
 | D12 | The archive is open to browse. The old sitemap allowed visitors only a random recording | Ivaylo to confirm by 5.8 |
 | D13 | Speakers in recordings appear as initials, or age and region. Name and settlement only if they agree | Default, stricter than today's site |
+| D14 | No films for now: the archive and the apps take photos, documents and sound recordings. The two films of the home page stay | **Decided** by Ivaylo, 22 Dec 2026 |
+| D15 | An interview that was filmed for the old site is played as sound. Its film is kept in private storage, not deleted | Default |
 
 ### Releases
 
@@ -236,9 +238,8 @@ Lessons taken from inflect-compliance:
 | 0.4, 6H, 8H, 10H, 11H | Lawyer | Written approval of the legal pack for each release |
 | 0.5 | Ivaylo | Confirm the consent behind each recording published today |
 | 1.2 | Ivaylo | Apply branch protection and create the approval environment |
-| 1.10 | Ivaylo | Choose the hosting account and approve its monthly cost |
+| 1.10 | Ivaylo | Open the account at Google Cloud and approve its monthly cost |
 | 2.4 onwards | Ivaylo | Approve each rebuilt page next to the original |
-| 2.7 | Ivaylo | Choose the donation provider |
 | 5.7, 12.4 | Two or more reviewers | Review contributions; one named person for urgent legal reports |
 | 5H, 7H | Volunteers | Five people over 65; five families, two without a signal |
 | 6.5 | Ivaylo | Access to the domain settings, and the final go |
@@ -554,9 +555,9 @@ an archive item and the tree editor.
 **2.7 Supporters and contact**
 
 ```
-Rebuild Съратници as a support page that links to the donation provider Ivaylo chooses, and replace
-the Google Form under Чета with our own contact form, with spam protection and a staff inbox. No
-payment data passes through our servers. Done when a message sent on staging reaches the inbox and
+Rebuild Съратници as a support page that says how to help with stories, pictures and time, without
+donations (D9), and replace the Google Form under Чета with our own contact form, with spam
+protection and a staff inbox. Done when a message sent on staging reaches the inbox and
 is acknowledged.
 ```
 
@@ -765,15 +766,15 @@ in one action.
 **5.1 Items, rights and people mentioned**
 
 ```
-Model ArchiveItem (photo, album, document, book, audio, video, map) with title, description, date as
-written plus a sortable range (EDTF), its calendar (Julian, Gregorian, unknown) and who decided,
-settlements, holder of the original, source, rights statement, language. Never infer the calendar
-from the year: the state changed in 1916, the Church in 1968, neighbours at other times; unknown
-widens the range by 13 days. PersonMention holds the name as written, declared status (living,
-deceased, unknown) and by whom, years, position in the photo or recording, and an optional person.
-Contributors declare whether anyone living is recognisable or named. Fields map to Dublin Core. Done
-when every allowed and forbidden change of state has a test: draft, uploaded, processing, in review,
-published, hidden, removed.
+Model ArchiveItem (photo, album, document, book, audio, map; no film, D14) with title, description,
+date as written plus a sortable range (EDTF), its calendar (Julian, Gregorian, unknown) and who
+decided, settlements, holder of the original, source, rights statement, language. Never infer the
+calendar from the year: the state changed in 1916, the Church in 1968, neighbours at other times;
+unknown widens the range by 13 days. PersonMention holds the name as written, declared status
+(living, deceased, unknown) and by whom, years, position in the photo or recording, and an optional
+person. Contributors declare whether anyone living is recognisable or named. Fields map to Dublin
+Core. Done when every allowed and forbidden change of state has a test: draft, uploaded, processing,
+in review, published, hidden, removed.
 ```
 
 **5.2 Uploads**
@@ -781,9 +782,9 @@ published, hidden, removed.
 ```
 Browsers and phones send files straight to a quarantine bucket with S3 multipart uploads and
 presigned 8 MB parts; the server confirms parts with ListParts and can resume after days. Limits:
-photo 50 MB, document 500 MB, video 4 GB. The checksum is verified at the end. Abandoned uploads are
-cleaned. Done when 200 random interruptions and every part boundary plus or minus one byte resume to
-an identical file.
+photo 50 MB, document 500 MB, sound 500 MB. A film is refused with a kind explanation (D14). The
+checksum is verified at the end. Abandoned uploads are cleaned. Done when 200 random interruptions
+and every part boundary plus or minus one byte resume to an identical file.
 ```
 
 **5.3 Processing**
@@ -791,7 +792,7 @@ an identical file.
 ```
 The worker checks the real file type, scans for viruses, computes SHA-256, kindly refuses exact
 duplicates, removes location and device data from derivatives, and makes images in several sizes,
-waveforms and streaming video. Converters run without network, with limits on time and memory.
+and waveforms and streaming sound. Converters run without network, with limits on time and memory.
 Originals move to private versioned storage whose old versions expire within 35 days of erasure.
 Files are served from a separate domain through short-lived links that check visibility again. Done
 when truncated, mislabelled, oversized and malicious files each end in a clear state, and killing
@@ -826,10 +827,10 @@ recorded as a ratchet.
 **5.6 Recorded interviews**
 
 ```
-Support audio and video with chapters by question (Ценности: 13 prompts; Приказка: kind of story),
-speaker, operator, age and relation. Speakers appear as D13 says. Transcripts can be typed, imported
-or generated, follow playback and are searchable once reviewed. Consent is spoken at the start,
-tells the speaker that voice and face can identify them, and is stored with its timestamp.
+Support sound recordings (D14) with chapters by question (Ценности: 13 prompts; Приказка: kind of
+story), speaker, operator, age and relation. Speakers appear as D13 says. Transcripts can be typed,
+imported or generated, follow playback and are searchable once reviewed. Consent is spoken at the
+start, tells the speaker that their voice can identify them, and is stored with its timestamp.
 Publication waits 14 days; the reviewer listens to the consent and refuses if understanding is
 doubtful. Living third parties are muted or cut. Done when no path publishes a recording without
 consent, and withdrawal by code works without an account.
@@ -878,8 +879,9 @@ withdrawn.
 
 ```
 Implement the recording part of the migration plan with checksums, settlement, original date and
-consent status. Without evidence of consent the item is imported as private. Running it twice
-changes nothing. Done when Ivaylo has approved the private report.
+consent status. Of a filmed interview the site plays the sound (D15). Without evidence of consent
+the item is imported as private. Running it twice changes nothing. Done when Ivaylo has approved the
+private report.
 ```
 
 **5H Hardening.** Also: add names planted in captions, OCR and transcripts to the leak crawler.
@@ -991,7 +993,7 @@ deletes a queued item.
 
 ```
 Rebuild the guided interview. Ценности: 13 prompts, tap for the next, each tap marks a chapter.
-Приказка: free story with a kind. Audio or video. Start with consent read aloud and recorded; hand
+Приказка: free story with a kind. Sound only (D14). Start with consent read aloud and recorded; hand
 over the withdrawal code. Show remaining time and storage, allow more than the old five minutes,
 pause, continue after a phone call. Write in segments so a crash loses at most 5 seconds. Then the
 form: speaker, age, place (offline), description, operator, relation to me. Done when killing the
