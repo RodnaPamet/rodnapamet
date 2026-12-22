@@ -29,6 +29,16 @@ for (const [name, { bg, en }] of Object.entries(SAMPLES)) {
   });
 }
 
+test('the name of a village stands right under its photo', async ({ page }) => {
+  await open(page, SAMPLES.village.bg);
+  const title = page.getByRole('heading', { level: 1 }).locator('..');
+  const [top, end] = await title.evaluate((stripe) => [
+    stripe.getBoundingClientRect().top,
+    stripe.previousElementSibling?.getBoundingClientRect().bottom,
+  ]);
+  expect(top).toBe(end);
+});
+
 test('visitors do not find them', async ({ request }) => {
   for (const { bg, en } of Object.values(SAMPLES)) {
     for (const address of [bg, en]) {
