@@ -10,9 +10,16 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
   outbox: (db, { id }) =>
     db.admin.query(
       `INSERT INTO outbox (id, aggregate_type, aggregate_id, name, member_id)
-       VALUES ($1, 'test', $1, 'happened', $2)`,
+       VALUES ($1, 'test', $1, 'test.happened', $2)`,
       [randomUUID(), id],
     ),
+  delivery: async (db, member) => {
+    await PLANTERS['outbox']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO delivery (consumer, position, aggregate_id)
+       SELECT 'test', position, aggregate_id FROM outbox`,
+    );
+  },
   audit_log: (db, { id }) =>
     db.admin.query(`INSERT INTO audit_log (id, action, member_id) VALUES ($1, 'test', $2)`, [
       randomUUID(),

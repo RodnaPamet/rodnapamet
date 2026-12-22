@@ -1,0 +1,192 @@
+import type { Broken } from '@rodnapamet/domain';
+import type { EventData, EventName } from './events.ts';
+import type { PrismaClient } from './generated/client.ts';
+
+/** An event as a consumer gets it. */
+export interface DeliveredEvent {
+  readonly id: string;
+  readonly name: EventName;
+  readonly about: string;
+  readonly data: EventData;
+  /** The member who caused it, or nothing when the system did. */
+  readonly memberId?: string;
+  readonly createdAt: Date;
+}
+
+/** One event that one worker has taken on behalf of one consumer. */
+export interface Delivery {
+  readonly consumer: string;
+  readonly position: number;
+  readonly claim: string;
+  /** 1 the first time. It also counts the attempts of workers that died. */
+  readonly attempt: number;
+  readonly event: DeliveredEvent;
+}
+
+/** Work that was given up. Later events for the same consumer about the same thing wait for it. */
+export interface Failure {
+  readonly consumer: string;
+  readonly position: number;
+  readonly name: string;
+  readonly about: string;
+  readonly attempts: number;
+  readonly failedAt: Date;
+  readonly broken: Broken;
+}
+
+/**
+ * Hands events to consumers: at least once, one at a time and in order for each thing they are about.
+ * Whoever takes an event has to finish it within the lease, or renew the lease. After that somebody
+ * else may take it. The answer "false" means that this has happened.
+ */
+export interface Deliveries {
+  /** Gives each new event to all consumers that want it. Says how many events there were. */
+  readonly spread: (
+    wanted: readonly { readonly consumer: string; readonly event: EventName }[],
+  ) => Promise<number>;
+  readonly take: (
+    consumers: readonly string[],
+    leaseSeconds: number,
+  ) => Promise<Delivery | undefined>;
+  readonly renew: (delivery: Delivery, leaseSeconds: number) => Promise<boolean>;
+  readonly finish: (delivery: Delivery) => Promise<boolean>;
+  /** Puts it back, to be taken again after a pause. */
+  readonly postpone: (delivery: Delivery, seconds: number, broken: Broken) => Promise<boolean>;
+  readonly giveUp: (delivery: Delivery, broken: Broken) => Promise<boolean>;
+  /** The oldest failures first, at most 100. */
+  readonly failures: () => Promise<Failure[]>;
+  /** Starts the attempts from the beginning. The answer is false if there is no such failure. */
+  readonly replay: (consumer: string, position: number) => Promise<boolean>;
+  /** Removes what nobody needs any more. */
+  readonly tidy: () => Promise<void>;
+}
+
+const EVENTS_AT_ONCE = 500;
+/** How long delivered events stay, to find out what happened when something looks wrong. */
+const DAYS_KEPT = 7;
+
+export function openDeliveries(system: PrismaClient): Deliveries {
+  /** Says when it may be taken again, by the clock of the database, which all workers share. */
+  const wait = async (delivery: Delivery, seconds: number, claim: string | null, broken?: Broken) =>
+    (await system.$executeRaw`
+      UPDATE delivery SET
+        due_at = now() + make_interval(secs => ${seconds}),
+        claim = ${claim}::uuid,
+        broken = coalesce(${broken ? JSON.stringify(broken) : null}::jsonb, broken)
+      WHERE consumer = ${delivery.consumer} AND position = ${delivery.position}
+        AND claim = ${delivery.claim}::uuid`) > 0;
+  return {
+    // Whoever comes second waits for the locks, and then finds nothing left to do.
+    spread: (wanted) => system.$executeRaw`
+      WITH fresh AS (
+        SELECT position, name, aggregate_id FROM outbox WHERE delivered_at IS NULL
+        ORDER BY position LIMIT ${EVENTS_AT_ONCE} FOR UPDATE
+      ), given AS (
+        INSERT INTO delivery (consumer, position, aggregate_id)
+        SELECT wanted.consumer, fresh.position, fresh.aggregate_id
+        FROM fresh JOIN unnest(
+          ${wanted.map(({ consumer }) => consumer)}::text[],
+          ${wanted.map(({ event }) => event)}::text[]
+        ) AS wanted (consumer, name) USING (name)
+      )
+      UPDATE outbox SET delivered_at = now() FROM fresh WHERE outbox.position = fresh.position`,
+
+    take: async (consumers, leaseSeconds) => {
+      const [row] = await system.$queryRaw<Taken[]>`
+        WITH taken AS (
+          UPDATE delivery SET
+            attempts = attempts + 1,
+            claim = gen_random_uuid(),
+            due_at = now() + make_interval(secs => ${leaseSeconds})
+          WHERE (consumer, position) = (
+            SELECT consumer, position FROM delivery AS free
+            WHERE consumer = ANY(${consumers}::text[]) AND failed_at IS NULL AND due_at <= now()
+              AND NOT EXISTS (
+                SELECT FROM delivery AS earlier
+                WHERE earlier.consumer = free.consumer
+                  AND earlier.aggregate_id = free.aggregate_id
+                  AND earlier.position < free.position
+              )
+            ORDER BY due_at, position LIMIT 1 FOR UPDATE SKIP LOCKED
+          )
+          RETURNING consumer, position, claim, attempts
+        )
+        SELECT taken.*, id, name, outbox.aggregate_id, data, member_id, created_at
+        FROM taken JOIN outbox USING (position)`;
+      return row && fromRow(row);
+    },
+
+    renew: (delivery, leaseSeconds) => wait(delivery, leaseSeconds, delivery.claim),
+    finish: async ({ consumer, position, claim }) => {
+      const where = { consumer, position, claim };
+      return (await system.delivery.deleteMany({ where })).count > 0;
+    },
+    postpone: (delivery, seconds, broken) => wait(delivery, seconds, null, broken),
+    giveUp: async (delivery, broken) =>
+      (await system.$executeRaw`
+        UPDATE delivery SET
+          failed_at = now(), claim = NULL, broken = ${JSON.stringify(broken)}::jsonb
+        WHERE consumer = ${delivery.consumer} AND position = ${delivery.position}
+          AND claim = ${delivery.claim}::uuid`) > 0,
+
+    failures: async () => {
+      const rows = await system.delivery.findMany({
+        where: { failedAt: { not: null } },
+        orderBy: { position: 'asc' },
+        take: 100,
+        include: { event: true },
+      });
+      return rows.map(({ consumer, position, event, aggregateId, attempts, ...row }) => {
+        // The database keeps these two together, and the query asks only for rows that have them.
+        const { failedAt, broken } = row as unknown as Pick<Failure, 'failedAt' | 'broken'>;
+        const about = { name: event.name, about: aggregateId };
+        return { consumer, position: Number(position), ...about, attempts, failedAt, broken };
+      });
+    },
+    replay: async (consumer, position) => {
+      const { count } = await system.delivery.updateMany({
+        where: { consumer, position, failedAt: { not: null } },
+        data: { failedAt: null, attempts: 0, dueAt: new Date(0) },
+      });
+      return count > 0;
+    },
+
+    tidy: async () => {
+      const now = new Date();
+      const old = new Date(now.getTime() - DAYS_KEPT * 86_400_000);
+      await system.outboxEvent.deleteMany({
+        where: { deliveredAt: { lt: old }, deliveries: { none: {} } },
+      });
+      await system.idempotencyKey.deleteMany({ where: { expiresAt: { lt: now } } });
+      await system.rateLimit.deleteMany({ where: { resetsAt: { lt: now } } });
+    },
+  };
+}
+
+interface Taken {
+  readonly consumer: string;
+  readonly position: bigint;
+  readonly claim: string;
+  readonly attempts: number;
+  readonly id: string;
+  readonly name: EventName;
+  readonly aggregate_id: string;
+  readonly data: EventData;
+  readonly member_id: string | null;
+  readonly created_at: Date;
+}
+
+const fromRow = (row: Taken): Delivery => ({
+  consumer: row.consumer,
+  position: Number(row.position),
+  claim: row.claim,
+  attempt: row.attempts,
+  event: {
+    id: row.id,
+    name: row.name,
+    about: row.aggregate_id,
+    data: row.data,
+    ...(row.member_id !== null && { memberId: row.member_id }),
+    createdAt: row.created_at,
+  },
+});

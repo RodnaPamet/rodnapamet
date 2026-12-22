@@ -112,8 +112,7 @@
         "functions": 85,
         "lines": 85,
         "statements": 85
-      },
-      "pending": "1.7"
+      }
     },
     {
       "path": "apps/mobile/",

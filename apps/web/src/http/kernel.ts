@@ -1,10 +1,10 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { Refusal, type Answer, type Contract, type Input } from '@rodnapamet/contracts';
-import type { Member, Viewer } from '@rodnapamet/domain';
+import { whereItBroke, type Member, type Viewer } from '@rodnapamet/domain';
 import type { Access } from './access.ts';
 import { readJson } from './body.ts';
 import type { RateLimit } from './rate-limit.ts';
-import { whereItBroke, type RequestRecord } from './record.ts';
+import type { RequestRecord } from './record.ts';
 
 /** What the kernel needs from the rest of the server. Tests give it simpler ones. */
 export interface Ports {
