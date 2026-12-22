@@ -54,6 +54,17 @@ export async function isPassword(password: string, hash: string = NOBODY): Promi
   return timingSafeEqual(await hashWith(password, salt, cost, expected.length), expected);
 }
 
+/**
+ * For codes that stand on paper for years, so all of this stays as it is for good: with another number the
+ * slips that people have at home would open nothing. The second choice of the same sheet. Everybody has
+ * the same salt, because a code has to find its slip. The codes are ours and long enough to bear that.
+ */
+const SLIP_COST = { memory: 19_456, passes: 2, parallelism: 1 };
+const SLIP_SALT = Buffer.from('rodnapamet.slip1');
+
+export const hashSlipCode = (digits: string): Promise<Buffer> =>
+  hashWith(digits, SLIP_SALT, SLIP_COST, HASH_BYTES);
+
 function written(salt: Buffer, hash: Buffer): string {
   const { memory, passes, parallelism } = COST;
   const [saltText, hashText] = [salt, hash].map((bytes) =>

@@ -219,6 +219,40 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       SELECT md5(n::text), 1 + n % 30, now() + interval '1 hour' * n / $1
       FROM generate_series(1, $1::integer) AS n`,
   },
+  consent_slip: {
+    rows: 20_000,
+    why: 'People without an account: those in photographs and recordings, and readers of our news.',
+    sql: `INSERT INTO consent_slip (id, created_at, code_hash, language)
+      SELECT pg_temp.new_id(n), now() - interval '1 year' * n / $1, sha256(n::text::bytea), 'bg'
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  consent: {
+    rows: 120_000,
+    why: 'Each third member once for the news and once to be found, and two for each slip.',
+    sql: `INSERT INTO consent (id, member_id, slip_id, purpose, thing_id, text_version, language, way,
+        given_at, taken_by)
+      SELECT pg_temp.new_id(n), CASE WHEN n % 3 < 2 THEN pg_temp.member(n - n % 3) END,
+        CASE WHEN n % 3 = 2 THEN pg_temp.new_id(1 + n / 3 % ($1 / 6)) END,
+        CASE n % 3 WHEN 0 THEN 'news' WHEN 1 THEN 'findable' ELSE 'photo' END::consent_purpose,
+        CASE WHEN n % 3 = 2 THEN gen_random_uuid() END, 1, 'bg',
+        CASE WHEN n % 3 = 2 THEN 'signed' ELSE 'tap' END::consent_way,
+        now() - interval '1 year' * n / $1, CASE WHEN n % 3 = 2 THEN gen_random_uuid() END
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  consent_withdrawal: {
+    rows: 6000,
+    why: 'One in twenty changes their mind.',
+    sql: `INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
+      SELECT pg_temp.new_id(n * 20), now(), 'code' FROM generate_series(1, $1::integer) AS n`,
+  },
+  news_reader: {
+    rows: 38_000,
+    why: 'Whoever has agreed to the news and has not changed their mind.',
+    sql: `INSERT INTO news_reader (consent_id)
+      SELECT id FROM consent WHERE purpose = 'news'
+        AND NOT EXISTS (SELECT FROM consent_withdrawal WHERE consent_id = consent.id)
+      LIMIT $1`,
+  },
 };
 
 const IDS = `

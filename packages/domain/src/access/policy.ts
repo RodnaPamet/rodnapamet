@@ -26,6 +26,8 @@ export const POLICY = {
   contribute: { age: YOUNGEST, member: 'anywhere' },
   keep_tree: { age: YOUNGEST, member: 'anywhere' },
   suggest_correction: { age: YOUNGEST, member: 'anywhere' },
+  // The law lets nobody younger agree to what a site does with their data: ЗЗЛД, чл. 25в.
+  give_consent: { age: YOUNGEST, member: 'anywhere' },
   publish_unreviewed: { age: YOUNGEST, trusted: 'anywhere' },
 
   publish_living: { age: GROWN_UP, member: 'anywhere' },

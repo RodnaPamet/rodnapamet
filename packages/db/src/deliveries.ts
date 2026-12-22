@@ -1,4 +1,5 @@
 import { dayInBulgaria, type Broken } from '@rodnapamet/domain';
+import { sweepWithdrawn } from './consents.ts';
 import type { EventData, EventName } from './events.ts';
 import type { PrismaClient } from './generated/client.ts';
 
@@ -182,6 +183,12 @@ export function openDeliveries(system: PrismaClient): Deliveries {
         where: { openedAt: { lt: before(RECOVERY_RECORD_DAYS) } },
       });
       await system.roleGrant.deleteMany({ where: { endedAt: { lt: before(ROLE_RECORD_DAYS) } } });
+      // The text message with the code has gone long ago, or it never will.
+      await system.consentSlip.updateMany({
+        where: { phone: { not: null }, ...oldProof },
+        data: { phone: null },
+      });
+      await sweepWithdrawn(system);
       // We need the day only until it has come.
       await system.profile.updateMany({
         where: { grownUpOn: { lte: new Date(dayInBulgaria(now)) } },

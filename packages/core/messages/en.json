@@ -127,5 +127,19 @@
     "recoveryMoved": "Your account at RodnaPamet now opens only with another e-mail or phone. Not what you wanted? Write to us: {team}",
     "recoveryWaits": "If nobody objects before {day}, your account at RodnaPamet is yours again. Not you? Write to us: {team}",
     "recoveryReady": "You can now sign in to your account at RodnaPamet with this number: {home}"
+  },
+  "consent": {
+    "news": [
+      "I am 14 or older, and I want RodnaPamet to write to this address when there is news about the site and the app. I can change my mind at any time."
+    ],
+    "recording": [
+      "I agree that RodnaPamet keeps this recording and publishes it in the archive of the settlement. I know that people may recognise my voice and my face. I can take my consent back at any time, and then the recording is hidden."
+    ],
+    "photo": [
+      "I agree that RodnaPamet keeps this photo of me and publishes it in the archive of the settlement. I can take my consent back at any time, and then the photo is hidden."
+    ]
+  },
+  "slip": {
+    "made": "RodnaPamet has written down your consent. If you change your mind, take it back with the code {code} at {page}"
   }
 }

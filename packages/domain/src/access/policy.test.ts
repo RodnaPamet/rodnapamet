@@ -38,6 +38,7 @@ const EXPECTED: Readonly<Record<Action, string>> = {
   contribute: '...xxxxxxxxxx',
   keep_tree: '...xxxxxxxxxx',
   suggest_correction: '...xxxxxxxxxx',
+  give_consent: '...xxxxxxxxxx',
   publish_unreviewed: '....xx.x.....',
   publish_living: '......xxxxxxx',
   be_found: '......xxxxxxx',

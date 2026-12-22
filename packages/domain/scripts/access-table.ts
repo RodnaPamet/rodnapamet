@@ -7,6 +7,7 @@ const WORDS: Readonly<Record<Action, string>> = {
   contribute: 'Send pictures, books, recordings and stories to an archive',
   keep_tree: 'Keep a family tree and a crest',
   suggest_correction: 'Suggest a correction with a source',
+  give_consent: 'Agree to something that we do only with their consent, such as our news',
   publish_unreviewed: 'Publish at once what does not always need a review',
   publish_living: 'Publish something about a living person, once it is reviewed',
   be_found: 'Be found by relatives who look for them',

@@ -5,27 +5,28 @@ from it with `pnpm access-table`, and a test fails when the two differ.
 
 <!-- table -->
 
-| What                                                               | From age | Visitor | Member | Trusted | Steward | Moderator   | Admin       |
-| ------------------------------------------------------------------ | -------- | ------- | ------ | ------- | ------- | ----------- | ----------- |
-| Tell us that something is wrong or harmful, or ask us to remove it |          | yes     | yes    | yes     | yes     | yes         | yes         |
-| Send pictures, books, recordings and stories to an archive         | 14       |         | yes    | yes     | yes     | yes         | yes         |
-| Keep a family tree and a crest                                     | 14       |         | yes    | yes     | yes     | yes         | yes         |
-| Suggest a correction with a source                                 | 14       |         | yes    | yes     | yes     | yes         | yes         |
-| Publish at once what does not always need a review                 | 14       |         |        | yes     |         |             |             |
-| Publish something about a living person, once it is reviewed       | 18       |         | yes    | yes     | yes     | yes         | yes         |
-| Be found by relatives who look for them                            | 18       |         | yes    | yes     | yes     | yes         | yes         |
-| Get messages from people they do not know                          | 18       |         | yes    | yes     | yes     | yes         | yes         |
-| Accept or decline a correction                                     | 18       |         |        |         | at home | yes         | yes         |
-| See what waits for a review, and decide about it                   | 18       |         |        |         |         | not at home | not at home |
-| See reports, and who sent them                                     | 18       |         |        |         |         | not at home | not at home |
-| See requests to remove something                                   | 18       |         |        |         |         | not at home | not at home |
-| See who has agreed to what, and the evidence for it                | 18       |         |        |         |         | not at home | not at home |
-| See a private message that was reported                            | 18       |         |        |         |         | yes         | yes         |
-| Find a member and open what we have about them                     | 18       |         |        |         |         | yes         | yes         |
-| Close an account for some time                                     | 18       |         |        |         |         | yes         | yes         |
-| Give a lost account back, together with another of the team        | 18       |         |        |         |         | yes         | yes         |
-| See who of the team has done what                                  | 18       |         |        |         |         | yes         | yes         |
-| Give a role and take it away                                       | 18       |         |        |         |         |             | yes         |
+| What                                                                    | From age | Visitor | Member | Trusted | Steward | Moderator   | Admin       |
+| ----------------------------------------------------------------------- | -------- | ------- | ------ | ------- | ------- | ----------- | ----------- |
+| Tell us that something is wrong or harmful, or ask us to remove it      |          | yes     | yes    | yes     | yes     | yes         | yes         |
+| Send pictures, books, recordings and stories to an archive              | 14       |         | yes    | yes     | yes     | yes         | yes         |
+| Keep a family tree and a crest                                          | 14       |         | yes    | yes     | yes     | yes         | yes         |
+| Suggest a correction with a source                                      | 14       |         | yes    | yes     | yes     | yes         | yes         |
+| Agree to something that we do only with their consent, such as our news | 14       |         | yes    | yes     | yes     | yes         | yes         |
+| Publish at once what does not always need a review                      | 14       |         |        | yes     |         |             |             |
+| Publish something about a living person, once it is reviewed            | 18       |         | yes    | yes     | yes     | yes         | yes         |
+| Be found by relatives who look for them                                 | 18       |         | yes    | yes     | yes     | yes         | yes         |
+| Get messages from people they do not know                               | 18       |         | yes    | yes     | yes     | yes         | yes         |
+| Accept or decline a correction                                          | 18       |         |        |         | at home | yes         | yes         |
+| See what waits for a review, and decide about it                        | 18       |         |        |         |         | not at home | not at home |
+| See reports, and who sent them                                          | 18       |         |        |         |         | not at home | not at home |
+| See requests to remove something                                        | 18       |         |        |         |         | not at home | not at home |
+| See who has agreed to what, and the evidence for it                     | 18       |         |        |         |         | not at home | not at home |
+| See a private message that was reported                                 | 18       |         |        |         |         | yes         | yes         |
+| Find a member and open what we have about them                          | 18       |         |        |         |         | yes         | yes         |
+| Close an account for some time                                          | 18       |         |        |         |         | yes         | yes         |
+| Give a lost account back, together with another of the team             | 18       |         |        |         |         | yes         | yes         |
+| See who of the team has done what                                       | 18       |         |        |         |         | yes         | yes         |
+| Give a role and take it away                                            | 18       |         |        |         |         |             | yes         |
 
 <!-- end -->
 

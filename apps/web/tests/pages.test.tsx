@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as layout from '../app/[locale]/layout.tsx';
 import * as privacy from '../app/[locale]/lichni-danni/page.tsx';
+import * as profileData from '../app/[locale]/lichni-danni/profil/page.tsx';
 import * as missing from '../app/[locale]/missing/page.tsx';
 import * as profile from '../app/[locale]/moyat-profil/page.tsx';
 import * as ways from '../app/[locale]/moyat-profil/vhod/page.tsx';
@@ -46,7 +47,7 @@ beforeEach(() => {
 
 describe('a visitor who can not see the page finds no obstacle', () => {
   const pages = {
-    ...{ home, creed, contact, supporters, privacy, missing },
+    ...{ home, creed, contact, supporters, privacy, profileData, missing },
     ...{ reminder, confirm, newPassword, profile, ways },
   };
   it.each(Object.entries(pages))('on %s', async (_, page) => {
@@ -134,6 +135,13 @@ describe('the other pages', () => {
     [contact, 'Пиши ни', '/pishi-ni', 'Write to us', '/en/write-to-us'],
     [supporters, 'Съратници', '/saratnitsi', 'Companions', '/en/companions'],
     [privacy, 'Лични данни', '/lichni-danni', 'Personal data', '/en/privacy'],
+    [
+      profileData,
+      'Данни в профила ти',
+      '/lichni-danni/profil',
+      'The data in your profile',
+      '/en/privacy/profile',
+    ],
     [phone, 'Вход с телефон', '/vhod-s-telefon', 'Sign in by phone', '/en/sign-in-by-phone'],
     [
       reminder,
@@ -211,8 +219,13 @@ describe('the other pages', () => {
 
   it('say what we keep about members, and for how long', () => {
     show(<privacy.default />);
-    const account = screen.getByText(/отпечатък на тайната ти дума/u).textContent;
-    expect(account).toContain(`още ${TAKE_BACK_DAYS} дни`);
+    expect(screen.getByText('Данни в профила ти').getAttribute('href')).toBe(
+      '/lichni-danni/profil',
+    );
+    cleanup();
+    show(<profileData.default />);
+    expect(screen.getByText(`още ${TAKE_BACK_DAYS} дни`, { exact: false })).toBeDefined();
+    expect(screen.getByText(/съгласие за нещо/u)).toBeDefined();
     const { idle, longest } = SESSION_DAYS.web;
     const devices = screen.getByText(/За всяко устройство/u).textContent;
     expect(devices).toContain(`след ${idle} дни`);

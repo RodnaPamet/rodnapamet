@@ -12,7 +12,8 @@ export type DataHandling =
       readonly exported: boolean;
       /** "delete" removes the rows; "keep" leaves them, for the reason given. */
       readonly erased: 'delete' | 'keep';
-      readonly withdrawn: 'delete' | 'keep';
+      /** Rows with a consent go with it: this is the column that names it. */
+      readonly withdrawn: 'keep' | { readonly consent: string };
       readonly why: string;
     };
 
@@ -208,5 +209,37 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   rate_limit: {
     personal: false,
     why: 'Holds counters under a keyed hash, which leads to nobody, and is emptied within hours.',
+  },
+  consent_slip: {
+    personal: true,
+    member: 'phone',
+    exported: false,
+    erased: 'keep',
+    withdrawn: 'keep',
+    why: 'The hash of a code. The telephone to which the code goes stays for a day at most.',
+  },
+  consent: {
+    personal: true,
+    member: 'member_id',
+    exported: true,
+    erased: 'keep',
+    withdrawn: 'keep',
+    why: 'Proof of what somebody has agreed to. After an erasure the id no longer leads to a person.',
+  },
+  consent_withdrawal: {
+    personal: true,
+    member: 'consent_id',
+    exported: true,
+    erased: 'keep',
+    withdrawn: 'keep',
+    why: 'Proof that somebody has taken a consent back, and when. The consent says whose it was.',
+  },
+  news_reader: {
+    personal: true,
+    member: 'consent_id',
+    exported: true,
+    erased: 'delete',
+    withdrawn: { consent: 'consent_id' },
+    why: 'To whom we may write when there is something new. The consent says who agreed to it.',
   },
 };

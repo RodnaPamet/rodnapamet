@@ -258,7 +258,11 @@ export async function count(
     | 'account_notice'
     | 'passkey'
     | 'account_recovery'
-    | 'profile',
+    | 'profile'
+    | 'consent'
+    | 'consent_slip'
+    | 'consent_withdrawal'
+    | 'news_reader',
 ): Promise<number> {
   const { rows } = await database.admin.query<{ count: string }>(`SELECT count(*) FROM ${table}`);
   return Number(rows[0]?.count);

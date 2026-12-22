@@ -185,6 +185,72 @@ model ExtraAllowance {
   @@map("extra_allowance")
 }
 
+/// Stands for somebody without an account who has given a consent. They have its code on paper, in a letter
+/// or in a text message, and with that they can take back everything on the slip.
+model ConsentSlip {
+  id        String   @id @db.Uuid
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+  codeHash  Bytes    @unique @map("code_hash")
+  /// In which we write to them.
+  language  Language
+  /// Only until the text message with the code is sent.
+  phone     String?
+
+  consents Consent[]
+
+  @@map("consent_slip")
+}
+
+/// Somebody has agreed to something. It says nothing about who they are, and it stays as it is for good.
+model Consent {
+  id          String         @id @db.Uuid
+  /// Stays when the account goes, and leads to nobody then.
+  memberId    String?        @map("member_id") @db.Uuid
+  slipId      String?        @map("slip_id") @db.Uuid
+  purpose     ConsentPurpose
+  /// The recording or the photo.
+  thingId     String?        @map("thing_id") @db.Uuid
+  /// Which text they have read or heard.
+  textVersion Int            @map("text_version")
+  language    Language
+  way         ConsentWay
+  givenAt     DateTime       @map("given_at") @db.Timestamptz(3)
+  /// The member who has heard it or has seen it signed.
+  takenBy     String?        @map("taken_by") @db.Uuid
+
+  slip       ConsentSlip?       @relation(fields: [slipId], references: [id], onDelete: Restrict)
+  withdrawal ConsentWithdrawal?
+  newsReader NewsReader?
+
+  @@index([memberId, givenAt])
+  @@index([slipId])
+  @@map("consent")
+}
+
+model ConsentWithdrawal {
+  consentId   String        @id @map("consent_id") @db.Uuid
+  withdrawnAt DateTime      @map("withdrawn_at") @db.Timestamptz(3)
+  way         WithdrawalWay
+  /// Who of the team has heard it on the telephone.
+  takenBy     String?       @map("taken_by") @db.Uuid
+
+  consent Consent @relation(fields: [consentId], references: [id], onDelete: Restrict)
+
+  @@map("consent_withdrawal")
+}
+
+/// Somebody to whom we may write when there is something new.
+model NewsReader {
+  consentId String  @id @map("consent_id") @db.Uuid
+  /// Of somebody without an account. A member reads at the address of the account, whichever it is then.
+  email     String?
+
+  consent Consent @relation(fields: [consentId], references: [id], onDelete: Restrict)
+
+  @@index([email])
+  @@map("news_reader")
+}
+
 enum AllowanceKind {
   trees
   gigabytes
@@ -577,6 +643,34 @@ enum Role {
   admin
 
   @@map("role")
+}
+
+enum ConsentPurpose {
+  /// Being found by relatives.
+  findable
+  recording
+  photo
+  news
+  analytics
+
+  @@map("consent_purpose")
+}
+
+/// How somebody has agreed.
+enum ConsentWay {
+  tap
+  spoken
+  signed
+
+  @@map("consent_way")
+}
+
+enum WithdrawalWay {
+  account
+  code
+  telephone
+
+  @@map("withdrawal_way")
 }
 
 enum Language {

@@ -1,5 +1,5 @@
 import { ACCOUNT_LIMITS } from '@rodnapamet/contracts';
-import { PASSKEY_MINUTES } from '@rodnapamet/domain';
+import { PASSKEY_MINUTES, SLIP_DIGITS } from '@rodnapamet/domain';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /** Whoever has it is signed in, so it cannot be guessed, and only its hash is kept. */
@@ -84,9 +84,19 @@ export type Call = { readonly id: string; readonly createdAt: Date } & (
  */
 export function codeFor(secret: string, call: Call): string {
   const parts = [...whoseCode(call), call.id, call.createdAt.getTime()];
-  const number = seal(secret, parts).readUIntBE(0, 6);
-  return String(number % 10 ** ACCOUNT_LIMITS.code).padStart(ACCOUNT_LIMITS.code, '0');
+  return digitsOf(seal(secret, parts), ACCOUNT_LIMITS.code);
 }
+
+/** Six bytes are so many more than the codes that each code is as likely as the next. */
+const digitsOf = (sealed: Buffer, length: number): string =>
+  String(sealed.readUIntBE(0, 6) % 10 ** length).padStart(length, '0');
+
+/**
+ * The code on a slip with which somebody without an account takes a consent back. Nobody counts tries
+ * for years, so it is much longer than the codes that work for some minutes.
+ */
+export const slipCodeFor = (secret: string, slipId: string): string =>
+  digitsOf(seal(secret, ['consent_slip', slipId]), SLIP_DIGITS);
 
 /** Every kind of code has its own name here, so that none of them does for another. */
 function whoseCode(call: Call): readonly (string | null)[] {

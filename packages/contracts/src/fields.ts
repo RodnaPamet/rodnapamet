@@ -4,6 +4,7 @@ import {
   isEmailAddress,
   MOST_SESSIONS,
   PASSWORD_LENGTH,
+  readSlipCode,
 } from '@rodnapamet/domain';
 import { z } from 'zod';
 
@@ -48,6 +49,14 @@ export const shortCode = () =>
     .max(20)
     .overwrite((text) => text.replaceAll(/\s/gu, ''))
     .regex(new RegExp(`^\\d{${ACCOUNT_LIMITS.code}}$`, 'u'));
+
+/** From the slip that somebody without an account got with their consent. */
+export const slipCode = () =>
+  z
+    .string()
+    .max(40)
+    .overwrite((text) => readSlipCode(text) ?? '')
+    .refine((digits) => digits !== '');
 
 /** Something short that somebody writes, such as a name. */
 export const line = (longest: number) =>

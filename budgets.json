@@ -4,6 +4,7 @@
   "contact": { "document": 7, "stylesheet": 6, "script": 180, "font": 195, "image": 255 },
   "supporters": { "document": 6, "stylesheet": 6, "script": 170, "font": 165, "image": 255 },
   "privacy": { "document": 6, "stylesheet": 6, "script": 170, "font": 120, "image": 255 },
+  "profile-data": { "document": 6, "stylesheet": 6, "script": 170, "font": 120, "image": 255 },
   "phone": { "document": 7, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },
   "reminder": { "document": 6, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },
   "confirm": { "document": 7, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },

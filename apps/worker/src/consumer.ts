@@ -14,6 +14,7 @@ import {
   textOfSecondStep,
 } from '@rodnapamet/core/accounts/texts';
 import type { Clock } from '@rodnapamet/core/clock';
+import { sendSlip } from '@rodnapamet/core/consent/slip-message';
 import { acknowledge, handOver } from '@rodnapamet/core/contact';
 import type { FileStore } from '@rodnapamet/core/files';
 import type { Post } from '@rodnapamet/core/mail';
@@ -124,5 +125,10 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'text-of-recovery',
     events: ['recovery_notice.added'],
     handle: ({ about }, context) => textOfRecovery(about, context),
+  },
+  {
+    name: 'send-consent-slip',
+    events: ['consent_slip.made'],
+    handle: ({ about }, context) => sendSlip(about, context),
   },
 ];

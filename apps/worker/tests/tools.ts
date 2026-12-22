@@ -2,6 +2,9 @@ import { randomBytes } from 'node:crypto';
 import { memoryFiles, memoryPost, memorySms, testClock } from '@rodnapamet/core/testing';
 import type { Tools } from '../src/consumer.ts';
 
+/** The site and its worker have the same one, so that both calculate the same codes. */
+const linkSecret = randomBytes(16).toString('hex');
+
 /** Nothing of this leaves the test. */
 export const testTools = (): Tools => ({
   files: memoryFiles(),
@@ -9,6 +12,6 @@ export const testTools = (): Tools => ({
   sms: memorySms(),
   clock: testClock(),
   teamMailbox: 'team@example.org',
-  linkSecret: randomBytes(16).toString('hex'),
+  linkSecret,
   siteUrl: 'https://site.invalid',
 });

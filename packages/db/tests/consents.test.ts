@@ -1,0 +1,211 @@
+import { randomUUID } from 'node:crypto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { DATA_HANDLING, takeBackConsent, type TakenBack } from '../src/index.ts';
+import { PLANTERS } from './planters.ts';
+import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
+
+const NOW = new Date('2027-03-01T08:00:00Z');
+const STORES = Object.entries(DATA_HANDLING).flatMap(([table, handling]) =>
+  handling.personal && handling.withdrawn !== 'keep'
+    ? [{ table, consent: handling.withdrawn.consent }]
+    : [],
+);
+
+let db: TestDatabase;
+beforeEach(async () => {
+  db = await testDatabase();
+});
+
+/** A consent by a member, about the news, unless the test says something else. */
+async function agree(what: Record<string, unknown> = {}): Promise<string> {
+  const row: Record<string, unknown> = {
+    ...{ purpose: 'news', text_version: 1, language: 'bg', way: 'tap', given_at: NOW },
+    ...('slip_id' in what ? {} : { member_id: newMember().id }),
+    ...what,
+  };
+  const id = randomUUID();
+  const columns = Object.keys(row);
+  await db.admin.query(
+    `INSERT INTO consent (id, ${columns.join(', ')})
+     VALUES ($1, ${columns.map((_column, index) => `$${String(index + 2)}`).join(', ')})`,
+    [id, ...Object.values(row)],
+  );
+  return id;
+}
+
+/** A slip for somebody without an account. */
+async function slip(): Promise<string> {
+  const id = randomUUID();
+  await db.admin.query(
+    `INSERT INTO consent_slip (id, created_at, code_hash, language) VALUES ($1, $2, sha256($3), 'bg')`,
+    [id, NOW, Buffer.from(id)],
+  );
+  return id;
+}
+
+/** Writes down that the news go to somebody. */
+const reads = (consentId: string, email?: string) =>
+  db.admin.query('INSERT INTO news_reader (consent_id, email) VALUES ($1, $2)', [consentId, email]);
+
+const takeBack = (
+  consentId: string,
+  how: Pick<TakenBack, 'way'> & { takenBy?: string } = { way: 'code' },
+) =>
+  db.withSystem('test', (tx) => takeBackConsent(tx, { consentId, at: NOW, ...how } as TakenBack));
+
+/** The consents that have ended. */
+async function ended(): Promise<ReadonlySet<string>> {
+  const { rows } = await db.admin.query<{ consent_id: string }>('SELECT * FROM consent_withdrawal');
+  return new Set(rows.map((row) => row.consent_id));
+}
+
+const rowsIn = async (table: string) =>
+  (await db.admin.query(`SELECT FROM ${table}`)).rowCount ?? 0;
+
+describe('the record of consents', () => {
+  it.each(
+    ['consent', 'consent_withdrawal'].flatMap((table) =>
+      (['rodnapamet_app', 'rodnapamet_system'] as const).flatMap((role) =>
+        [
+          `UPDATE ${table} SET taken_by = taken_by`,
+          `DELETE FROM ${table}`,
+          `TRUNCATE ${table}`,
+        ].map((sql) => ({ role, sql })),
+      ),
+    ),
+  )('refuses "$sql" to $role', async ({ role, sql }) => {
+    await expect(db.as(role, newMember().id, sql)).rejects.toThrow('permission denied');
+  });
+
+  it('is not written by members themselves', async () => {
+    const { id } = newMember();
+    const sql = `INSERT INTO consent (id, member_id, purpose, text_version, language, way, given_at)
+      VALUES (gen_random_uuid(), '${id}', 'news', 1, 'bg', 'tap', now())`;
+    await expect(db.as('rodnapamet_app', id, sql)).rejects.toThrow('permission denied');
+  });
+
+  it.each([
+    ['of nobody', { member_id: null }, 'consent_is_of_somebody'],
+    ['about no photo in particular', { purpose: 'photo' }, 'consent_is_about_a_thing'],
+    ['to news about one thing', { thing_id: randomUUID() }, 'consent_is_about_a_thing'],
+    ['to no text', { text_version: 0 }, 'consent_has_a_text'],
+    ['that nobody has heard', { way: 'spoken' }, 'consent_is_taken_by_somebody'],
+    ['tapped for somebody else', { taken_by: randomUUID() }, 'consent_is_taken_by_somebody'],
+  ])('refuses a consent %s', async (_, what, reason) => {
+    await expect(agree(what)).rejects.toThrow(reason);
+  });
+
+  it('refuses a consent that somebody has taken from themselves', async () => {
+    const { id } = newMember();
+    await expect(agree({ member_id: id, taken_by: id, way: 'signed' })).rejects.toThrow(
+      'consent_is_not_taken_from_oneself',
+    );
+  });
+});
+
+describe('taking a consent back', () => {
+  it('ends every time that the same member has agreed to the same', async () => {
+    const { id } = newMember();
+    const asked = await agree({ member_id: id });
+    const earlier = await agree({ member_id: id });
+    await agree({ member_id: id, purpose: 'findable' });
+    await agree();
+    expect(await takeBack(asked)).toBe(2);
+    expect(await ended()).toEqual(new Set([asked, earlier]));
+  });
+
+  it('ends the consent to one photo, and not to the others of the same slip', async () => {
+    const photo = {
+      ...{ slip_id: await slip(), purpose: 'photo' },
+      ...{ way: 'signed', taken_by: randomUUID() },
+    };
+    const first = await agree({ ...photo, thing_id: randomUUID() });
+    await agree({ ...photo, thing_id: randomUUID() });
+    expect(await takeBack(first)).toBe(1);
+    expect(await ended()).toEqual(new Set([first]));
+  });
+
+  it.each(['the account', 'the slip'])(
+    'ends the news to an address whichever way it was given, when %s says so',
+    async (whose) => {
+      const { id } = newMember();
+      await db.admin.query(
+        `INSERT INTO member (id, email, language) VALUES ($1, 'ana@example.org', 'bg')`,
+        [id],
+      );
+      const byAccount = await agree({ member_id: id });
+      const bySlip = await agree({ slip_id: await slip() });
+      const another = await agree({ slip_id: await slip() });
+      await reads(byAccount);
+      await reads(bySlip, 'ana@example.org');
+      await reads(another, 'boris@example.org');
+      expect(await takeBack(whose === 'the account' ? byAccount : bySlip)).toBe(2);
+      expect(await ended()).toEqual(new Set([byAccount, bySlip]));
+      expect((await db.admin.query('SELECT email FROM news_reader')).rows).toEqual([
+        { email: 'boris@example.org' },
+      ]);
+    },
+  );
+
+  it('happens once, and says who of the team has heard it', async () => {
+    const consent = await agree();
+    const takenBy = randomUUID();
+    expect(await takeBack(consent, { way: 'telephone', takenBy })).toBe(1);
+    expect(await takeBack(consent, { way: 'account' })).toBe(0);
+    expect((await db.admin.query('SELECT * FROM consent_withdrawal')).rows).toEqual([
+      { consent_id: consent, withdrawn_at: NOW, way: 'telephone', taken_by: takenBy },
+    ]);
+  });
+
+  it('does nothing for a consent that does not exist', async () => {
+    expect(await takeBack(randomUUID())).toBe(0);
+  });
+});
+
+describe('R18: what we keep because of a consent goes with it', () => {
+  it('has something to prove', () => {
+    expect(STORES).not.toEqual([]);
+  });
+
+  const cases = STORES.flatMap((store) => [
+    { ...store, whose: 'a member', hasAccount: true },
+    { ...store, whose: 'somebody without an account', hasAccount: false },
+  ]);
+
+  /** One row in the store. Answers the consent on which it stands. */
+  async function plant({ table, consent, hasAccount }: (typeof cases)[number]): Promise<string> {
+    await PLANTERS[table]?.(db, newMember());
+    if (!hasAccount) {
+      await db.admin.query('UPDATE consent SET member_id = NULL, slip_id = $1', [await slip()]);
+    }
+    const { rows } = await db.admin.query<{ id: string }>(`SELECT ${consent} AS id FROM ${table}`);
+    expect(rows).toHaveLength(1);
+    return rows[0]?.id ?? '';
+  }
+
+  it.each(cases)('at once: $table of $whose', async (store) => {
+    expect(await takeBack(await plant(store))).toBe(1);
+    expect(await rowsIn(store.table)).toBe(0);
+  });
+
+  it.each(cases)('within the hour: $table of $whose, if it came later', async (store) => {
+    const id = await plant(store);
+    await db.deliveries.tidy();
+    expect(await rowsIn(store.table)).toBe(1);
+    await db.admin.query(`INSERT INTO consent_withdrawal VALUES ($1, now(), 'code')`, [id]);
+    await db.deliveries.tidy();
+    expect(await rowsIn(store.table)).toBe(0);
+  });
+
+  it('and the telephone of a slip after a day', async () => {
+    const [old, fresh] = [await slip(), await slip()];
+    await db.admin.query(`UPDATE consent_slip SET phone = '+359881234567', created_at = now()`);
+    await db.admin.query(
+      `UPDATE consent_slip SET created_at = now() - interval '25 hours' WHERE id = $1`,
+      [old],
+    );
+    await db.deliveries.tidy();
+    const { rows } = await db.admin.query('SELECT id FROM consent_slip WHERE phone IS NOT NULL');
+    expect(rows).toEqual([{ id: fresh }]);
+  });
+});
