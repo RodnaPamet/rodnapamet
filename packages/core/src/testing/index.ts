@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { Clock } from '../clock.ts';
 import { checkedKey, checkedType, FileExists, type KeptFile, type FileStore } from '../files.ts';
 import { checkedLetter, type Letter, type Post } from '../mail.ts';
+import { checkedMessage, type Sms, type TextMessage } from '../sms.ts';
 
 /** A clock that stands still until a test moves it. */
 export interface TestClock extends Clock {
@@ -61,6 +62,23 @@ export function memoryPost(unknownAddresses: readonly string[] = []): MemoryPost
   };
 }
 
+/** Text messages that a test can read and nobody receives. */
+export interface MemorySms extends Sms {
+  readonly messages: readonly TextMessage[];
+}
+
+export function memorySms(): MemorySms {
+  const messages: TextMessage[] = [];
+  return {
+    messages,
+    send: (message) =>
+      promised(() => {
+        messages.push(checkedMessage(message));
+        return 'sent';
+      }),
+  };
+}
+
 /** Mistakes arrive as with the real ones: later, not at the call. */
 const promised = <T>(work: () => T): Promise<T> => Promise.resolve().then(work);
 
@@ -82,4 +100,5 @@ export const SERVER_SETTINGS = {
   SMTP_URL: `smtps://site%40mail.invalid:${PASSWORD}%2F@mail.invalid:4650`,
   MAIL_FROM: 'RodnaPamet <letters@site.invalid>',
   TEAM_MAILBOX: 'team@site.invalid',
+  STAGING_SMS_MAILBOX: 'texts@site.invalid',
 } as const;

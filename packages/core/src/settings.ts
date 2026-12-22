@@ -21,6 +21,7 @@ export const DEVELOPMENT = {
   SMTP_URL: 'smtp://127.0.0.1:1025',
   MAIL_FROM: 'RodnaPamet <letters@example.com>',
   TEAM_MAILBOX: 'team@example.com',
+  STAGING_SMS_MAILBOX: 'texts@example.com',
 } as const;
 
 type Name = keyof typeof DEVELOPMENT | keyof typeof optional;
@@ -75,19 +76,23 @@ const databasesOf = (values: z.output<z.ZodObject<typeof databases>>) => ({
   systemUrl: values.SYSTEM_DATABASE_URL,
 });
 
+const NO_ADDRESS = { error: 'is not an e-mail address' };
+
 const optional = {
   /** Browsers do not agree on how other letters travel, so only the plain ones are allowed. */
   STAGING_PASSWORD: z
     .string()
     .regex(/^[!-~]{16,}$/u, { error: 'is not at least 16 plain letters, digits and signs' })
     .optional(),
+  /** So that no server sends the codes of other people to a mailbox without being told to. */
+  STAGING_SMS_MAILBOX: z.string().refine(isEmailAddress, NO_ADDRESS).optional(),
 };
 
 const secret = required.min(32, { error: 'is shorter than 32 characters' });
 
 const site = z.object({
   ...databases,
-  ...optional,
+  STAGING_PASSWORD: optional.STAGING_PASSWORD,
   RATE_LIMIT_SECRET: secret,
   LINK_SECRET: secret,
 });
@@ -114,7 +119,8 @@ const worker = z.object({
     issues.push({ code: 'custom', message: 'is not like "Name <address>"', input: undefined });
     return z.NEVER;
   }),
-  TEAM_MAILBOX: required.refine(isEmailAddress, { error: 'is not an e-mail address' }),
+  TEAM_MAILBOX: required.refine(isEmailAddress, NO_ADDRESS),
+  STAGING_SMS_MAILBOX: optional.STAGING_SMS_MAILBOX,
 });
 
 const isThisComputer = ({ hostname }: URL) =>
@@ -144,10 +150,9 @@ function read<Schema extends typeof site | typeof worker>(
   const values = Object.fromEntries(
     names.map((name) => {
       const given = environment[name];
-      // Without a password for staging the site is open, so an empty one stays empty and is refused.
-      if (name in optional) return [name, given];
-      // An empty setting is one that somebody forgot.
-      const isForgotten = given === undefined || given.trim() === '';
+      // An empty setting is one that somebody forgot. Only one that may be missing stays empty and is
+      // refused: without a password for staging the site is open.
+      const isForgotten = given === undefined || (!(name in optional) && given.trim() === '');
       return [name, isForgotten ? (strict ? undefined : DEFAULTS[name]) : given];
     }),
   );
@@ -188,6 +193,8 @@ export interface WorkerSettings {
   readonly mail: SmtpOptions;
   /** Where the team reads what visitors write. */
   readonly teamMailbox: string;
+  /** Only on a site that is not for everyone: gets the text messages as letters. */
+  readonly smsMailbox: string | undefined;
   /** Signs the links in our letters. */
   readonly linkSecret: string;
   /** To which they lead, without a slash at the end. */
@@ -222,6 +229,7 @@ export function workerSettings(environment: Environment): WorkerSettings {
       from: values.MAIL_FROM,
     },
     teamMailbox: values.TEAM_MAILBOX,
+    smsMailbox: values.STAGING_SMS_MAILBOX,
     linkSecret: values.LINK_SECRET,
     siteUrl: values.SITE_URL.origin,
   };

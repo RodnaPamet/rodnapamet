@@ -87,12 +87,16 @@
     },
     "signIn": {
       "already": "You are at home already. <link>Open your profile</link>.",
-      "forgotten": "Forgotten password?"
+      "forgotten": "Forgotten password?",
+      "phone": "Sign in by phone"
     },
     "app": {
       "title": "App",
       "call": "Keep the memory of someone you love for future generations.",
       "soon": "The new phone app is on its way."
+    },
+    "signUp": {
+      "phone": "No e-mail? <phone>Join with your phone</phone>."
     }
   },
   "map": {
@@ -196,9 +200,9 @@
     "title": "Personal data",
     "only": "The site collects personal data only if you write to us or make a profile.",
     "contact": "From the page \"<link>Write to us</link>\" we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering people who write to us (Article 6(1)(f) of the General Data Protection Regulation).",
-    "account": "For your profile we keep your e-mail, the language in which we write to you, and a fingerprint of your password. Nobody can read the password from the fingerprint, not even we. We need the e-mail so that you can sign in, and to send you letters about your profile. If you do not confirm your address, there is no profile, and we delete what was entered within two days. The legal basis is the contract between us under which we keep your profile (Article 6(1)(b) of the General Data Protection Regulation).",
+    "account": "For your profile we keep your e-mail, the language in which we write to you, and a fingerprint of your password. Nobody can read the password from the fingerprint, not even we. If you sign in by phone, we keep its number instead of an e-mail and a password. We need the e-mail or the number so that you can sign in, and to send you letters and codes for your profile. If you do not confirm that it is yours, there is no profile, and we delete what was entered within two days. The legal basis is the contract between us under which we keep your profile (Article 6(1)(b) of the General Data Protection Regulation).",
     "devices": "For each device on which you are signed in, we keep when you signed in, when it was last used, and what its browser and system are called, for example \"Firefox, Windows\". So you can recognise them and sign out there. We delete this when you sign out, after 30 days without use, and after 180 days at the latest.",
-    "counting": "To protect the site from abuse, we count the messages and the attempts to sign in from each network address and with each e-mail. This counter does not hold the addresses themselves, only a code that tells nothing without our key. We delete it within a few hours.",
+    "counting": "To protect the site from abuse, we count the messages and the attempts to sign in from each network address, with each e-mail and with each telephone number. This counter does not hold the addresses and numbers themselves, only a code that tells nothing without our key. We delete it within two days.",
     "cookies": "The site does not track visitors. It sets a single cookie, and only when you sign in, because it could not recognise you without it. Whether you chose large text and whether you are signed in is also noted by your browser, only for itself.",
     "network": "To send you a page, the server receives the network address of your device, as with any other site.",
     "rights": {
@@ -231,7 +235,9 @@
       "egn": "There is a Bulgarian personal number (ЕГН) in this address, and we do not want to keep it. Use another e-mail.",
       "easy": "This password is too short or easy to guess. Choose another one.",
       "notChosen": "This is not the password that you chose when you joined. Try again. If you do not remember it, join once more.",
-      "repeat": "The two passwords are not the same."
+      "repeat": "The two passwords are not the same.",
+      "phone": "This is not a Bulgarian mobile number. Check it. If your phone is from another country, join with an e-mail.",
+      "code": "The code is not right. Check it and try again."
     },
     "signIn": {
       "title": "Sign in",
@@ -257,12 +263,26 @@
       "how": "Choose a new password. You will then need to sign in with it again on all your devices.",
       "done": "The new password is ready. <door>Sign in with it</door>.",
       "gone": "This link has been used already or is too old. Ask for a <forgotten>new link</forgotten>."
+    },
+    "phone": {
+      "title": "Sign in by phone",
+      "how": "Enter the number of your mobile phone. We will send you a text message with a code, and you sign in with it: no e-mail and no password. If you do not have a profile yet, it opens by itself.",
+      "haveEmail": "Do you have a profile with an e-mail already? <door>Sign in with your e-mail</door>. The phone opens a separate profile.",
+      "number": "Mobile phone",
+      "numberHint": "A Bulgarian number that begins with 08 or 09.",
+      "code": "Code from the message",
+      "sentTo": "The code works for {minutes} minutes and is on its way to",
+      "newCode": "Send me a new code",
+      "sentAgain": "We have sent you a new code. Enter this one, not the one before.",
+      "otherNumber": "The number is wrong",
+      "gone": "This code does not work any more. Ask for a new one.",
+      "tooMany": "There were too many attempts. Try again later, and if it does not work tomorrow either, write to {email}."
     }
   },
   "profile": {
     "title": "My profile",
     "welcome": "We are glad to have you with us.",
-    "about": "You are signed in on these devices. If you do not recognise one of them, sign out there and choose a <forgotten>new password</forgotten>.",
+    "about": "You are signed in on these devices. If you do not recognise one of them, sign out there. If you sign in with a password, choose a <forgotten>new one</forgotten>.",
     "noScript": "This page works only with JavaScript. If you need help, write to {email}.",
     "devices": {
       "loading": "Looking for your devices…",

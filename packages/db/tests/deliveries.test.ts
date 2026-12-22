@@ -255,6 +255,9 @@ describe('tidying', () => {
     await PLANTERS['address_proof']?.(db, newMember());
     await db.admin.query(`UPDATE address_proof SET created_at = now() - interval '25 hours'`);
     await PLANTERS['address_proof']?.(db, newMember());
+    await PLANTERS['phone_code']?.(db, newMember());
+    await db.admin.query(`UPDATE phone_code SET created_at = now() - interval '25 hours'`);
+    await PLANTERS['phone_code']?.(db, newMember());
     await PLANTERS['session']?.(db, newMember());
     await db.admin.query(`UPDATE session SET expires_at = now() - interval '1 second'`);
 
@@ -267,6 +270,7 @@ describe('tidying', () => {
     expect((await db.admin.query('SELECT key FROM idempotency_key')).rowCount).toBe(0);
     expect((await db.admin.query('SELECT id FROM contact_message')).rowCount).toBe(1);
     expect((await db.admin.query('SELECT id FROM address_proof')).rowCount).toBe(1);
+    expect((await db.admin.query('SELECT id FROM phone_code')).rowCount).toBe(1);
     expect((await db.admin.query('SELECT id FROM session')).rowCount).toBe(0);
   });
 });

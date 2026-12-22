@@ -21,6 +21,7 @@ never belong in this repository. `packages/core/src/settings.ts` has the rules.
 | `SMTP_URL`                |       | yes    | The mail server: `smtps://<user>:<password>@<host>`, or `smtp://` if it encrypts only after a greeting. Nothing behind                                          |
 | `MAIL_FROM`               |       | yes    | Whose name letters carry, such as `Родна Памет <letters@…>`                                                                                                     |
 | `TEAM_MAILBOX`            |       | yes    | The mailbox that the team reads. Messages from the contact form go there, and answers to our letters too                                                        |
+| `STAGING_SMS_MAILBOX`     |       | test   | Only on a test site: a mailbox that gets each text message as a letter, because nobody sends real ones for us yet                                               |
 | `SITE_URL`                | built | yes    | Address of the site, with `https`. Letters lead there                                                                                                           |
 
 A server also refuses the values for development, addresses that lead to itself, a database without a
@@ -30,6 +31,9 @@ other addresses: `/` as `%2F`, `@` as `%40`.
 With `STAGING_PASSWORD` the browser asks for a name and a password before it shows anything; the name may be
 anything. Only `/api/v1/health` and `/api/v1/ready` answer without it. An empty one is refused, so that a
 test site is never open by mistake. The site for everybody does not have this setting.
+
+Without `STAGING_SMS_MAILBOX` the codes for signing in with a telephone wait, and `pnpm worker failures` shows
+them. Whoever reads that mailbox can sign in with any number, so it is for a test site only.
 
 `NEXT_PUBLIC_MEDIA_URL` and, for the site, `SITE_URL` are different: they are public and become part of the
 pages when the site is built. The first says where films and photographs lie, and pages may load them from

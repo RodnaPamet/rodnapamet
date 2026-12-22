@@ -73,6 +73,26 @@ test('the menu leads to the profile while somebody is signed in', async ({ page,
   await inMenu(() => expect(top.getByRole('link', { name: 'Sign in' })).toBeVisible());
 });
 
+test('somebody without an e-mail gets in with a telephone', async ({ page }) => {
+  const calls = await answer(page, 'POST', '/phone-codes', 202);
+  const codes = await answer(page, 'POST', '/phone-codes/confirmations', 201);
+  await open(page, PAGES.home.bg);
+  await page.getByRole('link', { name: 'Запиши се с телефона си' }).click();
+  await expect(page).toHaveURL(PAGES.phone.bg);
+  const phone = form(page, 'Вход с телефон');
+  await phone.getByLabel('Мобилен телефон').fill('088 123 45 67');
+  await phone.getByRole('button', { name: 'Напред' }).click();
+
+  const code = phone.getByLabel('Код от съобщението');
+  await expect(code).toBeFocused();
+  expect(await obstacles(page)).toEqual([]);
+  await code.fill('012345');
+  await code.press('Enter');
+  await expect(page).toHaveURL(PAGES.profile.bg);
+  const { id } = calls[0]?.postDataJSON() as { id: string };
+  expect(codes[0]?.postDataJSON()).toEqual({ id, code: '012345' });
+});
+
 test('a wrong password is explained, and stays to be corrected', async ({ page }) => {
   await answer(page, 'POST', '/sessions', 401);
   await open(page, PAGES.home.bg);

@@ -65,6 +65,11 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
        VALUES ($1, 'new_password', $2, 'bg')`,
       [randomUUID(), `${id}@example.org`],
     ),
+  phone_code: (db) =>
+    db.admin.query(
+      `INSERT INTO phone_code (id, phone, language) VALUES ($1, '+359881234567', 'bg')`,
+      [randomUUID()],
+    ),
   rate_limit: (db, { id }) =>
     db.admin.query(
       `INSERT INTO rate_limit (bucket, used, resets_at) VALUES ($1, 1, now() + interval '1 day')`,

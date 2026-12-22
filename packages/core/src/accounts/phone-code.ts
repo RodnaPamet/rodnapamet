@@ -1,0 +1,64 @@
+import { randomUUID } from 'node:crypto';
+import { Refusal, type CodeWish, type PhoneCode } from '@rodnapamet/contracts';
+import { emit } from '@rodnapamet/db';
+import { CODE_MINUTES, VISITOR } from '@rodnapamet/domain';
+import type { AccountTools } from './links.ts';
+import { beginSession, type Device, type NewSession } from './session.ts';
+import { isCodeFor } from './tokens.ts';
+
+/** How often one may be typed, wrong or right. */
+export const MOST_TRIES = 5;
+
+/** Since when a code has to be asked for, so that it still works. */
+export const liveSince = (now: Date) => new Date(now.getTime() - CODE_MINUTES * 60_000);
+
+/** Keeps that somebody waits for a code. The worker sends it. */
+export const wishForCode = (
+  { id, phone, language }: CodeWish,
+  { database, clock }: AccountTools,
+): Promise<void> =>
+  database.withViewer(VISITOR, async (tx) => {
+    const { count } = await tx.phoneCode.createMany({
+      data: { id, phone, language, createdAt: clock.now() },
+      skipDuplicates: true,
+    });
+    if (count > 0) await emit(tx, { name: 'phone_code.asked', about: id });
+  });
+
+/**
+ * Signs in whoever has the code. If the number has no account yet, this opens one: there is nothing
+ * else to ask, and so nobody has to know beforehand whether they have one.
+ */
+export async function signInWithCode(
+  { id, code }: PhoneCode,
+  device: Device,
+  { database, clock, linkSecret }: AccountTools,
+): Promise<NewSession> {
+  const now = clock.now();
+  // Counted before we look whether it is right, and kept whatever comes after. So a hundred tries at
+  // the same moment are not more than five.
+  const call = await database.withSystem('Count a try of a code', async (tx) => {
+    const { count } = await tx.phoneCode.updateMany({
+      where: { id, createdAt: { gt: liveSince(now) }, tries: { lt: MOST_TRIES } },
+      data: { tries: { increment: 1 } },
+    });
+    return count === 0 ? null : tx.phoneCode.findUnique({ where: { id } });
+  });
+  if (!call) throw new Refusal('not_found');
+  if (!isCodeFor(linkSecret, call, code)) {
+    throw new Refusal('bad_request', { fields: ['body.code'] });
+  }
+
+  const { phone, language } = call;
+  return database.withSystem('Sign in with a telephone', async (tx) => {
+    // Every code works once, also when it is used twice in the same moment.
+    const { count } = await tx.phoneCode.deleteMany({ where: { id } });
+    if (count === 0) throw new Refusal('not_found');
+    await tx.member.createMany({
+      data: { id: randomUUID(), createdAt: now, phone, language },
+      skipDuplicates: true,
+    });
+    const member = await tx.member.findUniqueOrThrow({ where: { phone }, select: { id: true } });
+    return beginSession(tx, member.id, device, now);
+  });
+}

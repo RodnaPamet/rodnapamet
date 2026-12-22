@@ -4,6 +4,7 @@ import { writeLog } from '@rodnapamet/core/log';
 import { smtpPost } from '@rodnapamet/core/mail/smtp';
 import { begin, endAfterMistakes } from '@rodnapamet/core/program';
 import { workerSettings } from '@rodnapamet/core/settings';
+import { smsByLetter } from '@rodnapamet/core/sms';
 import { openDatabase } from '@rodnapamet/db';
 import { run } from './command.ts';
 
@@ -15,12 +16,14 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
     stop.abort();
   });
 }
+const post = smtpPost(settings.mail);
 const database = openDatabase(settings.database);
 process.exitCode = await run(process.argv.slice(2), {
   database,
   tools: {
     files: s3Files(settings.files),
-    post: smtpPost(settings.mail),
+    post,
+    sms: smsByLetter(post, settings.smsMailbox),
     clock: systemClock,
     teamMailbox: settings.teamMailbox,
     linkSecret: settings.linkSecret,

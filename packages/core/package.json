@@ -6,6 +6,7 @@
   "exports": {
     "./accounts": "./src/accounts/index.ts",
     "./accounts/letters": "./src/accounts/letters.ts",
+    "./accounts/texts": "./src/accounts/texts.ts",
     "./clock": "./src/clock.ts",
     "./contact": "./src/contact.ts",
     "./files": "./src/files.ts",
@@ -15,6 +16,7 @@
     "./mail/smtp": "./src/mail-smtp.ts",
     "./program": "./src/program.ts",
     "./settings": "./src/settings.ts",
+    "./sms": "./src/sms.ts",
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {

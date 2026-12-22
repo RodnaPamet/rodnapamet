@@ -9,7 +9,7 @@ import {
   wishForPassword,
 } from '../../src/accounts/index.ts';
 import { answerProof, tellOfNewPassword } from '../../src/accounts/letters.ts';
-import { accounts, count, DAY, EMAIL, PASSWORD, SITE } from './tools.ts';
+import { accounts, count, DAY, EMAIL, NUMBER, PASSWORD, SITE } from './tools.ts';
 
 const NEW = 'бял божур край реката';
 const subjects = ({ letters }: { readonly letters: readonly { readonly subject: string }[] }) =>
@@ -120,7 +120,7 @@ describe('after a new password', () => {
     const { database, post, join, whoHas, wishPassword, tools } = await accounts();
     const { member } = (await whoHas(await join())) ?? {};
     await replacePassword({ token: await wishPassword(), password: NEW }, tools);
-    await database.admin.query('UPDATE member SET email = NULL');
+    await database.admin.query(`UPDATE member SET email = NULL, phone = '${NUMBER}'`);
     await tellOfNewPassword(member?.id ?? '', tools);
 
     expect(post.letters).toHaveLength(2);

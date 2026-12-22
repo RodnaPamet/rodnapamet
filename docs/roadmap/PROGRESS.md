@@ -23,7 +23,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 2.6  | Patterns, new sections  | #10, #11     |
 | 2.7  | Supporters, contact     | #12          |
 | 2H   | Hardening               | #13          |
-| 3.1  | Sign-in (part)          | #14, #15     |
+| 3.1  | Sign-in (part)          | #14 to #16   |
 
 What the steps marked "part" still need:
 
@@ -37,13 +37,15 @@ What the steps marked "part" still need:
 - 2.6: Ivaylo has not approved the three key screens yet: the village page, the archive item and the tree
   editor.
 - 2H: VoiceOver, TalkBack and the keyboard, each tried by a person: [2H.md](../hardening/2H.md).
-- 3.1: the code by phone, Google, Apple and the small task that takes the place of the limit for one address
+- 3.1: Google, Apple and the small task that takes the place of the limit for one address
   (ADR 0012). The old form also asked for a name: it comes back with the profile itself, in 3.3, because
   nothing shows a name before that.
 - 2.7: the link to the donation provider, once Ivaylo has chosen one. The proof on staging follows with 1.10.
 
 What later steps must not forget:
 
+- Before the first real member: a company that sends the codes by text message, chosen by Ivaylo and named on
+  the page "Лични данни" (ADR 0012).
 - 1.10: the page "Лични данни" has to say how long the server's log is kept, once there is a server.
 - Every step that keeps something new about a person changes that page in the same pull request. The rules for
   taking part come with the accounts.

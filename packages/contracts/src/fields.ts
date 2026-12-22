@@ -1,10 +1,18 @@
-import { containsEgn, isEmailAddress, PASSWORD_LENGTH } from '@rodnapamet/domain';
+import { bulgarianMobile, containsEgn, isEmailAddress, PASSWORD_LENGTH } from '@rodnapamet/domain';
 import { z } from 'zod';
 
 /** The longest that any mail server takes. */
 export const EMAIL_LENGTH = 254;
+/** With all that people write between the digits. */
+const PHONE_LENGTH = 40;
 /** What the forms for accounts take. The pages say so before somebody sends one. */
-export const ACCOUNT_LIMITS = { email: EMAIL_LENGTH, password: PASSWORD_LENGTH } as const;
+export const ACCOUNT_LIMITS = {
+  email: EMAIL_LENGTH,
+  password: PASSWORD_LENGTH,
+  phone: PHONE_LENGTH,
+  /** Of the code that we send to a telephone. */
+  code: 6,
+} as const;
 
 const LINE = /^[^\p{Cc}\p{Zl}\p{Zp}]+$/u;
 
@@ -13,6 +21,14 @@ export const withoutEgn = (text: string) => !containsEgn(text);
 /** In small letters, so that one address is written in one way everywhere. */
 export const emailAddress = () =>
   z.string().trim().toLowerCase().max(EMAIL_LENGTH).refine(isEmailAddress).refine(withoutEgn);
+
+/** To which a text message can go, written as in +359881234567. */
+export const mobileNumber = () =>
+  z
+    .string()
+    .max(PHONE_LENGTH)
+    .overwrite((text) => bulgarianMobile(text) ?? '')
+    .refine((number) => number !== '');
 
 /** Something short that somebody writes, such as a name. */
 export const line = (longest: number) =>

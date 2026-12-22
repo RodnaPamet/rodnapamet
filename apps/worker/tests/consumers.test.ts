@@ -2,11 +2,13 @@ import { randomUUID } from 'node:crypto';
 import {
   openAccount,
   replacePassword,
+  signInWithCode,
   wishForAccount,
+  wishForCode,
   wishForPassword,
 } from '@rodnapamet/core/accounts';
 import { receiveContactMessage } from '@rodnapamet/core/contact';
-import { memoryPost } from '@rodnapamet/core/testing';
+import { memoryPost, memorySms } from '@rodnapamet/core/testing';
 import { emit, type DeliveredEvent } from '@rodnapamet/db';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { VISITOR } from '@rodnapamet/domain';
@@ -27,6 +29,11 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
     return example(id);
   },
   'tell-of-new-password': async (db) => example(await memberWithNewPassword(db)),
+  'send-phone-code': async (database) => {
+    const id = randomUUID();
+    await wishForCode({ id, phone: '+359881234567', language: 'bg' }, { ...testTools(), database });
+    return example(id);
+  },
 };
 
 async function memberWithNewPassword(db: TestDatabase) {
@@ -123,6 +130,31 @@ describe('an account', () => {
 
     expect(tokenIn(await letter(3))).toBe('');
     expect(post.letters.map(({ to }) => to)).toEqual(Array(3).fill(wish.email));
+  });
+});
+
+describe('a code by phone', () => {
+  it('arrives as a text message and signs in', async () => {
+    const database = await testDatabase();
+    const sms = memorySms();
+    const tools = { ...testTools(), database, sms };
+    const worker = startWorker({
+      database,
+      tools,
+      consumers: CONSUMERS,
+      log: () => undefined,
+      pauseMs: 10,
+    });
+    onTestFinished(() => worker.stop(0));
+    const id = randomUUID();
+    await wishForCode({ id, phone: '+359881234567', language: 'bg' }, tools);
+    await vi.waitFor(() => {
+      expect(sms.messages).toHaveLength(1);
+    });
+    const code = sms.messages[0]?.text.slice(-6) ?? '';
+
+    const device = { kind: 'app', name: 'iPhone' } as const;
+    expect(await signInWithCode({ id, code }, device, tools)).toHaveProperty('token');
   });
 });
 

@@ -30,5 +30,8 @@
       "subject": "Your password has changed",
       "text": "Hello!\n\nThe password of your account at RodnaPamet has just been changed, and the account is no longer open on any device.\n\nIf it was not you, ask for a new password at once:\n{forgotten}\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
     }
+  },
+  "phone": {
+    "code": "Your RodnaPamet code: {code}. It works for {minutes} minutes. Do not tell it to anybody.\n\n@{site} #{code}"
   }
 }

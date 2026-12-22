@@ -116,7 +116,9 @@ describe('the program', { timeout: 20_000 }, () => {
     expect(await ended).toEqual(['', '', [0, null]]);
   });
 
-  it.each(Object.keys(onServer).filter((name) => name !== 'NODE_ENV'))(
+  const mayBeMissing = ['NODE_ENV', 'STAGING_SMS_MAILBOX'];
+
+  it.each(Object.keys(onServer).filter((name) => !mayBeMissing.includes(name)))(
     'does not start on a server without %s',
     async (name) => {
       const [output, problems, exit] = await start({ ...onServer, [name]: '' }).ended;

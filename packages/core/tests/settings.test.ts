@@ -25,7 +25,7 @@ const PROGRAMS: readonly [
     'the worker',
     workerSettings,
     (Object.keys(DEVELOPMENT) as (keyof typeof DEVELOPMENT)[]).filter(
-      (name) => name !== 'RATE_LIMIT_SECRET',
+      (name) => !['RATE_LIMIT_SECRET', 'STAGING_SMS_MAILBOX'].includes(name),
     ),
   ],
 ];
@@ -191,6 +191,22 @@ describe('the settings of the worker', () => {
 
   it('knows who reads what visitors write', () => {
     expect(workerSettings(ALL).teamMailbox).toBe('team@site.invalid');
+  });
+
+  it('sends text messages to a mailbox only if it is told to', () => {
+    const smsMailbox = (STAGING_SMS_MAILBOX?: string, NODE_ENV = 'production') =>
+      workerSettings({ ...ALL, NODE_ENV, STAGING_SMS_MAILBOX }).smsMailbox;
+
+    expect(smsMailbox()).toBeUndefined();
+    expect(smsMailbox('texts@site.invalid')).toBe('texts@site.invalid');
+    expect(smsMailbox(undefined, 'development')).toBe(DEVELOPMENT.STAGING_SMS_MAILBOX);
+    for (const [bad, problem] of [
+      ['', 'is not an e-mail address'],
+      ['me', 'is not an e-mail address'],
+      [DEVELOPMENT.STAGING_SMS_MAILBOX, 'has the value for development'],
+    ] as const) {
+      expect(problemsOf(() => smsMailbox(bad))).toEqual([`STAGING_SMS_MAILBOX ${problem}.`]);
+    }
   });
 
   it('has the address of the site without anything after its name', () => {

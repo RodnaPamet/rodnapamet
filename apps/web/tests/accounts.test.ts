@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import * as api from '@rodnapamet/contracts';
 import { answerProof } from '@rodnapamet/core/accounts/letters';
-import { memoryPost } from '@rodnapamet/core/testing';
+import { sendPhoneCode } from '@rodnapamet/core/accounts/texts';
+import { memoryPost, memorySms } from '@rodnapamet/core/testing';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { connect, useDatabase } from './connect.ts';
@@ -9,6 +10,8 @@ import { connect, useDatabase } from './connect.ts';
 const LINK_SECRET = 'only for this test, and long enough for it';
 const FIREFOX = 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0';
 const EMAIL = 'ana@example.org';
+/** As somebody types it. */
+const NUMBER = '088 123 45 67';
 const [PASSWORD, NEW_PASSWORD] = ['три синджира роби', 'покарали синджир роби'];
 
 let database: TestDatabase;
@@ -37,6 +40,25 @@ async function letterFor(id: string) {
     teamMailbox: 'team@example.org',
   });
   return /#(?<token>[\w-]{64})/u.exec(post.letters[0]?.text ?? '')?.groups?.['token'] ?? '';
+}
+
+/** The code in the text message that the worker writes. */
+async function codeFor(id: string) {
+  const sms = memorySms();
+  await sendPhoneCode(id, {
+    database,
+    sms,
+    clock: { now: () => new Date() },
+    linkSecret: LINK_SECRET,
+    siteUrl: 'https://example.test',
+  });
+  return sms.messages[0]?.text.slice(-6) ?? '';
+}
+
+async function askForCode(ask = connect().ask, phone = NUMBER) {
+  const id = randomUUID();
+  expect(await ask(api.askForCode, { body: { id, phone, language: 'bg' } })).toEqual({ id });
+  return { id, code: await codeFor(id) };
 }
 
 async function join(ask = browser(), email = EMAIL) {
@@ -106,6 +128,65 @@ describe('a member', () => {
     })) as [{ body: api.Credentials }, { body: api.Credentials }];
     await expect(ask(api.signIn, old)).rejects.toMatchObject(refused);
     expect(await ask(api.signIn, current)).toEqual({});
+  });
+});
+
+describe('a member with a telephone and nothing else', () => {
+  it('gets the same account in a browser and in the app', async () => {
+    const atHome = browser();
+    await atHome(api.signInWithCode, { body: await askForCode(atHome) });
+    const { token } = await connect().ask(api.signInWithCodeInApp, {
+      body: { ...(await askForCode()), device: 'Телефонът на Ана' },
+    });
+
+    expect(await devicesOf(app(token))).toEqual([
+      ['Телефонът на Ана', true],
+      ['Firefox, Linux', false],
+    ]);
+    const { rows } = await database.admin.query('SELECT email, phone FROM member');
+    expect(rows).toEqual([{ email: null, phone: '+359881234567' }]);
+  });
+
+  it('leaves no session behind when somebody else signs in with the same browser', async () => {
+    const ask = await join();
+    await ask(api.signInWithCode, { body: await askForCode(ask) });
+    expect(await devicesOf(ask)).toHaveLength(1);
+    expect((await database.admin.query('SELECT FROM session')).rows).toHaveLength(1);
+  });
+
+  it('hears which field is wrong, and when a code is of no use any more', async () => {
+    const { id, code } = await askForCode();
+    const { ask } = connect();
+    const wrong = String((Number(code) + 1) % 1_000_000).padStart(6, '0');
+    await expect(ask(api.signInWithCode, { body: { id, code: wrong } })).rejects.toMatchObject({
+      code: 'bad_request',
+      details: { fields: ['body.code'] },
+    });
+    await ask(api.signInWithCode, { body: { id, code } });
+    await expect(ask(api.signInWithCode, { body: { id, code } })).rejects.toMatchObject({
+      code: 'not_found',
+    });
+  });
+});
+
+describe('whoever asks for codes', () => {
+  const from = (place: number) => connect({ 'x-forwarded-for': `192.0.2.${place}` }).ask;
+  const wish = (place: number, phone: string) =>
+    from(place)(api.askForCode, { body: { id: randomUUID(), phone, language: 'bg' } });
+  const refusedToo = { code: 'rate_limited', status: 429 };
+
+  it('can not keep one telephone ringing, however its number is written', async () => {
+    for (let place = 1; place <= 5; place += 1) await wish(place, NUMBER);
+
+    await expect(wish(6, '+359 881 234 567')).rejects.toMatchObject(refusedToo);
+    expect(await wish(6, '0887654321')).toHaveProperty('id');
+  });
+
+  it('can not spend all our money, from many places and for many telephones', async () => {
+    const number = (n: number) => `0887${String(n).padStart(6, '0')}`;
+    for (let n = 1; n <= 60; n += 1) await wish(n, number(n));
+
+    await expect(wish(61, number(61))).rejects.toMatchObject(refusedToo);
   });
 });
 

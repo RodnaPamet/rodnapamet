@@ -1,4 +1,5 @@
 export {
+  askForCode,
   askForNewPassword,
   confirmSignUp,
   endOtherSessions,
@@ -7,13 +8,17 @@ export {
   setNewPassword,
   signIn,
   signInWithApp,
+  signInWithCode,
+  signInWithCodeInApp,
   signOut,
   signUp,
   type AccountWish,
+  type CodeWish,
   type Credentials,
   type LinkAndPassword,
   type NewPasswordWish,
   type OpenSession,
+  type PhoneCode,
 } from './accounts.ts';
 export { API } from './api.ts';
 export { createClient, type Client, type ClientOptions } from './client.ts';

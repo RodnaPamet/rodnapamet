@@ -64,6 +64,13 @@ it('leads those who want to help to our own pages', () => {
   expect(links('Supporters')).toEqual(['/en/companions']);
 });
 
+it('leads those without an e-mail to the page for a telephone', () => {
+  show(<Home />, 'en');
+  for (const name of ['Sign in by phone', 'Join with your phone']) {
+    expect(screen.getByRole('link', { name }).getAttribute('href')).toBe('/en/sign-in-by-phone');
+  }
+});
+
 it('leads those who forgot their password to the reminder', () => {
   show(<Home />, 'en');
   expect(screen.getByText('Forgotten password?').getAttribute('href')).toBe(
