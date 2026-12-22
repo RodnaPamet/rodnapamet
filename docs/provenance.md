@@ -22,6 +22,8 @@ The first cell is the path from the repository root, in backticks.
 | `packages/ui/assets/textures/red-bottom.webp`   | Drawn by `tooling/textures`                                       | Own work, all rights reserved | None                                     |
 | `packages/ui/assets/textures/red-cloth.webp`    | Drawn by `tooling/textures`                                       | Own work, all rights reserved | None                                     |
 | `packages/ui/assets/textures/red-top.webp`      | Drawn by `tooling/textures`                                       | Own work, all rights reserved | None                                     |
+| `packages/ui/assets/textures/stitch-edge.svg`   | Drawn by `tooling/textures`                                       | Own work, all rights reserved | None                                     |
+| `packages/ui/assets/textures/stitch-star.svg`   | Drawn by `tooling/textures`                                       | Own work, all rights reserved | None                                     |
 | `packages/ui/data/regions.json`                 | [Natural Earth](https://www.naturalearthdata.com), admin 1, 1:10m | Public domain                 | Our 28 regions, simplified and projected |
 
 ## Files that come from packages

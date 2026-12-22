@@ -1,0 +1,80 @@
+.sheet {
+  width: min(100% - 20px, 560px);
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  border: 2px solid var(--rp-colour-gold);
+  background:
+    url('../../assets/textures/paper-grain.webp') 0 0 / 256px,
+    var(--rp-colour-paper);
+  color: var(--rp-colour-ink);
+  box-shadow: var(--rp-shadow-film);
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.sheet .inside {
+  padding: 0 24px 28px;
+  text-align: center;
+}
+
+.inside h2 {
+  font-family: var(--rp-font-heading);
+  font-weight: 700;
+  color: var(--rp-colour-heading);
+  text-shadow: var(--rp-shadow-heading);
+}
+
+.sheet h2 {
+  margin: 0 -24px 24px;
+  padding: 6px 56px;
+  background: url('../../assets/textures/red-cloth.webp') 0 0 / 540px 88px;
+  font-size: var(--rp-text-heading-green);
+  line-height: var(--rp-line-heading-green);
+}
+
+.close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: none;
+  color: var(--rp-colour-heading);
+  cursor: pointer;
+}
+
+.close svg {
+  width: 26px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 3;
+}
+
+.wide {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: #14100a;
+  color: var(--rp-colour-white);
+}
+
+.wide .inside {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+}
+
+.wide h2 {
+  margin: 0;
+  padding: 8px 60px;
+  font-size: var(--rp-text-menu);
+  text-align: center;
+}

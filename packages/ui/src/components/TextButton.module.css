@@ -1,0 +1,11 @@
+.button {
+  min-height: var(--rp-space-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rp-colour-link);
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

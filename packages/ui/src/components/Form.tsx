@@ -1,30 +1,40 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import css from './Form.module.css';
 
-/** A line to write on, with its name above it. */
-export function TextField({
-  label,
-  hint,
-  error,
-  ...input
-}: Omit<ComponentProps<'input'>, 'className' | 'id'> & {
+interface About {
   readonly label: string;
   readonly hint?: string | undefined;
   /** What is wrong and how to put it right. */
   readonly error?: string | undefined;
+}
+
+type Without<Tag extends 'input' | 'textarea' | 'select'> = Omit<
+  ComponentProps<Tag>,
+  'className' | 'id'
+>;
+
+/** The name above a field, the notes below it, and what ties them together for screen readers. */
+function Field({
+  about: { label, hint, error },
+  children,
+}: {
+  readonly about: About;
+  readonly children: (ties: {
+    readonly id: string;
+    readonly 'aria-invalid': true | undefined;
+    readonly 'aria-describedby': string | undefined;
+  }) => ReactNode;
 }) {
   const id = useId();
   const notes = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
   return (
     <div className={css['field']}>
       <label htmlFor={id}>{label}</label>
-      <input
-        type="text"
-        {...input}
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={notes || undefined}
-      />
+      {children({
+        id,
+        'aria-invalid': error ? true : undefined,
+        'aria-describedby': notes || undefined,
+      })}
       {hint && (
         <p id={`${id}-hint`} className={css['hint']}>
           {hint}
@@ -36,6 +46,43 @@ export function TextField({
         </p>
       )}
     </div>
+  );
+}
+
+/** A line to write on, with its name above it. */
+export function TextField({ label, hint, error, ...input }: Without<'input'> & About) {
+  return (
+    <Field about={{ label, hint, error }}>
+      {(ties) => <input type="text" {...input} {...ties} />}
+    </Field>
+  );
+}
+
+/** Room for several lines, such as what somebody remembers. */
+export function TextArea({ label, hint, error, ...area }: Without<'textarea'> & About) {
+  return (
+    <Field about={{ label, hint, error }}>
+      {(ties) => <textarea rows={5} {...area} {...ties} />}
+    </Field>
+  );
+}
+
+/** One of many, chosen from a list. The children are its "option" elements. */
+export function SelectField({ label, hint, error, ...select }: Without<'select'> & About) {
+  return <Field about={{ label, hint, error }}>{(ties) => <select {...select} {...ties} />}</Field>;
+}
+
+/** Asks for a file: a photograph, a scanned page, a recording. */
+export function FileField({
+  label,
+  hint,
+  error,
+  ...input
+}: Omit<Without<'input'>, 'type'> & About) {
+  return (
+    <Field about={{ label, hint, error }}>
+      {(ties) => <input {...input} type="file" {...ties} />}
+    </Field>
   );
 }
 
@@ -58,6 +105,11 @@ export function FormColumn({
 /** The red button with the golden edge. */
 export function RibbonButton(props: Omit<ComponentProps<'button'>, 'className'>) {
   return <button type="button" {...props} className={css['button']} />;
+}
+
+/** Looks the same and leads to another page. */
+export function RibbonLink(props: Omit<ComponentProps<'a'>, 'className'>) {
+  return <a {...props} className={css['button']} />;
 }
 
 /** A message about what happened, or about what is still to come. */

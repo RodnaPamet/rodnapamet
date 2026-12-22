@@ -64,6 +64,22 @@ it('shows with name and edge where the keyboard is', async () => {
   expect(outlines()).toBe(0);
 });
 
+it('marks one village where it lies, and none when not asked', () => {
+  const { container, rerender } = render(
+    <RegionMap
+      label="Карта"
+      listLabel="Всички"
+      regions={REGIONS}
+      mark={{ name: 'Примерово', at: [462, 290] }}
+    />,
+  );
+  const circle = screen.getByRole('img', { name: 'Примерово' }).querySelector('circle');
+  expect(circle?.getAttribute('cx')).toBe('462');
+  expect(circle?.getAttribute('cy')).toBe('290');
+  rerender(<RegionMap label="Карта" listLabel="Всички" regions={REGIONS} />);
+  expect(container.querySelector('circle')).toBeNull();
+});
+
 describe('the drawing', () => {
   it('has the 28 regions, each once', () => {
     expect(new Set(map.regions.map(({ slug }) => slug)).size).toBe(28);

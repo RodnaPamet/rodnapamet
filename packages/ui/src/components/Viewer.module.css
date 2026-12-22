@@ -1,0 +1,83 @@
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.pictures button {
+  flex: 0 1 120px;
+  padding: 0;
+  border: 2px solid var(--rp-colour-gold);
+  background: none;
+  box-shadow: var(--rp-shadow-film);
+  cursor: zoom-in;
+}
+
+/* The first is the thing itself, the others are its back side or its details. */
+.pictures button:first-child {
+  flex-basis: 100%;
+}
+
+.pictures img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pictures button:not(:first-child) img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.closer {
+  place-items: start;
+  overflow: auto;
+}
+
+.closer img {
+  width: auto;
+  max-width: none;
+  height: 220%;
+}
+
+.tools {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+}
+
+.tools button {
+  min-height: 48px;
+  padding-inline: 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--rp-colour-paper-light);
+  color: var(--rp-colour-link-on-pill);
+  font: inherit;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.tools button[aria-pressed='true'] {
+  outline: 3px solid var(--rp-colour-gold);
+}
+
+.tools button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

@@ -20,6 +20,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 2.3  | Core components (part)  | #2           |
 | 2.4  | Home page (part)        | #2           |
 | 2.5  | Pages, old addresses    | #9           |
+| 2.6  | New sections (part)     | #10          |
 
 What the steps marked "part" still need:
 
@@ -30,6 +31,8 @@ What the steps marked "part" still need:
 - 2.3: the cookie dialog comes with the first thing that needs consent. Step 2.5 brought none. The loader
   and the gallery come with the patterns for new sections (2.6).
 - 2.4: the e-mail sign-up for the app needs the form with consent of 2.7.
+- 2.6: the gallery and the three key screens follow in a pull request of their own, because both together
+  would be too large to read.
 
 What later steps must not forget:
 
@@ -37,6 +40,7 @@ What later steps must not forget:
 - Every step that keeps something new about a person changes that page in the same pull request. The rules for
   taking part come with the accounts.
 - 3.1: pages for people who have signed in need a nonce in their content policy (ADR 0010).
+- 3.x to 5.x: the parts for new sections are described in `docs/design/patterns.md`.
 - 4.4: the first visit to a page that is made on demand must have its hashes too (ADR 0010).
 - 5.x: old addresses of pictures and films (`/images`, `/uploads`, `/video`) get their new places when the
   archive has them. Until then they are "not found".

@@ -1,0 +1,34 @@
+.slip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: fit-content;
+  margin: 0 auto var(--rp-space-section);
+  padding-inline: 12px;
+  border-radius: 24px;
+  background:
+    url('../../assets/textures/paper-grain.webp') 0 0 / 256px,
+    var(--rp-colour-paper-light);
+  box-shadow: var(--rp-shadow-pill);
+}
+
+.slip a {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding-inline: 12px;
+  color: var(--rp-colour-link-on-pill);
+  font-size: var(--rp-text-menu);
+  text-decoration: none;
+  text-shadow: var(--rp-shadow-link);
+}
+
+.slip a:hover,
+.slip a[aria-current] {
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
+
+.slip a[aria-current] {
+  font-weight: 700;
+}
