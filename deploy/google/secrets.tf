@@ -1,0 +1,83 @@
+# Passwords are made up here once and go straight to Google's store for secrets. OpenTofu writes neither
+# them nor the addresses that contain them into what it remembers.
+
+locals {
+  admin = "rodnapamet_admin"
+
+  # Each program gets only what it needs. Every name is a setting in docs/settings.md, except
+  # SECOND_STEP_KEYS, which comes with step 3.2. Until then the site ignores it.
+  secrets_of = {
+    site = [
+      "APP_DATABASE_URL",
+      "SYSTEM_DATABASE_URL",
+      "RATE_LIMIT_SECRET",
+      "LINK_SECRET",
+      "SECOND_STEP_KEYS",
+      "STAGING_PASSWORD",
+    ]
+    set-up = [
+      "ADMIN_DATABASE_URL",
+      "OWNER_DATABASE_URL",
+      "APP_DATABASE_URL",
+      "SYSTEM_DATABASE_URL",
+    ]
+  }
+  secrets = toset(flatten(values(local.secrets_of)))
+
+  # Which role an address is for, and in which database it begins.
+  roles = {
+    ADMIN_DATABASE_URL  = { name = local.admin, database = "postgres" }
+    OWNER_DATABASE_URL  = { name = "rodnapamet_owner", database = "rodnapamet" }
+    APP_DATABASE_URL    = { name = "rodnapamet_app", database = "rodnapamet" }
+    SYSTEM_DATABASE_URL = { name = "rodnapamet_system", database = "rodnapamet" }
+  }
+
+  # Google puts the way to the database into this folder of a program. No network lies between them.
+  socket = "/cloudsql/${var.project}:${local.region}:site"
+}
+
+ephemeral "random_password" "made_up" {
+  for_each = local.secrets
+  # Somebody types the password of the test site by hand.
+  length  = each.key == "STAGING_PASSWORD" ? 20 : 40
+  special = false
+}
+
+resource "google_secret_manager_secret" "this" {
+  for_each  = local.secrets
+  secret_id = each.key
+  replication {
+    user_managed {
+      replicas { location = local.region }
+    }
+  }
+}
+
+resource "google_secret_manager_secret_version" "this" {
+  for_each = local.secrets
+  secret   = google_secret_manager_secret.this[each.key].id
+  # Written once. A higher number would replace all of them.
+  secret_data_wo_version = 1
+  secret_data_wo = (
+    contains(keys(local.roles), each.key)
+    ? "postgres://${local.roles[each.key].name}:${ephemeral.random_password.made_up[each.key].result}@cloudsql/${local.roles[each.key].database}?host=${local.socket}"
+    : ephemeral.random_password.made_up[each.key].result
+  )
+}
+
+# Read back rather than taken from above: if the first run stops half-way, the second one makes up new
+# passwords, but the store keeps the old ones.
+ephemeral "google_secret_manager_secret_version" "admin" {
+  secret  = google_secret_manager_secret_version.this["ADMIN_DATABASE_URL"].secret
+  version = "latest"
+}
+
+resource "google_secret_manager_secret_iam_member" "reader" {
+  for_each = merge([
+    for program, names in local.secrets_of :
+    { for name in names : "${program} ${name}" => { program = program, name = name } }
+  ]...)
+  secret_id = google_secret_manager_secret.this[each.value.name].id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = google_service_account.program[each.value.program].member
+}

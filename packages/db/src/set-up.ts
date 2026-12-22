@@ -75,6 +75,15 @@ async function setUpRole(client: pg.Client, { username, password }: URL): Promis
   }
 }
 
+/**
+ * The same order of letters as in our tests, whatever the server prefers. Since version 17 PostgreSQL
+ * brings it along. Before that it came from the operating system, which a hosting company may change.
+ */
+export const orderOfLetters = (version: number) =>
+  version >= 17
+    ? "LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8' LOCALE 'C'"
+    : "LOCALE 'C.UTF-8'";
+
 async function createDatabase(client: pg.Client, { username, pathname }: URL): Promise<void> {
   const name = decodeURIComponent(pathname.slice(1));
   const { rowCount } = await client.query('SELECT FROM pg_database WHERE datname = $1', [name]);
@@ -82,9 +91,12 @@ async function createDatabase(client: pg.Client, { username, pathname }: URL): P
   const [database, owner] = [pg.escapeIdentifier(name), pg.escapeIdentifier(username)];
   // Whoever is no superuser may give a database only to a role that they can act as.
   await client.query(`GRANT ${owner} TO CURRENT_USER WITH INHERIT FALSE, SET TRUE`);
-  // The same order of letters as in our tests, whatever the server prefers.
+  const server = await client.query<{ version: number }>(
+    "SELECT current_setting('server_version_num')::int / 10000 AS version",
+  );
   await client.query(
-    `CREATE DATABASE ${database} OWNER ${owner} TEMPLATE template0 ENCODING 'UTF8' LOCALE 'C.UTF-8'`,
+    `CREATE DATABASE ${database} OWNER ${owner} TEMPLATE template0 ENCODING 'UTF8'
+     ${orderOfLetters(server.rows[0]?.version ?? 0)}`,
   );
 }
 

@@ -4,8 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# When the last change was made, and which one it is.
-VERSION=$(TZ=UTC git log -1 --date=format-local:%Y-%m-%d.%H%M --format=%cd.%h --abbrev=7)
+VERSION=$(deploy/version.sh)
 export VERSION
 for name in ADMIN OWNER APP SYSTEM STAGING; do
   export "${name}_PASSWORD=$(openssl rand -hex 16)"
@@ -46,14 +45,15 @@ for _ in {1..60}; do
   sleep 0.5
 done
 [[ $(status "$site/api/v1/ready") == 200 ]] || fail 'The site is not ready.'
-ask "$site/api/v1/health" | grep --quiet --fixed-strings "\"$VERSION\"" ||
+grep --quiet --fixed-strings "\"$VERSION\"" <<<"$(ask "$site/api/v1/health")" ||
   fail 'The site does not know its version.'
 [[ $(status "$site/") == 401 ]] || fail 'The site is open without its password.'
-ask "$site/" | grep --quiet '<html[^>]* lang="bg"' || fail 'The page in Bulgarian is missing.'
-ask "$site/en" | grep --quiet '<html[^>]* lang="en"' || fail 'The page in English is missing.'
+grep --quiet '<html[^>]* lang="bg"' <<<"$(ask "$site/")" || fail 'The page in Bulgarian is missing.'
+grep --quiet '<html[^>]* lang="en"' <<<"$(ask "$site/en")" || fail 'The page in English is missing.'
 
 # The part that names the scripts of a page stands beside the framework, and is easily lost on the way too.
-ask --dump-header - --output /dev/null "$site/" | grep --quiet "^content-security-policy: .*'sha256-" ||
+headers=$(ask --dump-header - --output /dev/null "$site/")
+grep --quiet "^content-security-policy: .*'sha256-" <<<"$headers" ||
   fail 'The page does not name its own scripts.'
 
 # Shrinking a picture needs a program of its own, which is easily lost on the way into an image. Without

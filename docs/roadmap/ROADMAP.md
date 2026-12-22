@@ -121,7 +121,7 @@ tooling/
 4. **Postgres is the truth.** Search tables, thumbnails and the graph can be deleted and rebuilt.
 5. **Originals are never altered.** Uploads are kept as received in private storage. The public sees derivatives without location or device data.
 
-**Design targets** (assumptions to size and test against): 100,000 accounts, 5 million person records, 2 million archive items, 1,000 people online at once. "Mid-range phone" means the two test devices named in `docs/devices.md`; "normal traffic" is 100 people online at once, who ask for about three pages a second.
+**Design targets** (assumptions to size and test against): 100,000 accounts, 5 million person records, 2 million archive items, 1,000 people online at once. "Mid-range phone" means the two test devices named in `docs/devices.md`; "normal traffic" is 100 people online at once, who ask for about three pages a second. Once the site is open it is the busiest hour of an ordinary week, if that is more.
 
 ## 5. Rules for every step
 

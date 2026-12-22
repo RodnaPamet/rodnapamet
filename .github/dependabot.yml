@@ -27,6 +27,10 @@ updates:
     cooldown: { default-days: 3 }
     # Has to be the one that the hosting company runs.
     ignore: [{ dependency-name: postgres, update-types: ['version-update:semver-major'] }]
+  - package-ecosystem: opentofu
+    directory: /deploy/google
+    schedule: { interval: weekly, day: monday, timezone: Europe/Sofia }
+    cooldown: { default-days: 3 }
   - package-ecosystem: github-actions
     directories: ['/', '/.github/actions/*']
     schedule: { interval: weekly, day: monday, timezone: Europe/Sofia }

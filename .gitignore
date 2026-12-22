@@ -20,5 +20,9 @@ test-results/
 # What the last nights measured.
 tooling/nightly/speed-history.json
 
+# What OpenTofu fetched. What it remembers is kept at Google.
+.terraform/
+*.tfstate*
+
 # Written by "prisma generate" on every install.
 packages/db/src/generated/
