@@ -7,7 +7,7 @@ packages:
 # docs/adr/0002-pinned-versions.md says what must change before each can move.
 catalog:
   '@axe-core/playwright': 4.14.1
-  '@playwright/test': 1.63.0
+  '@playwright/test': 1.66.1
   '@stryker-mutator/core': 10.2.0
   '@stryker-mutator/vitest-runner': 10.2.0
   '@testing-library/dom': 10.4.2
