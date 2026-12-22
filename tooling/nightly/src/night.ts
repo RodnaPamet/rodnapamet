@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Measure, Pages } from './measure.ts';
@@ -29,7 +29,10 @@ export async function measureNight(options: NightOptions): Promise<0 | 1> {
   for (let run = 0; run < RUNS; run += 1)
     runs.push(await measure({ site, pages, seconds: SECONDS }));
 
-  const earlier = existsSync(history) ? (JSON.parse(readFileSync(history, 'utf8')) as Night[]) : [];
+  // The flag makes the file when it is missing: the first night has nothing to look back at.
+  const earlier = JSON.parse(
+    readFileSync(history, { encoding: 'utf8', flag: 'a+' }) || '[]',
+  ) as Night[];
   const before = earlier.at(-1);
   const tonight: Night = { date: now.toISOString(), commit, ...judge(pages, runs) };
   writeFileSync(history, JSON.stringify([...earlier, tonight].slice(-NIGHTS_KEPT)));
