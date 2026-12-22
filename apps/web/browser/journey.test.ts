@@ -30,3 +30,13 @@ test('a page that breaks says so, and comes back on demand', async ({ page }) =>
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(title).toHaveText('Creed');
 });
+
+test('a title under a photo leaves no empty strip between them', async ({ page }) => {
+  await open(page, PAGES.creed.bg);
+  const title = page.getByRole('heading', { level: 1 }).locator('..');
+  const [top, end] = await title.evaluate((stripe) => [
+    stripe.getBoundingClientRect().top,
+    stripe.previousElementSibling?.getBoundingClientRect().bottom,
+  ]);
+  expect(top).toBe(end);
+});

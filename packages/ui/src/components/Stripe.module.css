@@ -72,6 +72,7 @@
   line-height: var(--rp-line-heading-green);
 }
 
-.first {
+/* Under the fixed header, unless a photo stands there already. */
+.first:first-child {
   margin-top: calc(var(--rp-space-header) + 60px);
 }
