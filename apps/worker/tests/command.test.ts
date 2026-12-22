@@ -1,0 +1,101 @@
+import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import path from 'node:path';
+import { emit } from '@rodnapamet/db';
+import { newMember, testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
+import { describe, expect, it, vi } from 'vitest';
+import { run } from '../src/command.ts';
+
+async function command(database: TestDatabase, ...args: string[]) {
+  const lines: string[] = [];
+  const print = (line: string) => lines.push(line);
+  const code = await run(args, { database, print, stop: AbortSignal.abort() });
+  return { code, text: lines.join('\n') };
+}
+
+/** Leaves one event that a consumer has given up. */
+async function giveUp(db: TestDatabase, at: readonly string[] = ['at search.ts:1:1']) {
+  const about = randomUUID();
+  await db.withViewer(newMember(), (tx) => emit(tx, { name: 'village.renamed', about }));
+  await db.deliveries.spread([{ consumer: 'search', event: 'village.renamed' }]);
+  const delivery = await db.deliveries.take(['search'], 60);
+  if (!delivery) throw new Error('There was nothing to take.');
+  await db.deliveries.giveUp(delivery, { name: 'RangeError', at });
+  return { about, position: delivery.position };
+}
+
+describe('failures', () => {
+  it('are listed with where they happened, and can be tried again', async () => {
+    const db = await testDatabase();
+    expect((await command(db, 'failures')).text).toBe('Nothing was given up.');
+    const { about, position } = await giveUp(db);
+    const { code, text } = await command(db, 'failures');
+    expect(code).toBe(0);
+    expect(text).toContain(`search ${position}  village.renamed ${about}, 1 attempts`);
+    expect(text).toContain('RangeError at search.ts:1:1');
+    expect((await command(db, 'replay', 'search', `${position}`)).code).toBe(0);
+    expect((await command(db, 'replay', 'search', `${position}`)).code).toBe(1);
+  });
+
+  it('are listed also when nobody knows where they happened', async () => {
+    const db = await testDatabase();
+    await giveUp(db, []);
+    expect((await command(db, 'failures')).text).toMatch(/RangeError $/u);
+  });
+});
+
+it.each([['replay'], ['replay', 'search', 'first'], ['help']])(
+  'explains itself after "%s"',
+  async (...args) => {
+    const { code, text } = await command(await testDatabase(), ...args);
+    expect(code).toBe(2);
+    expect(text).toContain('replay <consumer> <position>');
+  },
+);
+
+it('works until it is told to stop, and writes a log that a program can read', async () => {
+  const db = await testDatabase();
+  expect(await command(db)).toEqual({ code: 0, text: '' });
+
+  const stop = new AbortController();
+  const tidy = vi.fn().mockRejectedValue(new Error('away'));
+  const print = vi.fn<(line: string) => void>();
+  const database = { ...db, deliveries: { ...db.deliveries, tidy } };
+  const ended = run(['work'], { database, print, stop: stop.signal });
+  await vi.waitFor(() => {
+    expect(print).toHaveBeenCalledOnce();
+  });
+  expect(JSON.parse(print.mock.calls[0]?.[0] ?? '')).toMatchObject({
+    time: expect.any(String) as string,
+    task: 'tidy',
+  });
+  stop.abort();
+  expect(await ended).toBe(0);
+});
+
+describe('the program', () => {
+  const start = (env: NodeJS.ProcessEnv, ...args: string[]) =>
+    spawn(process.execPath, [path.join(import.meta.dirname, '../src/main.ts'), ...args], {
+      env: { ...process.env, ...env },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+
+  it('ends by itself when the server asks', { timeout: 20_000 }, async () => {
+    const db = await testDatabase();
+    const program = start({ APP_DATABASE_URL: db.urls.app, SYSTEM_DATABASE_URL: db.urls.system });
+    await vi.waitFor(async () => {
+      const { rowCount } = await db.admin.query(
+        `SELECT FROM pg_stat_activity WHERE usename = 'rodnapamet_system' AND datname = current_database()`,
+      );
+      expect(rowCount).toBeGreaterThan(0);
+    }, 15_000);
+    program.kill('SIGTERM');
+    expect(await once(program, 'exit')).toEqual([0, null]);
+  });
+
+  it('does not start without its settings', { timeout: 20_000 }, async () => {
+    const program = start({ APP_DATABASE_URL: '' });
+    expect(await once(program, 'exit')).toEqual([1, null]);
+  });
+});

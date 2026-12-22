@@ -1,0 +1,153 @@
+import { setTimeout as sleep } from 'node:timers/promises';
+import type { Database, Delivery } from '@rodnapamet/db';
+import { whereItBroke, type Broken } from '@rodnapamet/domain';
+import type { Consumer } from './consumer.ts';
+
+/** One line in the log. It has no ids of people or things, and nothing that somebody wrote. */
+export type WorkRecord =
+  | {
+      readonly consumer: string;
+      readonly event: string;
+      /** Finds the event in the database. */
+      readonly position: number;
+      readonly attempt: number;
+      /** "lost" means that it took too long and somebody else may have done it as well. */
+      readonly outcome: 'done' | 'postponed' | 'given up' | 'lost';
+      readonly milliseconds: number;
+      readonly broken?: Broken;
+    }
+  | { readonly task: string; readonly broken: Broken };
+
+export interface WorkerOptions {
+  readonly database: Database;
+  readonly consumers: readonly Consumer[];
+  readonly log: (record: WorkRecord) => void;
+  /** How many events are handled at the same time. */
+  readonly hands?: number;
+  readonly attempts?: number;
+  /** How long an event stays with a worker that gives no sign of life. */
+  readonly leaseSeconds?: number;
+  /** How long to wait after there was nothing to do. */
+  readonly pauseMs?: number;
+}
+
+export interface Worker {
+  /** Takes nothing new and waits for what is running. After the grace it asks that to end as well. */
+  readonly stop: (graceMs?: number) => Promise<void>;
+}
+
+const HOUR = 3_600_000;
+
+export function startWorker({
+  database,
+  consumers,
+  log,
+  hands = 4,
+  attempts = 12,
+  leaseSeconds = 60,
+  pauseMs = 1000,
+}: WorkerOptions): Worker {
+  const { deliveries } = database;
+  const byName = new Map(consumers.map((consumer) => [consumer.name, consumer]));
+  if (byName.size < consumers.length) throw new Error('Two consumers have the same name.');
+  const wanted = consumers.flatMap(({ name, events }) =>
+    events.map((event) => ({ consumer: name, event })),
+  );
+  const stopping = new AbortController();
+  const hurry = new AbortController();
+
+  /** Does the task again at once while there is more to do, otherwise after a pause. */
+  const repeat = async (task: string, pause: number, work: () => Promise<boolean>) => {
+    while (!stopping.signal.aborted) {
+      let wait = pause;
+      try {
+        if (await work()) wait = 0;
+      } catch (error) {
+        // Most likely the database is away. Nothing is lost: the event is still there.
+        log({ task, broken: whereItBroke(error) });
+        wait = Math.min(pause * 10, HOUR);
+      }
+      await sleep(wait, undefined, { signal: stopping.signal }).catch(() => undefined);
+    }
+  };
+
+  const takeOne = async () => {
+    const delivery = await deliveries.take([...byName.keys()], leaseSeconds);
+    const consumer = delivery && byName.get(delivery.consumer);
+    if (consumer) await deliver(delivery, consumer);
+    return delivery !== undefined;
+  };
+
+  const deliver = async (delivery: Delivery, consumer: Consumer) => {
+    const start = performance.now();
+    const broken = await attempt(delivery, consumer);
+    const outcome = !broken ? 'done' : delivery.attempt < attempts ? 'postponed' : 'given up';
+    const held = !broken
+      ? await deliveries.finish(delivery)
+      : outcome === 'postponed'
+        ? await deliveries.postpone(delivery, secondsAfter(delivery.attempt), broken)
+        : await deliveries.giveUp(delivery, broken);
+    log({
+      consumer: consumer.name,
+      event: delivery.event.name,
+      position: delivery.position,
+      attempt: delivery.attempt,
+      outcome: held ? outcome : 'lost',
+      milliseconds: Math.round(performance.now() - start),
+      ...(broken && { broken }),
+    });
+  };
+
+  const attempt = async (delivery: Delivery, consumer: Consumer): Promise<Broken | undefined> => {
+    const lost = new AbortController();
+    const leaseMs = leaseSeconds * 1000;
+    let heldUntil = performance.now() + leaseMs;
+    const renew = async () => {
+      const asked = performance.now();
+      try {
+        if (await deliveries.renew(delivery, leaseSeconds)) heldUntil = asked + leaseMs;
+        else lost.abort();
+      } catch {
+        // The database is away. That is no harm until the lease is over.
+        if (performance.now() > heldUntil - leaseMs / 3) lost.abort();
+      }
+    };
+    const renewal = setInterval(() => void renew(), leaseMs / 3);
+    try {
+      // The workers before this one died without a word, so the event itself may be the reason.
+      if (delivery.attempt > attempts) throw new WorkersDied();
+      const signal = AbortSignal.any([lost.signal, hurry.signal]);
+      await consumer.handle(delivery.event, { database, signal });
+      return undefined;
+    } catch (error) {
+      return whereItBroke(error);
+    } finally {
+      clearInterval(renewal);
+    }
+  };
+
+  const running = Promise.all([
+    repeat('spread', pauseMs, async () => (await deliveries.spread(wanted)) > 0),
+    repeat('tidy', HOUR, () => deliveries.tidy().then(() => false)),
+    ...Array.from({ length: hands }, () => repeat('take', pauseMs, takeOne)),
+  ]);
+
+  return {
+    stop: async (graceMs = 20_000) => {
+      stopping.abort();
+      const timer = setTimeout(() => {
+        hurry.abort();
+      }, graceMs);
+      await running;
+      clearTimeout(timer);
+    },
+  };
+}
+
+class WorkersDied extends Error {
+  override readonly name = 'WorkersDied';
+}
+
+/** 5 seconds, 20, 80 and so on, up to an hour: a service that is down for a while is no reason to give up. */
+export const secondsAfter = (attempt: number) =>
+  Math.min(3600, 5 * 4 ** (attempt - 1)) * (1 + Math.random() / 5);

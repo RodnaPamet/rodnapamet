@@ -1,0 +1,22 @@
+{
+  "name": "@rodnapamet/worker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "vitest run && node ../../tooling/coverage-gate/src/cli.ts stamp",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@rodnapamet/db": "workspace:*",
+    "@rodnapamet/domain": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@vitest/coverage-istanbul": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

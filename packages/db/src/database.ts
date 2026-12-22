@@ -1,5 +1,6 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import type { Member, Viewer } from '@rodnapamet/domain';
+import { openDeliveries, type Deliveries } from './deliveries.ts';
 import { PrismaClient, type Prisma } from './generated/client.ts';
 import { openLedger, type RequestLedger } from './requests.ts';
 
@@ -28,6 +29,8 @@ export interface Database {
   ) => Promise<T>;
   /** What the API needs to know about requests, before and after it answers them. */
   readonly requests: RequestLedger;
+  /** What the worker needs to pass events on. */
+  readonly deliveries: Deliveries;
   readonly close: () => Promise<void>;
 }
 
@@ -58,6 +61,7 @@ export function openDatabase({ appUrl, systemUrl, maxConnections }: DatabaseOpti
   return {
     withViewer,
     requests: openLedger(app, withViewer),
+    deliveries: openDeliveries(system),
     withSystem: async (reason, work) => {
       if (reason.trim() === '') throw new Error('Work by the system needs a reason.');
       await system.auditEntry.create({ data: { action: 'system.work', reason } });

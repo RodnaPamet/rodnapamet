@@ -89,7 +89,7 @@ No dates are given: the pace depends on reviews, lawyers, stores and field tests
 | Database | PostgreSQL, Prisma 7.10 (version 8 is a release candidate), row-level security | Source of truth |
 | Search | Separate tables holding only publicly visible fields | Row-level security prevents Postgres from using text indexes, so private and public search must be apart |
 | Graph | Neo4j Community, fed from Postgres | Path search and communities across millions of people. Its limits (one node, no hot backup) do not matter for a copy that can be rebuilt |
-| Jobs | `pg-boss` in Postgres plus an outbox table | No Redis to run until a measurement asks for it |
+| Jobs | An outbox and a delivery table in Postgres (ADR 0007) | No Redis to run until a measurement asks for it; `pg-boss` cannot keep the order this needs |
 | Files | S3-compatible storage in the EU, multipart uploads straight to it | Never on an application server's disk |
 | Maps | MapLibre with our own tiles, after a redrawn version of today's region map | No per-view fees, no third-party tracking |
 | 3D | three.js through react-three-fiber | Web first, embedded in the app |
@@ -424,10 +424,10 @@ and a plain exported GET or server action fails R3.
 **1.7 Jobs and outbox**
 
 ```
-Build apps/worker with pg-boss. Use cases write events to the outbox in the same transaction; the
-worker delivers them at least once, in order for each aggregate, with retry, backoff and a queue of
-failures that can be inspected and replayed. Events carry ids, never personal data. The test kit
-runs every handler twice. Done when tests show that a crash between commit and delivery loses
+Build apps/worker on tables of our own (ADR 0007). Use cases write events to the outbox in the same
+transaction; the worker delivers them at least once, in order for each aggregate, with retry,
+backoff and a queue of failures that can be inspected and replayed. Events carry ids, never personal
+data. The test kit runs every handler twice. Done when tests show that a crash between commit and delivery loses
 nothing, and two workers never process one event at the same time.
 ```
 

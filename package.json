@@ -10,6 +10,7 @@
   "scripts": {
     "check": "pnpm run \"/^(format:check|lint|typecheck|test)$/\" && pnpm coverage:gate && pnpm ratchets && pnpm build",
     "dev": "pnpm --filter @rodnapamet/web dev",
+    "worker": "node apps/worker/src/main.ts",
     "build": "pnpm --filter @rodnapamet/web build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

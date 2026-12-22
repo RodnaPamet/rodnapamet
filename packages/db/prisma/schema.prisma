@@ -16,18 +16,46 @@ datasource db {
 /// Something that happened, waiting to be delivered to whoever needs to know.
 model OutboxEvent {
   id            String    @id @default(uuid(7)) @db.Uuid
-  /// Order of delivery within one aggregate.
+  /// Order of delivery within one aggregate. A trigger sees to it that this is the real order.
   position      BigInt    @unique @default(autoincrement())
   aggregateType String    @map("aggregate_type")
   aggregateId   String    @map("aggregate_id") @db.Uuid
   name          String
   /// Ids only, never personal data.
   data          Json      @default("{}")
-  memberId      String?   @map("member_id") @db.Uuid
+  memberId      String?   @default(dbgenerated("viewer_id()")) @map("member_id") @db.Uuid
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// When each consumer got its own row in "delivery".
   deliveredAt   DateTime? @map("delivered_at") @db.Timestamptz(3)
 
+  deliveries Delivery[]
+
+  @@index([deliveredAt, position])
   @@map("outbox")
+}
+
+/// What one consumer still has to do about one event. Rows go when the work is done.
+model Delivery {
+  consumer    String
+  position    BigInt
+  aggregateId String    @map("aggregate_id") @db.Uuid
+  attempts    Int       @default(0)
+  /// When it may be taken: at once, after a pause, or when whoever took it has gone silent.
+  dueAt       DateTime  @default(now()) @map("due_at") @db.Timestamptz(3)
+  /// Whoever took it last. Another one can not finish it.
+  claim       String?   @db.Uuid
+  /// Set after the last attempt. A person has to look at it, and later events wait until then.
+  failedAt    DateTime? @map("failed_at") @db.Timestamptz(3)
+  /// The kind of mistake and its place in the code, never its text.
+  broken      Json?
+
+  event OutboxEvent @relation(fields: [position], references: [position], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([consumer, position])
+  @@index([consumer, aggregateId, position])
+  @@index([dueAt])
+  @@index([position])
+  @@map("delivery")
 }
 
 /// Who did what, and why. Rows are never changed or removed.

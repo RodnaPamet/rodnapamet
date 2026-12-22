@@ -94,7 +94,7 @@ describe('withSystem', () => {
   it('sees events of all members, delivers them, and cannot change what they say', async () => {
     const db = await testDatabase();
     const ana = newMember();
-    const event = { aggregateType: 'test', aggregateId: randomUUID(), name: 'happened' };
+    const event = { aggregateType: 'test', aggregateId: randomUUID(), name: 'test.happened' };
     await db.withViewer(ana, (tx) =>
       tx.outboxEvent.createMany({ data: { ...event, memberId: ana.id } }),
     );

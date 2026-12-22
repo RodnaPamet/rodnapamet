@@ -25,6 +25,10 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'Holds ids only, and is removed once delivered. An erasure must itself be delivered.',
   },
+  delivery: {
+    personal: false,
+    why: 'Points at events in the outbox and says how their delivery goes.',
+  },
   audit_log: {
     personal: true,
     member: 'member_id',

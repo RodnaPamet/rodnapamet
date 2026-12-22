@@ -1,0 +1,256 @@
+import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import path from 'node:path';
+import { emit } from '@rodnapamet/db';
+import { newMember, testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import type { Consumer } from '../src/consumer.ts';
+import { secondsAfter, startWorker, type WorkRecord, type WorkerOptions } from '../src/worker.ts';
+
+const rename = (db: TestDatabase, about: string, data = {}) =>
+  db.withViewer(newMember(), (tx) => emit(tx, { name: 'village.renamed', about, data }));
+
+/** Starts a worker that hardly ever pauses, and stops it when the test ends. */
+function start(
+  database: TestDatabase,
+  handle: Consumer['handle'],
+  options: Partial<WorkerOptions> = {},
+) {
+  const records: WorkRecord[] = [];
+  const consumer: Consumer = { name: 'search', events: ['village.renamed'], handle };
+  const worker = startWorker({
+    database,
+    consumers: [consumer],
+    log: (record) => records.push(record),
+    pauseMs: 10,
+    ...options,
+  });
+  onTestFinished(() => worker.stop(0));
+  const outcomes = () =>
+    records.map((record) => ('outcome' in record ? record.outcome : record.task));
+  return { worker, records, outcomes };
+}
+
+/** Lets time pass for everything that waits. */
+const later = ({ admin }: TestDatabase) =>
+  admin.query("UPDATE delivery SET due_at = due_at - interval '1 day'");
+
+describe('a worker', () => {
+  it('hands each event to its consumer and writes one line about it', async () => {
+    const db = await testDatabase();
+    const about = randomUUID();
+    await rename(db, about);
+    const handle = vi.fn<Consumer['handle']>().mockResolvedValue();
+    const { records } = start(db, handle);
+    await vi.waitFor(() => {
+      expect(records).toHaveLength(1);
+    });
+    expect(handle).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ name: 'village.renamed', about }),
+      expect.objectContaining({ signal: expect.any(AbortSignal) as AbortSignal }),
+    );
+    expect(records[0]).toEqual({
+      consumer: 'search',
+      event: 'village.renamed',
+      position: expect.any(Number) as number,
+      attempt: 1,
+      outcome: 'done',
+      milliseconds: expect.any(Number) as number,
+    });
+  });
+
+  it('keeps the order for one thing with many hands and several workers', async () => {
+    const db = await testDatabase({ maxConnections: 10 });
+    const things = [randomUUID(), randomUUID(), randomUUID()];
+    const steps = Array.from({ length: 6 }, () => randomUUID());
+    for (const to of steps) for (const about of things) await rename(db, about, { to });
+    const seen: string[] = [];
+    const busy = new Set<string>();
+    const handle: Consumer['handle'] = async ({ about, data }) => {
+      expect(busy).not.toContain(about);
+      busy.add(about);
+      await new Promise((resolve) => setTimeout(resolve, 3));
+      seen.push(`${about} ${data['to'] ?? ''}`);
+      busy.delete(about);
+    };
+    start(db, handle);
+    start(db, handle);
+    await vi.waitFor(() => {
+      expect(seen).toHaveLength(18);
+    }, 5000);
+    for (const about of things) {
+      const order = seen.filter((line) => line.startsWith(about));
+      expect(order).toEqual(steps.map((to) => `${about} ${to}`));
+    }
+  });
+
+  it('refuses two consumers with one name', async () => {
+    const db = await testDatabase();
+    const consumer: Consumer = { name: 'a', events: [], handle: () => Promise.resolve() };
+    expect(() => start(db, consumer.handle, { consumers: [consumer, consumer] })).toThrow(
+      'the same name',
+    );
+  });
+});
+
+describe('after a mistake', () => {
+  it('tries again later, and in the end leaves it to a person', async () => {
+    const db = await testDatabase();
+    await rename(db, randomUUID());
+    const handle = vi.fn(() => Promise.reject(new RangeError('Иван Примеров')));
+    const { records, outcomes } = start(db, handle, { attempts: 3 });
+    for (const expected of [1, 2, 3]) {
+      await vi.waitFor(() => {
+        expect(records).toHaveLength(expected);
+      });
+      await later(db);
+    }
+    expect(outcomes()).toEqual(['postponed', 'postponed', 'given up']);
+    const [failure] = await db.deliveries.failures();
+    expect(failure).toMatchObject({ attempts: 3, broken: { name: 'RangeError' } });
+    expect(JSON.stringify([failure, records])).not.toContain('Иван');
+
+    handle.mockResolvedValue(undefined as never);
+    await db.deliveries.replay('search', failure?.position ?? 0);
+    await vi.waitFor(() => {
+      expect(outcomes()).toHaveLength(4);
+    });
+    expect(outcomes().at(-1)).toBe('done');
+  });
+
+  it('waits longer each time, but never much more than an hour', () => {
+    const shortest = [5, 20, 80, 320, 1280, 3600, 3600];
+    for (const [index, seconds] of shortest.entries()) {
+      expect(secondsAfter(index + 1)).toBeGreaterThanOrEqual(seconds);
+      expect(secondsAfter(index + 1)).toBeLessThanOrEqual(seconds * 1.2);
+    }
+  });
+
+  it('goes on when the database was away', async () => {
+    const db = await testDatabase();
+    const { deliveries } = db;
+    const spread = vi.fn(deliveries.spread).mockRejectedValueOnce(new Error('away'));
+    const database = { ...db, deliveries: { ...deliveries, spread } };
+    await rename(db, randomUUID());
+    const { outcomes } = start(database, () => Promise.resolve());
+    await vi.waitFor(() => {
+      expect(outcomes()).toEqual(['spread', 'done']);
+    });
+  });
+});
+
+describe('when a worker dies', () => {
+  it('between taking and finishing, another one does the work', { timeout: 20_000 }, async () => {
+    const db = await testDatabase();
+    const about = randomUUID();
+    await rename(db, about);
+    const program = path.join(import.meta.dirname, 'dying-worker.ts');
+    const dying = spawn(process.execPath, [program, db.urls.app, db.urls.system], {
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+    onTestFinished(() => {
+      dying.kill('SIGKILL');
+    });
+    await once(dying.stdout, 'data');
+    dying.kill('SIGKILL');
+    await once(dying, 'exit');
+
+    const handle = vi.fn<Consumer['handle']>().mockResolvedValue();
+    const { records } = start(db, handle);
+    await vi.waitFor(() => {
+      expect(records).toHaveLength(1);
+    }, 5000);
+    expect(records[0]).toMatchObject({ attempt: 2, outcome: 'done' });
+    expect(handle.mock.calls[0]?.[0].about).toBe(about);
+  });
+
+  it('each time at the same event, that event is set aside', async () => {
+    const db = await testDatabase();
+    await rename(db, randomUUID());
+    await db.deliveries.spread([{ consumer: 'search', event: 'village.renamed' }]);
+    await db.admin.query('UPDATE delivery SET attempts = 3');
+    const handle = vi.fn<Consumer['handle']>();
+    const { outcomes } = start(db, handle, { attempts: 3 });
+    await vi.waitFor(() => {
+      expect(outcomes()).toEqual(['given up']);
+    });
+    expect(handle).not.toHaveBeenCalled();
+    expect((await db.deliveries.failures())[0]?.broken.name).toBe('WorkersDied');
+  });
+});
+
+describe('a long piece of work', () => {
+  it('keeps its event for as long as the worker lives', async () => {
+    const db = await testDatabase();
+    await rename(db, randomUUID());
+    const handle = vi.fn(() => new Promise<void>((resolve) => setTimeout(resolve, 700)));
+    const { outcomes } = start(db, handle, { leaseSeconds: 0.3 });
+    await vi.waitFor(() => {
+      expect(outcomes()).toEqual(['done']);
+    }, 3000);
+    expect(handle).toHaveBeenCalledOnce();
+  });
+
+  it.each(['answers that somebody else has it', 'does not answer'])(
+    'is told to end when the database %s',
+    async (what) => {
+      const db = await testDatabase();
+      const renew = vi.fn(() =>
+        what === 'does not answer' ? Promise.reject(new Error('away')) : Promise.resolve(false),
+      );
+      const deliveries = { ...db.deliveries, renew, finish: () => Promise.resolve(false) };
+      await rename(db, randomUUID());
+      const handle: Consumer['handle'] = (_event, { signal }) =>
+        new Promise((resolve) => {
+          signal.addEventListener('abort', () => {
+            resolve();
+          });
+        });
+      const { outcomes } = start({ ...db, deliveries }, handle, { hands: 1, leaseSeconds: 0.3 });
+      await vi.waitFor(() => {
+        expect(outcomes()[0]).toBe('lost');
+      }, 3000);
+    },
+  );
+});
+
+describe('stopping', () => {
+  it('waits for the work, and takes nothing new', async () => {
+    const db = await testDatabase();
+    await rename(db, randomUUID());
+    const { promise: work, resolve: finish } = Promise.withResolvers<undefined>();
+    const handle = vi.fn(async () => {
+      await work;
+    });
+    const { worker, outcomes } = start(db, handle, { hands: 1 });
+    await vi.waitFor(() => {
+      expect(handle).toHaveBeenCalledOnce();
+    });
+    await rename(db, randomUUID());
+    const stopped = worker.stop();
+    finish(undefined);
+    await stopped;
+    expect(outcomes()).toEqual(['done']);
+    expect(handle).toHaveBeenCalledOnce();
+  });
+
+  it('asks work that takes too long to end, and does it again next time', async () => {
+    const db = await testDatabase();
+    await rename(db, randomUUID());
+    const handle = vi.fn<Consumer['handle']>(
+      (_event, { signal }) =>
+        new Promise((_resolve, reject) => {
+          signal.addEventListener('abort', () => {
+            reject(new Error('Stopped.'));
+          });
+        }),
+    );
+    const { worker, outcomes } = start(db, handle);
+    await vi.waitFor(() => {
+      expect(handle).toHaveBeenCalledOnce();
+    });
+    await worker.stop(10);
+    expect(outcomes()).toEqual(['postponed']);
+  });
+});
