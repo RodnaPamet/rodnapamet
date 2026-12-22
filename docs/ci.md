@@ -44,6 +44,12 @@ is missing, and a package with known holes. The run fails if that goes unnoticed
 [Actions](https://github.com/RodnaPamet/rodnapamet/actions). GitHub stops nightly runs after 60 days
 without a commit.
 
+## After every merge
+
+`.github/workflows/staging.yml` brings `main` to the test site and asks it for its version
+([deploy.md](deploy.md)). It does nothing as long as the variable `STAGING` is missing, which says where that
+site is.
+
 ## Settings only an owner can make
 
 These cannot be set from code. Until they are, the checks run but do not block a merge.

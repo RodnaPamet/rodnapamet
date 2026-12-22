@@ -14,7 +14,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 1.7  | Jobs and outbox         | #4           |
 | 1.8  | Storage, mail, settings | #5           |
 | 1.9  | Test bench              | #6, #7       |
-| 1.10 | Staging (part)          | #8           |
+| 1.10 | Staging (part)          | #8, #19      |
 | 2.1  | Tokens, fonts, textures | #1           |
 | 2.2  | Languages and spelling  | #1, #2       |
 | 2.3  | Core components (part)  | #2           |
@@ -30,16 +30,15 @@ What the steps marked "part" still need:
 - 1.9: The planted fault for R14 needs a pull request of its own, so it is part of 1H. Also for 1H: a check
   of how old each locked package is. `minimumReleaseAge` works only while pnpm chooses versions, not for
   a lock file that already names them.
-- 1.10: the staging server itself and the way there, once Ivaylo has chosen a company in ADR 0009.
+- 1.10: Ivaylo makes the test site with the command in [deploy.md](../deploy.md). After the letter company is
+  chosen it gets a worker and storage for files.
 - 2.3: the cookie dialog comes with the first thing that needs consent. Step 2.5 brought none.
 - 2.4: the e-mail sign-up for the app needs a list of addresses with consent, a letter that confirms it and a
   way to leave. Step 2.7 built only the form for messages.
-- 2.6: Ivaylo has not approved the three key screens yet: the village page, the archive item and the tree
-  editor.
 - 2H: VoiceOver, TalkBack and the keyboard, each tried by a person: [2H.md](../hardening/2H.md).
 - 3.1: the buttons for Google and Apple, once there are keys for both (`docs/settings.md`). The old form also
   asked for a name: it comes back with the profile itself, in 3.3, because nothing shows a name before that.
-- 2.7: the link to the donation provider, once Ivaylo has chosen one. The proof on staging follows with 1.10.
+- 2.7: the proof on staging follows with 1.10.
 
 What later steps must not forget:
 

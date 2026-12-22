@@ -78,6 +78,12 @@ describe.each(PROGRAMS)('%s on a server', (_, read, names) => {
       expect(problemsOf(() => read(environment))).toHaveLength(names.length);
     },
   );
+
+  // Google Cloud puts the way to its database into a folder. The name of the server then means nothing.
+  it('accepts a database that is reached through a folder', () => {
+    const address = `${ALL.APP_DATABASE_URL}?host=/cloudsql/a-project:europe-west1:site`;
+    expect(problemsOf(() => read({ ...ALL, APP_DATABASE_URL: address }))).toEqual([]);
+  });
 });
 
 describe.each(PROGRAMS)('%s on the computer of a developer', (_, read) => {

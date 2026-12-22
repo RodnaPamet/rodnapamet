@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import pg from 'pg';
 import { describe, expect, inject, it, onTestFinished } from 'vitest';
-import { addressesFrom, setUp, verifierOf, type Addresses } from '../src/set-up.ts';
+import { addressesFrom, orderOfLetters, setUp, verifierOf, type Addresses } from '../src/set-up.ts';
 import { urlFor } from './setup/server.ts';
 
 const ROLES = ['admin', 'owner', 'app', 'system'] as const;
@@ -117,6 +117,18 @@ it('computes what the server itself would store for a password', async () => {
   );
   const salt = /^SCRAM-SHA-256\$4096:([^$]+)\$/u.exec(rows[0]?.rolpassword ?? '')?.[1] ?? '';
   expect(verifierOf(password, Buffer.from(salt, 'base64'))).toBe(rows[0]?.rolpassword);
+});
+
+// The tests run on one version of PostgreSQL. deploy/try.sh sets up the one that servers have.
+describe('the order of letters', () => {
+  it('comes with PostgreSQL itself since version 17', () => {
+    expect(orderOfLetters(18)).toContain('PROVIDER builtin');
+    expect(orderOfLetters(17)).toContain('PROVIDER builtin');
+  });
+
+  it('comes from the operating system before that', () => {
+    expect(orderOfLetters(16)).toBe("LOCALE 'C.UTF-8'");
+  });
 });
 
 describe('the addresses', () => {

@@ -1,0 +1,37 @@
+name: Test site
+
+# Brings every merge to the test site at Google Cloud. Until there is one, the variable STAGING is
+# missing and nothing happens. docs/deploy.md says how both come about.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One after the other. If several wait, only the newest is of interest.
+concurrency:
+  group: staging
+
+jobs:
+  deploy:
+    name: Bring the last merge to the test site
+    if: vars.STAGING != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # GitHub vouches for this workflow, so that no key has to be kept here.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: ${{ fromJSON(vars.STAGING).project }}
+          workload_identity_provider: projects/${{ fromJSON(vars.STAGING).number }}/locations/global/workloadIdentityPools/github/providers/github
+          service_account: rodnapamet-deployment@${{ fromJSON(vars.STAGING).project }}.iam.gserviceaccount.com
+      - run: deploy/google/deploy.sh "$PROJECT"
+        env:
+          PROJECT: ${{ fromJSON(vars.STAGING).project }}
