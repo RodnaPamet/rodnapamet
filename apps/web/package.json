@@ -6,8 +6,8 @@
   "scripts": {
     "prepare": "next typegen",
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "next build && cp -r .next/static .next/standalone/apps/web/.next/",
+    "start": "node .next/standalone/apps/web/server.js",
     "test": "vitest run && node ../../tooling/coverage-gate/src/cli.ts stamp",
     "test:browser": "playwright test",
     "golden": "playwright test look.test.ts --update-snapshots=changed",

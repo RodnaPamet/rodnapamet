@@ -20,7 +20,9 @@ export const DEVELOPMENT = {
   MAIL_FROM: 'RodnaPamet <letters@example.com>',
 } as const;
 
-type Name = keyof typeof DEVELOPMENT;
+type Name = keyof typeof DEVELOPMENT | keyof typeof optional;
+const DEFAULTS: Readonly<Partial<Record<Name, string>>> = DEVELOPMENT;
+
 export type Environment = Readonly<Record<string, string | undefined>>;
 
 /** Whoever forgets to say where a program runs gets the strict rules. */
@@ -70,8 +72,17 @@ const databasesOf = (values: z.output<z.ZodObject<typeof databases>>) => ({
   systemUrl: values.SYSTEM_DATABASE_URL,
 });
 
+const optional = {
+  /** Browsers do not agree on how other letters travel, so only the plain ones are allowed. */
+  STAGING_PASSWORD: z
+    .string()
+    .regex(/^[!-~]{16,}$/u, { error: 'is not at least 16 plain letters, digits and signs' })
+    .optional(),
+};
+
 const site = z.object({
   ...databases,
+  ...optional,
   RATE_LIMIT_SECRET: required.min(32, { error: 'is shorter than 32 characters' }),
 });
 
@@ -103,7 +114,7 @@ const isThisComputer = ({ hostname }: URL) =>
 /** What is wrong with a value that has the right form but does not belong on a server. */
 function problemOnServer(name: Name, value: string): string | undefined {
   const url = URL.parse(value);
-  if (value === DEVELOPMENT[name]) return 'has the value for development';
+  if (value === DEFAULTS[name]) return 'has the value for development';
   if (/change.?me|placeholder|example\.(?:com|net|org)|<your|development/iu.test(value)) {
     return 'has a value that somebody forgot to fill in';
   }
@@ -121,9 +132,12 @@ function read<Schema extends typeof site | typeof worker>(
   const names = Object.keys(schema.shape) as Name[];
   const values = Object.fromEntries(
     names.map((name) => {
+      const given = environment[name];
+      // Without a password for staging the site is open, so an empty one stays empty and is refused.
+      if (name in optional) return [name, given];
       // An empty setting is one that somebody forgot.
-      const given = environment[name]?.trim() === '' ? undefined : environment[name];
-      return [name, given ?? (strict ? undefined : DEVELOPMENT[name])];
+      const isForgotten = given === undefined || given.trim() === '';
+      return [name, isForgotten ? (strict ? undefined : DEFAULTS[name]) : given];
     }),
   );
   const result = schema.safeParse(values);
@@ -140,12 +154,18 @@ function read<Schema extends typeof site | typeof worker>(
 export interface SiteSettings {
   readonly database: { readonly appUrl: string; readonly systemUrl: string };
   readonly rateLimitSecret: string;
+  /** Only on a site that is not for everyone. */
+  readonly stagingPassword: string | undefined;
 }
 
 /** What the site needs. It has no password for mail: the worker sends the letters. */
 export function siteSettings(environment: Environment): SiteSettings {
   const values = read(site, environment);
-  return { database: databasesOf(values), rateLimitSecret: values.RATE_LIMIT_SECRET };
+  return {
+    database: databasesOf(values),
+    rateLimitSecret: values.RATE_LIMIT_SECRET,
+    stagingPassword: values.STAGING_PASSWORD,
+  };
 }
 
 export interface WorkerSettings {

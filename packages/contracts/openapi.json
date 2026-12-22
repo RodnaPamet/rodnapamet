@@ -7,7 +7,7 @@
   "paths": {
     "/api/v1/health": {
       "get": {
-        "summary": "Whether the process runs",
+        "summary": "Whether the process runs, and which version of the site it is",
         "responses": {
           "200": {
             "description": "Done",
@@ -19,9 +19,12 @@
                     "status": {
                       "type": "string",
                       "const": "ok"
+                    },
+                    "version": {
+                      "type": "string"
                     }
                   },
-                  "required": ["status"]
+                  "required": ["status", "version"]
                 }
               }
             }

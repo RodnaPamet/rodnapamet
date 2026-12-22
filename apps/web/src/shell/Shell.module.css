@@ -27,3 +27,19 @@
   letter-spacing: normal;
   text-transform: none;
 }
+
+.staging {
+  position: fixed;
+  z-index: 150;
+  bottom: 0;
+  left: 0;
+  padding: 0 8px;
+  background: var(--rp-colour-ink);
+  color: var(--rp-colour-white);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: normal;
+  text-transform: none;
+  pointer-events: none;
+}

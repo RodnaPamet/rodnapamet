@@ -3,7 +3,8 @@
     "name": "RodnaPamet",
     "description": "Recordings, pictures and family histories from every Bulgarian town and village.",
     "home": "RodnaPamet, back to the start",
-    "skip": "Skip to the content"
+    "skip": "Skip to the content",
+    "staging": "Test site, version"
   },
   "menu": {
     "label": "Menu",

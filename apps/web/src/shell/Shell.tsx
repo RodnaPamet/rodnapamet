@@ -4,6 +4,7 @@ import mark from '@rodnapamet/ui/assets/brand/mark.webp';
 import type { ReactNode } from 'react';
 import { addressOf, type Place } from './places.ts';
 import css from './Shell.module.css';
+import { StagingVersion } from './StagingVersion.tsx';
 
 /** The year in which the site was first published. */
 const FIRST_YEAR = 2022;
@@ -52,6 +53,7 @@ export function Shell({ here, children }: { readonly here: Place; readonly child
       >
         {t('footer.copyright', { years: `${FIRST_YEAR}-${new Date().getFullYear()}` })}
         <span className={css['dedication']}>{t('footer.dedication')}</span>
+        <StagingVersion label={t('site.staging')} />
       </Footer>
       <ScrollMore label={t('menu.more')} />
     </>

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { globSync } from 'node:fs';
 import { API, createClient, defineContract, getHealth, getReadiness } from '@rodnapamet/contracts';
@@ -51,8 +52,32 @@ describe('every address of the API', () => {
 
 describe('health', () => {
   it('needs nothing, not even settings', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
     const ask = await connect('api/v1/health/route.ts');
-    expect(await ask(getHealth)).toEqual({ status: 'ok' });
+    expect(await ask(getHealth)).toEqual({ status: 'ok', version: 'development' });
+  });
+});
+
+describe('a test site', () => {
+  it('answers without its password only to the machines that watch over it', async () => {
+    const password = randomBytes(9).toString('hex');
+    vi.stubEnv('STAGING_PASSWORD', password);
+    vi.stubEnv('VERSION', '2026-12-22.0120.8fc1f4c');
+    const ask = await connect('api/v1/health/route.ts');
+    expect(await ask(getHealth)).toMatchObject({ version: '2026-12-22.0120.8fc1f4c' });
+    const { defineRoute } = await import('../src/server/route.ts');
+    const { EVERYONE } = await import('../src/http/access.ts');
+    const route = defineRoute({
+      contract: getHealth,
+      access: EVERYONE,
+      rateLimit: { unlimited: 'Only for this test.' },
+      handler: () => ({ status: 'ok' as const, version: '' }),
+    });
+    const authorization = `Basic ${btoa(`:${password}`)}`;
+    const statusOf = async (headers: Record<string, string>) =>
+      (await route(new Request('https://example.test', { headers }))).status;
+    expect(await statusOf({})).toBe(401);
+    expect(await statusOf({ authorization })).toBe(200);
   });
 });
 
