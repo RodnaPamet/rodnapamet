@@ -13,7 +13,7 @@
 .header::after {
   content: '';
   position: absolute;
-  inset: 100% 0 auto;
+  inset: calc(100% - 1px) 0 auto;
   height: 19px;
   background: url('../../assets/textures/red-bottom.webp') 0 0 / 540px 19px repeat-x;
   pointer-events: none;

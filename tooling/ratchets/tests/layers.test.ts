@@ -1,7 +1,7 @@
 import { openRepository } from '@rodnapamet/repository';
 import { Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
-import { LAYERS, layerRules, sqlRule } from '../../../eslint.config.js';
+import { LAYERS, layerRules, syntaxRule } from '../../../eslint.config.js';
 
 const linter = new Linter();
 const packages = Object.keys(LAYERS).filter((workspace) => !workspace.startsWith('apps/'));
@@ -51,7 +51,7 @@ describe('layers', () => {
 
 describe('SQL', () => {
   const check = (code: string, workspace = 'packages/core') =>
-    linter.verify(code, [...layerRules, sqlRule], `${workspace}/src/a.ts`).length;
+    linter.verify(code, [...layerRules, syntaxRule], `${workspace}/src/a.ts`).length;
 
   it.each([
     'tx.$queryRaw`SELECT 1`;',
@@ -70,5 +70,17 @@ describe('SQL', () => {
 
   it('does not disturb other code', () => {
     expect(check("import 'pgp'; tx.person.findMany({ take: 1 }); run('SELECT');")).toBe(0);
+  });
+});
+
+describe("Files marked 'use client'", () => {
+  const check = (code: string) => linter.verify(code, [syntaxRule], 'packages/ui/src/a.tsx').length;
+
+  it('export components, and no values that server code would read', () => {
+    expect(check("'use client'; export const KEY = 'text';")).toBe(1);
+    expect(check("'use client'; const KEY = 'text'; export function Part() { return KEY; }")).toBe(
+      0,
+    );
+    expect(check("export const KEY = 'text';")).toBe(0);
   });
 });

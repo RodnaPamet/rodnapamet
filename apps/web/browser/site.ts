@@ -4,7 +4,10 @@ import { MEDIA } from '../src/media.ts';
 /** One page of each type. A page type that is new gets its approved pictures and its budget with it. */
 export const PAGES = {
   home: { bg: '/', en: '/en' },
-  region: { bg: '/oblast/gabrovo', en: '/en/oblast/gabrovo' },
+  creed: { bg: '/veruyu', en: '/en/creed' },
+  privacy: { bg: '/lichni-danni', en: '/en/privacy' },
+  reminder: { bg: '/zabravena-tayna-duma', en: '/en/forgotten-password' },
+  region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
 

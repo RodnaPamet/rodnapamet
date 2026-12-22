@@ -51,6 +51,10 @@ ask "$site/api/v1/health" | grep --quiet --fixed-strings "\"$VERSION\"" ||
 ask "$site/" | grep --quiet '<html[^>]* lang="bg"' || fail 'The page in Bulgarian is missing.'
 ask "$site/en" | grep --quiet '<html[^>]* lang="en"' || fail 'The page in English is missing.'
 
+# The part that names the scripts of a page stands beside the framework, and is easily lost on the way too.
+ask --dump-header - --output /dev/null "$site/" | grep --quiet "^content-security-policy: .*'sha256-" ||
+  fail 'The page does not name its own scripts.'
+
 # Shrinking a picture needs a program of its own, which is easily lost on the way into an image. Without
 # it the site answers with the whole picture.
 picture=$(try exec site sh -c 'cd apps/web/.next && find static/media -name "*.webp" | head -n 1')

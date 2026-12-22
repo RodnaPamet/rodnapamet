@@ -2,11 +2,15 @@ import { Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { isRegion, REGION_SLUGS, type RegionSlug } from '../../../../src/regions.ts';
-import { addressesFor, addressOf, type Place } from '../../../../src/shell/places.ts';
+import { isRegion, REGION_SLUGS } from '../../../../src/regions.ts';
+import { addressesFor, addressOf } from '../../../../src/shell/places.ts';
 import { Shell } from '../../../../src/shell/Shell.tsx';
+import { regionPage } from '../../../../src/shell/site-map.ts';
 
 export const generateStaticParams = () => REGION_SLUGS.map((slug) => ({ slug }));
+
+/** The proxy turns away all other names. */
+export const dynamicParams = false;
 
 type Props = PageProps<'/[locale]/oblast/[slug]'>;
 
@@ -15,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations();
   return {
     title: t('region.title', { name: t(`regions.${slug}`) }),
-    alternates: addressesFor(here(slug), await getLocale()),
+    alternates: addressesFor(regionPage(slug), await getLocale()),
   };
 }
 
@@ -24,7 +28,7 @@ export default async function Page({ params }: Props) {
   const slug = await read(params);
   const t = await getTranslations();
   return (
-    <Shell here={here(slug)}>
+    <Shell here={regionPage(slug)}>
       <Stripe tone="red" level={1}>
         {t('region.title', { name: t(`regions.${slug}`) })}
       </Stripe>
@@ -37,11 +41,6 @@ export default async function Page({ params }: Props) {
     </Shell>
   );
 }
-
-const here = (slug: RegionSlug): Place => ({
-  pathname: '/oblast/[slug]',
-  params: { slug },
-});
 
 async function read(params: Props['params']) {
   const { slug } = await params;

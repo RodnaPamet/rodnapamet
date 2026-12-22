@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
 import { TEXT_SIZE_KEY } from '@rodnapamet/ui';
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
-import { screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { isHTTPAccessFallbackError } from 'next/dist/client/components/http-access-fallback/http-access-fallback';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import * as rest from '../app/[locale]/[...rest]/page.tsx';
 import * as layout from '../app/[locale]/layout.tsx';
-import NotFound from '../app/[locale]/not-found.tsx';
+import * as privacy from '../app/[locale]/lichni-danni/page.tsx';
+import * as missing from '../app/[locale]/missing/page.tsx';
 import * as region from '../app/[locale]/oblast/[slug]/page.tsx';
 import * as home from '../app/[locale]/page.tsx';
+import * as creed from '../app/[locale]/veruyu/page.tsx';
+import * as reminder from '../app/[locale]/zabravena-tayna-duma/page.tsx';
 import { routing } from '../src/i18n/routing.ts';
 import { visit } from './root-params.ts';
 import { show } from './show.tsx';
@@ -24,18 +26,21 @@ const at = (locale: string, slug: string) => ({
 const never = Promise.resolve({ locale: '' });
 
 /** Next shows the page "not found" when it catches this error. */
-const missing = (error: unknown) => isHTTPAccessFallbackError(error);
+const noPage = (error: unknown) => isHTTPAccessFallbackError(error);
 
 beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
 });
 
 describe('a visitor who can not see the page finds no obstacle', () => {
-  it.each(routing.locales)('at home, in %s', async (locale) => {
-    show(home.default(), locale);
-    document.title = 'РоднаПамет';
-    document.documentElement.lang = 'bg';
-    expect(await accessibilityProblems(document.documentElement)).toEqual([]);
+  it.each(Object.entries({ home, creed, privacy, reminder, missing }))('on %s', async (_, page) => {
+    for (const locale of routing.locales) {
+      show(<page.default />, locale);
+      document.title = 'РоднаПамет';
+      document.documentElement.lang = locale;
+      expect(await accessibilityProblems(document.documentElement)).toEqual([]);
+      cleanup();
+    }
   });
 });
 
@@ -60,9 +65,17 @@ describe('the frame of all pages', () => {
     expect(about.description).toMatch(/Bulgaria/u);
   });
 
+  it('gives other sites a picture to show beside a link, from an address of ours', async () => {
+    visit('bg');
+    const { metadataBase, openGraph, twitter } = await layout.generateMetadata();
+    expect(openGraph).toMatchObject({ siteName: 'РоднаПамет', images: { url: '/share.jpg' } });
+    expect(String(metadataBase)).toBe('https://www.rodnapamet.bg/');
+    expect(twitter).toEqual({ card: 'summary_large_image' });
+  });
+
   it('does not exist in a language that we do not have', async () => {
     visit('de');
-    await expect(layout.default({ params: never, children: null })).rejects.toSatisfy(missing);
+    await expect(layout.default({ params: never, children: null })).rejects.toSatisfy(noPage);
   });
 });
 
@@ -94,14 +107,60 @@ describe('the page of a region', () => {
   it('does not exist for other names', async () => {
     visit('bg');
     const other = at('bg', 'atlantis');
-    await expect(region.default(other)).rejects.toSatisfy(missing);
-    await expect(region.generateMetadata(other)).rejects.toSatisfy(missing);
+    await expect(region.default(other)).rejects.toSatisfy(noPage);
+    await expect(region.generateMetadata(other)).rejects.toSatisfy(noPage);
   });
 });
 
-it('an unknown address gets our own page, which leads home', () => {
-  expect(rest.default).toThrow(expect.toSatisfy(missing));
-  show(<NotFound />);
+describe('the other pages', () => {
+  it.each([
+    [creed, 'Верую', '/veruyu', 'Creed', '/en/creed'],
+    [privacy, 'Лични данни', '/lichni-danni', 'Personal data', '/en/privacy'],
+    [
+      reminder,
+      'Забравена тайна дума',
+      '/zabravena-tayna-duma',
+      'Forgotten password',
+      '/en/forgotten-password',
+    ],
+  ])('have one title and one address in each language', async (page, bg, address, en, english) => {
+    visit('bg');
+    expect(await page.generateMetadata()).toMatchObject({
+      title: bg,
+      alternates: { canonical: address, languages: { en: english } },
+    });
+    show(<page.default />, 'bg');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(bg);
+
+    cleanup();
+    visit('en');
+    expect(await page.generateMetadata()).toMatchObject({ title: en });
+    show(<page.default />, 'en');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(en);
+  });
+
+  it('say who is responsible and whom to complain to', () => {
+    show(<privacy.default />);
+    expect(screen.getByText('dom@rodnapamet.bg').getAttribute('href')).toMatch(/^mailto:/u);
+    expect(screen.getByText('Комисията за защита на личните данни').getAttribute('href')).toBe(
+      'https://www.cpdp.bg',
+    );
+  });
+
+  it('take no address for a new password before accounts exist', () => {
+    show(<reminder.default />);
+    expect(screen.getByLabelText<HTMLInputElement>('Имейл').matches(':disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Напред' }).matches(':disabled')).toBe(true);
+  });
+});
+
+it('an unknown address gets our own page, which leads home and stays out of search', async () => {
+  visit('bg');
+  expect(await missing.generateMetadata()).toEqual({
+    title: 'Няма такава страница',
+    robots: { index: false },
+  });
+  show(<missing.default />);
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Няма такава страница');
   expect(screen.getByText('Към началото').getAttribute('href')).toBe('/');
 });

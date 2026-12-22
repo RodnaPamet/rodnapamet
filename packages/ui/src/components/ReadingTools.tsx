@@ -1,15 +1,8 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { TEXT_SIZE_KEY } from '../text-size.ts';
 import css from './ReadingTools.module.css';
-
-export const TEXT_SIZE_KEY = 'rp-text';
-
-/**
- * Runs in the head of the page, before anything is drawn, so that large text does not jump into
- * place. Private windows may refuse storage; then the text has its normal size.
- */
-export const TEXT_SIZE_SCRIPT = `try{if(localStorage.getItem('${TEXT_SIZE_KEY}')==='large')document.documentElement.dataset.text='large'}catch{}`;
 
 const listeners = new Set<() => void>();
 

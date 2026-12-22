@@ -2,8 +2,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Footer, Header, LargeTextSwitch, ScrollMore, ToolLink } from '@rodnapamet/ui';
 import mark from '@rodnapamet/ui/assets/brand/mark.webp';
 import type { ReactNode } from 'react';
-import { addressOf, type Place } from './places.ts';
+import { addressOf } from './places.ts';
 import css from './Shell.module.css';
+import type { Place } from './site-map.ts';
 import { StagingVersion } from './StagingVersion.tsx';
 
 /** The year in which the site was first published. */
@@ -34,7 +35,10 @@ export function Shell({ here, children }: { readonly here: Place; readonly child
         links={[
           link('Video', t('menu.collection')),
           link('Pedigree', t('menu.feast')),
-          link('About', t('menu.creed')),
+          // The home page has a short creed of its own.
+          here === '/'
+            ? link('About', t('menu.creed'))
+            : { href: addressOf('/veruyu', locale), text: t('menu.creed') },
           link('Mission', t('menu.company')),
           link('Login', t('menu.signIn')),
         ]}
@@ -48,6 +52,7 @@ export function Shell({ here, children }: { readonly here: Place; readonly child
           link('Pedigree', t('menu.feast')),
           link('Mission', t('menu.company')),
           link('Login', t('menu.signIn')),
+          { href: addressOf('/lichni-danni', locale), text: t('footer.privacy') },
         ]}
         tools={<div className={css['tools']}>{tools}</div>}
       >

@@ -24,6 +24,10 @@ export async function expectApprovedLook(page: Page, type: PageType): Promise<vo
   await page.getByText(/2022-\d{4}/u).evaluate((line) => {
     line.innerHTML = line.innerHTML.replace(/2022-\d{4}/u, '2022-2026');
   });
+  // The controls of a film differ from day to day.
+  await page.locator('video').evaluateAll((films) => {
+    for (const film of films) film.style.visibility = 'hidden';
+  });
   await expect(page).toHaveScreenshot(`${type}.png`, { fullPage: true });
 }
 
@@ -33,6 +37,15 @@ export async function obstacles(page: Page): Promise<string[]> {
   return violations.flatMap(({ id, impact, help, nodes }) =>
     nodes.map(({ html }) => `${id} (${impact ?? 'unknown'}): ${help}: ${html}`),
   );
+}
+
+/** Collects what the browser refuses from now on because of the content policy. */
+export function watchRefusals(page: Page): string[] {
+  const refused: string[] = [];
+  page.on('console', (message) => {
+    if (message.text().includes('Content Security Policy')) refused.push(message.text());
+  });
+  return refused;
 }
 
 type Sizes = Readonly<Record<string, number>>;

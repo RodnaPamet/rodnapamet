@@ -11,7 +11,7 @@ export function Stripe({
   readonly tone: 'red' | 'green';
   /** Where links to this part of the page lead. */
   readonly id?: string;
-  /** 1 for the title of a page. Such a stripe starts below the fixed header. */
+  /** 1 for the title of a page. As the first thing on it, it starts below the fixed header. */
   readonly level?: 1 | 2;
   /** The heading. Without one the stripe only divides. */
   readonly children?: ReactNode;

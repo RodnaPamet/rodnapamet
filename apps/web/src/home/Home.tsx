@@ -12,11 +12,13 @@ import {
 } from '@rodnapamet/ui';
 import logo from '@rodnapamet/ui/assets/brand/logo.webp';
 import { useLocale, useTranslations } from 'next-intl';
-import Image, { getImageProps } from 'next/image';
+import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { MEDIA } from '../media.ts';
 import { REGION_SLUGS } from '../regions.ts';
+import { Letters } from '../shell/Letters.tsx';
 import { addressOf } from '../shell/places.ts';
+import { regionPage } from '../shell/site-map.ts';
 import css from './Home.module.css';
 import { Meadow } from './Meadow.tsx';
 
@@ -136,7 +138,7 @@ function Collection() {
   const links = REGION_SLUGS.map((slug) => ({
     slug,
     name: regions(slug),
-    href: addressOf({ pathname: '/oblast/[slug]', params: { slug } }, locale),
+    href: addressOf(regionPage(slug), locale),
   })).toSorted((a, b) => a.name.localeCompare(b.name, 'bg'));
   return (
     <Parchment>
@@ -152,18 +154,6 @@ function Collection() {
       <RegionMap label={map('label')} listLabel={map('list')} regions={links} />
       <Lead>{t.rich('remember', { link: linkTo('#App') })}</Lead>
     </Parchment>
-  );
-}
-
-/** Two drawings of the old letters, one for wide and one for tall screens. */
-function Letters() {
-  const wide = getImageProps({ ...MEDIA.letters.wide, alt: '', sizes: '100vw' }).props;
-  const tall = getImageProps({ ...MEDIA.letters.tall, alt: '', sizes: '100vw' }).props;
-  return (
-    <picture>
-      <source media="(orientation: portrait)" srcSet={tall.srcSet} sizes="100vw" />
-      <img {...wide} alt="" />
-    </picture>
   );
 }
 
@@ -188,6 +178,7 @@ function Team() {
 /** Both forms open with accounts, in step 3.1. Until then they show what is to come. */
 function SignIn() {
   const t = useTranslations('home.signIn');
+  const reminder = addressOf('/zabravena-tayna-duma', useLocale());
   return (
     <Parchment>
       <Alert>{t('soon')}</Alert>
@@ -201,6 +192,9 @@ function SignIn() {
         />
         <RibbonButton type="submit">{t('submit')}</RibbonButton>
       </FormColumn>
+      <p>
+        <a href={reminder}>{t('forgotten')}</a>
+      </p>
     </Parchment>
   );
 }

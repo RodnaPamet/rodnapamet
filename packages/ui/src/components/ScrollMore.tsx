@@ -3,14 +3,14 @@
 import { useEffect, useState } from 'react';
 import css from './ScrollMore.module.css';
 
-/** The bouncing word at the bottom of the screen: there is more to see. Gone at the end. */
+/** The bouncing word at the bottom of the screen: there is more to see. It never covers the footer. */
 export function ScrollMore({ label }: { readonly label: string }) {
   const [atEnd, setAtEnd] = useState(false);
 
   useEffect(() => {
     const look = () => {
-      const { scrollHeight } = document.documentElement;
-      setAtEnd(window.scrollY + window.innerHeight * 1.25 >= scrollHeight);
+      const footer = document.querySelector('footer');
+      setAtEnd(footer !== null && footer.getBoundingClientRect().top < window.innerHeight);
     };
     look();
     window.addEventListener('scroll', look, { passive: true });

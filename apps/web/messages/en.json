@@ -4,6 +4,7 @@
     "description": "Recordings, pictures and family histories from every Bulgarian town and village.",
     "home": "RodnaPamet, back to the start",
     "skip": "Skip to the content",
+    "share": "The RodnaPamet logo on parchment, between red and green cloth",
     "staging": "Test site, version"
   },
   "menu": {
@@ -86,7 +87,8 @@
       "email": "E-mail",
       "passwordLabel": "Password",
       "submit": "Continue",
-      "soon": "Sign-in to the new site opens soon."
+      "soon": "Sign-in to the new site opens soon.",
+      "forgotten": "Forgotten password?"
     },
     "register": {
       "title": "Join",
@@ -145,7 +147,44 @@
   "footer": {
     "label": "More from this site",
     "dedication": "For Grandma Rosi",
-    "copyright": "RodnaPamet © {years}"
+    "copyright": "RodnaPamet © {years}",
+    "privacy": "Personal data"
+  },
+  "creed": {
+    "title": "Creed",
+    "memory": "A temple of priceless memories, a legacy of wise words, an archive of true Bulgarian values - the memory of our kin has many names and faces.",
+    "love": "Above all, for us at RodnaPamet it stands for the love that we cannot do without. The love without which the Bulgarian people would not have come through countless trials and hardships over the centuries.",
+    "trial": "The last 30 years have put the Bulgarian spirit to yet another heroic test - to keep what is human in us and to remain good people in the face of bitter want and injustice.",
+    "faith": "We at RodnaPamet believe that love for one's own family is the magic herb that has always brought us together. It holds the strength of spirit that we need to believe in the future of Bulgaria.",
+    "challenge": "A challenge - get to know the roots of your family. Explore the nature of Bulgaria while you search for your roots.",
+    "tell": "Tell at least one person about the memory of your kin.",
+    "fates": "Countless lives, most of them from families that began in small towns and villages, may never be told. Or countless stars in the eternal sky of Bulgarian families.",
+    "help": "With your help we can keep the dearest memories of our forebears, so that our great-grandchildren remember them too. Just as they were - modest, wise in the ways of life, beautiful, with hands roughened by work and a great heart beating for Bulgaria.",
+    "pride": "Or were they different? Show everyone - be proud of your family - the spring of the love that we cannot do without."
+  },
+  "privacy": {
+    "title": "Personal data",
+    "nothing": "For now this site collects no personal data.",
+    "later": "Sign-in, registration and the sharing of memories are not open yet. When they open, this page will say what we keep, why, and for how long.",
+    "cookies": "The site sets no cookies and does not track visitors. If you choose large text, your choice is stored only in your own browser.",
+    "network": "To send you a page, the server receives the network address of your device, as with any other site.",
+    "ideas": "The link for ideas on the home page leads to a form by Google. We receive what you write there, and Google processes it under its own rules.",
+    "rights": {
+      "title": "Your rights",
+      "ask": "You can ask us what data we have about you, get a copy of it, and ask us to correct or delete it.",
+      "complain": "If our answer does not satisfy you, you can complain to the <link>Commission for Personal Data Protection</link> of Bulgaria."
+    },
+    "company": {
+      "title": "Who is responsible for this site",
+      "name": "РоднаПамет.бг (RodnaPamet), a limited liability company, company number 206540382, Pleven, Bulgaria"
+    }
+  },
+  "reminder": {
+    "title": "Forgotten password",
+    "soon": "Sign-in to the new site opens soon. You will then be able to ask for a new password here.",
+    "how": "Enter your e-mail and press \"Continue\".",
+    "email": "E-mail",
+    "submit": "Continue"
   },
   "notFound": {
     "title": "There is no such page",

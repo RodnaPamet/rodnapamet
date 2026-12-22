@@ -1,4 +1,5 @@
 export { contrast } from './colour.ts';
+export * from './text-size.ts';
 export * from './tokens.ts';
 export * from './components/Footer.tsx';
 export * from './components/Form.tsx';

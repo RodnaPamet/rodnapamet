@@ -8,6 +8,7 @@ import type { Image } from './image.ts';
 import { makeTextures } from './make.ts';
 import { clouds, hash } from './noise.ts';
 import { grain, sheet } from './parchment.ts';
+import { makeSigns } from './signs.ts';
 
 function pixel({ width, pixels }: Image, x: number, y: number): number[] {
   return [...pixels.slice((y * width + x) * 4, (y * width + x) * 4 + 4)];
@@ -134,27 +135,50 @@ describe('parchment', () => {
   });
 });
 
-describe('the files in packages/ui', () => {
-  const folder = path.join(import.meta.dirname, '../../../packages/ui/assets/textures');
+const ROOT = path.join(import.meta.dirname, '../../..');
+
+const bytes = (file: Buffer | string) => sharp(file).raw().toBuffer();
+
+/** Compares a picture with the file in the repository. */
+async function expectStored(file: string, data: Buffer): Promise<void> {
+  const [drawn, stored] = await Promise.all([bytes(data), bytes(path.join(ROOT, file))]);
+  expect(stored, file).toHaveLength(drawn.length);
+  const sample = drawn.filter((_, index) => index % 97 === 0);
+  const same = stored.filter((_, index) => index % 97 === 0);
+  const apart = sample.reduce((sum, value, i) => sum + Math.abs(value - (same.at(i) ?? 0)), 0);
+  // Compression may differ a little between computers.
+  expect(apart / sample.length, file).toBeLessThan(3);
+}
+
+const kilobytes = (file: string) => statSync(path.join(ROOT, file)).size / 1024;
+
+describe('the textures in packages/ui', () => {
+  const folder = 'packages/ui/assets/textures';
+  const names = readdirSync(path.join(ROOT, folder));
 
   it('are what this code draws', { timeout: 60_000 }, async () => {
     const textures = await makeTextures();
-    expect(readdirSync(folder).toSorted()).toEqual(textures.map(({ name }) => name).toSorted());
-    for (const { name, data } of textures) {
-      const [drawn, stored] = await Promise.all([bytes(data), bytes(path.join(folder, name))]);
-      expect(stored, name).toHaveLength(drawn.length);
-      const sample = drawn.filter((_, index) => index % 97 === 0);
-      const same = stored.filter((_, index) => index % 97 === 0);
-      const apart = sample.reduce((sum, value, i) => sum + Math.abs(value - (same.at(i) ?? 0)), 0);
-      // Compression may differ a little between computers.
-      expect(apart / sample.length, name).toBeLessThan(3);
-    }
+    expect(names.toSorted()).toEqual(textures.map(({ name }) => name).toSorted());
+    for (const { name, data } of textures) await expectStored(`${folder}/${name}`, data);
   });
 
   it('stay small', () => {
-    const sizes = readdirSync(folder).map((name) => statSync(path.join(folder, name)).size);
-    expect(sizes.reduce((sum, size) => sum + size, 0) / 1024).toBeLessThan(300);
+    const sizes = names.map((name) => kilobytes(`${folder}/${name}`));
+    expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThan(300);
   });
 });
 
-const bytes = (file: Buffer | string) => sharp(file).raw().toBuffer();
+describe('the icons and the picture beside a link', () => {
+  it('are what this code puts together', async () => {
+    const signs = await makeSigns();
+    expect(signs).toHaveLength(3);
+    for (const { file, data } of signs) await expectStored(file, data);
+  });
+
+  it('stay small', () => {
+    expect(kilobytes('apps/web/app/icon.png')).toBeLessThan(10);
+    expect(kilobytes('apps/web/app/apple-icon.png')).toBeLessThan(30);
+    // Viber and WhatsApp leave out larger ones.
+    expect(kilobytes('apps/web/src/shell/share.jpg')).toBeLessThan(300);
+  });
+});

@@ -41,3 +41,10 @@ it('takes no passwords before accounts exist', () => {
   expect(fields).toHaveLength(8);
   expect(fields.every((field) => field.matches(':disabled'))).toBe(true);
 });
+
+it('leads those who forgot their password to the reminder', () => {
+  show(<Home />, 'en');
+  expect(screen.getByText('Forgotten password?').getAttribute('href')).toBe(
+    '/en/forgotten-password',
+  );
+});

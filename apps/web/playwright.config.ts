@@ -18,7 +18,6 @@ export default defineConfig({
     toHaveScreenshot: {
       maxDiffPixelRatio: 0.001, // Rule R11 of the roadmap.
       maxDiffPixels: 50, // On a long page the rule alone would miss a word.
-      stylePath: 'browser/still.css',
     },
   },
   use: { baseURL: SITE, contextOptions: { reducedMotion: 'reduce' } },

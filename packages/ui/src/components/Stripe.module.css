@@ -6,7 +6,10 @@
   text-align: center;
 }
 
-/* The zigzag edges lie over whatever is above and below. */
+/*
+ * The zigzag edges lie over whatever is above and below. They begin one pixel inside the cloth,
+ * otherwise Safari shows a light line where the two meet between two pixels.
+ */
 .stripe::before,
 .stripe::after {
   content: '';
@@ -17,12 +20,12 @@
 }
 
 .stripe::before {
-  bottom: 100%;
+  bottom: calc(100% - 1px);
   height: 14px;
 }
 
 .stripe::after {
-  top: 100%;
+  top: calc(100% - 1px);
 }
 
 .red {
@@ -69,6 +72,7 @@
   line-height: var(--rp-line-heading-green);
 }
 
-.first {
+/* Under the fixed header, unless a photo stands there already. */
+.first:first-child {
   margin-top: calc(var(--rp-space-header) + 60px);
 }
