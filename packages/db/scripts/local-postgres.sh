@@ -25,13 +25,13 @@ sql() {
 
 # A database for the site on this computer, with the newest tables. Tests make their own.
 prepare() {
-  cd "$(dirname "$0")/.."
-  sql --file=prisma/roles.sql
-  if [[ -z $(sql --command="SELECT 1 FROM pg_database WHERE datname = '$1'") ]]; then
-    sql --command="CREATE DATABASE $1 OWNER rodnapamet_owner"
-  fi
-  OWNER_DATABASE_URL="postgres://rodnapamet_owner@127.0.0.1:$port/$1" \
-    pnpm --silent exec prisma migrate deploy >/dev/null
+  local server=127.0.0.1:$port
+  cd "$(dirname "$0")"
+  ADMIN_DATABASE_URL="postgres://postgres@$server/postgres" \
+    OWNER_DATABASE_URL="postgres://rodnapamet_owner@$server/$1" \
+    APP_DATABASE_URL="postgres://rodnapamet_app@$server/$1" \
+    SYSTEM_DATABASE_URL="postgres://rodnapamet_system@$server/$1" \
+    node set-up.ts
 }
 
 case ${1:-} in
@@ -56,7 +56,7 @@ fill)
   PGOPTIONS='-c client_min_messages=warning' \
     sql --command="DROP DATABASE IF EXISTS rodnapamet_full WITH (FORCE)"
   prepare rodnapamet_full
-  node scripts/fill.ts "postgres://postgres@127.0.0.1:$port/rodnapamet_full"
+  node fill.ts "postgres://postgres@127.0.0.1:$port/rodnapamet_full"
   ;;
 stop)
   run "$programs/pg_ctl" stop --mode=fast --silent --pgdata="$folder"
