@@ -5,6 +5,77 @@
     "version": "1"
   },
   "paths": {
+    "/api/v1/contact-messages": {
+      "post": {
+        "summary": "Sends a message to the team, which answers by e-mail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "pattern": "^[^\\p{Cc}\\p{Zl}\\p{Zp}]+$"
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "pattern": "^(?:[^\\p{Cc}]|[\\t\\n\\r])+$"
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": ["bg", "en"]
+                  }
+                },
+                "required": ["id", "name", "email", "text", "language"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": ["id"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "summary": "Whether the process runs, and which version of the site it is",

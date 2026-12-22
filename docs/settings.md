@@ -19,6 +19,7 @@ never belong in this repository. `packages/core/src/settings.ts` has the rules.
 | `FILES_SECRET_ACCESS_KEY` |      | yes    | The key to it: the secret                                                                                                                           |
 | `SMTP_URL`                |      | yes    | The mail server: `smtps://<user>:<password>@<host>`, or `smtp://` if it encrypts only after a greeting. Nothing behind                              |
 | `MAIL_FROM`               |      | yes    | Whose name letters carry, such as `Родна Памет <letters@…>`                                                                                         |
+| `TEAM_MAILBOX`            |      | yes    | The mailbox that the team reads. Messages from the contact form go there, and answers to our letters too                                            |
 
 A server also refuses the values for development, addresses that lead to itself, a database without a
 password, and words such as "change me". In an address, special characters of a password are written as in
@@ -54,4 +55,5 @@ settings of its own, and only it may know the first two:
 ## On your own computer
 
 `pnpm dev` and `pnpm worker` need no settings. They use the database of `pnpm db:start` and the storage of
-`pnpm files:start`. No mail server is started yet: that comes with the first letter, in step 3.1.
+`pnpm files:start`. The worker also wants a mail server: `pnpm mail` is one that shows the letters and
+delivers none.

@@ -25,6 +25,7 @@
     "db:stop": "packages/db/scripts/local-postgres.sh stop",
     "files:start": "packages/core/scripts/local-files.sh start",
     "files:stop": "packages/core/scripts/local-files.sh stop",
+    "mail": "node packages/core/scripts/local-mail.ts",
     "images:try": "deploy/try.sh",
     "coverage:gate": "node tooling/coverage-gate/src/cli.ts",
     "ratchets": "node tooling/ratchets/src/cli.ts",

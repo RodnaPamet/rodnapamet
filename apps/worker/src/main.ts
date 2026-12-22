@@ -18,7 +18,12 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
 const database = openDatabase(settings.database);
 process.exitCode = await run(process.argv.slice(2), {
   database,
-  tools: { files: s3Files(settings.files), post: smtpPost(settings.mail), clock: systemClock },
+  tools: {
+    files: s3Files(settings.files),
+    post: smtpPost(settings.mail),
+    clock: systemClock,
+    teamMailbox: settings.teamMailbox,
+  },
   log: writeLog,
   print: (line) => process.stdout.write(`${line}\n`),
   stop: stop.signal,

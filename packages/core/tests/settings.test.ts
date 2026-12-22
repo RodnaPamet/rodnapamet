@@ -123,6 +123,7 @@ describe('a server', () => {
     ],
     ['MAIL_FROM', 'letters@rodnapamet.test', 'is not like "Name <address>"'],
     ['MAIL_FROM', 'Родна Памет <letters>', 'is not like "Name <address>"'],
+    ['TEAM_MAILBOX', 'Екип <team@site.invalid>', 'is not an e-mail address'],
   ])('refuses %s=%s', (name, value, problem) => {
     const environment = { ...ALL, [name]: value };
 
@@ -187,6 +188,10 @@ describe('the settings of the worker', () => {
     expect(
       workerSettings({ ...ALL, MAIL_FROM: 'Родна Памет <letters@site.invalid>' }).mail.from,
     ).toEqual({ name: 'Родна Памет', address: 'letters@site.invalid' });
+  });
+
+  it('knows who reads what visitors write', () => {
+    expect(workerSettings(ALL).teamMailbox).toBe('team@site.invalid');
   });
 
   it('knows the usual ports', () => {

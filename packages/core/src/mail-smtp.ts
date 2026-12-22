@@ -46,11 +46,12 @@ export function smtpPost({ from, user, password, encryption, ...options }: SmtpO
 
   return {
     send: async (letter) => {
-      const { id, to, subject, text } = checkedLetter(letter);
+      const { id, to, replyTo, subject, text } = checkedLetter(letter);
       try {
         await transport.sendMail({
           from,
           to: { name: '', address: to },
+          ...(replyTo !== undefined && { replyTo: { name: '', address: replyTo } }),
           subject,
           text,
           messageId: `<${id}@${domain}>`,

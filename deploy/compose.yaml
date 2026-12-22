@@ -64,6 +64,7 @@ services:
       FILES_SECRET_ACCESS_KEY: ${FILES_SECRET_ACCESS_KEY:?}
       SMTP_URL: smtps://mail.invalid
       MAIL_FROM: RodnaPamet <letters@mail.invalid>
+      TEAM_MAILBOX: team@mail.invalid
     depends_on:
       set-up: { condition: service_completed_successfully }
 

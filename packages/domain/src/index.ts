@@ -1,3 +1,4 @@
+export { isEmailAddress } from './mail/address.ts';
 export { familyNameFor, patronymicOf, type Sex } from './names/forms.ts';
 export { whereItBroke, type Broken } from './privacy/broken.ts';
 export { containsEgn, isValidEgn } from './privacy/egn.ts';

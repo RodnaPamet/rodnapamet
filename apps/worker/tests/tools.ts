@@ -6,4 +6,5 @@ export const testTools = (): Tools => ({
   files: memoryFiles(),
   post: memoryPost(),
   clock: testClock(),
+  teamMailbox: 'team@example.org',
 });

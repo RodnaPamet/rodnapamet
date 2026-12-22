@@ -79,4 +79,5 @@ export const SERVER_SETTINGS = {
   FILES_SECRET_ACCESS_KEY: PASSWORD,
   SMTP_URL: `smtps://site%40mail.invalid:${PASSWORD}%2F@mail.invalid:4650`,
   MAIL_FROM: 'RodnaPamet <letters@site.invalid>',
+  TEAM_MAILBOX: 'team@site.invalid',
 } as const;

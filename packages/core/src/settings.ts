@@ -1,7 +1,7 @@
+import { isEmailAddress } from '@rodnapamet/domain';
 import { z } from 'zod';
 import type { S3Options } from './files-s3.ts';
 import type { SmtpOptions } from './mail-smtp.ts';
-import { isAddress } from './mail.ts';
 
 /**
  * What the programs use on the computer of a developer. All of it is public, opens nothing but the
@@ -18,6 +18,7 @@ export const DEVELOPMENT = {
   FILES_SECRET_ACCESS_KEY: 'devonly',
   SMTP_URL: 'smtp://127.0.0.1:1025',
   MAIL_FROM: 'RodnaPamet <letters@example.com>',
+  TEAM_MAILBOX: 'team@example.com',
 } as const;
 
 type Name = keyof typeof DEVELOPMENT | keyof typeof optional;
@@ -102,10 +103,11 @@ const worker = z.object({
   ),
   MAIL_FROM: required.transform((text, { issues }) => {
     const [, name, sender] = /^([^<>"\p{Cc}]+) <([^<>]+)>$/u.exec(text) ?? [];
-    if (name && sender && isAddress(sender)) return { name, address: sender };
+    if (name && sender && isEmailAddress(sender)) return { name, address: sender };
     issues.push({ code: 'custom', message: 'is not like "Name <address>"', input: undefined });
     return z.NEVER;
   }),
+  TEAM_MAILBOX: required.refine(isEmailAddress, { error: 'is not an e-mail address' }),
 });
 
 const isThisComputer = ({ hostname }: URL) =>
@@ -172,6 +174,8 @@ export interface WorkerSettings {
   readonly database: { readonly appUrl: string; readonly systemUrl: string };
   readonly files: S3Options;
   readonly mail: SmtpOptions;
+  /** Where the team reads what visitors write. */
+  readonly teamMailbox: string;
 }
 
 export function workerSettings(environment: Environment): WorkerSettings {
@@ -201,5 +205,6 @@ export function workerSettings(environment: Environment): WorkerSettings {
       }),
       from: values.MAIL_FROM,
     },
+    teamMailbox: values.TEAM_MAILBOX,
   };
 }
