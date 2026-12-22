@@ -1,18 +1,27 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { testDatabase } from '@rodnapamet/db/testing';
 import {
+  goToProvider,
   openAccount,
   recognise,
   signIn,
   signInWithCode,
+  signInWithProvider,
   wishForAccount,
   wishForCode,
   wishForPassword,
   type Device,
 } from '../../src/accounts/index.ts';
-import { answerProof } from '../../src/accounts/letters.ts';
+import { answerProof, sendIdentityCode } from '../../src/accounts/letters.ts';
 import { sendPhoneCode } from '../../src/accounts/texts.ts';
-import { memoryPost, memorySms, testClock } from '../../src/testing/index.ts';
+import { openProviders } from '../../src/providers.ts';
+import {
+  memoryPost,
+  memorySms,
+  testClock,
+  testProviders,
+  type Said,
+} from '../../src/testing/index.ts';
 
 export const SITE = 'https://site.invalid';
 export const EMAIL = 'ana@example.org';
@@ -28,11 +37,15 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
   const database = await testDatabase();
   const post = memoryPost(unknownAddresses);
   const sms = memorySms();
+  const clock = testClock();
+  const elsewhere = await testProviders(clock.now);
+  const { keys, fetch } = elsewhere;
   const tools = {
     database,
     post,
     sms,
-    clock: testClock(),
+    clock,
+    providers: openProviders({ keys, fetch, clock, returnTo: `${SITE}/returns` }),
     linkSecret: randomBytes(16).toString('hex'),
     siteUrl: SITE,
     teamMailbox: 'team@example.org',
@@ -67,6 +80,21 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
   };
   const enterByPhone = async (phone = NUMBER, device = PHONE) =>
     signInWithCode(await wishCode(phone), device, tools);
+  /** Goes to Google or Apple, signs in there, and comes back. */
+  const visit = (said: Said, provider: 'google' | 'apple' = 'google') => {
+    const { address, ticket } = goToProvider({ provider, language: 'bg' }, tools);
+    return { ...elsewhere.agree(address, said), ticket };
+  };
+  const enterWith = async (said: Said, provider?: 'google' | 'apple', device = BROWSER) => {
+    const { ticket, ...brought } = visit(said, provider);
+    return signInWithProvider(brought, ticket, device, tools);
+  };
+  /** Reads the code in the letter that follows a visit. */
+  const mailedCode = async (id: string) => {
+    await sendIdentityCode(id, tools);
+    const letter = post.letters.findLast((each) => each.id === `${id}.code`);
+    return { id, code: /(?<code>\d{6})/u.exec(letter?.text ?? '')?.groups?.['code'] ?? '' };
+  };
   const whoHas = ({ token }: { readonly token: string }) => recognise(token, tools);
 
   return {
@@ -79,6 +107,10 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
     join,
     enter,
     enterByPhone,
+    agree: elsewhere.agree,
+    visit,
+    enterWith,
+    mailedCode,
     whoHas,
   };
 }
@@ -86,7 +118,14 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
 /** How often something is in a table. */
 export async function count(
   database: Awaited<ReturnType<typeof testDatabase>>,
-  table: 'member' | 'password' | 'session' | 'address_proof' | 'phone_code',
+  table:
+    | 'member'
+    | 'password'
+    | 'session'
+    | 'address_proof'
+    | 'phone_code'
+    | 'outside_identity'
+    | 'identity_code',
 ): Promise<number> {
   const { rows } = await database.admin.query<{ count: string }>(`SELECT count(*) FROM ${table}`);
   return Number(rows[0]?.count);

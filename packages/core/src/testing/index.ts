@@ -3,6 +3,9 @@ import type { Clock } from '../clock.ts';
 import { checkedKey, checkedType, FileExists, type KeptFile, type FileStore } from '../files.ts';
 import { checkedLetter, type Letter, type Post } from '../mail.ts';
 import { checkedMessage, type Sms, type TextMessage } from '../sms.ts';
+import { asSettings, testProviderKeys } from './providers.ts';
+
+export { asSettings, testProviderKeys, testProviders, type Said } from './providers.ts';
 
 /** A clock that stands still until a test moves it. */
 export interface TestClock extends Clock {
@@ -101,4 +104,5 @@ export const SERVER_SETTINGS = {
   MAIL_FROM: 'RodnaPamet <letters@site.invalid>',
   TEAM_MAILBOX: 'team@site.invalid',
   STAGING_SMS_MAILBOX: 'texts@site.invalid',
+  ...asSettings(testProviderKeys().keys),
 } as const;

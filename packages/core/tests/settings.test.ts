@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
@@ -20,7 +21,7 @@ const PROGRAMS: readonly [
   (environment: Environment) => SiteSettings | WorkerSettings,
   readonly (keyof typeof DEVELOPMENT)[],
 ][] = [
-  ['the site', siteSettings, [...DATABASES, 'RATE_LIMIT_SECRET', 'LINK_SECRET']],
+  ['the site', siteSettings, [...DATABASES, 'RATE_LIMIT_SECRET', 'LINK_SECRET', 'SITE_URL']],
   [
     'the worker',
     workerSettings,
@@ -153,6 +154,38 @@ describe('a server', () => {
     ]);
   });
 
+  it('knows Google and Apple only with all of their keys', () => {
+    const { GOOGLE_SIGN_IN, APPLE_SIGN_IN, ...others } = ALL;
+    const [client = '', team = '', id = '', key = ''] = APPLE_SIGN_IN.split(' ');
+    const otherCurve = generateKeyPairSync('ec', { namedCurve: 'P-384' }).privateKey;
+    const otherKey = otherCurve.export({ format: 'der', type: 'pkcs8' }).toString('base64');
+
+    expect(siteSettings(others).providers).toEqual({ google: undefined, apple: undefined });
+    expect(siteSettings(ALL).providers).toMatchObject({
+      google: {
+        clientId: GOOGLE_SIGN_IN.split(' ')[0],
+        clientSecret: GOOGLE_SIGN_IN.split(' ')[1],
+      },
+      apple: { clientId: client, teamId: team, keyId: id, privateKey: { type: 'private' } },
+    });
+    for (const [name, bad, problem] of [
+      ['GOOGLE_SIGN_IN', '', 'is not like "client secret"'],
+      ['GOOGLE_SIGN_IN', 'client', 'is not like "client secret"'],
+      ['GOOGLE_SIGN_IN', 'client ', 'is not like "client secret"'],
+      ['APPLE_SIGN_IN', `${client} ${team} ${key}`, 'is not like "client team key-id key"'],
+      ['APPLE_SIGN_IN', `${client} ${team} ${id} key`, 'does not end with a key from Apple'],
+      [
+        'APPLE_SIGN_IN',
+        `${client} ${team} ${id} ${otherKey}`,
+        'does not end with a key from Apple',
+      ],
+    ] as const) {
+      expect(problemsOf(() => siteSettings({ ...ALL, [name]: bad }))).toEqual([
+        `${name} ${problem}.`,
+      ]);
+    }
+  });
+
   it('says what is wrong without repeating a value', () => {
     const environment = { ...ALL, RATE_LIMIT_SECRET: PASSWORD };
 
@@ -164,7 +197,7 @@ describe('a server', () => {
 it('are all explained in docs/settings.md', () => {
   const page = readFileSync(new URL('../../../docs/settings.md', import.meta.url), 'utf8');
 
-  for (const name of [...Object.keys(DEVELOPMENT), 'STAGING_PASSWORD', 'VERSION'])
+  for (const name of [...Object.keys(ALL), 'STAGING_PASSWORD', 'VERSION'])
     expect(page).toContain(`| \`${name}\` `);
 });
 
@@ -209,10 +242,9 @@ describe('the settings of the worker', () => {
     }
   });
 
-  it('has the address of the site without anything after its name', () => {
-    expect(workerSettings({ ...ALL, SITE_URL: 'https://site.invalid/en/' }).siteUrl).toBe(
-      'https://site.invalid',
-    );
+  it.each([workerSettings, siteSettings])('know the address of the site only', (settings) => {
+    const { siteUrl } = settings({ ...ALL, SITE_URL: 'https://site.invalid/en/' });
+    expect(siteUrl).toBe('https://site.invalid');
   });
 
   it('signs links with the same secret with which the site looks at them', () => {

@@ -1,5 +1,5 @@
 import { expect, type Page, type Request } from '@playwright/test';
-import { open, PAGES, test } from './site.ts';
+import { LETTER, open, PAGES, test } from './site.ts';
 import { obstacles } from './tools.ts';
 
 const EMAIL = 'rada@example.com';
@@ -91,6 +91,35 @@ test('somebody without an e-mail gets in with a telephone', async ({ page }) => 
   await expect(page).toHaveURL(PAGES.profile.bg);
   const { id } = calls[0]?.postDataJSON() as { id: string };
   expect(codes[0]?.postDataJSON()).toEqual({ id, code: '012345' });
+});
+
+test('somebody comes back from Google, and gets in with the code from a letter', async ({
+  page,
+}) => {
+  const visits = await answer(page, 'POST', '/provider-visits/confirmations', 200, {
+    letter: LETTER,
+  });
+  const codes = await answer(page, 'POST', '/provider-visits/codes', 201);
+  await open(page, PAGES.arrival.bg);
+  const code = form(page, 'Вход с профил').getByLabel('Код от писмото');
+  await expect(code).toBeFocused();
+  await expect(page).toHaveURL('/vhod-s-profil');
+  expect(await obstacles(page)).toEqual([]);
+  await code.fill('012345');
+  await code.press('Enter');
+  await expect(page).toHaveURL(PAGES.profile.bg);
+  expect(visits.map((visit) => visit.postDataJSON() as object)).toEqual([
+    { code: '1', state: `google.bg.${'a'.repeat(43)}` },
+  ]);
+  expect(codes[0]?.postDataJSON()).toEqual({ id: LETTER.id, code: '012345' });
+});
+
+test('a visit to Google that was broken off can start again', async ({ page }) => {
+  await open(page, '/vhod-s-profil');
+  await expect(page.getByRole('alert').filter({ hasText: 'не стигна до края' })).toBeVisible();
+  expect(await obstacles(page)).toEqual([]);
+  await page.getByRole('main').getByRole('link', { name: 'Вход' }).click();
+  await expect(form(page, 'Вход')).toBeInViewport();
 });
 
 test('a wrong password is explained, and stays to be corrected', async ({ page }) => {

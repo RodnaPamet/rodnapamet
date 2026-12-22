@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { z } from 'zod';
-import { defineContract, type Input, type Question } from './contract.ts';
+import { defineContract, nextPage, type Input, type Question } from './contract.ts';
 
 const summary = 'Only for this test';
 const response = z.object({});
@@ -19,6 +19,29 @@ it('does not compile when the parts do not fit the address or the method', () =>
   // @ts-expect-error -- Every address belongs to a version of the API.
   defineContract({ method: 'GET', path: '/api/people', summary, response });
   expect(params.shape).toHaveProperty('id');
+});
+
+it('does not compile when a form of another site leads nowhere, or anything else leads on', () => {
+  const path = '/api/v1/returns';
+  const isFromElsewhere = true;
+  // @ts-expect-error -- The browser of the visitor would stop at our answer.
+  defineContract({ method: 'POST', path, summary, response: nextPage, isFromElsewhere });
+  // @ts-expect-error -- It does not say where to.
+  defineContract({ method: 'POST', path, summary, response, isFromElsewhere, status: 303 });
+  // @ts-expect-error -- Our own pages decide themselves what comes next.
+  defineContract({ method: 'POST', path, summary, response: nextPage, status: 303 });
+  expect(path).toBeTruthy();
+});
+
+it.each([
+  ['/vhod', true],
+  ['/en/sign-in#code=1', true],
+  ['', false],
+  ['//example.org', false],
+  ['/\\example.org', false],
+  ['https://example.org', false],
+])('takes "%s" for a page of ours: %s', (address, isOurs) => {
+  expect(nextPage.safeParse({ address }).success).toBe(isOurs);
 });
 
 it('tells what goes in from what comes out', () => {

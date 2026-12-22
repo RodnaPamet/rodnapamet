@@ -22,7 +22,9 @@ never belong in this repository. `packages/core/src/settings.ts` has the rules.
 | `MAIL_FROM`               |       | yes    | Whose name letters carry, such as `Родна Памет <letters@…>`                                                                                                     |
 | `TEAM_MAILBOX`            |       | yes    | The mailbox that the team reads. Messages from the contact form go there, and answers to our letters too                                                        |
 | `STAGING_SMS_MAILBOX`     |       | test   | Only on a test site: a mailbox that gets each text message as a letter, because nobody sends real ones for us yet                                               |
-| `SITE_URL`                | built | yes    | Address of the site, with `https`. Letters lead there                                                                                                           |
+| `GOOGLE_SIGN_IN`          | maybe |        | Lets people sign in with Google: `<client id> <client secret>`, with a space between                                                                            |
+| `APPLE_SIGN_IN`           | maybe |        | The same with Apple: `<client id> <team id> <key id> <key>`. The key is the text of Apple's `.p8` file without its first and last line and without line breaks  |
+| `SITE_URL`                | yes   | yes    | Address of the site, with `https`. Letters lead there, and so do Google and Apple                                                                               |
 
 A server also refuses the values for development, addresses that lead to itself, a database without a
 password, and words such as "change me". In an address, special characters of a password are written as in
@@ -35,11 +37,13 @@ test site is never open by mistake. The site for everybody does not have this se
 Without `STAGING_SMS_MAILBOX` the codes for signing in with a telephone wait, and `pnpm worker failures` shows
 them. Whoever reads that mailbox can sign in with any number, so it is for a test site only.
 
-`NEXT_PUBLIC_MEDIA_URL` and, for the site, `SITE_URL` are different: they are public and become part of the
-pages when the site is built. The first says where films and photographs lie, and pages may load them from
-there only. The second is the address of the site itself, for search engines and for links that people share.
-Without them the site uses the addresses of today's site. The worker reads `SITE_URL` when it starts, like
-its other settings.
+Google and Apple send people back to `<SITE_URL>/api/v1/provider-visits/returns`. That address has to stand in
+the settings of our application there, letter by letter. Without `GOOGLE_SIGN_IN` or `APPLE_SIGN_IN` the site
+works, and refuses whoever wants to sign in that way.
+
+`NEXT_PUBLIC_MEDIA_URL` and `SITE_URL` are public and also become part of the pages when the site is built. The
+first says where films and photographs lie, and pages may load them from there only. The second is for search
+engines and for links that people share. Without them the pages use the addresses of today's site.
 
 The site can be built without any of these. The worker ends by itself after `SIGTERM`, once the work it has
 begun is done; give it 30 seconds.

@@ -70,6 +70,20 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       `INSERT INTO phone_code (id, phone, language) VALUES ($1, '+359881234567', 'bg')`,
       [randomUUID()],
     ),
+  outside_identity: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO outside_identity (provider, subject, member_id, created_at)
+       VALUES ('google', $1, $2, now())`,
+      ['103547991597142817347', member.id],
+    );
+  },
+  identity_code: (db, { id }) =>
+    db.admin.query(
+      `INSERT INTO identity_code (id, created_at, provider, subject, email, language)
+       VALUES ($1, now(), 'google', '103547991597142817347', $2, 'bg')`,
+      [randomUUID(), `${id}@example.org`],
+    ),
   rate_limit: (db, { id }) =>
     db.admin.query(
       `INSERT INTO rate_limit (bucket, used, resets_at) VALUES ($1, 1, now() + interval '1 day')`,

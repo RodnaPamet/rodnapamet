@@ -5,6 +5,7 @@ import { errorBody } from './error.ts';
 type Schema = Readonly<Record<string, unknown>>;
 
 const JSON_TYPE = 'application/json';
+const FORM_TYPE = 'application/x-www-form-urlencoded';
 
 /** The description of the API in the format OpenAPI 3.1, for tools and for other programmers. */
 export function describeApi(contracts: readonly Contract[]): Schema {
@@ -24,7 +25,8 @@ export function describeApi(contracts: readonly Contract[]): Schema {
   };
 }
 
-function operation({ summary, params, query, body, response, status = 200 }: Contract): Schema {
+function operation(contract: Contract): Schema {
+  const { summary, params, query, body, response, isFromElsewhere, status = 200 } = contract;
   const parameters = [...parametersOf(params, 'path'), ...parametersOf(query, 'query')];
   return {
     summary,
@@ -32,12 +34,17 @@ function operation({ summary, params, query, body, response, status = 200 }: Con
     ...(body && {
       requestBody: {
         required: true,
-        content: { [JSON_TYPE]: { schema: schemaOf(body, 'input') } },
+        content: {
+          [isFromElsewhere ? FORM_TYPE : JSON_TYPE]: { schema: schemaOf(body, 'input') },
+        },
       },
     }),
     responses: {
       [status]: {
-        description: 'Done',
+        description: isFromElsewhere ? 'Leads on to a page of the site' : 'Done',
+        ...(isFromElsewhere && {
+          headers: { location: { required: true, schema: { type: 'string' } } },
+        }),
         content: { [JSON_TYPE]: { schema: schemaOf(response, 'output') } },
       },
       default: {

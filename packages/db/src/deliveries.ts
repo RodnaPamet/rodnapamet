@@ -167,6 +167,7 @@ export function openDeliveries(system: PrismaClient): Deliveries {
       const oldProof = { createdAt: { lt: before(PROOF_DAYS) } };
       await system.addressProof.deleteMany({ where: oldProof });
       await system.phoneCode.deleteMany({ where: oldProof });
+      await system.identityCode.deleteMany({ where: oldProof });
       await system.session.deleteMany({ where: { expiresAt: { lt: now } } });
       await system.idempotencyKey.deleteMany({ where: { expiresAt: { lt: now } } });
       await system.rateLimit.deleteMany({ where: { resetsAt: { lt: now } } });

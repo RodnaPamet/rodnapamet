@@ -24,7 +24,7 @@ We would have switched off or replaced most of it, and then followed the repairs
 ## Decision
 
 - **Rules, use cases and tables are ours**, in the usual places: `packages/domain/src/accounts`,
-  `packages/core/src/accounts` and five tables.
+  `packages/core/src/accounts` and seven tables.
 - **Cryptography is not.** Argon2id, HMAC and random numbers come from Node. What Google, Apple and passkeys
   need will come from small libraries for exactly that (`jose`, `@simplewebauthn/server`).
 - **An address is proved before there is an account.** Until then only a wish is kept, for a day. The link in
@@ -54,6 +54,19 @@ We would have switched off or replaced most of it, and then followed the repairs
     guesses a day out of a million. The whole site sends 60 an hour, because each costs money and strangers
     could make us pay for thousands.
   - Only Bulgarian mobile numbers get one. The number is checked before it leaves the browser.
+- **Google and Apple only tell us who somebody is.** We ask them for an address and nothing else, and keep
+  no key to anything there. What they say counts after `jose` has checked its signature against their keys,
+  for whom it is, its age and that it belongs to this visit.
+  - A visit counts only in the browser in which it began. That browser keeps a ticket for an hour in a cookie
+    that no other site can use, and the way there and back carries a seal made from it. So nobody can sign
+    somebody else in to an account of their own.
+  - Both bring people back with a form, so that the code stands in no address and no log of a server. Our API
+    passes it on to a page of ours behind the `#`, as in our letters, and this page finishes the visit.
+  - Someone's number at the provider decides whose account it is, not the address: addresses change hands.
+  - The first time, the address joins them to the account that has it, or opens one. That is safe because no
+    account of ours has an address that was not proved. Google and Apple can only vouch for mailboxes that
+    they run themselves (`gmail.com`, companies with their mail at Google, `icloud.com` and the like). For any
+    other address, a code goes there first.
 
 ## Other options
 
@@ -79,6 +92,13 @@ We would have switched off or replaced most of it, and then followed the repairs
   small task of the last part of this step makes that expensive.
 - An e-mail and a telephone are two accounts for now, even for the same person. Step 3.2 lets a member add the
   other one, after proving it.
+- Nobody can go to Google or Apple yet. That needs an account of ours at each, and the buttons in "Вход" and
+  "Бъди" with the logos and the look that both prescribe. They come together, with a sentence on the page
+  "Лични данни". Until then our API answers that this way in is not open.
+- Both providers learn that somebody uses РоднаПамет, and when they sign in. That is why these are additional
+  ways and never the only one.
+- Apple can make up an address for whoever does not want to give theirs. Letters arrive there only from a
+  sender that we have named to Apple.
 - Text messages need a company that sends them, which then sees the numbers. None is chosen. Until then a
   test site sends them as letters to one mailbox (`STAGING_SMS_MAILBOX`), and without that setting they wait.
 - The argon2id of Node is marked as new. The format of our hashes is the one that all libraries read, so a

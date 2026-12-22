@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sessionCookie, tokenOf } from './session.ts';
+import { sessionCookie, ticketCookie, ticketOf, tokenOf } from './session.ts';
 
 const [TOKEN, OTHER] = ['a-B_9'.padEnd(43, 'x'), 'y'.repeat(43)];
 const SESSION = { token: TOKEN, endsAt: new Date('2027-03-01T08:00:00Z') };
@@ -37,7 +37,7 @@ describe('the token of whoever asks', () => {
 describe('the cookie', () => {
   it('is kept from scripts, from other sites and from connections that anybody can read', () => {
     expect(sessionCookie(request({ host: 'www.example.org' }), SESSION)).toBe(
-      `__Host-session=${TOKEN}; Path=/; Expires=Mon, 01 Mar 2027 08:00:00 GMT; HttpOnly; SameSite=Lax; Secure`,
+      `__Host-session=${TOKEN}; Path=/; Expires=Mon, 01 Mar 2027 08:00:00 GMT; SameSite=Lax; HttpOnly; Secure`,
     );
   });
 
@@ -54,5 +54,27 @@ describe('the cookie', () => {
     expect(sessionCookie(request({ host: 'www.example.org' }))).toContain(
       '__Host-session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT',
     );
+  });
+});
+
+describe('the ticket of a visit to Google or Apple', () => {
+  const atHome = { host: 'www.example.org' };
+
+  it('stays with this browser for an hour, and only our own pages can bring it back', () => {
+    expect(ticketCookie(request(atHome), TOKEN)).toBe(
+      `__Host-ticket=${TOKEN}; Path=/; Max-Age=3600; SameSite=Strict; HttpOnly; Secure`,
+    );
+  });
+
+  it('is read beside the session, and never taken for it', () => {
+    const both = { ...atHome, cookie: `__Host-session=${OTHER}; __Host-ticket=${TOKEN}` };
+    expect(ticketOf(request(both))).toBe(TOKEN);
+    expect(tokenOf(request(both))).toBe(OTHER);
+    expect(tokenOf(request({ ...atHome, cookie: `__Host-ticket=${TOKEN}` }))).toBeUndefined();
+  });
+
+  it('is not there for whoever was not on a visit', () => {
+    expect(ticketOf(request(atHome))).toBeUndefined();
+    expect(ticketOf(request({ ...atHome, cookie: '__Host-ticket=short' }))).toBeUndefined();
   });
 });

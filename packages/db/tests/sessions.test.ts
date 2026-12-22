@@ -100,6 +100,8 @@ describe('members', () => {
     ['passwords', 'SELECT hash FROM password'],
     ['who asked for a letter', 'SELECT id FROM address_proof'],
     ['who asked for a code', 'SELECT id FROM phone_code'],
+    ['who comes with which profile', 'SELECT member_id FROM outside_identity'],
+    ['who has to prove the address in a profile', 'SELECT id FROM identity_code'],
   ])('can not see %s', async (_, sql) => {
     const db = await testDatabase();
     await expect(db.as('rodnapamet_app', newMember().id, sql)).rejects.toThrow('permission denied');
@@ -178,6 +180,57 @@ describe('a telephone that somebody says is theirs', () => {
     await db.withViewer(VISITOR, (tx) => tx.phoneCode.createMany({ data: code() }));
     await expect(
       db.withSystem('Test', (tx) => tx.phoneCode.updateMany({ data: { phone: '+359887654321' } })),
+    ).rejects.toThrow('permission denied');
+  });
+});
+
+describe('a profile at a provider', () => {
+  const profile = (memberId: string) =>
+    ({ provider: 'google', subject: '1', memberId, createdAt: START }) as const;
+  const newCode = () =>
+    ({
+      id: randomUUID(),
+      createdAt: START,
+      provider: 'google',
+      subject: '1',
+      email: 'ana@example.org',
+      language: 'bg',
+    }) as const;
+
+  it('belongs to one member', async () => {
+    const db = await testDatabase();
+    const [ana, boris] = [await join(db), await join(db)];
+    const give = ({ id }: Member) =>
+      db.withSystem('Test', (tx) => tx.outsideIdentity.createMany({ data: profile(id) }));
+    await give(ana);
+    await expect(give(boris)).rejects.toThrow('Unique constraint');
+  });
+
+  it('is never given to somebody by the part of the site that answers people', async () => {
+    const db = await testDatabase();
+    const ana = await join(db);
+    await expect(
+      db.withViewer(ana, (tx) => tx.outsideIdentity.createMany({ data: profile(ana.id) })),
+    ).rejects.toThrow('permission denied');
+    await expect(
+      db.withViewer(VISITOR, (tx) => tx.identityCode.createMany({ data: newCode() })),
+    ).rejects.toThrow('permission denied');
+  });
+
+  it('is never moved to another member or address', async () => {
+    const db = await testDatabase();
+    const [ana, boris] = [await join(db), await join(db)];
+    await db.withSystem('Test', async (tx) => {
+      await tx.outsideIdentity.createMany({ data: profile(ana.id) });
+      await tx.identityCode.createMany({ data: newCode() });
+    });
+    await expect(
+      db.withSystem('Test', (tx) =>
+        tx.outsideIdentity.updateMany({ data: { memberId: boris.id } }),
+      ),
+    ).rejects.toThrow('permission denied');
+    await expect(
+      db.withSystem('Test', (tx) => tx.identityCode.updateMany({ data: { subject: '2' } })),
     ).rejects.toThrow('permission denied');
   });
 });

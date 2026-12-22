@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { TEST_SITE } from './servers.ts';
-import { open, PAGE_TYPES, PAGES, SAMPLES, test } from './site.ts';
+import { open, PAGE_TYPES, PAGES, SAMPLES, test, type PageType } from './site.ts';
 import { unreadable } from './tools.ts';
 
 /** Where a page has the least room. The second is a small laptop whose owner made everything twice as large. */
@@ -70,8 +70,9 @@ async function contentOf(page: Page, address: string) {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  // The profile asks for the devices of its reader once it is open, so this one has less to say.
-  for (const type of PAGE_TYPES.filter((type) => type !== 'profile')) {
+  // These two ask our server about their reader once they are open, so here they have less to say.
+  const personal: readonly PageType[] = ['profile', 'arrival'];
+  for (const type of PAGE_TYPES.filter((type) => !personal.includes(type))) {
     test(`${type} says the same and leads to the same places`, async ({ page, browser }) => {
       const visitor = await browser.newPage({ javaScriptEnabled: true });
       const expected = await contentOf(visitor, PAGES[type].bg);
@@ -103,8 +104,8 @@ test.describe('without JavaScript', () => {
     await expect(page).toHaveURL(PAGES.creed.bg);
   });
 
-  const forms = ['contact', 'phone', 'reminder', 'confirm', 'new-password', 'profile'] as const;
-  for (const type of forms) {
+  const forms = ['contact', 'phone', 'reminder', 'confirm', 'new-password'] as const;
+  for (const type of [...forms, ...personal]) {
     test(`${type} says that it needs JavaScript, and where to write instead`, async ({ page }) => {
       await page.goto(PAGES[type].bg);
       const words = await page.getByRole('main').innerText();

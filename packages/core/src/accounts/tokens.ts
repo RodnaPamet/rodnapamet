@@ -4,6 +4,9 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 /** Whoever has it is signed in, so it cannot be guessed, and only its hash is kept. */
 export const newSessionToken = (): string => randomBytes(32).toString('base64url');
 
+/** For one visit to Google or Apple. Only the browser that goes there has it. */
+export const newTicket = newSessionToken;
+
 /** A fast hash is enough here, because nobody can try all tokens. */
 export const hashOfToken = (token: string): Buffer => createHash('sha256').update(token).digest();
 
@@ -49,25 +52,57 @@ const bytesOf = (id: string) => Buffer.from(id.replaceAll('-', ''), 'hex');
 const signature = (secret: string, { id, purpose, email, createdAt }: Wish) =>
   seal(secret, [purpose, id, email, createdAt.getTime()]);
 
-/** Somebody says that a telephone is theirs, as the database keeps it. */
-export interface Call {
-  readonly id: string;
-  readonly phone: string;
-  readonly createdAt: Date;
-}
+/** Somebody says that a telephone or a mailbox is theirs, as the database keeps it. */
+export type Call = { readonly id: string; readonly createdAt: Date } & (
+  { readonly phone: string } | { readonly email: string }
+);
 
 /**
- * The code for a text message. Like the token of a link it is calculated from the whole wish and kept
- * nowhere. It is short enough to type, so whoever checks it has to count the tries.
+ * The code for a text message or a letter. Like the token of a link it is calculated from the whole
+ * wish and kept nowhere. It is short enough to type, so whoever checks it has to count the tries.
  */
-export const codeFor = (secret: string, { id, phone, createdAt }: Call): string =>
-  String(
-    seal(secret, ['phone_code', id, phone, createdAt.getTime()]).readUIntBE(0, 6) %
-      10 ** ACCOUNT_LIMITS.code,
-  ).padStart(ACCOUNT_LIMITS.code, '0');
+export function codeFor(secret: string, call: Call): string {
+  const whose = 'phone' in call ? ['phone_code', call.phone] : ['identity_code', call.email];
+  const number = seal(secret, [...whose, call.id, call.createdAt.getTime()]).readUIntBE(0, 6);
+  return String(number % 10 ** ACCOUNT_LIMITS.code).padStart(ACCOUNT_LIMITS.code, '0');
+}
 
 export const isCodeFor = (secret: string, call: Call, given: string): boolean =>
-  timingSafeEqual(hashOfToken(given), hashOfToken(codeFor(secret, call)));
+  isSame(given, codeFor(secret, call));
+
+/**
+ * What goes with the browser to Google or Apple. All of it is calculated from a ticket that only this
+ * browser has, so nobody can finish the visit of somebody else, and we keep nothing meanwhile.
+ */
+export interface Visit {
+  readonly provider: 'google' | 'apple';
+  /** Comes back beside the code, and says that this browser has asked for it. */
+  readonly state: string;
+  /** Comes back inside the answer, and says that it belongs to this visit. */
+  readonly nonce: string;
+  /** Goes to the provider afterwards, and says that whoever uses the code has also asked for it. */
+  readonly verifier: string;
+}
+
+export function visitWith(
+  secret: string,
+  ticket: string,
+  provider: Visit['provider'],
+  language: 'bg' | 'en',
+): Visit {
+  const sealed = (use: string) =>
+    seal(secret, [use, provider, language, ticket]).toString('base64url');
+  return {
+    provider,
+    state: `${provider}.${language}.${sealed('visit_state')}`,
+    nonce: sealed('visit_nonce'),
+    verifier: sealed('visit_verifier'),
+  };
+}
+
+/** Compares in the same time, however much of it is right. */
+export const isSame = (one: string, other: string): boolean =>
+  timingSafeEqual(hashOfToken(one), hashOfToken(other));
 
 /** The first part says what the seal is for, so that one for this never does for that. */
 const seal = (secret: string, parts: readonly (string | number)[]) =>

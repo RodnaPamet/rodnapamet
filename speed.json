@@ -8,6 +8,7 @@
   "reminder": { "address": "/zabravena-tayna-duma", "perSecond": 1, "limit": 100 },
   "confirm": { "address": "/potvardi-adresa", "perSecond": 1, "limit": 100 },
   "new-password": { "address": "/nova-tayna-duma", "perSecond": 1, "limit": 100 },
+  "arrival": { "address": "/vhod-s-profil", "perSecond": 1, "limit": 100 },
   "profile": { "address": "/moyat-profil", "perSecond": 1, "limit": 100 },
   "region": { "address": "/oblast/gabrovo", "perSecond": 17, "limit": 100 },
   "not-found": {

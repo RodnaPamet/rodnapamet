@@ -1,7 +1,9 @@
 import { isEmailAddress } from '@rodnapamet/domain';
+import { createPrivateKey, type KeyObject } from 'node:crypto';
 import { z } from 'zod';
 import type { S3Options } from './files-s3.ts';
 import type { SmtpOptions } from './mail-smtp.ts';
+import type { AppleKeys, GoogleKeys, ProviderKeys } from './providers.ts';
 
 /**
  * What the programs use on the computer of a developer. All of it is public, opens nothing but the
@@ -78,6 +80,27 @@ const databasesOf = (values: z.output<z.ZodObject<typeof databases>>) => ({
 
 const NO_ADDRESS = { error: 'is not an e-mail address' };
 
+/** So many words with a space between them, because one without the others is worth nothing. */
+const words = (count: number, problem: string) =>
+  z
+    .string()
+    .transform((text) => text.split(' '))
+    .refine((parts) => parts.length === count && !parts.includes(''), { error: problem });
+
+/** A key from Apple as its file has it between the first and the last line, without the breaks. */
+function appleKey(text: string): KeyObject | undefined {
+  try {
+    const key = createPrivateKey({
+      key: Buffer.from(text, 'base64'),
+      format: 'der',
+      type: 'pkcs8',
+    });
+    return key.asymmetricKeyDetails?.namedCurve === 'prime256v1' ? key : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 const optional = {
   /** Browsers do not agree on how other letters travel, so only the plain ones are allowed. */
   STAGING_PASSWORD: z
@@ -86,15 +109,29 @@ const optional = {
     .optional(),
   /** So that no server sends the codes of other people to a mailbox without being told to. */
   STAGING_SMS_MAILBOX: z.string().refine(isEmailAddress, NO_ADDRESS).optional(),
+  GOOGLE_SIGN_IN: words(2, 'is not like "client secret"')
+    .transform(([clientId = '', clientSecret = '']): GoogleKeys => ({ clientId, clientSecret }))
+    .optional(),
+  APPLE_SIGN_IN: words(4, 'is not like "client team key-id key"')
+    .transform(([clientId = '', teamId = '', keyId = '', key = ''], { issues }): AppleKeys => {
+      const privateKey = appleKey(key);
+      if (privateKey) return { clientId, teamId, keyId, privateKey };
+      issues.push({ code: 'custom', message: 'does not end with a key from Apple', input: '' });
+      return z.NEVER;
+    })
+    .optional(),
 };
 
 const secret = required.min(32, { error: 'is shorter than 32 characters' });
 
+const { STAGING_SMS_MAILBOX, ...optionalForSite } = optional;
+
 const site = z.object({
   ...databases,
-  STAGING_PASSWORD: optional.STAGING_PASSWORD,
+  ...optionalForSite,
   RATE_LIMIT_SECRET: secret,
   LINK_SECRET: secret,
+  SITE_URL: address('https:', 'http:'),
 });
 
 const worker = z.object({
@@ -120,7 +157,7 @@ const worker = z.object({
     return z.NEVER;
   }),
   TEAM_MAILBOX: required.refine(isEmailAddress, NO_ADDRESS),
-  STAGING_SMS_MAILBOX: optional.STAGING_SMS_MAILBOX,
+  STAGING_SMS_MAILBOX,
 });
 
 const isThisComputer = ({ hostname }: URL) =>
@@ -172,6 +209,10 @@ export interface SiteSettings {
   readonly rateLimitSecret: string;
   /** Tells whether a link comes from one of our letters. The worker has the same. */
   readonly linkSecret: string;
+  /** Where the site is, without a slash at the end. */
+  readonly siteUrl: string;
+  /** With which people may sign in. */
+  readonly providers: ProviderKeys;
   /** Only on a site that is not for everyone. */
   readonly stagingPassword: string | undefined;
 }
@@ -183,6 +224,8 @@ export function siteSettings(environment: Environment): SiteSettings {
     database: databasesOf(values),
     rateLimitSecret: values.RATE_LIMIT_SECRET,
     linkSecret: values.LINK_SECRET,
+    siteUrl: values.SITE_URL.origin,
+    providers: { google: values.GOOGLE_SIGN_IN, apple: values.APPLE_SIGN_IN },
     stagingPassword: values.STAGING_PASSWORD,
   };
 }
