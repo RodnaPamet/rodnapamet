@@ -1,17 +1,19 @@
 # Automatic checks
 
 Every pull request and every commit on `main` runs `.github/workflows/ci.yml`. On your own computer,
-`pnpm check` runs the same checks except those marked "GitHub only".
+`pnpm check` runs the same checks, except those marked "GitHub only" and those in real browsers, which
+have a command of their own: `pnpm test:browser`.
 
-| Job                                             | What it stops                                                                                                                          |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Format, lint, types, ratchets, build            | Unformatted or unsafe code, a forbidden import between layers, a broken rule from section 6 of the roadmap, a site that does not build |
-| Tests and coverage                              | A failing test, or coverage below `coverage-floors.json`                                                                               |
-| New dependencies (GitHub only)                  | A new package with a known vulnerability, or with a licence outside `.github/dependency-review.yml`                                    |
-| Security analysis (GitHub only)                 | Unsafe patterns that CodeQL finds in the code and in these workflows                                                                   |
-| Actions are what their label says (GitHub only) | A pinned action whose commit is not the version written beside it                                                                      |
-| Changed limits need approval (GitHub only)      | A change to a floor, baseline, approved image or budget that Ivaylo has not approved                                                   |
-| **required**                                    | A merge while any job above failed, was cancelled or did not run                                                                       |
+| Job                                             | What it stops                                                                                                                                               |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Format, lint, types, ratchets, build            | Unformatted or unsafe code, a forbidden import between layers, a broken rule from section 6 of the roadmap, a site that does not build                      |
+| Tests and coverage                              | A failing test, or coverage below `coverage-floors.json`                                                                                                    |
+| Look, accessibility and size in real browsers   | A page that no longer looks as approved, an obstacle for people with disabilities, a page that downloads too much. See [browser-tests.md](browser-tests.md) |
+| New dependencies (GitHub only)                  | A new package with a known vulnerability, or with a licence outside `.github/dependency-review.yml`                                                         |
+| Security analysis (GitHub only)                 | Unsafe patterns that CodeQL finds in the code and in these workflows                                                                                        |
+| Actions are what their label says (GitHub only) | A pinned action whose commit is not the version written beside it                                                                                           |
+| Changed limits need approval (GitHub only)      | A change to a floor, baseline, approved image or budget that Ivaylo has not approved                                                                        |
+| **required**                                    | A merge while any job above failed, was cancelled or did not run                                                                                            |
 
 ## Settings only an owner can make
 
@@ -44,6 +46,6 @@ commit with the version in a comment. If a job may be skipped, write the reason 
 ## Proof that each gate fails
 
 A gate that has never failed proves nothing. Most are tested in this repository: the coverage gate
-and the ratchets run on projects with planted faults, and the scripts of the `required` job have
+and the ratchets run on projects with planted faults, the browser tests on pages with planted faults, and the scripts of the `required` job have
 their own tests. The jobs marked "GitHub only" are proven in step 1H with one throwaway pull request
 each, linked here.

@@ -31,7 +31,7 @@ it('switches large text on and off, in every place it is shown', async () => {
     </>,
   );
   expect(pressed()).toEqual(['false', 'false']);
-  const [first, second] = screen.getAllByRole('button', { name: 'Голям текст' });
+  const [first, second] = screen.getAllByRole('button', { name: 'А+, Голям текст' });
   if (!first || !second) throw new Error('There should be two.');
   await userEvent.click(first);
   expect(pressed()).toEqual(['true', 'true']);

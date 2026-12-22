@@ -1,0 +1,46 @@
+# Tests in real browsers
+
+The tests in `apps/web/browser` open the finished site in Chromium and WebKit (the engine of Safari),
+each as a wide window and as a phone. They answer three questions about every type of page:
+
+| Question                                            | Rule | Limit                                                           |
+| --------------------------------------------------- | ---- | --------------------------------------------------------------- |
+| Does it still look as Ivaylo approved it?           | R11  | 0.1% of the pixels, and never more than 50                      |
+| Does anything keep out people who can not see well? | R10  | Nothing that [axe](https://github.com/dequelabs/axe-core) finds |
+| Does it stay light enough for a slow connection?    | R9   | `budgets.json`, in thousands of bytes                           |
+
+`faults.test.ts` plants a fault for each question and expects it to be found.
+
+## Running them
+
+```
+pnpm build
+pnpm --filter @rodnapamet/web exec playwright install chromium     once
+pnpm test:browser --project chromium-wide --project chromium-phone
+```
+
+The automatic checks run them in a container whose browsers and fonts never change. On another
+computer, letters can come out slightly different, and then the comparison of pictures fails there
+although nothing is wrong. Its answer counts only in the automatic checks.
+
+## When a page is meant to look different
+
+1. Push the change. The job "Look, accessibility and size in real browsers" fails and offers new
+   pictures for download, under the name "golden" at the bottom of its page.
+2. Look at them. If they are right, put them in `apps/web/browser/golden` and push again.
+3. The change of a limit then waits for Ivaylo's approval (rule G15).
+
+Pictures are never made on somebody's own computer, because they would differ from those that the
+automatic checks make.
+
+## A new type of page
+
+Add it to `PAGES` in `apps/web/browser/site.ts` and to `budgets.json`. Everything else follows.
+
+## What is different from a real visit
+
+- Nothing is fetched from other servers. A plain area stands in for each photograph, and films are
+  hidden. The budget therefore says nothing about photographs and films; step 2H measures those.
+- The clock stands still, and so does everything that moves.
+- The cloth and the parchment are plain colours, except in one small picture of each browser. Woven
+  cloth makes a picture ten times larger, and this repository keeps every version for ever.

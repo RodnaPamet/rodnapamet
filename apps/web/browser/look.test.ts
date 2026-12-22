@@ -1,0 +1,24 @@
+import { expect } from '@playwright/test';
+import { open, PAGE_TYPES, PAGES, test } from './site.ts';
+import { expectApprovedLook, usePlainCloth } from './tools.ts';
+
+for (const type of PAGE_TYPES) {
+  test(`${type} looks as it was approved`, async ({ page }) => {
+    await usePlainCloth(page);
+    await open(page, PAGES[type].bg);
+    await expectApprovedLook(page, type);
+  });
+}
+
+test('cloth and paper look as they were approved', async ({ page }) => {
+  await open(page, PAGES.home.bg);
+  const stripe = page.locator('#About');
+  await stripe.evaluate((element) => {
+    element.scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
+  const middle = await stripe.boundingBox();
+  if (!middle) throw new Error('The stripe is not on the page.');
+  await expect(page).toHaveScreenshot('cloth.png', {
+    clip: { x: 0, y: middle.y - 100, width: 400, height: 400 },
+  });
+});

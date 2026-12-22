@@ -45,7 +45,8 @@ export function LargeTextSwitch({
       type="button"
       className={css['tool']}
       aria-pressed={large}
-      aria-label={label}
+      // People who steer by voice say what they see, so the sign is part of the name.
+      aria-label={`${sign}, ${label}`}
       title={label}
       onClick={() => {
         setLarge(!large);
