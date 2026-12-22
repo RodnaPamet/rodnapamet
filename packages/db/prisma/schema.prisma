@@ -147,8 +147,42 @@ model Member {
   notices        AccountNotice[]
   passkeys       Passkey[]
   recoveries     AccountRecovery[]
+  profile        Profile?
+  roles          RoleGrant[]
 
   @@map("member")
+}
+
+/// What a member has told us about themselves. Without it they may do no more than a visitor.
+model Profile {
+  memberId  String    @id @map("member_id") @db.Uuid
+  name      String
+  /// For those between 14 and 17 the day on which they turn 18. We keep nobody's date of birth.
+  grownUpOn DateTime? @map("grown_up_on") @db.Date
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@map("profile")
+}
+
+/// A role that our team gave to a member. docs/access.md says what each of them may do.
+model RoleGrant {
+  id         String    @id @db.Uuid
+  memberId   String    @map("member_id") @db.Uuid
+  role       Role
+  /// Only a steward has one. It becomes a key of its own when there are settlements (step 4.1).
+  settlement String?
+  /// A role of our team counts only if the app for the second step was there before this moment.
+  grantedAt  DateTime  @map("granted_at") @db.Timestamptz(3)
+  /// Nobody if it was given on the server. This id and the one below stay when somebody leaves us.
+  grantedBy  String?   @map("granted_by") @db.Uuid
+  endedAt    DateTime? @map("ended_at") @db.Timestamptz(3)
+  endedBy    String?   @map("ended_by") @db.Uuid
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@map("role_grant")
 }
 
 /// Apart from "member", so that nothing that reads a member can carry this along.
@@ -182,6 +216,8 @@ model Session {
   /// Moves with each use, up to the time below.
   expiresAt   DateTime    @map("expires_at") @db.Timestamptz(3)
   endsAt      DateTime    @map("ends_at") @db.Timestamptz(3)
+  /// Whether it began with two things that only the member has, and not with a password alone.
+  bothSteps   Boolean     @default(false) @map("both_steps")
 
   member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
@@ -505,6 +541,15 @@ enum IdentityProvider {
   apple
 
   @@map("identity_provider")
+}
+
+enum Role {
+  trusted
+  steward
+  moderator
+  admin
+
+  @@map("role")
 }
 
 enum Language {

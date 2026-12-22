@@ -55,7 +55,34 @@ describe('failures', () => {
   });
 });
 
-it.each([['replay'], ['replay', 'search', 'first'], ['help']])(
+it('makes a member an admin who has an app for the second step', async () => {
+  const db = await testDatabase();
+  const { id } = newMember();
+  const wanted = `${id}@example.org`;
+  const make = async () => command(db, 'admin', wanted);
+  expect(await make()).toMatchObject({
+    code: 1,
+    text: expect.stringContaining('No member') as string,
+  });
+  await db.admin.query(
+    `INSERT INTO member (id, created_at, email, language) VALUES ($1, now(), $2, 'bg')`,
+    [id, wanted],
+  );
+  expect(await make()).toMatchObject({
+    code: 1,
+    text: expect.stringContaining('an app') as string,
+  });
+  await db.admin.query(
+    `INSERT INTO authenticator (member_id, secret, created_at, confirmed_at, last_step)
+     VALUES ($1, sha256('key') || sha256('key'), now(), now(), 1)`,
+    [id],
+  );
+  expect((await make()).code).toBe(0);
+  const { rows } = await db.admin.query('SELECT member_id, role FROM role_grant');
+  expect(rows).toEqual([{ member_id: id, role: 'admin' }]);
+});
+
+it.each([['replay'], ['replay', 'search', 'first'], ['admin'], ['help']])(
   'explains itself after "%s"',
   async (...args) => {
     const { code, text } = await command(await testDatabase(), ...args);

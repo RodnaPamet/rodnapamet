@@ -42,7 +42,7 @@ describe('a session', () => {
     const ana = await join(db);
     const session = await signIn(db, ana, 'ana');
     await signIn(db, await join(db), 'boris');
-    expect(await db.sessions.use(hashOf('ana'), START)).toEqual({ member: ana, session });
+    expect(await db.sessions.use(hashOf('ana'), START)).toMatchObject({ member: ana, session });
     expect(await db.sessions.use(hashOf('other'), START)).toBeUndefined();
   });
 

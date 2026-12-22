@@ -62,7 +62,7 @@ export async function finishSignIn(
     if (!member || count === 0 || outdated > 0) throw new Refusal('not_found');
     // Every code works once, also when it is used twice in the same moment.
     if ((await use(tx)).count === 0) throw wrongCode();
-    const session = await beginSession(tx, memberId, device, now);
+    const session = await beginSession(tx, memberId, device, now, { bothSteps: true });
     if (paper !== undefined) await notify(tx, memberId, 'code_used', now);
     const contacts = [member.email, member.phone].filter((contact) => contact !== null);
     return { session, contacts };

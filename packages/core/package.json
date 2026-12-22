@@ -19,6 +19,7 @@
     "./providers": "./src/providers.ts",
     "./settings": "./src/settings.ts",
     "./sms": "./src/sms.ts",
+    "./staff": "./src/staff.ts",
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {

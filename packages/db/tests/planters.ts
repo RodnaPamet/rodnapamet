@@ -139,6 +139,20 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [randomUUID(), member.id, randomUUID()],
     );
   },
+  profile: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO profile (member_id, name, grown_up_on) VALUES ($1, 'Ана', '2030-01-01')`,
+      [member.id],
+    );
+  },
+  role_grant: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO role_grant (id, member_id, role, granted_at) VALUES ($1, $2, 'trusted', now())`,
+      [randomUUID(), member.id],
+    );
+  },
   recovery_notice: async (db, member) => {
     await PLANTERS['account_recovery']?.(db, member);
     await db.admin.query(

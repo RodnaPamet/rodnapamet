@@ -1,4 +1,5 @@
 import type { Log } from '@rodnapamet/core/log';
+import { makeAdmin } from '@rodnapamet/core/staff';
 import type { Database } from '@rodnapamet/db';
 import { CONSUMERS, type Tools } from './consumer.ts';
 import { startWorker } from './worker.ts';
@@ -15,7 +16,14 @@ interface Surroundings {
 
 const USAGE = `work                            handles events until it is stopped
 failures                        lists what was given up
-replay <consumer> <position>    tries one of those again`;
+replay <consumer> <position>    tries one of those again
+admin <e-mail>                  makes a member an admin: docs/procedures/roles.md`;
+
+const NEW_ADMIN = {
+  done: 'They are an admin from now on, whenever they sign in with both steps.',
+  nobody: 'No member has this e-mail address.',
+  no_app: 'First they have to add an app for the second step, on their profile page.',
+};
 
 /** Runs one command. The answer is the exit code of the program. */
 export async function run(
@@ -43,6 +51,11 @@ export async function run(
     return 0;
   }
   const [consumer, position] = args;
+  if (command === 'admin' && consumer) {
+    const outcome = await makeAdmin(consumer, { database, clock: tools.clock });
+    print(NEW_ADMIN[outcome]);
+    return outcome === 'done' ? 0 : 1;
+  }
   if (command === 'replay' && consumer && Number.isSafeInteger(Number(position))) {
     const found = await database.deliveries.replay(consumer, Number(position));
     print(found ? 'It will be tried again.' : 'There is no such failure.');

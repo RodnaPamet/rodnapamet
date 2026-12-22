@@ -1,8 +1,15 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { nextPage, Refusal, type Answer, type Contract, type Input } from '@rodnapamet/contracts';
-import type { NewSession, SignedIn } from '@rodnapamet/core/accounts';
+import type { NewSession, Recognised } from '@rodnapamet/core/accounts';
 import type { Log } from '@rodnapamet/core/log';
-import { deviceOf, VISITOR, whereItBroke, type Member, type Viewer } from '@rodnapamet/domain';
+import {
+  deviceOf,
+  VISITOR,
+  whereItBroke,
+  type Member,
+  type Standing,
+  type Viewer,
+} from '@rodnapamet/domain';
 import type { Access } from './access.ts';
 import { readForm, readJson } from './body.ts';
 import { callerOf } from './caller.ts';
@@ -15,7 +22,7 @@ export interface Ports extends Counter {
   /** Whether the request has the password, if the site is behind one. */
   readonly mayEnter: (request: Request) => boolean;
   /** Who has signed in on the device that asks, if anybody. */
-  readonly whoAsks: (request: Request) => Promise<SignedIn | undefined>;
+  readonly whoAsks: (request: Request) => Promise<Recognised | undefined>;
   readonly ledger: () => Ledger;
   readonly log: Log;
 }
@@ -66,6 +73,8 @@ type Asked<C extends Contract, V extends Viewer> = Input<C> & {
   readonly viewer: V;
   /** The session with which a member asks. */
   readonly session: V extends Member ? string : undefined;
+  /** What that member may do. */
+  readonly standing: V extends Member ? Standing : undefined;
   readonly browser: Browser;
   readonly requestId: string;
 };
@@ -163,7 +172,7 @@ async function answer<C extends Contract, V extends Viewer>(
   const viewer: Viewer = signedIn?.member ?? VISITOR;
   const caller = viewer.kind === 'member' ? viewer.id : callerOf(request);
   await countCaller(ports, contract, rateLimit, caller);
-  if (!access.admits(viewer)) {
+  if (!access.admits(viewer, signedIn?.standing)) {
     throw new Refusal(viewer.kind === 'visitor' ? 'unauthenticated' : 'forbidden');
   }
   const input = await read(contract, request, params, declaration.maxBytes ?? 100_000);
@@ -194,9 +203,10 @@ async function answer<C extends Contract, V extends Viewer>(
         cookies.push(knownCookie(request, ports.secret(), addresses));
       },
     };
-    // A member always has a session, but the compiler can not see that the two come together.
-    const session = signedIn?.session as Asked<C, V>['session'];
-    const result = await handler({ ...input, viewer, session, browser, requestId });
+    // A member always has these, but the compiler can not see that they come together.
+    const { session, standing } = { ...signedIn } as Pick<Asked<C, V>, 'session' | 'standing'>;
+    const asked = { ...input, viewer, session, standing, browser, requestId };
+    const result = await handler(asked);
     // Drops everything that the contract does not name. What does not fit is our mistake.
     const body: unknown = await contract.response.parseAsync(result);
     return { status: contract.status ?? 200, body, cookies };

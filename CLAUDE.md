@@ -26,6 +26,7 @@ pnpm speed            times the built site on the full database; docs/ci.md
 pnpm coverage:gate    compares the reports of the last test run with coverage-floors.json
 pnpm ratchets         the repository's own rules, one line each
 pnpm openapi          writes packages/contracts/openapi.json again after a contract changed
+pnpm access-table     writes the table in docs/access.md again after the rights of a role changed
 pnpm build            the site as visitors get it
 ```
 

@@ -1,0 +1,159 @@
+import { randomUUID } from 'node:crypto';
+import type { Role } from '@rodnapamet/domain';
+import { describe, expect, it } from 'vitest';
+import { appoint, dismiss, makeAdmin, type RoleOfMember } from '../src/staff.ts';
+import { removeApp } from '../src/accounts/index.ts';
+import { accounts, EMAIL, halfOf, PASSWORD } from './accounts/tools.ts';
+
+const IVA = 'iva@example.org';
+const TRUSTED = { role: 'trusted', settlement: null } as const;
+const MODERATOR = { role: 'moderator', settlement: null } as const;
+const ADMIN = { role: 'admin', settlement: null } as const;
+const STEWARD = { role: 'steward', settlement: 'elena' } as const;
+
+/** Ana, who becomes the first admin, and Iva, who has an ordinary account. */
+async function team() {
+  const all = await accounts();
+  const { tools, database, join, signedIn, addApp } = all;
+  const sessions = { ana: await join(EMAIL), iva: await join(IVA) };
+  const ana = () => signedIn(sessions.ana);
+  const iva = () => signedIn(sessions.iva);
+  const member = { ana: (await ana()).member.id, iva: (await iva()).member.id };
+  for (const id of Object.values(member)) {
+    await database.admin.query(`INSERT INTO profile (member_id, name) VALUES ($1, 'Име')`, [id]);
+  }
+  const { app } = await addApp(sessions.ana);
+  await makeAdmin(EMAIL, tools);
+
+  const roles = async (who: typeof ana) => (await who()).standing.roles;
+  const grants = async (id: string) => {
+    const { rows } = await database.admin.query<{ role: Role; by: string | null; ended: boolean }>(
+      `SELECT role, granted_by AS by, ended_at IS NOT NULL AS ended FROM role_grant
+       WHERE member_id = $1 ORDER BY granted_at, ended_at`,
+      [id],
+    );
+    return rows;
+  };
+  return { ...all, sessions, ana, iva, member, app, roles, grants };
+}
+
+describe('the first admin', () => {
+  it('is made on the server, once they have an app', async () => {
+    const { tools, join, addApp, signedIn } = await accounts();
+    const session = await join();
+    expect(await makeAdmin(EMAIL, tools)).toBe('no_app');
+    await addApp(session);
+    expect(await makeAdmin(` ${EMAIL.toUpperCase()}`, tools)).toBe('done');
+    expect((await signedIn(session)).standing.roles).toEqual(['admin']);
+  });
+
+  it.each(['nobody@example.org', 'not an address'])('is not "%s"', async (address) => {
+    const { tools } = await accounts();
+    expect(await makeAdmin(address, tools)).toBe('nobody');
+  });
+
+  it('gets the role again after another app, and then nobody has it twice', async () => {
+    const { ana, tools, addApp, sessions, clock, roles, grants, member } = await team();
+    await removeApp(await ana(), tools);
+    clock.advance(1);
+    await addApp(sessions.ana);
+    expect(await roles(ana)).toEqual([]);
+    await makeAdmin(EMAIL, tools);
+    expect(await roles(ana)).toEqual(['admin']);
+    expect(await grants(member.ana)).toEqual([
+      { role: 'admin', by: null, ended: true },
+      { role: 'admin', by: null, ended: false },
+    ]);
+  });
+});
+
+describe('a role of our team', () => {
+  it('goes with the app', async () => {
+    const { ana, tools, enter, signedIn, roles } = await team();
+    await removeApp(await ana(), tools);
+    expect(await roles(ana)).toEqual([]);
+    expect((await signedIn(await enter())).standing.roles).toEqual([]);
+  });
+
+  it('counts after a code of the app, and after a passkey', async () => {
+    const { enter, finish, app, makePasskey, enterByPasskey, signedIn, sessions } = await team();
+    const { session: afterCode } = await finish(await halfOf(enter()), app());
+    const passkey = await makePasskey(sessions.ana);
+    const { session: afterPasskey } = await enterByPasskey(passkey);
+    for (const session of [afterCode, afterPasskey]) {
+      expect((await signedIn(session)).standing.roles).toEqual(['admin']);
+    }
+  });
+});
+
+describe('an admin', () => {
+  it('gives roles to others, and takes them away', async () => {
+    const { ana, iva, member, tools, clock, grants } = await team();
+    const { iva: memberId } = member;
+    await appoint(await ana(), { memberId, ...TRUSTED }, tools);
+    await appoint(await ana(), { memberId, ...STEWARD }, tools);
+    expect((await iva()).standing.roles.toSorted()).toEqual(['steward', 'trusted']);
+    expect((await iva()).standing.stewardOf).toEqual(['elena']);
+
+    clock.advance(1);
+    await dismiss(await ana(), { memberId, ...STEWARD }, tools);
+    expect((await iva()).standing).toMatchObject({ roles: ['trusted'], stewardOf: [] });
+    expect((await grants(memberId)).every(({ by }) => by === member.ana)).toBe(true);
+    const again = dismiss(await ana(), { memberId, ...STEWARD }, tools);
+    await expect(again).rejects.toMatchObject({ code: 'not_found' });
+  });
+
+  it('takes nobody into our team who has no app', async () => {
+    const { ana, member, sessions, addApp, iva, tools, roles } = await team();
+    const wanted = { memberId: member.iva, ...MODERATOR };
+    await expect(appoint(await ana(), wanted, tools)).rejects.toMatchObject({ code: 'conflict' });
+    await addApp(sessions.iva);
+    await appoint(await ana(), wanted, tools);
+    expect(await roles(iva)).toEqual(['moderator']);
+  });
+
+  it('changes nothing about themselves', async () => {
+    const { ana, member, tools } = await team();
+    const own: RoleOfMember = { memberId: member.ana, ...ADMIN };
+    await expect(appoint(await ana(), own, tools)).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(dismiss(await ana(), own, tools)).rejects.toMatchObject({ code: 'forbidden' });
+  });
+
+  it('hears that somebody is not there', async () => {
+    const { ana, tools } = await team();
+    const nobody = { memberId: randomUUID(), ...TRUSTED };
+    await expect(appoint(await ana(), nobody, tools)).rejects.toMatchObject({ code: 'not_found' });
+    await expect(dismiss(await ana(), nobody, tools)).rejects.toMatchObject({ code: 'not_found' });
+  });
+
+  it('cannot use what they were allowed a moment ago', async () => {
+    const { ana, member, tools, takeBack } = await team();
+    const before = await ana();
+    await takeBack(EMAIL, `${PASSWORD} и още`);
+    const wanted = { memberId: member.iva, ...TRUSTED };
+    await expect(appoint(before, wanted, tools)).rejects.toMatchObject({ code: 'forbidden' });
+  });
+
+  it('stays, when two of them dismiss each other in the same moment', async () => {
+    const { ana, iva, member, sessions, addApp, tools, roles } = await team();
+    await addApp(sessions.iva);
+    await appoint(await ana(), { memberId: member.iva, ...ADMIN }, tools);
+    const [both, other] = await Promise.all([ana(), iva()]);
+    const ends = await Promise.allSettled([
+      dismiss(both, { memberId: member.iva, ...ADMIN }, tools),
+      dismiss(other, { memberId: member.ana, ...ADMIN }, tools),
+    ]);
+    expect(ends.map(({ status }) => status).toSorted()).toEqual(['fulfilled', 'rejected']);
+    expect([...(await roles(ana)), ...(await roles(iva))]).toEqual(['admin']);
+  });
+});
+
+it('gives nobody else the power to appoint', async () => {
+  const { ana, iva, member, sessions, addApp, tools } = await team();
+  await addApp(sessions.iva);
+  const wanted = { memberId: member.ana, ...TRUSTED };
+  await expect(appoint(await iva(), wanted, tools)).rejects.toMatchObject({ code: 'forbidden' });
+  await appoint(await ana(), { memberId: member.iva, ...MODERATOR }, tools);
+  await expect(appoint(await iva(), wanted, tools)).rejects.toMatchObject({ code: 'forbidden' });
+  await expect(dismiss(await iva(), wanted, tools)).rejects.toMatchObject({ code: 'forbidden' });
+});

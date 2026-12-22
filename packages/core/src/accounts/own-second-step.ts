@@ -62,6 +62,7 @@ export async function confirmApp(
     if (count === 0) throw new Refusal('not_found');
     await tx.recoveryCode.createMany({ data });
     await tx.session.deleteMany({ where: { memberId, id: { not: session } } });
+    await tx.session.updateMany({ where: { id: session }, data: { bothSteps: true } });
     await notify(tx, memberId, 'app_added', now);
   });
   return { recoveryCodes };
