@@ -1,8 +1,10 @@
 import { answerProof, tellOfNewPassword } from '@rodnapamet/core/accounts/letters';
+import { sendPhoneCode } from '@rodnapamet/core/accounts/texts';
 import type { Clock } from '@rodnapamet/core/clock';
 import { acknowledge, handOver } from '@rodnapamet/core/contact';
 import type { FileStore } from '@rodnapamet/core/files';
 import type { Post } from '@rodnapamet/core/mail';
+import type { Sms } from '@rodnapamet/core/sms';
 import type { Database, DeliveredEvent, EventName } from '@rodnapamet/db';
 
 /** Somebody who wants to know when certain things have happened, and does something about them. */
@@ -20,10 +22,11 @@ export interface Consumer {
 export interface Tools {
   readonly files: FileStore;
   readonly post: Post;
+  readonly sms: Sms;
   readonly clock: Clock;
   /** The mailbox that the team reads. */
   readonly teamMailbox: string;
-  /** Signs the links in letters. The site knows it too. */
+  /** Signs the links in letters and makes the codes in text messages. The site knows it too. */
   readonly linkSecret: string;
   /** The address of the site, without a slash at the end. */
   readonly siteUrl: string;
@@ -57,5 +60,10 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'tell-of-new-password',
     events: ['password.changed'],
     handle: ({ about }, context) => tellOfNewPassword(about, context),
+  },
+  {
+    name: 'send-phone-code',
+    events: ['phone_code.asked'],
+    handle: ({ about }, context) => sendPhoneCode(about, context),
   },
 ];

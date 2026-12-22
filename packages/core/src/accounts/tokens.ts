@@ -1,3 +1,4 @@
+import { ACCOUNT_LIMITS } from '@rodnapamet/contracts';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /** Whoever has it is signed in, so it cannot be guessed, and only its hash is kept. */
@@ -46,6 +47,28 @@ export function isLinkOf(secret: string, wish: Wish, token: string): boolean {
 const bytesOf = (id: string) => Buffer.from(id.replaceAll('-', ''), 'hex');
 
 const signature = (secret: string, { id, purpose, email, createdAt }: Wish) =>
-  createHmac('sha256', secret)
-    .update(JSON.stringify([purpose, id, email, createdAt.getTime()]))
-    .digest();
+  seal(secret, [purpose, id, email, createdAt.getTime()]);
+
+/** Somebody says that a telephone is theirs, as the database keeps it. */
+export interface Call {
+  readonly id: string;
+  readonly phone: string;
+  readonly createdAt: Date;
+}
+
+/**
+ * The code for a text message. Like the token of a link it is calculated from the whole wish and kept
+ * nowhere. It is short enough to type, so whoever checks it has to count the tries.
+ */
+export const codeFor = (secret: string, { id, phone, createdAt }: Call): string =>
+  String(
+    seal(secret, ['phone_code', id, phone, createdAt.getTime()]).readUIntBE(0, 6) %
+      10 ** ACCOUNT_LIMITS.code,
+  ).padStart(ACCOUNT_LIMITS.code, '0');
+
+export const isCodeFor = (secret: string, call: Call, given: string): boolean =>
+  timingSafeEqual(hashOfToken(given), hashOfToken(codeFor(secret, call)));
+
+/** The first part says what the seal is for, so that one for this never does for that. */
+const seal = (secret: string, parts: readonly (string | number)[]) =>
+  createHmac('sha256', secret).update(JSON.stringify(parts)).digest();

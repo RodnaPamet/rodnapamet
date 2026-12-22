@@ -17,6 +17,7 @@ import * as region from '../app/[locale]/oblast/[slug]/page.tsx';
 import * as home from '../app/[locale]/page.tsx';
 import * as creed from '../app/[locale]/veruyu/page.tsx';
 import * as supporters from '../app/[locale]/saratnitsi/page.tsx';
+import * as phone from '../app/[locale]/vhod-s-telefon/page.tsx';
 import * as reminder from '../app/[locale]/zabravena-tayna-duma/page.tsx';
 import { routing } from '../src/i18n/routing.ts';
 import { visit } from './root-params.ts';
@@ -130,6 +131,7 @@ describe('the other pages', () => {
     [contact, 'Пиши ни', '/pishi-ni', 'Write to us', '/en/write-to-us'],
     [supporters, 'Съратници', '/saratnitsi', 'Companions', '/en/companions'],
     [privacy, 'Лични данни', '/lichni-danni', 'Personal data', '/en/privacy'],
+    [phone, 'Вход с телефон', '/vhod-s-telefon', 'Sign in by phone', '/en/sign-in-by-phone'],
     [
       reminder,
       'Забравена тайна дума',

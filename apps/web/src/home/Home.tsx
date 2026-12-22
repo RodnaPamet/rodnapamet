@@ -104,9 +104,7 @@ export function Home() {
       <Stripe tone="red" id="Register">
         {account('signUp.title')}
       </Stripe>
-      <Parchment>
-        <Account way="signUp" />
-      </Parchment>
+      <SignUp />
 
       <Stripe tone="green" id="App">
         {t('app.title')}
@@ -178,6 +176,20 @@ function SignIn() {
       <p>
         <a href={addressOf('/zabravena-tayna-duma', locale)}>{t('forgotten')}</a>
       </p>
+      <p>
+        <a href={addressOf('/vhod-s-telefon', locale)}>{t('phone')}</a>
+      </p>
+    </Parchment>
+  );
+}
+
+function SignUp() {
+  const t = useTranslations('home.signUp');
+  const phone = addressOf('/vhod-s-telefon', useLocale());
+  return (
+    <Parchment>
+      <Account way="signUp" />
+      <p>{t.rich('phone', { phone: linkTo(phone) })}</p>
     </Parchment>
   );
 }

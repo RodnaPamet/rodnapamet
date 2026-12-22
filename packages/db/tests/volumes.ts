@@ -17,8 +17,9 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
   member: {
     rows: 100_000,
     why: 'The accounts of the plan.',
-    sql: `INSERT INTO member (id, created_at, email, language)
+    sql: `INSERT INTO member (id, created_at, email, phone, language)
       SELECT pg_temp.member(n), now() - interval '1 year' * n / $1, 'name' || n || '@example.org',
+        CASE WHEN n % 3 = 0 THEN '+35988' || lpad(n::text, 7, '0') END,
         CASE WHEN n % 5 = 0 THEN 'en' ELSE 'bg' END::language
       FROM generate_series(1, $1::integer) AS n`,
   },
@@ -46,6 +47,14 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
     sql: `INSERT INTO address_proof (id, created_at, purpose, email, password_hash, language, answered_at)
       SELECT pg_temp.new_id(n), at, 'new_account', 'new' || n || '@example.org',
         '$argon2id$v=19$m=47104,t=1,p=1$' || md5(n::text) || '$' || md5(n::text), 'bg', at
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT now() - interval '1 day' * (1 - n / $1::float) AS at) AS moment`,
+  },
+  phone_code: {
+    rows: 2000,
+    why: 'A bit more than the codes of a day, of which at most 60 are sent in an hour.',
+    sql: `INSERT INTO phone_code (id, created_at, phone, language, sent_at)
+      SELECT pg_temp.new_id(n), at, '+35989' || lpad(n::text, 7, '0'), 'bg', at
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT now() - interval '1 day' * (1 - n / $1::float) AS at) AS moment`,
   },

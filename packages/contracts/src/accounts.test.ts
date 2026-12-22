@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { confirmSignUp, setNewPassword, signIn, signInWithApp, signUp } from './accounts.ts';
+import {
+  askForCode,
+  confirmSignUp,
+  setNewPassword,
+  signIn,
+  signInWithApp,
+  signInWithCode,
+  signUp,
+} from './accounts.ts';
 
 const WISH = {
   id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b',
@@ -40,6 +48,33 @@ describe('a password', () => {
 describe('the end of a link', () => {
   it.each(['', TOKEN.slice(1), `${TOKEN}A`, `${TOKEN.slice(1)}=`])('is not "%s"', (token) => {
     expect(confirmSignUp.body.safeParse({ token, password: 'x' }).success).toBe(false);
+  });
+});
+
+describe('a telephone number', () => {
+  const wish = (phone: string) => ({ id: WISH.id, phone, language: 'bg' });
+
+  it('arrives in one way, however it was typed', () => {
+    expect(askForCode.body.parse(wish('088 123 4567'))).toEqual(wish('+359881234567'));
+  });
+
+  it.each(['', '02 123 4567', '+49 151 23456789', `088${' '.repeat(40)}1234567`])(
+    'is refused if no code can go there: "%s"',
+    (phone) => {
+      expect(askForCode.body.safeParse(wish(phone)).success).toBe(false);
+    },
+  );
+});
+
+describe('a code', () => {
+  const given = (code: string) => signInWithCode.body.safeParse({ id: WISH.id, code });
+
+  it('may have gaps', () => {
+    expect(given(' 012 345 ').data?.code).toBe('012345');
+  });
+
+  it.each(['', '12345', '1234567', '12345a', '12345٣'])('is not "%s"', (code) => {
+    expect(given(code).success).toBe(false);
   });
 });
 

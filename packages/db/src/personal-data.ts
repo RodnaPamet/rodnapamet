@@ -85,6 +85,14 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'An address that somebody gave to sign up or to choose a new password. Gone after a day.',
   },
+  phone_code: {
+    personal: true,
+    member: 'phone',
+    exported: false,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'A telephone number that somebody gave to sign in. Gone when the code is used, or after a day.',
+  },
   rate_limit: {
     personal: false,
     why: 'Holds counters under a keyed hash, which leads to nobody, and is emptied within hours.',

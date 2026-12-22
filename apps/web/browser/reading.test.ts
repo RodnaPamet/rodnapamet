@@ -103,7 +103,8 @@ test.describe('without JavaScript', () => {
     await expect(page).toHaveURL(PAGES.creed.bg);
   });
 
-  for (const type of ['contact', 'reminder', 'confirm', 'new-password', 'profile'] as const) {
+  const forms = ['contact', 'phone', 'reminder', 'confirm', 'new-password', 'profile'] as const;
+  for (const type of forms) {
     test(`${type} says that it needs JavaScript, and where to write instead`, async ({ page }) => {
       await page.goto(PAGES[type].bg);
       const words = await page.getByRole('main').innerText();

@@ -164,7 +164,9 @@ export function openDeliveries(system: PrismaClient): Deliveries {
       await system.contactMessage.deleteMany({
         where: { createdAt: { lt: before(MESSAGE_DAYS) } },
       });
-      await system.addressProof.deleteMany({ where: { createdAt: { lt: before(PROOF_DAYS) } } });
+      const oldProof = { createdAt: { lt: before(PROOF_DAYS) } };
+      await system.addressProof.deleteMany({ where: oldProof });
+      await system.phoneCode.deleteMany({ where: oldProof });
       await system.session.deleteMany({ where: { expiresAt: { lt: now } } });
       await system.idempotencyKey.deleteMany({ where: { expiresAt: { lt: now } } });
       await system.rateLimit.deleteMany({ where: { resetsAt: { lt: now } } });

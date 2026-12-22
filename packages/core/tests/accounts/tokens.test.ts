@@ -1,11 +1,14 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
+  codeFor,
   hashOfToken,
   idInLink,
+  isCodeFor,
   isLinkOf,
   linkToken,
   newSessionToken,
+  type Call,
   type Wish,
 } from '../../src/accounts/tokens.ts';
 
@@ -57,5 +60,43 @@ describe('the token in a link', () => {
   ])('is worth nothing %s', (_, wrong) => {
     expect(isLinkOf(secret, wish, wrong)).toBe(false);
     expect(idInLink(wrong)).toMatch(/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/u);
+  });
+});
+
+describe('the code in a text message', () => {
+  const secret = randomBytes(16).toString('hex');
+  const call: Call = {
+    id: randomUUID(),
+    phone: '+359881234567',
+    createdAt: new Date('2027-03-01T08:00:00Z'),
+  };
+  const others = Array.from({ length: 300 }, () => codeFor(secret, { ...call, id: randomUUID() }));
+
+  it('has six digits, also when it begins with zeros', () => {
+    for (const code of others) expect(code).toMatch(/^\d{6}$/u);
+    expect(others.some((code) => code.startsWith('0'))).toBe(true);
+  });
+
+  it('is hardly ever the same twice', () => {
+    expect(new Set(others).size).toBeGreaterThan(295);
+  });
+
+  it('is right for the telephone that waits for it', () => {
+    expect(isCodeFor(secret, call, codeFor(secret, call))).toBe(true);
+  });
+
+  // By chance one in a million is right, so each case tries a few.
+  it.each<[string, (time: number) => [string, Call]]>([
+    ['another wish', () => [secret, { ...call, id: randomUUID() }]],
+    ['another telephone', (n) => [secret, { ...call, phone: `+35988765432${n}` }]],
+    ['another time', (n) => [secret, { ...call, createdAt: new Date(n) }]],
+    ['another server', () => [randomUUID(), call]],
+  ])('is wrong for %s', (_, change) => {
+    const right = codeFor(secret, call);
+    expect([1, 2, 3].every((time) => isCodeFor(...change(time), right))).toBe(false);
+  });
+
+  it.each(['', '12345', 'abcdef'])('is not "%s"', (given) => {
+    expect(isCodeFor(secret, call, given)).toBe(false);
   });
 });

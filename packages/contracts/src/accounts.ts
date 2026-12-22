@@ -1,7 +1,7 @@
 import { MOST_SESSIONS, PASSWORD_LENGTH } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
-import { emailAddress, language, line } from './fields.ts';
+import { ACCOUNT_LIMITS, emailAddress, language, line, mobileNumber } from './fields.ts';
 
 const done = z.object({});
 /** Made by the sender. The same request sent again, after an answer got lost, counts once. */
@@ -12,10 +12,19 @@ const newPassword = z.string().min(PASSWORD_LENGTH.min).max(PASSWORD_LENGTH.max)
 const password = z.string().min(1).max(PASSWORD_LENGTH.max);
 /** From the link in a letter. It stands behind the # of the address, which browsers send nowhere. */
 const linkToken = z.string().regex(/^[\w-]{64}$/u);
+/** From the text message. Telephones show it in two groups, and so do people type it. */
+const code = z
+  .string()
+  .max(20)
+  .overwrite((text) => text.replaceAll(/\s/gu, ''))
+  .regex(new RegExp(`^\\d{${ACCOUNT_LIMITS.code}}$`, 'u'));
+/** What the telephone is called, for the list of devices. */
+const device = line(100);
 
 /*
- * No answer here tells whether an address has an account. The first two always say the same, and the
- * rest is in a letter to that address.
+ * No answer here tells whether an address or a telephone has an account. The first two always say the
+ * same, and the rest is in a letter to that address. A code opens an account if there is none, so with
+ * telephones there is nothing to tell.
  */
 
 export const signUp = defineContract({
@@ -66,12 +75,34 @@ export const signInWithApp = defineContract({
   method: 'POST',
   path: '/api/v1/app-sessions',
   summary: 'Signs a telephone in. The app sends the token with each request, as a Bearer token',
-  body: z.object({
-    email: emailAddress(),
-    password,
-    /** What the telephone is called, for the list of devices. */
-    device: line(100),
-  }),
+  body: z.object({ email: emailAddress(), password, device }),
+  response: z.object({ token: z.string() }),
+  status: 201,
+});
+
+export const askForCode = defineContract({
+  method: 'POST',
+  path: '/api/v1/phone-codes',
+  summary: 'Asks for a code to sign in with a telephone number. It comes as a text message',
+  body: z.object({ id, phone: mobileNumber(), language: language() }),
+  response: z.object({ id }),
+  status: 202,
+});
+
+export const signInWithCode = defineContract({
+  method: 'POST',
+  path: '/api/v1/phone-codes/confirmations',
+  summary: 'Signs this browser in with the code, and opens an account if the number has none',
+  body: z.object({ id, code }),
+  response: done,
+  status: 201,
+});
+
+export const signInWithCodeInApp = defineContract({
+  method: 'POST',
+  path: '/api/v1/app-sessions/with-code',
+  summary: 'Signs a telephone in with the code, and opens an account if the number has none',
+  body: z.object({ id, code, device }),
   response: z.object({ token: z.string() }),
   status: 201,
 });
@@ -124,4 +155,6 @@ export type AccountWish = z.output<typeof signUp.body>;
 export type NewPasswordWish = z.output<typeof askForNewPassword.body>;
 export type LinkAndPassword = z.output<typeof confirmSignUp.body>;
 export type Credentials = z.output<typeof signIn.body>;
+export type CodeWish = z.output<typeof askForCode.body>;
+export type PhoneCode = z.output<typeof signInWithCode.body>;
 export type OpenSession = z.output<typeof listSessions.response>['sessions'][number];

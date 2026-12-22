@@ -130,6 +130,8 @@ model Member {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   /// In small letters, and proved by a letter that arrived. Not everybody has one.
   email     String?  @unique
+  /// As in +359881234567, and proved by a code that arrived. Everybody has at least one of the two.
+  phone     String?  @unique
   /// Of our letters.
   language  Language
 
@@ -194,6 +196,23 @@ model AddressProof {
   @@index([createdAt])
   @@index([email, answeredAt])
   @@map("address_proof")
+}
+
+/// Somebody says that a telephone is theirs. Whoever has the code from our text message is right.
+model PhoneCode {
+  /// Made by the sender, so that a request that is sent twice counts once.
+  id        String    @id @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  phone     String
+  /// Of the message, and of the account if there is none yet.
+  language  Language
+  sentAt    DateTime? @map("sent_at") @db.Timestamptz(3)
+  /// How often somebody has typed a code for it. A short code allows only a few.
+  tries     Int       @default(0)
+
+  @@index([createdAt])
+  @@index([phone])
+  @@map("phone_code")
 }
 
 enum SessionKind {
