@@ -2,7 +2,7 @@ import { aboutPerson, defineContract, Refusal, type ErrorBody } from '@rodnapame
 import { VISITOR, type Member, type Viewer } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { EVERYONE, MEMBERS } from './access.ts';
+import { EVERYONE, MEMBERS, WATCHERS } from './access.ts';
 import { createKernel, type Ledger } from './kernel.ts';
 import { perHour, perMinute } from './rate-limit.ts';
 import type { LogRecord } from '@rodnapamet/core/log';
@@ -13,7 +13,10 @@ let viewer: Viewer;
 let records: LogRecord[];
 let ledger: { [K in keyof Ledger]: ReturnType<typeof vi.fn<Ledger[K]>> };
 
+let hasPassword: boolean;
+
 const defineRoute = createKernel({
+  mayEnter: () => hasPassword,
   viewerOf: () => Promise.resolve(viewer),
   ledger: () => ledger,
   secret: () => 'secret of the test',
@@ -22,6 +25,7 @@ const defineRoute = createKernel({
 
 beforeEach(() => {
   viewer = VISITOR;
+  hasPassword = true;
   records = [];
   work.mockClear();
   ledger = {
@@ -111,6 +115,29 @@ describe('a request that is right', () => {
     const answer = await send(route, { body: { name: 'Бов' } });
     expect(answer).toMatchObject({ status: 201 });
     expect(answer.body).toEqual({ id: 1, name: 'Бов' });
+  });
+});
+
+describe('a site behind a password', () => {
+  beforeEach(() => {
+    hasPassword = false;
+  });
+
+  it('does no work for whoever does not have it', async () => {
+    const answer = await send(rename, { body: { name: 'Бов' } });
+    expect(answer.status).toBe(401);
+    expect(ledger.count).not.toHaveBeenCalled();
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it('still answers the machines that watch over it', async () => {
+    const watched = defineRoute({
+      contract: renameVillage,
+      access: WATCHERS,
+      rateLimit: perMinute(5),
+      handler: work,
+    });
+    expect(await send(watched, { body: { name: 'Бов' } })).toMatchObject({ status: 200 });
   });
 });
 

@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Builds both images, starts them with an empty database as a hosting company would, and checks that
+# they work together. It leaves the images behind, named after the version, and nothing else.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# When the last change was made, and which one it is.
+VERSION=$(TZ=UTC git log -1 --date=format-local:%Y-%m-%d.%H%M --format=%cd.%h --abbrev=7)
+export VERSION
+for name in ADMIN OWNER APP SYSTEM STAGING; do
+  export "${name}_PASSWORD=$(openssl rand -hex 16)"
+done
+RATE_LIMIT_SECRET=$(openssl rand -hex 32) FILES_SECRET_ACCESS_KEY=$(openssl rand -hex 16)
+export RATE_LIMIT_SECRET FILES_SECRET_ACCESS_KEY
+
+for image in site worker; do
+  docker buildx build --quiet --load --file deploy/Dockerfile --target "$image" \
+    --build-arg VERSION="$VERSION" --tag "rodnapamet-$image:$VERSION" .
+done
+
+try() { docker compose --progress quiet --file deploy/compose.yaml "$@"; }
+
+finish() {
+  local result=$?
+  [[ $result -eq 0 ]] || try logs --no-color --tail=40 >&2
+  try down --volumes --timeout=10 >/dev/null 2>&1
+  exit $result
+}
+trap finish EXIT
+
+fail() {
+  echo "$1" >&2
+  exit 1
+}
+
+try up --detach
+site=http://$(try port site 3000)
+
+# Which status an address answers with, and "ask" with the password.
+status() { curl --silent --noproxy '*' --output /dev/null --write-out '%{http_code}' "$@"; }
+ask() { curl --silent --noproxy '*' --fail --user "anyone:$STAGING_PASSWORD" "$@"; }
+
+for _ in {1..60}; do
+  [[ $(status "$site/api/v1/ready") == 200 ]] && break
+  sleep 0.5
+done
+[[ $(status "$site/api/v1/ready") == 200 ]] || fail 'The site is not ready.'
+ask "$site/api/v1/health" | grep --quiet --fixed-strings "\"$VERSION\"" ||
+  fail 'The site does not know its version.'
+[[ $(status "$site/") == 401 ]] || fail 'The site is open without its password.'
+ask "$site/" | grep --quiet '<html[^>]* lang="bg"' || fail 'The page in Bulgarian is missing.'
+ask "$site/en" | grep --quiet '<html[^>]* lang="en"' || fail 'The page in English is missing.'
+
+# Shrinking a picture needs a program of its own, which is easily lost on the way into an image. Without
+# it the site answers with the whole picture.
+picture=$(try exec site sh -c 'cd apps/web/.next && find static/media -name "*.webp" | head -n 1')
+size() { ask --header 'accept: image/webp' --output /dev/null --write-out '%{size_download}' "$1"; }
+whole=$(size "$site/_next/$picture")
+small=$(size "$site/_next/image?url=%2F_next%2F${picture//\//%2F}&w=32&q=75")
+[[ $small -gt 0 && $small -lt $whole ]] || fail 'The site cannot shrink a picture.'
+
+# Every deployment runs this again, and then there is nothing to do.
+try run --rm set-up || fail 'The database cannot be set up a second time.'
+
+try stop --timeout=10 site worker
+for program in site worker; do
+  code=$(docker inspect --format '{{.State.ExitCode}}' "$(try ps --all --quiet "$program")")
+  # 143 is how a program ends that was asked to and has nothing left to do.
+  [[ $code == 0 || $code == 143 ]] || fail "The $program did not end by itself, but with $code."
+done
+echo "Both images of $VERSION work together."

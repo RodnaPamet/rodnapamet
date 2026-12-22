@@ -8,6 +8,8 @@ import type { Log } from '@rodnapamet/core/log';
 
 /** What the kernel needs from the rest of the server. Tests give it simpler ones. */
 export interface Ports {
+  /** Whether the request has the password, if the site is behind one. */
+  readonly mayEnter: (request: Request) => boolean;
   readonly viewerOf: (request: Request) => Promise<Viewer>;
   readonly ledger: () => Ledger;
   /** Makes the names of counters useless to whoever reads them. */
@@ -110,6 +112,7 @@ async function answer<C extends Contract, V extends Viewer>(
   requestId: string,
 ): Promise<Outcome> {
   const { contract, access, rateLimit, handler, maxBytes = 100_000 } = declaration;
+  if (!access.isOutsideTheWall && !ports.mayEnter(request)) throw new Refusal('unauthenticated');
   const viewer = await ports.viewerOf(request);
   await count(ports, contract, rateLimit, viewer, request);
   if (!access.admits(viewer)) {

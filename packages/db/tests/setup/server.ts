@@ -1,11 +1,8 @@
-import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import pg from 'pg';
 import type { TestProject } from 'vitest/node';
+import { setUp } from '../../src/set-up.ts';
 
-const PACKAGE = path.join(import.meta.dirname, '../..');
 /** The address that "pnpm db:start" serves. */
 const LOCAL = 'postgres://postgres@127.0.0.1:54329/postgres';
 
@@ -30,12 +27,11 @@ export default async function setup(project: TestProject) {
       { cause: error },
     );
   }
-  await admin.query(readFileSync(path.join(PACKAGE, 'prisma/roles.sql'), 'utf8'));
-  await admin.query(`CREATE DATABASE ${template} OWNER rodnapamet_owner`);
-  execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], {
-    cwd: PACKAGE,
-    env: { ...process.env, OWNER_DATABASE_URL: urlFor(adminUrl, template, 'rodnapamet_owner') },
-    stdio: 'pipe',
+  await setUp({
+    admin: adminUrl,
+    owner: urlFor(adminUrl, template, 'rodnapamet_owner'),
+    app: urlFor(adminUrl, template, 'rodnapamet_app'),
+    system: urlFor(adminUrl, template, 'rodnapamet_system'),
   });
   project.provide('adminUrl', adminUrl);
   project.provide('template', template);

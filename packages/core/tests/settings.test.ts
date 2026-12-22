@@ -137,6 +137,22 @@ describe('a server', () => {
     ]);
   });
 
+  it('keeps everybody out who has no password, if it is a test site', () => {
+    const withPassword = (STAGING_PASSWORD?: string) => () =>
+      siteSettings({ ...ALL, ...(STAGING_PASSWORD !== undefined && { STAGING_PASSWORD }) });
+
+    expect(withPassword()().stagingPassword).toBeUndefined();
+    expect(withPassword(PASSWORD)().stagingPassword).toBe(PASSWORD);
+    for (const bad of ['', ' ', PASSWORD.slice(0, 15), `${PASSWORD} `, `${PASSWORD}я`]) {
+      expect(problemsOf(withPassword(bad))).toEqual([
+        'STAGING_PASSWORD is not at least 16 plain letters, digits and signs.',
+      ]);
+    }
+    expect(problemsOf(withPassword('changeme-changeme'))).toEqual([
+      'STAGING_PASSWORD has a value that somebody forgot to fill in.',
+    ]);
+  });
+
   it('says what is wrong without repeating a value', () => {
     const environment = { ...ALL, RATE_LIMIT_SECRET: PASSWORD };
 
@@ -148,7 +164,8 @@ describe('a server', () => {
 it('are all explained in docs/settings.md', () => {
   const page = readFileSync(new URL('../../../docs/settings.md', import.meta.url), 'utf8');
 
-  for (const name of Object.keys(DEVELOPMENT)) expect(page).toContain(`| \`${name}\` `);
+  for (const name of [...Object.keys(DEVELOPMENT), 'STAGING_PASSWORD', 'VERSION'])
+    expect(page).toContain(`| \`${name}\` `);
 });
 
 describe('the settings of the worker', () => {

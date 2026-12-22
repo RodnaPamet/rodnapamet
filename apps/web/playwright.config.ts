@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 import { SERVER_SETTINGS } from '@rodnapamet/core/testing';
 
-const SITE = 'http://127.0.0.1:3100';
+const PORT = '3100';
+const SITE = `http://127.0.0.1:${PORT}`;
 
 /** Tests in real browsers, of the site as "pnpm build" made it. docs/browser-tests.md explains them. */
 export default defineConfig({
@@ -29,8 +30,9 @@ export default defineConfig({
     { name: 'webkit-phone', use: devices['iPhone 15'], testIgnore: 'budget.test.ts' },
   ],
   webServer: {
-    command: 'pnpm start --port 3100',
+    command: 'pnpm start',
     url: `${SITE}/api/v1/health`,
-    env: SERVER_SETTINGS,
+    // Next would answer only under this name, and in a container that is the container's own.
+    env: { ...SERVER_SETTINGS, PORT, HOSTNAME: '0.0.0.0' },
   },
 });

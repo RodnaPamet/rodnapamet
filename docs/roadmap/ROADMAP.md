@@ -119,7 +119,7 @@ tooling/
 4. **Postgres is the truth.** Search tables, thumbnails and the graph can be deleted and rebuilt.
 5. **Originals are never altered.** Uploads are kept as received in private storage. The public sees derivatives without location or device data.
 
-**Design targets** (assumptions to size and test against): 100,000 accounts, 5 million person records, 2 million archive items, 1,000 people online at once. "Mid-range phone" means the two test devices named in `docs/devices.md`; "normal traffic" is the figure fixed in 1.10.
+**Design targets** (assumptions to size and test against): 100,000 accounts, 5 million person records, 2 million archive items, 1,000 people online at once. "Mid-range phone" means the two test devices named in `docs/devices.md`; "normal traffic" is 100 people online at once, who ask for about three pages a second.
 
 ## 5. Rules for every step
 
@@ -210,7 +210,7 @@ A ratchet is a repository-wide rule with a recorded baseline that may only get s
 | R16 | Skipped or focused tests | 0 |
 | R17 | Destructive migrations; the previous release's tests must pass on the new schema | 0 |
 | R18 | Every table, bucket and index with personal data registers how it is exported, erased and withdrawn | 100% |
-| R19 | Automatic checks use actions pinned by commit, start read-only, never run on `pull_request_target`, and all feed the `required` job | 0 |
+| R19 | Automatic checks use actions pinned by commit and images pinned by digest, start read-only, never run on `pull_request_target`, and all feed the `required` job | 0 |
 | R20 | Changes to the API that would break an installed app | 0 |
 
 New advisories and expired exemptions open an issue with a 14-day limit. They do not turn unrelated pull requests red.

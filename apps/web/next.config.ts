@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { MEDIA_URL } from './src/media.ts';
@@ -7,6 +8,9 @@ const media = new URL(MEDIA_URL);
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Puts the server and only what it needs into one folder. "pnpm start" and the image run that.
+  output: 'standalone',
+  outputFileTracingRoot: path.join(import.meta.dirname, '../..'),
   // These are TypeScript sources, not built packages.
   transpilePackages: [
     '@rodnapamet/contracts',

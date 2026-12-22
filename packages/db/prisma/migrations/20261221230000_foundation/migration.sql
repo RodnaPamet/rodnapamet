@@ -1,4 +1,4 @@
--- The three roles exist already: prisma/roles.sql creates them, because an owner cannot.
+-- The three roles exist already: scripts/set-up.ts creates them, because an owner cannot.
 -- Nobody has a right here unless a line below gives it.
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO rodnapamet_app, rodnapamet_system;

@@ -38,6 +38,16 @@ jobs:
     expect(excerpts(workflows, { [file]: '- uses: a/b@v1' })).toEqual(['- uses: a/b@v1']);
   });
 
+  it('finds an image that can change under its name', () => {
+    const image = `node:24-slim@sha256:${'a'.repeat(64)}`;
+    const dockerfile = `FROM ${image} AS base\nFROM base AS site\nFROM node:24-slim`;
+    expect(excerpts(workflows, { 'deploy/Dockerfile': dockerfile })).toEqual(['FROM node:24-slim']);
+    const compose = `services:\n  a:\n    image: ${image}\n  b:\n    image: rodnapamet-site:1\n  c:\n    image: postgres:18`;
+    expect(excerpts(workflows, { 'deploy/compose.yaml': compose })).toEqual(['image: postgres:18']);
+    const jobs = `jobs:\n  a:\n    container: ${image}\n  b:\n    container: node:24`;
+    expect(workflow(jobs)).toEqual(['container: node:24']);
+  });
+
   it.each(['pull_request_target', '[push, pull_request_target]', '{ pull_request_target: {} }'])(
     'refuses the trigger %s',
     (trigger) => {
