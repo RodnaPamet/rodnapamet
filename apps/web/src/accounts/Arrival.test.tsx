@@ -80,8 +80,8 @@ describe('whoever comes back from Google or Apple', () => {
       comeWith(brought);
       show(<Arrival />);
       expect((await screen.findByRole('alert')).textContent).toMatch(/не стигна до края/u);
-      const goTo = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
-      expect([goTo('Вход'), goTo('влез с телефона си')]).toEqual(['/#Login', '/vhod-s-telefon']);
+      const door = screen.getByRole('link', { name: 'Вход' });
+      expect(door.getAttribute('href')).toBe('/#Login');
       expect(answers).not.toHaveBeenCalled();
     },
   );

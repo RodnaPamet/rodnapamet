@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { TAKE_BACK_DAYS } from '@rodnapamet/domain';
-import { teachDialogs } from '@rodnapamet/ui/testing';
+import { accessibilityProblems, teachDialogs } from '@rodnapamet/ui/testing';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { show } from '../../tests/show.tsx';
@@ -30,6 +30,7 @@ const account = (own: object = {}) => ({
   email: EMAIL,
   phone: null,
   hasPassword: true,
+  secondStep: null,
   canChangeUntil: '2026-05-24T10:15:00.000Z',
   ...own,
 });
@@ -77,13 +78,14 @@ describe('what a member signs in with', () => {
       ['Имейл', EMAIL, 'Смени'],
       ['Мобилен телефон', 'Няма', 'Добави'],
       ['Тайна дума', 'Избрана', 'Смени'],
+      ['Втора стъпка', 'Изключена', 'Включи'],
     ]);
     expect(screen.getByText(HOW)).toBeDefined();
   });
 
   it('can go away only while something else is left', async () => {
     await open({ phone: NUMBER, hasPassword: false });
-    expect(rows()).toEqual([
+    expect(rows().slice(0, 3)).toEqual([
       ['Имейл', EMAIL, 'Смени', 'Премахни'],
       ['Мобилен телефон', NUMBER, 'Смени', 'Премахни'],
       ['Тайна дума', 'Няма', 'Добави'],
@@ -92,7 +94,7 @@ describe('what a member signs in with', () => {
 
   it('has no password without an address', async () => {
     await open({ email: null, phone: NUMBER, hasPassword: false });
-    expect(rows()).toEqual([
+    expect(rows().slice(0, 3)).toEqual([
       ['Имейл', 'Няма', 'Добави'],
       ['Мобилен телефон', NUMBER, 'Смени'],
       ['Тайна дума', 'Може само заедно с имейл'],
@@ -125,7 +127,7 @@ describe('some time after the sign-in', () => {
     ['a telephone', { email: null, phone: NUMBER, hasPassword: false }, '/vhod-s-telefon'],
   ])('nothing can be changed before a new one, with %s', async (_, own, door) => {
     await open({ ...own, ...later });
-    expect(rows().map(({ length }) => length)).toEqual([2, 2, 2]);
+    expect(rows().map(({ length }) => length)).toEqual([2, 2, 2, 2]);
     expect(screen.queryByRole('button', { name: 'Смени: Имейл' })).toBeNull();
     expect(screen.getByText(/първо влез отново.*15 минути/u)).toBeDefined();
     answer(200);
@@ -224,7 +226,7 @@ describe('a telephone', () => {
   it('can be added, and nobody else hears of it', async () => {
     await open();
     press('Добави: Мобилен телефон');
-    expect(sheet().getByText(/съобщение с код/u)).toBeDefined();
+    expect(sheet().getByText(/код на този номер/u)).toBeDefined();
     expect(sheet().queryByText(/стария номер/u)).toBeNull();
     say('Мобилен телефон', '02 987 65 43');
     submit();
@@ -304,5 +306,201 @@ describe('taking something away', () => {
     fireEvent.click(sheet().getByRole('button', { name: 'Премахни' }));
     expect(await screen.findByRole('button', { name: 'Влез отново' })).toBeDefined();
     expect(isClosed()).toBe(true);
+  });
+});
+
+describe('the second step', () => {
+  const APP = '/api/v1/account/authenticator';
+  const KEY = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const CODES = ['AAAA-BBBB-CCCC-DDDD', 'EEEE-FFFF-GGGG-HHHH'];
+  const toAdd = {
+    key: KEY,
+    address: `otpauth://totp/RodnaPamet:ana?secret=${KEY}`,
+    picture: { size: 29, path: 'M0 0h7v1H0z' },
+  };
+  const isOn = { secondStep: { since: '2026-05-20T09:00:00.000Z', recoveryCodesLeft: 9 } };
+  const yes = (name: string) => {
+    fireEvent.click(sheet().getByRole('button', { name }));
+  };
+  const codesShown = () =>
+    screen.queryAllByText(/^(?:[A-Z]{4}-?){4}$/u).map((one) => one.textContent);
+
+  const codesTitle = () =>
+    screen.findByRole('heading', { name: 'Готово! Запази резервните си кодове' });
+
+  /** The sheet, up to the moment when it asks for the first figures. */
+  const addApp = async () => {
+    await open();
+    press('Включи: Втора стъпка');
+    answer(201, toAdd);
+    yes('Напред');
+    await sheet().findByRole('img', { name: 'QR код' });
+  };
+
+  it('begins with a picture, a link and a key for the app', async () => {
+    await open();
+    press('Включи: Втора стъпка');
+    expect(sheet().getByText(/Google Authenticator/u)).toBeDefined();
+    expect(sheet().getByText(/другите си устройства/u)).toBeDefined();
+    answer(201, toAdd);
+    yes('Напред');
+    const picture = await sheet().findByRole('img');
+    expect(picture.getAttribute('viewBox')).toBe('-4 -4 37 37');
+    expect(picture.querySelector('path')?.getAttribute('d')).toBe(toAdd.picture.path);
+    expect(sheet().getByRole('link').getAttribute('href')).toBe(toAdd.address);
+    expect(sheet().getByText('ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567')).toBeDefined();
+    expect(document.activeElement).toBe(picture.parentElement);
+    expect(await accessibilityProblems(screen.getByRole('dialog'))).toEqual([]);
+  });
+
+  it('is on after the first figures, and shows the recovery codes', async () => {
+    await addApp();
+    say('Цифри от приложението', '123456');
+    answer(200, { recoveryCodes: CODES });
+    answer(200, account(isOn));
+    submit();
+    const title = await codesTitle();
+    expect(document.activeElement).toBe(title);
+    expect(isClosed()).toBe(true);
+    expect(codesShown()).toEqual(CODES);
+    expect(asked().slice(0, 2)).toEqual([[`POST ${APP}`], [`PUT ${APP}`, { code: '123456' }]]);
+    await waitFor(() => {
+      expect(rows()[3]).toEqual([
+        'Втора стъпка',
+        'Включена на 20 май 2026 г.',
+        'Резервни кодове: 9',
+        'Нови кодове',
+        'Изключи',
+      ]);
+    });
+    const print = vi.spyOn(window, 'print').mockReturnValue();
+    press('Отпечатай');
+    expect(print).toHaveBeenCalledOnce();
+  });
+
+  it('says when the figures are wrong, and asks for others', async () => {
+    await addApp();
+    say('Цифри от приложението', '123456');
+    answer(400, { error: { fields: ['body.code'] } });
+    submit();
+    await sheet().findByText(/Кодът не е верен/u);
+    expect(document.activeElement).toBe(sheet().getByLabelText('Цифри от приложението'));
+    expect(isClosed()).toBe(false);
+  });
+
+  it.each([
+    [404, /Започни отначало/u],
+    [500, /Не успяхме/u],
+  ])('stays as it was when the figures come back with %i', async (status, words) => {
+    await addApp();
+    say('Цифри от приложението', '123456');
+    answer(status);
+    submit();
+    expect((await sheet().findByRole('alert')).textContent).toMatch(words);
+  });
+
+  it('can be tried again when no picture came', async () => {
+    await open();
+    press('Включи: Втора стъпка');
+    answer(500);
+    yes('Напред');
+    expect(await sheet().findByText('Не успяхме. Опитай пак.')).toBeDefined();
+    answer(201, toAdd);
+    yes('Напред');
+    expect(await sheet().findByRole('img')).toBeDefined();
+  });
+
+  it('is asked for once at a time', async () => {
+    await open();
+    press('Включи: Втора стъпка');
+    answers.mockReturnValueOnce(new Promise(() => undefined));
+    yes('Напред');
+    yes('Един момент…');
+    expect(asked()).toHaveLength(1);
+  });
+
+  it('sends its first figures once at a time', async () => {
+    await addApp();
+    say('Цифри от приложението', '123456');
+    answers.mockReturnValueOnce(new Promise(() => undefined));
+    submit();
+    submit();
+    expect(asked()).toHaveLength(2);
+  });
+
+  it.each([
+    [401, { canChangeUntil: null }, 'Влез отново'],
+    [409, isOn, 'Изключи: Втора стъпка'],
+  ])('shows how things are now when it can not begin: %i', async (status, now, button) => {
+    await open();
+    press('Включи: Втора стъпка');
+    answer(status);
+    answer(200, account(now));
+    yes('Напред');
+    expect(await screen.findByRole('button', { name: button })).toBeDefined();
+    expect(isClosed()).toBe(true);
+  });
+
+  it('waits for a new sign-in if the figures come too late', async () => {
+    await addApp();
+    say('Цифри от приложението', '123456');
+    answer(401);
+    answer(200, account({ canChangeUntil: null }));
+    submit();
+    expect(await screen.findByRole('button', { name: 'Влез отново' })).toBeDefined();
+    expect(codesShown()).toEqual([]);
+  });
+
+  it('gives new recovery codes, and takes them away with the app', async () => {
+    await open(isOn);
+    press('Нови кодове: Втора стъпка');
+    expect(sheet().getByText(/Старите кодове вече няма да важат/u)).toBeDefined();
+    answer(201, { recoveryCodes: CODES });
+    answer(200, account(isOn));
+    yes('Нови кодове');
+    const title = await codesTitle();
+    expect(document.activeElement).toBe(title);
+    expect(codesShown()).toEqual(CODES);
+
+    press('Изключи: Втора стъпка');
+    expect(sheet().getByText(/без цифри от приложението/u)).toBeDefined();
+    answer(200);
+    answer(200, account());
+    yes('Изключи');
+    await news(/Втората стъпка е изключена/u);
+    expect(codesShown()).toEqual([]);
+    expect(document.activeElement).toBe(screen.getAllByRole('term')[0]?.closest('[tabindex]'));
+    expect(asked().filter(([what]) => !(what as string).startsWith('GET'))).toEqual([
+      ['POST /api/v1/account/recovery-codes'],
+      [`DELETE ${APP}`],
+    ]);
+  });
+
+  it('notices that another device has turned it off meanwhile', async () => {
+    await open(isOn);
+    press('Нови кодове: Втора стъпка');
+    answer(404);
+    answer(200, account());
+    yes('Нови кодове');
+    expect(await screen.findByText('Изключена')).toBeDefined();
+    expect(isClosed()).toBe(true);
+  });
+
+  it('keeps the codes in sight while something else changes', async () => {
+    await open(isOn);
+    press('Нови кодове: Втора стъпка');
+    answer(201, { recoveryCodes: CODES });
+    answer(200, account(isOn));
+    yes('Нови кодове');
+    await codesTitle();
+    press('Смени: Тайна дума');
+    say('Тайна дума', PASSWORD);
+    say('Повтори тайната дума', PASSWORD);
+    answer(200);
+    answer(200, account(isOn));
+    submit();
+    await news(/Новата тайна дума е избрана/u);
+    expect(codesShown()).toEqual(CODES);
+    expect(await accessibilityProblems(document.body)).toEqual([]);
   });
 });

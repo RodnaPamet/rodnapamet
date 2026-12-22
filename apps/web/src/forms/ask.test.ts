@@ -39,6 +39,17 @@ it.each([
   expect(await ask('POST', '/', {})).toEqual({ outcome });
 });
 
+it('knows a sign-in that only needs a code from an app', async () => {
+  const error = { code: 'second_step', secondStep: { id: '1' } };
+  fetched.mockResolvedValue(Response.json({ error }, { status: 401 }));
+  expect(await ask('POST', '/', {})).toEqual({ outcome: 'notYou', half: '1' });
+});
+
+it('understands a refusal that is not in our words', async () => {
+  fetched.mockResolvedValue(new Response('<html>', { status: 429 }));
+  expect(await ask('POST', '/', {})).toEqual({ outcome: 'tooMany' });
+});
+
 it('names the fields that were wrong', async () => {
   const error = { fields: ['body.email', 'body.password'] };
   fetched.mockResolvedValue(Response.json({ error }, { status: 400 }));

@@ -208,6 +208,58 @@ test('somebody changes their address with a code from the new one', async ({ pag
   expect(await obstacles(page)).toEqual([]);
 });
 
+test('somebody turns on a second step and gets codes for a bad day', async ({ page }) => {
+  const key = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const recoveryCodes = Array.from({ length: 10 }, (_, one) => `AAAA-BBBB-CCCC-DDD${one}`);
+  await answer(page, 'POST', '/account/authenticator', 201, {
+    key,
+    address: `otpauth://totp/RodnaPamet:rada?secret=${key}`,
+    picture: { size: 41, path: 'M0 0h41v41h-41z' },
+  });
+  const figures = await answer(page, 'PUT', '/account/authenticator', 200, { recoveryCodes });
+  await open(page, PAGES.ways.bg);
+  await page.getByRole('button', { name: 'Включи: Втора стъпка' }).click();
+  const sheet = page.getByRole('dialog');
+  expect(await obstacles(page)).toEqual([]);
+  await sheet.getByRole('button', { name: 'Напред' }).click();
+  await expect(sheet.getByRole('img', { name: 'QR код' })).toBeVisible();
+  await expect(sheet).toContainText('ABCD EFGH');
+  expect(await obstacles(page)).toEqual([]);
+  await sheet.getByLabel('Цифри от приложението').fill('012345');
+
+  const secondStep = { since: '2026-12-22T07:00:00.000Z', recoveryCodesLeft: 10 };
+  await answer(page, 'GET', '/account', 200, { ...ACCOUNT, secondStep });
+  await sheet.getByRole('button', { name: 'Включи' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(
+    page.getByRole('heading', { name: 'Готово! Запази резервните си кодове' }),
+  ).toBeFocused();
+  await expect(page.getByRole('main')).toContainText('Включена на 22 декември 2026');
+  for (const code of recoveryCodes) await expect(page.getByText(code)).toBeVisible();
+  expect(figures[0]?.postDataJSON()).toEqual({ code: '012345' });
+  expect(await obstacles(page)).toEqual([]);
+});
+
+test('a sign-in goes on with figures from an app', async ({ page }) => {
+  const id = '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b';
+  await answer(page, 'POST', '/sessions', 401, {
+    error: { code: 'second_step', secondStep: { id } },
+  });
+  const figures = await answer(page, 'POST', '/sessions/second-steps', 201);
+  await open(page, PAGES.home.bg);
+  const signIn = form(page, 'Вход');
+  await signIn.getByLabel('Имейл').fill(EMAIL);
+  await signIn.getByLabel('Тайна дума').fill(WORDS);
+  await signIn.getByLabel('Тайна дума').press('Enter');
+  const field = form(page, 'Втора стъпка').getByLabel('Цифри от приложението');
+  await expect(field).toBeFocused();
+  expect(await obstacles(page)).toEqual([]);
+  await field.fill('012345');
+  await field.press('Enter');
+  await expect(page).toHaveURL(PAGES.profile.bg);
+  expect(figures[0]?.postDataJSON()).toEqual({ id, code: '012345' });
+});
+
 test('nothing can be changed long after the sign-in, before a new one', async ({ page }) => {
   await answer(page, 'GET', '/account', 200, { ...ACCOUNT, canChangeUntil: null });
   const ended = await answer(page, 'DELETE', '/sessions/current', 200);

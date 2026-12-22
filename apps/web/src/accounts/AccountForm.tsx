@@ -9,6 +9,7 @@ import { Done } from '../forms/Done.tsx';
 import { useFirstMistake, useSameId, useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { WAYS, type AccountWay, type Field, type Way } from './account-ways.ts';
+import { SecondStep, type SecondStepProps } from './SecondStep.tsx';
 import { rememberSignedIn } from './signed-in.ts';
 
 interface FieldTexts {
@@ -45,6 +46,7 @@ export function AccountForm({
   language,
   limits,
   next,
+  secondStep,
   onEnd,
   texts,
   children,
@@ -55,6 +57,8 @@ export function AccountForm({
   readonly limits: { readonly email: number; readonly password: { min: number; max: number } };
   /** Where somebody goes who has signed in. */
   readonly next: string;
+  /** For the way that may need more than a password. */
+  readonly secondStep?: SecondStepProps;
   /** Called once there is nothing left to do here, because it is done or needs a new sign-in. */
   readonly onEnd?: (how: 'done' | 'notYou') => void;
   readonly texts: AccountTexts;
@@ -67,6 +71,7 @@ export function AccountForm({
   const link = useLink();
   const [state, setState] = useState<'writing' | 'sending' | 'done' | Refused>('writing');
   const [sentTo, setSentTo] = useState('');
+  const [half, setHalf] = useState<string>();
   const [wrong, setWrong] = useState<Partial<Record<Field, string>>>({});
   const form = useFirstMistake(fields, wrong);
   const idOf = useSameId();
@@ -102,6 +107,10 @@ export function AccountForm({
       return;
     }
     setSentTo(typed.email ?? '');
+    if (answer.outcome === 'notYou' && answer.half) {
+      setHalf(answer.half);
+      return;
+    }
     setState(answer.outcome);
     if (answer.outcome === 'done' || answer.outcome === 'notYou') onEnd?.(answer.outcome);
     if (answer.outcome !== 'done' || signsIn === undefined) return;
@@ -111,14 +120,16 @@ export function AccountForm({
     else if (signsIn) location.assign(next);
   };
 
-  const correctAddress = () => {
-    // The button goes away with the news, so the focus has to move on at once.
+  const beginAgain = () => {
+    // The button goes away with what stands here now, so the focus has to move on at once.
     flushSync(() => {
+      setHalf(undefined);
       setState('writing');
     });
     form.current?.querySelector('input')?.focus();
   };
 
+  if (half && secondStep) return <SecondStep {...secondStep} half={half} onAgain={beginAgain} />;
   if (state === 'done') {
     return (
       <>
@@ -127,7 +138,7 @@ export function AccountForm({
           <p>
             {texts.sentTo} <b>{sentTo}</b>
             <br />
-            <TextButton onClick={correctAddress}>{texts.otherAddress}</TextButton>
+            <TextButton onClick={beginAgain}>{texts.otherAddress}</TextButton>
           </p>
         )}
       </>

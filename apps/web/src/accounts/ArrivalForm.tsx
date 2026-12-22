@@ -14,6 +14,7 @@ import { flushSync } from 'react-dom';
 import { ask, type Refused } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
 import { useFirstMistake } from '../forms/hooks.ts';
+import { SecondStep, type SecondStepProps } from './SecondStep.tsx';
 import { rememberSignedIn } from './signed-in.ts';
 
 const FIELDS = ['code'];
@@ -44,14 +45,20 @@ function takeVisit() {
 export function ArrivalForm({
   to,
   next,
+  door,
+  secondStep,
   texts,
 }: {
   readonly to: { readonly arrive: string; readonly enter: string };
   /** Where somebody goes who has signed in. */
   readonly next: string;
+  /** Where one signs in with something else. */
+  readonly door: string;
+  readonly secondStep: SecondStepProps;
   readonly texts: ArrivalTexts;
 }) {
   const [letter, setLetter] = useState<ProviderAnswer['letter']>(null);
+  const [half, setHalf] = useState<string>();
   const [state, setState] = useState<'writing' | 'sending' | 'done' | Refused>('sending');
   const [wrong, setWrong] = useState<{ readonly code?: string }>({});
   const form = useFirstMistake(FIELDS, wrong);
@@ -69,6 +76,7 @@ export function ArrivalForm({
     if (answer.outcome !== 'done') {
       // A visit counts once, so there is nothing here that somebody could try again.
       const { outcome } = answer;
+      if (outcome === 'notYou') setHalf(answer.half);
       setState(outcome === 'tooMany' || outcome === 'taken' ? outcome : 'gone');
       return;
     }
@@ -101,6 +109,7 @@ export function ArrivalForm({
     if (answer.outcome === 'done') {
       enter();
     } else if (answer.outcome !== 'wrong') {
+      setHalf(answer.half);
       setState(answer.outcome);
     } else {
       const isKnown = answer.fields.includes('code');
@@ -109,6 +118,12 @@ export function ArrivalForm({
     }
   };
 
+  if (half) {
+    const again = () => {
+      location.assign(door);
+    };
+    return <SecondStep {...secondStep} half={half} isLast onAgain={again} />;
+  }
   if (state === 'done') return <Done>{texts.done}</Done>;
   const refused = state !== 'writing' && state !== 'sending' && (
     <Alert tone="error">{texts.refused[state]}</Alert>

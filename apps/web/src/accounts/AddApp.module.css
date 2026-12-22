@@ -1,0 +1,35 @@
+.picture {
+  display: block;
+  width: min(100%, 220px);
+  margin-inline: auto;
+  background: var(--rp-colour-white);
+  shape-rendering: crispedges;
+}
+
+/* Another device can not open an app on the telephone. */
+@media (hover: hover) and (pointer: fine) {
+  .here {
+    display: none;
+  }
+}
+
+.key {
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 1.33em 0 0;
+  font-size: var(--rp-text-lead);
+}
+
+.codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr));
+  gap: 8px 24px;
+  max-width: 30em;
+  margin: 1.33em auto;
+  padding: 0;
+  list-style: none;
+  font-size: var(--rp-text-lead);
+  white-space: nowrap;
+}

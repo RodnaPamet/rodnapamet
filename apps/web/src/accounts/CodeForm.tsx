@@ -7,6 +7,7 @@ import { flushSync } from 'react-dom';
 import { ask, type Refused } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
 import { useFirstMistake, useSameId, useWorks } from '../forms/hooks.ts';
+import { SecondStep, type SecondStepProps } from './SecondStep.tsx';
 import { rememberSignedIn } from './signed-in.ts';
 import { WhoseNumber, type WhoseNumberTexts } from './WhoseNumber.tsx';
 
@@ -57,6 +58,7 @@ export function CodeForm({
   wish,
   longest,
   next,
+  secondStep,
   onEnd,
   texts,
   children,
@@ -73,6 +75,8 @@ export function CodeForm({
   readonly longest: number;
   /** Where somebody goes whom the code has signed in. */
   readonly next?: string;
+  /** For somebody whom the code alone does not sign in. */
+  readonly secondStep?: SecondStepProps;
   /** Called once there is nothing left to do here, because it is done or needs a new sign-in. */
   readonly onEnd?: (how: 'done' | 'notYou') => void;
   readonly texts: CodeTexts;
@@ -82,6 +86,7 @@ export function CodeForm({
   const works = useWorks();
   const [contact, setContact] = useState('');
   const [call, setCall] = useState<Call>();
+  const [half, setHalf] = useState<string>();
   const [state, setState] = useState<'writing' | 'sending' | 'done' | Refused>('writing');
   /** What they last said to the question whose number it is. It is there once our server has asked. */
   const [whose, setWhose] = useState<{ readonly isMine: boolean | undefined }>();
@@ -100,6 +105,8 @@ export function CodeForm({
       if (isAsked) setWhose((said) => said ?? { isMine: undefined });
       else if (isKnown) setWrong({ [field]: texts.wrong[field] });
       setState(isAsked || isKnown ? 'writing' : 'failed');
+    } else if (answer.outcome === 'notYou' && answer.half) {
+      setHalf(answer.half);
     } else if (answer.outcome !== 'done') {
       setState(answer.outcome);
       if (answer.outcome === 'notYou') onEnd?.('notYou');
@@ -113,6 +120,7 @@ export function CodeForm({
       setWrong({});
       setState('writing');
       setWhose(undefined);
+      setHalf(undefined);
       setCall(stage);
     });
     form.current?.querySelector('input')?.focus();
@@ -154,6 +162,12 @@ export function CodeForm({
     if (state !== 'sending') void (call ? enter(call, isMine) : sendContact());
   };
 
+  if (half && secondStep) {
+    const again = () => {
+      turnTo(undefined);
+    };
+    return <SecondStep {...secondStep} half={half} onAgain={again} />;
+  }
   if (state === 'done') return <Done>{texts.done}</Done>;
 
   return (
