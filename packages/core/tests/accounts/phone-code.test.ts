@@ -99,7 +99,7 @@ describe('whoever guesses a code', () => {
       ).rejects.toMatchObject(WRONG);
     }
 
-    expect(await signInWithCode({ id, code }, PHONE, tools)).toHaveProperty('token');
+    expect(await signInWithCode({ id, code }, PHONE, tools)).toMatchObject({ phone: NUMBER });
   });
 
   it('gets nothing after that, not even with the right one', async () => {

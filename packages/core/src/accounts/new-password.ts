@@ -7,11 +7,14 @@ import { refuseEasy } from './password.ts';
 export const wishForPassword = (wish: NewPasswordWish, tools: AccountTools): Promise<void> =>
   askForProof({ ...wish, purpose: 'new_password' }, tools);
 
-/** Whoever knew the old password is signed out everywhere, and so is everybody else. */
+/**
+ * Whoever knew the old password is signed out everywhere, and so is everybody else. Answers with the
+ * address that the link has proved.
+ */
 export async function replacePassword(
   { token, password }: LinkAndPassword,
   tools: AccountTools,
-): Promise<void> {
+): Promise<{ readonly email: string }> {
   const purpose = 'new_password';
   const { id, email } = await openLink(purpose, token, tools);
   refuseEasy(password, email);
@@ -32,4 +35,5 @@ export async function replacePassword(
     await tx.session.deleteMany({ where: { memberId } });
     await emit(tx, { name: 'password.changed', about: memberId });
   });
+  return { email };
 }

@@ -12,7 +12,9 @@ export const POST = defineRoute({
   rateLimitFor: { limit: perHour(10), what: ({ body }) => body.token },
   isSecret: true,
   handler: async ({ body, browser, session }) => {
-    browser.keep(await openAccount(body, { kind: 'web', name: browser.name, session }));
+    const opened = await openAccount(body, { kind: 'web', name: browser.name, session });
+    browser.keep(opened.session);
+    browser.remember(opened.email);
     return {};
   },
 });

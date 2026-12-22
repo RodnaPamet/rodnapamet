@@ -1,3 +1,5 @@
+import type { Task } from '@rodnapamet/contracts/task';
+
 /** What came of a request to our own server, in the words that a page needs. */
 export type Answer =
   | { readonly outcome: 'done'; readonly body: unknown }
@@ -15,15 +17,18 @@ export async function ask(
   to: string,
   content?: object,
 ): Promise<Answer> {
-  try {
-    const response = await fetch(to, {
+  const send = (more?: Record<string, string>) =>
+    fetch(to, {
       method,
       ...(content && {
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', ...more },
         body: JSON.stringify(content),
       }),
       signal: AbortSignal.timeout(20_000),
     });
+  try {
+    let response = await send();
+    if (response.status === TASK_REQUIRED) response = await send(await answerTo(response));
     const outcome = REFUSED[response.status];
     if (outcome) return { outcome };
     const body: unknown = await response.json();
@@ -31,6 +36,16 @@ export async function ask(
   } catch {
     return { outcome: 'failed' };
   }
+}
+
+const TASK_REQUIRED = 428;
+
+/** Somebody asks suspiciously often, so the device has to do something for it first: see ADR 0012. */
+async function answerTo(response: Response) {
+  const { error } = (await response.json()) as { error: { task: Task } };
+  // Hardly anybody needs it, so no page brings it along.
+  const { solveTask, TASK_ANSWER } = await import('@rodnapamet/contracts/task');
+  return { [TASK_ANSWER]: await solveTask(error.task) };
 }
 
 /** Reads them from an error of ours, which names a field as in "body.email". */

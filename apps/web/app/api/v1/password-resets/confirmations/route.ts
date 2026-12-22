@@ -11,8 +11,10 @@ export const POST = defineRoute({
   rateLimitFor: { limit: perHour(10), what: ({ body }) => body.token },
   isSecret: true,
   // Signs nobody in: the next step is to sign in with the new password.
-  handler: async ({ body }) => {
-    await replacePassword(body);
+  handler: async ({ body, browser }) => {
+    const { email } = await replacePassword(body);
+    // So whoever could not sign in because of the guesses of a stranger now can.
+    browser.remember(email);
     return {};
   },
 });

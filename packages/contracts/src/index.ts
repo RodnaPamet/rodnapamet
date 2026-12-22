@@ -46,3 +46,4 @@ export { ACCOUNT_LIMITS, emailAddress, visitOf } from './fields.ts';
 export { getHealth, getReadiness } from './health.ts';
 export { describeApi } from './openapi.ts';
 export { aboutPerson } from './person.ts';
+export { isSolved, solveTask, TASK_ANSWER, type Task } from './task.ts';

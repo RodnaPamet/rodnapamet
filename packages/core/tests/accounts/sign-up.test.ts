@@ -62,7 +62,7 @@ describe('the link in the letter', () => {
   it('works once', async () => {
     const { wishAccount, tools } = await accounts();
     const link = { token: await wishAccount(), password: PASSWORD };
-    await openAccount(link, BROWSER, tools);
+    expect(await openAccount(link, BROWSER, tools)).toMatchObject({ email: EMAIL });
 
     await expect(openAccount(link, BROWSER, tools)).rejects.toMatchObject({ code: 'not_found' });
   });

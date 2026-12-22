@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Task } from './task.ts';
 
 /** Every way a request can fail, with its HTTP status. Clients switch on the code, never on text. */
 export const ERROR_CODES = {
@@ -8,6 +9,7 @@ export const ERROR_CODES = {
   not_found: 404,
   conflict: 409,
   too_large: 413,
+  task_required: 428,
   rate_limited: 429,
   internal: 500,
   unavailable: 503,
@@ -23,6 +25,7 @@ const EXPLANATIONS: Record<ErrorCode, string> = {
   not_found: 'There is nothing here, or nothing that you may see.',
   conflict: 'Something else happened to this in the meantime.',
   too_large: 'The request is too large.',
+  task_required: 'Send this again with the answer to the task.',
   rate_limited: 'Too many requests. Try again later.',
   internal: 'Something broke on our side.',
   unavailable: 'A part of the service is down. Try again soon.',
@@ -36,6 +39,8 @@ export const errorBody = z.object({
     requestId: z.string(),
     /** Which fields were wrong. Names only: values could be personal. */
     fields: z.array(z.string()).optional(),
+    /** What to find out first. Our clients do it by themselves: see task.ts. */
+    task: z.object({ challenge: z.string(), zeros: z.number().int() }).optional(),
   }),
 });
 
@@ -45,6 +50,7 @@ export interface Details {
   readonly fields?: readonly string[];
   /** Seconds after which it makes sense to ask again. */
   readonly retryAfter?: number;
+  readonly task?: Task;
 }
 
 /** A request that is refused, thrown by whoever notices. Everything else that is thrown is "internal". */
@@ -64,13 +70,14 @@ export class Refusal extends Error {
   }
 
   toBody(requestId: string): ErrorBody {
-    const { fields } = this.details;
+    const { fields, task } = this.details;
     return {
       error: {
         code: this.code,
         message: this.message,
         requestId,
         ...(fields && { fields: [...fields] }),
+        ...(task && { task }),
       },
     };
   }

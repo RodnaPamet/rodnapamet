@@ -173,7 +173,7 @@ describe('a code by phone', () => {
     const code = sms.messages[0]?.text.slice(-6) ?? '';
 
     const device = { kind: 'app', name: 'iPhone' } as const;
-    expect(await signInWithCode({ id, code }, device, tools)).toHaveProperty('token');
+    expect(await signInWithCode({ id, code }, device, tools)).toHaveProperty('session.token');
   });
 });
 

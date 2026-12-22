@@ -1075,6 +1075,7 @@
                   "not_found",
                   "conflict",
                   "too_large",
+                  "task_required",
                   "rate_limited",
                   "internal",
                   "unavailable"
@@ -1091,6 +1092,20 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "task": {
+                "type": "object",
+                "properties": {
+                  "challenge": {
+                    "type": "string"
+                  },
+                  "zeros": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["challenge", "zeros"]
               }
             },
             "required": ["code", "message", "requestId"]

@@ -1,4 +1,5 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { isSolved, TASK_ANSWER } from '@rodnapamet/contracts/task';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ask } from './ask.ts';
 
 const fetched = vi.fn<typeof fetch>();
@@ -50,4 +51,32 @@ it.each([
 ])('does not throw when %s', async (_, answer) => {
   fetched.mockImplementation(answer);
   expect(await ask('GET', '/')).toEqual({ outcome: 'failed' });
+});
+
+describe('when the server wants to see some work first', () => {
+  const challenge = 'c'.repeat(39);
+  const asks = () =>
+    Response.json(
+      { error: { code: 'task_required', task: { challenge, zeros: 4 } } },
+      { status: 428 },
+    );
+
+  it('does it, and sends the same again', async () => {
+    fetched.mockResolvedValueOnce(asks()).mockResolvedValueOnce(Response.json({ word: 'да' }));
+    expect(await ask('POST', '/api/words', { word: 'не' })).toEqual({
+      outcome: 'done',
+      body: { word: 'да' },
+    });
+    const [first, second] = fetched.mock.calls.map(([to, how]) => ({ to, body: how?.body }));
+    expect(second).toEqual(first);
+    const headers = fetched.mock.calls[1]?.[1]?.headers as Record<string, string>;
+    expect(headers).toMatchObject({ 'content-type': 'application/json' });
+    expect(isSolved(headers[TASK_ANSWER] ?? '', 4)).toBe(true);
+  });
+
+  it('does it once and not for ever', async () => {
+    fetched.mockImplementation(() => Promise.resolve(asks()));
+    expect(await ask('POST', '/', {})).toEqual({ outcome: 'failed' });
+    expect(fetched).toHaveBeenCalledTimes(2);
+  });
 });

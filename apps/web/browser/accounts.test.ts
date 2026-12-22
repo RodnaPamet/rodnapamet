@@ -134,6 +134,26 @@ test('a wrong password is explained, and stays to be corrected', async ({ page }
   expect(await obstacles(page)).toEqual([]);
 });
 
+test('a stranger has tried it too often, so the browser does a small task first', async ({
+  page,
+}) => {
+  const sent: (string | undefined)[] = [];
+  await page.route('/api/v1/sessions', (route, request) => {
+    sent.push(request.headers()['task-answer']);
+    const task = { challenge: 'c'.repeat(39), zeros: 16 };
+    return sent.length === 1
+      ? route.fulfill({ status: 428, json: { error: { code: 'task_required', task } } })
+      : route.fulfill({ status: 401, json: {} });
+  });
+  await open(page, PAGES.home.bg);
+  const signIn = form(page, 'Вход');
+  await signIn.getByLabel('Имейл').fill(EMAIL);
+  await signIn.getByLabel('Тайна дума').fill(WORDS);
+  await signIn.getByLabel('Тайна дума').press('Enter');
+  await expect(signIn.getByRole('alert')).toContainText('не са верни');
+  expect(sent).toEqual([undefined, expect.stringMatching(/^c{39}\.\d+$/u)]);
+});
+
 test('a page for a letter that is opened without its link has no obstacles', async ({ page }) => {
   await open(page, '/nova-tayna-duma');
   await expect(page.getByRole('alert').filter({ hasText: 'връзката' })).toBeVisible();

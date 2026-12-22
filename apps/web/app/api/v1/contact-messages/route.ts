@@ -9,7 +9,7 @@ export const POST = defineRoute({
   access: EVERYONE,
   rateLimit: perHour(5),
   // More than anybody could answer in a day. The page also shows our address, which has no such end.
-  rateLimitForAll: perDay(200),
+  rateLimitForAll: { limit: perDay(200), free: 50 },
   handler: async ({ viewer, body }) => {
     await receiveMessage(viewer, body);
     return { id: body.id };

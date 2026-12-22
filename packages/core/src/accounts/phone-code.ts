@@ -42,7 +42,7 @@ export async function signInWithCode(
   { id, code }: PhoneCode,
   device: Device,
   { database, clock, linkSecret }: AccountTools,
-): Promise<NewSession> {
+): Promise<{ readonly phone: string; readonly session: NewSession }> {
   const now = clock.now();
   const call = await database.withSystem('Count a try of a code', async (tx) => {
     const { count } = await tx.phoneCode.updateMany(oneTry(id, now));
@@ -54,7 +54,7 @@ export async function signInWithCode(
   }
 
   const { phone, language } = call;
-  return database.withSystem('Sign in with a telephone', async (tx) => {
+  const session = await database.withSystem('Sign in with a telephone', async (tx) => {
     // Every code works once, also when it is used twice in the same moment.
     const { count } = await tx.phoneCode.deleteMany({ where: { id } });
     if (count === 0) throw new Refusal('not_found');
@@ -65,4 +65,5 @@ export async function signInWithCode(
     const member = await tx.member.findUniqueOrThrow({ where: { phone }, select: { id: true } });
     return beginSession(tx, member.id, device, now);
   });
+  return { phone, session };
 }

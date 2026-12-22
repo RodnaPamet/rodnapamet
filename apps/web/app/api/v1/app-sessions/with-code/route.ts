@@ -10,7 +10,7 @@ export const POST = defineRoute({
   rateLimit: perHour(60),
   isSecret: true,
   handler: async ({ body: { device: name, ...code }, session }) => {
-    const { token } = await signInWithCode(code, { kind: 'app', name, session });
-    return { token };
+    const opened = await signInWithCode(code, { kind: 'app', name, session });
+    return { token: opened.session.token };
   },
 });
