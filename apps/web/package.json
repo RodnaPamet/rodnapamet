@@ -10,6 +10,7 @@
     "start": "node .next/standalone/apps/web/server.js",
     "test": "vitest run && node ../../tooling/coverage-gate/src/cli.ts stamp",
     "test:browser": "playwright test",
+    "phone-line": "pnpm build && playwright test --config playwright.night.config.ts",
     "golden": "playwright test look.test.ts patterns.test.ts --update-snapshots=changed",
     "typecheck": "tsc -p tsconfig.json"
   },

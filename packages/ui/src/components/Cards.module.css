@@ -65,11 +65,15 @@
 }
 
 .red {
-  background: url('../../assets/textures/red-cloth.webp') 0 0 / 540px 88px;
+  background-image:
+    url('../../assets/textures/red-cloth.webp'), linear-gradient(var(--rp-colour-red-cloth) 0 0);
+  background-size: 540px 88px;
 }
 
 .green {
-  background: url('../../assets/textures/green-cloth.webp') 0 0 / 540px 94px;
+  background-image:
+    url('../../assets/textures/green-cloth.webp'), linear-gradient(var(--rp-colour-green-cloth) 0 0);
+  background-size: 540px 94px;
 }
 
 /* On cloth stands the star of the embroideries. */

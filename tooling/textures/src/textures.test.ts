@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { clothTile, GREEN, RED } from './cloth.ts';
 import { edge, type Edge } from './edge.ts';
 import type { Image } from './image.ts';
@@ -10,6 +10,9 @@ import { clouds, hash } from './noise.ts';
 import { grain, sheet } from './parchment.ts';
 import { makeSigns } from './signs.ts';
 import { border, BORDER_SIZE, star, STAR_SIZE, type Pattern } from './stitches.ts';
+
+// Drawing one takes half a second here, and ten times that while the other checks keep the computer busy.
+vi.setConfig({ testTimeout: 60_000 });
 
 function pixel({ width, pixels }: Image, x: number, y: number): number[] {
   return [...pixels.slice((y * width + x) * 4, (y * width + x) * 4 + 4)];
@@ -172,7 +175,7 @@ describe('the textures in packages/ui', () => {
   const folder = 'packages/ui/assets/textures';
   const names = readdirSync(path.join(ROOT, folder));
 
-  it('are what this code draws', { timeout: 60_000 }, async () => {
+  it('are what this code draws', async () => {
     const textures = await makeTextures();
     expect(names.toSorted()).toEqual(textures.map(({ name }) => name).toSorted());
     for (const { name, data } of textures) await expectStored(`${folder}/${name}`, data);

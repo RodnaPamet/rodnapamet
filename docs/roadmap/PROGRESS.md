@@ -22,6 +22,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 2.5  | Pages, old addresses    | #9           |
 | 2.6  | Patterns, new sections  | #10, #11     |
 | 2.7  | Supporters, contact     | #12          |
+| 2H   | Hardening               | #13          |
 
 What the steps marked "part" still need:
 
@@ -34,6 +35,7 @@ What the steps marked "part" still need:
   way to leave. Step 2.7 built only the form for messages.
 - 2.6: Ivaylo has not approved the three key screens yet: the village page, the archive item and the tree
   editor.
+- 2H: VoiceOver, TalkBack and the keyboard, each tried by a person: [2H.md](../hardening/2H.md).
 - 2.7: the link to the donation provider, once Ivaylo has chosen one. The proof on staging follows with 1.10.
 
 What later steps must not forget:
@@ -43,7 +45,8 @@ What later steps must not forget:
   taking part come with the accounts.
 - 1.10: a test site needs its own copies of the photographs and films (`NEXT_PUBLIC_MEDIA_URL`). Until the
   site has a storage they come from today's server, which answers a machine that asks often with a page
-  instead of a picture.
+  instead of a picture. Today's server has no `meadow.jpg`, the first moment of the film on the home page:
+  until our copies have it, people see only its colours before the film begins.
 - 3.1: pages for people who have signed in need a nonce in their content policy (ADR 0010).
 - 3.x to 5.x: the parts for new sections are described in `docs/design/patterns.md`. A sample that has become
   a real page leaves `apps/web/src/patterns`.

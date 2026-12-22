@@ -28,7 +28,7 @@ beforeEach(() => {
 
 const draw = () =>
   render(
-    <Meadow film="/meadow.mp4" pauseLabel="Спри" playLabel="Пусни">
+    <Meadow film="/meadow.mp4" still="/meadow.jpg" pauseLabel="Спри" playLabel="Пусни">
       <h1>РоднаПамет</h1>
     </Meadow>,
   );
@@ -54,7 +54,10 @@ it('is not downloaded by those who save data', () => {
   vi.stubGlobal('navigator', { connection: { saveData: true } });
   const { container } = draw();
   expect(play).not.toHaveBeenCalled();
-  expect(container.querySelector('video')?.preload).toBe('none');
+  const film = container.querySelector('video');
+  expect(film?.preload).toBe('none');
+  // What they see instead.
+  expect(film?.getAttribute('poster')).toBe('/meadow.jpg');
 });
 
 it('stays a still picture when the browser refuses to play it', async () => {

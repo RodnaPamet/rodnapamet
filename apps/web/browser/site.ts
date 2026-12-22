@@ -16,6 +16,15 @@ export const PAGES = {
 export type PageType = keyof typeof PAGES;
 export const PAGE_TYPES = Object.keys(PAGES) as PageType[];
 
+/** The samples for new sections. Only a test site shows them, so they have no budget. */
+export const SAMPLES = {
+  patterns: { bg: '/obraztsi', en: '/en/patterns' },
+  village: { bg: '/obraztsi/selo', en: '/en/patterns/village' },
+  'empty-village': { bg: '/obraztsi/prazno-selo', en: '/en/patterns/empty-village' },
+  archive: { bg: '/obraztsi/arhiv', en: '/en/patterns/archive' },
+  tree: { bg: '/obraztsi/darvo', en: '/en/patterns/tree' },
+} as const;
+
 const PICTURES = [MEDIA.house, MEDIA.letters.wide, MEDIA.letters.tall];
 
 /**

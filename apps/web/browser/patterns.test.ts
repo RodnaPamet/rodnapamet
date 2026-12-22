@@ -1,16 +1,7 @@
 import { expect } from '@playwright/test';
 import { SITE, TEST_SITE } from './servers.ts';
-import { open, test } from './site.ts';
+import { open, SAMPLES, test } from './site.ts';
 import { expectApprovedLook, expectOnlyOwnScripts, obstacles, usePlainCloth } from './tools.ts';
-
-/** The samples for new sections. Only a test site shows them, so they have no budget. */
-const SAMPLES = {
-  patterns: { bg: '/obraztsi', en: '/en/patterns' },
-  village: { bg: '/obraztsi/selo', en: '/en/patterns/village' },
-  'empty-village': { bg: '/obraztsi/prazno-selo', en: '/en/patterns/empty-village' },
-  archive: { bg: '/obraztsi/arhiv', en: '/en/patterns/archive' },
-  tree: { bg: '/obraztsi/darvo', en: '/en/patterns/tree' },
-} as const;
 
 test.use(TEST_SITE.visitor);
 

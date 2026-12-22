@@ -1,7 +1,9 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Footer, Header, LargeTextSwitch, ScrollMore, ToolLink } from '@rodnapamet/ui';
 import mark from '@rodnapamet/ui/assets/brand/mark.webp';
+import cloth from '@rodnapamet/ui/assets/textures/red-cloth.webp';
 import type { ReactNode } from 'react';
+import { preload } from 'react-dom';
 import { addressOf } from './places.ts';
 import css from './Shell.module.css';
 import type { Place } from './site-map.ts';
@@ -25,6 +27,9 @@ export function Shell({
   const locale = useLocale();
   const home = addressOf('/', locale);
   const link = (part: string, text: string) => ({ href: `${home}#${part}`, text });
+
+  // The browser finds it late, in the styles, and it is the largest thing that most pages show.
+  preload(cloth.src, { as: 'image', fetchPriority: 'high' });
 
   // Where signing in and out happen is decided with the accounts in phase 3.
   const door = link('Login', signedIn ? t('menu.signOut') : t('menu.signIn'));

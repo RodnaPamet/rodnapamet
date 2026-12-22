@@ -15,7 +15,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const photo = (src: string, first = false) => (
-  <Image src={src} alt="" fill sizes="100vw" quality={45} loading={first ? 'eager' : 'lazy'} />
+  <Image
+    src={src}
+    alt=""
+    fill
+    sizes="100vw"
+    quality={55}
+    loading={first ? 'eager' : 'lazy'}
+    fetchPriority={first ? 'high' : 'auto'}
+  />
 );
 
 /** What the people behind the site believe in. */

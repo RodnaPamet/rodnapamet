@@ -20,6 +20,10 @@ licence, and this repository is public with a permanent history (G11, G13). Toge
 - **The logo and the mark** belong to РоднаПамет and are the only pictures taken from the old site.
 - **Films and photographs are not in this repository.** The site loads them from an address set by
   `NEXT_PUBLIC_MEDIA_URL`. Until our own storage exists (4.4), that is today's site.
+- **Visitors get smaller copies** that our own server makes (AVIF or WebP, in the width of their screen). It does
+  so only for the photographs listed in `apps/web/src/media.ts`, or anybody could make it work for them.
+- **A film waits.** Everybody first sees a picture of its first moment. The film weighs hundreds of times more, and
+  on a slow phone line it would keep the page empty for seconds (2H).
 
 ## Other options
 

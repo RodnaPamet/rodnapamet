@@ -2,6 +2,10 @@ import { defineConfig, devices } from '@playwright/test';
 import { SERVER_SETTINGS } from '@rodnapamet/core/testing';
 import { SITE, TEST_SITE } from './browser/servers.ts';
 
+/** What a page downloads and which headers it brings are the same in every browser. Asked once. */
+const BUDGET = 'budget.test.ts';
+const HEADERS = 'headers.test.ts';
+
 /** Tests in real browsers, of the site as "pnpm build" made it. docs/browser-tests.md explains them. */
 export default defineConfig({
   testDir: 'browser',
@@ -21,10 +25,9 @@ export default defineConfig({
   use: { baseURL: SITE.url, contextOptions: { reducedMotion: 'reduce' } },
   projects: [
     { name: 'chromium-wide', use: devices['Desktop Chrome'] },
-    { name: 'chromium-phone', use: devices['Pixel 7'] },
-    // What a page downloads is counted once for all browsers.
-    { name: 'webkit-wide', use: devices['Desktop Safari'], testIgnore: 'budget.test.ts' },
-    { name: 'webkit-phone', use: devices['iPhone 15'], testIgnore: 'budget.test.ts' },
+    { name: 'chromium-phone', use: devices['Pixel 7'], testIgnore: HEADERS },
+    { name: 'webkit-wide', use: devices['Desktop Safari'], testIgnore: [HEADERS, BUDGET] },
+    { name: 'webkit-phone', use: devices['iPhone 15'], testIgnore: [HEADERS, BUDGET] },
   ],
   webServer: [SITE, TEST_SITE].map(({ url, env }) => ({
     command: 'pnpm start',

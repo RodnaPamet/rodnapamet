@@ -5,6 +5,7 @@ import {
   expectApprovedLook,
   obstacles,
   overBudget,
+  unreadable,
   usePlainCloth,
 } from './tools.ts';
 
@@ -33,6 +34,29 @@ test.describe('a planted fault is noticed', () => {
         for (const label of field.labels ?? []) label.remove();
       });
     expect((await obstacles(page)).map((line) => line.split(' ')[0])).toEqual(['label']);
+  });
+
+  test('when a narrow screen or a box cuts a text', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page, PAGES.region.bg);
+    expect(await unreadable(page, 320)).toEqual([]);
+    await page.getByRole('heading', { level: 1 }).evaluate((title) => {
+      title.textContent = 'Заглавие, което не се побира';
+      title.style.whiteSpace = 'nowrap';
+    });
+    await page
+      .getByRole('main')
+      .getByRole('paragraph')
+      .first()
+      .evaluate((text) => {
+        text.textContent = 'Скрито';
+        text.style.cssText = 'height: 2px; overflow: hidden';
+      });
+    expect(await unreadable(page, 320)).toEqual([
+      expect.stringContaining('scrolls sideways'),
+      'the window cuts "Заглавие, което не се побира"',
+      'P cuts "Скрито"',
+    ]);
   });
 
   test('when a page downloads too much', async ({ page }) => {

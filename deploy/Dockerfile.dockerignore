@@ -17,5 +17,5 @@
 **/browser
 **/*.test.*
 **/vitest.config.ts
-**/playwright.config.ts
+**/playwright*.config.ts
 packages/db/src/generated

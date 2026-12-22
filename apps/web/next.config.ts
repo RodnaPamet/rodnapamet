@@ -2,9 +2,7 @@ import path from 'node:path';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { siteHeaders } from './src/http/site-headers.ts';
-import { MEDIA_URL } from './src/media.ts';
-
-const media = new URL(MEDIA_URL);
+import { PHOTOGRAPHS } from './src/media.ts';
 
 const config: NextConfig = {
   reactStrictMode: true,
@@ -26,16 +24,23 @@ const config: NextConfig = {
   ],
   experimental: {
     agentUpgrade: false,
+    // After this many seconds visitors would get the original, which weighs up to 7 MB.
+    imgOptTimeoutInSeconds: 60,
     // Without this every page loads the styles of all others in one file. The higher the number, the
     // fewer styles of large pages come along with small ones. "budget.test.ts" shows what it does.
     cssChunking: { type: 'graph', requestCost: 100_000, weightDistribution: 6 },
   },
   images: {
+    // The first is a fraction of the size of the second. Not every browser knows it.
+    formats: ['image/avif', 'image/webp'],
     // The lower one is for photographs behind other things.
-    qualities: [45, 75],
-    remotePatterns: [
-      { protocol: media.protocol === 'http:' ? 'http' : 'https', hostname: media.hostname },
-    ],
+    qualities: [55, 75],
+    // Making one takes a second or two, so each is kept for a month.
+    minimumCacheTTL: 31 * 24 * 60 * 60,
+    // The widths of screens, and 2048 for what is 1000 wide on a sharp one. Above the last one a
+    // photograph only becomes heavier, not better.
+    deviceSizes: [640, 828, 1080, 1200, 1440, 1920, 2048, 2560],
+    remotePatterns: PHOTOGRAPHS.map((photograph) => new URL(photograph)),
   },
 };
 

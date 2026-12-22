@@ -2,20 +2,25 @@
 
 import { PhotoSection } from '@rodnapamet/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { preload } from 'react-dom';
 import css from './Meadow.module.css';
 
 /** The meadow that opens the home page. It stands still for those who asked for less motion or data. */
 export function Meadow({
   film,
+  still,
   pauseLabel,
   playLabel,
   children,
 }: {
   readonly film: string;
+  /** What everybody sees first, and all that people see who want rest. */
+  readonly still: string;
   readonly pauseLabel: string;
   readonly playLabel: string;
   readonly children: ReactNode;
 }) {
+  preload(still, { as: 'image', fetchPriority: 'high' });
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const play = () => {
@@ -35,6 +40,7 @@ export function Meadow({
           ref={video}
           className={css['film']}
           src={film}
+          poster={still}
           muted
           loop
           playsInline

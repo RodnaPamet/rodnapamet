@@ -53,8 +53,9 @@ export function Village({
             alt=""
             fill
             sizes="100vw"
-            quality={45}
+            quality={55}
             loading="eager"
+            fetchPriority="high"
           />
         }
       />

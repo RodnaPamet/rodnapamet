@@ -107,3 +107,48 @@ export function overBudget(type: PageType, downloads: Sizes): string[] {
     return size > most ? [`${kind}: ${size.toFixed(1)} kB, and ${most} kB is the most`] : [];
   });
 }
+
+/**
+ * Text that nobody can read whole: it stands beyond the edge of the window, or a box around it cuts
+ * it off. "width" is asked for because a phone makes its window wider when a page does not fit.
+ */
+export async function unreadable(page: Page, width: number): Promise<string[]> {
+  return page.evaluate((width) => {
+    const cuts = (overflow: string) => overflow === 'hidden' || overflow === 'clip';
+    const scrolls = (overflow: string) => overflow === 'auto' || overflow === 'scroll';
+
+    /** Where it is cut, or nothing. "line" is one line of the text, without the air around it. */
+    function edgeThatCuts(line: DOMRect, text: Element): string | undefined {
+      const air = line.height / 4;
+      for (let box: Element | null = text; box; box = box.parentElement) {
+        const { overflowX, overflowY, position } = getComputedStyle(box);
+        const edge = box.getBoundingClientRect();
+        if (cuts(overflowX) && (line.left < edge.left - 1 || line.right > edge.right + 1))
+          return box.tagName;
+        if (cuts(overflowY) && (line.top + air < edge.top || line.bottom - air > edge.bottom))
+          return box.tagName;
+        // Whoever wants to read the rest of it can scroll there.
+        if (scrolls(overflowX)) return undefined;
+        if (position === 'fixed') break;
+      }
+      return line.left < -1 || line.right > width + 1 ? 'the window' : undefined;
+    }
+
+    const found = new Set<string>();
+    const { scrollWidth } = document.documentElement;
+    if (scrollWidth > width) found.add(`the page scrolls sideways, it is ${scrollWidth} wide`);
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    while (texts.nextNode()) {
+      const { currentNode: text } = texts;
+      const parent = text.parentElement;
+      if (!parent?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      range.selectNodeContents(text);
+      for (const line of range.getClientRects()) {
+        const edge = line.width > 0 && edgeThatCuts(line, parent);
+        if (edge) found.add(`${edge} cuts "${text.nodeValue?.trim().slice(0, 40)}"`);
+      }
+    }
+    return [...found];
+  }, width);
+}
