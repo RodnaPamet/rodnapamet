@@ -12,6 +12,7 @@ pnpm check            everything below; the slow parts run side by side
 pnpm dev              the site on this computer, at http://localhost:3000
 pnpm worker           delivers events; "pnpm worker failures" lists what was given up
 pnpm db:start         a throwaway PostgreSQL for the tests; "pnpm db:stop" deletes it
+pnpm db:fill          a second database in it, as full as the site is planned to become
 pnpm files:start      the same for files; "pnpm files:stop" deletes it
 pnpm format           rewrites files to the agreed format
 pnpm lint             ESLint with types, including which workspace may import which
@@ -19,6 +20,7 @@ pnpm typecheck
 pnpm test             all workspaces; inside one workspace: pnpm exec vitest
 pnpm test:browser     look, accessibility and size of the built site in real browsers; docs/browser-tests.md
 pnpm test:mutation    plants small mistakes in packages/domain and counts those that no test notices
+pnpm speed            times the built site on the full database; docs/ci.md
 pnpm coverage:gate    compares the reports of the last test run with coverage-floors.json
 pnpm ratchets         the repository's own rules, one line each
 pnpm openapi          writes packages/contracts/openapi.json again after a contract changed

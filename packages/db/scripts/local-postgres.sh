@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # A throwaway PostgreSQL for development and tests: "start" or "stop". It keeps nothing safe, asks
-# for no password, and listens on this computer only.
+# for no password, and listens on this computer only. "fill" makes a second database in it, as full
+# as the site is planned to become, for measuring speed.
 set -euo pipefail
 
 port=54329
@@ -22,21 +23,21 @@ sql() {
     "postgres://postgres@127.0.0.1:$port/postgres" "$@"
 }
 
-# The database of the site on this computer, with the newest tables. Tests make their own.
-prepare_site() {
+# A database for the site on this computer, with the newest tables. Tests make their own.
+prepare() {
   cd "$(dirname "$0")/.."
   sql --file=prisma/roles.sql
-  if [[ -z $(sql --command="SELECT 1 FROM pg_database WHERE datname = 'rodnapamet'") ]]; then
-    sql --command="CREATE DATABASE rodnapamet OWNER rodnapamet_owner"
+  if [[ -z $(sql --command="SELECT 1 FROM pg_database WHERE datname = '$1'") ]]; then
+    sql --command="CREATE DATABASE $1 OWNER rodnapamet_owner"
   fi
-  OWNER_DATABASE_URL="postgres://rodnapamet_owner@127.0.0.1:$port/rodnapamet" \
+  OWNER_DATABASE_URL="postgres://rodnapamet_owner@127.0.0.1:$port/$1" \
     pnpm --silent exec prisma migrate deploy >/dev/null
 }
 
 case ${1:-} in
 start)
   if "$programs/pg_isready" --quiet --host=127.0.0.1 --port=$port; then
-    prepare_site
+    prepare rodnapamet
     echo "Already running on port $port."
     exit 0
   fi
@@ -48,15 +49,21 @@ start)
   run "$programs/pg_ctl" start --wait --silent --pgdata="$folder" --log="$folder/server.log" \
     --options="-p $port -c listen_addresses=127.0.0.1 -c unix_socket_directories='' \
       -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c max_connections=200"
-  prepare_site
+  prepare rodnapamet
   echo "PostgreSQL runs on port $port."
+  ;;
+fill)
+  PGOPTIONS='-c client_min_messages=warning' \
+    sql --command="DROP DATABASE IF EXISTS rodnapamet_full WITH (FORCE)"
+  prepare rodnapamet_full
+  node scripts/fill.ts "postgres://postgres@127.0.0.1:$port/rodnapamet_full"
   ;;
 stop)
   run "$programs/pg_ctl" stop --mode=fast --silent --pgdata="$folder"
   run rm -rf "$folder"
   ;;
 *)
-  echo "Usage: $0 start|stop" >&2
+  echo "Usage: $0 start|fill|stop" >&2
   exit 2
   ;;
 esac

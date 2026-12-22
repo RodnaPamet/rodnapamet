@@ -13,8 +13,30 @@ commands of their own: `pnpm test:browser` and `pnpm test:mutation`.
 | New dependencies (GitHub only)                  | A new package with a known vulnerability, or with a licence outside `.github/dependency-review.yml`                                                                                          |
 | Security analysis (GitHub only)                 | Unsafe patterns that CodeQL finds in the code and in these workflows                                                                                                                         |
 | Actions are what their label says (GitHub only) | A pinned action whose commit is not the version written beside it                                                                                                                            |
-| Changed limits need approval (GitHub only)      | A change to a floor, baseline, approved image or budget that Ivaylo has not approved                                                                                                         |
+| Changed limits need approval (GitHub only)      | A change to a floor, baseline, approved image, budget or time limit that Ivaylo has not approved                                                                                             |
 | **required**                                    | A merge while any job above failed, was cancelled or did not run                                                                                                                             |
+
+## Every night
+
+Some things vary from one computer to the next, or go wrong without a change to the code. They would
+make pull requests red by accident, so `.github/workflows/nightly.yml` looks after them on `main`.
+
+- **Speed with 100,000 members.** `pnpm db:fill` fills a database to the size the site is planned for.
+  `pnpm speed` then sends as many visits as 1,000 people online would cause, and compares how long 95 of
+  100 answers take with the limits in `speed.json`. It measures five times and takes the middle. The run
+  turns red when the same page was too slow two nights in a row. One bad night can be the fault of a
+  busy computer. GitHub also gives us a different computer every night, so the limits leave room. The
+  timing on fixed hardware comes with the staging server.
+- **Security holes and ended exceptions.** `pnpm watch-problems` asks which packages in the lock file have
+  become known as insecure, and which exceptions from the ratchets have ended. Each gets an issue with 14
+  days to fix it. After that the run is red until it is done, and then the issue closes by itself. If
+  an advisory does not concern us, add it to `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml` with the
+  reason.
+
+Both first plant a fault: a site that answers a little too slowly, and a package with known holes. The
+run fails if that goes unnoticed. To see it at any time, start "Nightly" under
+[Actions](https://github.com/RodnaPamet/rodnapamet/actions). GitHub stops nightly runs after 60 days
+without a commit.
 
 ## Settings only an owner can make
 

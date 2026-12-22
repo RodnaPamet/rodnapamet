@@ -26,6 +26,7 @@ export const LAYERS = {
   'tooling/coverage-gate': ['repository'],
   'tooling/ratchets': ['repository'],
   'tooling/textures': [],
+  'tooling/nightly': [],
 };
 
 const OPENED_DATABASE = {
@@ -131,7 +132,7 @@ export default tseslint.config(
   sqlRule,
   {
     name: 'command-line-tools-may-print',
-    files: ['tooling/*/src/cli.ts'],
+    files: ['tooling/*/src/{,*-}cli.ts', 'packages/*/scripts/*.ts'],
     rules: { 'no-console': 'off' },
   },
 );

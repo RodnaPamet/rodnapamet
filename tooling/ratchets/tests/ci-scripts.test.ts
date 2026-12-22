@@ -93,6 +93,7 @@ describe('the search for changed limits', () => {
     'tooling/ratchets/baselines/R2.json',
     'apps/web/e2e/golden/home.png',
     'budgets.json',
+    'speed.json',
     'packages/domain/stryker.config.json',
   ])('reports %s', (file) => {
     commit(file);

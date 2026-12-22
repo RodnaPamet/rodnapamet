@@ -1,0 +1,55 @@
+# What runs every night on main, because it varies or changes by itself. It never blocks a pull
+# request. docs/ci.md explains it.
+name: Nightly
+
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: nightly
+
+jobs:
+  speed:
+    name: Speed with 100,000 members
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tooling/nightly/speed-history.json
+          key: speed-history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: speed-history-
+      - run: pnpm db:start
+      - run: pnpm db:fill
+      - run: pnpm build
+      - run: pnpm speed
+      # Also after an alarm, or the next night would not know about this one.
+      - if: always()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tooling/nightly/speed-history.json
+          key: speed-history-${{ github.run_id }}-${{ github.run_attempt }}
+
+  watch:
+    name: Security holes and ended exceptions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
+      - run: pnpm watch-problems
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

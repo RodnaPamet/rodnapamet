@@ -1,0 +1,12 @@
+{
+  "home": { "address": "/", "perSecond": 14, "limit": 100 },
+  "region": { "address": "/oblast/gabrovo", "perSecond": 17, "limit": 100 },
+  "not-found": {
+    "address": "/nyama-takava-stranitsa",
+    "status": 404,
+    "perSecond": 2,
+    "limit": 100
+  },
+  "health": { "address": "/api/v1/health", "perSecond": 1, "limit": 100 },
+  "ready": { "address": "/api/v1/ready", "perSecond": 1, "limit": 100 }
+}
