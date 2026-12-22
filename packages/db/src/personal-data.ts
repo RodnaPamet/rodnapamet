@@ -45,6 +45,14 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'Repeats answers the member already received, and expires within days.',
   },
+  contact_message: {
+    personal: true,
+    member: 'member_id',
+    exported: true,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'What somebody wrote to us. It is removed after 30 days in any case.',
+  },
   rate_limit: {
     personal: false,
     why: 'Holds counters under a keyed hash, which leads to nobody, and is emptied within hours.',

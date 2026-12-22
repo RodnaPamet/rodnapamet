@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { emit, type Delivery, type NewEvent } from '../src/index.ts';
+import { PLANTERS } from './planters.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
 
 const A = randomUUID();
@@ -248,6 +249,9 @@ describe('tidying', () => {
     await db.requests.count('boris', 60);
     await db.requests.begin(newMember(), 'key', 'hash');
     await db.admin.query(`UPDATE idempotency_key SET expires_at = now() - interval '1 second'`);
+    await PLANTERS['contact_message']?.(db, newMember());
+    await db.admin.query(`UPDATE contact_message SET created_at = now() - interval '31 days'`);
+    await PLANTERS['contact_message']?.(db, newMember());
 
     await db.deliveries.tidy();
     const { rows } = await db.admin.query('SELECT name FROM outbox ORDER BY position');
@@ -256,5 +260,6 @@ describe('tidying', () => {
       { bucket: 'boris' },
     ]);
     expect((await db.admin.query('SELECT key FROM idempotency_key')).rowCount).toBe(0);
+    expect((await db.admin.query('SELECT id FROM contact_message')).rowCount).toBe(1);
   });
 });

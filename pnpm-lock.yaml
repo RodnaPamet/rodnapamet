@@ -255,6 +255,9 @@ importers:
       '@rodnapamet/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@rodnapamet/db':
+        specifier: workspace:*
+        version: link:../db
       '@rodnapamet/domain':
         specifier: workspace:*
         version: link:../domain

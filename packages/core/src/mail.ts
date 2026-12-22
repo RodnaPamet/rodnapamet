@@ -1,3 +1,5 @@
+import { isEmailAddress } from '@rodnapamet/domain';
+
 /** Sends letters. */
 export interface Post {
   /**
@@ -12,18 +14,19 @@ export interface Letter {
   readonly id: string;
   /** One address. A letter to two people would show each of them the address of the other. */
   readonly to: string;
+  /** Where an answer goes. Without it answers go to the address from which we send. */
+  readonly replyTo?: string;
   readonly subject: string;
   readonly text: string;
 }
 
-const ADDRESS = /^[^\s@<>()[\]\\,;:"]{1,64}@(?:[\p{L}\p{N}-]{1,63}\.)+[\p{L}\p{N}-]{2,63}$/u;
-
-export const isAddress = (text: string) => text.length <= 254 && ADDRESS.test(text);
-
 /** Refuses what could turn one letter into another. The messages do not repeat what was wrong. */
 export function checkedLetter(letter: Letter): Letter {
   if (!/^[\w.-]{8,100}$/u.test(letter.id)) throw new Error('A letter needs an id.');
-  if (!isAddress(letter.to)) throw new Error('A letter goes to exactly one address.');
+  if (!isEmailAddress(letter.to)) throw new Error('A letter goes to exactly one address.');
+  if (letter.replyTo !== undefined && !isEmailAddress(letter.replyTo)) {
+    throw new Error('The answer to a letter goes to exactly one address.');
+  }
   if (!/^[^\p{Cc}]{1,200}$/u.test(letter.subject)) {
     throw new Error('A subject is one line of up to 200 characters.');
   }

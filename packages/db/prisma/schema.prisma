@@ -100,3 +100,33 @@ model RateLimit {
   @@index([resetsAt])
   @@map("rate_limit")
 }
+
+/// What somebody wrote to us with the form. Goes to the mailbox of the team by letter, and is gone
+/// after 30 days.
+model ContactMessage {
+  /// Made by the sender, so that a message that is sent twice counts once.
+  id             String    @id @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  memberId       String?   @default(dbgenerated("viewer_id()")) @map("member_id") @db.Uuid
+  name           String
+  email          String
+  text           String
+  /// Of the page on which it was written, and so of our answer.
+  language       Language
+  /// When the team got it.
+  handedOverAt   DateTime? @map("handed_over_at") @db.Timestamptz(3)
+  /// When we told the sender, or decided that there was no need to.
+  acknowledgedAt DateTime? @map("acknowledged_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([email, acknowledgedAt])
+  @@index([memberId])
+  @@map("contact_message")
+}
+
+enum Language {
+  bg
+  en
+
+  @@map("language")
+}

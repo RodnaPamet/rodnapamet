@@ -1,12 +1,12 @@
 import { Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { addressesFor } from '../../../src/shell/places.ts';
+import { OUR_EMAIL } from '../../../src/contact/our-email.ts';
+import { addressesFor, addressOf } from '../../../src/shell/places.ts';
 import { Shell } from '../../../src/shell/Shell.tsx';
 
 const HERE = '/lichni-danni';
-const EMAIL = 'dom@rodnapamet.bg';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('privacy');
@@ -19,17 +19,19 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default function Page() {
   const t = useTranslations('privacy');
+  const contact = addressOf('/pishi-ni', useLocale());
   return (
     <Shell here={HERE}>
       <Stripe tone="red" level={1}>
         {t('title')}
       </Stripe>
       <Parchment>
-        <Lead strong>{t('nothing')}</Lead>
+        <Lead strong>{t('only')}</Lead>
+        <Lead>{t.rich('contact', { link: (text) => <a href={contact}>{text}</a> })}</Lead>
+        <Lead>{t('counting')}</Lead>
         <Lead>{t('later')}</Lead>
         <Lead>{t('cookies')}</Lead>
         <Lead>{t('network')}</Lead>
-        <Lead>{t('ideas')}</Lead>
       </Parchment>
       <Stripe tone="green">{t('rights.title')}</Stripe>
       <Parchment>
@@ -44,7 +46,7 @@ export default function Page() {
       <Parchment>
         <Lead>{t('company.name')}</Lead>
         <Lead>
-          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          <a href={`mailto:${OUR_EMAIL}`}>{OUR_EMAIL}</a>
         </Lead>
       </Parchment>
       <Stripe tone="red" />

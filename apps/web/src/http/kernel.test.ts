@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { EVERYONE, MEMBERS, WATCHERS } from './access.ts';
 import { createKernel, type Ledger } from './kernel.ts';
-import { perHour, perMinute } from './rate-limit.ts';
+import { perDay, perHour, perMinute } from './rate-limit.ts';
 import type { LogRecord } from '@rodnapamet/core/log';
 
 const ANA: Member = { kind: 'member', id: '0193f3a5-0000-7000-8000-000000000001' };
@@ -241,6 +241,34 @@ describe('how often one may ask', () => {
     expect(new Set(buckets).size).toBe(4);
     for (const bucket of buckets) expect(bucket).toMatch(/^[0-9a-f]{64}$/u);
     expect(ledger.count.mock.calls[0]?.[1]).toBe(60);
+  });
+
+  it('has an end for everybody together, to which mistakes do not count', async () => {
+    const costly = defineRoute({
+      contract: renameVillage,
+      access: EVERYONE,
+      rateLimit: perMinute(5),
+      rateLimitForAll: perDay(200),
+      handler: work,
+    });
+    const from = (address: string, body: unknown) =>
+      send(costly, { headers: { 'x-forwarded-for': address }, body });
+    await from('192.0.2.1', { name: '?' });
+    expect(ledger.count).toHaveBeenCalledOnce();
+
+    await from('192.0.2.1', { name: 'Бов' });
+    await from('192.0.2.2', { name: 'Бов' });
+    const [, one, all, other, allAgain] = ledger.count.mock.calls;
+    expect([one?.[1], all?.[1]]).toEqual([60, 86_400]);
+    expect(allAgain).toEqual(all);
+    expect(new Set([one?.[0], all?.[0], other?.[0]]).size).toBe(3);
+
+    work.mockClear();
+    ledger.count.mockImplementation((_, seconds) =>
+      Promise.resolve({ requests: seconds === 60 ? 1 : 201, startsAgain: new Date() }),
+    );
+    expect((await from('192.0.2.3', { name: 'Бов' })).status).toBe(429);
+    expect(work).not.toHaveBeenCalled();
   });
 
   it('can be left open, with a reason', async () => {

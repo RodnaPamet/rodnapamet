@@ -1,4 +1,5 @@
 import type { Clock } from '@rodnapamet/core/clock';
+import { acknowledge, handOver } from '@rodnapamet/core/contact';
 import type { FileStore } from '@rodnapamet/core/files';
 import type { Post } from '@rodnapamet/core/mail';
 import type { Database, DeliveredEvent, EventName } from '@rodnapamet/db';
@@ -19,6 +20,8 @@ export interface Tools {
   readonly files: FileStore;
   readonly post: Post;
   readonly clock: Clock;
+  /** The mailbox that the team reads. */
+  readonly teamMailbox: string;
 }
 
 export interface Context extends Tools {
@@ -28,4 +31,16 @@ export interface Context extends Tools {
 }
 
 /** Everybody who wants events. A new one also needs an example in tests/consumers.test.ts. */
-export const CONSUMERS: readonly Consumer[] = [];
+export const CONSUMERS: readonly Consumer[] = [
+  {
+    name: 'hand-over-contact-message',
+    events: ['contact_message.sent'],
+    handle: ({ about }, context) => handOver(about, context),
+  },
+  {
+    // Only what the team has is acknowledged.
+    name: 'acknowledge-contact-message',
+    events: ['contact_message.handed_over'],
+    handle: ({ about }, context) => acknowledge(about, context),
+  },
+];

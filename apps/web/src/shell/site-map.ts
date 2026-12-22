@@ -14,6 +14,8 @@ export const regionPage = (slug: RegionSlug): Place => ({ pathname: REGION, para
 export const PLACES: readonly Place[] = [
   '/',
   '/veruyu',
+  '/pishi-ni',
+  '/saratnitsi',
   '/lichni-danni',
   '/zabravena-tayna-duma',
   ...REGION_SLUGS.map(regionPage),

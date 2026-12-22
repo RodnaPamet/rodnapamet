@@ -1,0 +1,12 @@
+{
+  "contact": {
+    "team": {
+      "subject": "Message from {name}",
+      "text": "A new message from the page “Write to us”.\n\nName: {name}\nAddress: {email}\n\nAn answer to this letter goes straight to this address.\n\n----\n\n{text}\n"
+    },
+    "sender": {
+      "subject": "Your message has arrived",
+      "text": "Hello!\n\nYour message has reached us. We will read it and answer you at this address.\nIf you want to add something, just answer this letter.\n\nIf the message is not yours, somebody gave your address instead of their own. Then you do not have to do anything.\n\nRodnaPamet\n"
+    }
+  }
+}

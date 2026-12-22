@@ -21,6 +21,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 2.4  | Home page (part)        | #2           |
 | 2.5  | Pages, old addresses    | #9           |
 | 2.6  | Patterns, new sections  | #10, #11     |
+| 2.7  | Supporters, contact     | #12          |
 
 What the steps marked "part" still need:
 
@@ -29,9 +30,11 @@ What the steps marked "part" still need:
   a lock file that already names them.
 - 1.10: the staging server itself and the way there, once Ivaylo has chosen a company in ADR 0009.
 - 2.3: the cookie dialog comes with the first thing that needs consent. Step 2.5 brought none.
-- 2.4: the e-mail sign-up for the app needs the form with consent of 2.7.
+- 2.4: the e-mail sign-up for the app needs a list of addresses with consent, a letter that confirms it and a
+  way to leave. Step 2.7 built only the form for messages.
 - 2.6: Ivaylo has not approved the three key screens yet: the village page, the archive item and the tree
   editor.
+- 2.7: the link to the donation provider, once Ivaylo has chosen one. The proof on staging follows with 1.10.
 
 What later steps must not forget:
 

@@ -1,6 +1,8 @@
 {
   "home": { "address": "/", "perSecond": 14, "limit": 100 },
   "creed": { "address": "/veruyu", "perSecond": 2, "limit": 100 },
+  "contact": { "address": "/pishi-ni", "perSecond": 1, "limit": 100 },
+  "supporters": { "address": "/saratnitsi", "perSecond": 1, "limit": 100 },
   "privacy": { "address": "/lichni-danni", "perSecond": 1, "limit": 100 },
   "reminder": { "address": "/zabravena-tayna-duma", "perSecond": 1, "limit": 100 },
   "region": { "address": "/oblast/gabrovo", "perSecond": 17, "limit": 100 },

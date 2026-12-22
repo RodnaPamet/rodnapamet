@@ -31,6 +31,12 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
        VALUES ($1, 'k', 'x', now() + interval '1 day')`,
       [id],
     ),
+  contact_message: (db, { id }) =>
+    db.admin.query(
+      `INSERT INTO contact_message (id, name, email, text, language, member_id)
+       VALUES ($1, 'Ана', 'ana@example.org', 'Здравейте!', 'bg', $2)`,
+      [randomUUID(), id],
+    ),
   rate_limit: (db, { id }) =>
     db.admin.query(
       `INSERT INTO rate_limit (bucket, used, resets_at) VALUES ($1, 1, now() + interval '1 day')`,

@@ -44,6 +44,16 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
         jsonb_build_object('id', pg_temp.new_id(n)), now() + interval '1 day' * n / $1
       FROM generate_series(1, $1::integer) AS n`,
   },
+  contact_message: {
+    rows: 6000,
+    why: 'A month in which the form is used as often as it allows: 200 times a day.',
+    sql: `INSERT INTO contact_message (id, created_at, name, email, text, language, handed_over_at,
+        acknowledged_at)
+      SELECT pg_temp.new_id(n), at, 'Name ' || n, 'name' || n || '@example.org',
+        repeat('A sentence. ', 30), 'bg', at, at
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT now() - interval '30 days' * (1 - n / $1::float) AS at) AS moment`,
+  },
   rate_limit: {
     rows: 10_000,
     why: 'Every caller of the last hour: ten times as many as are online at once.',

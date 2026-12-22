@@ -42,6 +42,18 @@ it('takes no passwords before accounts exist', () => {
   expect(fields.every((field) => field.matches(':disabled'))).toBe(true);
 });
 
+it('leads those who want to help to our own pages', () => {
+  show(<Home />, 'en');
+  const parchment = (stripe: string) =>
+    within(document.getElementById(stripe)?.nextElementSibling as HTMLElement);
+  const links = (stripe: string) =>
+    parchment(stripe)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'));
+  expect(links('Team')).toEqual(['/en/write-to-us']);
+  expect(links('Supporters')).toEqual(['/en/companions']);
+});
+
 it('leads those who forgot their password to the reminder', () => {
   show(<Home />, 'en');
   expect(screen.getByText('Forgotten password?').getAttribute('href')).toBe(

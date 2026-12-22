@@ -6,14 +6,16 @@ const pages = sitemap();
 const addresses = pages.map(({ url }) => url);
 
 it('lists every page once in each language', () => {
-  // The home page, three pages of text and 28 regions.
-  expect(addresses).toHaveLength((1 + 3 + 28) * 2);
+  // The home page, five pages of text and 28 regions.
+  expect(addresses).toHaveLength((1 + 5 + 28) * 2);
   expect(new Set(addresses).size).toBe(addresses.length);
   for (const address of [
     '/',
     '/en',
     '/veruyu',
     '/en/privacy',
+    '/pishi-ni',
+    '/en/companions',
     '/oblast/vidin',
     '/en/region/ruse',
   ]) {

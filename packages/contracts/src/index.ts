@@ -1,5 +1,6 @@
 export { API } from './api.ts';
 export { createClient, type Client, type ClientOptions } from './client.ts';
+export { CONTACT_LIMITS, sendContactMessage, type ContactMessage } from './contact.ts';
 export {
   defineContract,
   type Answer,

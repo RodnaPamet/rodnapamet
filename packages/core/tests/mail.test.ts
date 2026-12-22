@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { smtpPost, type SmtpOptions } from '../src/mail-smtp.ts';
-import { isAddress, type Letter, type Post } from '../src/mail.ts';
+import type { Letter, Post } from '../src/mail.ts';
 import { memoryPost } from '../src/testing/index.ts';
 import { certificateFor, mailServer } from './setup/mail-server.ts';
 
 const letter: Letter = {
   id: '0197-first-letter',
   to: 'reader@example.org',
+  replyTo: 'writer@example.org',
   subject: 'Покана за родословното дърво на рода Примерови',
   text: 'Здравейте,\n\n. този ред започва с точка\n\nРодна Памет\n',
 };
@@ -44,6 +45,7 @@ describe.each<[string, (unknownAddress?: string) => Promise<Opened>]>([
           server.received.map(({ to, mail }) => ({
             id: /^<(.+)@example\.com>$/u.exec(mail.messageId ?? '')?.[1] ?? '',
             to: to.join(', '),
+            ...(mail.replyTo && { replyTo: mail.replyTo.map(({ address }) => address).join(', ') }),
             subject: mail.subject ?? '',
             text: mail.text ?? '',
           })),
@@ -58,6 +60,15 @@ describe.each<[string, (unknownAddress?: string) => Promise<Opened>]>([
     expect(received()).toEqual([letter]);
   });
 
+  it('leaves open where an answer goes', async () => {
+    const { post, received } = await open();
+    const { id, to, subject, text } = letter;
+    const short = { id, to, subject, text };
+
+    await post.send(short);
+    expect(received()).toEqual([short]);
+  });
+
   it('says when there is no such address, and delivers nothing', async () => {
     const { post, received } = await open(letter.to);
 
@@ -70,6 +81,7 @@ describe.each<[string, (unknownAddress?: string) => Promise<Opened>]>([
     ['to two people', { to: 'one@example.org, two@example.org' }],
     ['to a name', { to: 'Иван Примеров <reader@example.org>' }],
     ['with a line break in the address', { to: 'reader@example.org\r\nBcc: other@example.org' }],
+    ['whose answers go to two people', { replyTo: 'one@example.org, two@example.org' }],
     ['with a line break in the subject', { subject: 'Hello\r\nBcc: other@example.org' }],
     ['without a subject', { subject: '' }],
     ['without text', { text: ' \n' }],
@@ -82,25 +94,6 @@ describe.each<[string, (unknownAddress?: string) => Promise<Opened>]>([
     await expect(failed).rejects.toThrow(/letter|subject/u);
     await expect(failed).rejects.not.toThrow(/example|Примеров/u);
     expect(received()).toEqual([]);
-  });
-});
-
-describe('an address', () => {
-  it.each(['a@example.org', 'first.last+tag@mail.example.org', 'поща@пример.бг', 'a@xn--e1a4c.eu'])(
-    'may be %s',
-    (address) => {
-      expect(isAddress(address)).toBe(true);
-    },
-  );
-
-  it.each([
-    'example.org',
-    '@example.org',
-    'a@localhost',
-    'a@b@example.org',
-    `${'a'.repeat(65)}@b.eu`,
-  ])('is not %s', (address) => {
-    expect(isAddress(address)).toBe(false);
   });
 });
 

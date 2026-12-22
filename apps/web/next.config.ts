@@ -9,6 +9,8 @@ const media = new URL(MEDIA_URL);
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The rules for this repository are in CLAUDE.md. Next would write its own file beside them.
+  agentRules: false,
   // Puts the server and only what it needs into one folder. "pnpm start" and the image run that.
   output: 'standalone',
   cacheHandler: path.join(import.meta.dirname, 'cache-handler.ts'),
@@ -23,6 +25,7 @@ const config: NextConfig = {
     '@rodnapamet/ui',
   ],
   experimental: {
+    agentUpgrade: false,
     // Without this every page loads the styles of all others in one file. The higher the number, the
     // fewer styles of large pages come along with small ones. "budget.test.ts" shows what it does.
     cssChunking: { type: 'graph', requestCost: 100_000, weightDistribution: 6 },
