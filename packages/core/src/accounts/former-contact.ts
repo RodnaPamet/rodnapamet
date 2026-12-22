@@ -14,6 +14,9 @@ import { TAKE_BACK_DAYS } from '@rodnapamet/domain';
  * to whoever has the old mailbox, and nobody else can open an account with it.
  */
 
+/** What we note about a number when a code has just arrived there. */
+export const provedNumber = (now: Date) => ({ phoneProvedAt: now, wrongNames: 0 });
+
 /** Of several changes the first one counts: whoever had the address before a thief is not the thief. */
 const claim = (email: string, now: Date) =>
   ({
@@ -30,7 +33,7 @@ export async function replaceContact(
 ): Promise<void> {
   const { id: memberId, ...current } = before;
   const isAddress = 'email' in contact;
-  const data = isAddress ? contact : { ...contact, phoneProvedAt: now };
+  const data = isAddress ? contact : { ...contact, ...provedNumber(now) };
   if (isAddress ? contact.email === current.email : contact.phone === current.phone) {
     await tx.member.update({ where: { id: memberId }, data });
     return;

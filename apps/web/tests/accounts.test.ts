@@ -270,6 +270,23 @@ describe('a number that was last confirmed long ago', () => {
     expect((await database.admin.query('SELECT FROM member')).rows).toHaveLength(1);
   });
 
+  it('opens a profile only to whoever knows the name in it', async () => {
+    const { ask } = connect();
+    await ask(api.signInWithCode, { body: await askForCode() });
+    await ask(api.fillInProfile, { body: { name: 'Ана Петрова', bornOn: '1950-05-24' } });
+    await longAgo();
+
+    const given = { ...(await askForCode()), isMine: true };
+    for (const name of [undefined, 'Мария']) {
+      await expect(
+        connect().ask(api.signInWithCode, { body: { ...given, name } }),
+      ).rejects.toMatchObject({ code: 'bad_request', details: { fields: ['body.name'] } });
+    }
+    const phone = { ...given, name: 'Ана Петрова', device: 'Телефонът на Ана' };
+    const { token } = await connect().ask(api.signInWithCodeInApp, { body: phone });
+    expect((await app(token)(api.getProfile)).profile?.name).toBe('Ана Петрова');
+  });
+
   it('can not open an account that has an address too', async () => {
     const ask = await join();
     const id = randomUUID();

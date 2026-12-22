@@ -25,7 +25,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 2H   | Hardening               | #13             |
 | 3.1  | Sign-in (part)          | #14 to #18      |
 | 3.2  | Safer sign-in           | #20, #24 to #29 |
-| 3.3  | Roles and rights (part) | #30, #31        |
+| 3.3  | Roles and rights        | #30 to #32      |
 
 What the steps marked "part" still need:
 
@@ -40,7 +40,6 @@ What the steps marked "part" still need:
 - 2H: VoiceOver, TalkBack and the keyboard, each tried by a person: [2H.md](../hardening/2H.md).
 - 3.1: the buttons for Google and Apple, once there are keys for both (`docs/settings.md`). The old form also
   asked for a name: that is now the first question of the page "Моят профил".
-- 3.3: the question for the name when an old number opens an account.
 - 2.7: the proof on staging follows with 1.10.
 
 What later steps must not forget:
@@ -65,10 +64,6 @@ What later steps must not forget:
   come back with a form. Apple needs the domain from which our letters come.
 - 3.6: Apple tells a server when somebody takes back their consent or deletes their profile there. We have no
   address for that yet.
-- 3.3: once a profile has a name, the page "Вход с телефон" can ask for it before an old number opens a profile
-  that has nothing else (ADR 0012).
-- 3.3: staff must have a second step, and an account can turn it on after it has signed in. So a session has to
-  remember whether both steps were passed.
 - 3.7: the console opens, approves and ends the recovery of an account, as `docs/procedures/account-recovery.md`
   says, and shows when an account was last used. Until then our team can help nobody who has lost every way in.
 - 3.x and later: a page for members is the same for everybody and asks the API for what is personal

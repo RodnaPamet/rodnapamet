@@ -1,11 +1,12 @@
 import { NUMBER_DAYS } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import bg from '../../messages/bg.json' with { type: 'json' };
-import { removeContact, signInWithCode } from '../../src/accounts/index.ts';
-import { MOST_TRIES } from '../../src/accounts/phone-code.ts';
+import { fillInProfile, removeContact, signInWithCode } from '../../src/accounts/index.ts';
+import { MOST_NAMES, MOST_TRIES } from '../../src/accounts/phone-code.ts';
 import { accounts, BROWSER, count, DAY, EMAIL, NUMBER, PHONE, SITE } from './tools.ts';
 
 const WHOSE = { code: 'bad_request', details: { fields: ['body.isMine'] } };
+const NAME = { code: 'bad_request', details: { fields: ['body.name'] } };
 const LONG = NUMBER_DAYS * DAY + 1;
 
 /** Somebody reads a code on a telephone whose number has long been with an account. */
@@ -49,7 +50,71 @@ describe('a number to which no code has gone for long', () => {
   });
 });
 
+/** Ana has a profile with a name, and nothing but her telephone to sign in with. */
+async function anaLongAfter() {
+  const all = await accounts();
+  const { member } = await all.signedIn(await all.enterByPhone());
+  await fillInProfile(member, { name: 'Ана Петрова', bornOn: '1950-05-24' }, all.tools);
+  const say = async (name?: string) =>
+    signInWithCode({ ...(await all.wishCode()), isMine: true, name }, PHONE, all.tools);
+  const idOf = async ({ session }: Awaited<ReturnType<typeof say>>) =>
+    (await all.signedIn(session)).member.id;
+  const guess = async (times: number) => {
+    for (let time = 0; time < times; time += 1) {
+      await expect(say('Мария')).rejects.toMatchObject(NAME);
+    }
+  };
+  all.clock.advance(LONG);
+  return { ...all, ana: member.id, say, idOf, guess };
+}
+
 describe('whoever says that the account is theirs', () => {
+  it('tells us the name in the profile, if there is no address to sign in with', async () => {
+    const { ana, wishCode, idOf, tools } = await anaLongAfter();
+    const code = await wishCode();
+    await expect(signInWithCode(code, PHONE, tools)).rejects.toMatchObject(WHOSE);
+    const mine = { ...code, isMine: true };
+    await expect(signInWithCode(mine, PHONE, tools)).rejects.toMatchObject(NAME);
+    const other = { ...mine, name: 'Ана' };
+    await expect(signInWithCode(other, PHONE, tools)).rejects.toMatchObject(NAME);
+
+    const right = { ...mine, name: 'петрова ана' };
+    expect(await idOf(await signInWithCode(right, PHONE, tools))).toBe(ana);
+  });
+
+  it('can guess a few times at most, with however many codes', async () => {
+    const { ana, say, idOf, guess, clock } = await anaLongAfter();
+    await guess(MOST_NAMES - 1);
+    expect(await idOf(await say('Ана Петрова'))).toBe(ana);
+
+    clock.advance(LONG);
+    await guess(MOST_NAMES);
+    for (const name of [undefined, 'Мария', 'Ана Петрова']) {
+      await expect(say(name)).rejects.toMatchObject({ code: 'rate_limited' });
+    }
+  });
+
+  it('can not guess more often by asking at the same moment', async () => {
+    const { say, wishCode, tools } = await anaLongAfter();
+    const codes = [await wishCode(), await wishCode()];
+    const names = ['Мария', 'Елена', 'Иванка', 'Радка', 'Пенка'];
+    const asked = codes.flatMap((code) =>
+      names.map((name) => signInWithCode({ ...code, isMine: true, name }, PHONE, tools)),
+    );
+    const answers = await Promise.allSettled(asked);
+    expect(answers.filter(({ status }) => status === 'fulfilled')).toEqual([]);
+    await expect(say('Ана Петрова')).rejects.toMatchObject({ code: 'rate_limited' });
+  });
+
+  it('is not asked for a name while the number is known, and nothing is counted', async () => {
+    const { ana, say, idOf, database, clock } = await anaLongAfter();
+    await say('Ана Петрова');
+    clock.advance(DAY);
+    expect(await idOf(await say('Мария'))).toBe(ana);
+    const { rows } = await database.admin.query('SELECT wrong_names FROM member');
+    expect(rows).toEqual([{ wrong_names: 0 }]);
+  });
+
   it('signs in with its address first, and then the number counts again', async () => {
     const { answer, enter, change, contacts, enterByPhone, notices } =
       await longAfter('withAddress');

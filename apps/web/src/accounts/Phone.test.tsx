@@ -229,6 +229,36 @@ describe('a number that may have gone to somebody else', () => {
     expect(screen.getByRole('button', { name: OTHER })).toBeDefined();
   });
 
+  it('needs the name in the profile, if there is no address to sign in with', async () => {
+    const NAME = { error: { fields: ['body.name'] } };
+    await beAsked();
+    answer(400, NAME);
+    press(MINE);
+    const name = await screen.findByRole<HTMLInputElement>('textbox', {
+      name: 'С кое име е този профил?',
+    });
+    expect(document.activeElement).toBe(name);
+    expect(name.getAttribute('aria-invalid')).not.toBe('true');
+    expect(screen.queryByRole('button', { name: OTHER })).toBeNull();
+    expect(await accessibilityProblems(document.body)).toEqual([]);
+
+    answer(400, NAME);
+    say(name, 'Ани');
+    await screen.findByText(/Профилът е с друго име.*dom@/u);
+    expect(document.activeElement).toBe(name);
+
+    answer(201);
+    say(name, 'Ана Петрова');
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledWith('/moyat-profil');
+    });
+    expect(sent().slice(2)).toMatchObject([
+      [expect.anything(), { code: '012345', isMine: true }],
+      [expect.anything(), { code: '012345', isMine: true, name: 'Ани' }],
+      [expect.anything(), { code: '012345', isMine: true, name: 'Ана Петрова' }],
+    ]);
+  });
+
   it('needs our team if nobody could come into the old profile without it', async () => {
     await beAsked();
     answer(400, WHOSE);

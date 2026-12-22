@@ -876,6 +876,11 @@
                   "isMine": {
                     "type": "boolean"
                   },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "pattern": "^[^\\p{Cc}\\p{Zl}\\p{Zp}]+$"
+                  },
                   "device": {
                     "type": "string",
                     "maxLength": 100,
@@ -1263,6 +1268,11 @@
                   },
                   "isMine": {
                     "type": "boolean"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "pattern": "^[^\\p{Cc}\\p{Zl}\\p{Zp}]+$"
                   }
                 },
                 "required": ["id", "code"]

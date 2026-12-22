@@ -118,9 +118,7 @@ test('somebody without an e-mail gets in with a telephone', async ({ page }) => 
   expect(codes[0]?.postDataJSON()).toEqual({ id, code: '012345' });
 });
 
-test('somebody with a number that was used before chooses whose profile it is', async ({
-  page,
-}) => {
+test('somebody with a number that was used before says whose profile it is', async ({ page }) => {
   await answer(page, 'POST', '/phone-codes', 202);
   const path = '/phone-codes/confirmations';
   await answer(page, 'POST', path, 400, { error: { fields: ['body.isMine'] } });
@@ -133,10 +131,24 @@ test('somebody with a number that was used before chooses whose profile it is', 
   await expect(phone.getByText('Твой ли е този профил?')).toBeInViewport();
   expect(await obstacles(page)).toEqual([]);
 
+  await answer(page, 'POST', path, 400, { error: { fields: ['body.name'] } });
+  await phone.getByRole('button', { name: 'Да, моят е' }).click();
+  const name = phone.getByLabel('С кое име е този профил?');
+  await expect(name).toBeFocused();
+  await name.fill('Мария');
+  await name.press('Enter');
+  await expect(phone.getByText('Профилът е с друго име')).toBeInViewport();
+  expect(await obstacles(page)).toEqual([]);
+
   const codes = await answer(page, 'POST', path, 201);
-  await phone.getByRole('button', { name: 'Не, искам нов профил' }).click();
+  await name.fill('Ана Петрова');
+  await name.press('Enter');
   await expect(page).toHaveURL(PAGES.profile.bg);
-  expect(codes[0]?.postDataJSON()).toMatchObject({ code: '012345', isMine: false });
+  expect(codes[0]?.postDataJSON()).toMatchObject({
+    code: '012345',
+    name: 'Ана Петрова',
+    isMine: true,
+  });
 });
 
 test('somebody comes back from Google, and gets in with the code from a letter', async ({

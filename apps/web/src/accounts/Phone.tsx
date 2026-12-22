@@ -58,6 +58,8 @@ export function Phone({ children }: { readonly children: ReactNode }) {
             mine: t('phone.mine'),
             other: t('phone.notMine'),
             stuck: t('phone.stuck', { email: OUR_EMAIL }),
+            name: t('phone.name'),
+            otherName: t('phone.otherName', { email: OUR_EMAIL }),
           },
         }}
       >

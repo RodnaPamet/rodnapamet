@@ -2,6 +2,7 @@ import { PASSWORD_LENGTH } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract, nextPage } from './contract.ts';
 import {
+  ACCOUNT_LIMITS,
   emailAddress,
   language,
   line,
@@ -29,6 +30,11 @@ const device = line(100);
  * has signed in with the number for long: it may have gone to somebody else meanwhile.
  */
 const isMine = z.boolean().optional();
+/**
+ * The name in the profile, from whoever says that it is theirs. It is asked for in the same way, if the
+ * account has a name and no address with which its owner could sign in.
+ */
+const name = line(ACCOUNT_LIMITS.name).optional();
 
 /*
  * No answer here tells whether an address or a telephone has an account. The first two always say the
@@ -110,7 +116,7 @@ export const signInWithCode = defineContract({
   method: 'POST',
   path: '/api/v1/phone-codes/confirmations',
   summary: 'Signs this browser in with the code, and opens an account if the number has none',
-  body: z.object({ id, code: shortCode(), isMine }),
+  body: z.object({ id, code: shortCode(), isMine, name }),
   response: done,
   status: 201,
 });
@@ -119,7 +125,7 @@ export const signInWithCodeInApp = defineContract({
   method: 'POST',
   path: '/api/v1/app-sessions/with-code',
   summary: 'Signs a telephone in with the code, and opens an account if the number has none',
-  body: z.object({ id, code: shortCode(), isMine, device }),
+  body: z.object({ id, code: shortCode(), isMine, name, device }),
   response: z.object({ token: z.string() }),
   status: 201,
 });

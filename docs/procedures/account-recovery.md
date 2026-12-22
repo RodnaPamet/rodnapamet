@@ -33,6 +33,7 @@ who may see it (step 3.7).
 | Lost the app for the codes                                        | One of the ten recovery codes                                                                                                                                            |
 | Somebody changed the address less than 7 days ago                 | "Забравена тайна дума" with the **old** address gives everything back                                                                                                    |
 | Has a new number, and it opens the account of somebody else       | Sign up by e-mail. We do not take the number from an account that has nothing else, because its owner would be locked out for good. It is free once that owner has moved |
+| Came back after long, and the site does not accept the name       | A recovery to the same number. Take the check of who they are seriously: somebody else may have the number by now                                                        |
 | Lost the mailbox and the telephone, or the app and all codes      | A recovery                                                                                                                                                               |
 
 Whoever lost only the app and its codes gets a recovery to **the same address** that they have now. It takes
