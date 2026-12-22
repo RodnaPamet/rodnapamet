@@ -12,14 +12,20 @@ const facts = (change: Partial<Facts>): Facts => ({
   profile: { grownUpOn: null },
   grants: [],
   bothSteps: true,
+  suspended: false,
   ...change,
 });
 
 describe('what counts of what we know about a member', () => {
   it('is their age and nothing more for most of them', () => {
-    expect(standingOf(facts({}), TODAY)).toEqual({ age: 'grown', roles: [], stewardOf: [] });
+    const nothingMore = { age: 'grown', suspended: false, roles: [], stewardOf: [] };
+    expect(standingOf(facts({}), TODAY)).toEqual(nothingMore);
     expect(standingOf(facts({ profile: null }), TODAY).age).toBe('unknown');
     expect(standingOf(facts({ profile: { grownUpOn: '2027-01-01' } }), TODAY).age).toBe('young');
+  });
+
+  it('is also whether they are suspended', () => {
+    expect(standingOf(facts({ suspended: true }), TODAY).suspended).toBe(true);
   });
 
   it('is every role, and the settlements of a steward', () => {

@@ -253,7 +253,7 @@ export async function tellOfNotice(id: string, tools: LetterTools): Promise<void
       select: { kind: true, memberId: true, member: { select: { email: true, language: true } } },
     });
     if (!notice?.member.email) return undefined;
-    const words = await wordsOf(tx, notice);
+    const words = await wordsOf(tx, notice, clock.now());
     const { kind, member } = notice;
     return words && { kind, to: notice.member.email, language: member.language, words };
   });

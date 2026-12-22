@@ -89,6 +89,7 @@ export {
   type AboutMember,
   type OwnProfile,
   type ProfileOutcome,
+  type Suspension,
 } from './own-profile.ts';
 export {
   addPasskey,
@@ -115,13 +116,18 @@ export {
 } from './second-step.ts';
 export {
   findMember,
+  giveRole,
+  liftSuspension,
   listActs,
   openMember,
+  suspendMember,
+  takeRole,
   type Acts,
   type ActsWish,
   type FoundMember,
   type MemberWish,
   type OpenedMember,
   type Opening,
+  type SuspensionWish,
 } from './staff.ts';
 export { isSolved, solveTask, TASK_ANSWER, type Task } from './task.ts';

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Role } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
+import bg from '../messages/bg.json' with { type: 'json' };
 import { appoint, dismiss, makeAdmin, type RoleOfMember } from '../src/staff.ts';
 import { removeApp } from '../src/accounts/index.ts';
 import { accounts, EMAIL, halfOf, PASSWORD } from './accounts/tools.ts';
@@ -101,6 +102,51 @@ describe('an admin', () => {
     expect((await grants(memberId)).every(({ by }) => by === member.ana)).toBe(true);
     const again = dismiss(await ana(), { memberId, ...STEWARD }, tools);
     await expect(again).rejects.toMatchObject({ code: 'not_found' });
+  });
+
+  it('has the member hear of it, each time with the roles that they have now', async () => {
+    const { ana, member, tools, clock, notices, post } = await team();
+    const { iva: memberId } = member;
+    await notices();
+    const heard = async () => {
+      const { letters } = await notices();
+      expect(letters).toEqual([{ to: IVA, subject: bg.account.rolesChanged.subject }]);
+      return /Роли сега: (.*)\./u.exec(post.letters.at(-1)?.text ?? '')?.[1];
+    };
+    await appoint(await ana(), { memberId, ...STEWARD }, tools);
+    expect(await heard()).toBe('отговорник за населено място');
+    await appoint(await ana(), { memberId, ...STEWARD, settlement: 'gabrovo' }, tools);
+    expect(await heard()).toBe('отговорник за населено място');
+    await appoint(await ana(), { memberId, ...TRUSTED }, tools);
+    expect(await heard()).toBe('доверен сътрудник, отговорник за населено място');
+
+    clock.advance(1);
+    for (const settlement of ['elena', 'gabrovo']) {
+      await dismiss(await ana(), { memberId, role: 'steward', settlement }, tools);
+      await heard();
+    }
+    await dismiss(await ana(), { memberId, ...TRUSTED }, tools);
+    expect(await heard()).toBe('няма');
+  });
+
+  it('is written down with what they gave and took', async () => {
+    const { ana, member, tools, clock, database } = await team();
+    const { iva: memberId } = member;
+    await appoint(await ana(), { memberId, ...TRUSTED }, tools);
+    clock.advance(1);
+    await dismiss(await ana(), { memberId, ...TRUSTED }, tools);
+    const { rows } = await database.admin.query<{ done: string }>(
+      `SELECT action || ': ' || reason AS done FROM audit_log
+       WHERE subject_id = $1 AND member_id = $2 ORDER BY created_at`,
+      [memberId, member.ana],
+    );
+    expect(rows.map(({ done }) => done)).toEqual(['role_given: trusted', 'role_taken: trusted']);
+    // The first admin was made by nobody of our team, and that stands there as well.
+    const first = await database.admin.query(
+      "SELECT member_id FROM audit_log WHERE action = 'roles_changed' AND subject_id = $1",
+      [member.ana],
+    );
+    expect(first.rows).toEqual([{ member_id: null }]);
   });
 
   it('takes nobody into our team who has no app', async () => {

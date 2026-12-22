@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
-import { ACCOUNT_LIMITS, leavesAt, line, openSessions } from './fields.ts';
+import { ACCOUNT_LIMITS, leavesAt, line, openSessions, suspension } from './fields.ts';
 
 const name = line(ACCOUNT_LIMITS.name);
 
@@ -20,6 +20,7 @@ export const getProfile = defineContract({
     /** Where the profile is open, so that its page has to ask only once. */
     sessions: openSessions(),
     leavesAt: leavesAt(),
+    suspension: suspension(),
   }),
 });
 
@@ -41,6 +42,7 @@ export const changeName = defineContract({
   response: z.object({}),
 });
 
+export type Suspension = NonNullable<OwnProfile['suspension']>;
 export type OwnProfile = z.output<typeof getProfile.response>;
 export type AboutMember = z.output<typeof fillInProfile.body>;
 export type ProfileOutcome = z.output<typeof fillInProfile.response>['outcome'];

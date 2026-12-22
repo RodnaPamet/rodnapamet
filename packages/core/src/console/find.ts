@@ -3,6 +3,7 @@ import type { SignedIn } from '@rodnapamet/db';
 import { may } from '@rodnapamet/domain';
 import { writeDown } from '../audit.ts';
 import { mustBeAllowed } from '../policies/allowed.ts';
+import { suspensionOf } from '../suspension.ts';
 import type { ConsoleTools } from './open.ts';
 import { MOST_ROLES, PRESENT_ROLES, shownRoles } from './roles.ts';
 
@@ -19,7 +20,7 @@ export async function findMember(
   const now = clock.now();
   const found = await database.withSystem('Find an account for our team', async (tx) => {
     await mustBeAllowed(tx, staff, now, (who) => may(who, 'see_member'));
-    return tx.member.findUnique({
+    const member = await tx.member.findUnique({
       where: whom(wish),
       select: {
         id: true,
@@ -28,6 +29,7 @@ export async function findMember(
         departure: { select: { dueAt: true } },
       },
     });
+    return member && { ...member, suspension: await suspensionOf(tx, member.id, now) };
   });
   await writeDown(database, staff.member, {
     action: 'member_sought',
@@ -39,6 +41,7 @@ export async function findMember(
       since: found.createdAt.toISOString(),
       roles: shownRoles(found.roles),
       leavesAt: found.departure?.dueAt.toISOString() ?? null,
+      isSuspended: found.suspension !== null,
     }
   );
 }

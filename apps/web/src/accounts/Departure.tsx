@@ -6,7 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { ask } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
 import type { Locale } from '../i18n/routing.ts';
-import { withLeavingDay } from './leaving-day.ts';
+import { withDay } from './day.ts';
 import { Sure } from './Sure.tsx';
 
 export type DepartureText =
@@ -62,7 +62,7 @@ export function Departure({
 
   const refused = state === 'failed' && <Alert tone="error">{texts.failed}</Alert>;
   if (own.leavesAt !== null) {
-    const words = withLeavingDay(texts.leaving, own.leavesAt, language);
+    const words = withDay(texts.leaving, own.leavesAt, language);
     return (
       <>
         {done === 'left' ? <Done>{words}</Done> : <Alert>{words}</Alert>}

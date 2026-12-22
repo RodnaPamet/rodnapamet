@@ -25,13 +25,9 @@ const HERE = {
   createdAt: '2026-03-01T10:00:00.000Z',
   lastUsedAt: '2026-05-24T10:00:00.000Z',
 };
-const NEW = { profile: null, sessions: [HERE], leavesAt: null };
-const ANA = { profile: { name: 'Ана', grownUpOn: null }, sessions: [HERE], leavesAt: null };
-const YOUNG = {
-  profile: { name: 'Ана', grownUpOn: '2029-05-24' },
-  sessions: [HERE],
-  leavesAt: null,
-};
+const NEW = { profile: null, sessions: [HERE], leavesAt: null, suspension: null };
+const ANA = { ...NEW, profile: { name: 'Ана', grownUpOn: null } };
+const YOUNG = { ...NEW, profile: { name: 'Ана', grownUpOn: '2029-05-24' } };
 
 const answer = (status: number, body: object = {}) =>
   answers.mockResolvedValueOnce(Response.json(body, { status }));
@@ -187,6 +183,43 @@ describe('whoever has told us', () => {
     expect(screen.getByRole('link', { name: 'Данните ми' }).getAttribute('href')).toBe(
       '/moyat-profil/danni',
     );
+  });
+
+  describe('whose account is suspended', () => {
+    const suspension = {
+      since: '2026-05-20T22:30:00.000Z',
+      until: '2026-06-20T22:30:00.000Z',
+      ground: 'law',
+      cause: 'report',
+      explanation: 'Качи снимки от чужда книга.\n\nАвторът ѝ ни писа.',
+    };
+    const text = async () => {
+      show(<page.default />);
+      const alert = await screen.findByRole('alert');
+      return [alert, ...screen.getAllByText(/книга|Авторът|реши/u)].map((part) => part.textContent);
+    };
+
+    it('reads until when, why, and what they can do about it', async () => {
+      answer(200, { ...ANA, suspension });
+      expect(await text()).toEqual([
+        'До 21 юни 2026 г. профилът ти е спрян. Причината е нарушение на закона. ' +
+          'Научихме за него от сигнал.',
+        'Качи снимки от чужда книга.',
+        'Авторът ѝ ни писа.',
+        'На 21 май 2026 г. така реши човек от екипа ни. Ако смяташ, че грешим, пиши ни на ' +
+          'dom@rodnapamet.bg до шест месеца. Можеш да се обърнеш и към съда.',
+      ]);
+      expect(screen.getByText('Здравей, Ана!')).toBeDefined();
+    });
+
+    it('reads so when no end is set', async () => {
+      answer(200, { ...ANA, suspension: { ...suspension, until: null, cause: 'team' } });
+      const [first] = await text();
+      expect(first).toBe(
+        'Профилът ти е спрян, докато не го отворим отново. Причината е нарушение на закона. ' +
+          'Забелязахме го сами.',
+      );
+    });
   });
 
   it('learns what is closed before they are 18, and until when', async () => {

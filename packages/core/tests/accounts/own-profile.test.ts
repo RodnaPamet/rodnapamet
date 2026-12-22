@@ -21,6 +21,7 @@ describe('the profile', () => {
       profile: null,
       sessions: await sessionsOf(her, tools),
       leavesAt: null,
+      suspension: null,
     });
   });
 

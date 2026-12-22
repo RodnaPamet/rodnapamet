@@ -368,7 +368,10 @@ describe('the second step', () => {
     expect(picture.querySelector('path')?.getAttribute('d')).toBe(toAdd.picture.path);
     expect(sheet().getByRole('link').getAttribute('href')).toBe(toAdd.address);
     expect(sheet().getByText('ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567')).toBeDefined();
-    expect(document.activeElement).toBe(picture.parentElement);
+    // The focus moves just after the picture is there.
+    await waitFor(() => {
+      expect(document.activeElement).toBe(picture.parentElement);
+    });
     expect(await accessibilityProblems(screen.getByRole('dialog'))).toEqual([]);
   });
 

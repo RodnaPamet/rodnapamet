@@ -29,6 +29,7 @@ interface StandingRow {
   readonly has_profile: boolean;
   readonly grown_up_on: string | null;
   readonly both_steps: boolean;
+  readonly suspended: boolean;
   readonly grants: readonly Grant[];
 }
 
@@ -49,12 +50,12 @@ export async function standingNow(
   now: Date,
 ): Promise<Standing | undefined> {
   const [row] = await (tx as Prisma.TransactionClient).$queryRaw<StandingRow[]>`
-    SELECT * FROM standing_of(${session}::uuid) LIMIT 1`;
+    SELECT * FROM standing_of(${session}::uuid, ${now}) LIMIT 1`;
   return row && standingIn(row, now);
 }
 
 function standingIn(row: StandingRow, now: Date): Standing {
-  const { has_profile, grown_up_on: grownUpOn, both_steps: bothSteps, grants } = row;
+  const { has_profile, grown_up_on: grownUpOn, both_steps: bothSteps, suspended, grants } = row;
   const profile = has_profile ? { grownUpOn } : null;
-  return standingOf({ profile, grants, bothSteps }, dayInBulgaria(now));
+  return standingOf({ profile, grants, bothSteps, suspended }, dayInBulgaria(now));
 }

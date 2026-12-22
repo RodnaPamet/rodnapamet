@@ -23,11 +23,14 @@ export interface Facts {
   readonly grants: readonly Grant[];
   /** Whether they showed two things when they signed in, and not only a password. */
   readonly bothSteps: boolean;
+  /** Whether our team has closed their account for some time. */
+  readonly suspended: boolean;
 }
 
 /** What counts now. */
 export interface Standing {
   readonly age: Age;
+  readonly suspended: boolean;
   readonly roles: readonly Role[];
   /** The settlements of which they are a steward. */
   readonly stewardOf: readonly string[];
@@ -37,10 +40,12 @@ export interface Standing {
  * The roles of our team count only for whoever has shown both steps with the app that they had when they
  * got the role. A thief who puts an app of their own into a stolen account therefore gets no power with it.
  */
-export function standingOf({ profile, grants, bothSteps }: Facts, today: Day): Standing {
+export function standingOf(facts: Facts, today: Day): Standing {
+  const { profile, grants, bothSteps, suspended } = facts;
   const now = grants.filter(({ role, hadApp }) => (bothSteps && hadApp) || !STAFF.includes(role));
   return {
     age: ageOf(profile, today),
+    suspended,
     roles: now.map(({ role }) => role),
     stewardOf: now.flatMap(({ settlement }) => settlement ?? []),
   };

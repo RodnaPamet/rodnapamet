@@ -81,6 +81,8 @@ const PROOF_DAYS = 1;
 const RECOVERY_RECORD_DAYS = 365;
 /** The same for a role that somebody had. */
 const ROLE_RECORD_DAYS = 365;
+/** The same for how long an account was suspended, so that a second time is not taken for the first. */
+const SUSPENSION_RECORD_DAYS = 365;
 
 export function openDeliveries(system: PrismaClient): Deliveries {
   /** Says when it may be taken again, by the clock of the database, which all workers share. */
@@ -191,6 +193,10 @@ export function openDeliveries(system: PrismaClient): Deliveries {
         where: { openedAt: { lt: before(RECOVERY_RECORD_DAYS) } },
       });
       await system.roleGrant.deleteMany({ where: { endedAt: { lt: before(ROLE_RECORD_DAYS) } } });
+      const longOver = { lt: before(SUSPENSION_RECORD_DAYS) };
+      await system.suspension.deleteMany({
+        where: { OR: [{ endedAt: longOver }, { until: longOver }] },
+      });
       // The text message with the code has gone long ago, or it never will.
       await system.consentSlip.updateMany({
         where: { phone: { not: null }, ...oldProof },

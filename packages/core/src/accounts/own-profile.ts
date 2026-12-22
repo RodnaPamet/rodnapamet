@@ -7,6 +7,7 @@ import {
 import { holdMember, type Database, type SignedIn } from '@rodnapamet/db';
 import { admissionOf, ageOf, dayInBulgaria, type Member } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
+import { suspensionOf } from '../suspension.ts';
 import { readSessions } from './session.ts';
 
 export interface ProfileTools {
@@ -33,6 +34,7 @@ export const profileOf = (
       profile: kept && { name: kept.name, grownUpOn },
       sessions: await readSessions(tx, session, now),
       leavesAt: departure?.dueAt.toISOString() ?? null,
+      suspension: await suspensionOf(tx, member.id, now),
     };
   });
 

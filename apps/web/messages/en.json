@@ -261,7 +261,7 @@
     "about": "We keep your name, the e-mail or the phone number with which you sign in and to which we write about your profile, and the language of our letters. Of your date of birth we keep only the day on which you turn 18, and only until it comes. We delete an unconfirmed profile within two days.",
     "entrance": "Of your password we keep a fingerprint, from which not even we can read it. For the phone number we also keep when it was last confirmed and how often the name was given wrong since. If you sign in with a code from an app, we keep its encrypted key and fingerprints of your recovery codes. Of a passkey we keep the half that opens nothing, when and on which device it was made, and when it was used.",
     "change": "If you change or remove the e-mail or the number, we keep the old one for {days} more days, so that you can take your profile back. If you ask us for that, we keep the new one and who of us decided for one year.",
-    "role": "If you have a role in our team, we keep it and who gave it for up to one year after it ends.",
+    "role": "If you have a role in our team, we keep it and who gave it for up to one year after it ends. If we suspend your account, we keep why and who decided it for just as long.",
     "basis": "The legal basis is the contract between us about your profile (Article 6(1)(b) of the General Data Protection Regulation).",
     "devices": {
       "title": "Devices",
@@ -455,7 +455,16 @@
       "signOut": "Sign out",
       "ended": "Done. You are no longer signed in there."
     },
-    "leaving": "On {day} we will delete your profile. In \"My data\" you can keep it."
+    "leaving": "On {day} we will delete your profile. In \"My data\" you can keep it.",
+    "suspended": {
+      "until": "Your account is suspended until {day}.",
+      "open": "Your account is suspended until we open it again.",
+      "law": "The reason is a breach of the law.",
+      "rules": "The reason is a breach of the rules of the site.",
+      "report": "We learned of it from a report.",
+      "team": "We noticed it ourselves.",
+      "objection": "Somebody of our team decided this on {day}. If you think that we are wrong, write to {email} within six months. You can also turn to a court."
+    }
   },
   "ways": {
     "title": "Ways to sign in",

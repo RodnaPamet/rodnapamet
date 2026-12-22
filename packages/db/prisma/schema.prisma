@@ -78,6 +78,24 @@ model AuditEntry {
   @@map("audit_log")
 }
 
+/// What a suspended member has broken.
+enum SuspensionGround {
+  law
+  rules
+
+  @@map("suspension_ground")
+}
+
+/// How our team came to know of it.
+enum SuspensionCause {
+  /// Somebody wrote to us.
+  report
+  /// We saw it ourselves.
+  team
+
+  @@map("suspension_cause")
+}
+
 /// What gave somebody of our team the reason to open what we have about a member.
 enum OpeningPurpose {
   /// The member asked us for help.
@@ -246,6 +264,7 @@ model Member {
   recoveries     AccountRecovery[]
   profile        Profile?
   roles          RoleGrant[]
+  suspensions    Suspension[]
   extras         ExtraAllowance[]
   departure      Departure?
 
@@ -388,6 +407,28 @@ model RoleGrant {
 
   @@index([memberId])
   @@map("role_grant")
+}
+
+/// A decision of our team that a member may do nothing here for some time. Their account stays theirs.
+model Suspension {
+  id          String           @id @db.Uuid
+  memberId    String           @map("member_id") @db.Uuid
+  ground      SuspensionGround
+  cause       SuspensionCause
+  /// In the words of our team, and as the member reads it.
+  explanation String
+  beganAt     DateTime         @map("began_at") @db.Timestamptz(3)
+  /// This id and the one below stay when somebody leaves us.
+  beganBy     String           @map("began_by") @db.Uuid
+  /// When it ends by itself. Without it, it lasts until our team ends it.
+  until       DateTime?        @db.Timestamptz(3)
+  endedAt     DateTime?        @map("ended_at") @db.Timestamptz(3)
+  endedBy     String?          @map("ended_by") @db.Uuid
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@map("suspension")
 }
 
 /// Apart from "member", so that nothing that reads a member can carry this along.
@@ -718,6 +759,9 @@ enum AccountNoticeKind {
   staying
   /// Somebody has told us that they have died.
   death_reported
+  suspended
+  suspension_lifted
+  roles_changed
 
   @@map("account_notice_kind")
 }

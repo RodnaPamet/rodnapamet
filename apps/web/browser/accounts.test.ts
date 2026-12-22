@@ -40,6 +40,7 @@ test('somebody signs up, follows the letter, and ends what is open elsewhere', a
     profile,
     sessions: DEVICES,
     leavesAt: null,
+    suspension: null,
   });
   await about.getByLabel('Година').press('Enter');
   await expect(page.getByRole('main')).toContainText('Здравей, Рада!');

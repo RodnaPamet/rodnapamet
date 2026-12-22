@@ -29,7 +29,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.4  | Who is seen             | #33             |
 | 3.5  | Consent                 | #34, #35        |
 | 3.6  | Data requests           | #36 to #39      |
-| 3.7  | Team's console (part)   | #40             |
+| 3.7  | Team's console (part)   | #40, #41        |
 
 What the steps marked "part" still need:
 
@@ -48,9 +48,10 @@ What later steps must not forget:
 
 - Before the first real member: a company that sends the codes by text message, chosen by Ivaylo and named on
   the page "Лични данни" (ADR 0012).
-- 3.7: the console asks `may()` for every action in [access.md](../access.md). A member who gets or loses a
-  role hears nothing of it until then. It also gives one member more trees or space (`extra_allowance`, and
-  the page "Лични данни" then says so), and corrects a wrong age.
+- 3.7: the console asks `may()` for every action in [access.md](../access.md). It also gives one member more
+  trees or space (`extra_allowance`, and the page "Лични данни" then says so), and corrects a wrong age.
+- Before the first real member: the terms, with the rules of the site. Until then our team can suspend an
+  account only for breaking the law ([ADR 0022](../adr/0022-suspension.md)).
 - 3.8: an old account has contributions and no age. The form must not delete it when it says "under 14"
   ([ADR 0014](../adr/0014-age-and-allowances.md)).
 - 4.1: the settlement of a steward (`role_grant.settlement`) points at nothing until there is a catalogue.

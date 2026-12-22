@@ -4,6 +4,7 @@ import { ageOf, dayInBulgaria, may } from '@rodnapamet/domain';
 import { writeDown } from '../audit.ts';
 import type { Clock } from '../clock.ts';
 import { mustBeAllowed } from '../policies/allowed.ts';
+import { suspensionOf } from '../suspension.ts';
 import { MOST_ROLES, PRESENT_ROLES, shownRoles } from './roles.ts';
 
 export interface ConsoleTools {
@@ -54,6 +55,7 @@ export async function openMember(
         take: 2,
         select: { provider: true },
       }),
+      suspension: await suspensionOf(tx, id, now),
     };
   });
   await writeDown(database, staff.member, { action: 'member_opened', to: id, purpose, reason });
@@ -78,5 +80,6 @@ export async function openMember(
     roles: shownRoles(member.roles),
     leavesAt: departure?.dueAt.toISOString() ?? null,
     isDeathReported: Boolean(departure?.requestId),
+    suspension: member.suspension,
   };
 }

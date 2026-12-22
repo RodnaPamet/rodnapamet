@@ -30,6 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function Page() {
   const t = useTranslations('profile');
   const about = useTranslations('profile.about');
+  const suspended = useTranslations('profile.suspended');
   const device = useTranslations('profile.devices');
   const consents = useTranslations('consents.own');
   const ownData = useTranslations('ownData');
@@ -62,6 +63,15 @@ export default function Page() {
             young: t('young', { day: '{day}', email: OUR_EMAIL }),
             leaving: t('leaving', { day: '{day}' }),
             tooYoung: t('tooYoung', { email: OUR_EMAIL }),
+          }}
+          suspended={{
+            until: suspended('until', { day: '{day}' }),
+            open: suspended('open'),
+            law: suspended('law'),
+            rules: suspended('rules'),
+            report: suspended('report'),
+            team: suspended('team'),
+            objection: suspended('objection', { day: '{day}', email: OUR_EMAIL }),
           }}
           form={{
             title: about('title'),

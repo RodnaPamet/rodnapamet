@@ -4,7 +4,15 @@ import type { NOTICES } from './accounts/notices.ts';
 
 /** What people do here that has to be written down. */
 export type ActName =
-  'copy' | 'death_reported' | 'copy_for_heirs' | 'member_sought' | 'member_opened';
+  | 'copy'
+  | 'death_reported'
+  | 'copy_for_heirs'
+  | 'member_sought'
+  | 'member_opened'
+  | 'suspended'
+  | 'suspension_lifted'
+  | 'role_given'
+  | 'role_taken';
 
 /** What happens to an account that has to be written down, whoever did it. */
 export type EventNoted = keyof typeof NOTICES | 'password_changed' | 'contact_changed';

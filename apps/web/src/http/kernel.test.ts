@@ -20,7 +20,7 @@ const ANA: Member = { kind: 'member', id: '0193f3a5-0000-7000-8000-000000000001'
 const HER_SESSION: Recognised = {
   member: ANA,
   session: '0193f3a5-0000-7000-8000-000000000002',
-  standing: { age: 'grown', roles: [], stewardOf: [] },
+  standing: { age: 'grown', suspended: false, roles: [], stewardOf: [] },
 };
 const NEW_SESSION: NewSession = { token: 'T'.repeat(43), endsAt: new Date('2027-03-01T08:00Z') };
 

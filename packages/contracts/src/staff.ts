@@ -1,4 +1,12 @@
-import { MOST_PASSKEYS, OPENING_PURPOSES, ROLES } from '@rodnapamet/domain';
+import {
+  EXPLANATION_LENGTH,
+  MOST_PASSKEYS,
+  OPENING_PURPOSES,
+  ROLES,
+  SUSPENSION_CAUSES,
+  SUSPENSION_DAYS,
+  SUSPENSION_GROUNDS,
+} from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
 import {
@@ -6,9 +14,11 @@ import {
   emailAddress,
   language,
   leavesAt,
+  lines,
   mobileNumber,
   provider,
   reason,
+  suspension,
 } from './fields.ts';
 
 const params = z.object({ id: z.uuid() });
@@ -40,7 +50,13 @@ export const findMember = defineContract({
   ]),
   response: z.object({
     member: z
-      .object({ id: z.uuid(), since: z.iso.datetime(), roles: roles(), leavesAt: leavesAt() })
+      .object({
+        id: z.uuid(),
+        since: z.iso.datetime(),
+        roles: roles(),
+        leavesAt: leavesAt(),
+        isSuspended: z.boolean(),
+      })
       .nullable(),
   }),
 });
@@ -75,7 +91,52 @@ export const openMember = defineContract({
     leavesAt: leavesAt(),
     /** Whether it goes because somebody has shown us that its member has died. */
     isDeathReported: z.boolean(),
+    suspension: suspension(),
   }),
+});
+
+/** Closes an account for some time. Its member gets everything that stands here as our reasons. */
+export const suspendMember = defineContract({
+  method: 'POST',
+  path: '/api/v1/staff/members/{id}/suspension',
+  summary: 'Suspends an account and tells its member why, for our team',
+  params,
+  body: z.object({
+    ground: z.enum(SUSPENSION_GROUNDS),
+    cause: z.enum(SUSPENSION_CAUSES),
+    /** What happened, and which law or rule it breaks. The member reads it. */
+    explanation: lines(EXPLANATION_LENGTH.max).min(EXPLANATION_LENGTH.min),
+    /** Null: until our team ends it. */
+    days: z.int().min(SUSPENSION_DAYS.min).max(SUSPENSION_DAYS.max).nullable(),
+  }),
+  response: z.object({}),
+});
+
+export const liftSuspension = defineContract({
+  method: 'DELETE',
+  path: '/api/v1/staff/members/{id}/suspension',
+  summary: 'Opens a suspended account before its time, for our team',
+  params,
+  response: z.object({}),
+});
+
+/** Every role but that of a steward, who also needs a settlement. */
+const roleOfMember = z.object({ id: z.uuid(), role: z.enum(ROLES).exclude(['steward']) });
+
+export const giveRole = defineContract({
+  method: 'PUT',
+  path: '/api/v1/staff/members/{id}/roles/{role}',
+  summary: 'Gives a role to a member, who hears of it',
+  params: roleOfMember,
+  response: z.object({}),
+});
+
+export const takeRole = defineContract({
+  method: 'DELETE',
+  path: '/api/v1/staff/members/{id}/roles/{role}',
+  summary: 'Takes a role from a member, who hears of it',
+  params: roleOfMember,
+  response: z.object({}),
 });
 
 /** What people did, and what happened to accounts, the latest first. */
@@ -115,5 +176,6 @@ export type MemberWish = z.output<typeof findMember.body>;
 export type FoundMember = NonNullable<z.output<typeof findMember.response>['member']>;
 export type Opening = z.output<typeof openMember.body>;
 export type OpenedMember = z.output<typeof openMember.response>;
+export type SuspensionWish = z.output<typeof suspendMember.body>;
 export type ActsWish = z.output<typeof listActs.query>;
 export type Acts = z.output<typeof listActs.response>;

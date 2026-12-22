@@ -116,7 +116,9 @@ export const test = plain.extend({
     );
 
     await page.route('/api/v1/profile', (route) =>
-      route.fulfill({ json: { profile: null, sessions: DEVICES, leavesAt: null } }),
+      route.fulfill({
+        json: { profile: null, sessions: DEVICES, leavesAt: null, suspension: null },
+      }),
     );
     await page.route('/api/v1/account', (route) => route.fulfill({ json: ACCOUNT }));
     await page.route('/api/v1/consents', (route) =>

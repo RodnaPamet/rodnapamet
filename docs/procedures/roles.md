@@ -26,6 +26,8 @@ exists.
   the console offers the settlements from the catalogue; before that nothing checks whether one exists.
 - Nobody changes their own roles. That is also why there is always one admin left: the last one has nobody who
   could take the role from them.
+- The member hears of it each time, by letter or by text message, with the roles that they have now. Whoever
+  did not expect it should write to us: somebody else may have got into an account of our team.
 - A role that is taken away counts no more from the next request on. Nobody has to sign out for it.
 
 ## When somebody of our team changes their app

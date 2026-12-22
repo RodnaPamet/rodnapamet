@@ -1,5 +1,11 @@
-import type { Opening } from '@rodnapamet/contracts';
-import { findMember, listActs, openMember } from '../../src/console/index.ts';
+import type { Opening, SuspensionWish } from '@rodnapamet/contracts';
+import {
+  findMember,
+  liftSuspension,
+  listActs,
+  openMember,
+  suspend,
+} from '../../src/console/index.ts';
 import { appoint, makeAdmin } from '../../src/staff.ts';
 import { accounts, EMAIL } from '../accounts/tools.ts';
 
@@ -8,6 +14,13 @@ export const BOYAN = 'boyan@example.org';
 export const OPENING: Opening = {
   purpose: 'help',
   reason: 'Не може да влезе, писа ни (3F2A-91BC)',
+};
+
+export const REASONS: SuspensionWish = {
+  ground: 'law',
+  cause: 'report',
+  explanation: 'На 28 февруари качи чужда книга (чл. 18 от ЗАПСП), {day} без съгласие.',
+  days: 30,
 };
 
 /** Ana, an admin, Iva, a moderator, and Boyan, who has an ordinary account and has written to us. */
@@ -42,6 +55,9 @@ export async function team() {
       findMember(await who.now(), wish, tools),
     open: async (who: Somebody, id: string, opening = OPENING) =>
       openMember(await who.now(), id, opening, tools),
+    suspend: async (who: Somebody, id: string, wish: Partial<SuspensionWish> = {}) =>
+      suspend(await who.now(), id, { ...REASONS, ...wish }, tools),
+    lift: async (who: Somebody, id: string) => liftSuspension(await who.now(), id, tools),
     record: async (who: Somebody, wish: Parameters<typeof listActs>[1] = {}) =>
       listActs(await who.now(), wish, tools),
   };

@@ -178,6 +178,14 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
         LATERAL (SELECT CASE WHEN n <= 5 THEN 'admin' WHEN n <= 50 THEN 'moderator'
           WHEN n <= 1400 THEN 'steward' ELSE 'trusted' END AS kind) AS role`,
   },
+  suspension: {
+    rows: 1000,
+    why: 'One member in some hundreds, and a year of those that are over.',
+    sql: `INSERT INTO suspension (id, member_id, ground, cause, explanation, began_at, began_by, until)
+      SELECT pg_temp.new_id(n), pg_temp.member(n), 'rules', 'report', repeat('What happened. ', 20),
+        now() - interval '1 day', gen_random_uuid(), now() + interval '30 days'
+      FROM generate_series(1, $1::integer) AS n`,
+  },
   recovery_notice: {
     rows: 1000,
     why: 'Only a week of letters and text messages about recoveries.',
