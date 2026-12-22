@@ -17,14 +17,22 @@ describe('R15 provenance', () => {
     expect(measure(provenance, files)).toEqual({ inspected: 1, findings: [] });
   });
 
-  it.each([FONT, 'apps/web/public/a.svg', 'packages/domain/data/places.json'])(
-    'finds %s without an entry',
-    (file) => {
-      const expected = [{ file, line: 1, excerpt: `no entry in ${REGISTER}` }];
-      expect(findings(provenance, { [file]: '' })).toEqual(expected);
-      expect(findings(provenance, { [file]: '', [REGISTER]: register() })).toEqual(expected);
-    },
-  );
+  it('leaves out the pictures that the browser tests take of our pages', () => {
+    const files = { 'apps/web/browser/golden/home-chromium-wide.png': '' };
+    expect(measure(provenance, files)).toEqual({ inspected: 0, findings: [] });
+  });
+
+  it.each([
+    FONT,
+    'apps/web/public/a.svg',
+    'packages/domain/data/places.json',
+    'apps/web/browser/golden/photo.jpg',
+    'apps/web/browser/golden/borrowed/a.png',
+  ])('finds %s without an entry', (file) => {
+    const expected = [{ file, line: 1, excerpt: `no entry in ${REGISTER}` }];
+    expect(findings(provenance, { [file]: '' })).toEqual(expected);
+    expect(findings(provenance, { [file]: '', [REGISTER]: register() })).toEqual(expected);
+  });
 
   it.each([
     ['an unknown licence', '| Old site | Unknown, ask Ivaylo |', 'licence is unknown'],

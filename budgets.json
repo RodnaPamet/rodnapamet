@@ -1,0 +1,5 @@
+{
+  "home": { "document": 20, "stylesheet": 6, "script": 180, "font": 165, "image": 300 },
+  "region": { "document": 6, "stylesheet": 6, "script": 170, "font": 120, "image": 200 },
+  "not-found": { "document": 6, "stylesheet": 6, "script": 170, "font": 120, "image": 200 }
+}

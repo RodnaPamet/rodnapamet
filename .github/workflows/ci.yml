@@ -48,6 +48,29 @@ jobs:
       - run: pnpm test
       - run: pnpm coverage:gate
 
+  browser:
+    name: Look, accessibility and size in real browsers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Brings browsers and system fonts that never change. Moves together with @playwright/test.
+    container: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
+      - run: pnpm build
+      - run: pnpm test:browser
+      # docs/browser-tests.md says how these pictures become the approved ones.
+      - if: failure()
+        run: pnpm golden
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden
+          path: apps/web/browser/golden/
+          retention-days: 7
+
   dependencies:
     name: New dependencies
     if: github.event_name == 'pull_request'
@@ -117,7 +140,7 @@ jobs:
   required:
     name: required
     if: always()
-    needs: [static, test, dependencies, codeql, pins, guarded, approval]
+    needs: [static, test, browser, dependencies, codeql, pins, guarded, approval]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

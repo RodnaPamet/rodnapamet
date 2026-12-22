@@ -5,12 +5,16 @@ const ASSET =
   /\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|mp[34]|webm|m4a|ogg|wav|pdf|csv|tsv|geojson|topojson|pmtiles|glb|gltf)$/iu;
 /** Lists of places, names and the like are third-party work too, whatever their format. */
 const DATA = /\/data\/.+\.json$/u;
+/** The browser tests take these pictures of our own pages. */
+const OURS = /^apps\/web\/browser\/golden\/[^/]+\.png$/u;
 
 export const provenance: Rule = {
   id: 'R15',
   title: 'Every image, font, recording and dataset has a known source and licence',
   measure(repository) {
-    const assets = repository.files.filter((file) => ASSET.test(file) || DATA.test(file));
+    const assets = repository.files.filter(
+      (file) => (ASSET.test(file) || DATA.test(file)) && !OURS.test(file),
+    );
     const entries = repository.files.includes(REGISTER)
       ? readRegister(repository.read(REGISTER))
       : new Map<string, Entry>();

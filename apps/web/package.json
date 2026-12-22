@@ -9,6 +9,8 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run && node ../../tooling/coverage-gate/src/cli.ts stamp",
+    "test:browser": "playwright test",
+    "golden": "playwright test look.test.ts --update-snapshots=changed",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
@@ -23,6 +25,8 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@axe-core/playwright": "catalog:",
+    "@playwright/test": "catalog:",
     "@testing-library/dom": "catalog:",
     "@testing-library/react": "catalog:",
     "@testing-library/user-event": "catalog:",

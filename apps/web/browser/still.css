@@ -1,0 +1,4 @@
+/* Added to the page while its picture is taken. The controls of a film differ from day to day. */
+video {
+  visibility: hidden;
+}
