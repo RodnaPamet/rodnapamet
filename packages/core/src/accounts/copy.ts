@@ -54,7 +54,7 @@ export async function copyOwn(
       return copyOf(tx, held, 'member');
     },
   );
-  await writeDown(database, member, { action: 'copy', at: now });
+  await writeDown(database, member, { action: 'copy' });
   return { madeAt: now.toISOString(), sections: sectionsOf(tables, language) };
 }
 

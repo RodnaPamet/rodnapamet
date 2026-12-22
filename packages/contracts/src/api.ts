@@ -8,6 +8,7 @@ import * as ownAccount from './own-account.ts';
 import * as ownProfile from './own-profile.ts';
 import * as passkeys from './passkeys.ts';
 import * as secondStep from './second-step.ts';
+import * as staff from './staff.ts';
 
 /** Every address of the API. One that is missing here has no documentation and fails the tests. */
 export const API: readonly Contract[] = [
@@ -21,4 +22,5 @@ export const API: readonly Contract[] = [
   ...Object.values(ownProfile),
   ...Object.values(passkeys),
   ...Object.values(secondStep),
+  ...Object.values(staff),
 ];

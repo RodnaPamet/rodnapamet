@@ -102,7 +102,8 @@ describe('the copy of what we keep about a member', () => {
 
     expect(sections.find(({ name }) => name === 'audit_log')?.entries).toEqual([
       [
-        expect.objectContaining({ title: 'Кога', text: '1 март 2027 г. в 10:00' }),
+        // By the clock of the database, which nobody can set.
+        expect.objectContaining({ name: 'audit_log.created_at', title: 'Кога' }),
         { name: 'audit_log.action', title: 'Действие', value: 'copy', text: 'копие на данните' },
       ],
     ]);

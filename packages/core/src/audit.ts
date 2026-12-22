@@ -1,30 +1,55 @@
-import type { Database } from '@rodnapamet/db';
-import type { Member } from '@rodnapamet/domain';
+import type { Database, SystemTransaction } from '@rodnapamet/db';
+import type { Member, OpeningPurpose } from '@rodnapamet/domain';
+import type { NOTICES } from './accounts/notices.ts';
 
-/** Something that a member has done and that stays written down. It holds ids and never names. */
+/** What people do here that has to be written down. */
+export type ActName =
+  'copy' | 'death_reported' | 'copy_for_heirs' | 'member_sought' | 'member_opened';
+
+/** What happens to an account that has to be written down, whoever did it. */
+export type EventNoted = keyof typeof NOTICES | 'password_changed' | 'contact_changed';
+
+/** What somebody did that has to be written down. */
 export interface Act {
-  readonly action: 'copy' | 'death_reported' | 'copy_for_heirs';
+  readonly action: ActName;
   /** The member to whom it was done, if somebody of our team did it. */
   readonly to?: string;
-  /** What gave them the reason. */
+  /** For what they did it, and what they say about it. */
+  readonly purpose?: OpeningPurpose;
   readonly reason?: string;
-  readonly at: Date;
 }
 
+/**
+ * Writes down what somebody does, as themselves: the system may not say of anybody that they did
+ * something. The database adds when, and lets nobody read it back here or change it later. It holds ids
+ * and never names, because it stays for years.
+ */
 export const writeDown = (
   database: Pick<Database, 'withViewer'>,
   member: Member,
-  { action, to, reason, at }: Act,
-): Promise<unknown> =>
+  { action, to, purpose, reason }: Act,
+) =>
   database.withViewer(member, (tx) =>
-    // Not "create", which would read back what members may only add to.
+    // "create" would read the entry back, which members may not do.
     tx.auditEntry.createMany({
       data: {
         memberId: member.id,
         action,
-        createdAt: at,
         ...(to !== undefined && { subjectType: 'member', subjectId: to }),
+        ...(purpose !== undefined && { purpose }),
         ...(reason !== undefined && { reason }),
       },
     }),
   );
+
+/** Notes what happened to an account. Nobody knows here who did it: that is why it is noted. */
+export async function note(
+  tx: SystemTransaction,
+  action: EventNoted,
+  memberId: string,
+): Promise<void> {
+  await tx.auditEntry.create({
+    data: { action, subjectType: 'member', subjectId: memberId },
+    select: { id: true },
+  });
+}

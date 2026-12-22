@@ -1,4 +1,9 @@
-import { CONSENT_RECORD_YEARS, LEAVING_DAYS, TAKE_BACK_DAYS } from '@rodnapamet/domain';
+import {
+  ACT_RECORD_YEARS,
+  CONSENT_RECORD_YEARS,
+  LEAVING_DAYS,
+  TAKE_BACK_DAYS,
+} from '@rodnapamet/domain';
 import { Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
@@ -47,7 +52,7 @@ export default function Page() {
       <Stripe tone="green">{t('copy.title')}</Stripe>
       <Parchment>
         <Lead>{t.rich('copy.how', { link: (text) => <a href={own}>{text}</a> })}</Lead>
-        <Lead>{t('copy.record')}</Lead>
+        <Lead>{t('copy.record', { years: ACT_RECORD_YEARS })}</Lead>
       </Parchment>
       <Stripe tone="green">{t('leaving.title')}</Stripe>
       <Parchment>

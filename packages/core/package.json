@@ -12,6 +12,7 @@
     "./consent": "./src/consent/index.ts",
     "./consent/slip-message": "./src/consent/slip-message.ts",
     "./consent/texts": "./src/consent/texts.ts",
+    "./console": "./src/console/index.ts",
     "./contact": "./src/contact.ts",
     "./data-requests": "./src/data-requests/index.ts",
     "./data-requests/letters": "./src/data-requests/letters.ts",

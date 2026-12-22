@@ -1,8 +1,10 @@
 import {
+  ACT_RECORD_YEARS,
   CONSENT_RECORD_YEARS,
   dayInBulgaria,
   REQUEST_LINK_DAYS,
   REQUEST_RECORD_YEARS,
+  SYSTEM_RECORD_YEARS,
   type Broken,
 } from '@rodnapamet/domain';
 import { sweepWithdrawn } from './consents.ts';
@@ -205,6 +207,14 @@ export function openDeliveries(system: PrismaClient): Deliveries {
             // A day longer than the link works.
             { confirmedAt: null, createdAt: { lt: before(REQUEST_LINK_DAYS + 1) } },
             { closedAt: { lt: yearsBefore(now, REQUEST_RECORD_YEARS) } },
+          ],
+        },
+      });
+      await system.auditEntry.deleteMany({
+        where: {
+          OR: [
+            { createdAt: { lt: yearsBefore(now, ACT_RECORD_YEARS) } },
+            { memberId: null, createdAt: { lt: yearsBefore(now, SYSTEM_RECORD_YEARS) } },
           ],
         },
       });

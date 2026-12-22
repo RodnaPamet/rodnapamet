@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import pg from 'pg';
 import { describe, expect, inject, it } from 'vitest';
@@ -134,17 +135,67 @@ describe('R5: nobody reaches another member’s rows', () => {
 });
 
 describe('the audit log', () => {
+  const add = 'INSERT INTO audit_log (id, action, member_id, created_at) VALUES ($1, $2, $3, $4)';
+  const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 3_600_000);
+
   it.each(['UPDATE audit_log SET action = action', 'DELETE FROM audit_log', 'TRUNCATE audit_log'])(
-    'refuses "%s" to the application and to the system',
+    'refuses "%s" to everybody, also to whoever owns the database',
     async (sql) => {
       const db = await testDatabase();
       const member = newMember();
       await PLANTERS['audit_log']?.(db, member);
-      for (const role of ['rodnapamet_app', 'rodnapamet_system'] as const) {
-        await expect(db.as(role, member.id, sql)).rejects.toThrow('permission denied');
-      }
+      expect(await reach(db, 'rodnapamet_app', member.id, sql)).toBe(0);
+      expect(await reach(db, 'rodnapamet_system', undefined, sql)).toBe(0);
+      await expect(db.admin.query(sql)).rejects.toThrow('audit_log only grows');
+      const { rows } = await db.admin.query('SELECT action FROM audit_log');
+      expect(rows).toEqual([{ action: 'test' }]);
     },
   );
+
+  it('lets only old entries go: of people after five years, of the system after one', async () => {
+    const db = await testDatabase();
+    const { id } = newMember();
+    await db.admin.query(add, [randomUUID(), 'done.new', id, daysAgo(4 * 365)]);
+    await db.admin.query(add, [randomUUID(), 'done.old', id, daysAgo(5 * 366)]);
+    await db.admin.query(add, [randomUUID(), 'noted.new', null, daysAgo(300)]);
+    await db.admin.query(add, [randomUUID(), 'noted.old', null, daysAgo(367)]);
+    await db.as('rodnapamet_system', undefined, 'DELETE FROM audit_log');
+    const { rows } = await db.admin.query('SELECT action FROM audit_log ORDER BY action');
+    expect(rows).toEqual([{ action: 'done.new' }, { action: 'noted.new' }]);
+  });
+
+  it('lets nobody say when something happened', async () => {
+    const db = await testDatabase();
+    const { id } = newMember();
+    const sql = `INSERT INTO audit_log (id, action, member_id, created_at)
+      VALUES (gen_random_uuid(), 'test', viewer_id(), now())`;
+    await expect(db.as('rodnapamet_app', id, sql)).rejects.toThrow('permission denied');
+    await expect(db.as('rodnapamet_system', undefined, sql)).rejects.toThrow('permission denied');
+  });
+
+  it.each([
+    ['nobody who did it', { by: null }],
+    ['nobody whose account it was', { to: null }],
+    ['no purpose', { purpose: null }],
+    ['no reason', { reason: null }],
+    ['a reason that says nothing', { reason: 'help      ' }],
+  ])('refuses an opened account with %s', async (_, missing) => {
+    const db = await testDatabase();
+    const opening = {
+      by: randomUUID(),
+      to: randomUUID(),
+      purpose: 'help',
+      reason: 'Asked for help',
+    };
+    const open = ({ by, to, purpose, reason }: Record<keyof typeof opening, string | null>) =>
+      db.admin.query(
+        `INSERT INTO audit_log (id, action, member_id, subject_type, subject_id, purpose, reason)
+         VALUES (gen_random_uuid(), 'member_opened', $1, 'member', $2, $3, $4)`,
+        [by, to, purpose, reason],
+      );
+    await open(opening);
+    await expect(open({ ...opening, ...missing })).rejects.toThrow('an_opening_has_a_reason');
+  });
 });
 
 describe('expired idempotency keys', () => {

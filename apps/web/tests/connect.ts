@@ -32,14 +32,17 @@ export interface Caller {
   readonly ask: Client;
   /** What the last answer said to the browser, beside its body. */
   readonly last: () => Response | undefined;
+  /** What the browser sends along, for a question that our own client refuses to ask. */
+  readonly cookies: () => string;
 }
 
 export function connect(headers: Record<string, string> = {}): Caller {
   let last: Response | undefined;
   const cookies = new Map<string, string>();
+  const sent = () => [...cookies.values()].join('; ');
   const ask = createClient({
     baseUrl: 'https://example.test',
-    headers: () => ({ ...headers, cookie: [...cookies.values()].join('; ') }),
+    headers: () => ({ ...headers, cookie: sent() }),
     fetch: async (input, init) => {
       last = await bring(new Request(input, init));
       for (const cookie of last.headers.getSetCookie()) {
@@ -49,7 +52,7 @@ export function connect(headers: Record<string, string> = {}): Caller {
       return last.clone();
     },
   });
-  return { ask, last: () => last };
+  return { ask, last: () => last, cookies: sent };
 }
 
 /** Brings a request to its route, as Next does. */

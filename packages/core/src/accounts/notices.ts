@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { emit, type SystemTransaction } from '@rodnapamet/db';
+import { note } from '../audit.ts';
 import { dayIn, type Language } from './day.ts';
 
 /** Of what members hear, and how the letter and the text message about it are called in messages/. */
@@ -34,6 +35,8 @@ export async function notify(
 ): Promise<void> {
   const id = randomUUID();
   await tx.accountNotice.create({ data: { id, memberId, kind, createdAt: now } });
+  // Of a report it stands written down who of our team made it.
+  if (kind !== 'death_reported') await note(tx, kind, memberId);
   await emit(tx, { name: 'account_notice.added', about: id });
 }
 

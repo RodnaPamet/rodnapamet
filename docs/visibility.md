@@ -42,7 +42,7 @@ The first line that fits decides. "Said to be deceased" is enough inside the fam
 - That a child was adopted or taken in, or that nobody knows, is told to whoever wrote it and to the child
   once they are 18. Everybody else reads "parent", also where there is nothing to hide.
 - A steward, a moderator and an admin have no line of their own. For this function they are members like
-  others. Our team opens more only with a reason that is written down (step 3.7).
+  others. Our team opens more only with a reason that is written down ([ADR 0021](adr/0021-the-record.md)).
 
 ## What somebody may try
 
@@ -92,11 +92,11 @@ site that does not exist yet.
 
 ### Somebody of our team
 
-| They try                       | What stops it                                                                | Proof            |
-| ------------------------------ | ---------------------------------------------------------------------------- | ---------------- |
-| Look around out of curiosity   | They see what everybody sees. To see more they give a reason, and it is kept | by its type, 3.7 |
-| Find a name in a log or a list | Logs hold ids, and lists for the team are made with the same function        | step 1.8, 3.7    |
-| Read the database itself       | Open. Who may, and how it is written down, comes with the server             | 1.10             |
+| They try                       | What stops it                                                                | Proof                  |
+| ------------------------------ | ---------------------------------------------------------------------------- | ---------------------- |
+| Look around out of curiosity   | They see what everybody sees. To see more they give a reason, and it is kept | by its type, `console` |
+| Find a name in a log or a list | Logs hold ids, and lists for the team are made with the same function        | step 1.8, `console`    |
+| Read the database itself       | Open. Who may, and how it is written down, comes with the server             | 1.10                   |
 
 ## What the callers have to keep to
 

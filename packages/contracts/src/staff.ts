@@ -1,0 +1,119 @@
+import { MOST_PASSKEYS, OPENING_PURPOSES, ROLES } from '@rodnapamet/domain';
+import { z } from 'zod';
+import { defineContract } from './contract.ts';
+import {
+  ACTS_AT_ONCE,
+  emailAddress,
+  language,
+  leavesAt,
+  mobileNumber,
+  provider,
+  reason,
+} from './fields.ts';
+
+const params = z.object({ id: z.uuid() });
+
+const roles = () =>
+  z
+    .array(
+      z.object({
+        role: z.enum(ROLES),
+        /** Of a steward: the only place where the role counts. */
+        settlement: z.string().nullable(),
+        since: z.iso.datetime(),
+      }),
+    )
+    .max(100);
+
+/**
+ * Finds an account by something that its member has told us. There is no search by name, because whoever
+ * looks around could use it. The answer holds nothing that says who the person is.
+ */
+export const findMember = defineContract({
+  method: 'POST',
+  path: '/api/v1/staff/member-searches',
+  summary: 'Finds an account by its exact address, telephone or number, for our team',
+  body: z.discriminatedUnion('by', [
+    z.object({ by: z.literal('email'), email: emailAddress() }),
+    z.object({ by: z.literal('phone'), phone: mobileNumber() }),
+    z.object({ by: z.literal('id'), id: z.uuid() }),
+  ]),
+  response: z.object({
+    member: z
+      .object({ id: z.uuid(), since: z.iso.datetime(), roles: roles(), leavesAt: leavesAt() })
+      .nullable(),
+  }),
+});
+
+/** Opens what we have about the member of an account. Who opened it, when and why stays written down. */
+export const openMember = defineContract({
+  method: 'POST',
+  path: '/api/v1/staff/members/{id}/openings',
+  summary: 'Shows our team the data of an account, after a reason that stays written down',
+  params,
+  body: z.object({ purpose: z.enum(OPENING_PURPOSES), reason: reason() }),
+  response: z.object({
+    id: z.uuid(),
+    since: z.iso.datetime(),
+    language: language(),
+    email: z.string().nullable(),
+    phone: z.string().nullable(),
+    /** Null until they have filled in their profile. */
+    name: z.string().nullable(),
+    age: z.enum(['unknown', 'young', 'grown']),
+    entrance: z.object({
+      hasPassword: z.boolean(),
+      /** Since when they also need the app for the second step. */
+      appSince: z.iso.datetime().nullable(),
+      recoveryCodesLeft: z.int().min(0),
+      passkeys: z.int().min(0).max(MOST_PASSKEYS),
+      providers: z.array(provider()).max(2),
+    }),
+    /** Null if no device of theirs is signed in. */
+    lastUsedAt: z.iso.datetime().nullable(),
+    roles: roles(),
+    leavesAt: leavesAt(),
+    /** Whether it goes because somebody has shown us that its member has died. */
+    isDeathReported: z.boolean(),
+  }),
+});
+
+/** What people did, and what happened to accounts, the latest first. */
+export const listActs = defineContract({
+  method: 'GET',
+  path: '/api/v1/staff/acts',
+  summary: 'Shows our team who did what, and why',
+  query: z.object({
+    /** Only what was done to this account. */
+    to: z.uuid().optional(),
+    /** Only what this member did. */
+    by: z.uuid().optional(),
+    /** From the answer before: goes on from there. */
+    after: z.uuid().optional(),
+  }),
+  response: z.object({
+    acts: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          at: z.iso.datetime(),
+          action: z.string(),
+          /** Null if the site noted it by itself. The name is there only for those of our team. */
+          by: z.object({ id: z.uuid(), name: z.string().nullable() }).nullable(),
+          to: z.uuid().nullable(),
+          purpose: z.enum(OPENING_PURPOSES).nullable(),
+          reason: z.string().nullable(),
+        }),
+      )
+      .max(ACTS_AT_ONCE),
+    /** Null at the end. */
+    next: z.uuid().nullable(),
+  }),
+});
+
+export type MemberWish = z.output<typeof findMember.body>;
+export type FoundMember = NonNullable<z.output<typeof findMember.response>['member']>;
+export type Opening = z.output<typeof openMember.body>;
+export type OpenedMember = z.output<typeof openMember.response>;
+export type ActsWish = z.output<typeof listActs.query>;
+export type Acts = z.output<typeof listActs.response>;

@@ -109,10 +109,18 @@ type Value = CopiedField['value'];
  * With the consents also those that the member gave with this address before they had an account,
  * because we had asked then whether it is theirs. We do not ask that about a message from the contact
  * page, so one that somebody sent without signing in can come from another person who mistook the address.
+ * With what is written down also what our team did with the account, because they may know when and why.
  */
 function whose(table: string, owner: string, { id, email }: HeldMember): Prisma.Sql {
   const own = Prisma.sql`${name(table)}.${name(owner)} = ${id}::uuid`;
-  return table === 'consent' ? Prisma.sql`(${own} OR news_reader.email = ${email})` : own;
+  switch (table) {
+    case 'consent':
+      return Prisma.sql`(${own} OR news_reader.email = ${email})`;
+    case 'audit_log':
+      return Prisma.sql`(${own} OR (subject_type = 'member' AND subject_id = ${id}::uuid))`;
+    default:
+      return own;
+  }
 }
 
 /** A table or a column, by a name that stands in our own code. */
