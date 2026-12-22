@@ -211,6 +211,7 @@ A ratchet is a repository-wide rule with a recorded baseline that may only get s
 | R17 | Destructive migrations; the previous release's tests must pass on the new schema | 0 |
 | R18 | Every table, bucket and index with personal data registers how it is exported, erased and withdrawn | 100% |
 | R19 | Automatic checks use actions pinned by commit, start read-only, never run on `pull_request_target`, and all feed the `required` job | 0 |
+| R20 | Changes to the API that would break an installed app | 0 |
 
 New advisories and expired exemptions open an issue with a 14-day limit. They do not turn unrelated pull requests red.
 

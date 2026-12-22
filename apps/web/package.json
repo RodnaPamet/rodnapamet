@@ -12,6 +12,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@rodnapamet/contracts": "workspace:*",
+    "@rodnapamet/db": "workspace:*",
     "@rodnapamet/domain": "workspace:*",
     "@rodnapamet/ui": "workspace:*",
     "next": "16.5.3",
@@ -31,6 +33,7 @@
     "jsdom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "zod": "catalog:"
   }
 }

@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./tests/setup/database.ts",
+    "./testing/server": "./tests/setup/server.ts"
   },
   "scripts": {
     "prepare": "prisma generate",

@@ -20,6 +20,7 @@
     "db:stop": "packages/db/scripts/local-postgres.sh stop",
     "coverage:gate": "node tooling/coverage-gate/src/cli.ts",
     "ratchets": "node tooling/ratchets/src/cli.ts",
+    "openapi": "pnpm --filter @rodnapamet/contracts openapi",
     "textures": "node tooling/textures/src/cli.ts",
     "tokens": "node packages/ui/src/styles/write-tokens.ts"
   },

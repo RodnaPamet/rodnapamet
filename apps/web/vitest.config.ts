@@ -14,7 +14,11 @@ const pictures: Plugin = {
       : undefined,
 };
 
-const shared = sharedTest({ setupFiles: ['tests/setup.ts'] });
+const shared = sharedTest({
+  setupFiles: ['tests/setup.ts'],
+  // Makes the databases that tests of the API run on.
+  globalSetup: [fileURLToPath(import.meta.resolve('@rodnapamet/db/testing/server'))],
+});
 
 export default defineConfig({
   plugins: [react(), pictures],

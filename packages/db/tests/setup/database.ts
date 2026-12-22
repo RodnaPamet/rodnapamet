@@ -8,6 +8,8 @@ import { urlFor } from './server.ts';
 export type Role = 'rodnapamet_owner' | 'rodnapamet_app' | 'rodnapamet_system';
 
 export interface TestDatabase extends Database {
+  /** Addresses for the two roles, for tests of whoever opens the database by its settings. */
+  readonly urls: { readonly app: string; readonly system: string };
   /** Runs SQL past all policies, to prepare a test or to see what is really there. */
   readonly admin: pg.Client;
   /** Runs SQL as a role, with the setting exactly as given, as code that forgot something would. */
@@ -25,11 +27,11 @@ export async function testDatabase({ maxConnections = 3 } = {}): Promise<TestDat
 
   const admin = new pg.Client({ connectionString: urlFor(adminUrl, name) });
   await admin.connect();
-  const database = openDatabase({
-    appUrl: urlFor(adminUrl, name, 'rodnapamet_app'),
-    systemUrl: urlFor(adminUrl, name, 'rodnapamet_system'),
-    maxConnections,
-  });
+  const urls = {
+    app: urlFor(adminUrl, name, 'rodnapamet_app'),
+    system: urlFor(adminUrl, name, 'rodnapamet_system'),
+  };
+  const database = openDatabase({ appUrl: urls.app, systemUrl: urls.system, maxConnections });
   onTestFinished(async () => {
     await Promise.all([database.close(), admin.end()]);
     await server.query(`DROP DATABASE ${name} WITH (FORCE)`);
@@ -38,6 +40,7 @@ export async function testDatabase({ maxConnections = 3 } = {}): Promise<TestDat
 
   return {
     ...database,
+    urls,
     admin,
     as: async (role, setting, sql) => {
       const client = new pg.Client({ connectionString: urlFor(adminUrl, name, role) });

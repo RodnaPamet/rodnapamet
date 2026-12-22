@@ -23,6 +23,8 @@ describe('inspectSource', () => {
       "import type { A } from './a.ts'; export { b } from './b.ts'; export interface I { a: A };",
       false,
     ],
+    ['a promise that something exists elsewhere', 'declare const a: unique symbol;', false],
+    ['a promise beside code', 'declare const a: number; export const b = a + 1;', true],
     ['an empty file', '', false],
   ])('sees none in %s', (_name, text, executable) => {
     expect(inspectSource('a.ts', text)).toEqual({ executable, conditional: false });

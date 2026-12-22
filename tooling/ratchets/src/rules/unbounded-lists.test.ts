@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { excerpts, repositoryOf } from '../../tests/memory.ts';
+import { excerpts, measure } from '../../tests/memory.ts';
 import { unboundedLists } from './unbounded-lists.ts';
 
 const SCHEMA = {
@@ -49,6 +49,6 @@ describe('R12 unbounded lists', () => {
       'packages/domain/src/a.ts': text,
       'apps/web/app/page.tsx': 'tx.person.findMany({ take: 1 })',
     };
-    expect(unboundedLists.measure(repositoryOf(files))).toEqual({ inspected: 1, findings: [] });
+    expect(measure(unboundedLists, files)).toEqual({ inspected: 1, findings: [] });
   });
 });

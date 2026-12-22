@@ -1,4 +1,6 @@
 import type { Rule } from '../rule.ts';
+import { apiChanges } from './api-changes.ts';
+import { declaredRoutes } from './declared-routes.ts';
 import { destructiveMigrations } from './destructive-migrations.ts';
 import { provenance } from './provenance.ts';
 import { secrets } from './secrets.ts';
@@ -11,6 +13,7 @@ import { workflows } from './workflows.ts';
 
 export const RULES: readonly Rule[] = [
   suppressions,
+  declaredRoutes,
   translations,
   visibleText,
   unboundedLists,
@@ -19,4 +22,5 @@ export const RULES: readonly Rule[] = [
   skippedTests,
   destructiveMigrations,
   workflows,
+  apiChanges,
 ];

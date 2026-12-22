@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { excerpts, findings, repositoryOf } from '../../tests/memory.ts';
+import { excerpts, findings, measure } from '../../tests/memory.ts';
 import { translations } from './translations.ts';
 
 const BG = 'apps/web/messages/bg.json';
@@ -20,7 +20,7 @@ describe('R7 translations', () => {
       note: 'See <link>here</link>',
       home: { count: '{n, plural, one {# village} other {# villages}} in {area}', title: 'Kin' },
     };
-    expect(translations.measure(repositoryOf(files(bg, en)))).toEqual({
+    expect(measure(translations, files(bg, en))).toEqual({
       inspected: 3,
       findings: [],
     });

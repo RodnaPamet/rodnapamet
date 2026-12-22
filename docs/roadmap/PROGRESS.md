@@ -10,6 +10,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 1.3  | Coverage gate           | #1           |
 | 1.4  | Ratchets                | #1           |
 | 1.5  | Database                | #1           |
+| 1.6  | HTTP kernel, contracts  | #3           |
 | 2.1  | Tokens, fonts, textures | #1           |
 | 2.2  | Languages and spelling  | #1, #2       |
 | 2.3  | Core components (part)  | #2           |

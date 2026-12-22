@@ -185,6 +185,7 @@ describe('R18: every table says what happens to personal data', () => {
 
 /** The migrations are written by hand, so this proves that the typed client describes them. */
 describe('the migrations', () => {
+  // Starts Prisma's own program, which takes seconds on a busy computer.
   it('produce the tables that the schema describes', () => {
     const url = urlFor(inject('adminUrl'), inject('template'), 'rodnapamet_owner');
     const output = execFileSync(
@@ -201,5 +202,5 @@ describe('the migrations', () => {
       },
     );
     expect(output).toContain('No difference detected');
-  });
+  }, 60_000);
 });

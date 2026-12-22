@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { excerpts, repositoryOf } from '../../tests/memory.ts';
+import { excerpts, measure } from '../../tests/memory.ts';
 import { workflows } from './workflows.ts';
 
 const FILE = '.github/workflows/ci.yml';
@@ -64,6 +64,6 @@ jobs:
 
   it('inspects only workflows and actions', () => {
     const files = { [FILE]: 'permissions: { contents: read }', '.github/dependabot.yml': '' };
-    expect(workflows.measure(repositoryOf(files))).toEqual({ inspected: 1, findings: [] });
+    expect(measure(workflows, files)).toEqual({ inspected: 1, findings: [] });
   });
 });

@@ -1,0 +1,77 @@
+import { z } from 'zod';
+import type { Contract } from './contract.ts';
+import { errorBody } from './error.ts';
+
+type Schema = Readonly<Record<string, unknown>>;
+
+const JSON_TYPE = 'application/json';
+
+/** The description of the API in the format OpenAPI 3.1, for tools and for other programmers. */
+export function describeApi(contracts: readonly Contract[]): Schema {
+  const paths: Record<string, Record<string, unknown>> = {};
+  for (const contract of contracts) {
+    const { method, path } = contract;
+    const operations = (paths[path] ??= {});
+    const name = method.toLowerCase();
+    if (operations[name]) throw new Error(`Two contracts describe ${method} ${path}.`);
+    operations[name] = operation(contract);
+  }
+  return {
+    openapi: '3.1.0',
+    info: { title: 'RodnaPamet', version: '1' },
+    paths: Object.fromEntries(Object.entries(paths).toSorted(([a], [b]) => (a < b ? -1 : 1))),
+    components: { schemas: { Error: schemaOf(errorBody, 'output') } },
+  };
+}
+
+function operation({ summary, params, query, body, response, status = 200 }: Contract): Schema {
+  const parameters = [...parametersOf(params, 'path'), ...parametersOf(query, 'query')];
+  return {
+    summary,
+    ...(parameters.length > 0 && { parameters }),
+    ...(body && {
+      requestBody: {
+        required: true,
+        content: { [JSON_TYPE]: { schema: schemaOf(body, 'input') } },
+      },
+    }),
+    responses: {
+      [status]: {
+        description: 'Done',
+        content: { [JSON_TYPE]: { schema: schemaOf(response, 'output') } },
+      },
+      default: {
+        description: 'Refused',
+        content: { [JSON_TYPE]: { schema: { $ref: '#/components/schemas/Error' } } },
+      },
+    },
+  };
+}
+
+function parametersOf(shape: z.ZodObject | undefined, place: 'path' | 'query'): Schema[] {
+  if (!shape) return [];
+  const { properties = {}, required = [] } = schemaOf(shape, 'input') as {
+    properties?: Record<string, Schema>;
+    required?: string[];
+  };
+  return Object.entries(properties).map(([name, schema]) => ({
+    name,
+    in: place,
+    required: place === 'path' || required.includes(name),
+    schema,
+  }));
+}
+
+function schemaOf(schema: z.ZodType, io: 'input' | 'output'): Schema {
+  const described = z.toJSONSchema(schema, {
+    io,
+    target: 'draft-2020-12',
+    // Later versions may add fields, so nobody should rely on there being no others.
+    override: ({ jsonSchema }) => {
+      delete jsonSchema.additionalProperties;
+    },
+  });
+  // The whole document says it once.
+  delete described.$schema;
+  return described;
+}

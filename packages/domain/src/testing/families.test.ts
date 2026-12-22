@@ -9,7 +9,10 @@ const options = fc.record({
   generations: fc.integer({ min: 5, max: 10 }),
 });
 
-/** Checks a statement for many families. */
+/**
+ * Checks a statement for many families. Together they have hundreds of thousands of people, so a check
+ * collects what is wrong and calls expect once: a call for each person takes most of the time.
+ */
 function holds(check: (family: Indexed) => void): void {
   fc.assert(
     fc.property(options, (given) => {
@@ -26,6 +29,10 @@ interface Indexed extends SyntheticFamily {
 
 function index(family: SyntheticFamily): Indexed {
   const people = new Map(family.people.map((person) => [person.id, person]));
+  const births = Map.groupBy(
+    family.parents.filter(({ kind }) => kind === 'birth'),
+    ({ child }) => child,
+  );
   return {
     ...family,
     person: (id) => {
@@ -33,10 +40,7 @@ function index(family: SyntheticFamily): Indexed {
       if (!found) throw new Error(`${id} is not in the family`);
       return found;
     },
-    birthParents: (id) =>
-      family.parents.flatMap(({ child, parent, kind }) =>
-        child === id && kind === 'birth' ? [parent] : [],
-      ),
+    birthParents: (id) => births.get(id)?.map(({ parent }) => parent) ?? [],
   };
 }
 
@@ -67,30 +71,26 @@ describe('syntheticFamily', () => {
 
   it('has parents who were alive and of an age to have children', () => {
     holds((family) => {
-      for (const { child, parent, kind } of family.parents) {
+      const wrong = family.parents.filter(({ child, parent, kind }) => {
         const [young, old] = [family.person(child), family.person(parent)];
         const age = young.born - old.born;
-        if (kind === 'birth') {
-          expect(age).toBeGreaterThanOrEqual(15);
-          expect(age).toBeLessThanOrEqual(old.sex === 'female' ? 42 : 65);
-        }
-        expect(old.died ?? TODAY).toBeGreaterThanOrEqual(young.born);
-      }
+        const fits = age >= 15 && age <= (old.sex === 'female' ? 42 : 65);
+        return (kind === 'birth' && !fits) || (old.died ?? TODAY) < young.born;
+      });
+      expect(wrong).toEqual([]);
     });
   });
 
   it('has couples of living adults, and nobody in the future', () => {
     holds((family) => {
-      for (const { wife, husband, from } of family.unions) {
-        for (const partner of [family.person(wife), family.person(husband)]) {
-          expect(from - partner.born).toBeGreaterThanOrEqual(18);
-          expect(partner.died ?? TODAY).toBeGreaterThanOrEqual(from);
-        }
-      }
-      for (const { born, died = born } of family.people) {
-        expect(born).toBeLessThanOrEqual(died);
-        expect(died).toBeLessThanOrEqual(TODAY);
-      }
+      const early = family.unions.filter(({ wife, husband, from }) =>
+        [family.person(wife), family.person(husband)].some(
+          ({ born, died = TODAY }) => from - born < 18 || died < from,
+        ),
+      );
+      expect(early).toEqual([]);
+      const wrong = family.people.filter(({ born, died = born }) => died < born || died > TODAY);
+      expect(wrong).toEqual([]);
     });
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { excerpts, repositoryOf } from '../../tests/memory.ts';
+import { excerpts, measure } from '../../tests/memory.ts';
 import { visibleText } from './visible-text.ts';
 
 const check = (text: string) => excerpts(visibleText, { 'apps/web/src/a.tsx': text });
@@ -40,6 +40,6 @@ describe('R8 visible text', () => {
       'packages/domain/src/names.ts': "f('Иван');",
       'apps/web/next.config.ts': '',
     };
-    expect(visibleText.measure(repositoryOf(files))).toEqual({ inspected: 2, findings: [] });
+    expect(measure(visibleText, files)).toEqual({ inspected: 2, findings: [] });
   });
 });
