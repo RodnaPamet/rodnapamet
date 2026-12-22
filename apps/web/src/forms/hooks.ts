@@ -1,6 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useSyncExternalStore, type ComponentRef } from 'react';
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+  type ComponentRef,
+} from 'react';
 
 const never = () => () => undefined;
 
@@ -13,13 +19,13 @@ export function useWorks(): boolean {
   );
 }
 
-/** Brings whoever can not see the form to the first mistake, once its explanation is there. */
+/** Brings whoever can not see the form to the first mistake, together with its explanation. */
 export function useFirstMistake(
   order: readonly string[],
   wrong: Readonly<Record<string, string | undefined>>,
 ) {
   const form = useRef<ComponentRef<'form'>>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const first = order.find((field) => wrong[field]);
     const field = first && form.current?.elements.namedItem(first);
     if (field instanceof HTMLElement) field.focus();
