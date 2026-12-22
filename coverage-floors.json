@@ -79,8 +79,7 @@
         "functions": 100,
         "lines": 100,
         "statements": 100
-      },
-      "pending": "3.6"
+      }
     },
     {
       "path": "packages/ui/",

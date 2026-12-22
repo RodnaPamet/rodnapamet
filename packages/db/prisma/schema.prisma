@@ -158,6 +158,8 @@ model DataRequest {
   /// Which letters whoever asked has had, so that none comes twice.
   letters         RequestLetter[]
 
+  departures Departure[]
+
   @@index([createdAt])
   @@index([email, createdAt])
   @@index([answerBy])
@@ -233,14 +235,18 @@ model Member {
   @@map("member")
 }
 
-/// A member has asked to be deleted. Until that day they can change their mind, and the row goes.
+/// A member has asked to be deleted, or has died. Until that day they can object, and the row goes.
 model Departure {
-  memberId String   @id @map("member_id") @db.Uuid
-  dueAt    DateTime @map("due_at") @db.Timestamptz(3)
+  memberId  String   @id @map("member_id") @db.Uuid
+  dueAt     DateTime @map("due_at") @db.Timestamptz(3)
+  /// The request with which the family told us of the death.
+  requestId String?  @map("request_id") @db.Uuid
 
-  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  member  Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  request DataRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
 
   @@index([dueAt])
+  @@index([requestId])
   @@map("departure")
 }
 
@@ -693,6 +699,8 @@ enum AccountNoticeKind {
   leaving
   /// They have changed their mind.
   staying
+  /// Somebody has told us that they have died.
+  death_reported
 
   @@map("account_notice_kind")
 }

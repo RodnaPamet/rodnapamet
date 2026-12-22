@@ -105,6 +105,7 @@ site that does not exist yet.
 - **A source is an item of the archive that one of us has looked at.** A title that somebody typed is not one.
 - **Everything about an answer is made after this function:** its version, its size, its pages, its name in a
   search, the text in a preview.
-- **An account of somebody who died is closed first** (3.6, 10.1). Until then they count as living.
+- **An account of somebody who died is closed first** ([ADR 0020](adr/0020-deceased.md)). Until then they count
+  as living. Trees have to keep to it from 8.1, and the graph from 10.1.
 - **"Unlikely" is written when a record is saved** (8.4). This function only believes it.
 - **Free text, faces and voices never go through here.** They need a declaration and a review.

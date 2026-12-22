@@ -2,7 +2,7 @@
 
 For our team. These are the requests from the page "Искане за лични данни": from people who have no profile,
 and from the family of somebody who has died. Whoever has a profile does all of it alone in "Данните ми". Why
-it works this way is in [ADR 0019](../adr/0019-data-requests.md).
+it works this way is in [ADR 0019](../adr/0019-data-requests.md) and [ADR 0020](../adr/0020-deceased.md).
 
 ## What happens by itself
 
@@ -68,6 +68,28 @@ Documents of this kind are seen, not kept. Write down which one it was, and its 
 - Write the answer in plain words, in the language of the request. For a refusal write the reason, but never
   one that shows that a record exists to somebody who has not proved who they are.
 - An answer with data about people goes to the address that was confirmed, and to no other.
+
+## If somebody who has died had an account with us
+
+The family cannot know what we do here, and hears of the account only with our answer. Until then say no more
+than "we are looking into it".
+
+1. **Look at the proof twice.** Name, day of birth and place have to fit the account, not only the name. Call
+   the number of the account, if it has one.
+2. **Report the death in the console on the first day.** The account gets a letter and a text message and has
+   fourteen days to object. The month for our answer goes on meanwhile.
+3. **If the member objects, or tries to get back into the account, the proof was wrong.** The console then
+   makes no copy. Refuse the request, and do not say why in a way that shows that there is an account.
+4. **After the fourteen days make the copy.** It has the address, the telephone, the profile and the consents.
+   It does not have messages, devices, ways to sign in or earlier addresses, and nobody gets those, whoever
+   asks. Read it once more for living people before it goes out.
+5. **An heir gets the whole copy. Somebody else with a legal interest gets only what that interest is about.**
+6. **Look for other open requests about the same person, and make their copies too.** Closing a request as done
+   deletes the account within an hour, and nobody can bring it back.
+7. **If you refuse because the proof was wrong, the account stays**, and the member gets a letter that says so.
+
+If they had asked for the account to be deleted before we heard of the death, reporting it begins the fourteen
+days anew, so that there is time for the copy.
 
 ## 4. Close it
 

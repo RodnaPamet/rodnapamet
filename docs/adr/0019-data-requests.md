@@ -46,4 +46,5 @@ forbids us to collect without need (ЗЗЛД, чл. 25г).
 - People have to answer each request. If there are many, the console of step 3.7 has to make that quick.
 - Whoever has no e-mail address needs another way: by post or in person. Our postal address has to be on the
   page for that, and Ivaylo decides which.
-- What heirs get, and how an account of somebody who has died is closed, comes next in this step.
+- What heirs get, and how the account of somebody who has died is closed, is in
+  [ADR 0020](0020-deceased.md).

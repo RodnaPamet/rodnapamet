@@ -1,13 +1,9 @@
 import { Refusal, type SlipWithdrawal } from '@rodnapamet/contracts';
-import {
-  standingNow,
-  takeBackConsent,
-  type SignedIn,
-  type SystemTransaction,
-} from '@rodnapamet/db';
+import { takeBackConsent, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
 import { may, readSlipCode, type Member } from '@rodnapamet/domain';
 import { hashSlipCode } from '../accounts/hash.ts';
 import { hold } from '../accounts/own-account.ts';
+import { mustBeAllowed } from '../policies/allowed.ts';
 import type { StaffTools } from '../staff.ts';
 import type { ConsentTools } from './slip.ts';
 
@@ -43,7 +39,7 @@ export const takeBackByTelephone = (
 ): Promise<void> =>
   database.withSystem('Take back what a caller has agreed to', async (tx) => {
     const at = clock.now();
-    if (!may(await standingNow(tx, staff, at), 'see_consent', null)) throw new Refusal('forbidden');
+    await mustBeAllowed(tx, staff, at, (who) => may(who, 'see_consent', null));
     await mustExist(tx, { id: consentId });
     await takeBackConsent(tx, { consentId, at, way: 'telephone', takenBy: staff.member.id });
   });

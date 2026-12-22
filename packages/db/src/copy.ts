@@ -30,18 +30,33 @@ interface Column {
 const COPIED = Object.entries(DATA_HANDLING).flatMap(([table, handling]) => {
   if (!handling.personal || handling.exported === false) return [];
   const columns = Object.entries(handling.exported.columns);
-  const { member } = handling;
-  return [{ table, member, columns: columns.map(([column, as]) => ({ table, column, as })) }];
+  const { member, exported } = handling;
+  return [
+    {
+      table,
+      member,
+      isForHeirs: exported.withheldFromHeirs === false,
+      columns: columns.map(([column, as]) => ({ table, column, as })),
+    },
+  ];
 });
 /** What was written down for a consent is shown together with it. */
 const OF_CONSENTS = COPIED.filter(({ member }) => member === 'consent_id');
 
-/** Everything that we keep about a held member and that tells them something: DATA_HANDLING says what. */
-export async function copyOf(tx: SystemTransaction, member: HeldMember): Promise<CopiedTable[]> {
+/**
+ * Everything that we keep about a held member and that tells them something, or what of it their heirs may
+ * have: DATA_HANDLING says what.
+ */
+export async function copyOf(
+  tx: SystemTransaction,
+  member: HeldMember,
+  reader: 'member' | 'heirs',
+): Promise<CopiedTable[]> {
+  const isShown = ({ isForHeirs }: { isForHeirs: boolean }) => reader === 'member' || isForHeirs;
   const copy: CopiedTable[] = [];
-  for (const { table, member: owner, columns } of COPIED) {
+  for (const { table, member: owner, columns } of COPIED.filter(isShown)) {
     if (owner === 'consent_id') continue;
-    const joined = table === 'consent' ? OF_CONSENTS : [];
+    const joined = table === 'consent' ? OF_CONSENTS.filter(isShown) : [];
     const all = [...columns, ...joined.flatMap((other) => other.columns)];
     const rows = await read(tx, {
       table,
