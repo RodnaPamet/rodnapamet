@@ -24,6 +24,7 @@ it.each([
   ['the password as a name', basic(`${PASSWORD}x:`)],
   ['a part of the password', basic(`ivan:${PASSWORD.slice(0, -1)}`)],
   ['more than the password', basic(`ivan:${PASSWORD}1`)],
+  ['as many other letters', basic(`ivan:${'x'.repeat(PASSWORD.length)}`)],
   ['the password unwrapped', `Basic ${PASSWORD}`],
   ['the password of another kind', basic(`ivan:${PASSWORD}`).replace('Basic', 'Bearer')],
   ['something else as well', `${basic(`ivan:${PASSWORD}`)} and more`],

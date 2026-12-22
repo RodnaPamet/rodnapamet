@@ -32,6 +32,7 @@ export default defineConfig({
   webServer: {
     command: 'pnpm start',
     url: `${SITE}/api/v1/health`,
-    env: { ...SERVER_SETTINGS, PORT },
+    // Next would answer only under this name, and in a container that is the container's own.
+    env: { ...SERVER_SETTINGS, PORT, HOSTNAME: '0.0.0.0' },
   },
 });

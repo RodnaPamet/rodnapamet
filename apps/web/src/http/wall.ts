@@ -1,6 +1,10 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 
-const hash = (text: string) => createHash('sha256').update(text).digest();
+/** The time this takes tells how long the password is, and nothing about its letters. */
+function isSame(given: string, password: string): boolean {
+  const [one, other] = [Buffer.from(given), Buffer.from(password)];
+  return one.length === other.length && timingSafeEqual(one, other);
+}
 
 /**
  * Whether a request may enter a site that has one password for everybody. Browsers ask for it by
@@ -12,6 +16,5 @@ export function mayEnter(headers: Headers, password: string | undefined): boolea
   const given = Buffer.from(code, 'base64')
     .toString()
     .replace(/^[^:]*:/u, '');
-  // Equal hashes take as long to compare as different ones, so the time says nothing.
-  return timingSafeEqual(hash(given), hash(password));
+  return isSame(given, password);
 }

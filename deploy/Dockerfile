@@ -39,7 +39,8 @@ COPY --from=built /srv/apps/web/.next/standalone ./
 # Pictures in the sizes that visitors asked for. Nothing else here can be changed by the site.
 RUN install --directory --owner=node apps/web/.next/cache
 USER node
-ENV NODE_ENV=production PORT=3000
+# Without this HOSTNAME is the name of the container, and Next would answer only under that one.
+ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 EXPOSE 3000
 CMD ["node", "apps/web/server.js"]
 ARG VERSION

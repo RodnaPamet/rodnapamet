@@ -35,7 +35,8 @@ async function rentedServer() {
 const withPassword = (address: string, password: string) =>
   Object.assign(new URL(address), { password }).href;
 
-describe('setting up a rented server', () => {
+// Each of these starts the program for migrations, some twice. A busy computer needs its time for that.
+describe('setting up a rented server', { timeout: 30_000 }, () => {
   it('makes the roles, the database and its tables', async () => {
     const { server, name, nameOf, addresses } = await rentedServer();
     await setUp(addresses);
