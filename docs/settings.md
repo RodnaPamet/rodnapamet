@@ -34,6 +34,21 @@ site is built. Without them the site uses the addresses of today's site.
 The site can be built without any of these. The worker ends by itself after `SIGTERM`, once the work it has
 begun is done; give it 30 seconds.
 
+## Setting up the database
+
+`node packages/db/scripts/set-up.ts` is a third program, which runs before each new version
+([deploy.md](deploy.md)). It makes the three roles and the database if they are missing, gives the roles the
+passwords from these addresses, and adds tables that are new. A second run changes only
+what differs. It has four
+settings of its own, and only it may know the first two:
+
+| Setting               | What it is                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| `ADMIN_DATABASE_URL`  | The administrator that the hosting company gave us, who may create roles and databases |
+| `OWNER_DATABASE_URL`  | The role `rodnapamet_owner`, to whom the tables belong                                 |
+| `APP_DATABASE_URL`    | As above                                                                               |
+| `SYSTEM_DATABASE_URL` | As above                                                                               |
+
 ## On your own computer
 
 `pnpm dev` and `pnpm worker` need no settings. They use the database of `pnpm db:start` and the storage of

@@ -1,0 +1,21 @@
+# Only what is named here can get into an image.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!apps/web
+!apps/worker
+!packages
+
+**/node_modules
+**/.next
+**/coverage
+**/.env*
+**/*.tsbuildinfo
+**/tests
+**/browser
+**/*.test.*
+**/vitest.config.ts
+**/playwright.config.ts
+packages/db/src/generated

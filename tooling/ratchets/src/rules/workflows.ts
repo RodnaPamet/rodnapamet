@@ -3,7 +3,12 @@ import { excerptOf, type Finding, type Rule } from '../rule.ts';
 
 const WORKFLOW = /^\.github\/workflows\/.+\.ya?ml$/u;
 const ACTION = /^\.github\/actions\/.+\/action\.ya?ml$/u;
+const IMAGE_FILE = /(?:^|\/)(?:Dockerfile|compose\.ya?ml)$/u;
 const PINNED = /^\s*(?:-\s+)?uses:\s+(?:\.\/\S+|[^@\s]+@[0-9a-f]{40} # v\d\S*)\s*$/u;
+
+/** A named image, but not one that this repository builds itself. */
+const IMAGE = /^\s*(?:FROM|image:|container:)\s+(?!rodnapamet-)(?<image>\S+)/u;
+const STAGE = /^FROM \S+ AS (?<stage>\S+)/gmu;
 
 /** These run with secrets and write access on code that a stranger proposed. */
 const DANGEROUS_TRIGGERS = ['pull_request_target', 'workflow_run'];
@@ -12,9 +17,11 @@ const REQUIRED = 'required';
 
 export const workflows: Rule = {
   id: 'R19',
-  title: 'Automatic checks use pinned actions, start read-only and cannot be left out',
+  title: 'Automatic checks use pinned actions and images, start read-only and cannot be left out',
   measure(repository) {
-    const files = repository.files.filter((file) => WORKFLOW.test(file) || ACTION.test(file));
+    const files = repository.files.filter((file) =>
+      [WORKFLOW, ACTION, IMAGE_FILE].some((kind) => kind.test(file)),
+    );
     const findings = files.flatMap((file) => {
       const text = repository.read(file);
       return [
@@ -33,12 +40,16 @@ interface Workflow {
 }
 
 function findUnpinned(file: string, text: string): Finding[] {
+  const stages = new Set([...text.matchAll(STAGE)].map(({ groups }) => groups?.['stage']));
+  const isUnpinned = (row: string) => {
+    if (/^\s*(?:-\s+)?uses:/u.test(row)) return !PINNED.test(row);
+    const image = IMAGE.exec(row)?.groups?.['image'];
+    return image !== undefined && !stages.has(image) && !/@sha256:[0-9a-f]{64}$/u.test(image);
+  };
   return text
     .split('\n')
     .flatMap((row, index) =>
-      /^\s*(?:-\s+)?uses:/u.test(row) && !PINNED.test(row)
-        ? [{ file, line: index + 1, excerpt: excerptOf(row) }]
-        : [],
+      isUnpinned(row) ? [{ file, line: index + 1, excerpt: excerptOf(row) }] : [],
     );
 }
 

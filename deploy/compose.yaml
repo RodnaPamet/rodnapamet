@@ -1,0 +1,74 @@
+# The site, the worker and their database, with the limits that they have on a server. "deploy/try.sh"
+# starts and checks them. Nothing here is for a server: the database forgets everything when it stops.
+name: rodnapamet-try
+
+x-limits: &limits
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+
+x-databases: &databases
+  APP_DATABASE_URL: postgres://rodnapamet_app:${APP_PASSWORD:?}@database/rodnapamet
+  SYSTEM_DATABASE_URL: postgres://rodnapamet_system:${SYSTEM_PASSWORD:?}@database/rodnapamet
+
+services:
+  database:
+    image: postgres:18-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    environment:
+      POSTGRES_PASSWORD: ${ADMIN_PASSWORD:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+    tmpfs: /var/lib/postgresql
+    configs:
+      # Whoever rents a database gets an administrator who is no superuser.
+      - source: administrator
+        target: /docker-entrypoint-initdb.d/administrator.sh
+    healthcheck:
+      # Over the network, because the server first starts without it to run the script above.
+      test: pg_isready --host=database --username=administrator --dbname=postgres
+      interval: 1s
+      retries: 60
+
+  set-up:
+    <<: *limits
+    image: rodnapamet-worker:${VERSION:?}
+    command: node packages/db/scripts/set-up.ts
+    environment:
+      <<: *databases
+      ADMIN_DATABASE_URL: postgres://administrator:${ADMIN_PASSWORD:?}@database/postgres
+      OWNER_DATABASE_URL: postgres://rodnapamet_owner:${OWNER_PASSWORD:?}@database/rodnapamet
+    depends_on:
+      database: { condition: service_healthy }
+
+  site:
+    <<: *limits
+    image: rodnapamet-site:${VERSION:?}
+    environment:
+      <<: *databases
+      RATE_LIMIT_SECRET: ${RATE_LIMIT_SECRET:?}
+      STAGING_PASSWORD: ${STAGING_PASSWORD:?}
+    tmpfs: /srv/apps/web/.next/cache:uid=1000
+    ports: ['127.0.0.1::3000']
+    depends_on:
+      set-up: { condition: service_completed_successfully }
+
+  worker:
+    <<: *limits
+    image: rodnapamet-worker:${VERSION:?}
+    environment:
+      <<: *databases
+      # Nobody answers under these names. The worker asks for them only when it has work to do.
+      FILES_URL: https://files.invalid
+      FILES_REGION: nowhere
+      FILES_BUCKET: files
+      FILES_ACCESS_KEY_ID: nobody
+      FILES_SECRET_ACCESS_KEY: ${FILES_SECRET_ACCESS_KEY:?}
+      SMTP_URL: smtps://mail.invalid
+      MAIL_FROM: RodnaPamet <letters@mail.invalid>
+    depends_on:
+      set-up: { condition: service_completed_successfully }
+
+configs:
+  administrator:
+    content: |
+      psql --quiet --set=ON_ERROR_STOP=1 --username=postgres \
+        --command="CREATE ROLE administrator LOGIN CREATEDB CREATEROLE PASSWORD '$$ADMIN_PASSWORD'"

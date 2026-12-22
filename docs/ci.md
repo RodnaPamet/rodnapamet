@@ -1,20 +1,21 @@
 # Automatic checks
 
 Every pull request and every commit on `main` runs `.github/workflows/ci.yml`. On your own computer,
-`pnpm check` runs the same checks, except those marked "GitHub only" and two that take longer and have
-commands of their own: `pnpm test:browser` and `pnpm test:mutation`.
+`pnpm check` runs the same checks, except those marked "GitHub only" and three that take longer and have
+commands of their own: `pnpm test:browser`, `pnpm test:mutation` and `pnpm images:try`.
 
-| Job                                             | What it stops                                                                                                                                                                                |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Format, lint, types, ratchets, build            | Unformatted or unsafe code, a forbidden import between layers, a broken rule from section 6 of the roadmap, a site that does not build                                                       |
-| Tests and coverage                              | A failing test, or coverage below `coverage-floors.json`                                                                                                                                     |
-| Look, accessibility and size in real browsers   | A page that no longer looks as approved, an obstacle for people with disabilities, a page that downloads too much. See [browser-tests.md](browser-tests.md)                                  |
-| Tests notice mistakes                           | Tests that prove too little. [Stryker](https://stryker-mutator.io) plants several hundred small mistakes in `packages/domain`, one at a time, and at least 90% of them must make a test fail |
-| New dependencies (GitHub only)                  | A new package with a known vulnerability, or with a licence outside `.github/dependency-review.yml`                                                                                          |
-| Security analysis (GitHub only)                 | Unsafe patterns that CodeQL finds in the code and in these workflows                                                                                                                         |
-| Actions are what their label says (GitHub only) | A pinned action whose commit is not the version written beside it                                                                                                                            |
-| Changed limits need approval (GitHub only)      | A change to a floor, baseline, approved image, budget or time limit that Ivaylo has not approved                                                                                             |
-| **required**                                    | A merge while any job above failed, was cancelled or did not run                                                                                                                             |
+| Job                                             | What it stops                                                                                                                                                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Format, lint, types, ratchets, build            | Unformatted or unsafe code, a forbidden import between layers, a broken rule from section 6 of the roadmap, a site that does not build                                                           |
+| Tests and coverage                              | A failing test, or coverage below `coverage-floors.json`                                                                                                                                         |
+| Look, accessibility and size in real browsers   | A page that no longer looks as approved, an obstacle for people with disabilities, a page that downloads too much. See [browser-tests.md](browser-tests.md)                                      |
+| Tests notice mistakes                           | Tests that prove too little. [Stryker](https://stryker-mutator.io) plants several hundred small mistakes in `packages/domain`, one at a time, and at least 90% of them must make a test fail     |
+| Both images work together                       | A site that works here but not on a server: a file missing from an image, a program that cannot start with the rights it has there, a database that cannot be set up. See [deploy.md](deploy.md) |
+| New dependencies (GitHub only)                  | A new package with a known vulnerability, or with a licence outside `.github/dependency-review.yml`                                                                                              |
+| Security analysis (GitHub only)                 | Unsafe patterns that CodeQL finds in the code and in these workflows                                                                                                                             |
+| Actions are what their label says (GitHub only) | A pinned action whose commit is not the version written beside it                                                                                                                                |
+| Changed limits need approval (GitHub only)      | A change to a floor, baseline, approved image, budget or time limit that Ivaylo has not approved                                                                                                 |
+| **required**                                    | A merge while any job above failed, was cancelled or did not run                                                                                                                                 |
 
 ## Every night
 
@@ -63,7 +64,7 @@ These cannot be set from code. Until they are, the checks run but do not block a
 ## Adding a job
 
 Add it to `ci.yml` and to the `needs` list of `required`; rule R19 fails if you forget. Pin actions by
-commit with the version in a comment. If a job may be skipped, write the reason into
+commit with the version in a comment, and images by digest. If a job may be skipped, write the reason into
 `.github/scripts/check-required.sh` and a test for it.
 
 ## Proof that each gate fails
