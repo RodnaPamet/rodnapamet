@@ -4,7 +4,7 @@ import { whereItBroke, type Member, type Viewer } from '@rodnapamet/domain';
 import type { Access } from './access.ts';
 import { readJson } from './body.ts';
 import type { RateLimit } from './rate-limit.ts';
-import type { RequestRecord } from './record.ts';
+import type { Log } from '@rodnapamet/core/log';
 
 /** What the kernel needs from the rest of the server. Tests give it simpler ones. */
 export interface Ports {
@@ -12,7 +12,7 @@ export interface Ports {
   readonly ledger: () => Ledger;
   /** Makes the names of counters useless to whoever reads them. */
   readonly secret: () => string;
-  readonly log: (record: RequestRecord) => void;
+  readonly log: Log;
 }
 
 /** The part of the database that the kernel uses: see packages/db. */

@@ -1,0 +1,32 @@
+/** Sends letters. */
+export interface Post {
+  /**
+   * Hands a letter over. "refused" means that there is no such address, so trying again is of no
+   * use. Anything else that goes wrong is thrown and may work later.
+   */
+  readonly send: (letter: Letter) => Promise<'sent' | 'refused'>;
+}
+
+export interface Letter {
+  /** Stays the same when the same letter is tried again, so that a mailbox can tell. */
+  readonly id: string;
+  /** One address. A letter to two people would show each of them the address of the other. */
+  readonly to: string;
+  readonly subject: string;
+  readonly text: string;
+}
+
+const ADDRESS = /^[^\s@<>()[\]\\,;:"]{1,64}@(?:[\p{L}\p{N}-]{1,63}\.)+[\p{L}\p{N}-]{2,63}$/u;
+
+export const isAddress = (text: string) => text.length <= 254 && ADDRESS.test(text);
+
+/** Refuses what could turn one letter into another. The messages do not repeat what was wrong. */
+export function checkedLetter(letter: Letter): Letter {
+  if (!/^[\w.-]{8,100}$/u.test(letter.id)) throw new Error('A letter needs an id.');
+  if (!isAddress(letter.to)) throw new Error('A letter goes to exactly one address.');
+  if (!/^[^\p{Cc}]{1,200}$/u.test(letter.subject)) {
+    throw new Error('A subject is one line of up to 200 characters.');
+  }
+  if (letter.text.trim() === '') throw new Error('A letter without text is not sent.');
+  return letter;
+}

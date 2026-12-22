@@ -1,9 +1,13 @@
+import type { Log } from '@rodnapamet/core/log';
 import type { Database } from '@rodnapamet/db';
-import { CONSUMERS } from './consumer.ts';
-import { startWorker, type WorkRecord } from './worker.ts';
+import { CONSUMERS, type Tools } from './consumer.ts';
+import { startWorker } from './worker.ts';
 
 interface Surroundings {
   readonly database: Database;
+  readonly tools: Tools;
+  readonly log: Log;
+  /** For the answer to somebody who gave a command. */
   readonly print: (line: string) => void;
   /** Fires when the server asks the program to end. */
   readonly stop: AbortSignal;
@@ -16,13 +20,10 @@ replay <consumer> <position>    tries one of those again`;
 /** Runs one command. The answer is the exit code of the program. */
 export async function run(
   [command = 'work', ...args]: readonly string[],
-  { database, print, stop }: Surroundings,
+  { database, tools, log, print, stop }: Surroundings,
 ): Promise<number> {
   if (command === 'work') {
-    const log = (record: WorkRecord) => {
-      print(JSON.stringify({ time: new Date().toISOString(), ...record }));
-    };
-    const worker = startWorker({ database, consumers: CONSUMERS, log });
+    const worker = startWorker({ database, tools, consumers: CONSUMERS, log });
     if (!stop.aborted) {
       await new Promise((resolve) => {
         stop.addEventListener('abort', resolve, { once: true });

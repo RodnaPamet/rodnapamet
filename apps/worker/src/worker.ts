@@ -1,27 +1,15 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import type { Log } from '@rodnapamet/core/log';
 import type { Database, Delivery } from '@rodnapamet/db';
 import { whereItBroke, type Broken } from '@rodnapamet/domain';
-import type { Consumer } from './consumer.ts';
-
-/** One line in the log. It has no ids of people or things, and nothing that somebody wrote. */
-export type WorkRecord =
-  | {
-      readonly consumer: string;
-      readonly event: string;
-      /** Finds the event in the database. */
-      readonly position: number;
-      readonly attempt: number;
-      /** "lost" means that it took too long and somebody else may have done it as well. */
-      readonly outcome: 'done' | 'postponed' | 'given up' | 'lost';
-      readonly milliseconds: number;
-      readonly broken?: Broken;
-    }
-  | { readonly task: string; readonly broken: Broken };
+import type { Consumer, Tools } from './consumer.ts';
 
 export interface WorkerOptions {
   readonly database: Database;
+  /** What consumers work with, besides the database. */
+  readonly tools: Tools;
   readonly consumers: readonly Consumer[];
-  readonly log: (record: WorkRecord) => void;
+  readonly log: Log;
   /** How many events are handled at the same time. */
   readonly hands?: number;
   readonly attempts?: number;
@@ -40,6 +28,7 @@ const HOUR = 3_600_000;
 
 export function startWorker({
   database,
+  tools,
   consumers,
   log,
   hands = 4,
@@ -117,7 +106,7 @@ export function startWorker({
       // The workers before this one died without a word, so the event itself may be the reason.
       if (delivery.attempt > attempts) throw new WorkersDied();
       const signal = AbortSignal.any([lost.signal, hurry.signal]);
-      await consumer.handle(delivery.event, { database, signal });
+      await consumer.handle(delivery.event, { ...tools, database, signal });
       return undefined;
     } catch (error) {
       return whereItBroke(error);

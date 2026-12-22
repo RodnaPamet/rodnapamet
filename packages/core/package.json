@@ -1,0 +1,38 @@
+{
+  "name": "@rodnapamet/core",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./clock": "./src/clock.ts",
+    "./files": "./src/files.ts",
+    "./files/s3": "./src/files-s3.ts",
+    "./log": "./src/log.ts",
+    "./mail": "./src/mail.ts",
+    "./mail/smtp": "./src/mail-smtp.ts",
+    "./program": "./src/program.ts",
+    "./settings": "./src/settings.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run && node ../../tooling/coverage-gate/src/cli.ts stamp",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1194.0",
+    "@rodnapamet/contracts": "workspace:*",
+    "@rodnapamet/domain": "workspace:*",
+    "nodemailer": "10.6.8",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@vitest/coverage-istanbul": "catalog:",
+    "fast-check": "catalog:",
+    "postal-mime": "4.2.1",
+    "smtp-server": "3.22.1",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

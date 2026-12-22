@@ -1,0 +1,185 @@
+import { z } from 'zod';
+import type { S3Options } from './files-s3.ts';
+import type { SmtpOptions } from './mail-smtp.ts';
+import { isAddress } from './mail.ts';
+
+/**
+ * What the programs use on the computer of a developer. All of it is public, opens nothing but the
+ * throwaway servers of "pnpm db:start" and "pnpm files:start", and is refused everywhere else.
+ */
+export const DEVELOPMENT = {
+  APP_DATABASE_URL: 'postgres://rodnapamet_app@127.0.0.1:54329/rodnapamet',
+  SYSTEM_DATABASE_URL: 'postgres://rodnapamet_system@127.0.0.1:54329/rodnapamet',
+  RATE_LIMIT_SECRET: 'only for development, never on a server',
+  FILES_URL: 'http://127.0.0.1:54330',
+  FILES_REGION: 'development',
+  FILES_BUCKET: 'development',
+  FILES_ACCESS_KEY_ID: 'development',
+  FILES_SECRET_ACCESS_KEY: 'devonly',
+  SMTP_URL: 'smtp://127.0.0.1:1025',
+  MAIL_FROM: 'RodnaPamet <letters@example.com>',
+} as const;
+
+type Name = keyof typeof DEVELOPMENT;
+export type Environment = Readonly<Record<string, string | undefined>>;
+
+/** Whoever forgets to say where a program runs gets the strict rules. */
+export const isServer = (environment: Environment) =>
+  !['development', 'test'].includes(environment['NODE_ENV'] ?? '');
+
+/** Says what is wrong with the settings. It names them and never repeats what they are. */
+export class SettingsError extends Error {
+  override readonly name = 'SettingsError';
+  readonly problems: readonly string[];
+
+  constructor(problems: readonly string[]) {
+    super(
+      `This program does not start with these settings:\n${problems.map((problem) => `  ${problem}\n`).join('')}` +
+        'They are explained in docs/settings.md. On your own computer set NODE_ENV=development.',
+    );
+    this.problems = problems;
+  }
+}
+
+const required = z.string({ error: 'is missing' });
+
+const address = (...protocols: readonly string[]) =>
+  required.transform((text, { issues }) => {
+    const url = URL.parse(text);
+    if (url && protocols.includes(url.protocol) && url.hostname) return url;
+    issues.push({
+      code: 'custom',
+      message: `is not an address that begins with ${protocols.map((name) => `${name}//`).join(' or ')}`,
+      input: undefined,
+    });
+    return z.NEVER;
+  });
+
+/** Swapped addresses would show people what only the system may see, so the role has to be right. */
+const databaseFor = (role: string) =>
+  address('postgres:', 'postgresql:')
+    .refine((url) => url.username === role, { error: `is not for the role ${role}` })
+    .transform((url) => url.href);
+
+const databases = {
+  APP_DATABASE_URL: databaseFor('rodnapamet_app'),
+  SYSTEM_DATABASE_URL: databaseFor('rodnapamet_system'),
+};
+const databasesOf = (values: z.output<z.ZodObject<typeof databases>>) => ({
+  appUrl: values.APP_DATABASE_URL,
+  systemUrl: values.SYSTEM_DATABASE_URL,
+});
+
+const site = z.object({
+  ...databases,
+  RATE_LIMIT_SECRET: required.min(32, { error: 'is shorter than 32 characters' }),
+});
+
+const worker = z.object({
+  ...databases,
+  FILES_URL: address('https:', 'http:'),
+  FILES_REGION: required,
+  FILES_BUCKET: required,
+  FILES_ACCESS_KEY_ID: required,
+  FILES_SECRET_ACCESS_KEY: required,
+  // More after the host could switch off checks of the mail library, so it is refused.
+  SMTP_URL: address('smtps:', 'smtp:').refine(
+    ({ pathname, search }) => /^\/?$/u.test(pathname + search),
+    {
+      error: 'has something after the name of the server',
+    },
+  ),
+  MAIL_FROM: required.transform((text, { issues }) => {
+    const [, name, sender] = /^([^<>"\p{Cc}]+) <([^<>]+)>$/u.exec(text) ?? [];
+    if (name && sender && isAddress(sender)) return { name, address: sender };
+    issues.push({ code: 'custom', message: 'is not like "Name <address>"', input: undefined });
+    return z.NEVER;
+  }),
+});
+
+const isThisComputer = ({ hostname }: URL) =>
+  /^(?:localhost|127\..+|0\.0\.0\.0|\[::1?\])$/u.test(hostname);
+
+/** What is wrong with a value that has the right form but does not belong on a server. */
+function problemOnServer(name: Name, value: string): string | undefined {
+  const url = URL.parse(value);
+  if (value === DEVELOPMENT[name]) return 'has the value for development';
+  if (/change.?me|placeholder|example\.(?:com|net|org)|<your|development/iu.test(value)) {
+    return 'has a value that somebody forgot to fill in';
+  }
+  if (url && isThisComputer(url)) return 'leads to the server itself';
+  if (name.endsWith('_DATABASE_URL') && !url?.password) return 'has no password';
+  if (name === 'FILES_URL' && url?.protocol !== 'https:') return 'is not encrypted';
+  return undefined;
+}
+
+function read<Schema extends typeof site | typeof worker>(
+  schema: Schema,
+  environment: Environment,
+): z.output<Schema> {
+  const strict = isServer(environment);
+  const names = Object.keys(schema.shape) as Name[];
+  const values = Object.fromEntries(
+    names.map((name) => {
+      // An empty setting is one that somebody forgot.
+      const given = environment[name]?.trim() === '' ? undefined : environment[name];
+      return [name, given ?? (strict ? undefined : DEVELOPMENT[name])];
+    }),
+  );
+  const result = schema.safeParse(values);
+  const problems = names.flatMap((name) => {
+    const value = values[name];
+    const wrongForm = result.error?.issues.find(({ path }) => path[0] === name)?.message;
+    const problem = wrongForm ?? (strict && value ? problemOnServer(name, value) : undefined);
+    return problem ? [`${name} ${problem}.`] : [];
+  });
+  if (!result.success || problems.length > 0) throw new SettingsError(problems);
+  return result.data as z.output<Schema>;
+}
+
+export interface SiteSettings {
+  readonly database: { readonly appUrl: string; readonly systemUrl: string };
+  readonly rateLimitSecret: string;
+}
+
+/** What the site needs. It has no password for mail: the worker sends the letters. */
+export function siteSettings(environment: Environment): SiteSettings {
+  const values = read(site, environment);
+  return { database: databasesOf(values), rateLimitSecret: values.RATE_LIMIT_SECRET };
+}
+
+export interface WorkerSettings {
+  readonly database: { readonly appUrl: string; readonly systemUrl: string };
+  readonly files: S3Options;
+  readonly mail: SmtpOptions;
+}
+
+export function workerSettings(environment: Environment): WorkerSettings {
+  const values = read(worker, environment);
+  const { protocol, hostname, port, username, password } = values.SMTP_URL;
+  const isEncryptedFromTheStart = protocol === 'smtps:';
+  return {
+    database: databasesOf(values),
+    files: {
+      endpoint: values.FILES_URL.href,
+      region: values.FILES_REGION,
+      bucket: values.FILES_BUCKET,
+      accessKeyId: values.FILES_ACCESS_KEY_ID,
+      secretAccessKey: values.FILES_SECRET_ACCESS_KEY,
+    },
+    mail: {
+      host: hostname,
+      port: Number(port) || (isEncryptedFromTheStart ? 465 : 587),
+      encryption: isEncryptedFromTheStart
+        ? 'from the start'
+        : isThisComputer(values.SMTP_URL)
+          ? 'none'
+          : 'after the greeting',
+      ...(username && {
+        user: decodeURIComponent(username),
+        password: decodeURIComponent(password),
+      }),
+      from: values.MAIL_FROM,
+    },
+  };
+}

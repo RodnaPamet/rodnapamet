@@ -5,12 +5,12 @@ import { z } from 'zod';
 import { EVERYONE, MEMBERS } from './access.ts';
 import { createKernel, type Ledger } from './kernel.ts';
 import { perHour, perMinute } from './rate-limit.ts';
-import type { RequestRecord } from './record.ts';
+import type { LogRecord } from '@rodnapamet/core/log';
 
 const ANA: Member = { kind: 'member', id: '0193f3a5-0000-7000-8000-000000000001' };
 
 let viewer: Viewer;
-let records: RequestRecord[];
+let records: LogRecord[];
 let ledger: { [K in keyof Ledger]: ReturnType<typeof vi.fn<Ledger[K]>> };
 
 const defineRoute = createKernel({

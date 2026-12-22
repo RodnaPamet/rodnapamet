@@ -5,8 +5,10 @@ import path from 'node:path';
 import { emit } from '@rodnapamet/db';
 import { newMember, testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import type { LogRecord } from '@rodnapamet/core/log';
 import type { Consumer } from '../src/consumer.ts';
-import { secondsAfter, startWorker, type WorkRecord, type WorkerOptions } from '../src/worker.ts';
+import { testTools } from './tools.ts';
+import { secondsAfter, startWorker, type WorkerOptions } from '../src/worker.ts';
 
 const rename = (db: TestDatabase, about: string, data = {}) =>
   db.withViewer(newMember(), (tx) => emit(tx, { name: 'village.renamed', about, data }));
@@ -17,10 +19,11 @@ function start(
   handle: Consumer['handle'],
   options: Partial<WorkerOptions> = {},
 ) {
-  const records: WorkRecord[] = [];
+  const records: LogRecord[] = [];
   const consumer: Consumer = { name: 'search', events: ['village.renamed'], handle };
   const worker = startWorker({
     database,
+    tools: testTools(),
     consumers: [consumer],
     log: (record) => records.push(record),
     pauseMs: 10,

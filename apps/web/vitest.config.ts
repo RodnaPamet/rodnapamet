@@ -31,7 +31,7 @@ export default defineConfig({
     coverage: {
       ...shared.coverage,
       provider: 'istanbul',
-      include: ['app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}', 'proxy.ts'],
+      include: ['instrumentation.ts', 'app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}', 'proxy.ts'],
     },
     // Vite must see the imports inside this package, to give it our settings.
     server: { deps: { inline: ['next-intl'] } },

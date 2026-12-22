@@ -13,7 +13,7 @@ const ROUTES = globSync('**/route.ts', { cwd: APP }).toSorted();
 beforeEach(() => {
   vi.resetModules();
   vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-  vi.stubEnv('RATE_LIMIT_SECRET', 'secret of the test');
+  vi.stubEnv('RATE_LIMIT_SECRET', 'only for this test, and long enough for it');
 });
 
 const load = async (file: string) =>
@@ -66,16 +66,10 @@ describe('ready', () => {
   });
 
   it('says no when it does not', async () => {
-    vi.stubEnv('APP_DATABASE_URL', 'postgres://nobody@127.0.0.1:1/nothing');
-    vi.stubEnv('SYSTEM_DATABASE_URL', 'postgres://nobody@127.0.0.1:1/nothing');
+    vi.stubEnv('APP_DATABASE_URL', 'postgres://rodnapamet_app@127.0.0.1:1/nothing');
+    vi.stubEnv('SYSTEM_DATABASE_URL', 'postgres://rodnapamet_system@127.0.0.1:1/nothing');
     const ask = await connect('api/v1/ready/route.ts');
     await expect(ask(getReadiness)).rejects.toMatchObject({ code: 'unavailable', status: 503 });
-  });
-
-  it('breaks without settings instead of pretending', async () => {
-    vi.stubEnv('APP_DATABASE_URL', '');
-    const ask = await connect('api/v1/ready/route.ts');
-    await expect(ask(getReadiness)).rejects.toMatchObject({ code: 'internal' });
   });
 });
 

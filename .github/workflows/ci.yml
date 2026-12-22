@@ -44,6 +44,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/install
       - run: pnpm db:start
+      - run: pnpm files:start
       - run: pnpm test
       - run: pnpm coverage:gate
 
