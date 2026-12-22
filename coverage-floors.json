@@ -60,8 +60,7 @@
         "functions": 90,
         "lines": 90,
         "statements": 90
-      },
-      "pending": "1.8"
+      }
     },
     {
       "path": "packages/core/src/policies/",

@@ -2,6 +2,7 @@ import type { DeliveredEvent } from '@rodnapamet/db';
 import type { TestDatabase } from '@rodnapamet/db/testing';
 import { expect } from 'vitest';
 import type { Consumer } from '../src/consumer.ts';
+import { testTools } from './tools.ts';
 
 /** Every row of every table, except the log of who did what: there, twice is right. */
 async function contents({ admin }: TestDatabase): Promise<Record<string, unknown>> {
@@ -26,7 +27,7 @@ export async function expectTwiceIsOnce(
   { handle }: Consumer,
   event: DeliveredEvent,
 ): Promise<void> {
-  const context = { database, signal: new AbortController().signal };
+  const context = { ...testTools(), database, signal: new AbortController().signal };
   const before = await contents(database);
   await handle(event, context);
   const once = await contents(database);

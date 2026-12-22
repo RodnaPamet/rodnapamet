@@ -17,9 +17,26 @@ run() {
   if [[ $EUID -eq 0 ]]; then (cd / && runuser -u postgres -- "$@"); else "$@"; fi
 }
 
+sql() {
+  "$programs/psql" --quiet --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 \
+    "postgres://postgres@127.0.0.1:$port/postgres" "$@"
+}
+
+# The database of the site on this computer, with the newest tables. Tests make their own.
+prepare_site() {
+  cd "$(dirname "$0")/.."
+  sql --file=prisma/roles.sql
+  if [[ -z $(sql --command="SELECT 1 FROM pg_database WHERE datname = 'rodnapamet'") ]]; then
+    sql --command="CREATE DATABASE rodnapamet OWNER rodnapamet_owner"
+  fi
+  OWNER_DATABASE_URL="postgres://rodnapamet_owner@127.0.0.1:$port/rodnapamet" \
+    pnpm --silent exec prisma migrate deploy >/dev/null
+}
+
 case ${1:-} in
 start)
   if "$programs/pg_isready" --quiet --host=127.0.0.1 --port=$port; then
+    prepare_site
     echo "Already running on port $port."
     exit 0
   fi
@@ -31,6 +48,7 @@ start)
   run "$programs/pg_ctl" start --wait --silent --pgdata="$folder" --log="$folder/server.log" \
     --options="-p $port -c listen_addresses=127.0.0.1 -c unix_socket_directories='' \
       -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c max_connections=200"
+  prepare_site
   echo "PostgreSQL runs on port $port."
   ;;
 stop)

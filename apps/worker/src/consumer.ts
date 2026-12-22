@@ -1,3 +1,6 @@
+import type { Clock } from '@rodnapamet/core/clock';
+import type { FileStore } from '@rodnapamet/core/files';
+import type { Post } from '@rodnapamet/core/mail';
 import type { Database, DeliveredEvent, EventName } from '@rodnapamet/db';
 
 /** Somebody who wants to know when certain things have happened, and does something about them. */
@@ -12,7 +15,13 @@ export interface Consumer {
   readonly handle: (event: DeliveredEvent, context: Context) => Promise<void>;
 }
 
-export interface Context {
+export interface Tools {
+  readonly files: FileStore;
+  readonly post: Post;
+  readonly clock: Clock;
+}
+
+export interface Context extends Tools {
   readonly database: Pick<Database, 'withSystem'>;
   /** Fires when the work has to end: somebody else may have taken over, or the server goes down. */
   readonly signal: AbortSignal;

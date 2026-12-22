@@ -2,15 +2,25 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import path from 'node:path';
+import { text } from 'node:stream/consumers';
 import { emit } from '@rodnapamet/db';
 import { newMember, testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { describe, expect, it, vi } from 'vitest';
+import type { LogRecord } from '@rodnapamet/core/log';
+import { SERVER_SETTINGS } from '@rodnapamet/core/testing';
 import { run } from '../src/command.ts';
+import { testTools } from './tools.ts';
 
 async function command(database: TestDatabase, ...args: string[]) {
   const lines: string[] = [];
   const print = (line: string) => lines.push(line);
-  const code = await run(args, { database, print, stop: AbortSignal.abort() });
+  const code = await run(args, {
+    database,
+    tools: testTools(),
+    log: vi.fn(),
+    print,
+    stop: AbortSignal.abort(),
+  });
   return { code, text: lines.join('\n') };
 }
 
@@ -54,36 +64,48 @@ it.each([['replay'], ['replay', 'search', 'first'], ['help']])(
   },
 );
 
-it('works until it is told to stop, and writes a log that a program can read', async () => {
+it('works until it is told to stop, and logs what breaks', async () => {
   const db = await testDatabase();
   expect(await command(db)).toEqual({ code: 0, text: '' });
 
   const stop = new AbortController();
   const tidy = vi.fn().mockRejectedValue(new Error('away'));
-  const print = vi.fn<(line: string) => void>();
+  const log = vi.fn<(record: LogRecord) => void>();
   const database = { ...db, deliveries: { ...db.deliveries, tidy } };
-  const ended = run(['work'], { database, print, stop: stop.signal });
+  const surroundings = { database, tools: testTools(), log, print: vi.fn(), stop: stop.signal };
+  const ended = run(['work'], surroundings);
   await vi.waitFor(() => {
-    expect(print).toHaveBeenCalledOnce();
-  });
-  expect(JSON.parse(print.mock.calls[0]?.[0] ?? '')).toMatchObject({
-    time: expect.any(String) as string,
-    task: 'tidy',
+    expect(log).toHaveBeenCalledExactlyOnceWith({
+      task: 'tidy',
+      broken: expect.objectContaining({ name: 'Error' }) as unknown,
+    });
   });
   stop.abort();
   expect(await ended).toBe(0);
 });
 
-describe('the program', () => {
-  const start = (env: NodeJS.ProcessEnv, ...args: string[]) =>
-    spawn(process.execPath, [path.join(import.meta.dirname, '../src/main.ts'), ...args], {
-      env: { ...process.env, ...env },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+describe('the program', { timeout: 20_000 }, () => {
+  /** Nothing that this computer has set reaches the program. */
+  const start = (env: Record<string, string>, ...args: string[]) => {
+    const program = spawn(
+      process.execPath,
+      [path.join(import.meta.dirname, '../src/main.ts'), ...args],
+      { env: { PATH: process.env['PATH'], ...env }, stdio: ['ignore', 'pipe', 'pipe'] },
+    );
+    const ended = Promise.all([text(program.stdout), text(program.stderr), once(program, 'exit')]);
+    return { program, ended };
+  };
+  const onServer = Object.fromEntries(
+    Object.entries(SERVER_SETTINGS).filter(([name]) => name !== 'RATE_LIMIT_SECRET'),
+  );
 
-  it('ends by itself when the server asks', { timeout: 20_000 }, async () => {
+  it('ends by itself when the server asks', async () => {
     const db = await testDatabase();
-    const program = start({ APP_DATABASE_URL: db.urls.app, SYSTEM_DATABASE_URL: db.urls.system });
+    const { program, ended } = start({
+      NODE_ENV: 'test',
+      APP_DATABASE_URL: db.urls.app,
+      SYSTEM_DATABASE_URL: db.urls.system,
+    });
     await vi.waitFor(async () => {
       const { rowCount } = await db.admin.query(
         `SELECT FROM pg_stat_activity WHERE usename = 'rodnapamet_system' AND datname = current_database()`,
@@ -91,11 +113,28 @@ describe('the program', () => {
       expect(rowCount).toBeGreaterThan(0);
     }, 15_000);
     program.kill('SIGTERM');
-    expect(await once(program, 'exit')).toEqual([0, null]);
+    expect(await ended).toEqual(['', '', [0, null]]);
   });
 
-  it('does not start without its settings', { timeout: 20_000 }, async () => {
-    const program = start({ APP_DATABASE_URL: '' });
-    expect(await once(program, 'exit')).toEqual([1, null]);
+  it.each(Object.keys(onServer).filter((name) => name !== 'NODE_ENV'))(
+    'does not start on a server without %s',
+    async (name) => {
+      const [output, problems, exit] = await start({ ...onServer, [name]: '' }).ended;
+
+      expect(exit).toEqual([1, null]);
+      expect(output).toBe('');
+      expect(problems.match(/^ {2}.+$/gmu)).toEqual([`  ${name} is missing.`]);
+    },
+  );
+
+  it('ends after a mistake that nobody caught, and does not print its text', async () => {
+    const [output, problems, exit] = await start(onServer, 'failures').ended;
+
+    expect(exit).toEqual([1, null]);
+    expect(JSON.parse(output)).toEqual({
+      time: expect.any(String) as string,
+      broken: expect.objectContaining({ name: expect.any(String) as string }) as unknown,
+    });
+    expect(output + problems).not.toContain('db.invalid');
   });
 });

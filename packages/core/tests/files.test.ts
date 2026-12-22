@@ -1,0 +1,166 @@
+import { randomBytes, randomUUID } from 'node:crypto';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { describe, expect, inject, it, onTestFinished } from 'vitest';
+import { s3Files } from '../src/files-s3.ts';
+import { FileExists, type FileStore } from '../src/files.ts';
+import { memoryFiles } from '../src/testing/index.ts';
+
+const newKey = () => `originals/${randomUUID()}`;
+const bytesOf = (text: string) => new TextEncoder().encode(text);
+const picture = { bytes: bytesOf('a picture'), type: 'image/jpeg' };
+
+describe.each<[string, () => FileStore]>([
+  ['files in memory', memoryFiles],
+  ['files in S3', () => s3Files(inject('storage'))],
+])('%s', (_, open) => {
+  it('gives back exactly what it was given', async () => {
+    const files = open();
+    const key = newKey();
+    const bytes = new Uint8Array(randomBytes(3_000_000));
+    await files.put(key, { bytes, type: 'audio/mp4' });
+
+    const found = await files.read(key);
+
+    expect(found?.type).toBe('audio/mp4');
+    expect(Buffer.compare(found?.bytes ?? bytesOf(''), bytes)).toBe(0);
+  });
+
+  it('keeps an empty file as an empty file', async () => {
+    const files = open();
+    const key = newKey();
+    await files.put(key, { bytes: new Uint8Array(), type: 'text/plain' });
+
+    expect(await files.read(key)).toEqual({ bytes: new Uint8Array(), type: 'text/plain' });
+  });
+
+  it('finds nothing where nothing is', async () => {
+    expect(await open().read(newKey())).toBeUndefined();
+  });
+
+  it('never replaces a file', async () => {
+    const files = open();
+    const key = newKey();
+    await files.put(key, picture);
+
+    await expect(files.put(key, { ...picture, bytes: bytesOf('another') })).rejects.toThrow(
+      FileExists,
+    );
+    expect(await files.read(key)).toEqual(picture);
+  });
+
+  it('lets only one of several win that come at the same moment', async () => {
+    const files = open();
+    const key = newKey();
+    const texts = ['one', 'two', 'three', 'four', 'five'];
+
+    const results = await Promise.allSettled(
+      texts.map((text) => files.put(key, { bytes: bytesOf(text), type: 'text/plain' })),
+    );
+
+    const winners = texts.filter((_text, index) => results[index]?.status === 'fulfilled');
+    expect(winners).toHaveLength(1);
+    expect(new TextDecoder().decode((await files.read(key))?.bytes)).toBe(winners[0]);
+  });
+
+  it('removes a file, and does not mind if it is gone already', async () => {
+    const files = open();
+    const key = newKey();
+    await files.put(key, picture);
+
+    await files.remove(key);
+    await files.remove(key);
+
+    expect(await files.read(key)).toBeUndefined();
+  });
+
+  it('is not changed by whoever holds the same bytes', async () => {
+    const files = open();
+    const key = newKey();
+    const bytes = bytesOf('a picture');
+    await files.put(key, { bytes, type: 'image/jpeg' });
+    bytes.fill(0);
+    (await files.read(key))?.bytes.fill(0);
+
+    expect(await files.read(key)).toEqual(picture);
+  });
+
+  it.each(['', 'word', '/originals/a', 'originals/', 'originals//a', 'originals/../a'])(
+    'refuses the key "%s"',
+    async (key) => {
+      const files = open();
+
+      await expect(files.put(key, picture)).rejects.toThrow('A key is made of');
+      await expect(files.read(key)).rejects.toThrow('A key is made of');
+      await expect(files.remove(key)).rejects.toThrow('A key is made of');
+    },
+  );
+
+  it('refuses a name from a phone as a key, without repeating it', async () => {
+    const failed = open().put('originals/Баба Роси 1954.jpg', picture);
+
+    await expect(failed).rejects.toThrow('A key is made of');
+    await expect(failed).rejects.not.toThrow('Роси');
+  });
+
+  it.each(['', 'picture', 'image/jpeg\r\nX-Other: 1', 'text/html; charset=utf-8'])(
+    'refuses the type "%s"',
+    async (type) => {
+      await expect(open().put(newKey(), { ...picture, type })).rejects.toThrow('type of file');
+    },
+  );
+});
+
+describe('files in S3', () => {
+  it('does not take a refusal for a missing file', async () => {
+    const files = s3Files({ ...inject('storage'), secretAccessKey: 'something else' });
+
+    await expect(files.read(newKey())).rejects.toThrow();
+    await expect(files.put(newKey(), picture)).rejects.not.toThrow(FileExists);
+  });
+
+  it('does not take a missing bucket for a missing file', async () => {
+    const files = s3Files({ ...inject('storage'), bucket: 'nobody-made-this-one' });
+
+    await expect(files.read(newKey())).rejects.toThrow();
+  });
+
+  it('notices an answer that is not whole', async () => {
+    const endpoint = await answering((_request, response) => response.end('bytes of what?'));
+
+    await expect(s3Files({ ...inject('storage'), endpoint }).read(newKey())).rejects.toThrow(
+      'half an answer',
+    );
+  });
+
+  it('gives up on a storage that does not answer', async () => {
+    const endpoint = await answering(() => undefined);
+    const files = s3Files({ ...inject('storage'), endpoint, milliseconds: 50 });
+
+    await expect(files.read(newKey())).rejects.toThrow();
+  });
+
+  it('sends a checksum, so that damage on the way is noticed', async () => {
+    const seen: unknown[] = [];
+    const endpoint = await answering((request, response) => {
+      seen.push(request.headers['x-amz-checksum-sha256']);
+      request.resume().on('end', () => response.end());
+    });
+
+    await s3Files({ ...inject('storage'), endpoint }).put(newKey(), picture);
+
+    // From: printf 'a picture' | openssl dgst -sha256 -binary | base64
+    expect(seen).toEqual(['krL6WAKJWDF+QIvYTs+nD17jWxIZkdvCMsSdFmNTcIs=']);
+  });
+});
+
+/** A server that answers however a test needs it to. */
+async function answering(answer: Parameters<typeof createServer>[1]): Promise<string> {
+  const server = createServer(answer);
+  await new Promise<void>((listening) => server.listen(0, '127.0.0.1', listening));
+  onTestFinished(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+}

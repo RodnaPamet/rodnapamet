@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@rodnapamet/core": "workspace:*",
     "@rodnapamet/db": "workspace:*",
     "@rodnapamet/domain": "workspace:*"
   },

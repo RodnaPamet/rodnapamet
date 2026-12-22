@@ -1,0 +1,191 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import {
+  DEVELOPMENT,
+  SettingsError,
+  siteSettings,
+  workerSettings,
+  type Environment,
+  type SiteSettings,
+  type WorkerSettings,
+} from '../src/settings.ts';
+import { SERVER_SETTINGS } from '../src/testing/index.ts';
+
+const ALL = SERVER_SETTINGS;
+const DATABASES = ['APP_DATABASE_URL', 'SYSTEM_DATABASE_URL'] as const;
+const PASSWORD = ALL.FILES_SECRET_ACCESS_KEY;
+
+const PROGRAMS: readonly [
+  string,
+  (environment: Environment) => SiteSettings | WorkerSettings,
+  readonly (keyof typeof DEVELOPMENT)[],
+][] = [
+  ['the site', siteSettings, [...DATABASES, 'RATE_LIMIT_SECRET']],
+  [
+    'the worker',
+    workerSettings,
+    (Object.keys(DEVELOPMENT) as (keyof typeof DEVELOPMENT)[]).filter(
+      (name) => name !== 'RATE_LIMIT_SECRET',
+    ),
+  ],
+];
+
+const problemsOf = (read: () => unknown): readonly string[] => {
+  try {
+    read();
+  } catch (error) {
+    if (error instanceof SettingsError) return error.problems;
+    throw error;
+  }
+  return [];
+};
+
+describe.each(PROGRAMS)('%s on a server', (_, read, names) => {
+  const server = Object.fromEntries(
+    [...names, 'NODE_ENV' as const].map((name) => [name, ALL[name]]),
+  );
+
+  it('starts when everything is there', () => {
+    expect(problemsOf(() => read(server))).toEqual([]);
+  });
+
+  describe.each(names)('without a good %s', (name) => {
+    const without = Object.fromEntries(Object.entries(server).filter(([key]) => key !== name));
+
+    it.each([
+      ['is missing', without],
+      ['is missing', { ...server, [name]: ' ' }],
+      ['has the value for development', { ...server, [name]: DEVELOPMENT[name] }],
+    ])('refuses because it %s', (problem, environment) => {
+      expect(problemsOf(() => read(environment))).toEqual([`${name} ${problem}.`]);
+    });
+
+    it('refuses what somebody forgot to fill in', () => {
+      const value = ALL[name].replace(/[a-z0-9-]+(>?)$/u, 'changeme-changeme-changeme-12$1');
+
+      expect(problemsOf(() => read({ ...server, [name]: value }))).toHaveLength(1);
+    });
+  });
+
+  it('names everything that is wrong at once', () => {
+    expect(problemsOf(() => read({ NODE_ENV: 'production' }))).toHaveLength(names.length);
+  });
+
+  it.each([{}, { NODE_ENV: '' }, { NODE_ENV: 'staging' }])(
+    'is just as strict with %j, because it cannot know',
+    (environment) => {
+      expect(problemsOf(() => read(environment))).toHaveLength(names.length);
+    },
+  );
+});
+
+describe.each(PROGRAMS)('%s on the computer of a developer', (_, read) => {
+  it.each(['development', 'test'])('starts without any settings in %s', (mode) => {
+    expect(problemsOf(() => read({ NODE_ENV: mode }))).toEqual([]);
+  });
+
+  it('uses what it is given', () => {
+    expect(read({ ...ALL, NODE_ENV: 'development' })).toEqual(read(ALL));
+  });
+
+  it('refuses what has the wrong form there as well', () => {
+    const environment = { NODE_ENV: 'development', APP_DATABASE_URL: 'somewhere' };
+
+    expect(problemsOf(() => read(environment))).toEqual([
+      'APP_DATABASE_URL is not an address that begins with postgres:// or postgresql://.',
+    ]);
+  });
+});
+
+describe('a server', () => {
+  it.each([
+    ['APP_DATABASE_URL', ALL.SYSTEM_DATABASE_URL, 'is not for the role rodnapamet_app'],
+    ['SYSTEM_DATABASE_URL', ALL.APP_DATABASE_URL, 'is not for the role rodnapamet_system'],
+    ['APP_DATABASE_URL', 'postgres://rodnapamet_app@db.internal/a', 'has no password'],
+    [
+      'APP_DATABASE_URL',
+      `postgres://rodnapamet_app:${PASSWORD}@localhost/a`,
+      'leads to the server itself',
+    ],
+    [
+      'APP_DATABASE_URL',
+      `postgres://rodnapamet_app:${PASSWORD}@[::1]/a`,
+      'leads to the server itself',
+    ],
+    ['FILES_URL', 'http://files.internal', 'is not encrypted'],
+    ['FILES_URL', 'https://127.0.0.1', 'leads to the server itself'],
+    ['SMTP_URL', 'smtp://localhost', 'leads to the server itself'],
+    ['SMTP_URL', 'http://mail.internal', 'is not an address that begins with smtps:// or smtp://'],
+    [
+      'SMTP_URL',
+      'smtp://mail.internal/?tls.rejectUnauthorized=false',
+      'has something after the name of the server',
+    ],
+    ['MAIL_FROM', 'letters@rodnapamet.test', 'is not like "Name <address>"'],
+    ['MAIL_FROM', 'Родна Памет <letters>', 'is not like "Name <address>"'],
+  ])('refuses %s=%s', (name, value, problem) => {
+    const environment = { ...ALL, [name]: value };
+
+    expect(problemsOf(() => workerSettings(environment))).toEqual([`${name} ${problem}.`]);
+  });
+
+  it('refuses a short secret', () => {
+    const environment = { ...ALL, RATE_LIMIT_SECRET: PASSWORD };
+
+    expect(problemsOf(() => siteSettings(environment))).toEqual([
+      'RATE_LIMIT_SECRET is shorter than 32 characters.',
+    ]);
+  });
+
+  it('says what is wrong without repeating a value', () => {
+    const environment = { ...ALL, RATE_LIMIT_SECRET: PASSWORD };
+
+    expect(() => siteSettings(environment)).toThrow('docs/settings.md');
+    expect(() => siteSettings(environment)).not.toThrow(PASSWORD);
+  });
+});
+
+it('are all explained in docs/settings.md', () => {
+  const page = readFileSync(new URL('../../../docs/settings.md', import.meta.url), 'utf8');
+
+  for (const name of Object.keys(DEVELOPMENT)) expect(page).toContain(`| \`${name}\` `);
+});
+
+describe('the settings of the worker', () => {
+  const mailOf = (url: string, NODE_ENV: string = ALL.NODE_ENV) =>
+    workerSettings({ ...ALL, NODE_ENV, SMTP_URL: url }).mail;
+
+  it('has the parts of the address of the mail server', () => {
+    expect(mailOf(ALL.SMTP_URL)).toEqual({
+      host: 'mail.invalid',
+      port: 4650,
+      encryption: 'from the start',
+      user: 'site@mail.invalid',
+      password: `${PASSWORD}/`,
+      from: { name: 'RodnaPamet', address: 'letters@site.invalid' },
+    });
+  });
+
+  it('takes a name in Bulgarian for the letters', () => {
+    expect(
+      workerSettings({ ...ALL, MAIL_FROM: 'Родна Памет <letters@site.invalid>' }).mail.from,
+    ).toEqual({ name: 'Родна Памет', address: 'letters@site.invalid' });
+  });
+
+  it('knows the usual ports', () => {
+    expect(mailOf('smtp://mail.internal')).toMatchObject({ port: 587 });
+    expect(mailOf('smtp://mail.internal:2587')).toMatchObject({
+      port: 2587,
+      encryption: 'after the greeting',
+    });
+    expect(mailOf('smtps://mail.internal')).toMatchObject({
+      port: 465,
+      encryption: 'from the start',
+    });
+  });
+
+  it('goes without encryption only on one computer', () => {
+    expect(mailOf('smtp://localhost:1025', 'development').encryption).toBe('none');
+    expect(mailOf('smtp://mail.internal', 'development').encryption).toBe('after the greeting');
+  });
+});

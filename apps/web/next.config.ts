@@ -10,6 +10,7 @@ const config: NextConfig = {
   // These are TypeScript sources, not built packages.
   transpilePackages: [
     '@rodnapamet/contracts',
+    '@rodnapamet/core',
     '@rodnapamet/db',
     '@rodnapamet/domain',
     '@rodnapamet/ui',

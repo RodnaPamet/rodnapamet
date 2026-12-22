@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@rodnapamet/contracts": "workspace:*",
+    "@rodnapamet/core": "workspace:*",
     "@rodnapamet/db": "workspace:*",
     "@rodnapamet/domain": "workspace:*",
     "@rodnapamet/ui": "workspace:*",

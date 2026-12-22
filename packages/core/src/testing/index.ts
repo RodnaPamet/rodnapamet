@@ -1,0 +1,82 @@
+import { randomBytes } from 'node:crypto';
+import type { Clock } from '../clock.ts';
+import { checkedKey, checkedType, FileExists, type KeptFile, type FileStore } from '../files.ts';
+import { checkedLetter, type Letter, type Post } from '../mail.ts';
+
+/** A clock that stands still until a test moves it. */
+export interface TestClock extends Clock {
+  readonly advance: (milliseconds: number) => void;
+}
+
+export function testClock(start = new Date('2027-03-01T08:00:00Z')): TestClock {
+  let time = start.getTime();
+  return {
+    now: () => new Date(time),
+    advance: (milliseconds) => {
+      if (milliseconds < 0) throw new Error('Time does not go back.');
+      time += milliseconds;
+    },
+  };
+}
+
+/** Files that are gone when the test ends. */
+export function memoryFiles(): FileStore {
+  const files = new Map<string, KeptFile>();
+  const copyOf = ({ bytes, type }: KeptFile): KeptFile => ({ bytes: Uint8Array.from(bytes), type });
+  return {
+    put: (key, file) =>
+      promised(() => {
+        if (files.has(checkedKey(key))) throw new FileExists();
+        checkedType(file.type);
+        files.set(key, copyOf(file));
+      }),
+    read: (key) =>
+      promised(() => {
+        const file = files.get(checkedKey(key));
+        return file && copyOf(file);
+      }),
+    remove: (key) =>
+      promised(() => {
+        files.delete(checkedKey(key));
+      }),
+  };
+}
+
+/** Letters that a test can read and nobody receives. */
+export interface MemoryPost extends Post {
+  readonly letters: readonly Letter[];
+}
+
+export function memoryPost(unknownAddresses: readonly string[] = []): MemoryPost {
+  const letters: Letter[] = [];
+  return {
+    letters,
+    send: (letter) =>
+      promised(() => {
+        checkedLetter(letter);
+        if (unknownAddresses.includes(letter.to)) return 'refused';
+        letters.push(letter);
+        return 'sent';
+      }),
+  };
+}
+
+/** Mistakes arrive as with the real ones: later, not at the call. */
+const promised = <T>(work: () => T): Promise<T> => Promise.resolve().then(work);
+
+const PASSWORD = randomBytes(9).toString('hex');
+
+/** All settings of a server that does not exist. The passwords are new in every run. */
+export const SERVER_SETTINGS = {
+  NODE_ENV: 'production',
+  APP_DATABASE_URL: `postgres://rodnapamet_app:${PASSWORD}@db.invalid:5432/rodnapamet`,
+  SYSTEM_DATABASE_URL: `postgres://rodnapamet_system:${PASSWORD}@db.invalid:5432/rodnapamet`,
+  RATE_LIMIT_SECRET: randomBytes(16).toString('hex'),
+  FILES_URL: 'https://files.invalid',
+  FILES_REGION: 'eu-central',
+  FILES_BUCKET: 'originals',
+  FILES_ACCESS_KEY_ID: 'AK-7731',
+  FILES_SECRET_ACCESS_KEY: PASSWORD,
+  SMTP_URL: `smtps://site%40mail.invalid:${PASSWORD}%2F@mail.invalid:4650`,
+  MAIL_FROM: 'RodnaPamet <letters@site.invalid>',
+} as const;

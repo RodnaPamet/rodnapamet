@@ -1,0 +1,9 @@
+import { memoryFiles, memoryPost, testClock } from '@rodnapamet/core/testing';
+import type { Tools } from '../src/consumer.ts';
+
+/** Nothing of this leaves the test. */
+export const testTools = (): Tools => ({
+  files: memoryFiles(),
+  post: memoryPost(),
+  clock: testClock(),
+});

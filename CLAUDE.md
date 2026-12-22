@@ -12,6 +12,7 @@ pnpm check            everything below; the slow parts run side by side
 pnpm dev              the site on this computer, at http://localhost:3000
 pnpm worker           delivers events; "pnpm worker failures" lists what was given up
 pnpm db:start         a throwaway PostgreSQL for the tests; "pnpm db:stop" deletes it
+pnpm files:start      the same for files; "pnpm files:stop" deletes it
 pnpm format           rewrites files to the agreed format
 pnpm lint             ESLint with types, including which workspace may import which
 pnpm typecheck
