@@ -96,9 +96,19 @@ function placeholder(asked: URLSearchParams): string {
 export const area = (width: number, height: number, colour: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${colour}"/></svg>`;
 
-/** Opens a page and waits until everything that loads later is there, also far below. */
+/**
+ * Opens a page and waits until everything that loads later is there, also far below, and until React has
+ * taken the page over. Before that React would put back whatever a test changes.
+ */
 export async function open(page: Page, address: string): Promise<void> {
   await page.goto(address);
+  await page.getByRole('main').evaluate(async (main) => {
+    // React marks every part of the page once it knows it. The parts around it follow in the same moment.
+    while (!Object.keys(main).some((name) => name.startsWith('__reactFiber$'))) {
+      await new Promise(requestAnimationFrame);
+    }
+    await new Promise((done) => setTimeout(done));
+  });
   await expect(page.getByRole('main').getByRole('status').filter({ hasText: '…' })).toHaveCount(0);
   await page.evaluate(async () => {
     for (const picture of document.images) picture.loading = 'eager';
