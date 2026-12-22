@@ -8,6 +8,8 @@ packages:
 catalog:
   '@axe-core/playwright': 4.14.1
   '@playwright/test': 1.63.0
+  '@stryker-mutator/core': 10.2.0
+  '@stryker-mutator/vitest-runner': 10.2.0
   '@testing-library/dom': 10.4.2
   '@testing-library/react': 16.3.3
   '@testing-library/user-event': 14.6.15
@@ -50,11 +52,13 @@ packageExtensions:
       react: 19.3.0
       react-dom: 19.3.0
 
-# Newer than what Prisma's command line asks for, because its own choices have known security holes.
-# Each line can go once Prisma asks for the same version or a later one.
+# Newer than what the package before ">" asks for, because its own choice has known security holes.
+# Each line can go once that package asks for the same version or a later one.
 overrides:
   '@prisma/config>effect': 3.22.6 # GHSA-7589-6fvf-x4pw
   'prisma>mysql2': 3.25.0 # GHSA-f763-mv98-7rv9
+  '@stryker-mutator/core>minimatch': 11.0.19 # GHSA-c859-jr93-m5j4
+  'typed-rest-client>qs': 6.17.2 # GHSA-q8mj-m7cp-5q26 and three more
   # Parts of a web interface of Prisma's that we do not use. The licence of the first is not one of ours.
   '@prisma/studio-core>elkjs': '-'
   '@visx/vendor>d3-delaunay': '-'

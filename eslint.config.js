@@ -26,6 +26,7 @@ export const LAYERS = {
   'tooling/coverage-gate': ['repository'],
   'tooling/ratchets': ['repository'],
   'tooling/textures': [],
+  'tooling/nightly': [],
 };
 
 const OPENED_DATABASE = {
@@ -87,7 +88,14 @@ export const layerRules = Object.entries(LAYERS).map(([workspace, allowed]) => (
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/', '**/coverage/', '**/.next/', '**/generated/', '**/next-env.d.ts'],
+    ignores: [
+      '**/node_modules/',
+      '**/coverage/',
+      '**/.stryker-tmp/',
+      '**/.next/',
+      '**/generated/',
+      '**/next-env.d.ts',
+    ],
   },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   js.configs.recommended,
@@ -124,7 +132,7 @@ export default tseslint.config(
   sqlRule,
   {
     name: 'command-line-tools-may-print',
-    files: ['tooling/*/src/cli.ts'],
+    files: ['tooling/*/src/{,*-}cli.ts', 'packages/*/scripts/*.ts'],
     rules: { 'no-console': 'off' },
   },
 );

@@ -9,9 +9,12 @@
   },
   "scripts": {
     "test": "vitest run && node ../../tooling/coverage-gate/src/cli.ts stamp",
+    "test:mutation": "stryker run",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "catalog:",
+    "@stryker-mutator/vitest-runner": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-istanbul": "catalog:",
     "fast-check": "catalog:",

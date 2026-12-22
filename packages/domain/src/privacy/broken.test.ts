@@ -10,6 +10,23 @@ it('names the place of a mistake without its text, however long that is', () => 
   expect(JSON.stringify(broken)).not.toMatch(/Иван|address/u);
 });
 
+it('takes only lines that are places, because the rest may be words of a person', () => {
+  const error = new Error('new words');
+  error.stack = [
+    'Error: old words',
+    'seen    at home (a.ts:1:2)',
+    '    at home (a.ts:1:2) with Иван',
+    '    at read (a.ts:12:34)',
+    '    at b.ts:5:6',
+    '    at new Promise (<anonymous>)',
+  ].join('\n');
+  expect(whereItBroke(error).at).toEqual([
+    'at read (a.ts:12:34)',
+    'at b.ts:5:6',
+    'at new Promise (<anonymous>)',
+  ]);
+});
+
 it('copes with whatever is thrown', () => {
   expect(whereItBroke('oops')).toEqual({ name: 'string', at: [] });
   const bare = new Error('no trace');

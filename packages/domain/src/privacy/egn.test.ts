@@ -40,14 +40,22 @@ describe('isValidEgn', () => {
 
   it.each([
     ['30 February', makeEgn(1950, 2, 30, 1)],
+    ['29 February 1900', makeEgn(1900, 2, 29, 1)],
+    ['a month after every century', makeEgn(2001, 21, 10, 1)],
     ['month zero', makeEgn(1950, 0, 10, 1)],
     ['month thirteen', makeEgn(1950, 13, 10, 1)],
     ['month thirteen after 2000', makeEgn(2001, 13, 10, 1)],
     ['nine digits', '123456789'],
+    ['one with a digit too many', `${makeEgn(1950, 1, 10, 1)}0`],
+    ['one in front of another', makeEgn(1950, 1, 10, 1).repeat(2)],
     ['letters', 'abcdefghij'],
   ])('rejects %s', (_name, value) => {
     expect(isValidEgn(value)).toBe(false);
   });
+});
+
+it('accepts 29 February 2000', () => {
+  expect(isValidEgn(makeEgn(2000, 2, 29, 1))).toBe(true);
 });
 
 describe('containsEgn', () => {

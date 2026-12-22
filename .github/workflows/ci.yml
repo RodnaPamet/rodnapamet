@@ -71,6 +71,17 @@ jobs:
           path: apps/web/browser/golden/
           retention-days: 7
 
+  mutation:
+    name: Tests notice mistakes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
+      - run: pnpm test:mutation
+
   dependencies:
     name: New dependencies
     if: github.event_name == 'pull_request'
@@ -140,7 +151,7 @@ jobs:
   required:
     name: required
     if: always()
-    needs: [static, test, browser, dependencies, codeql, pins, guarded, approval]
+    needs: [static, test, browser, mutation, dependencies, codeql, pins, guarded, approval]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

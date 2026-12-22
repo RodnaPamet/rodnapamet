@@ -6,6 +6,7 @@ next-env.d.ts
 out/
 .expo/
 coverage/
+.stryker-tmp/
 .turbo/
 *.tsbuildinfo
 playwright-report/
@@ -15,6 +16,9 @@ test-results/
 !.env.example
 .DS_Store
 *.log
+
+# What the last nights measured.
+tooling/nightly/speed-history.json
 
 # Written by "prisma generate" on every install.
 packages/db/src/generated/

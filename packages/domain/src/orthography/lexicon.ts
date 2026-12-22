@@ -62,11 +62,9 @@ export const STEADY_ROOTS = ['нѣка', 'нѣко', 'нѣкъ', 'нѣма', 'т
 
 /**
  * Words and beginnings of words with a spelling of their own. "*" stands for any ending, which then
- * follows the rules. The longest match wins.
+ * follows the rules. The first match wins.
  */
 export const EXCEPTIONS: Readonly<Record<string, string>> = {
-  'бѣлегъ*': 'белег',
-  'бѣлѣг*': 'белег',
   видѣ: 'видя',
   'вѣроя*': 'вероя',
   'вѣроизп*': 'вероизп',
@@ -75,7 +73,6 @@ export const EXCEPTIONS: Readonly<Record<string, string>> = {
   кѫтъ: 'кът',
   лѣта: 'лета',
   лѣтата: 'летата',
-  'любовь*': 'любов',
   мѣста: 'места',
   мѣстата: 'местата',
   мѣстна: 'местна',
@@ -86,11 +83,10 @@ export const EXCEPTIONS: Readonly<Record<string, string>> = {
   'праздн*': 'празн',
   прѫтъ: 'прът',
   'свѣтл*': 'светл',
+  'свѣтъл*': 'светъл',
   'снѣгова*': 'снегова',
   срѣда: 'сряда',
-  срѣдата: 'средата',
   'сърдц*': 'сърц',
-  сѫ: 'са',
   тѣла: 'тела',
   тѣлата: 'телата',
   'цѣлув*': 'целув',

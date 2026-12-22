@@ -1,5 +1,6 @@
 pnpm-lock.yaml
 coverage/
+.stryker-tmp/
 .next/
 **/generated/
 docs/roadmap/ROADMAP.md

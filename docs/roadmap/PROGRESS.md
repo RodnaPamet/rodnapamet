@@ -13,7 +13,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 1.6  | HTTP kernel, contracts  | #3           |
 | 1.7  | Jobs and outbox         | #4           |
 | 1.8  | Storage, mail, settings | #5           |
-| 1.9  | Test bench (part)       | #6           |
+| 1.9  | Test bench              | #6, #7       |
 | 2.1  | Tokens, fonts, textures | #1           |
 | 2.2  | Languages and spelling  | #1, #2       |
 | 2.3  | Core components (part)  | #2           |
@@ -21,8 +21,9 @@ One row per step that has a pull request. Status is not written here: read it fr
 
 What the steps marked "part" still need:
 
-- 1.9: Stryker, k6 with its generator and the nightly timings come in a second pull request. The planted
-  fault for R14 needs a pull request of its own, so it is part of 1H.
+- 1.9: The planted fault for R14 needs a pull request of its own, so it is part of 1H. Also for 1H: a check
+  of how old each locked package is. `minimumReleaseAge` works only while pnpm chooses versions, not for
+  a lock file that already names them.
 - 2.3: the cookie dialog comes with the first thing that needs consent (2.5). The loader and the gallery
   come with the patterns for new sections (2.6).
 - 2.4: the e-mail sign-up for the app needs the form with consent of 2.7.

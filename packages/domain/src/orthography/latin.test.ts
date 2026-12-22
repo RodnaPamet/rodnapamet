@@ -6,6 +6,9 @@ describe('toLatin', () => {
     ['абвгдежзийклмнопрстуфхцчшщъюя', 'abvgdezhziyklmnoprstufhtschshshtayuya'],
     ['България', 'Bulgaria'],
     ['БЪЛГАРИЯ', 'BULGARIA'],
+    ['Прабългария', 'Prabalgaria'],
+    ['Българиястрой', 'Balgariyastroy'],
+    ['Диян', 'Diyan'],
     ['Софийска област', 'Sofiyska oblast'],
     ['Мария Щерева', 'Maria Shtereva'],
     ['ЖЕКОВ', 'ZHEKOV'],
@@ -35,6 +38,7 @@ describe('latinSpellings', () => {
   it('finds the spellings of the diaspora', () => {
     expect(latinSpellings('Петровъ')).toContain('Petroff');
     expect(latinSpellings('Търнев')).toContain('Turnev');
+    expect(latinSpellings('Кънчев')).toContain('Kunchev');
     expect(latinSpellings('Мария')).toEqual(['Maria']);
   });
 });
