@@ -1,0 +1,74 @@
+.stripe {
+  position: relative;
+  z-index: 1;
+  min-height: 42px;
+  padding-block: 1px;
+  text-align: center;
+}
+
+/* The zigzag edges lie over whatever is above and below. */
+.stripe::before,
+.stripe::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.stripe::before {
+  bottom: 100%;
+  height: 14px;
+}
+
+.stripe::after {
+  top: 100%;
+}
+
+.red {
+  background: url('../../assets/textures/red-cloth.webp') 0 0 / 540px 88px;
+}
+
+.red::before {
+  background: url('../../assets/textures/red-top.webp') 0 100% / 540px 14px repeat-x;
+}
+
+.red::after {
+  height: 19px;
+  background: url('../../assets/textures/red-bottom.webp') 0 0 / 540px 19px repeat-x;
+}
+
+.green {
+  background: url('../../assets/textures/green-cloth.webp') 0 0 / 540px 94px;
+}
+
+.green::before {
+  background: url('../../assets/textures/green-top.webp') 0 100% / 540px 14px repeat-x;
+}
+
+.green::after {
+  height: 30px;
+  background: url('../../assets/textures/green-bottom.webp') 0 0 / 540px 30px repeat-x;
+}
+
+.heading {
+  margin: 6.67px;
+  color: var(--rp-colour-heading);
+  font-family: var(--rp-font-heading);
+  font-weight: 700;
+  text-shadow: var(--rp-shadow-heading);
+}
+
+.red .heading {
+  font-size: var(--rp-text-heading-red);
+  line-height: var(--rp-line-heading-red);
+}
+
+.green .heading {
+  font-size: var(--rp-text-heading-green);
+  line-height: var(--rp-line-heading-green);
+}
+
+.first {
+  margin-top: calc(var(--rp-space-header) + 60px);
+}

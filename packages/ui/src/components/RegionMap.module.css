@@ -1,0 +1,77 @@
+.map {
+  max-width: var(--rp-space-map);
+  margin-inline: auto;
+}
+
+.map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.map path {
+  fill: var(--rp-colour-map-fill);
+  stroke: var(--rp-colour-map-border);
+  stroke-width: 7;
+  stroke-linejoin: round;
+  transition: fill 0.15s;
+}
+
+.map a:hover path,
+.map a:focus path {
+  fill: var(--rp-colour-map-active);
+}
+
+.map svg a:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.map .outline {
+  fill: none;
+  stroke: var(--rp-colour-ink);
+  pointer-events: none;
+}
+
+.map text {
+  fill: var(--rp-colour-white);
+  stroke: rgb(0 0 0 / 75%);
+  stroke-width: 6;
+  paint-order: stroke;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.name {
+  font-size: 40px;
+}
+
+.count {
+  font-size: 32px;
+}
+
+.list {
+  margin-top: 10px;
+}
+
+.list summary {
+  min-height: var(--rp-space-target);
+  padding: 10px;
+  cursor: pointer;
+}
+
+.list ul {
+  margin: 0;
+  padding: 0;
+  columns: 9em;
+  list-style: none;
+}
+
+.list a {
+  display: inline-grid;
+  place-items: center;
+  min-height: var(--rp-space-target);
+}

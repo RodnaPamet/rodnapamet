@@ -1,6 +1,6 @@
 import { colourAt, type Ramp } from './colour.ts';
 import { draw, type Image } from './image.ts';
-import { clouds, hash, noise } from './noise.ts';
+import { clouds, hash } from './noise.ts';
 
 /** From the worn, bright middle to the burnt corners. */
 const PAPER: Ramp = [
@@ -32,15 +32,31 @@ export function sheet(width: number, height: number): Image {
   });
 }
 
-/** The rough surface: a small tile of light and dark specks that lies over the sheet. */
+/**
+ * The rough surface: a tile of light and dark grains that lies over the sheet. Each point is the sum
+ * of random points around it, so the grains are round and show no rows or columns.
+ */
 export function grain(size: number): Image {
+  const wrap = (at: number) => (at + size) % size;
+  const around = (x: number, y: number, reach: number, seed: number) => {
+    let [sum, power] = [0, 0];
+    const edge = Math.ceil(reach * 2);
+    for (let down = -edge; down <= edge; down += 1) {
+      for (let across = -edge; across <= edge; across += 1) {
+        const weight = Math.exp(-(across ** 2 + down ** 2) / reach ** 2);
+        sum += weight * (hash(wrap(x + across), wrap(y + down), seed) - 0.5);
+        power += weight ** 2;
+      }
+    }
+    return sum / Math.sqrt(power);
+  };
   return draw(size, size, (x, y) => {
-    const fine = hash(x, y, 71) - 0.5;
-    const soft = noise(x / 2, y / 2, size / 2, size / 2, 73) - 0.5;
-    const fibre = noise(x / 8, y / 2, size / 8, size / 2, 79) - 0.5;
-    const height = 0.4 * fine + 0.7 * soft + 0.25 * fibre;
-    return height > 0
-      ? [255, 247, 218, 255 * Math.min(0.45, height * 0.75)]
-      : [150, 86, 18, 255 * Math.min(0.6, -height * 0.8)];
+    const dust = hash(x, y, 67) - 0.5;
+    const height = 0.8 * dust + around(x, y, 0.8, 71) + 0.2 * around(x, y, 3, 73);
+    // Here and there a dark speck, as in paper made by hand.
+    const depth = height - 3 * Math.max(0, around(x, y, 1, 79) - 0.8);
+    return depth > 0
+      ? [255, 243, 200, 255 * Math.min(0.7, depth * 0.72)]
+      : [168, 102, 12, 255 * Math.min(0.75, -depth * 0.72)];
   });
 }

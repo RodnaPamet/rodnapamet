@@ -1,0 +1,136 @@
+.header {
+  position: fixed;
+  z-index: 100;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--rp-space-header);
+  padding-inline: 10px;
+  background: url('../../assets/textures/red-cloth.webp') 0 0 / 540px 88px;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 19px;
+  background: url('../../assets/textures/red-bottom.webp') 0 0 / 540px 19px repeat-x;
+  pointer-events: none;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: var(--rp-space-target);
+  min-height: var(--rp-space-target);
+}
+
+.pill,
+.tools {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  border-radius: 20px;
+  background:
+    url('../../assets/textures/paper-grain.webp') 0 0 / 256px,
+    var(--rp-colour-paper-light);
+}
+
+.pill {
+  gap: 4px;
+  padding-inline: 10px 24px;
+}
+
+.pill a,
+.menu nav a {
+  color: var(--rp-colour-link-on-pill);
+  font-size: var(--rp-text-menu);
+  text-decoration: none;
+  text-shadow: var(--rp-shadow-link);
+  text-transform: uppercase;
+}
+
+.pill a {
+  display: grid;
+  place-items: center;
+  height: var(--rp-space-target);
+  padding-inline: 9px;
+}
+
+.pill a:hover,
+.menu nav a:hover {
+  text-decoration: underline;
+}
+
+.tools {
+  margin-left: auto;
+  padding-inline: 6px;
+}
+
+.menu {
+  display: none;
+}
+
+.menu summary {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding-inline: 24px;
+  border-radius: 20px;
+  background:
+    url('../../assets/textures/paper-grain.webp') 0 0 / 256px,
+    var(--rp-colour-paper-light);
+  color: var(--rp-colour-link-on-pill);
+  font-size: var(--rp-text-menu);
+  text-shadow: var(--rp-shadow-link);
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 10px;
+  z-index: 1;
+  min-width: min(300px, calc(100vw - 20px));
+  max-height: calc(100dvh - var(--rp-space-header) - 24px);
+  overflow-y: auto;
+  padding: 14px 20px;
+  border: 2px solid var(--rp-colour-gold);
+  border-radius: 15pt;
+  background:
+    url('../../assets/textures/paper-grain.webp') 0 0 / 256px,
+    var(--rp-colour-paper-light);
+  box-shadow: var(--rp-shadow-film);
+}
+
+.menu nav a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+/* The row of words needs about this much room. Where it does not fit, one button opens a list. */
+@media (width < 960px) {
+  .pill,
+  .tools {
+    display: none;
+  }
+
+  .menu {
+    display: block;
+  }
+}
+
+@media print {
+  .header {
+    display: none;
+  }
+}

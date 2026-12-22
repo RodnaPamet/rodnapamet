@@ -1,0 +1,97 @@
+'use client';
+
+import { useState } from 'react';
+import map from '../../data/regions.json' with { type: 'json' };
+import css from './RegionMap.module.css';
+
+export interface RegionLink {
+  readonly slug: string;
+  readonly name: string;
+  readonly href: string;
+  /** How many recordings it has, when there are any. */
+  readonly count?: number;
+}
+
+/**
+ * The 28 regions, each a link. The same links stand in a list below the map, because on a phone some
+ * regions are smaller than a finger.
+ */
+export function RegionMap({
+  label,
+  listLabel,
+  regions,
+}: {
+  readonly label: string;
+  readonly listLabel: string;
+  readonly regions: readonly RegionLink[];
+}) {
+  const [active, setActive] = useState<string>();
+  /** Reached with the keyboard: its edge is drawn once more, because later regions cover it. */
+  const [outlined, setOutlined] = useState(false);
+  const places = regions.flatMap((region) => {
+    const shape = map.regions.find(({ slug }) => slug === region.slug);
+    return shape ? [{ ...region, ...shape }] : [];
+  });
+  const chosen = places.find(({ slug }) => slug === active);
+  const at = ([x, y]: readonly number[]) => ({ x, y });
+
+  return (
+    <div className={css['map']}>
+      <svg
+        viewBox={`-6 -6 ${map.width + 12} ${map.height + 12}`}
+        role="group"
+        aria-label={label}
+        onPointerLeave={() => {
+          setActive(undefined);
+        }}
+      >
+        {places.map(({ slug, name, href, path }) => (
+          <a
+            key={slug}
+            href={href}
+            aria-label={name}
+            onPointerEnter={() => {
+              setActive(slug);
+            }}
+            onFocus={({ currentTarget }) => {
+              setActive(slug);
+              setOutlined(currentTarget.matches(':focus-visible'));
+            }}
+            onBlur={() => {
+              setActive(undefined);
+              setOutlined(false);
+            }}
+          >
+            <path d={path} />
+          </a>
+        ))}
+        {chosen && outlined && <path d={chosen.path} className={css['outline']} />}
+        {places.map(
+          ({ slug, count, centre }) =>
+            count !== undefined &&
+            slug !== active && (
+              <text key={slug} {...at(centre)} className={css['count']}>
+                {count}
+              </text>
+            ),
+        )}
+        {chosen && (
+          <text {...at(chosen.centre)} className={css['name']} aria-hidden="true">
+            {chosen.name}
+          </text>
+        )}
+      </svg>
+      <details className={css['list']}>
+        <summary>{listLabel}</summary>
+        <ul>
+          {regions.map(({ slug, name, href, count }) => (
+            <li key={slug}>
+              <a href={href}>{name}</a>
+              {count !== undefined && ` (${count})`}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+}

@@ -1,0 +1,84 @@
+.form {
+  max-width: 460px;
+  margin-inline: auto;
+}
+
+.form fieldset {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field {
+  width: min(100%, 300px);
+  text-align: left;
+}
+
+.field label {
+  display: block;
+  color: var(--rp-colour-ink-soft);
+}
+
+.field input {
+  width: 100%;
+  min-height: var(--rp-space-target);
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 2px solid var(--rp-colour-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--rp-colour-ink);
+  font: inherit;
+  font-size: var(--rp-text-lead);
+}
+
+.hint,
+.error {
+  margin: 4px 0 0;
+}
+
+.error {
+  color: var(--rp-colour-link);
+  font-weight: 700;
+}
+
+.button {
+  width: min(100%, 340px);
+  min-height: var(--rp-space-target);
+  padding: 10pt;
+  border: 2px solid var(--rp-colour-gold);
+  border-radius: 0;
+  background: var(--rp-colour-red);
+  color: var(--rp-colour-white);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--rp-colour-link-on-pill);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+}
+
+.alert {
+  max-width: 640px;
+  margin: 1.33em auto;
+  font-size: var(--rp-text-lead);
+  text-wrap: pretty;
+}
+
+.note {
+  font-style: italic;
+}
+
+.success {
+  color: var(--rp-colour-success);
+  font-weight: 700;
+}

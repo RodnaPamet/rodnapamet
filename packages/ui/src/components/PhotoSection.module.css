@@ -1,0 +1,38 @@
+.window {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 60px var(--rp-space-gutter);
+  /* Cuts the backdrop to this section, although it is as large as the screen. */
+  clip-path: inset(0);
+}
+
+.normal {
+  min-height: 540px;
+}
+
+.screen {
+  min-height: max(400px, calc(100svh - 260px));
+  padding-top: calc(var(--rp-space-header) + 20px);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  z-index: -1;
+}
+
+.backdrop :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media print {
+  .window {
+    display: none;
+  }
+}

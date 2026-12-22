@@ -8,7 +8,9 @@
     "node": ">=24.7 <25"
   },
   "scripts": {
-    "check": "pnpm run \"/^(format:check|lint|typecheck|test)$/\" && pnpm coverage:gate && pnpm ratchets",
+    "check": "pnpm run \"/^(format:check|lint|typecheck|test)$/\" && pnpm coverage:gate && pnpm ratchets && pnpm build",
+    "dev": "pnpm --filter @rodnapamet/web dev",
+    "build": "pnpm --filter @rodnapamet/web build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",

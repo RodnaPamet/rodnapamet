@@ -17,7 +17,7 @@ licence, and this repository is public with a permanent history (G11, G13). Toge
   250 KB. A test draws them again and compares, so nobody can replace one by hand.
 - **Fonts come from npm** (`@fontsource`, OFL-1.1) and are served from our own address. They are the
   same two typefaces as today.
-- **The logo and the mark** belong to РоднаПаметъ and are the only pictures taken from the old site.
+- **The logo and the mark** belong to РоднаПамет and are the only pictures taken from the old site.
 - **Films and photographs are not in this repository.** The site loads them from an address set by
   `NEXT_PUBLIC_MEDIA_URL`. Until our own storage exists (4.4), that is today's site.
 

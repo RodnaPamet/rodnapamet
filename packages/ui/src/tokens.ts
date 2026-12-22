@@ -1,5 +1,5 @@
 /**
- * The look of РоднаПаметъ in numbers, for the web and for the mobile app. The web reads them as CSS
+ * The look of РоднаПамет in numbers, for the web and for the mobile app. The web reads them as CSS
  * variables from styles/tokens.css, which "pnpm tokens" writes. Where each came from is in
  * docs/design/tokens.md.
  */

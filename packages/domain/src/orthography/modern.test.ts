@@ -83,8 +83,8 @@ describe('toModernSpelling', () => {
     ).toBe('{count, plural, one {# запис} other {# записа}} <link>тук</link>');
   });
 
-  it('does not touch the name of the platform', () => {
-    expect(toModernSpelling('РоднаПаметъ пази паметьта')).toBe('РоднаПаметъ пази паметта');
+  it('keeps capital letters inside a word', () => {
+    expect(toModernSpelling('РоднаПаметъ пази паметьта')).toBe('РоднаПамет пази паметта');
   });
 
   it('returns modern text unchanged', () => {

@@ -1,0 +1,29 @@
+.skip {
+  position: fixed;
+  z-index: 200;
+  top: 8px;
+  left: 8px;
+  padding: 12px 20px;
+  background: var(--rp-colour-white);
+  color: var(--rp-colour-ink);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.dedication {
+  display: block;
+  margin-top: 10px;
+  color: var(--rp-colour-ink-soft);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}

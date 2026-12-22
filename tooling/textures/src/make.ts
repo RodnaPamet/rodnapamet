@@ -38,7 +38,7 @@ export async function makeTextures(): Promise<Texture[]> {
     ],
     'green-top': [edge({ ...GREEN_EDGE, ...top }), 78],
     'paper-sheet': [sheet(800, 1200), 80],
-    'paper-grain': [grain(320), 40, 20],
+    'paper-grain': [grain(256), 60, 40],
   } as const;
   return Promise.all(
     Object.entries(images).map(async ([name, [image, quality, alphaQuality]]) => ({

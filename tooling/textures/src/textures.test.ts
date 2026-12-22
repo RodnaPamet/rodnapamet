@@ -130,7 +130,7 @@ describe('parchment', () => {
   });
 
   it('has a grain without a seam', () => {
-    expectNoSeam(grain(320));
+    expectNoSeam(grain(256));
   });
 });
 

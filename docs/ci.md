@@ -3,15 +3,15 @@
 Every pull request and every commit on `main` runs `.github/workflows/ci.yml`. On your own computer,
 `pnpm check` runs the same checks except those marked "GitHub only".
 
-| Job                                             | What it stops                                                                                              |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Format, lint, types, ratchets                   | Unformatted or unsafe code, a forbidden import between layers, a broken rule from section 6 of the roadmap |
-| Tests and coverage                              | A failing test, or coverage below `coverage-floors.json`                                                   |
-| New dependencies (GitHub only)                  | A new package with a known vulnerability, or with a licence outside `.github/dependency-review.yml`        |
-| Security analysis (GitHub only)                 | Unsafe patterns that CodeQL finds in the code and in these workflows                                       |
-| Actions are what their label says (GitHub only) | A pinned action whose commit is not the version written beside it                                          |
-| Changed limits need approval (GitHub only)      | A change to a floor, baseline, approved image or budget that Ivaylo has not approved                       |
-| **required**                                    | A merge while any job above failed, was cancelled or did not run                                           |
+| Job                                             | What it stops                                                                                                                          |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Format, lint, types, ratchets, build            | Unformatted or unsafe code, a forbidden import between layers, a broken rule from section 6 of the roadmap, a site that does not build |
+| Tests and coverage                              | A failing test, or coverage below `coverage-floors.json`                                                                               |
+| New dependencies (GitHub only)                  | A new package with a known vulnerability, or with a licence outside `.github/dependency-review.yml`                                    |
+| Security analysis (GitHub only)                 | Unsafe patterns that CodeQL finds in the code and in these workflows                                                                   |
+| Actions are what their label says (GitHub only) | A pinned action whose commit is not the version written beside it                                                                      |
+| Changed limits need approval (GitHub only)      | A change to a floor, baseline, approved image or budget that Ivaylo has not approved                                                   |
+| **required**                                    | A merge while any job above failed, was cancelled or did not run                                                                       |
 
 ## Settings only an owner can make
 

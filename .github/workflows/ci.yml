@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   static:
-    name: Format, lint, types, ratchets
+    name: Format, lint, types, ratchets, build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -31,6 +31,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm ratchets
+      - run: pnpm build
 
   test:
     name: Tests and coverage
