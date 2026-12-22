@@ -11,6 +11,11 @@ export const routing = defineRouting({
     '/lichni-danni': { bg: '/lichni-danni', en: '/privacy' },
     '/zabravena-tayna-duma': { bg: '/zabravena-tayna-duma', en: '/forgotten-password' },
     '/oblast/[slug]': { bg: '/oblast/[slug]', en: '/region/[slug]' },
+    '/obraztsi': { bg: '/obraztsi', en: '/patterns' },
+    '/obraztsi/selo': { bg: '/obraztsi/selo', en: '/patterns/village' },
+    '/obraztsi/prazno-selo': { bg: '/obraztsi/prazno-selo', en: '/patterns/empty-village' },
+    '/obraztsi/arhiv': { bg: '/obraztsi/arhiv', en: '/patterns/archive' },
+    '/obraztsi/darvo': { bg: '/obraztsi/darvo', en: '/patterns/tree' },
   },
   // A visitor gets the page of the address, whatever the browser says, and no cookie.
   localeDetection: false,

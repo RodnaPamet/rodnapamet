@@ -9,11 +9,14 @@ each as a wide window and as a phone. They answer three questions about every ty
 | Does anything keep out people who can not see well? | R10  | Nothing that [axe](https://github.com/dequelabs/axe-core) finds |
 | Does it stay light enough for a slow connection?    | R9   | `budgets.json`, in thousands of bytes                           |
 
-`faults.test.ts` plants a fault for each question and expects it to be found. Two more files ask about
+`faults.test.ts` plants a fault for each question and expects it to be found. Three more files ask about
 the pages as a whole:
 
 - `policy.test.ts` plants foreign scripts in every type of page and expects that they do not run, and that
   the page itself needs nothing that its content policy refuses (ADR 0010).
+- `patterns.test.ts` asks the same of the samples for new sections (`/obraztsi`), and tries their dialogs
+  with the keyboard. Visitors never see the samples, so a second server runs as a test site for them, with
+  a password that is made for each run. They have no budget.
 - `journey.test.ts` opens one page after another without a single error, and breaks a page to see that it
   says so and comes back.
 

@@ -19,6 +19,15 @@ export const PLACES: readonly Place[] = [
   ...REGION_SLUGS.map(regionPage),
 ];
 
+/** Samples for the people who build the site. Only a test site shows them: see proxy.ts. */
+export const PATTERNS = [
+  '/obraztsi',
+  '/obraztsi/selo',
+  '/obraztsi/prazno-selo',
+  '/obraztsi/arhiv',
+  '/obraztsi/darvo',
+] as const satisfies readonly Place[];
+
 /** Where a page lies in the folder "app", as in "/bg/oblast/vidin". */
 function folderOf(place: Place, locale: string): string {
   if (place === '/') return `/${locale}`;
@@ -26,8 +35,11 @@ function folderOf(place: Place, locale: string): string {
   return `/${locale}${place.pathname.replace('[slug]', place.params.slug)}`;
 }
 
-const FOLDERS: ReadonlySet<string> = new Set(
-  routing.locales.flatMap((locale) => PLACES.map((place) => folderOf(place, locale))),
-);
+const foldersOf = (places: readonly Place[]): ReadonlySet<string> =>
+  new Set(routing.locales.flatMap((locale) => places.map((place) => folderOf(place, locale))));
 
-export const isPage = (folder: string) => FOLDERS.has(folder);
+const PAGE_FOLDERS = foldersOf(PLACES);
+const PATTERN_FOLDERS = foldersOf(PATTERNS);
+
+export const isPage = (folder: string) => PAGE_FOLDERS.has(folder);
+export const isPattern = (folder: string) => PATTERN_FOLDERS.has(folder);

@@ -1,0 +1,414 @@
+{
+  "title": "Patterns",
+  "note": "This page is for looking only. Its villages, people and stories are made up.",
+  "nothingSaved": "This is a pattern. Nothing was saved.",
+  "index": {
+    "about": "The new parts of the site are built from these pieces. All are made of the parchment, cloth and embroidery you know.",
+    "screens": "Finished screens",
+    "village": {
+      "title": "A village",
+      "about": "With its archive, history and neighbours"
+    },
+    "empty": {
+      "title": "A village without memories",
+      "about": "As most of them will begin"
+    },
+    "item": {
+      "title": "A photograph from the archive",
+      "about": "With its story, facts and rights"
+    },
+    "tree": {
+      "title": "A family tree",
+      "about": "The place where it is drawn"
+    },
+    "lists": "Lists",
+    "sections": {
+      "label": "Sections",
+      "links": ["All", "Photographs", "Stories", "Books", "Songs"]
+    },
+    "places": {
+      "label": "Villages",
+      "rows": [
+        {
+          "name": "Gorno Primerovo",
+          "about": "Primerovo, Gabrovo region",
+          "end": "48 memories"
+        },
+        {
+          "name": "Dolno Primerovo",
+          "about": "Primerovo, Gabrovo region",
+          "end": "3 memories"
+        },
+        {
+          "name": "Sredno Izmislevo",
+          "about": "Izmislevo, Lovech region",
+          "end": "none yet"
+        }
+      ]
+    },
+    "pager": {
+      "label": "Pages",
+      "where": "Page 2 of 7",
+      "back": "Back",
+      "on": "Next"
+    },
+    "table": {
+      "caption": "People of Gorno Primerovo",
+      "head": ["Census", "People", "Houses"],
+      "rows": [
+        ["1934", "812", "174"],
+        ["1965", "530", "168"],
+        ["2021", "41", "96"]
+      ]
+    },
+    "states": "While we wait, when there is nothing, when something is wrong",
+    "loading": "Opening the archive",
+    "invitation": {
+      "title": "No songs have been recorded yet",
+      "text": "Do you know a song that is sung only in your village? Record it, so that others can hear it.",
+      "action": "Record a song"
+    },
+    "success": "We have your photograph. It will be here once we have looked at it.",
+    "error": "There is no connection. The photograph is kept on your phone and we will send it later.",
+    "forms": "Forms",
+    "form": {
+      "title": {
+        "label": "Title",
+        "value": "A wedding on the square"
+      },
+      "year": {
+        "label": "Year",
+        "hint": "A guess is fine, such as “around 1930”",
+        "error": "This year has not come yet. Please check the digits."
+      },
+      "kind": {
+        "label": "What is it?",
+        "options": ["Photograph", "Document", "Letter", "Book"]
+      },
+      "story": {
+        "label": "What do you remember about it?"
+      },
+      "file": {
+        "label": "File",
+        "hint": "A photograph of up to 50 MB"
+      },
+      "who": {
+        "question": "Who may see it?",
+        "options": [
+          {
+            "value": "all",
+            "text": "Everybody",
+            "hint": "It will be in the archive of the village"
+          },
+          {
+            "value": "kin",
+            "text": "Only my family"
+          }
+        ]
+      },
+      "agree": {
+        "question": "Before you send it",
+        "options": [
+          {
+            "value": "yes",
+            "text": "The living people in the photograph agree"
+          }
+        ]
+      },
+      "send": "Send"
+    },
+    "questions": "Questions and news",
+    "removal": {
+      "open": "Remove the photograph",
+      "close": "Close",
+      "title": "Removing",
+      "question": "Shall we remove “A wedding on the square” from the archive?",
+      "confirm": "Yes, remove it",
+      "done": "The photograph was removed.",
+      "undo": "Bring it back"
+    }
+  },
+  "villagePage": {
+    "partsLabel": "Parts of the village",
+    "archive": "Archive",
+    "history": "History",
+    "crests": "Crests",
+    "around": "Nearby",
+    "names": {
+      "caption": "Names through time",
+      "head": ["Years", "Name"]
+    },
+    "everything": "The whole archive",
+    "crestsEmpty": {
+      "title": "There is no crest from this village yet",
+      "text": "A crest tells where your family comes from and how it earned its bread. Yours could be the first.",
+      "action": "Make a crest"
+    },
+    "archiveEmpty": {
+      "title": "There is not one memory here yet",
+      "text": "One photograph from the drawer or a few words by grandmother are enough to begin the archive of the village.",
+      "action": "Add the first memory"
+    },
+    "give": "Do you have a memory from here?",
+    "giveText": "A photograph, a letter, a recipe, a song or a story. We will help you to keep it so that your grandchildren will find it too.",
+    "giveAction": "Add a memory"
+  },
+  "village": {
+    "name": "Gorno Primerovo",
+    "kind": "Village in the municipality of Primerovo",
+    "about": "It lies on both banks of the Izmislena river, under the old walnut tree. Stonemasons used to leave from here and come back with songs.",
+    "steward": "Donka Primerova, a teacher, looks after the archive.",
+    "total": "48 memories",
+    "names": [
+      ["1430–1878", "Primerli"],
+      ["1878–1934", "Gorni Primerli"],
+      ["since 1934", "Gorno Primerovo"]
+    ],
+    "history": [
+      "The village is first mentioned in a tax register of 1430, with eleven houses and a water mill.",
+      "In 1871 the stonemasons built the school with their own hands. The stone was carried from the river, and every family gave one beam."
+    ],
+    "sources": "From: chronicle of the community centre, 1934; memories of Iliya Izmislev, recorded in 1968.",
+    "archive": [
+      {
+        "kind": "Photograph",
+        "title": "The house with the wooden gate",
+        "about": "around 1932"
+      },
+      {
+        "kind": "Story",
+        "title": "The winter when the wolves came",
+        "about": "told by Mara, 91"
+      },
+      {
+        "kind": "Photograph",
+        "title": "The old walnut tree",
+        "about": "1948"
+      },
+      {
+        "kind": "Book",
+        "title": "Chronicle of the community centre",
+        "about": "1934, 212 pages"
+      },
+      {
+        "kind": "Song",
+        "title": "Rada went for water",
+        "about": "recorded in 1968"
+      },
+      {
+        "kind": "Photograph",
+        "title": "The street to the square",
+        "about": "2019"
+      }
+    ],
+    "around": [
+      {
+        "name": "Dolno Primerovo",
+        "about": "4 km",
+        "end": "3 memories"
+      },
+      {
+        "name": "Izmisleno",
+        "about": "7 km",
+        "end": "17 memories"
+      },
+      {
+        "name": "Malka Izmislitsa",
+        "about": "9 km",
+        "end": "none yet"
+      }
+    ]
+  },
+  "emptyVillage": {
+    "name": "Malka Izmislitsa",
+    "kind": "Village in the municipality of Primerovo",
+    "about": "We know where it is and what it was called. You know the rest.",
+    "steward": "Nobody looks after the archive yet. If the village is dear to you, it could be you.",
+    "total": "",
+    "names": [
+      ["until 1906", "Kyuchuk Izmislitsa"],
+      ["since 1906", "Malka Izmislitsa"]
+    ],
+    "history": [],
+    "sources": "From: list of renamed places.",
+    "archive": [],
+    "around": [
+      {
+        "name": "Gorno Primerovo",
+        "about": "9 km",
+        "end": "48 memories"
+      },
+      {
+        "name": "Izmisleno",
+        "about": "12 km",
+        "end": "17 memories"
+      }
+    ]
+  },
+  "item": {
+    "title": "The house with the wooden gate",
+    "from": "A photograph from",
+    "viewer": {
+      "open": "Look at",
+      "close": "Close",
+      "back": "Previous",
+      "on": "Next",
+      "closer": "Closer"
+    },
+    "pictures": [
+      {
+        "title": "Front",
+        "about": "A wooden house with wide eaves and a tall gate on a cobbled street"
+      },
+      {
+        "title": "The street today",
+        "about": "The same street with a blue house on the corner"
+      },
+      {
+        "title": "The walnut tree in the yard",
+        "about": "An old tree seen from its foot"
+      }
+    ],
+    "hint": "Press the photograph to see it on the whole screen.",
+    "story": [
+      "Grandfather Stoyan made the gate without a single nail. When it rained, half the neighbourhood gathered under the eaves.",
+      "The house still stands. The blue paint is from 1974, when the youngest son got married."
+    ],
+    "people": "It mentions Stoyan Primerov (1891–1960), Nedelya Primerova (1896–1974) and one living person whose name we do not show.",
+    "facts": [
+      {
+        "name": "When",
+        "value": "around 1932"
+      },
+      {
+        "name": "Where",
+        "value": "Gorno Primerovo, the upper end"
+      },
+      {
+        "name": "Given by",
+        "value": "Petar Primerov, grandson"
+      },
+      {
+        "name": "Original",
+        "value": "A photograph of 9 × 14 cm, kept by the family"
+      },
+      {
+        "name": "What you may do with it",
+        "value": "Show and share it, if you say where it comes from. It may not be sold."
+      }
+    ],
+    "actionsLabel": "What you can do",
+    "actions": ["Share", "Suggest a correction", "Report a problem"],
+    "ask": "Do you know this house?",
+    "askText": "We do not know yet who lived in it after 1960.",
+    "answer": "Your answer",
+    "send": "Send",
+    "more": "More from Gorno Primerovo"
+  },
+  "tree": {
+    "title": "My tree",
+    "membersLabel": "My part",
+    "members": ["My tree", "My memories", "My crest", "Letters", "Settings"],
+    "label": "The family of Kalina Primerova. The tree can be moved.",
+    "tools": "Tools",
+    "size": "Size",
+    "smaller": "Smaller",
+    "larger": "Larger",
+    "side": "Chosen person",
+    "relations": {
+      "parents": "Parents",
+      "partners": "Husband or wife",
+      "siblings": "Brothers and sisters",
+      "children": "Children"
+    },
+    "nobody": "not added yet",
+    "add": "Add a relative",
+    "adding": {
+      "title": "New relative",
+      "close": "Close",
+      "who": "Whom are you adding?",
+      "options": [
+        {
+          "value": "parent",
+          "text": "Mother or father"
+        },
+        {
+          "value": "partner",
+          "text": "Husband or wife"
+        },
+        {
+          "value": "sibling",
+          "text": "Brother or sister"
+        },
+        {
+          "value": "child",
+          "text": "Son or daughter"
+        }
+      ],
+      "name": "Names",
+      "born": "Born",
+      "bornHint": "The year is enough, and a guess is fine",
+      "alive": {
+        "question": "Is this person alive?",
+        "options": [
+          {
+            "value": "yes",
+            "text": "Yes",
+            "hint": "Others will only see “living relative”"
+          },
+          {
+            "value": "no",
+            "text": "No"
+          }
+        ]
+      },
+      "send": "Add"
+    },
+    "people": {
+      "stoyan": {
+        "name": "Stoyan Primerov",
+        "about": "1921–1997"
+      },
+      "rada": {
+        "name": "Rada Primerova",
+        "about": "1926–2009"
+      },
+      "iliya": {
+        "name": "Iliya Izmislev",
+        "about": "1919–1988"
+      },
+      "mara": {
+        "name": "Mara Izmisleva",
+        "about": "1924–2011"
+      },
+      "todor": {
+        "name": "Todor Primerov",
+        "about": "1949–2015"
+      },
+      "petar": {
+        "name": "Petar Primerov",
+        "about": "born 1952"
+      },
+      "donka": {
+        "name": "Donka Primerova",
+        "about": "born 1955"
+      },
+      "elena": {
+        "name": "Elena Obraztsova",
+        "about": "born 1958"
+      },
+      "kalina": {
+        "name": "Kalina Primerova",
+        "about": "this is you"
+      },
+      "ivan": {
+        "name": "Ivan Primerov",
+        "about": "born 1983"
+      },
+      "asen": {
+        "name": "Asen Nesashtestvuvalski",
+        "about": "born 2009"
+      }
+    }
+  }
+}

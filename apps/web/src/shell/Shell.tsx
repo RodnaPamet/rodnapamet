@@ -11,11 +11,23 @@ import { StagingVersion } from './StagingVersion.tsx';
 const FIRST_YEAR = 2022;
 
 /** Header, footer and everything else that surrounds the content of a page. */
-export function Shell({ here, children }: { readonly here: Place; readonly children: ReactNode }) {
+export function Shell({
+  here,
+  signedIn = false,
+  children,
+}: {
+  readonly here: Place;
+  /** In the part for members. The menu then ends with the way out. */
+  readonly signedIn?: boolean;
+  readonly children: ReactNode;
+}) {
   const t = useTranslations();
   const locale = useLocale();
   const home = addressOf('/', locale);
   const link = (part: string, text: string) => ({ href: `${home}#${part}`, text });
+
+  // Where signing in and out happen is decided with the accounts in phase 3.
+  const door = link('Login', signedIn ? t('menu.signOut') : t('menu.signIn'));
 
   const tools = (
     <>
@@ -40,7 +52,7 @@ export function Shell({ here, children }: { readonly here: Place; readonly child
             ? link('About', t('menu.creed'))
             : { href: addressOf('/veruyu', locale), text: t('menu.creed') },
           link('Mission', t('menu.company')),
-          link('Login', t('menu.signIn')),
+          door,
         ]}
         tools={tools}
       />
@@ -51,7 +63,7 @@ export function Shell({ here, children }: { readonly here: Place; readonly child
           link('Video', t('menu.collection')),
           link('Pedigree', t('menu.feast')),
           link('Mission', t('menu.company')),
-          link('Login', t('menu.signIn')),
+          door,
           { href: addressOf('/lichni-danni', locale), text: t('footer.privacy') },
         ]}
         tools={<div className={css['tools']}>{tools}</div>}
@@ -60,7 +72,8 @@ export function Shell({ here, children }: { readonly here: Place; readonly child
         <span className={css['dedication']}>{t('footer.dedication')}</span>
         <StagingVersion label={t('site.staging')} />
       </Footer>
-      <ScrollMore label={t('menu.more')} />
+      {/* The members' part is made of tools, and there this button would lie over the work. */}
+      {!signedIn && <ScrollMore label={t('menu.more')} />}
     </>
   );
 }

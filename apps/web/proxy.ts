@@ -6,7 +6,7 @@ import { moveOf, readable } from './src/old-addresses.ts';
 import { settings } from './src/server/settings.ts';
 import { VERSION } from './src/server/version.ts';
 import { MISSING_PAGE } from './src/shell/missing.ts';
-import { isPage } from './src/shell/site-map.ts';
+import { isPage, isPattern } from './src/shell/site-map.ts';
 import { VERSION_COOKIE } from './src/version-cookie.ts';
 
 const toItsLanguage = createMiddleware(routing);
@@ -14,7 +14,8 @@ const toItsLanguage = createMiddleware(routing);
 /** The only files beside the pages. Any other address is a page, and most likely not found. */
 const FILES = new Set(['/robots.txt', '/sitemap.xml', '/icon.png', '/apple-icon.png']);
 
-function leadOn(request: NextRequest): NextResponse {
+/** "patterns" says whether the samples in /obraztsi may be seen. */
+function leadOn(request: NextRequest, patterns: boolean): NextResponse {
   const { pathname } = request.nextUrl;
   if (FILES.has(pathname)) return NextResponse.next();
   const address = readable(pathname);
@@ -26,7 +27,8 @@ function leadOn(request: NextRequest): NextResponse {
   // On the way to the right address of a page, or to the page itself.
   if (answer.headers.has('location')) return answer;
   const folder = new URL(answer.headers.get('x-middleware-rewrite') ?? request.url).pathname;
-  return isPage(folder) ? answer : missing(request, folder.slice(0, '/bg'.length));
+  if (isPage(folder) || (patterns && isPattern(folder))) return answer;
+  return missing(request, folder.slice(0, '/bg'.length));
 }
 
 function missing(request: NextRequest, language: string): NextResponse {
@@ -39,12 +41,14 @@ function missing(request: NextRequest, language: string): NextResponse {
 /** Stands before every page. The API has its own door: see src/server/route.ts. */
 export default function proxy(request: NextRequest): NextResponse {
   const { stagingPassword } = settings();
-  if (stagingPassword === undefined) return leadOn(request);
+  if (stagingPassword === undefined) {
+    return leadOn(request, process.env.NODE_ENV === 'development');
+  }
   if (!mayEnter(request.headers, stagingPassword)) {
     const headers = { 'www-authenticate': 'Basic realm="staging", charset="UTF-8"' };
     return new NextResponse(null, { status: 401, headers });
   }
-  const answer = leadOn(request);
+  const answer = leadOn(request, true);
   // Otherwise a cache between us and the reader could show the page to somebody else.
   answer.headers.set('cache-control', 'private, no-cache');
   answer.cookies.set(VERSION_COOKIE, VERSION, { sameSite: 'lax' });

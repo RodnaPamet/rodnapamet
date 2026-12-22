@@ -22,6 +22,11 @@ const config: NextConfig = {
     '@rodnapamet/domain',
     '@rodnapamet/ui',
   ],
+  experimental: {
+    // Without this every page loads the styles of all others in one file. The higher the number, the
+    // fewer styles of large pages come along with small ones. "budget.test.ts" shows what it does.
+    cssChunking: { type: 'graph', requestCost: 100_000, weightDistribution: 6 },
+  },
   images: {
     // The lower one is for photographs behind other things.
     qualities: [45, 75],
