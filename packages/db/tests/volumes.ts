@@ -104,6 +104,14 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       SELECT pg_temp.new_id(n), now() - interval '1 day' * (1 - n / $1::float), pg_temp.member(n)
       FROM generate_series(1, $1::integer) AS n`,
   },
+  passkey: {
+    rows: 25_000,
+    why: 'One member in four, if telephones go on asking for it.',
+    sql: `INSERT INTO passkey (id, member_id, credential, public_key, asked_at, device, created_at)
+      SELECT pg_temp.new_id(n), pg_temp.member(n), md5(n::text), decode(repeat(md5(n::text), 5), 'hex'),
+        now(), 'Chrome, Android', now()
+      FROM generate_series(1, $1::integer) AS n`,
+  },
   account_notice: {
     rows: 1000,
     why: 'Only a week of members who change something about their second step.',

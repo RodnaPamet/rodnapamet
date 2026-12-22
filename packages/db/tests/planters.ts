@@ -115,6 +115,14 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [randomUUID(), member.id],
     );
   },
+  passkey: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO passkey (id, member_id, credential, public_key, asked_at, device, created_at)
+       VALUES ($1, $2, $3, 'half a key', now(), 'Firefox, Linux', now())`,
+      [randomUUID(), member.id, `test-credential-${randomUUID()}`],
+    );
+  },
   account_notice: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(

@@ -12,19 +12,23 @@ const providers = once(() => {
   return openProviders({ keys, returnTo: siteUrl + returnFromProvider.path, clock: systemClock });
 });
 
-const tools = (): accounts.VisitTools & accounts.SecondStepTools & accounts.SessionTools => ({
+type Tools = accounts.VisitTools &
+  accounts.SecondStepTools &
+  accounts.PasskeyTools &
+  accounts.SessionTools;
+
+const tools = (): Tools => ({
   database: openedDatabase(),
   clock: systemClock,
   linkSecret: settings().linkSecret,
   secondStepKeys: settings().secondStepKeys,
+  siteUrl: settings().siteUrl,
   providers: providers(),
 });
 
 /** Leaves the last of what a use case needs to this file, so that routes never hold the database. */
 const withTools =
-  <Asked extends unknown[], Answer>(
-    useCase: (...asked: [...Asked, ReturnType<typeof tools>]) => Answer,
-  ) =>
+  <Asked extends unknown[], Answer>(useCase: (...asked: [...Asked, Tools]) => Answer) =>
   (...asked: Asked): Answer =>
     useCase(...asked, tools());
 
@@ -53,3 +57,8 @@ export const startApp = withTools(accounts.startApp);
 export const confirmApp = withTools(accounts.confirmApp);
 export const removeApp = withTools(accounts.removeApp);
 export const renewRecoveryCodes = withTools(accounts.renewRecoveryCodes);
+export const beginPasskey = withTools(accounts.beginPasskey);
+export const addPasskey = withTools(accounts.addPasskey);
+export const removePasskey = withTools(accounts.removePasskey);
+export const askPasskey = withTools(accounts.askPasskey);
+export const signInWithPasskey = withTools(accounts.signInWithPasskey);

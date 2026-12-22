@@ -3,7 +3,13 @@ import * as api from '@rodnapamet/contracts';
 import type { Task } from '@rodnapamet/contracts/task';
 import { answerProof, sendContactCode } from '@rodnapamet/core/accounts/letters';
 import { sendPhoneCode, textContactCode } from '@rodnapamet/core/accounts/texts';
-import { memoryPost, memorySms, shownByApp } from '@rodnapamet/core/testing';
+import {
+  memoryPost,
+  memorySms,
+  shownByApp,
+  testPasskey,
+  type TestPasskey,
+} from '@rodnapamet/core/testing';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { connect, useDatabase } from './connect.ts';
@@ -241,6 +247,7 @@ describe('with what a member signs in', () => {
       phone: null,
       hasPassword: true,
       secondStep: null,
+      passkeys: [],
       canChangeUntil: expect.stringMatching(/^\d{4}-.*Z$/u) as string,
     });
     const credentials = { email: OTHER, password: PASSWORD };
@@ -369,6 +376,52 @@ describe('a member with an authenticator app', () => {
     expect(await ask(api.removeAuthenticator)).toEqual({});
     expect(await ask(api.getAccount)).toMatchObject({ secondStep: null });
     expect(await browser()(api.signIn, { body: credentials })).toEqual({});
+  });
+});
+
+describe('a member with a passkey', () => {
+  const WINDOWS = `Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0`;
+  const signInWith = async (ask: api.Client, passkey: TestPasskey) =>
+    ask(api.signInWithPasskey, { body: passkey.answer(await ask(api.askPasskey)) });
+
+  async function addPasskey(ask: api.Client) {
+    const passkey = testPasskey({ origin: 'http://localhost:3000' });
+    await ask(api.addPasskey, { body: passkey.made(await ask(api.beginPasskey)) });
+    return passkey;
+  }
+
+  it('signs in with it alone, and sees it in the profile', async () => {
+    const passkey = await addPasskey(await join());
+
+    const { ask, last } = connect({ 'user-agent': WINDOWS });
+    expect(await signInWith(ask, passkey)).toEqual({});
+    expect(last()?.status).toBe(201);
+    expect(
+      last()
+        ?.headers.getSetCookie()
+        .map((cookie) => cookie.split('=', 1).join()),
+    ).toEqual(['__Host-session', '__Host-known']);
+
+    expect(await devicesOf(ask)).toContainEqual(['Firefox, Windows', true]);
+    const { passkeys } = await ask(api.getAccount);
+    expect(passkeys).toMatchObject([{ device: 'Firefox, Linux' }]);
+    expect(passkeys[0]?.lastUsedAt).toMatch(/Z$/u);
+  });
+
+  it('does not sign in with it once it is removed', async () => {
+    const ask = await join();
+    const passkey = await addPasskey(ask);
+    const { passkeys } = await ask(api.getAccount);
+    await ask(api.removePasskey, { params: { id: String(passkeys[0]?.id) } });
+
+    expect(await ask(api.getAccount)).toMatchObject({ passkeys: [] });
+    await expect(signInWith(browser(), passkey)).rejects.toMatchObject({ code: 'not_found' });
+  });
+
+  it('can only be somebody who has signed in', async () => {
+    const stranger = browser();
+    await expect(stranger(api.beginPasskey)).rejects.toMatchObject(refused);
+    await expect(addPasskey(stranger)).rejects.toMatchObject(refused);
   });
 });
 

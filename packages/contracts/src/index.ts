@@ -56,6 +56,17 @@ export {
   type ContactWish,
   type OwnAccount,
 } from './own-account.ts';
+export {
+  addPasskey,
+  askPasskey,
+  beginPasskey,
+  removePasskey,
+  signInWithPasskey,
+  type NewPasskey,
+  type PasskeyAnswer,
+  type PasskeyQuestion,
+  type PasskeyWish,
+} from './passkeys.ts';
 export { aboutPerson } from './person.ts';
 export {
   addAuthenticator,

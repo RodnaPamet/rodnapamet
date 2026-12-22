@@ -4,7 +4,9 @@ export { newRecoveryCode, RECOVERY_CODES, recoveryCodeIn } from './accounts/reco
 export {
   deviceOf,
   FRESH_MINUTES,
+  MOST_PASSKEYS,
   MOST_SESSIONS,
+  PASSKEY_MINUTES,
   SESSION_DAYS,
   TAKE_BACK_DAYS,
   type SessionKind,

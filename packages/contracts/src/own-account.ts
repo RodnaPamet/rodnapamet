@@ -1,3 +1,4 @@
+import { MOST_PASSKEYS } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
 import { emailAddress, mobileNumber, newPassword, shortCode } from './fields.ts';
@@ -26,6 +27,18 @@ export const getAccount = defineContract({
     secondStep: z
       .object({ since: z.iso.datetime(), recoveryCodesLeft: z.number().int() })
       .nullable(),
+    /** The devices that can sign you in by themselves, the newest first. */
+    passkeys: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          /** Such as "Safari, iPhone". Empty if we do not know it. */
+          device: z.string(),
+          since: z.iso.datetime(),
+          lastUsedAt: z.iso.datetime().nullable(),
+        }),
+      )
+      .max(MOST_PASSKEYS),
   }),
 });
 

@@ -1,4 +1,5 @@
 import { ACCOUNT_LIMITS } from '@rodnapamet/contracts';
+import { PASSKEY_MINUTES } from '@rodnapamet/domain';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /** Whoever has it is signed in, so it cannot be guessed, and only its hash is kept. */
@@ -107,6 +108,31 @@ export function visitWith(
     nonce: sealed('visit_nonce'),
     verifier: sealed('visit_verifier'),
   };
+}
+
+/** For what a passkey answers: to sign somebody in, or to belong to the member of a session. */
+export type PasskeyUse = 'enter' | { readonly memberId: string; readonly session: string };
+
+/**
+ * A question that only the right passkey can answer. It is calculated from the time, so nothing has to be
+ * kept for all those who ask for one and do not come back.
+ */
+export function challengeFor(secret: string, use: PasskeyUse, now: Date): string {
+  const whose = use === 'enter' ? ['passkey'] : ['new_passkey', use.memberId, use.session];
+  const sealed = seal(secret, [...whose, now.getTime()]).toString('base64url');
+  return Buffer.from(`${now.getTime()}.${sealed}`).toString('base64url');
+}
+
+/** When we have asked this. Nothing if we never did, or if it is too long ago. */
+export function whenAsked(
+  secret: string,
+  use: PasskeyUse,
+  challenge: string,
+  now: Date,
+): Date | undefined {
+  const time = new Date(Number.parseInt(Buffer.from(challenge, 'base64url').toString(), 10));
+  const isOurs = isSame(challenge, challengeFor(secret, use, time));
+  return isOurs && now.getTime() - time.getTime() < PASSKEY_MINUTES * 60_000 ? time : undefined;
 }
 
 /** Compares in the same time, however much of it is right. */

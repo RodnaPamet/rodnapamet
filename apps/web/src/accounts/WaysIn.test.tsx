@@ -31,6 +31,7 @@ const account = (own: object = {}) => ({
   phone: null,
   hasPassword: true,
   secondStep: null,
+  passkeys: [],
   canChangeUntil: '2026-05-24T10:15:00.000Z',
   ...own,
 });

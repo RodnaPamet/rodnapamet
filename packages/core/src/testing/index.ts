@@ -6,6 +6,7 @@ import { checkedMessage, type Sms, type TextMessage } from '../sms.ts';
 import { asSettings, testProviderKeys } from './providers.ts';
 
 export { shownByApp } from './authenticator.ts';
+export { testPasskey, type TestPasskey, type Told } from './passkey.ts';
 export { asSettings, testProviderKeys, testProviders, type Said } from './providers.ts';
 
 /** A clock that stands still until a test moves it. */

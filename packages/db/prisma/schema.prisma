@@ -145,6 +145,7 @@ model Member {
   authenticator  Authenticator?
   halfSessions   HalfSession[]
   notices        AccountNotice[]
+  passkeys       Passkey[]
 
   @@map("member")
 }
@@ -330,6 +331,29 @@ model HalfSession {
   @@map("half_session")
 }
 
+/// A pair of keys on a device of the member. The other half never leaves the device.
+model Passkey {
+  id         String    @id @db.Uuid
+  memberId   String    @map("member_id") @db.Uuid
+  /// Under which name the device keeps it. No other member has one with the same name.
+  credential String    @unique
+  /// Checks what the device signs. It is not a secret.
+  publicKey  Bytes     @map("public_key")
+  /// How often the device had signed the last time. Many do not count, and always say 0.
+  counter    BigInt    @default(0)
+  /// When we asked the question that it answered last. An older one, or the same, is not taken again.
+  askedAt    DateTime  @map("asked_at") @db.Timestamptz(3)
+  /// Where it was made, so that the member recognises it. Empty if that is unknown.
+  device     String
+  createdAt  DateTime  @map("created_at") @db.Timestamptz(3)
+  usedAt     DateTime? @map("used_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@map("passkey")
+}
+
 /// Something about the second step of which the member has to hear.
 model AccountNotice {
   id        String            @id @db.Uuid
@@ -394,6 +418,8 @@ enum AccountNoticeKind {
   code_used
   /// Somebody who has the password typed wrong codes.
   codes_missed
+  passkey_added
+  passkey_removed
 
   @@map("account_notice_kind")
 }

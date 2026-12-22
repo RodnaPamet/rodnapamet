@@ -24,9 +24,9 @@ We would have switched off or replaced most of it, and then followed the repairs
 ## Decision
 
 - **Rules, use cases and tables are ours**, in the usual places: `packages/domain/src/accounts`,
-  `packages/core/src/accounts` and thirteen tables.
-- **Cryptography is not.** Argon2id, HMAC and random numbers come from Node. What Google, Apple and passkeys
-  need will come from small libraries for exactly that (`jose`, `@simplewebauthn/server`).
+  `packages/core/src/accounts` and fourteen tables.
+- **Cryptography is not.** Argon2id, HMAC, signatures and random numbers come from Node. What Google and
+  Apple need comes from a small library for exactly that (`jose`).
 - **An address is proved before there is an account.** Until then only a wish is kept, for a day. The link in
   the letter opens the account only together with the password, because somebody else may have typed the
   address.
@@ -111,6 +111,22 @@ We would have switched off or replaced most of it, and then followed the repairs
     less than 7 days old goes with it: a thief could have added that one to shut the member out.
   - The secret of each app is encrypted with a key that is not in the database (`SECOND_STEP_KEYS`), and
     bound to its member. A copy of the database lets nobody make codes.
+- **A passkey opens an account alone** (step 3.2). It is a pair of keys on a telephone or a computer, which
+  opens with a finger, a face or the code of the screen. That is something one has together with something
+  one is or knows, so nobody is asked for a code from an app as well. No other site can ask for it, so nobody
+  can be tricked out of it, as out of a password or a code.
+  - We keep the half that only checks signatures. A copy of the database opens nothing with it.
+  - What browsers and devices send is read by our own code, 130 lines around `verify` from Node. The usual
+    library, `@simplewebauthn/server`, brings 24 packages with it, nearly all for proofs of who has built a
+    device. We do not ask for that: it would tell us more about our members than we need. The tests hold five
+    examples of the standard against our code.
+  - Our question carries its own time and seal, as our links do, so the database keeps nothing for those who
+    only ask. It is good for five minutes and once: a passkey answers only questions that are younger than its
+    last one.
+  - Passkeys belong to the name of the site without "www", for good. With another name, all of them would stop
+    working.
+  - Adding and removing one needs a fresh sign-in, and the member hears of each. A new password by letter
+    takes those away that are less than 7 days old, as it does with an app: a thief could have added them.
 - **Google and Apple only tell us who somebody is.** We ask them for an address and nothing else, and keep
   no key to anything there. What they say counts after `jose` has checked its signature against their keys,
   for whom it is, its age and that it belongs to this visit.
@@ -134,7 +150,9 @@ We would have switched off or replaced most of it, and then followed the repairs
 - _reCAPTCHA, which the old site has on every page, or a similar service._ It tells another company who
   visits us, and pictures to click keep out some of the people for whom we build this.
 - _Only links by e-mail or codes by phone, no passwords._ Many of our members share a mailbox with their
-  family, and a letter that arrives late keeps them out. Passkeys come with step 3.2.
+  family, and a letter that arrives late keeps them out.
+- _Only passkeys._ Many of our members have a telephone or a browser that is too old for them, or somebody
+  else's computer in front of them.
 
 ## Consequences
 
@@ -153,6 +171,13 @@ We would have switched off or replaced most of it, and then followed the repairs
   the team has no way to help them.
 - Without `SECOND_STEP_KEYS` only recovery codes open the accounts with an app. The key belongs in the backup
   of the settings, away from that of the database.
+- Whoever loses the device with the passkey signs in as before. That is why nobody can have a passkey alone:
+  each account keeps an address or a number.
+- Whoever can open the telephone of a member gets in with the passkey on it, also a grandchild who knows the
+  code of the screen.
+- A device does not hear that its passkey was removed here, so it goes on offering it. The page has to say so.
+- The app for telephones needs two files on our site that name it, and Android says its own name instead of
+  the address of the site. Both come with the app (phase 7).
 - The 90 days are our assumption. We found no rule or promise that says how long an operator in Bulgaria waits
   before it gives a number away. If one waits less, the next owner gets in without a question.
 - The next owner of a number can lie and say that the old account is theirs, if it has nothing but the number.

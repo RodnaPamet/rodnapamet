@@ -81,6 +81,14 @@
     "codesMissed": {
       "subject": "Several wrong codes at sign-in",
       "text": "Hello!\n\nSomebody passed the first step of the sign-in to your RodnaPamet account, but then typed a wrong code several times. Nobody gets in without the right code.\n\nIf it was you, try again or use a recovery code.\n\nIf it was not you, somebody may know your password. Choose a new one here:\n{forgotten}\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
+    },
+    "passkeyAdded": {
+      "subject": "A new passkey",
+      "text": "Hello!\n\nYour RodnaPamet account has a new passkey. Whoever unlocks the device with this passkey gets in without a password and without a code.\n\nIf you wanted this, you do not have to do anything.\n\nIf you did not, choose a new password here within {days} days:\n{forgotten}\n\nThen the passkey stops working and everybody else is signed out of your account.\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
+    },
+    "passkeyRemoved": {
+      "subject": "A passkey was removed",
+      "text": "Hello!\n\nOne of your RodnaPamet passkeys was removed. Nobody can sign in with it any more. If the device still offers it, delete it there too.\n\nIf you wanted this, you do not have to do anything else.\n\nIf you did not, ask for a new password at once here:\n{forgotten}\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
     }
   },
   "phone": {
@@ -91,6 +99,8 @@
     "appRemoved": "To sign in to your RodnaPamet account you no longer need a code from an app. Not what you wanted? Write to us: {team}",
     "codesRenewed": "Your RodnaPamet account has new recovery codes. Not what you wanted? Write to us: {team}",
     "codeUsed": "Somebody signed in to your RodnaPamet account with a recovery code. Not you? Write to us: {team}",
-    "codesMissed": "Somebody typed wrong codes to sign in to your RodnaPamet account. Not you? Write to us: {team}"
+    "codesMissed": "Somebody typed wrong codes to sign in to your RodnaPamet account. Not you? Write to us: {team}",
+    "passkeyAdded": "Your RodnaPamet account has a new passkey, which lets you in without a code. Not what you wanted? Write to us: {team}",
+    "passkeyRemoved": "One of your RodnaPamet passkeys was removed. Not what you wanted? Write to us: {team}"
   }
 }
