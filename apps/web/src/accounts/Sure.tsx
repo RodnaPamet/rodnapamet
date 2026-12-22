@@ -8,6 +8,7 @@ import { ask } from '../forms/ask.ts';
 export function Sure({
   method,
   path,
+  content,
   how,
   button,
   failed,
@@ -16,6 +17,7 @@ export function Sure({
 }: {
   readonly method: 'DELETE' | 'POST';
   readonly path: string;
+  readonly content?: object;
   readonly how: string;
   readonly button: string;
   readonly failed: string;
@@ -27,7 +29,7 @@ export function Sure({
   const go = async () => {
     if (state === 'sending') return;
     setState('sending');
-    const answer = await ask(method, path);
+    const answer = await ask(method, path, content);
     if (answer.outcome === 'done') onDone(answer.body);
     else if (answer.outcome === 'notYou' || answer.outcome === 'gone') onStale();
     else setState('failed');

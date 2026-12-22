@@ -1,13 +1,14 @@
-import type { Database } from '@rodnapamet/db';
+import type { Database, SystemTransaction } from '@rodnapamet/db';
 import { CODE_MINUTES, TAKE_BACK_DAYS } from '@rodnapamet/domain';
 import bg from '../../messages/bg.json' with { type: 'json' };
 import en from '../../messages/en.json' with { type: 'json' };
 import type { Clock } from '../clock.ts';
+import { SLIP_PAGES } from '../consent/slip-message.ts';
 import { fill } from '../fill.ts';
 import type { Post } from '../mail.ts';
 import { NOTICES } from './notices.ts';
 import { liveSince } from './phone-code.ts';
-import { codeFor, linkToken, type LinkPurpose } from './tokens.ts';
+import { codeFor, linkToken, newsSlipOf, slipCodeFor, type LinkPurpose } from './tokens.ts';
 
 const LETTERS = { bg: bg.account, en: en.account };
 type Kind = keyof typeof LETTERS.bg;
@@ -15,7 +16,7 @@ type Language = keyof typeof LETTERS;
 interface Answer {
   readonly kind: Kind;
   /** The page that does what was asked for, if this letter may lead to it. */
-  readonly to?: 'confirm' | 'replace';
+  readonly to?: 'confirm' | 'replace' | 'join';
 }
 
 /** Whose address it is. An account that was changed in the last days can still be taken back. */
@@ -35,6 +36,13 @@ const ANSWERS = {
     formerMember: { kind: 'takeBack', to: 'replace' },
     stranger: { kind: 'noAccount' },
   },
+  // Members choose in their account. There they also see it, and can take it back.
+  news: {
+    member: { kind: 'newsInProfile' },
+    changedMember: { kind: 'newsInProfile' },
+    formerMember: { kind: 'news', to: 'join' },
+    stranger: { kind: 'news', to: 'join' },
+  },
 } as const satisfies Record<LinkPurpose, Record<Owner, Answer>>;
 
 /** The pages of the site to which our letters lead. */
@@ -45,6 +53,8 @@ export const LETTER_PAGES = {
     replace: '/nova-tayna-duma',
     forgotten: '/zabravena-tayna-duma',
     stop: '/spri-promyanata',
+    join: '/potvardi-novini',
+    profile: '/moyat-profil',
   },
   en: {
     home: '/en',
@@ -52,6 +62,8 @@ export const LETTER_PAGES = {
     replace: '/en/new-password',
     forgotten: '/en/forgotten-password',
     stop: '/en/stop-change',
+    join: '/en/confirm-news',
+    profile: '/en/my-profile',
   },
 } as const;
 
@@ -91,17 +103,23 @@ export async function answerProof(id: string, tools: LetterTools): Promise<void>
     const changes = await tx.formerContact.count({ where: { email, until: { gt: now } } });
     return {
       ...found,
+      hasNews: found.purpose === 'news' && (await readsNews(tx, newsSlipOf(linkSecret, email))),
       owner: ownerOf(members > 0, changes > 0),
       hasEnough: letters >= MOST_LETTERS,
     };
   });
   if (!proof) return;
 
-  const { email, purpose, language, owner, hasEnough } = proof;
+  const { email, purpose, language, owner, hasNews, hasEnough } = proof;
   if (!hasEnough) {
-    const { kind, to }: Answer = ANSWERS[purpose][owner];
-    const words = to && {
-      link: `${tools.siteUrl}${LETTER_PAGES[language][to]}#${linkToken(linkSecret, proof)}`,
+    const { kind, to }: Answer = hasNews ? { kind: 'haveNews' } : ANSWERS[purpose][owner];
+    const { siteUrl } = tools;
+    const code = slipCodeFor(linkSecret, newsSlipOf(linkSecret, email));
+    const words = {
+      leave: `${siteUrl}${SLIP_PAGES[language]}#${code}`,
+      ...(to && {
+        link: `${siteUrl}${LETTER_PAGES[language][to]}#${linkToken(linkSecret, proof)}`,
+      }),
     };
     await write(tools, { id: `${id}.letter`, to: email, language, kind, words });
   }
@@ -114,6 +132,10 @@ function ownerOf(isMember: boolean, hasChanged: boolean): Owner {
   if (isMember) return hasChanged ? 'changedMember' : 'member';
   return hasChanged ? 'formerMember' : 'stranger';
 }
+
+/** Whether our news already goes to this address, without an account. */
+const readsNews = async (tx: SystemTransaction, slipId: string): Promise<boolean> =>
+  (await tx.newsReader.count({ where: { consent: { slipId } } })) > 0;
 
 /** Sends the code for whoever signs in with a profile at Google or Apple that has this address. */
 export async function sendIdentityCode(id: string, tools: LetterTools): Promise<void> {
@@ -256,9 +278,10 @@ export async function write(
   { id, to, language, kind, words }: AccountLetter,
 ): Promise<void> {
   const { subject, text } = LETTERS[language][kind];
-  const { home, forgotten } = LETTER_PAGES[language];
+  const { home, forgotten, profile } = LETTER_PAGES[language];
   const usual = {
     home: siteUrl + home,
+    profile: siteUrl + profile,
     forgotten: siteUrl + forgotten,
     days: String(TAKE_BACK_DAYS),
   };

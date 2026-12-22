@@ -198,9 +198,10 @@
   },
   "privacy": {
     "title": "Personal data",
-    "only": "The site collects personal data only if you write to us or make a profile.",
+    "only": "The site collects personal data only if you write to us, ask for our news or make a profile.",
     "contact": "From the page \"<link>Write to us</link>\" we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering you (Article 6(1)(f) of the General Data Protection Regulation).",
     "account": "For your profile we keep what it needs to work. All of it is listed in \"<link>The data in your profile</link>\".",
+    "news": "To send you news without a profile we keep your e-mail address and your consent: with which text, in which language and when it was given. An address that you do not confirm is deleted within two days. You can <link>take the consent back</link> at any time with the code from our letter. Of the code we keep only a fingerprint. Within one hour after that we delete the address, and only the record remains that the consent was given and when it was taken back. The legal basis is your consent (Article 6(1)(a) of the Regulation), and for the record our duty to prove it (Article 7(1)).",
     "counting": "Because of abuse, we count the messages and the attempts to sign in from each network address, e-mail and telephone number. For two days at most we keep only a code that tells nothing without our key.",
     "cookies": "The site does not track visitors. It sets two cookies, and only when you sign in. Without the first it could not recognise you. The second remembers for a year that somebody has signed in from here, so that a stranger who guesses your password does not get in your way. Whether you chose large text and whether you are signed in is also noted by your browser, only for itself.",
     "network": "The server receives the network address of your device, as with any other site.",
@@ -290,6 +291,18 @@
       "done": "We have stopped the change. If there is more to say, answer our letter. If we decide otherwise after all, we will write to you first and wait for {days} days.",
       "taken": "We know already that it was not you. If we wrote to you that there will be a change all the same, answer that letter at once.",
       "gone": "This link no longer works, because the change was either stopped or made. If you cannot sign in to your profile, write to {email}."
+    },
+    "news": {
+      "title": "News by e-mail",
+      "how": "Leave your e-mail address and we will write to you when it is out and when there is other news of the site.",
+      "done": "We have sent you a letter. Open it and confirm with the link in it. If you do not see it, look in the folder for unwanted mail too."
+    },
+    "confirmNews": {
+      "title": "News from RodnaPamet",
+      "how": "Read what you agree to and press the button.",
+      "submit": "I agree",
+      "done": "Done, we will write to you. Keep our letter: with the link in it you stop the news whenever you like.",
+      "gone": "This link has been used already or is too old. If you do not get our news yet, <news>ask for it again</news>."
     },
     "change": {
       "title": "New password",
@@ -478,6 +491,41 @@
     "removeTitle": "Without this passkey",
     "removeHow": "Nobody will be able to sign in with it. Delete it on the device as well, or the device will keep offering it. You will find it there among the saved passwords.",
     "removed": "Done. The passkey is removed."
+  },
+  "consents": {
+    "slip": {
+      "title": "Take a consent back",
+      "how": "You do not need a profile. Write the code that you got from us when you gave your consent.",
+      "code": "Code for taking it back",
+      "codeHint": "12 digits. Spaces between them do no harm.",
+      "open": "Show the consents",
+      "opening": "Looking for the consents…",
+      "found": "These are the consents that were given with this code.",
+      "other": "Another code",
+      "wrong": "The code has 12 digits. See whether one is missing.",
+      "unknown": "There is no consent with this code. See whether all digits are the same.",
+      "help": "Have you lost your code? Write to us at <email></email>."
+    },
+    "list": {
+      "none": "There are no consents to take back.",
+      "tap": "Given on the site",
+      "spoken": "Given aloud",
+      "signed": "Given with a signature",
+      "takeBack": "Take back",
+      "sureTitle": "Without this consent",
+      "sureHow": "Within one hour we delete or hide everything that we have only because of it.",
+      "taken": "Done. The consent is taken back."
+    },
+    "own": {
+      "title": "Consents",
+      "about": "These are the consents that we have from you. You can take them back whenever you like.",
+      "loading": "Looking for your consents…",
+      "notLoaded": "We could not find your consents.",
+      "done": "Done, we will write to you.",
+      "noEmail": "News travels by e-mail, and your profile has no address. <ways>Add one</ways> and try again.",
+      "failed": "That did not work. See whether your <profile>profile</profile> has a name and a date of birth, and try again.",
+      "link": "Your consents and news by e-mail"
+    }
   },
   "notFound": {
     "title": "There is no such page",

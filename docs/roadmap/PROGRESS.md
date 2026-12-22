@@ -18,7 +18,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 2.1  | Tokens, fonts, textures | #1              |
 | 2.2  | Languages and spelling  | #1, #2          |
 | 2.3  | Core components (part)  | #2              |
-| 2.4  | Home page (part)        | #2              |
+| 2.4  | Home page               | #2, #35         |
 | 2.5  | Pages, old addresses    | #9              |
 | 2.6  | Patterns, new sections  | #10, #11        |
 | 2.7  | Supporters, contact     | #12             |
@@ -27,7 +27,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.2  | Safer sign-in           | #20, #24 to #29 |
 | 3.3  | Roles and rights        | #30 to #32      |
 | 3.4  | Who is seen             | #33             |
-| 3.5  | Consent (part)          | #34             |
+| 3.5  | Consent                 | #34, #35        |
 
 What the steps marked "part" still need:
 
@@ -37,11 +37,6 @@ What the steps marked "part" still need:
 - 1.10: Ivaylo makes the test site with the command in [deploy.md](../deploy.md). After the letter company is
   chosen it gets a worker and storage for files.
 - 2.3: the cookie dialog comes with the first thing that needs consent. Step 2.5 brought none.
-- 2.4: the e-mail sign-up for the app needs a list of addresses with consent, a letter that confirms it and a
-  way to leave. Step 2.7 built only the form for messages.
-- 3.5, second part: news for people without an account, and the pages: the one that a slip names
-  (`SLIP_PAGES`), and one where members see what they have agreed to. Letters with news need a way out in one
-  click, and one letter for each address ([ADR 0016](../adr/0016-consent.md)).
 - 2H: VoiceOver, TalkBack and the keyboard, each tried by a person: [2H.md](../hardening/2H.md).
 - 3.1: the buttons for Google and Apple, once there are keys for both (`docs/settings.md`). The old form also
   asked for a name: that is now the first question of the page "Моят профил".
@@ -87,6 +82,8 @@ What later steps must not forget:
 - 3.x to 5.x: the parts for new sections are described in `docs/design/patterns.md`. A sample that has become
   a real page leaves `apps/web/src/patterns`.
 - 4.4: the first visit to a page that is made on demand must have its hashes too (ADR 0010).
+- Before the first letter with news: a way out in one click that mail programs know, and one letter for each
+  address, also if a member has asked for the news twice ([ADR 0016](../adr/0016-consent.md)).
 - 5.x: old addresses of pictures and films (`/images`, `/uploads`, `/video`) get their new places when the
   archive has them. Until then they are "not found".
 - 5.x: a source proves a death only once one of us has looked at the item in the archive.

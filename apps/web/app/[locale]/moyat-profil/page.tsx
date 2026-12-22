@@ -31,6 +31,7 @@ export default function Page() {
   const t = useTranslations('profile');
   const about = useTranslations('profile.about');
   const device = useTranslations('profile.devices');
+  const consents = useTranslations('consents.own');
   const locale = useLocale();
   const ways = addressOf('/moyat-profil/vhod', locale);
   return (
@@ -102,6 +103,9 @@ export default function Page() {
           <Lead strong>{t('welcome')}</Lead>
           <Lead>{about('why')}</Lead>
         </Profile>
+        <p>
+          <a href={addressOf('/moyat-profil/saglasiya', locale)}>{consents('link')}</a>
+        </p>
       </Parchment>
       <Stripe tone="red" />
     </MemberShell>

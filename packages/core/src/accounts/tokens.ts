@@ -12,7 +12,7 @@ export const newTicket = newSessionToken;
 export const hashOfToken = (token: string): Buffer => createHash('sha256').update(token).digest();
 
 /** What a link in a letter is good for. A link for one thing does not open another. */
-export type LinkPurpose = 'new_account' | 'new_password';
+export type LinkPurpose = 'new_account' | 'new_password' | 'news';
 
 /** What somebody wants, as the database keeps it. */
 export interface Wish {
@@ -34,8 +34,10 @@ export const linkToken = (secret: string, wish: Wish): string =>
   Buffer.concat([bytesOf(wish.id), signature(secret, wish)]).toString('base64url');
 
 /** Which wish a link is about. Whether it is ours is another question: see isLinkOf. */
-export const idInLink = (token: string): string =>
-  Buffer.from(token, 'base64url')
+export const idInLink = (token: string): string => uuidOf(Buffer.from(token, 'base64url'));
+
+const uuidOf = (bytes: Buffer): string =>
+  bytes
     .subarray(0, ID_BYTES)
     .toString('hex')
     .padEnd(2 * ID_BYTES, '0')
@@ -97,6 +99,18 @@ const digitsOf = (sealed: Buffer, length: number): string =>
  */
 export const slipCodeFor = (secret: string, slipId: string): string =>
   digitsOf(seal(secret, ['consent_slip', slipId]), SLIP_DIGITS);
+
+/**
+ * The slip of whoever wants our news at this address and has no account. It is the same for as long as the
+ * secret is, so every letter to them has the code that works, also if they ask twice or lose a letter.
+ */
+export function newsSlipOf(secret: string, email: string): string {
+  const bytes = seal(secret, ['news_slip', email]);
+  // The two places that say which kind of UUID it is. This kind is made as its maker likes.
+  bytes[6] = 0x80 | (bytes.readUInt8(6) & 0x0f);
+  bytes[8] = 0x80 | (bytes.readUInt8(8) & 0x3f);
+  return uuidOf(bytes);
+}
 
 /** Every kind of code has its own name here, so that none of them does for another. */
 function whoseCode(call: Call): readonly (string | null)[] {

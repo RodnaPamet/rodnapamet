@@ -1,7 +1,7 @@
 import { PURPOSES } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
-import { language, slipCode } from './fields.ts';
+import { emailAddress, language, letterToken, slipCode } from './fields.ts';
 
 /*
  * Somebody lets us do something that we may not do otherwise. Every purpose is asked for alone, and what
@@ -33,10 +33,34 @@ export const listConsents = defineContract({
 export const giveConsent = defineContract({
   method: 'POST',
   path: '/api/v1/consents',
-  summary: 'Agrees to something. Needs an e-mail address in your account, because news go there',
+  summary: 'Agrees to something. Needs an e-mail address in your account, because news goes there',
   // You choose the id, so that the same request sent twice is one consent. We refuse "body.textVersion" if
   // we ask in newer words by now. Then the page has to be opened again.
   body: z.object({ id, purpose: z.enum(['news']), textVersion, language: language() }),
+  response: z.object({}),
+  status: 201,
+});
+
+/*
+ * News for people without an account. As for an account, the answer is the same for every address, and
+ * the rest is in a letter: api/v1/sign-ups.
+ */
+
+export const askForNews = defineContract({
+  method: 'POST',
+  path: '/api/v1/news-readers',
+  summary: 'Asks for our news without an account. A letter with a link follows',
+  body: z.object({ id, email: emailAddress(), language: language() }),
+  response: z.object({ id }),
+  status: 202,
+});
+
+export const joinNews = defineContract({
+  method: 'POST',
+  path: '/api/v1/news-readers/confirmations',
+  summary: 'Agrees to our news with the link from the letter',
+  // For "body.textVersion" the same goes as for members.
+  body: z.object({ token: letterToken(), textVersion, language: language() }),
   response: z.object({}),
   status: 201,
 });
@@ -68,5 +92,7 @@ export const takeBackWithSlip = defineContract({
 
 export type StandingConsent = z.output<typeof standing>;
 export type NewConsent = z.output<typeof giveConsent.body>;
+export type NewsWish = z.output<typeof askForNews.body>;
+export type NewsConsent = z.output<typeof joinNews.body>;
 export type OpenedSlip = z.output<typeof openSlip.response>;
 export type SlipWithdrawal = z.output<typeof takeBackWithSlip.body>;

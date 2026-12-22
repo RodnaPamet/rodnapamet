@@ -10,6 +10,8 @@
   "confirm": { "document": 7, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },
   "new-password": { "document": 7, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },
   "stop": { "document": 6, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },
+  "confirm-news": { "document": 6, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },
+  "slip": { "document": 6, "stylesheet": 7, "script": 170, "font": 195, "image": 255 },
   "arrival": {
     "document": 6,
     "stylesheet": 7,
@@ -35,6 +37,14 @@
     "fetch": 1
   },
   "passkeys": {
+    "document": 6,
+    "stylesheet": 7,
+    "script": 170,
+    "font": 195,
+    "image": 255,
+    "fetch": 1
+  },
+  "consents": {
     "document": 6,
     "stylesheet": 7,
     "script": 170,

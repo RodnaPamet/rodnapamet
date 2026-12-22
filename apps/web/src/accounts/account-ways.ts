@@ -21,6 +21,9 @@ export const WAYS = {
   newPassword: { fields: ['password', 'repeat'], needsLink: true, signsIn: false },
   /** Asks for nothing, but a program that only follows links must not do it. */
   stop: { fields: [], needsLink: true },
+  /** For our news nobody needs an account. */
+  news: { fields: ['email'], sendsLetter: true },
+  confirmNews: { fields: [], needsLink: true },
   change: { fields: ['password', 'repeat'], method: 'PUT' },
 } as const satisfies Record<string, Way>;
 

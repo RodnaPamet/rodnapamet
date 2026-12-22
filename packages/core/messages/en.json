@@ -26,6 +26,18 @@
       "subject": "There is no account with this address",
       "text": "Hello!\n\nSomebody, probably you, wants a new password for RodnaPamet, but no account has this address. Perhaps yours has another one.\n\nIf you do not have an account yet, you can join here:\n{home}\n\nIf it was not you, you do not have to do anything.\n\nRodnaPamet\n"
     },
+    "news": {
+      "subject": "Would you like news from RodnaPamet?",
+      "text": "Hello!\n\nSomebody, probably you, wants to get news from RodnaPamet at this address. If it was you, confirm it here:\n\n{link}\n\nThe link works for 24 hours, and only once.\n\nKeep this letter. If you change your mind later, this link stops the news whenever you like:\n\n{leave}\n\nIf it was not you, you do not have to do anything. We send no news to an address that nobody has confirmed.\n\nRodnaPamet\n"
+    },
+    "haveNews": {
+      "subject": "You already get our news",
+      "text": "Hello!\n\nSomebody, probably you, wants to get news from RodnaPamet at this address. You already get it, so you do not have to do anything.\n\nIf you do not want it any more, stop it here:\n\n{leave}\n\nRodnaPamet\n"
+    },
+    "newsInProfile": {
+      "subject": "Choose our news in your account",
+      "text": "Hello!\n\nSomebody, probably you, wants to get news from RodnaPamet at this address. You have an account with it. There you can ask for our news, and stop it whenever you like:\n\n{profile}\n\nIf it was not you, you do not have to do anything.\n\nRodnaPamet\n"
+    },
     "passwordChanged": {
       "subject": "Your password has changed",
       "text": "Hello!\n\nThe password of your account at RodnaPamet has just been changed. You have to sign in again on your other devices.\n\nIf you did not want this, ask for a new password at once:\n{forgotten}\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"

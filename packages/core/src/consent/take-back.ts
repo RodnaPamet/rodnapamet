@@ -18,8 +18,8 @@ export const takeBackOwn = (
   { database, clock }: ConsentTools,
 ): Promise<void> =>
   database.withSystem('Take back what a member has agreed to', async (tx) => {
-    await hold(tx, memberId);
-    await mustExist(tx, { id: consentId, memberId });
+    const { email } = await hold(tx, memberId);
+    await mustExist(tx, { id: consentId, ...ofMember(memberId, email) });
     await takeBackConsent(tx, { consentId, at: clock.now(), way: 'account' });
   });
 
@@ -55,9 +55,16 @@ export async function hashOf(typed: string): Promise<Buffer<ArrayBuffer>> {
   return Buffer.from(await hashSlipCode(digits));
 }
 
-interface Whose {
+/**
+ * What a member has agreed to: in their account, and with their address before they had one. They have
+ * shown that the address is theirs, or it would not be in their account.
+ */
+export const ofMember = (memberId: string, email: string | null) => ({
+  OR: [{ memberId }, ...(email === null ? [] : [{ newsReader: { email } }])],
+});
+
+interface Whose extends Partial<ReturnType<typeof ofMember>> {
   readonly id: string;
-  readonly memberId?: string;
   readonly slip?: { readonly codeHash: Uint8Array<ArrayBuffer> };
 }
 

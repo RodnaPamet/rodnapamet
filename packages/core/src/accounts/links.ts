@@ -8,6 +8,7 @@ import { idInLink, isLinkOf, type LinkPurpose } from './tokens.ts';
 export const LINK_HOURS: Readonly<Record<LinkPurpose, number>> = {
   new_account: 24,
   new_password: 1,
+  news: 24,
 };
 const HOUR = 3_600_000;
 

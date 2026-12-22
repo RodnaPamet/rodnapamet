@@ -577,6 +577,8 @@ enum SessionKind {
 enum ProofPurpose {
   new_account
   new_password
+  /// They want our news.
+  news
 
   @@map("proof_purpose")
 }

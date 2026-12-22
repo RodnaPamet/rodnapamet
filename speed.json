@@ -10,10 +10,13 @@
   "confirm": { "address": "/potvardi-adresa", "perSecond": 1, "limit": 100 },
   "new-password": { "address": "/nova-tayna-duma", "perSecond": 1, "limit": 100 },
   "stop": { "address": "/spri-promyanata", "perSecond": 1, "limit": 100 },
+  "confirm-news": { "address": "/potvardi-novini", "perSecond": 1, "limit": 100 },
+  "slip": { "address": "/ottegli-saglasie", "perSecond": 1, "limit": 100 },
   "arrival": { "address": "/vhod-s-profil", "perSecond": 1, "limit": 100 },
   "profile": { "address": "/moyat-profil", "perSecond": 1, "limit": 100 },
   "ways": { "address": "/moyat-profil/vhod", "perSecond": 1, "limit": 100 },
   "passkeys": { "address": "/moyat-profil/klyuchove", "perSecond": 1, "limit": 100 },
+  "consents": { "address": "/moyat-profil/saglasiya", "perSecond": 1, "limit": 100 },
   "region": { "address": "/oblast/gabrovo", "perSecond": 17, "limit": 100 },
   "not-found": {
     "address": "/nyama-takava-stranitsa",

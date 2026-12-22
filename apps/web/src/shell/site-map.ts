@@ -20,6 +20,7 @@ export const PUBLIC_PLACES: readonly Place[] = [
   '/lichni-danni/profil',
   '/vhod-s-telefon',
   '/zabravena-tayna-duma',
+  '/ottegli-saglasie',
   ...REGION_SLUGS.map(regionPage),
 ];
 
@@ -29,9 +30,11 @@ export const OWN_PLACES = [
   '/potvardi-adresa',
   '/nova-tayna-duma',
   '/spri-promyanata',
+  '/potvardi-novini',
   '/moyat-profil',
   '/moyat-profil/vhod',
   '/moyat-profil/klyuchove',
+  '/moyat-profil/saglasiya',
 ] as const satisfies readonly Place[];
 
 /** Every page that visitors can open. Any other address is answered with "not found". */

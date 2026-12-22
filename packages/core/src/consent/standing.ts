@@ -2,14 +2,18 @@ import { Refusal, type OpenedSlip, type StandingConsent } from '@rodnapamet/cont
 import type { SystemTransaction, ViewerTransaction } from '@rodnapamet/db';
 import type { Member } from '@rodnapamet/domain';
 import type { ConsentTools } from './slip.ts';
-import { hashOf } from './take-back.ts';
+import { hashOf, ofMember } from './take-back.ts';
 import { textOf } from './texts.ts';
 
 type Tools = Pick<ConsentTools, 'database'>;
 
-/** What a member agrees to today. */
+/** What a member agrees to today, also if they asked for our news before they had the account. */
 export const consentsOf = (member: Member, { database }: Tools): Promise<StandingConsent[]> =>
-  database.withViewer(member, (tx) => standing(tx, { memberId: member.id }));
+  database.withViewer(member, async (tx) => {
+    const { id } = member;
+    const own = await tx.member.findUnique({ where: { id }, select: { email: true } });
+    return standing(tx, ofMember(id, own?.email ?? null));
+  });
 
 /** What somebody without an account agrees to today, for whoever has the code on their slip. */
 export async function openSlip(code: string, { database }: Tools): Promise<OpenedSlip> {
@@ -30,7 +34,7 @@ const MOST = 100;
 /** What has not been taken back, the latest first. */
 async function standing(
   tx: ViewerTransaction | SystemTransaction,
-  whose: { readonly memberId: string } | { readonly slipId: string },
+  whose: ReturnType<typeof ofMember> | { readonly slipId: string },
 ): Promise<StandingConsent[]> {
   const rows = await tx.consent.findMany({
     where: { ...whose, withdrawal: null },

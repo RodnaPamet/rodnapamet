@@ -130,10 +130,12 @@ describe('after a new password', () => {
 
 describe('the texts', () => {
   it('say how long a link works', () => {
-    expect(LINK_HOURS).toEqual({ new_account: 24, new_password: 1 });
+    expect(LINK_HOURS).toEqual({ new_account: 24, new_password: 1, news: 24 });
     expect(bg.account.newAccount.text).toContain('важи 24 часа');
+    expect(bg.account.news.text).toContain('важи 24 часа');
     expect(bg.account.newPassword.text).toContain('важи един час');
     expect(en.account.newAccount.text).toContain('for 24 hours');
+    expect(en.account.news.text).toContain('for 24 hours');
     expect(en.account.newPassword.text).toContain('for one hour');
   });
 });
