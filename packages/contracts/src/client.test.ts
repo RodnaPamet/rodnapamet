@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { createClient } from './client.ts';
 import { defineContract } from './contract.ts';
+import { Refusal } from './error.ts';
+import { isSolved, TASK_ANSWER } from './task.ts';
 
 const getVillage = defineContract({
   method: 'GET',
@@ -102,6 +104,28 @@ describe('an answer', () => {
       code: 'rate_limited',
       details: { fields: ['body.name'], retryAfter: 12 },
     });
+  });
+
+  it('that asks for a task first is followed by the same request with the answer', async () => {
+    const task = { challenge: 'c'.repeat(39), zeros: 4 };
+    const asks = () =>
+      Response.json(new Refusal('task_required', { task }).toBody('r-1'), { status: 428 });
+    const fetched = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(asks())
+      .mockResolvedValueOnce(Response.json({ id: 1 }))
+      .mockImplementation(() => Promise.resolve(asks()));
+    const client = createClient({ baseUrl: '', fetch: fetched });
+    const question = { body: { name: 'Бов' } };
+    expect(await client(addVillage, question)).toEqual({ id: 1 });
+    const [first, second] = fetched.mock.calls;
+    expect(second?.[0]).toBe(first?.[0]);
+    const { [TASK_ANSWER]: answer, ...others } = second?.[1]?.headers as Record<string, string>;
+    expect(isSolved(answer ?? '', task.zeros)).toBe(true);
+    expect({ ...second?.[1], headers: others }).toEqual(first?.[1]);
+    // Whoever is asked again and again stops, because something must be wrong.
+    await expect(client(addVillage, question)).rejects.toMatchObject({ code: 'task_required' });
+    expect(fetched).toHaveBeenCalledTimes(4);
   });
 
   it.each([

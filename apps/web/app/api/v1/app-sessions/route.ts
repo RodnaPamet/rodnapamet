@@ -8,7 +8,7 @@ export const POST = defineRoute({
   contract: signInWithApp,
   access: EVERYONE,
   rateLimit: perHour(60),
-  rateLimitFor: { limit: perHour(30), what: ({ body }) => body.email },
+  rateLimitFor: { limit: perHour(100), free: 10, what: ({ body }) => body.email },
   isSecret: true,
   handler: async ({ body: { device: name, ...credentials }, session }) => {
     const { token } = await signIn(credentials, { kind: 'app', name, session });

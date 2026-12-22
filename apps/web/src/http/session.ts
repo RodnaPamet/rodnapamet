@@ -1,3 +1,4 @@
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { NewSession } from '@rodnapamet/core/accounts';
 
 const SESSION = 'session';
@@ -5,6 +6,11 @@ const SESSION = 'session';
 const TICKET = 'ticket';
 /** As long as somebody may need to sign in there. Without the cookie the visit is worth nothing. */
 const TICKET_MINUTES = 60;
+/** Says of which addresses somebody has proved here that they are theirs. It opens nothing. */
+const KNOWN = 'known';
+const KNOWN_DAYS = 365;
+/** Families share computers. */
+const KNOWN_ADDRESSES = 5;
 
 /** On a developer's computer nothing is encrypted, and not every browser makes an exception for it. */
 const isLocal = (headers: Headers) =>
@@ -21,6 +27,50 @@ export function tokenOf({ headers }: Pick<Request, 'headers'>): string | undefin
 /** The ticket of a visit to Google or Apple, if this browser is on one. */
 export const ticketOf = ({ headers }: Pick<Request, 'headers'>): string | undefined =>
   checked(cookieOf(headers, TICKET));
+
+/**
+ * The name of this browser, if somebody has proved here that this address is theirs. Whoever tries the
+ * passwords of a member from elsewhere then takes no tries away from the member.
+ */
+export function knownBrowser(
+  { headers }: Pick<Request, 'headers'>,
+  secret: string,
+  address: string,
+): string | undefined {
+  const [browser = '', ...seals] = knownIn(headers);
+  const expected = Buffer.from(knownSeal(secret, browser, address));
+  const isKnown = seals.some((seal) => {
+    const given = Buffer.from(seal);
+    return given.length === expected.length && timingSafeEqual(given, expected);
+  });
+  return isKnown ? browser : undefined;
+}
+
+/** Notes the address in front of those that are there, in a form from which nobody can read it. */
+export function knownCookie(
+  { headers }: Pick<Request, 'headers'>,
+  secret: string,
+  address: string,
+): string {
+  const [browser = randomBytes(16).toString('base64url'), ...seals] = knownIn(headers);
+  const seal = knownSeal(secret, browser, address);
+  const all = [seal, ...seals.filter((other) => other !== seal)].slice(0, KNOWN_ADDRESSES);
+  const rules = [`Max-Age=${KNOWN_DAYS * 86_400}`, 'SameSite=Strict'];
+  return writeCookie(headers, KNOWN, [browser, ...all].join('.'), rules);
+}
+
+/** The name of the browser and a seal for each address, or nothing. */
+function knownIn(headers: Headers): readonly string[] {
+  const cookie = cookieOf(headers, KNOWN) ?? '';
+  return /^[\w-]{22}(?:\.[\w-]{22})+$/u.test(cookie) ? cookie.split('.') : [];
+}
+
+const knownSeal = (secret: string, browser: string, address: string) =>
+  createHmac('sha256', secret)
+    .update(JSON.stringify(['known_browser', browser, address]))
+    .digest()
+    .subarray(0, 16)
+    .toString('base64url');
 
 const checked = (token = '') => (TOKEN.test(token) ? token : undefined);
 

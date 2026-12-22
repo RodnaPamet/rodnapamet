@@ -12,7 +12,9 @@ export const POST = defineRoute({
   isSecret: true,
   handler: async ({ body, browser, session }) => {
     const device = { kind: 'web', name: browser.name, session } as const;
-    browser.keep(await accounts.signInWithCode(body, device));
+    const opened = await accounts.signInWithCode(body, device);
+    browser.keep(opened.session);
+    browser.remember(opened.phone);
     return {};
   },
 });

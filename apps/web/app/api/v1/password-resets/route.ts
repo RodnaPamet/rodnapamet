@@ -9,7 +9,7 @@ export const POST = defineRoute({
   access: EVERYONE,
   rateLimit: perHour(20),
   // Each one is a letter to somebody who may not have asked for it.
-  rateLimitFor: { limit: perHour(5), what: ({ body }) => body.email },
+  rateLimitFor: { limit: perHour(5), free: 2, what: ({ body }) => body.email },
   isSecret: true,
   handler: async ({ body }) => {
     await wishForPassword(body);

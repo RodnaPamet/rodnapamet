@@ -8,10 +8,15 @@ export const POST = defineRoute({
   contract: askForCode,
   access: EVERYONE,
   rateLimit: perHour(20),
-  // Each one wakes a telephone, perhaps of somebody who did not ask for it.
-  rateLimitFor: { limit: perDay(5), what: ({ body }) => body.phone },
+  // Each one wakes a telephone, perhaps of somebody who did not ask for it. So none comes for nothing.
+  rateLimitFor: {
+    limit: perDay(5),
+    free: 0,
+    what: ({ body }) => body.phone,
+    countsKnownBrowsersApart: true,
+  },
   // Each one also costs money, and gives whoever guesses a few tries more.
-  rateLimitForAll: perHour(60),
+  rateLimitForAll: { limit: perHour(60) },
   isSecret: true,
   handler: async ({ body }) => {
     await wishForCode(body);

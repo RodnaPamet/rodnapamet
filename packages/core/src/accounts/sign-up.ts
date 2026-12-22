@@ -18,17 +18,18 @@ export async function wishForAccount(
 /**
  * Opens the account and signs in. The password is asked again, because somebody else may have given
  * the address: with the link alone its owner would open an account whose password a stranger knows.
+ * Answers with the address too, which the link has proved.
  */
 export async function openAccount(
   { token, password }: LinkAndPassword,
   device: Device,
   tools: AccountTools,
-): Promise<NewSession> {
+): Promise<{ readonly email: string; readonly session: NewSession }> {
   const { id, email, language, passwordHash } = await openLink('new_account', token, tools);
   const hash = passwordHash ?? undefined;
   if (!hash || !(await isPassword(password, hash))) throw wrongPassword();
   const now = tools.clock.now();
-  return tools.database.withSystem('Open an account', async (tx) => {
+  const session = await tools.database.withSystem('Open an account', async (tx) => {
     await useUp(tx, id);
     const memberId = randomUUID();
     const member = { id: memberId, createdAt: now, email, language };
@@ -38,4 +39,5 @@ export async function openAccount(
     await tx.password.createMany({ data: { memberId, hash, changedAt: now, toldAt: now } });
     return beginSession(tx, memberId, device, now);
   });
+  return { email, session };
 }

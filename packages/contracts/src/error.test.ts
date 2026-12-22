@@ -21,6 +21,12 @@ describe('Refusal', () => {
     const refusal = new Refusal('bad_request', { fields: ['body.name'] });
     expect(refusal.toBody('r-1').error.fields).toEqual(['body.name']);
   });
+
+  it('brings the task that has to be done first', () => {
+    const task = { challenge: 'c', zeros: 16 };
+    const body = new Refusal('task_required', { task }).toBody('r-1');
+    expect(errorBody.parse(body).error.task).toEqual(task);
+  });
 });
 
 it('is not mistaken for something with internals in it', () => {

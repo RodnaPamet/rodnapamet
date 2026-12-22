@@ -47,7 +47,9 @@ describe('a new password', () => {
       code: 'bad_request',
       details: { fields: ['body.password'] },
     });
-    await expect(replacePassword({ token, password: NEW }, tools)).resolves.toBeUndefined();
+    await expect(replacePassword({ token, password: NEW }, tools)).resolves.toEqual({
+      email: EMAIL,
+    });
   });
 
   it('can be set once with all the links that were sent', async () => {

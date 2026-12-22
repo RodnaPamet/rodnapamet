@@ -67,8 +67,10 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
     await wishForPassword({ id, email, language: 'bg' }, tools);
     return letterFor(id);
   };
-  const join = async (email = EMAIL, device = BROWSER) =>
-    openAccount({ token: await wishAccount(email), password: PASSWORD }, device, tools);
+  const join = async (email = EMAIL, device = BROWSER) => {
+    const link = { token: await wishAccount(email), password: PASSWORD };
+    return (await openAccount(link, device, tools)).session;
+  };
   const enter = async (device = BROWSER, password = PASSWORD) =>
     signIn({ email: EMAIL, password }, device, tools);
   /** Asks for a code and reads it on the telephone. */
@@ -79,7 +81,7 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
     return { id, code: /: (?<code>\d+)\./u.exec(message?.text ?? '')?.groups?.['code'] ?? '' };
   };
   const enterByPhone = async (phone = NUMBER, device = PHONE) =>
-    signInWithCode(await wishCode(phone), device, tools);
+    (await signInWithCode(await wishCode(phone), device, tools)).session;
   /** Goes to Google or Apple, signs in there, and comes back. */
   const visit = (said: Said, provider: 'google' | 'apple' = 'google') => {
     const { address, ticket } = goToProvider({ provider, language: 'bg' }, tools);

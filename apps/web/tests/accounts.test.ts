@@ -1,11 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import * as api from '@rodnapamet/contracts';
+import type { Task } from '@rodnapamet/contracts/task';
 import { answerProof } from '@rodnapamet/core/accounts/letters';
 import { sendPhoneCode } from '@rodnapamet/core/accounts/texts';
 import { memoryPost, memorySms } from '@rodnapamet/core/testing';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { connect, useDatabase } from './connect.ts';
+
+// Finding real answers has its own tests, and takes a while. Here the number 7 is right.
+vi.mock('@rodnapamet/contracts/task', async (original) => ({
+  ...(await original<object>()),
+  isSolved: (answer: string) => answer.endsWith('.7'),
+  solveTask: ({ challenge }: Task) => Promise.resolve(`${challenge}.7`),
+}));
 
 const LINK_SECRET = 'only for this test, and long enough for it';
 const FIREFOX = 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0';
@@ -182,6 +190,15 @@ describe('whoever asks for codes', () => {
     expect(await wish(6, '0887654321')).toHaveProperty('id');
   });
 
+  it('can not keep a member out who has used this browser before', async () => {
+    const atHome = browser();
+    await atHome(api.signInWithCode, { body: await askForCode(atHome) });
+    for (let place = 1; place <= 4; place += 1) await wish(place, NUMBER);
+
+    await expect(wish(5, NUMBER)).rejects.toMatchObject(refusedToo);
+    expect(await askForCode(atHome)).toMatchObject({ code: /^\d{6}$/u });
+  });
+
   it('can not spend all our money, from many places and for many telephones', async () => {
     const number = (n: number) => `0887${String(n).padStart(6, '0')}`;
     for (let n = 1; n <= 60; n += 1) await wish(n, number(n));
@@ -212,5 +229,33 @@ describe('whoever is not a member', () => {
 
     await expect(wish(6)).rejects.toMatchObject({ code: 'rate_limited', status: 429 });
     expect(await wish(6, 'boris@example.org')).toHaveProperty('id');
+  });
+
+  // It really checks a hundred passwords, and each check is slow on purpose.
+  it('can not shut a member out by guessing the password', { timeout: 20_000 }, async () => {
+    const atHome = await join();
+    const credentials = { email: EMAIL, password: PASSWORD };
+    const guess = async (n: number) => {
+      const { ask } = connect({ 'x-forwarded-for': `192.0.2.${n}` });
+      const body = { email: EMAIL, password: `грешна тайна дума ${n}` };
+      return ask(api.signIn, { body }).catch((error: unknown) => (error as api.Refusal).code);
+    };
+    const answers = await Promise.all(Array.from({ length: 101 }, (_, n) => guess(n)));
+    expect(answers.filter((answer) => answer === 'unauthenticated')).toHaveLength(100);
+    expect(answers.filter((answer) => answer === 'rate_limited')).toHaveLength(1);
+
+    // Where the member has been before, the guesses of others do not count.
+    expect(await atHome(api.signIn, { body: credentials })).toEqual({});
+    // Anywhere else a letter opens the way.
+    const atWork = browser();
+    await expect(atWork(api.signIn, { body: credentials })).rejects.toMatchObject({
+      code: 'rate_limited',
+    });
+    const id = randomUUID();
+    await atWork(api.askForNewPassword, { body: { id, email: EMAIL, language: 'bg' } });
+    const body = { token: await letterFor(id), password: NEW_PASSWORD };
+    await atWork(api.setNewPassword, { body });
+    const renewed = { email: EMAIL, password: NEW_PASSWORD };
+    expect(await atWork(api.signIn, { body: renewed })).toEqual({});
   });
 });

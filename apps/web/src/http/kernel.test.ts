@@ -3,6 +3,8 @@ import {
   defineContract,
   nextPage,
   Refusal,
+  solveTask,
+  TASK_ANSWER,
   type ErrorBody,
 } from '@rodnapamet/contracts';
 import type { NewSession, SignedIn } from '@rodnapamet/core/accounts';
@@ -350,6 +352,14 @@ describe('the browser that asks', () => {
     expect(tickets).toEqual([ticket]);
   });
 
+  it('can be signed in and remembered with one answer', async () => {
+    const cookies = await ask(({ browser }) => {
+      browser.keep(NEW_SESSION);
+      browser.remember('ana@example.invalid');
+    });
+    expect(cookies).toMatch(/^__Host-session=.+, __Host-known=[^;]+;[^,]+$/u);
+  });
+
   it('is not signed in when the request fails', async () => {
     const cookie = await ask(({ browser }) => {
       browser.keep(NEW_SESSION);
@@ -433,7 +443,7 @@ describe('how often one may ask', () => {
       contract: renameVillage,
       access: EVERYONE,
       rateLimit: perMinute(5),
-      rateLimitForAll: perDay(200),
+      rateLimitForAll: { limit: perDay(200) },
       handler: work,
     });
     const from = (address: string, body: unknown) =>
@@ -483,6 +493,54 @@ describe('how often one may ask', () => {
     );
     expect((await from('192.0.2.3', 'Бов')).status).toBe(429);
     expect(work).not.toHaveBeenCalled();
+  });
+
+  it('is counted apart in a browser that has signed in with the address', async () => {
+    const routeWith = (more: { countsKnownBrowsersApart?: true }) =>
+      defineRoute({
+        contract: renameVillage,
+        access: EVERYONE,
+        rateLimit: perMinute(5),
+        rateLimitFor: { limit: perHour(3), what: ({ body }) => body.name, ...more },
+        handler: ({ params, body, browser }) => {
+          browser.remember(body.name);
+          return { id: params.id, name: body.name };
+        },
+      });
+    const bucketsOf = async (route: typeof rename) => {
+      const { response } = await send(route, { body: { name: 'Бов' } });
+      const cookie = response.headers.get('set-cookie')?.split(';')[0] ?? '';
+      await send(route, { body: { name: 'Бов' }, headers: { cookie } });
+      await send(route, { body: { name: 'Искрец' }, headers: { cookie } });
+      await send(route, { body: { name: 'Искрец' } });
+      const buckets = ledger.count.mock.calls.filter(([, seconds]) => seconds === 3600);
+      ledger.count.mockClear();
+      return buckets.map(([bucket]) => bucket);
+    };
+    const [stranger, known, other, otherAgain] = await bucketsOf(
+      routeWith({ countsKnownBrowsersApart: true }),
+    );
+    expect(known).not.toBe(stranger);
+    expect(otherAgain).toBe(other);
+    const [first, second] = await bucketsOf(routeWith({}));
+    expect(second).toBe(first);
+  });
+
+  it('asks for a task when it was too often, and then goes on', async () => {
+    const suspicious = defineRoute({
+      contract: renameVillage,
+      access: EVERYONE,
+      rateLimit: perMinute(5),
+      rateLimitFor: { limit: perHour(3), free: 0, what: ({ body }) => body.name },
+      handler: work,
+    });
+    const asked = await send(suspicious, { body: { name: 'Бов' } });
+    expect(asked.status).toBe(428);
+    expect(work).not.toHaveBeenCalled();
+    const { code, task = { challenge: '', zeros: 0 } } = refusalOf(asked);
+    expect(code).toBe('task_required');
+    const headers = { [TASK_ANSWER]: await solveTask(task) };
+    expect((await send(suspicious, { body: { name: 'Бов' }, headers })).status).toBe(200);
   });
 
   it('can be left open, with a reason', async () => {

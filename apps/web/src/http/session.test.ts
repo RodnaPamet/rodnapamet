@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { sessionCookie, ticketCookie, ticketOf, tokenOf } from './session.ts';
+import {
+  knownBrowser,
+  knownCookie,
+  sessionCookie,
+  ticketCookie,
+  ticketOf,
+  tokenOf,
+} from './session.ts';
 
 const [TOKEN, OTHER] = ['a-B_9'.padEnd(43, 'x'), 'y'.repeat(43)];
 const SESSION = { token: TOKEN, endsAt: new Date('2027-03-01T08:00:00Z') };
@@ -76,5 +83,58 @@ describe('the ticket of a visit to Google or Apple', () => {
   it('is not there for whoever was not on a visit', () => {
     expect(ticketOf(request(atHome))).toBeUndefined();
     expect(ticketOf(request({ ...atHome, cookie: '__Host-ticket=short' }))).toBeUndefined();
+  });
+});
+
+describe('the note that somebody has signed in here before', () => {
+  const SECRET = 'secret of the test';
+  const [HERS, HIS] = ['ana@example.invalid', 'boris@example.invalid'];
+  const atHome = { host: 'www.example.org' };
+  /** The same browser again, after signing in with these addresses, one after another. */
+  const after = (...addresses: string[]) => {
+    let cookie = '';
+    for (const address of addresses) {
+      cookie = knownCookie(request({ ...atHome, cookie }), SECRET, address).split(';')[0] ?? '';
+    }
+    return request({ ...atHome, cookie });
+  };
+
+  it('stays for a year, and says nothing about anybody', () => {
+    expect(knownCookie(request(atHome), SECRET, HERS)).toMatch(
+      /^__Host-known=[\w-]{22}\.[\w-]{22}; Path=\/; Max-Age=31536000; SameSite=Strict; HttpOnly; Secure$/u,
+    );
+  });
+
+  it('holds for that address, in that browser', () => {
+    const name = knownBrowser(after(HERS), SECRET, HERS);
+    expect(name).toMatch(/^[\w-]{22}$/u);
+    expect(knownBrowser(after(HERS), SECRET, HERS)).not.toBe(name);
+    expect(knownBrowser(after(HERS), SECRET, HIS)).toBeUndefined();
+    expect(knownBrowser(request(atHome), SECRET, HERS)).toBeUndefined();
+  });
+
+  it('keeps the name of the browser when others sign in there', () => {
+    const family = after(HERS, HIS, HERS);
+    const name = knownBrowser(family, SECRET, HERS);
+    expect(name).toBeDefined();
+    expect(knownBrowser(family, SECRET, HIS)).toBe(name);
+    expect(family.headers.get('cookie')?.split('.')).toHaveLength(3);
+  });
+
+  it('is kept for the last five', () => {
+    const library = after(HERS, HIS, 'c', 'd', 'e', 'f');
+    expect(knownBrowser(library, SECRET, HERS)).toBeUndefined();
+    expect(knownBrowser(library, SECRET, HIS)).toBeDefined();
+  });
+
+  it('can not be made by anybody else', () => {
+    const cookie = after(HERS).headers.get('cookie') ?? '';
+    const [name = '', seal = ''] = cookie.replace('__Host-known=', '').split('.');
+    const forged = [`${'x'.repeat(22)}.${seal}`, `${name}.${'x'.repeat(22)}`, name, `${name}.`, ''];
+    for (const value of forged) {
+      const asked = request({ ...atHome, cookie: `__Host-known=${value}` });
+      expect(knownBrowser(asked, SECRET, HERS), value).toBeUndefined();
+    }
+    expect(knownBrowser(after(HERS), 'another secret', HERS)).toBeUndefined();
   });
 });

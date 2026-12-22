@@ -44,14 +44,29 @@ We would have switched off or replaced most of it, and then followed the repairs
 - **Easy passwords are refused** with the 5,000 most used ones that our other rules let through. No password
   or part of its hash goes to a service of somebody else.
 - **Tries are counted for the caller and for the address that is tried**, under names that tell nothing.
+- **Nobody can use up for nothing what others need too.** After ten tries for one address in an hour, each
+  further one costs a small task: the device looks for a number that gives a hash with many zeros. Our pages
+  and our app do it by themselves, while the button says that it is working. There are no pictures to
+  click, and no service of another company learns who visits us.
+  - A task is a sealed text with its own end, so the database keeps nothing for those who never answer. It
+    is good for one request, for ten minutes, and only for what was asked.
+  - It takes a computer about a quarter of a second at first, and up to two seconds if it goes on. An old
+    telephone may need ten times as long.
+  - Only paid tries count towards the end of all tries, which is 100 in an hour for one address.
+  - The same holds for letters (two of five in an hour are free for each address), for messages to our team
+    (50 of 200 in a day), and for codes by phone, where already the first one costs a task.
+- **A browser whose user has proved an address or a number has tries of its own** for a year. A cookie notes
+  it: a name for the browser and up to five seals, from which nobody can read the addresses. It opens
+  nothing. A letter with a new password gives the same, so it opens the way in for a member whose tries were
+  used up by somebody else.
 - **Whoever has no e-mail signs in with a code by text message**, without a password. The first code also
   opens the account, so the page is the same for new and old members and tells nobody which they are.
   - The code is calculated from our secret, the id, the number and the time, as the signature of a link is. The
     database holds only that somebody waits for one.
   - It works for 10 minutes and once, and five tries end it, wrong or right. The database counts them, so that
     many tries at the same moment do not get through together.
-  - One telephone gets five codes a day at most, however its number is written. That leaves a stranger 25
-    guesses a day out of a million. The whole site sends 60 an hour, because each costs money and strangers
+  - Strangers get five codes a day at most for one telephone, however its number is written. That leaves
+    them 25 guesses a day out of a million. The whole site sends 60 an hour, because each costs money and strangers
     could make us pay for thousands.
   - Only Bulgarian mobile numbers get one. The number is checked before it leaves the browser.
 - **Google and Apple only tell us who somebody is.** We ask them for an address and nothing else, and keep
@@ -74,6 +89,8 @@ We would have switched off or replaced most of it, and then followed the repairs
   the parts that decide who gets in would be spread over both.
 - _A service such as Auth0, or a server such as Keycloak._ The first gives the list of our members to another
   company. The second is one more server to run and to keep safe.
+- _reCAPTCHA, which the old site has on every page, or a similar service._ It tells another company who
+  visits us, and pictures to click keep out some of the people for whom we build this.
 - _Only links by e-mail or codes by phone, no passwords._ Many of our members share a mailbox with their
   family, and a letter that arrives late keeps them out. Passkeys come with step 3.2.
 
@@ -81,15 +98,19 @@ We would have switched off or replaced most of it, and then followed the repairs
 
 - We carry the responsibility for this code. Step 3H goes through the OWASP ASVS point by point, and links
   each point to a test.
-- Whoever tries one address more than 30 times in an hour also keeps its owner from signing in until the hour
-  is over. The second part of this step puts a small task in the place of this limit.
+- The task makes noise expensive, and does not keep out somebody who means it: a graphics card does it many
+  thousand times faster than a telephone. Against guessing we have the limits and the refused easy passwords.
+  So whoever does 90 tasks in an hour still closes an address for that hour, but not for its owner in a
+  browser that is known, or after a letter.
+- The app has no such mark yet. It comes with the app (phase 7).
 - A test site is behind a password that browsers send in the same header as an app its token. The app will
   need another way through that wall (phase 7).
 - A text message is the weakest of our ways in: numbers are moved to another card by deceit, and are given to
   somebody else years after their owner left them. Step 3.2 has to ask for more before anything that does harm,
   and has to let nobody inherit an account together with a number.
-- A stranger can use up the five codes of somebody else's telephone, who then waits until the next day. The
-  small task of the last part of this step makes that expensive.
+- A stranger can use up the five codes of somebody else's telephone for a few seconds of work. A member then
+  waits until the next day, unless this browser is known. Nobody's telephone rings more than five times for
+  strangers.
 - An e-mail and a telephone are two accounts for now, even for the same person. Step 3.2 lets a member add the
   other one, after proving it.
 - Nobody can go to Google or Apple yet. That needs an account of ours at each, and the buttons in "Вход" and

@@ -9,10 +9,16 @@ export const POST = defineRoute({
   access: EVERYONE,
   rateLimit: perHour(60),
   // Counts the right password too, so the answer after the last try tells nothing about the account.
-  rateLimitFor: { limit: perHour(30), what: ({ body }) => body.email },
+  rateLimitFor: {
+    limit: perHour(100),
+    free: 10,
+    what: ({ body }) => body.email,
+    countsKnownBrowsersApart: true,
+  },
   isSecret: true,
   handler: async ({ body, browser, session }) => {
     browser.keep(await accounts.signIn(body, { kind: 'web', name: browser.name, session }));
+    browser.remember(body.email);
     return {};
   },
 });

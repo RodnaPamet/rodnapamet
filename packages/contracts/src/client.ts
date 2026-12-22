@@ -1,5 +1,6 @@
 import { errorBody, Refusal, type ErrorCode } from './error.ts';
 import type { Contract, Question, Result } from './contract.ts';
+import { solveTask, TASK_ANSWER } from './task.ts';
 
 export interface ClientOptions {
   /** Where the site is. In a browser "" means the site itself. */
@@ -35,19 +36,26 @@ interface Parts {
 export function createClient({ baseUrl, fetch: ask = fetch, headers }: ClientOptions): Client {
   return async (contract, question?: Parts, { idempotencyKey, signal }: Extra = {}) => {
     const { body } = question ?? {};
-    const response = await ask(baseUrl + addressOf(contract, question), {
-      method: contract.method,
-      headers: {
-        accept: 'application/json',
-        ...(body !== undefined && { 'content-type': 'application/json' }),
-        ...(idempotencyKey !== undefined && { 'idempotency-key': idempotencyKey }),
-        ...(await headers?.()),
-      },
-      ...(body !== undefined && { body: JSON.stringify(body) }),
-      ...(signal && { signal }),
-    });
-    const answer: unknown = await response.json().catch(() => undefined);
-    if (!response.ok) throw refusalFrom(response, answer);
+    const send = async (more: Record<string, string>) => {
+      const response = await ask(baseUrl + addressOf(contract, question), {
+        method: contract.method,
+        headers: {
+          accept: 'application/json',
+          ...(body !== undefined && { 'content-type': 'application/json' }),
+          ...(idempotencyKey !== undefined && { 'idempotency-key': idempotencyKey }),
+          ...(await headers?.()),
+          ...more,
+        },
+        ...(body !== undefined && { body: JSON.stringify(body) }),
+        ...(signal && { signal }),
+      });
+      const answer: unknown = await response.json().catch(() => undefined);
+      return response.ok ? { answer } : { refusal: refusalFrom(response, answer) };
+    };
+    let { answer, refusal } = await send({});
+    const task = refusal?.details.task;
+    if (task) ({ answer, refusal } = await send({ [TASK_ANSWER]: await solveTask(task) }));
+    if (refusal) throw refusal;
     return contract.response.parse(answer) as Result<typeof contract>;
   };
 }
@@ -70,6 +78,7 @@ function refusalFrom(response: Response, answer: unknown): Refusal {
   const wait = Number(response.headers.get('retry-after') ?? Number.NaN);
   return new Refusal(ours.success ? ours.data.error.code : code, {
     ...(ours.data?.error.fields && { fields: ours.data.error.fields }),
+    ...(ours.data?.error.task && { task: ours.data.error.task }),
     ...(Number.isFinite(wait) && { retryAfter: wait }),
   });
 }
