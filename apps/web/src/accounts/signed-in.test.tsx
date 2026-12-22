@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SignOut } from './SignOut.tsx';
 import { rememberSignedIn } from './signed-in.ts';
@@ -46,19 +47,24 @@ describe('the way in', () => {
 });
 
 describe('the way out', () => {
+  const button = (
+    <SignOut to="/api/current" home="/en" failed="Още си тук">
+      Изход
+    </SignOut>
+  );
   const replace = vi.fn();
   const leave = (status: number) => {
     replace.mockReset();
     vi.stubGlobal('location', { replace });
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({}, { status })));
     rememberSignedIn(true);
-    render(
-      <SignOut to="/api/current" home="/en" failed="Още си тук">
-        Изход
-      </SignOut>,
-    );
+    render(button);
     fireEvent.click(screen.getByRole('button', { name: 'Изход' }));
   };
+
+  it('can be pressed only once the page can answer, so that no press is lost', () => {
+    expect(renderToStaticMarkup(button)).toContain('<button type="button" disabled="">');
+  });
 
   it('ends the session and leads home, from where "back" does not lead here', async () => {
     leave(200);
