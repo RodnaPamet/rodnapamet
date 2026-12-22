@@ -435,6 +435,26 @@ describe('a member who wants to leave', () => {
   });
 });
 
+describe('a member who wants to know what we keep', () => {
+  it('gets a copy of their own data, and of nobody else', async () => {
+    const ask = await join();
+    const { madeAt, sections } = await ask(api.copyAccount, { body: { language: 'en' } });
+    expect(Math.abs(Date.parse(madeAt) - Date.now())).toBeLessThan(60_000);
+    expect(sections.map(({ title }) => title)).toEqual(['Profile', 'Where you signed in']);
+    expect(sections[0]?.entries.flat()).toContainEqual({
+      name: 'member.email',
+      title: 'E-mail',
+      value: EMAIL,
+      text: EMAIL,
+    });
+
+    const { ask: stranger } = connect();
+    await expect(stranger(api.copyAccount, { body: { language: 'en' } })).rejects.toMatchObject(
+      refused,
+    );
+  });
+});
+
 describe('a member with an authenticator app', () => {
   const credentials = { email: EMAIL, password: PASSWORD };
 

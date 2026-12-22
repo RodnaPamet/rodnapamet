@@ -1,23 +1,4 @@
-import type { ReactNode } from 'react';
 import css from './Lists.module.css';
-
-/** What is known about something: a word and its answer, one below the other. */
-export function Facts({
-  facts,
-}: {
-  readonly facts: readonly { readonly name: string; readonly value: ReactNode }[];
-}) {
-  return (
-    <dl className={css['facts']}>
-      {facts.map(({ name, value }) => (
-        <div key={name}>
-          <dt>{name}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 export interface Row {
   readonly href: string;

@@ -163,5 +163,234 @@
   },
   "slip": {
     "made": "РоднаПамет записа твоето съгласие. Ако промениш решението си, оттегли го с кода {code} на {page}"
+  },
+  "copy": {
+    "yes": "да",
+    "no": "не",
+    "tables": {
+      "member": {
+        "title": "Профил",
+        "columns": {
+          "created_at": "Създаден на",
+          "email": "Имейл",
+          "phone": "Телефон",
+          "phone_proved_at": "Телефонът е потвърден на",
+          "wrong_names": "Сгрешени опити за името",
+          "language": "Език на писмата"
+        },
+        "words": {
+          "language": {
+            "bg": "български",
+            "en": "английски"
+          }
+        }
+      },
+      "profile": {
+        "title": "За теб",
+        "columns": {
+          "name": "Име",
+          "grown_up_on": "Пълнолетие на"
+        }
+      },
+      "session": {
+        "title": "Влизания",
+        "columns": {
+          "created_at": "Вход на",
+          "kind": "Къде",
+          "device": "Устройство",
+          "both_steps": "С втора стъпка",
+          "last_used_at": "Последно посещение",
+          "expires_at": "Без ново посещение изтича на",
+          "ends_at": "Изтича най-късно на"
+        },
+        "words": {
+          "kind": {
+            "web": "сайтът",
+            "app": "приложението"
+          }
+        }
+      },
+      "passkey": {
+        "title": "Ключове за достъп",
+        "columns": {
+          "created_at": "Добавен на",
+          "device": "Устройство",
+          "used_at": "Последен вход с него"
+        }
+      },
+      "outside_identity": {
+        "title": "Вход с Google или Apple",
+        "columns": {
+          "created_at": "Свързан на",
+          "provider": "С кого",
+          "subject": "Номер на профила там"
+        },
+        "words": {
+          "provider": {
+            "google": "Google",
+            "apple": "Apple"
+          }
+        }
+      },
+      "former_contact": {
+        "title": "Предишни имейли и телефони",
+        "columns": {
+          "created_at": "Сменен на",
+          "changed": "Какво е сменено",
+          "email": "Имейл дотогава",
+          "phone": "Телефон дотогава",
+          "until": "Пазим ги до",
+          "written_at": "Писмо за смяната",
+          "texted_at": "Съобщение за смяната"
+        },
+        "words": {
+          "changed": {
+            "email": "имейлът",
+            "phone": "телефонът"
+          }
+        }
+      },
+      "account_recovery": {
+        "title": "Връщане на загубен профил",
+        "columns": {
+          "opened_at": "Започнато на",
+          "opened_check": "Първа проверка",
+          "objected_at": "Възражение на",
+          "approved_at": "Одобрено на",
+          "approved_check": "Втора проверка",
+          "finished_at": "Приключено на",
+          "dropped_at": "Отказано на"
+        },
+        "words": {
+          "opened_check": {
+            "old_contact": "отговор от имейла или телефона в профила",
+            "knows_account": "отговори на въпроси за профила",
+            "seen": "някой от екипа познава човека или се е срещал с него"
+          },
+          "approved_check": {
+            "old_contact": "отговор от имейла или телефона в профила",
+            "knows_account": "отговори на въпроси за профила",
+            "seen": "някой от екипа познава човека или се е срещал с него"
+          }
+        }
+      },
+      "consent": {
+        "title": "Съгласия",
+        "columns": {
+          "given_at": "Дадено на",
+          "purpose": "За какво",
+          "text_version": "Текст",
+          "language": "Език",
+          "way": "Как е дадено"
+        },
+        "words": {
+          "purpose": {
+            "findable": "роднини да те намират",
+            "recording": "запис",
+            "photo": "снимка",
+            "news": "новини по имейл",
+            "analytics": "статистика за сайта"
+          },
+          "language": {
+            "bg": "български",
+            "en": "английски"
+          },
+          "way": {
+            "tap": "на сайта",
+            "spoken": "на глас",
+            "signed": "с подпис"
+          }
+        }
+      },
+      "consent_withdrawal": {
+        "title": "Оттеглено съгласие",
+        "columns": {
+          "withdrawn_at": "Оттеглено на",
+          "way": "Как е оттеглено"
+        },
+        "words": {
+          "way": {
+            "account": "от профила",
+            "code": "с код",
+            "telephone": "по телефона",
+            "leaving": "с изтриването на профила"
+          }
+        }
+      },
+      "news_reader": {
+        "title": "Новини по имейл",
+        "columns": {
+          "email": "Имейл за новините"
+        }
+      },
+      "contact_message": {
+        "title": "Съобщения до нас",
+        "columns": {
+          "created_at": "Изпратено на",
+          "name": "Име",
+          "email": "Имейл за отговор",
+          "text": "Съобщение",
+          "language": "Език",
+          "handed_over_at": "Предадено на екипа на",
+          "acknowledged_at": "Потвърдено на"
+        },
+        "words": {
+          "language": {
+            "bg": "български",
+            "en": "английски"
+          }
+        }
+      },
+      "extra_allowance": {
+        "title": "Допълнително място",
+        "columns": {
+          "granted_at": "Дадено на",
+          "kind": "За какво",
+          "amount": "Колко",
+          "until": "До"
+        },
+        "words": {
+          "kind": {
+            "trees": "родословни дървета",
+            "gigabytes": "гигабайти"
+          }
+        }
+      },
+      "role_grant": {
+        "title": "Роли",
+        "columns": {
+          "granted_at": "Дадена на",
+          "role": "Роля",
+          "settlement": "За населено място",
+          "ended_at": "Приключила на"
+        },
+        "words": {
+          "role": {
+            "trusted": "доверен сътрудник",
+            "steward": "отговорник за населено място",
+            "moderator": "модератор",
+            "admin": "администратор"
+          }
+        }
+      },
+      "departure": {
+        "title": "Изтриване на профила",
+        "columns": {
+          "due_at": "Изтриваме го на"
+        }
+      },
+      "audit_log": {
+        "title": "Записани действия",
+        "columns": {
+          "created_at": "Кога",
+          "action": "Действие"
+        },
+        "words": {
+          "action": {
+            "copy": "копие на данните"
+          }
+        }
+      }
+    }
   }
 }

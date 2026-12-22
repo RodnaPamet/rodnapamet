@@ -1,7 +1,14 @@
 import { MOST_PASSKEYS } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
-import { emailAddress, leavesAt, mobileNumber, newPassword, shortCode } from './fields.ts';
+import {
+  emailAddress,
+  language,
+  leavesAt,
+  mobileNumber,
+  newPassword,
+  shortCode,
+} from './fields.ts';
 
 const done = z.object({});
 /** Made by the sender. The same request sent again, after an answer got lost, counts once. */
@@ -95,7 +102,39 @@ export const stay = defineContract({
   response: done,
 });
 
+export const copyAccount = defineContract({
+  method: 'POST',
+  path: '/api/v1/account/copy',
+  summary: 'Gives you a copy of everything that we keep about you',
+  body: z.object({ language: language() }),
+  response: z.object({
+    madeAt: z.iso.datetime(),
+    sections: z.array(
+      z.object({
+        name: z.string(),
+        title: z.string(),
+        /** Whether there are more entries than fit into the copy. */
+        more: z.boolean(),
+        /** The latest first. What we do not know is not there. */
+        entries: z.array(
+          z.array(
+            z.object({
+              name: z.string(),
+              title: z.string(),
+              /** As we keep it. */
+              value: z.union([z.string(), z.number(), z.boolean()]),
+              /** As one reads it, in the language of the copy. */
+              text: z.string(),
+            }),
+          ),
+        ),
+      }),
+    ),
+  }),
+});
+
 export type OwnAccount = z.output<typeof getAccount.response>;
+export type AccountCopy = z.output<typeof copyAccount.response>;
 export type ContactKind = z.output<typeof kind>;
 export type ContactWish = z.output<typeof askForContactCode.body>;
 export type ContactCode = z.output<typeof changeContact.body>;

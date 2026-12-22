@@ -7,12 +7,9 @@ import { ask } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
 import type { Locale } from '../i18n/routing.ts';
 import { withLeavingDay } from './leaving-day.ts';
-import { NotThere, useOwn, type MissingText } from './own.tsx';
-import { SignInAgain } from './SignInAgain.tsx';
 import { Sure } from './Sure.tsx';
 
-type Text =
-  | MissingText
+export type DepartureText =
   | 'leave'
   | 'leaveTitle'
   | 'leaveHow'
@@ -22,54 +19,43 @@ type Text =
   | 'sending'
   | 'stays'
   | 'failed'
-  | 'close'
-  | 'signInAgain'
-  | 'signInAgainHow';
+  | 'close';
 
 /** Where members ask us to delete their account, and where they can think again. */
 export function Departure({
-  paths,
-  doors,
+  own,
+  path,
   language,
   texts,
+  onStay,
+  onStale,
   children,
 }: {
-  readonly paths: Readonly<Record<'account' | 'departure' | 'session', string>>;
-  /** Where one signs in. */
-  readonly doors: Readonly<Record<'home' | 'email' | 'phone', string>>;
+  readonly own: OwnAccount;
+  readonly path: string;
   readonly language: Locale;
-  readonly texts: Readonly<Record<Text, string>>;
+  readonly texts: Readonly<Record<DepartureText, string>>;
+  readonly onStay: () => void;
+  /** Called when what we know about the account is out of date. */
+  readonly onStale: () => void;
   /** Says what it means to go. */
   readonly children: ReactNode;
 }) {
-  const { own, setOwn, refresh } = useOwn<OwnAccount>(paths.account);
   const [isOpen, setIsOpen] = useState(false);
   const [state, setState] = useState<'ready' | 'sending' | 'failed'>('ready');
   /** What the member has just done here. */
   const [done, setDone] = useState<'left' | 'stayed'>();
 
-  if (typeof own === 'string') {
-    const again = () => {
-      setOwn('loading');
-      refresh();
-    };
-    return (
-      <NotThere reason={own} home={doors.home} onAgain={again} texts={texts}>
-        {children}
-      </NotThere>
-    );
-  }
-
   const stay = async () => {
     if (state === 'sending') return;
     setState('sending');
-    const { outcome } = await ask('DELETE', paths.departure);
+    const { outcome } = await ask('DELETE', path);
     if (outcome === 'done') {
       setDone('stayed');
       setIsOpen(false);
-      setOwn({ ...own, leavesAt: null });
+      onStay();
     } else if (outcome === 'notYou') {
-      refresh();
+      onStale();
     }
     setState(outcome === 'done' || outcome === 'notYou' ? 'ready' : 'failed');
   };
@@ -96,17 +82,7 @@ export function Departure({
       {done === 'stayed' && <Done>{texts.stays}</Done>}
       {children}
       {refused}
-      {own.canChangeUntil === null ? (
-        <SignInAgain
-          own={own}
-          session={paths.session}
-          doors={doors}
-          texts={texts}
-          onFailed={() => {
-            setState('failed');
-          }}
-        />
-      ) : (
+      {own.canChangeUntil !== null && (
         <RibbonButton
           onClick={() => {
             setIsOpen(true);
@@ -119,7 +95,7 @@ export function Departure({
         {isOpen && (
           <Sure
             method="POST"
-            path={paths.departure}
+            path={path}
             how={texts.leaveHow}
             button={texts.leave}
             failed={texts.failed}
@@ -127,11 +103,11 @@ export function Departure({
             onDone={() => {
               setDone('left');
               setState('ready');
-              refresh();
+              onStale();
             }}
             onStale={() => {
               close();
-              refresh();
+              onStale();
             }}
           />
         )}

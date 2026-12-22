@@ -44,6 +44,11 @@ export default function Page() {
         <Lead>{t('consents.takenBack', { years: CONSENT_RECORD_YEARS })}</Lead>
         <Lead>{t('consents.basis')}</Lead>
       </Parchment>
+      <Stripe tone="green">{t('copy.title')}</Stripe>
+      <Parchment>
+        <Lead>{t.rich('copy.how', { link: (text) => <a href={own}>{text}</a> })}</Lead>
+        <Lead>{t('copy.record')}</Lead>
+      </Parchment>
       <Stripe tone="green">{t('leaving.title')}</Stripe>
       <Parchment>
         <Lead>

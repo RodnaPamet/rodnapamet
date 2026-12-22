@@ -1,11 +1,11 @@
-import { getAccount, leave, signOut } from '@rodnapamet/contracts';
+import { copyAccount, getAccount, leave, signOut } from '@rodnapamet/contracts';
 import { FRESH_MINUTES, LEAVING_DAYS } from '@rodnapamet/domain';
 import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Departure } from '../../../../src/accounts/Departure.tsx';
 import { MemberShell } from '../../../../src/accounts/MemberShell.tsx';
+import { OwnData } from '../../../../src/accounts/OwnData.tsx';
 import { OUR_EMAIL } from '../../../../src/contact/our-email.ts';
 import { addressesFor, addressOf } from '../../../../src/shell/places.ts';
 
@@ -24,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function Page() {
   const t = useTranslations('ownData');
   const profile = useTranslations('profile');
+  const account = useTranslations('account');
   const ways = useTranslations('ways');
   const language = useLocale();
   const home = addressOf('/', language);
@@ -38,8 +39,13 @@ export default function Page() {
           <Alert>{profile('noScript', { email: OUR_EMAIL })}</Alert>
         </noscript>
         <Lead>{t.rich('about', { link: (words) => <a href={details}>{words}</a> })}</Lead>
-        <Departure
-          paths={{ account: getAccount.path, departure: leave.path, session: signOut.path }}
+        <OwnData
+          paths={{
+            account: getAccount.path,
+            copy: copyAccount.path,
+            departure: leave.path,
+            session: signOut.path,
+          }}
           doors={{ home, email: `${home}#Login`, phone: addressOf('/vhod-s-telefon', language) }}
           language={language}
           texts={{
@@ -48,6 +54,13 @@ export default function Page() {
             again: profile('again'),
             notYou: profile('notYou'),
             signIn: profile('signIn'),
+            copy: t('copy'),
+            copying: t('copying'),
+            copied: t('copied'),
+            copyMore: t('copyMore', { count: '{count}' }),
+            copyWithout: t('copyWithout', { email: OUR_EMAIL }),
+            save: t('save'),
+            tooMany: account('tooMany'),
             leave: t('leave'),
             leaveTitle: t('leaveTitle'),
             leaveHow: t('leaveHow', { days: LEAVING_DAYS }),
@@ -58,12 +71,21 @@ export default function Page() {
             failed: profile('failed'),
             close: profile('close'),
             signInAgain: ways('signInAgain'),
-            signInAgainHow: ways('signInAgainHow', { minutes: FRESH_MINUTES }),
+            signInAgainHow: t('signInAgainHow', { minutes: FRESH_MINUTES }),
           }}
-        >
-          <Lead strong>{t('leaveTitle')}</Lead>
-          <Lead>{t('leaveAbout', { days: LEAVING_DAYS })}</Lead>
-        </Departure>
+          aboutCopy={
+            <>
+              <Lead strong>{t('copyTitle')}</Lead>
+              <Lead>{t('copyAbout')}</Lead>
+            </>
+          }
+          aboutLeaving={
+            <>
+              <Lead strong>{t('leaveTitle')}</Lead>
+              <Lead>{t('leaveAbout', { days: LEAVING_DAYS })}</Lead>
+            </>
+          }
+        />
         <p>
           <a href={addressOf('/moyat-profil', language)}>{profile('title')}</a>
         </p>

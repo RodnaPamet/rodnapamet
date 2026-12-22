@@ -163,5 +163,234 @@
   },
   "slip": {
     "made": "RodnaPamet has written down your consent. If you change your mind, take it back with the code {code} at {page}"
+  },
+  "copy": {
+    "yes": "yes",
+    "no": "no",
+    "tables": {
+      "member": {
+        "title": "Profile",
+        "columns": {
+          "created_at": "Made on",
+          "email": "E-mail",
+          "phone": "Phone",
+          "phone_proved_at": "Phone confirmed on",
+          "wrong_names": "Wrong guesses of the name",
+          "language": "Language of our letters"
+        },
+        "words": {
+          "language": {
+            "bg": "Bulgarian",
+            "en": "English"
+          }
+        }
+      },
+      "profile": {
+        "title": "About you",
+        "columns": {
+          "name": "Name",
+          "grown_up_on": "Comes of age on"
+        }
+      },
+      "session": {
+        "title": "Where you signed in",
+        "columns": {
+          "created_at": "Signed in on",
+          "kind": "Where",
+          "device": "Device",
+          "both_steps": "With the second step",
+          "last_used_at": "Last visit",
+          "expires_at": "Without another visit ends on",
+          "ends_at": "Ends on this day at the latest"
+        },
+        "words": {
+          "kind": {
+            "web": "the site",
+            "app": "the app"
+          }
+        }
+      },
+      "passkey": {
+        "title": "Passkeys",
+        "columns": {
+          "created_at": "Added on",
+          "device": "Device",
+          "used_at": "Last used for signing in"
+        }
+      },
+      "outside_identity": {
+        "title": "Signing in with Google or Apple",
+        "columns": {
+          "created_at": "Connected on",
+          "provider": "With whom",
+          "subject": "Number of the profile there"
+        },
+        "words": {
+          "provider": {
+            "google": "Google",
+            "apple": "Apple"
+          }
+        }
+      },
+      "former_contact": {
+        "title": "Earlier e-mails and phones",
+        "columns": {
+          "created_at": "Changed on",
+          "changed": "What was changed",
+          "email": "E-mail until then",
+          "phone": "Phone until then",
+          "until": "We keep them until",
+          "written_at": "Letter about the change",
+          "texted_at": "Text message about the change"
+        },
+        "words": {
+          "changed": {
+            "email": "the e-mail",
+            "phone": "the phone"
+          }
+        }
+      },
+      "account_recovery": {
+        "title": "Getting back a lost profile",
+        "columns": {
+          "opened_at": "Begun on",
+          "opened_check": "First check",
+          "objected_at": "Objection on",
+          "approved_at": "Approved on",
+          "approved_check": "Second check",
+          "finished_at": "Finished on",
+          "dropped_at": "Refused on"
+        },
+        "words": {
+          "opened_check": {
+            "old_contact": "an answer from the e-mail or phone in the profile",
+            "knows_account": "answers to questions about the profile",
+            "seen": "one of our team knows the person or has met them"
+          },
+          "approved_check": {
+            "old_contact": "an answer from the e-mail or phone in the profile",
+            "knows_account": "answers to questions about the profile",
+            "seen": "one of our team knows the person or has met them"
+          }
+        }
+      },
+      "consent": {
+        "title": "Consents",
+        "columns": {
+          "given_at": "Given on",
+          "purpose": "For what",
+          "text_version": "Text",
+          "language": "Language",
+          "way": "How it was given"
+        },
+        "words": {
+          "purpose": {
+            "findable": "relatives finding you",
+            "recording": "a recording",
+            "photo": "a photo",
+            "news": "news by e-mail",
+            "analytics": "statistics about the site"
+          },
+          "language": {
+            "bg": "Bulgarian",
+            "en": "English"
+          },
+          "way": {
+            "tap": "on the site",
+            "spoken": "aloud",
+            "signed": "with a signature"
+          }
+        }
+      },
+      "consent_withdrawal": {
+        "title": "Consent taken back",
+        "columns": {
+          "withdrawn_at": "Taken back on",
+          "way": "How it was taken back"
+        },
+        "words": {
+          "way": {
+            "account": "from the profile",
+            "code": "with a code",
+            "telephone": "by phone",
+            "leaving": "by deleting the profile"
+          }
+        }
+      },
+      "news_reader": {
+        "title": "News by e-mail",
+        "columns": {
+          "email": "E-mail for the news"
+        }
+      },
+      "contact_message": {
+        "title": "Messages to us",
+        "columns": {
+          "created_at": "Sent on",
+          "name": "Name",
+          "email": "E-mail for the answer",
+          "text": "Message",
+          "language": "Language",
+          "handed_over_at": "Handed to the team on",
+          "acknowledged_at": "Confirmed on"
+        },
+        "words": {
+          "language": {
+            "bg": "Bulgarian",
+            "en": "English"
+          }
+        }
+      },
+      "extra_allowance": {
+        "title": "Additional room",
+        "columns": {
+          "granted_at": "Given on",
+          "kind": "For what",
+          "amount": "How much",
+          "until": "Until"
+        },
+        "words": {
+          "kind": {
+            "trees": "family trees",
+            "gigabytes": "gigabytes"
+          }
+        }
+      },
+      "role_grant": {
+        "title": "Roles",
+        "columns": {
+          "granted_at": "Given on",
+          "role": "Role",
+          "settlement": "For which settlement",
+          "ended_at": "Ended on"
+        },
+        "words": {
+          "role": {
+            "trusted": "trusted contributor",
+            "steward": "steward of a settlement",
+            "moderator": "moderator",
+            "admin": "administrator"
+          }
+        }
+      },
+      "departure": {
+        "title": "Deleting the profile",
+        "columns": {
+          "due_at": "We delete it on"
+        }
+      },
+      "audit_log": {
+        "title": "Recorded actions",
+        "columns": {
+          "created_at": "When",
+          "action": "What"
+        },
+        "words": {
+          "action": {
+            "copy": "a copy of the data"
+          }
+        }
+      }
+    }
   }
 }

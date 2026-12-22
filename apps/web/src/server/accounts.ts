@@ -57,6 +57,7 @@ export const wishForContact = withTools(accounts.wishForContact);
 export const changeContact = withTools(accounts.changeContact);
 export const removeContact = withTools(accounts.removeContact);
 export const changePassword = withTools(accounts.changePassword);
+export const copyOwn = withTools(accounts.copyOwn);
 export const leave = withTools(accounts.leave);
 export const stay = withTools(accounts.stay);
 export const startApp = withTools(accounts.startApp);

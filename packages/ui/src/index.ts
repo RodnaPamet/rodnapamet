@@ -29,7 +29,8 @@ export {
   Alert,
 } from './components/Form.tsx';
 export { Header } from './components/Header.tsx';
-export { Facts, Rows, Table, Pager, type Row } from './components/Lists.tsx';
+export { Facts, Fold } from './components/Facts.tsx';
+export { Rows, Table, Pager, type Row } from './components/Lists.tsx';
 export { Parchment, Lead } from './components/Parchment.tsx';
 export { PhotoSection } from './components/PhotoSection.tsx';
 export { LargeTextSwitch, ToolLink } from './components/ReadingTools.tsx';

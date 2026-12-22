@@ -10,7 +10,8 @@ import { Choices } from './Choices.tsx';
 import { Dialog } from './Dialog.tsx';
 import { FamilyTree } from './FamilyTree.tsx';
 import { FileField, RibbonLink, SelectField, TextArea } from './Form.tsx';
-import { Facts, Pager, Rows, Table } from './Lists.tsx';
+import { Facts, Fold } from './Facts.tsx';
+import { Pager, Rows, Table } from './Lists.tsx';
 import { Slip } from './Slip.tsx';
 import { Invitation, Loading, Notice } from './States.tsx';
 import { TextButton } from './TextButton.tsx';
@@ -60,6 +61,12 @@ describe('every state can be used without seeing it', () => {
     ],
     ['Slip', <Slip label="Моята част" links={[{ href: '/a', text: 'Архив' }]} here="/a" key="_" />],
     ['Facts', <Facts facts={[{ name: 'Година', value: '1932' }]} key="_" />],
+    [
+      'Fold',
+      <Fold title="Влизания" key="_">
+        Днес
+      </Fold>,
+    ],
     ['Rows', <Rows label="Села" rows={[{ href: '/1', name: 'Горно Примерово' }]} key="_" />],
     [
       'Table',

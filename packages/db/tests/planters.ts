@@ -224,3 +224,8 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
     );
   },
 };
+
+/** Something of this member in every table. What needs another table comes first and brings it along. */
+export async function plantEverywhere(db: TestDatabase, member: Member): Promise<void> {
+  for (const plant of Object.values(PLANTERS).toReversed()) await plant(db, member);
+}
