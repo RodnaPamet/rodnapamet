@@ -37,8 +37,9 @@ const config: NextConfig = {
     qualities: [55, 75],
     // Making one takes a second or two, so each is kept for a month.
     minimumCacheTTL: 31 * 24 * 60 * 60,
-    // The widths of screens. Above the last one a photograph only becomes heavier, not better.
-    deviceSizes: [640, 828, 1080, 1200, 1440, 1920, 2560],
+    // The widths of screens, and 2048 for what is 1000 wide on a sharp one. Above the last one a
+    // photograph only becomes heavier, not better.
+    deviceSizes: [640, 828, 1080, 1200, 1440, 1920, 2048, 2560],
     remotePatterns: PHOTOGRAPHS.map((photograph) => new URL(photograph)),
   },
 };

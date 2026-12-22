@@ -9,8 +9,9 @@
   flex-wrap: wrap;
   gap: 8px 14px;
   padding: 10px 14px;
-  background: var(--rp-colour-green-cloth) url('../../assets/textures/green-cloth.webp') 0 0 / 540px
-    94px;
+  background-image:
+    url('../../assets/textures/green-cloth.webp'), linear-gradient(var(--rp-colour-green-cloth) 0 0);
+  background-size: 540px 94px;
 }
 
 .tools::after,
@@ -92,8 +93,9 @@
 .hem {
   position: relative;
   height: 24px;
-  background: var(--rp-colour-red-cloth) url('../../assets/textures/red-cloth.webp') 0 0 / 540px
-    88px;
+  background-image:
+    url('../../assets/textures/red-cloth.webp'), linear-gradient(var(--rp-colour-red-cloth) 0 0);
+  background-size: 540px 88px;
 }
 
 .hem::before {
