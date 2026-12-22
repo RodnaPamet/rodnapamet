@@ -3,7 +3,7 @@ export type SessionKind = 'web' | 'app';
 
 /**
  * How many days somebody stays signed in: "idle" without coming back, and "longest" in any case. Many of
- * our members are old and seldom come. Whatever could do harm asks for the password again (step 3.2).
+ * our members are old and seldom come. Whatever could do harm asks them to sign in again first: see FRESH_MINUTES.
  */
 export const SESSION_DAYS: Readonly<
   Record<SessionKind, { readonly idle: number; readonly longest: number }>
@@ -11,6 +11,15 @@ export const SESSION_DAYS: Readonly<
   web: { idle: 30, longest: 180 },
   app: { idle: 90, longest: 365 },
 };
+
+/**
+ * For how many minutes after signing in somebody may do what could cost them their account. A telephone
+ * that was left on a table is signed in too.
+ */
+export const FRESH_MINUTES = 15;
+
+/** For how many days a changed account can be taken back with the old address. */
+export const TAKE_BACK_DAYS = 7;
 
 /** More devices than anybody has. When one more signs in, the one that was idle for longest is out. */
 export const MOST_SESSIONS = 50;

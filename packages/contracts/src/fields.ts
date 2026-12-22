@@ -30,6 +30,17 @@ export const mobileNumber = () =>
     .overwrite((text) => bulgarianMobile(text) ?? '')
     .refine((number) => number !== '');
 
+/** One that somebody chooses. The server also refuses those that are easy to guess. */
+export const newPassword = () => z.string().min(PASSWORD_LENGTH.min).max(PASSWORD_LENGTH.max);
+
+/** From a text message or a letter. Telephones show it in two groups, and so do people type it. */
+export const shortCode = () =>
+  z
+    .string()
+    .max(20)
+    .overwrite((text) => text.replaceAll(/\s/gu, ''))
+    .regex(new RegExp(`^\\d{${ACCOUNT_LIMITS.code}}$`, 'u'));
+
 /** Something short that somebody writes, such as a name. */
 export const line = (longest: number) =>
   z.string().trim().max(longest).regex(LINE).refine(withoutEgn);

@@ -68,7 +68,8 @@ export function ArrivalForm({
     const answer = visit ? await ask('POST', to.arrive, visit) : { outcome: 'gone' as const };
     if (answer.outcome !== 'done') {
       // A visit counts once, so there is nothing here that somebody could try again.
-      setState(answer.outcome === 'tooMany' ? 'tooMany' : 'gone');
+      const { outcome } = answer;
+      setState(outcome === 'tooMany' || outcome === 'taken' ? outcome : 'gone');
       return;
     }
     const { letter: sent } = answer.body as ProviderAnswer;

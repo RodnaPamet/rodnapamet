@@ -1,0 +1,69 @@
+import { z } from 'zod';
+import { defineContract } from './contract.ts';
+import { emailAddress, mobileNumber, newPassword, shortCode } from './fields.ts';
+
+const done = z.object({});
+/** Made by the sender. The same request sent again, after an answer got lost, counts once. */
+const id = z.uuid();
+const kind = z.enum(['email', 'phone']);
+
+/*
+ * Whatever changes with what somebody signs in needs a session that has just begun. Otherwise the answer
+ * is "sign_in_again". The old address hears of each change, and with it the account can be taken back.
+ */
+
+export const getAccount = defineContract({
+  method: 'GET',
+  path: '/api/v1/account',
+  summary: 'With what you sign in',
+  response: z.object({
+    email: z.string().nullable(),
+    phone: z.string().nullable(),
+    hasPassword: z.boolean(),
+    /** Until when you may change them. Null if you have to sign in again first. */
+    canChangeUntil: z.iso.datetime().nullable(),
+  }),
+});
+
+export const askForContactCode = defineContract({
+  method: 'POST',
+  path: '/api/v1/account/contact-codes',
+  summary: 'Sends a code to an address or a telephone that you want to add, or to have instead',
+  // The answer does not tell that somebody else has it. Only whoever has the code finds out.
+  body: z.discriminatedUnion('kind', [
+    z.object({ id, kind: z.literal('email'), email: emailAddress() }),
+    z.object({ id, kind: z.literal('phone'), phone: mobileNumber() }),
+  ]),
+  response: z.object({ id }),
+  status: 202,
+});
+
+export const changeContact = defineContract({
+  method: 'PUT',
+  path: '/api/v1/account/contact',
+  summary: 'Adds the address or the telephone to which the code went, in place of the old one',
+  body: z.object({ id, code: shortCode() }),
+  response: done,
+});
+
+export const removeContact = defineContract({
+  method: 'DELETE',
+  path: '/api/v1/account/contacts/{kind}',
+  summary:
+    'Removes the address, together with the password, or the telephone. One of them must stay',
+  params: z.object({ kind }),
+  response: done,
+});
+
+export const changePassword = defineContract({
+  method: 'PUT',
+  path: '/api/v1/account/password',
+  summary: 'Sets the password, and signs all your other devices out',
+  body: z.object({ password: newPassword() }),
+  response: done,
+});
+
+export type OwnAccount = z.output<typeof getAccount.response>;
+export type ContactKind = z.output<typeof kind>;
+export type ContactWish = z.output<typeof askForContactCode.body>;
+export type ContactCode = z.output<typeof changeContact.body>;

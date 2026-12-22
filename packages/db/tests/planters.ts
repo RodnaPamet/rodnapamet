@@ -78,6 +78,22 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       ['103547991597142817347', member.id],
     );
   },
+  contact_code: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO contact_code (id, created_at, member_id, phone)
+       VALUES ($1, now(), $2, '+359881234567')`,
+      [randomUUID(), member.id],
+    );
+  },
+  former_contact: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO former_contact (id, created_at, member_id, phone, changed, until)
+       VALUES ($1, now(), $2, '+359881234567', 'phone', now() + interval '1 week')`,
+      [randomUUID(), member.id],
+    );
+  },
   identity_code: (db, { id }) =>
     db.admin.query(
       `INSERT INTO identity_code (id, created_at, provider, subject, email, language)

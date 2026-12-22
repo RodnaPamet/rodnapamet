@@ -19,6 +19,7 @@ export const PAGES = {
   'new-password': { bg: `/nova-tayna-duma${LINK}`, en: `/en/new-password${LINK}` },
   arrival: { bg: `/vhod-s-profil${VISIT}`, en: `/en/sign-in-with-profile${VISIT}` },
   profile: { bg: '/moyat-profil', en: '/en/my-profile' },
+  ways: { bg: '/moyat-profil/vhod', en: '/en/my-profile/sign-in' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
@@ -48,6 +49,14 @@ export const DEVICES = [
   lastUsedAt: '2026-12-20T10:00:00.000Z',
 }));
 
+/** With what they sign in, a moment after they have done so. */
+export const ACCOUNT = {
+  email: 'rada@example.com',
+  phone: null,
+  hasPassword: true,
+  canChangeUntil: '2026-12-22T07:10:00.000Z',
+};
+
 /** Goes to somebody whose mailbox is not at Google. */
 export const LETTER = { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6d', email: 'rada@example.com' };
 
@@ -75,6 +84,7 @@ export const test = plain.extend({
     );
 
     await page.route('/api/v1/sessions', (route) => route.fulfill({ json: { sessions: DEVICES } }));
+    await page.route('/api/v1/account', (route) => route.fulfill({ json: ACCOUNT }));
     await page.route('/api/v1/provider-visits/confirmations', (route) =>
       route.fulfill({ json: { letter: LETTER } }),
     );

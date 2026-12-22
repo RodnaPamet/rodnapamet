@@ -101,6 +101,22 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'A telephone number that somebody gave to sign in. Gone when the code is used, or after a day.',
   },
+  contact_code: {
+    personal: true,
+    member: 'member_id',
+    exported: false,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'An address or a telephone that the member wants to add. Gone when the code is used, or after a day.',
+  },
+  former_contact: {
+    personal: true,
+    member: 'member_id',
+    exported: true,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'The address and the telephone before a change, so that a stolen account can be taken back. Gone after eight days.',
+  },
   identity_code: {
     personal: true,
     member: 'email',

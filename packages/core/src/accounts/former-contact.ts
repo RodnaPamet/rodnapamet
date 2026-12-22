@@ -1,0 +1,161 @@
+import { randomUUID } from 'node:crypto';
+import { Refusal, type ContactKind } from '@rodnapamet/contracts';
+import {
+  emit,
+  holdMember,
+  type Contact,
+  type HeldMember,
+  type SystemTransaction,
+} from '@rodnapamet/db';
+import { TAKE_BACK_DAYS } from '@rodnapamet/domain';
+
+/*
+ * With what a member signed in before the last changes. For a few days it still gives the account back
+ * to whoever has the old mailbox, and nobody else can open an account with it.
+ */
+
+/** Of several changes the first one counts: whoever had the address before a thief is not the thief. */
+const claim = (email: string, now: Date) =>
+  ({
+    where: { email, until: { gt: now } },
+    orderBy: { createdAt: 'asc' },
+  }) as const;
+
+/** Gives a member another address or telephone in place of the old one. */
+export async function replaceContact(
+  tx: SystemTransaction,
+  before: HeldMember,
+  contact: Contact,
+  now: Date,
+): Promise<void> {
+  const { id: memberId, ...current } = before;
+  const isAddress = 'email' in contact;
+  if (isAddress ? contact.email === current.email : contact.phone === current.phone) return;
+  // Two members who add the same one at the same moment both get past this. Then the table stops the
+  // second one, who tries again and is refused here.
+  if ((await tx.member.count({ where: contact })) > 0) throw new Refusal('conflict');
+  await tx.member.update({ where: { id: memberId }, data: contact });
+  await refuseReserved(tx, contact, memberId, now);
+  const isOld = isAddress && (await isOldAddress(tx, memberId, contact.email, now));
+  await remember(tx, before, isAddress ? 'email' : 'phone', { now, isOver: isOld });
+}
+
+/** Takes the address or the telephone from a member. The other one stays. */
+export async function dropContact(
+  tx: SystemTransaction,
+  before: HeldMember,
+  kind: ContactKind,
+  now: Date,
+): Promise<void> {
+  if (before[kind] === null) return;
+  if (before[kind === 'email' ? 'phone' : 'email'] === null) throw new Refusal('conflict');
+  await tx.member.update({
+    where: { id: before.id },
+    data: kind === 'email' ? { email: null } : { phone: null },
+  });
+  await remember(tx, before, kind, { now, isOver: false });
+}
+
+/**
+ * When members put their old address back, whoever has the one in between must not be able to take the
+ * account from them in turn.
+ */
+async function isOldAddress(tx: SystemTransaction, memberId: string, email: string, now: Date) {
+  const { where, orderBy } = claim(email, now);
+  const old = await tx.formerContact.findFirst({ where: { ...where, memberId }, orderBy });
+  if (!old) return false;
+  await tx.formerContact.deleteMany({
+    where: { memberId, email: { not: email }, createdAt: { gte: old.createdAt } },
+  });
+  return true;
+}
+
+/** Keeps with what the member signed in before, and lets the worker tell them there. */
+async function remember(
+  tx: SystemTransaction,
+  { id: memberId, email, phone }: HeldMember,
+  changed: ContactKind,
+  /** It is over at once if the account must not go back to what stands here. */
+  { now, isOver }: { readonly now: Date; readonly isOver: boolean },
+): Promise<void> {
+  const id = randomUUID();
+  const until = isOver ? now : new Date(now.getTime() + TAKE_BACK_DAYS * 86_400_000);
+  await tx.formerContact.create({
+    data: { id, createdAt: now, memberId, email, phone, changed, until },
+  });
+  await emit(tx, { name: 'contact.changed', about: id });
+}
+
+/**
+ * Refuses an address or a telephone that another member had until a few days ago. They may take their
+ * account back, and need it for that. Call it after you have given it to somebody: a change that comes
+ * at the same moment is over by then, and we see it.
+ */
+export async function refuseReserved(
+  tx: SystemTransaction,
+  contact: Contact,
+  memberId: string,
+  now: Date,
+): Promise<void> {
+  const others = await tx.formerContact.count({
+    where: { ...contact, memberId: { not: memberId }, until: { gt: now } },
+  });
+  if (others > 0) throw new Refusal('conflict');
+}
+
+/** Whose address or telephone this is, now that it has been proved and given to whoever had none. */
+export async function holdOwner(
+  tx: SystemTransaction,
+  contact: Contact,
+  now: Date,
+): Promise<HeldMember> {
+  const member = await holdMember(tx, contact);
+  // Somebody has changed it a moment ago.
+  if (!member) throw new Refusal('conflict');
+  await refuseReserved(tx, contact, member.id, now);
+  return member;
+}
+
+/** The member whose mailbox this is, or was until a few days ago. */
+export async function holdMemberOf(
+  tx: SystemTransaction,
+  email: string,
+  now: Date,
+): Promise<HeldMember> {
+  const old = await tx.formerContact.findFirst(claim(email, now));
+  const member = await holdMember(tx, old ? { id: old.memberId } : { email });
+  if (!member) throw new Refusal('not_found');
+  return member;
+}
+
+/**
+ * Makes everything as it was when the member still signed in with this address, if somebody has changed
+ * it in the last days. The caller has made sure that the mailbox is theirs. What was added since then
+ * goes too, because it could be a back door.
+ */
+export async function takeBack(
+  tx: SystemTransaction,
+  { id: memberId, ...current }: HeldMember,
+  email: string,
+  now: Date,
+): Promise<void> {
+  const { where, orderBy } = claim(email, now);
+  const old = await tx.formerContact.findFirst({ where: { ...where, memberId }, orderBy });
+  if (!old) {
+    // The member may have put another address back while we waited.
+    if (current.email !== email) throw new Refusal('not_found');
+    return;
+  }
+  const since = { memberId, createdAt: { gte: old.createdAt } };
+  await tx.formerContact.deleteMany({ where: since });
+  await tx.outsideIdentity.deleteMany({ where: since });
+  const { phone } = old;
+  await tx.member.update({ where: { id: memberId }, data: { email, phone } });
+  const dropped = {
+    id: memberId,
+    email: current.email === email ? null : current.email,
+    phone: current.phone === phone ? null : current.phone,
+  };
+  if (dropped.email === null && dropped.phone === null) return;
+  await remember(tx, dropped, dropped.email === null ? 'phone' : 'email', { now, isOver: true });
+}

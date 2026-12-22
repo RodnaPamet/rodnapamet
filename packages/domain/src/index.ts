@@ -1,6 +1,13 @@
 export { CODE_MINUTES } from './accounts/code.ts';
 export { isGuessable, PASSWORD_LENGTH } from './accounts/password.ts';
-export { deviceOf, MOST_SESSIONS, SESSION_DAYS, type SessionKind } from './accounts/session.ts';
+export {
+  deviceOf,
+  FRESH_MINUTES,
+  MOST_SESSIONS,
+  SESSION_DAYS,
+  TAKE_BACK_DAYS,
+  type SessionKind,
+} from './accounts/session.ts';
 export { isEmailAddress } from './mail/address.ts';
 export { familyNameFor, patronymicOf, type Sex } from './names/forms.ts';
 export { bulgarianMobile } from './phone/number.ts';

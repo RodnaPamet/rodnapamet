@@ -200,7 +200,7 @@
     "title": "Personal data",
     "only": "The site collects personal data only if you write to us or make a profile.",
     "contact": "From the page \"<link>Write to us</link>\" we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering people who write to us (Article 6(1)(f) of the General Data Protection Regulation).",
-    "account": "For your profile we keep your e-mail, the language in which we write to you, and a fingerprint of your password. Nobody can read the password from the fingerprint, not even we. If you sign in by phone, we keep its number instead of an e-mail and a password. We need the e-mail or the number so that you can sign in, and to send you letters and codes for your profile. If you do not confirm that it is yours, there is no profile, and we delete what was entered within two days. The legal basis is the contract between us under which we keep your profile (Article 6(1)(b) of the General Data Protection Regulation).",
+    "account": "For your profile we keep the e-mail or the phone number with which you sign in, the language in which we write to you, and a fingerprint of your password. Nobody can read the password from the fingerprint, not even we. We also send letters and codes for your profile there. If you change or remove one of them, we keep the old one for {days} more days, so that you can take your profile back. We delete an unconfirmed profile within two days. The legal basis is the contract between us under which we keep your profile (Article 6(1)(b) of the General Data Protection Regulation).",
     "devices": "For each device on which you are signed in, we keep when you signed in, when it was last used, and what its browser and system are called, for example \"Firefox, Windows\". So you can recognise them and sign out there. We delete this when you sign out, after 30 days without use, and after 180 days at the latest.",
     "counting": "To protect the site from abuse, we count the messages and the attempts to sign in from each network address, with each e-mail and with each telephone number. This counter does not hold the addresses and numbers themselves, only a code that tells nothing without our key. We delete it within two days.",
     "cookies": "The site does not track visitors. It sets two cookies, and only when you sign in. Without the first it could not recognise you. The second is a code by which it remembers for a year that somebody has signed in from here, so that a stranger who guesses your password does not get in your way. Whether you chose large text and whether you are signed in is also noted by your browser, only for itself.",
@@ -225,6 +225,7 @@
     "sentTo": "The letter is on its way to",
     "otherAddress": "The address is wrong",
     "notYou": "The e-mail or the password is not right. Try again, or ask for a <forgotten>new password</forgotten>.",
+    "taken": "Until recently this address belonged to another profile, so nobody can sign in with it yet. If the profile is yours, get it back with a <forgotten>new password</forgotten>. If you want a new profile, try again in {days} days.",
     "tooMany": "There were too many attempts. Try again in an hour.",
     "failed": "Something went wrong, and it did not work. Try again, or write to {email}.",
     "noLink": "This page opens with the link from the letter that we sent you. Find it in your mailbox and follow the link in it.",
@@ -264,6 +265,11 @@
       "done": "The new password is ready. <door>Sign in with it</door>.",
       "gone": "This link has been used already or is too old. Ask for a <forgotten>new link</forgotten>."
     },
+    "change": {
+      "title": "New password",
+      "how": "You will need to sign in again on your other devices.",
+      "done": "Done. The new password is chosen."
+    },
     "phone": {
       "title": "Sign in by phone",
       "how": "Enter the number of your mobile phone. We will send you a text message with a code, and you sign in with it: no e-mail and no password. If you do not have a profile yet, it opens by itself.",
@@ -276,6 +282,7 @@
       "sentAgain": "We have sent you a new code. Enter this one, not the one before.",
       "otherNumber": "The number is wrong",
       "gone": "This code does not work any more. Ask for a new one.",
+      "taken": "Until recently this number belonged to another profile, so nobody can sign in with it yet. If the profile is yours, write to {email}. If you want a new profile, try again in {days} days.",
       "tooMany": "There were too many attempts. Try again later, and if it does not work tomorrow either, write to {email}."
     },
     "arrival": {
@@ -288,7 +295,7 @@
   "profile": {
     "title": "My profile",
     "welcome": "We are glad to have you with us.",
-    "about": "You are signed in on these devices. If you do not recognise one of them, sign out there. If you sign in with a password, choose a <forgotten>new one</forgotten>.",
+    "about": "You are signed in on these devices. If you do not recognise one of them, sign out there and choose a new password in <ways>Ways to sign in</ways>.",
     "noScript": "This page works only with JavaScript. If you need help, write to {email}.",
     "devices": {
       "loading": "Looking for your devices…",
@@ -304,6 +311,42 @@
       "signOut": "Sign out",
       "ended": "Done. You are no longer signed in there.",
       "failed": "It did not work. Try again."
+    }
+  },
+  "ways": {
+    "title": "Ways to sign in",
+    "about": "You sign in to your profile with these. If there are two, one of them helps you when you lose the other.",
+    "back": "My profile",
+    "loading": "Looking for your details…",
+    "notLoaded": "We could not find your details.",
+    "none": "None",
+    "chosen": "Chosen",
+    "needsEmail": "Only together with an e-mail",
+    "change": "Change",
+    "add": "Add",
+    "remove": "Remove",
+    "close": "Close",
+    "signInAgain": "Sign in again",
+    "signInAgainHow": "To change something here, sign in again first. This protects your profile if a device was left open. After that you have {minutes} minutes.",
+    "email": {
+      "title": "New e-mail",
+      "how": "We will send a code to this address, to be sure that it is yours.",
+      "old": "We will tell the old address that it has been changed. For {days} days you can get your profile back from there, if it was not you.",
+      "taken": "This address belongs to another profile, or did until recently. If that one is yours too, write to {email}.",
+      "done": "Done. You now sign in with this e-mail.",
+      "removeTitle": "Without an e-mail",
+      "removeHow": "The e-mail and the password will be removed. You will sign in only with your phone.",
+      "removed": "Done. The e-mail is removed."
+    },
+    "phone": {
+      "title": "New phone",
+      "how": "We will send a text message with a code to this number, to be sure that it is yours.",
+      "old": "We will tell the old number that it has been changed.",
+      "taken": "This number belongs to another profile, or did until recently. If that one is yours too, write to {email}.",
+      "done": "Done. You can now sign in with this phone.",
+      "removeTitle": "Without a phone",
+      "removeHow": "The number will be removed. You will sign in only with your e-mail.",
+      "removed": "Done. The phone is removed."
     }
   },
   "notFound": {

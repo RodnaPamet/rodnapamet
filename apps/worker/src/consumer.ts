@@ -1,9 +1,11 @@
 import {
   answerProof,
+  sendContactCode,
   sendIdentityCode,
+  tellOfNewContact,
   tellOfNewPassword,
 } from '@rodnapamet/core/accounts/letters';
-import { sendPhoneCode } from '@rodnapamet/core/accounts/texts';
+import { sendPhoneCode, textContactCode, textOfNewContact } from '@rodnapamet/core/accounts/texts';
 import type { Clock } from '@rodnapamet/core/clock';
 import { acknowledge, handOver } from '@rodnapamet/core/contact';
 import type { FileStore } from '@rodnapamet/core/files';
@@ -74,5 +76,26 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'send-identity-code',
     events: ['identity_code.asked'],
     handle: ({ about }, context) => sendIdentityCode(about, context),
+  },
+  // A letter and a text message each, so that one still arrives when the other cannot be sent.
+  {
+    name: 'send-contact-code',
+    events: ['contact_code.asked'],
+    handle: ({ about }, context) => sendContactCode(about, context),
+  },
+  {
+    name: 'text-contact-code',
+    events: ['contact_code.asked'],
+    handle: ({ about }, context) => textContactCode(about, context),
+  },
+  {
+    name: 'tell-of-new-contact',
+    events: ['contact.changed'],
+    handle: ({ about }, context) => tellOfNewContact(about, context),
+  },
+  {
+    name: 'text-of-new-contact',
+    events: ['contact.changed'],
+    handle: ({ about }, context) => textOfNewContact(about, context),
   },
 ];

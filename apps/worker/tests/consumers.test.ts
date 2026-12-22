@@ -12,7 +12,7 @@ import {
 import { receiveContactMessage } from '@rodnapamet/core/contact';
 import { openProviders } from '@rodnapamet/core/providers';
 import { memoryPost, memorySms, testProviders } from '@rodnapamet/core/testing';
-import { emit, type DeliveredEvent } from '@rodnapamet/db';
+import { emit, type Contact, type DeliveredEvent } from '@rodnapamet/db';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { VISITOR } from '@rodnapamet/domain';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -53,7 +53,34 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
     );
     return example(id);
   },
+  'send-contact-code': async (db) => example(await contactCode(db, { email: 'b@example.org' })),
+  'text-contact-code': async (db) => example(await contactCode(db, { phone: '+359881234567' })),
+  'tell-of-new-contact': async (db) => example(await formerContact(db)),
+  'text-of-new-contact': async (db) => example(await formerContact(db)),
 };
+
+async function contactCode(db: TestDatabase, contact: Contact) {
+  const memberId = await memberWithNewPassword(db);
+  const id = randomUUID();
+  const createdAt = testTools().clock.now();
+  await db.withViewer({ kind: 'member', id: memberId }, (tx) =>
+    tx.contactCode.createMany({ data: { id, memberId, createdAt, ...contact } }),
+  );
+  return id;
+}
+
+async function formerContact(db: TestDatabase) {
+  const memberId = await memberWithNewPassword(db);
+  const id = randomUUID();
+  const createdAt = testTools().clock.now();
+  const before = { email: 'ana@example.org', phone: '+359881234567' };
+  await db.withSystem('Prepare a test', (tx) =>
+    tx.formerContact.create({
+      data: { id, memberId, createdAt, until: createdAt, changed: 'phone', ...before },
+    }),
+  );
+  return id;
+}
 
 async function memberWithNewPassword(db: TestDatabase) {
   const id = randomUUID();

@@ -24,7 +24,7 @@ We would have switched off or replaced most of it, and then followed the repairs
 ## Decision
 
 - **Rules, use cases and tables are ours**, in the usual places: `packages/domain/src/accounts`,
-  `packages/core/src/accounts` and seven tables.
+  `packages/core/src/accounts` and nine tables.
 - **Cryptography is not.** Argon2id, HMAC and random numbers come from Node. What Google, Apple and passkeys
   need will come from small libraries for exactly that (`jose`, `@simplewebauthn/server`).
 - **An address is proved before there is an account.** Until then only a wish is kept, for a day. The link in
@@ -69,6 +69,16 @@ We would have switched off or replaced most of it, and then followed the repairs
     them 25 guesses a day out of a million. The whole site sends 60 an hour, because each costs money and strangers
     could make us pay for thousands.
   - Only Bulgarian mobile numbers get one. The number is checked before it leaves the browser.
+- **Members change what they sign in with only shortly after a sign-in**, on the page "Начини за вход" (step
+  3.2). Whoever finds an open computer cannot take the account with it.
+  - A sign-in counts for 15 minutes. After that the page asks for a new one, and any way in is good for it.
+  - A new address or number has to be proved with a code first. The last way in cannot be removed.
+  - The old address or number hears of every change at once.
+  - For 7 days the old address gives everything back: a new password from there puts the old address and the
+    old telephone back, takes away what came later, and ends every session. Of several changes the first one
+    counts, because whoever had the address before a thief is not the thief.
+  - Until those days are over nobody else can use the old address or number for an account. The page says so,
+    and only to whoever has just proved that it is theirs.
 - **Google and Apple only tell us who somebody is.** We ask them for an address and nothing else, and keep
   no key to anything there. What they say counts after `jose` has checked its signature against their keys,
   for whom it is, its age and that it belongs to this visit.
@@ -106,13 +116,20 @@ We would have switched off or replaced most of it, and then followed the repairs
 - A test site is behind a password that browsers send in the same header as an app its token. The app will
   need another way through that wall (phase 7).
 - A text message is the weakest of our ways in: numbers are moved to another card by deceit, and are given to
-  somebody else years after their owner left them. Step 3.2 has to ask for more before anything that does harm,
-  and has to let nobody inherit an account together with a number.
+  somebody else years after their owner left them. A later part of step 3.2 has to let nobody inherit an
+  account together with a number.
 - A stranger can use up the five codes of somebody else's telephone for a few seconds of work. A member then
   waits until the next day, unless this browser is known. Nobody's telephone rings more than five times for
   strangers.
-- An e-mail and a telephone are two accounts for now, even for the same person. Step 3.2 lets a member add the
-  other one, after proving it.
+- Somebody who once signed up with an e-mail and once with a telephone has two accounts. The page "Начини за
+  вход" adds the other one only as long as it has no account of its own. Two accounts can not be joined yet.
+- Whoever still has the old mailbox can take the account back for 7 days, also after a change that the member
+  wanted. We accept that: such a change is rare, and a stolen account is worse.
+- Members with only a telephone cannot take anything back by themselves, because a number can be stolen as
+  easily as it was changed. They write to our team. The last part of step 3.2 says what the team may do.
+- The page does not ask for the old password before it takes a new one, because some members have none. The
+  fresh sign-in takes its place. Step 3H notes this at point 6.2.3 of the ASVS.
+- A new address or number leaves other devices signed in. Only a new password signs them out.
 - Nobody can go to Google or Apple yet. That needs an account of ours at each, and the buttons in "Вход" and
   "Бъди" with the logos and the look that both prescribe. They come together, with a sentence on the page
   "Лични данни". Until then our API answers that this way in is not open.

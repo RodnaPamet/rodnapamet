@@ -1,5 +1,5 @@
 import { expect, type Page, type Request } from '@playwright/test';
-import { LETTER, open, PAGES, test } from './site.ts';
+import { ACCOUNT, LETTER, open, PAGES, test } from './site.ts';
 import { obstacles } from './tools.ts';
 
 const EMAIL = 'rada@example.com';
@@ -159,4 +159,42 @@ test('a page for a letter that is opened without its link has no obstacles', asy
   await expect(page.getByRole('alert').filter({ hasText: 'връзката' })).toBeVisible();
   await expect(page.getByRole('main').getByRole('form')).toHaveCount(0);
   expect(await obstacles(page)).toEqual([]);
+});
+
+test('somebody changes their address with a code from the new one', async ({ page }) => {
+  const wishes = await answer(page, 'POST', '/account/contact-codes', 202);
+  const changes = await answer(page, 'PUT', '/account/contact', 200);
+  await open(page, PAGES.profile.bg);
+  await page.getByRole('main').getByRole('link', { name: 'Начини за вход' }).click();
+  await expect(page).toHaveURL(PAGES.ways.bg);
+  await expect(page.getByRole('main')).toContainText(ACCOUNT.email);
+  await page.getByRole('button', { name: 'Смени: Имейл' }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('textbox', { name: 'Имейл' }).fill('rada@example.net');
+  expect(await obstacles(page)).toEqual([]);
+  await sheet.getByRole('textbox', { name: 'Имейл' }).press('Enter');
+  const code = sheet.getByLabel('Код от писмото');
+  await expect(code).toBeFocused();
+  await code.fill('012345');
+
+  await answer(page, 'GET', '/account', 200, { ...ACCOUNT, email: 'rada@example.net' });
+  await code.press('Enter');
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole('main')).toContainText('rada@example.net');
+  await expect(page.getByRole('status').filter({ hasText: 'Вече влизаш' })).toBeVisible();
+  const { id } = wishes[0]?.postDataJSON() as { id: string };
+  expect(changes[0]?.postDataJSON()).toEqual({ id, code: '012345' });
+  expect(await obstacles(page)).toEqual([]);
+});
+
+test('nothing can be changed long after the sign-in, before a new one', async ({ page }) => {
+  await answer(page, 'GET', '/account', 200, { ...ACCOUNT, canChangeUntil: null });
+  const ended = await answer(page, 'DELETE', '/sessions/current', 200);
+  await open(page, PAGES.ways.en);
+  await expect(page.getByRole('main')).toContainText(ACCOUNT.email);
+  await expect(page.getByRole('main').getByRole('button')).toHaveCount(1);
+  expect(await obstacles(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Sign in again' }).click();
+  await expect(form(page, 'Sign in')).toBeInViewport();
+  expect(ended).toHaveLength(1);
 });

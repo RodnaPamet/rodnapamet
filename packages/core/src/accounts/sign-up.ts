@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Refusal, type AccountWish, type LinkAndPassword } from '@rodnapamet/contracts';
+import { refuseReserved } from './former-contact.ts';
 import { hashPassword, isPassword } from './hash.ts';
 import { askForProof, openLink, useUp, type AccountTools } from './links.ts';
 import { refuseEasy, wrongPassword } from './password.ts';
@@ -36,6 +37,7 @@ export async function openAccount(
     // Of two letters to one address, the link that is used first opens the account.
     const { count } = await tx.member.createMany({ data: member, skipDuplicates: true });
     if (count === 0) throw new Refusal('not_found');
+    await refuseReserved(tx, { email }, memberId, now);
     await tx.password.createMany({ data: { memberId, hash, changedAt: now, toldAt: now } });
     return beginSession(tx, memberId, device, now);
   });

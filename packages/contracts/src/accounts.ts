@@ -2,30 +2,23 @@ import { MOST_SESSIONS, PASSWORD_LENGTH } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract, nextPage } from './contract.ts';
 import {
-  ACCOUNT_LIMITS,
   emailAddress,
   language,
   line,
   mobileNumber,
+  newPassword,
   provider,
+  shortCode,
   visitState,
 } from './fields.ts';
 
 const done = z.object({});
 /** Made by the sender. The same request sent again, after an answer got lost, counts once. */
 const id = z.uuid();
-/** One that somebody chooses. The server also refuses those that are easy to guess. */
-const newPassword = z.string().min(PASSWORD_LENGTH.min).max(PASSWORD_LENGTH.max);
 /** One that somebody already has. Rules for new ones may change, and old ones must go on working. */
 const password = z.string().min(1).max(PASSWORD_LENGTH.max);
 /** From the link in a letter. It stands behind the # of the address, which browsers send nowhere. */
 const linkToken = z.string().regex(/^[\w-]{64}$/u);
-/** From a text message or a letter. Telephones show it in two groups, and so do people type it. */
-const code = z
-  .string()
-  .max(20)
-  .overwrite((text) => text.replaceAll(/\s/gu, ''))
-  .regex(new RegExp(`^\\d{${ACCOUNT_LIMITS.code}}$`, 'u'));
 /** From Google or Apple. Only they know how it is made. */
 const visitCode = z.string().min(1).max(2000);
 /** What the telephone is called, for the list of devices. */
@@ -41,7 +34,7 @@ export const signUp = defineContract({
   method: 'POST',
   path: '/api/v1/sign-ups',
   summary: 'Asks for an account. A letter with a link follows',
-  body: z.object({ id, email: emailAddress(), password: newPassword, language: language() }),
+  body: z.object({ id, email: emailAddress(), password: newPassword(), language: language() }),
   response: z.object({ id }),
   status: 202,
 });
@@ -68,7 +61,7 @@ export const setNewPassword = defineContract({
   method: 'POST',
   path: '/api/v1/password-resets/confirmations',
   summary: 'Sets a new password with the link from the letter, and signs out everywhere',
-  body: z.object({ token: linkToken, password: newPassword }),
+  body: z.object({ token: linkToken, password: newPassword() }),
   response: done,
 });
 
@@ -103,7 +96,7 @@ export const signInWithCode = defineContract({
   method: 'POST',
   path: '/api/v1/phone-codes/confirmations',
   summary: 'Signs this browser in with the code, and opens an account if the number has none',
-  body: z.object({ id, code }),
+  body: z.object({ id, code: shortCode() }),
   response: done,
   status: 201,
 });
@@ -112,7 +105,7 @@ export const signInWithCodeInApp = defineContract({
   method: 'POST',
   path: '/api/v1/app-sessions/with-code',
   summary: 'Signs a telephone in with the code, and opens an account if the number has none',
-  body: z.object({ id, code, device }),
+  body: z.object({ id, code: shortCode(), device }),
   response: z.object({ token: z.string() }),
   status: 201,
 });
@@ -160,7 +153,7 @@ export const signInWithMailedCode = defineContract({
   method: 'POST',
   path: '/api/v1/provider-visits/codes',
   summary: 'Signs this browser in with the code from the letter that follows some visits',
-  body: z.object({ id, code }),
+  body: z.object({ id, code: shortCode() }),
   response: done,
   status: 201,
 });
