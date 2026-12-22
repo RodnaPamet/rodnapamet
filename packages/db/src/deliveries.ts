@@ -64,6 +64,8 @@ export interface Deliveries {
 const EVENTS_AT_ONCE = 500;
 /** How long delivered events stay, to find out what happened when something looks wrong. */
 const DAYS_KEPT = 7;
+/** How long messages from the form stay, in case the letter with one gets lost. Visitors are told. */
+const MESSAGE_DAYS = 30;
 
 export function openDeliveries(system: PrismaClient): Deliveries {
   /** Says when it may be taken again, by the clock of the database, which all workers share. */
@@ -153,9 +155,12 @@ export function openDeliveries(system: PrismaClient): Deliveries {
 
     tidy: async () => {
       const now = new Date();
-      const old = new Date(now.getTime() - DAYS_KEPT * 86_400_000);
+      const before = (days: number) => new Date(now.getTime() - days * 86_400_000);
       await system.outboxEvent.deleteMany({
-        where: { deliveredAt: { lt: old }, deliveries: { none: {} } },
+        where: { deliveredAt: { lt: before(DAYS_KEPT) }, deliveries: { none: {} } },
+      });
+      await system.contactMessage.deleteMany({
+        where: { createdAt: { lt: before(MESSAGE_DAYS) } },
       });
       await system.idempotencyKey.deleteMany({ where: { expiresAt: { lt: now } } });
       await system.rateLimit.deleteMany({ where: { resetsAt: { lt: now } } });
