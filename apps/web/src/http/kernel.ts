@@ -3,6 +3,7 @@ import { Refusal, type Answer, type Contract, type Input } from '@rodnapamet/con
 import { whereItBroke, type Member, type Viewer } from '@rodnapamet/domain';
 import type { Access } from './access.ts';
 import { readJson } from './body.ts';
+import { callerOf } from './caller.ts';
 import type { RateLimit } from './rate-limit.ts';
 import type { Log } from '@rodnapamet/core/log';
 
@@ -39,6 +40,11 @@ export interface Declaration<C extends Contract, V extends Viewer> {
   readonly contract: C;
   readonly access: Access<V>;
   readonly rateLimit: RateLimit;
+  /**
+   * How often everybody together may ask, for work that costs a person's time, such as a letter.
+   * Only requests that are right count, so nobody can use it up with nonsense.
+   */
+  readonly rateLimitForAll?: RateLimit;
   readonly handler: (
     question: Input<C> & { readonly viewer: V; readonly requestId: string },
   ) => Promise<Answer<C>> | Answer<C>;
@@ -111,15 +117,17 @@ async function answer<C extends Contract, V extends Viewer>(
   params: object | undefined,
   requestId: string,
 ): Promise<Outcome> {
-  const { contract, access, rateLimit, handler, maxBytes = 100_000 } = declaration;
+  const { contract, access, rateLimit, rateLimitForAll, handler } = declaration;
   if (!access.isOutsideTheWall && !ports.mayEnter(request)) throw new Refusal('unauthenticated');
   const viewer = await ports.viewerOf(request);
-  await count(ports, contract, rateLimit, viewer, request);
+  const caller = viewer.kind === 'member' ? viewer.id : callerOf(request);
+  await count(ports, contract, rateLimit, caller);
   if (!access.admits(viewer)) {
     throw new Refusal(viewer.kind === 'visitor' ? 'unauthenticated' : 'forbidden');
   }
-  const input = await read(contract, request, params, maxBytes);
+  const input = await read(contract, request, params, declaration.maxBytes ?? 100_000);
   return once(ports, contract, viewer, request, input, async () => {
+    if (rateLimitForAll) await count(ports, contract, rateLimitForAll, 'everybody');
     const result = await handler({ ...input, viewer, requestId });
     // Drops everything that the contract does not name. What does not fit is our mistake.
     return { status: contract.status ?? 200, body: await contract.response.parseAsync(result) };
@@ -130,11 +138,9 @@ async function count(
   { ledger, secret }: Ports,
   { method, path }: Contract,
   limit: RateLimit,
-  viewer: Viewer,
-  request: Request,
+  caller: string,
 ): Promise<void> {
   if ('unlimited' in limit) return;
-  const caller = viewer.kind === 'member' ? viewer.id : addressOf(request);
   const bucket = createHmac('sha256', secret()).update(`${method} ${path} ${caller}`).digest('hex');
   let counted;
   try {
@@ -147,10 +153,6 @@ async function count(
     throw new Refusal('rate_limited', { retryAfter: Math.max(1, wait) });
   }
 }
-
-/** The last address in the list is the one that our own proxy saw. The others may be invented. */
-const addressOf = (request: Request) =>
-  request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ?? 'unknown';
 
 async function read<C extends Contract>(
   { params, query, body }: C,

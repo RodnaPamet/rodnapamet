@@ -23,8 +23,12 @@ async function desk(written = message(), unknownAddresses: readonly string[] = [
   const database = await testDatabase();
   const post = memoryPost(unknownAddresses);
   await receiveContactMessage(database, VISITOR, written);
-  const events = async (): Promise<object[]> =>
-    (await database.admin.query('SELECT name, aggregate_id FROM outbox ORDER BY position')).rows;
+  const events = async () => {
+    const { rows } = await database.admin.query<{ name: string; aggregate_id: string }>(
+      'SELECT name, aggregate_id FROM outbox ORDER BY position',
+    );
+    return rows;
+  };
   return { database, post, clock: testClock(), teamMailbox: TEAM, written, events };
 }
 

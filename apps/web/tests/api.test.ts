@@ -1,7 +1,14 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { globSync } from 'node:fs';
-import { API, createClient, defineContract, getHealth, getReadiness } from '@rodnapamet/contracts';
+import {
+  API,
+  createClient,
+  defineContract,
+  getHealth,
+  getReadiness,
+  sendContactMessage,
+} from '@rodnapamet/contracts';
 import { testDatabase } from '@rodnapamet/db/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
@@ -95,6 +102,32 @@ describe('ready', () => {
     vi.stubEnv('SYSTEM_DATABASE_URL', 'postgres://rodnapamet_system@127.0.0.1:1/nothing');
     const ask = await connect('api/v1/ready/route.ts');
     await expect(ask(getReadiness)).rejects.toMatchObject({ code: 'unavailable', status: 503 });
+  });
+});
+
+describe('a message to us', () => {
+  const body = {
+    id: randomUUID(),
+    name: 'Ана',
+    email: 'ana@example.org',
+    text: 'Здравейте!',
+    language: 'bg',
+  } as const;
+
+  it('is kept until the worker hands it over, once for each id and five times an hour', async () => {
+    const { urls, admin } = await testDatabase();
+    vi.stubEnv('APP_DATABASE_URL', urls.app);
+    vi.stubEnv('SYSTEM_DATABASE_URL', urls.system);
+    const ask = await connect('api/v1/contact-messages/route.ts');
+    for (let time = 0; time < 5; time += 1) {
+      expect(await ask(sendContactMessage, { body })).toEqual({ id: body.id });
+    }
+    await expect(ask(sendContactMessage, { body })).rejects.toMatchObject({ status: 429 });
+
+    const { rows } = await admin.query(
+      'SELECT id, name, email, text, language FROM contact_message',
+    );
+    expect(rows).toEqual([body]);
   });
 });
 
