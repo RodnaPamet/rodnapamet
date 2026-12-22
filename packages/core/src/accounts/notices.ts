@@ -12,6 +12,15 @@ export const NOTICES = {
   passkey_removed: 'passkeyRemoved',
 } as const;
 
+/** What is heard of a recovery, by the member and by whoever asks for the account. */
+export const RECOVERY_NEWS = {
+  claimed: 'recoveryClaimed',
+  granted: 'recoveryGranted',
+  moved: 'recoveryMoved',
+  waits: 'recoveryWaits',
+  ready: 'recoveryReady',
+} as const;
+
 /** Keeps that a member has to hear of something. The worker writes the letter or the text message. */
 export async function notify(
   tx: SystemTransaction,

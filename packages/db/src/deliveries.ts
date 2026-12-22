@@ -68,6 +68,8 @@ const DAYS_KEPT = 7;
 const MESSAGE_DAYS = 30;
 /** Longer than any link in a letter works. */
 const PROOF_DAYS = 1;
+/** How long it can be found out who of the team gave an account to whom. */
+const RECOVERY_RECORD_DAYS = 365;
 
 export function openDeliveries(system: PrismaClient): Deliveries {
   /** Says when it may be taken again, by the clock of the database, which all workers share. */
@@ -171,7 +173,12 @@ export function openDeliveries(system: PrismaClient): Deliveries {
       await system.contactCode.deleteMany({ where: oldProof });
       await system.halfSession.deleteMany({ where: oldProof });
       await system.authenticator.deleteMany({ where: { ...oldProof, confirmedAt: null } });
-      await system.accountNotice.deleteMany({ where: { createdAt: { lt: before(DAYS_KEPT) } } });
+      const oldNotice = { createdAt: { lt: before(DAYS_KEPT) } };
+      await system.accountNotice.deleteMany({ where: oldNotice });
+      await system.recoveryNotice.deleteMany({ where: oldNotice });
+      await system.accountRecovery.deleteMany({
+        where: { openedAt: { lt: before(RECOVERY_RECORD_DAYS) } },
+      });
       // A day longer than somebody can use it, because the letter about it may still be on its way.
       await system.formerContact.deleteMany({ where: { until: { lt: before(PROOF_DAYS) } } });
       await system.session.deleteMany({ where: { expiresAt: { lt: now } } });

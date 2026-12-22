@@ -8,6 +8,7 @@
   "reminder": { "document": 6, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },
   "confirm": { "document": 7, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },
   "new-password": { "document": 7, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },
+  "stop": { "document": 6, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },
   "arrival": {
     "document": 6,
     "stylesheet": 7,

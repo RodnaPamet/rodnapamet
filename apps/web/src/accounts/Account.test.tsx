@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { LETTER_PAGES } from '@rodnapamet/core/accounts/letters';
+import { accessibilityProblems } from '@rodnapamet/ui/testing';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
@@ -70,6 +71,7 @@ describe('what goes out', () => {
       '/api/v1/password-resets/confirmations',
       { token: TOKEN, password: WORDS },
     ],
+    ['stop', {}, '/api/v1/recovery-objections', { token: TOKEN }],
   ])('from %s is what the server needs, and nothing else', async (way, words, to, content) => {
     answer(200);
     send(way, words);
@@ -167,6 +169,17 @@ describe('what the server refuses is explained', () => {
     expect(localStorage.length).toBe(0);
   });
 
+  it.each([
+    [404, /вече не важи.*dom@rodnapamet\.bg/u],
+    [409, /Вече знаем, че не си ти/u],
+    [429, /след час/u],
+    [500, /Нещо се обърка/u],
+  ])('of a change that somebody wants to stop, for the answer %i', async (status, reason) => {
+    answer(status);
+    send('stop', {});
+    expect((await screen.findByRole('alert')).textContent).toMatch(reason);
+  });
+
   it('even if it is about something that no field shows', async () => {
     refuse('body.token');
     send('confirm', { 'Тайна дума': WORDS });
@@ -183,6 +196,23 @@ it('sends only once while the answer is on its way', async () => {
   arrive(Response.json({}, { status: 202 }));
   await screen.findByRole('status');
   expect(answers).toHaveBeenCalledTimes(1);
+});
+
+describe('the page that stops a change', () => {
+  it('does nothing until somebody presses the button, as programs open the links of letters', async () => {
+    answer(200);
+    vi.stubGlobal('location', { ...goTo, hash: `#${TOKEN}` });
+    const { container } = show(<Account way="stop">Някой помоли екипа ни</Account>);
+    expect(answers).not.toHaveBeenCalled();
+    expect(await accessibilityProblems(container)).toEqual([]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Спри промяната' }));
+    expect((await screen.findByRole('status')).textContent).toMatch(
+      /Спряхме промяната.*ще изчакаме 7 дни/u,
+    );
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(answers).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('a page for a link from a letter', () => {
@@ -211,6 +241,7 @@ describe('a page for a link from a letter', () => {
         home: addressOf('/', language),
         confirm: addressOf('/potvardi-adresa', language),
         replace: addressOf('/nova-tayna-duma', language),
+        stop: addressOf('/spri-promyanata', language),
         forgotten: addressOf('/zabravena-tayna-duma', language),
       });
     }

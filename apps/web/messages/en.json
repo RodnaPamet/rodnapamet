@@ -200,7 +200,7 @@
     "title": "Personal data",
     "only": "The site collects personal data only if you write to us or make a profile.",
     "contact": "From the page \"<link>Write to us</link>\" we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering people who write to us (Article 6(1)(f) of the General Data Protection Regulation).",
-    "account": "For your profile we keep the e-mail or the phone number with which you sign in and to which we write about it, when the number was last confirmed, the language of our letters, and a fingerprint of your password, from which not even we can read it. If you also sign in with a code from an app, we keep its encrypted key and fingerprints of your recovery codes. Of a passkey we keep the half that opens nothing, when and on which device it was made, and when it was used. If you change or remove the e-mail or the number, we keep the old one for {days} more days, so that you can take your profile back. We delete an unconfirmed profile within two days. The legal basis is the contract between us about your profile (Article 6(1)(b) of the General Data Protection Regulation).",
+    "account": "For your profile we keep the e-mail or the phone number with which you sign in and to which we write about it, when the number was last confirmed, the language of our letters, and a fingerprint of your password, from which not even we can read it. If you also sign in with a code from an app, we keep its encrypted key and fingerprints of your recovery codes. Of a passkey we keep the half that opens nothing, when and on which device it was made, and when it was used. If you change or remove the e-mail or the number, we keep the old one for {days} more days, so that you can take your profile back. If you ask our team for that, we keep the new e-mail or number and who of us decided for one year. We delete an unconfirmed profile within two days. The legal basis is the contract between us about your profile (Article 6(1)(b) of the General Data Protection Regulation).",
     "devices": "For each device on which you are signed in, we keep when you signed in, when it was last used, and what its browser and system are called, for example \"Firefox, Windows\". So you can recognise them and sign out there. We delete this when you sign out, after 30 days without use, and after 180 days at the latest.",
     "counting": "Because of abuse, we count the messages and the attempts to sign in from each network address, e-mail and telephone number. The counter holds only a code that tells nothing without our key. We delete it within two days.",
     "cookies": "The site does not track visitors. It sets two cookies, and only when you sign in. Without the first it could not recognise you. The second is a code by which it remembers for a year that somebody has signed in from here, so that a stranger who guesses your password does not get in your way. Whether you chose large text and whether you are signed in is also noted by your browser, only for itself.",
@@ -264,6 +264,14 @@
       "how": "Choose a new password. You will then need to sign in with it again on all your devices.",
       "done": "The new password is ready. <door>Sign in with it</door>.",
       "gone": "This link has been used already or is too old. Ask for a <forgotten>new link</forgotten>."
+    },
+    "stop": {
+      "title": "Stop the change",
+      "how": "Somebody asked our team to let them into your profile with another e-mail address or telephone. If it was not you, press the button and we will stop.",
+      "submit": "Stop the change",
+      "done": "We have stopped the change. If there is more to say, answer our letter. If we decide otherwise after all, we will write to you first and wait for {days} days.",
+      "taken": "We know already that it was not you. If we wrote to you that there will be a change all the same, answer that letter at once.",
+      "gone": "This link no longer works, because the change was either stopped or made. If you cannot sign in to your profile, write to {email}."
     },
     "change": {
       "title": "New password",

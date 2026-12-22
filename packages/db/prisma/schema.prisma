@@ -146,6 +146,7 @@ model Member {
   halfSessions   HalfSession[]
   notices        AccountNotice[]
   passkeys       Passkey[]
+  recoveries     AccountRecovery[]
 
   @@map("member")
 }
@@ -370,6 +371,54 @@ model AccountNotice {
   @@map("account_notice")
 }
 
+/// Somebody has lost every way into an account and asks our team for a new one. Two people of the team
+/// have to agree, and the member can say no.
+model AccountRecovery {
+  id            String         @id @db.Uuid
+  memberId      String         @map("member_id") @db.Uuid
+  /// With what the member signs in afterwards: exactly one of the two.
+  email         String?
+  phone         String?
+  openedAt      DateTime       @map("opened_at") @db.Timestamptz(3)
+  /// Who of the team, here and below. These ids stay when somebody leaves us.
+  openedBy      String         @map("opened_by") @db.Uuid
+  openedCheck   RecoveryCheck  @map("opened_check")
+  /// When somebody said no with the link that we had sent to the member. It works once.
+  objectedAt    DateTime?      @map("objected_at") @db.Timestamptz(3)
+  approvedAt    DateTime?      @map("approved_at") @db.Timestamptz(3)
+  approvedBy    String?        @map("approved_by") @db.Uuid
+  approvedCheck RecoveryCheck? @map("approved_check")
+  finishedAt    DateTime?      @map("finished_at") @db.Timestamptz(3)
+  finishedBy    String?        @map("finished_by") @db.Uuid
+  droppedAt     DateTime?      @map("dropped_at") @db.Timestamptz(3)
+  droppedBy     String?        @map("dropped_by") @db.Uuid
+
+  member  Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  notices RecoveryNotice[]
+
+  @@index([memberId])
+  @@index([openedAt])
+  @@map("account_recovery")
+}
+
+/// Something about a recovery that one address or one telephone has to hear.
+model RecoveryNotice {
+  id         String             @id @db.Uuid
+  createdAt  DateTime           @map("created_at") @db.Timestamptz(3)
+  recoveryId String             @map("recovery_id") @db.Uuid
+  kind       RecoveryNoticeKind
+  /// Exactly one of the two.
+  email      String?
+  phone      String?
+  sentAt     DateTime?          @map("sent_at") @db.Timestamptz(3)
+
+  recovery AccountRecovery @relation(fields: [recoveryId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([recoveryId])
+  @@map("recovery_notice")
+}
+
 /// Somebody came with a profile whose address is not proved. Whoever has the code from our letter is
 /// right.
 model IdentityCode {
@@ -422,6 +471,33 @@ enum AccountNoticeKind {
   passkey_removed
 
   @@map("account_notice_kind")
+}
+
+/// How somebody of the team made sure that an account belongs to whoever asks for it.
+enum RecoveryCheck {
+  /// They answered from the address or the telephone that the account has.
+  old_contact
+  /// They told what only the member can know.
+  knows_account
+  /// One of us knows them, or has seen them and talked to them.
+  seen
+
+  @@map("recovery_check")
+}
+
+enum RecoveryNoticeKind {
+  /// To the member: somebody asks for your account.
+  claimed
+  /// To the member: we believe them, and this is the day.
+  granted
+  /// To the member: the account has another address or telephone now.
+  moved
+  /// To whoever asked: we believe you, and this is the day.
+  waits
+  /// To whoever asked: come in.
+  ready
+
+  @@map("recovery_notice_kind")
 }
 
 enum IdentityProvider {

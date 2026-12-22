@@ -6,6 +6,7 @@
   "exports": {
     "./accounts": "./src/accounts/index.ts",
     "./accounts/letters": "./src/accounts/letters.ts",
+    "./accounts/recovery-news": "./src/accounts/recovery-news.ts",
     "./accounts/texts": "./src/accounts/texts.ts",
     "./clock": "./src/clock.ts",
     "./contact": "./src/contact.ts",

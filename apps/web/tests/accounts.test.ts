@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import * as api from '@rodnapamet/contracts';
 import type { Task } from '@rodnapamet/contracts/task';
+import { openRecovery } from '@rodnapamet/core/accounts';
 import { answerProof, sendContactCode } from '@rodnapamet/core/accounts/letters';
+import { tellOfRecovery } from '@rodnapamet/core/accounts/recovery-news';
 import { sendPhoneCode, textContactCode } from '@rodnapamet/core/accounts/texts';
 import {
   memoryPost,
@@ -148,6 +150,40 @@ describe('a member', () => {
     })) as [{ body: api.Credentials }, { body: api.Credentials }];
     await expect(ask(api.signIn, old)).rejects.toMatchObject(refused);
     expect(await ask(api.signIn, current)).toEqual({});
+  });
+});
+
+describe('a member for whose account somebody else asks', () => {
+  it('stops our team with the link from the letter, once and without signing in', async () => {
+    await join();
+    const { rows: members } = await database.admin.query<{ id: string }>('SELECT id FROM member');
+    const [memberId = ''] = members.map(({ id }) => id);
+    const contact = { email: 'somebody@example.org' };
+    const id = await openRecovery(
+      { memberId, contact, check: 'seen', by: randomUUID() },
+      { ...worker() },
+    );
+    const { rows: notices } = await database.admin.query<{ id: string }>(
+      'SELECT id FROM recovery_notice',
+    );
+    const post = memoryPost();
+    for (const notice of notices) await tellOfRecovery(notice.id, { ...worker(), post });
+    expect(post.letters.map(({ to }) => to)).toEqual([EMAIL]);
+    const token = post.letters[0]?.text.split('/spri-promyanata#')[1]?.slice(0, 64) ?? '';
+
+    const body = { token };
+    const nobody = { token: `${token.slice(0, -1)}${token.endsWith('a') ? 'b' : 'a'}` };
+    await expect(browser()(api.objectToRecovery, { body: nobody })).rejects.toMatchObject({
+      code: 'not_found',
+    });
+    expect(await browser()(api.objectToRecovery, { body })).toEqual({});
+    await expect(browser()(api.objectToRecovery, { body })).rejects.toMatchObject({
+      code: 'conflict',
+    });
+    const { rows } = await database.admin.query(
+      'SELECT id FROM account_recovery WHERE objected_at IS NOT NULL',
+    );
+    expect(rows).toEqual([{ id }]);
   });
 });
 

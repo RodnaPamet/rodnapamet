@@ -27,6 +27,7 @@ export const OWN_PLACES = [
   '/vhod-s-profil',
   '/potvardi-adresa',
   '/nova-tayna-duma',
+  '/spri-promyanata',
   '/moyat-profil',
   '/moyat-profil/vhod',
   '/moyat-profil/klyuchove',

@@ -70,6 +70,14 @@ export const setNewPassword = defineContract({
   response: done,
 });
 
+export const objectToRecovery = defineContract({
+  method: 'POST',
+  path: '/api/v1/recovery-objections',
+  summary: 'Stops our team from giving the account to somebody else, with the link from the letter',
+  body: z.object({ token: linkToken }),
+  response: done,
+});
+
 export const signIn = defineContract({
   method: 'POST',
   path: '/api/v1/sessions',

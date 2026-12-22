@@ -21,6 +21,12 @@ export const FRESH_MINUTES = 15;
 /** For how many days a changed account can be taken back with the old address. */
 export const TAKE_BACK_DAYS = 7;
 
+/** For how many days a member can say no before our team gives their account a new address or number. */
+export const RECOVERY_DAYS = 7;
+
+/** Within how many days of the approval that has to happen. After that the reasons for it are old. */
+export const RECOVERY_OPEN_DAYS = 30;
+
 /** More devices than anybody has. When one more signs in, the one that was idle for longest is out. */
 export const MOST_SESSIONS = 50;
 

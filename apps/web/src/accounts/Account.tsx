@@ -3,11 +3,12 @@ import {
   askForNewPassword,
   changePassword,
   confirmSignUp,
+  objectToRecovery,
   setNewPassword,
   signIn,
   signUp,
 } from '@rodnapamet/contracts';
-import { TAKE_BACK_DAYS } from '@rodnapamet/domain';
+import { RECOVERY_DAYS, TAKE_BACK_DAYS } from '@rodnapamet/domain';
 import { Alert } from '@rodnapamet/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ComponentProps, ReactNode } from 'react';
@@ -24,6 +25,7 @@ const PATHS = {
   confirm: confirmSignUp.path,
   forgotten: askForNewPassword.path,
   newPassword: setNewPassword.path,
+  stop: objectToRecovery.path,
   change: changePassword.path,
 } as const satisfies Record<AccountWay, string>;
 
@@ -74,9 +76,9 @@ export function useAccountForm(
         }),
         ...(isNew && { repeat: { label: t('repeat'), wrong: t('wrong.repeat') } }),
       },
-      submit: t('submit'),
+      submit: way === 'stop' ? t('stop.submit') : t('submit'),
       sending: t('sending'),
-      done: t.rich(`${way}.done`, links),
+      done: t.rich(`${way}.done`, { ...links, days: RECOVERY_DAYS }),
       ...(sendsLetter && { sentTo: t('sentTo'), otherAddress: t('otherAddress') }),
       ...(needsLink && { noLink: t('noLink') }),
       refused: {
@@ -85,6 +87,10 @@ export function useAccountForm(
         taken: way === 'confirm' ? t.rich('taken', { ...links, days: TAKE_BACK_DAYS }) : failed,
         tooMany: t('tooMany'),
         failed,
+        ...(way === 'stop' && {
+          gone: t('stop.gone', { email: OUR_EMAIL }),
+          taken: t('stop.taken'),
+        }),
       },
     },
   };

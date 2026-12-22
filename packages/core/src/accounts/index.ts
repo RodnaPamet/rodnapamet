@@ -11,6 +11,13 @@ export { confirmApp, removeApp, renewRecoveryCodes, startApp } from './own-secon
 export { addPasskey, beginPasskey, removePasskey } from './own-passkeys.ts';
 export { askPasskey, signInWithPasskey, type PasskeyTools } from './passkey.ts';
 export { signInWithCode, wishForCode } from './phone-code.ts';
+export {
+  approveRecovery,
+  dropRecovery,
+  finishRecovery,
+  objectToRecovery,
+  openRecovery,
+} from './recovery.ts';
 export { finishSignIn, type SecondStepTools } from './second-step.ts';
 export {
   endOtherSessions,

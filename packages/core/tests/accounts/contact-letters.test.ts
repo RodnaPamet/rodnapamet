@@ -3,6 +3,7 @@ import bg from '../../messages/bg.json' with { type: 'json' };
 import en from '../../messages/en.json' with { type: 'json' };
 import { changePassword, removeContact } from '../../src/accounts/index.ts';
 import {
+  LETTER_PAGES,
   sendContactCode,
   tellOfNewContact,
   tellOfNewPassword,
@@ -136,11 +137,21 @@ describe('the news of a change', () => {
     expect([post.letters.length, sms.messages.length]).toEqual(before);
   });
 
-  it('fits into two parts of a text message in both languages', () => {
-    for (const { code, ...texts } of [bg.phone, en.phone]) {
-      expect(code.length).toBeLessThanOrEqual(134);
+  it('fits into two parts of a text message in both languages, and into three with a link', () => {
+    const site = 'https://www.rodnapamet.bg';
+    const longest = [
+      { ...bg.phone, stop: `${site}${LETTER_PAGES.bg.stop}`, day: '22 септември 2027 г.' },
+      { ...en.phone, stop: `${site}${LETTER_PAGES.en.stop}`, day: '22 September 2027' },
+    ];
+    for (const { stop, day, ...texts } of longest) {
+      const link = `${stop}#${'x'.repeat(64)}`;
       for (const text of Object.values(texts)) {
-        expect(text.replace('{team}', 'dom@rodnapamet.bg').length).toBeLessThanOrEqual(134);
+        const sent = text
+          .replace('{team}', 'dom@rodnapamet.bg')
+          .replace('{day}', day)
+          .replace('{home}', `${site}/en`)
+          .replace('{stop}', link);
+        expect(sent.length).toBeLessThanOrEqual(sent.includes(link) ? 201 : 134);
       }
     }
   });

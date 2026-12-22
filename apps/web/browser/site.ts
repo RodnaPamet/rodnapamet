@@ -17,6 +17,7 @@ export const PAGES = {
   reminder: { bg: '/zabravena-tayna-duma', en: '/en/forgotten-password' },
   confirm: { bg: `/potvardi-adresa${LINK}`, en: `/en/confirm-address${LINK}` },
   'new-password': { bg: `/nova-tayna-duma${LINK}`, en: `/en/new-password${LINK}` },
+  stop: { bg: `/spri-promyanata${LINK}`, en: `/en/stop-change${LINK}` },
   arrival: { bg: `/vhod-s-profil${VISIT}`, en: `/en/sign-in-with-profile${VISIT}` },
   profile: { bg: '/moyat-profil', en: '/en/my-profile' },
   ways: { bg: '/moyat-profil/vhod', en: '/en/my-profile/sign-in' },

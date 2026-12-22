@@ -256,7 +256,8 @@ export async function count(
     | 'recovery_code'
     | 'half_session'
     | 'account_notice'
-    | 'passkey',
+    | 'passkey'
+    | 'account_recovery',
 ): Promise<number> {
   const { rows } = await database.admin.query<{ count: string }>(`SELECT count(*) FROM ${table}`);
   return Number(rows[0]?.count);
