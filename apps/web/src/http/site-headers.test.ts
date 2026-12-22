@@ -1,0 +1,47 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { unstable_getResponseFromNextConfig as answerOf } from 'next/experimental/testing/server';
+
+afterEach(() => {
+  vi.resetModules();
+});
+
+/** The headers that Next adds to the answer for an address. */
+async function headersOf(address: string) {
+  const { siteHeaders } = await import('./site-headers.ts');
+  const nextConfig = { headers: siteHeaders };
+  return (await answerOf({ url: `https://example.test${address}`, nextConfig })).headers;
+}
+
+const policyOf = async (address: string) =>
+  (await headersOf(address)).get('content-security-policy') ?? '';
+
+it.each(['/', '/en/creed', '/api/v1/health', '/_next/static/chunk.js', '/icon.png'])(
+  '%s is not guessed at, framed or opened without the safe connection',
+  async (address) => {
+    const headers = await headersOf(address);
+    expect(headers.get('x-content-type-options')).toBe('nosniff');
+    expect(headers.get('strict-transport-security')).toBe('max-age=31536000');
+    expect(headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+  },
+);
+
+describe('a page', () => {
+  it('loads from us and from the address of the films only', async () => {
+    const policy = await policyOf('/');
+    expect(policy).toContain("default-src 'none'");
+    expect(policy).toContain("connect-src 'self';");
+    expect(policy).toContain("img-src 'self' https://www.rodnapamet.bg;");
+    expect(policy).toContain("media-src 'self' https://www.rodnapamet.bg;");
+  });
+
+  it('makes no scripts from text, except while somebody develops it', async () => {
+    expect(await policyOf('/')).not.toContain('unsafe-eval');
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.resetModules();
+    expect(await policyOf('/')).toContain('unsafe-eval');
+  });
+});
+
+it('an answer of the API can do nothing if a browser shows it', async () => {
+  expect(await policyOf('/api/v1/health')).toBe("default-src 'none'; frame-ancestors 'none'");
+});

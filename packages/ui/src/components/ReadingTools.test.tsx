@@ -3,7 +3,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { LargeTextSwitch, TEXT_SIZE_KEY, TEXT_SIZE_SCRIPT } from './ReadingTools.tsx';
+import { TEXT_SIZE_KEY, TEXT_SIZE_SCRIPT } from '../text-size.ts';
+import { LargeTextSwitch } from './ReadingTools.tsx';
 
 const root = document.documentElement;
 const button = <LargeTextSwitch label="Голям текст" sign="А+" />;

@@ -9,7 +9,13 @@ each as a wide window and as a phone. They answer three questions about every ty
 | Does anything keep out people who can not see well? | R10  | Nothing that [axe](https://github.com/dequelabs/axe-core) finds |
 | Does it stay light enough for a slow connection?    | R9   | `budgets.json`, in thousands of bytes                           |
 
-`faults.test.ts` plants a fault for each question and expects it to be found.
+`faults.test.ts` plants a fault for each question and expects it to be found. Two more files ask about
+the pages as a whole:
+
+- `policy.test.ts` plants foreign scripts in every type of page and expects that they do not run, and that
+  the page itself needs nothing that its content policy refuses (ADR 0010).
+- `journey.test.ts` opens one page after another without a single error, and breaks a page to see that it
+  says so and comes back.
 
 ## Running them
 
@@ -35,7 +41,8 @@ automatic checks make.
 
 ## A new type of page
 
-Add it to `PAGES` in `apps/web/browser/site.ts` and to `budgets.json`. Everything else follows.
+Add it to `PAGES` in `apps/web/browser/site.ts` and to `budgets.json`. Everything else follows. A test
+fails while a page of the site is missing there.
 
 ## What is different from a real visit
 

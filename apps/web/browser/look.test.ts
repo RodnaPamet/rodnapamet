@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { routing } from '../src/i18n/routing.ts';
 import { open, PAGE_TYPES, PAGES, test } from './site.ts';
 import { expectApprovedLook, usePlainCloth } from './tools.ts';
 
@@ -9,6 +10,11 @@ for (const type of PAGE_TYPES) {
     await expectApprovedLook(page, type);
   });
 }
+
+test('every type of page is looked at', () => {
+  const known = Object.values(PAGES).map(({ bg }) => bg.replace('gabrovo', '[slug]'));
+  expect(known).toEqual(expect.arrayContaining(Object.keys(routing.pathnames)));
+});
 
 test('cloth and paper look as they were approved', async ({ page }) => {
   await open(page, PAGES.home.bg);

@@ -20,4 +20,7 @@ export const MEDIA = {
     tall: { src: at('RP-900x1680-02.png'), width: 900, height: 1680 },
   },
   forest: at('dmitry-gladkikh-Mh0JvfFj_CM-unsplash.jpg'),
+  /** An old street with a blue house, and a tree seen from its foot. */
+  village: at('ivan-nedelchev-m11m_C4SQZk-unsplash.jpg'),
+  tree: at('jeremy-bishop-EwKXn5CapA4-unsplash.jpg'),
 } as const;

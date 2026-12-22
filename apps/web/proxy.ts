@@ -1,16 +1,40 @@
 import createMiddleware from 'next-intl/middleware';
-import { NextResponse, type NextRequest } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import { mayEnter } from './src/http/wall.ts';
 import { routing } from './src/i18n/routing.ts';
+import { moveOf, readable } from './src/old-addresses.ts';
 import { settings } from './src/server/settings.ts';
 import { VERSION } from './src/server/version.ts';
+import { MISSING_PAGE } from './src/shell/missing.ts';
+import { isPage } from './src/shell/site-map.ts';
 import { VERSION_COOKIE } from './src/version-cookie.ts';
 
 const toItsLanguage = createMiddleware(routing);
 
-/** Files have a dot in their name and no language. */
-const leadOn = (request: NextRequest) =>
-  request.nextUrl.pathname.includes('.') ? NextResponse.next() : toItsLanguage(request);
+/** The only files beside the pages. Any other address is a page, and most likely not found. */
+const FILES = new Set(['/robots.txt', '/sitemap.xml', '/icon.png', '/apple-icon.png']);
+
+function leadOn(request: NextRequest): NextResponse {
+  const { pathname } = request.nextUrl;
+  if (FILES.has(pathname)) return NextResponse.next();
+  const address = readable(pathname);
+  if (address === undefined) return missing(request, `/${routing.defaultLocale}`);
+  const move = moveOf(address);
+  if (move) return NextResponse.redirect(new URL(move.to, request.url), move.status);
+
+  const answer = toItsLanguage(request);
+  // On the way to the right address of a page, or to the page itself.
+  if (answer.headers.has('location')) return answer;
+  const folder = new URL(answer.headers.get('x-middleware-rewrite') ?? request.url).pathname;
+  return isPage(folder) ? answer : missing(request, folder.slice(0, '/bg'.length));
+}
+
+function missing(request: NextRequest, language: string): NextResponse {
+  const answer = NextResponse.rewrite(new URL(language + MISSING_PAGE, request.url));
+  // There may be a page at this address tomorrow, so nobody shall keep this one.
+  answer.headers.set('cache-control', 'no-cache');
+  return answer;
+}
 
 /** Stands before every page. The API has its own door: see src/server/route.ts. */
 export default function proxy(request: NextRequest): NextResponse {

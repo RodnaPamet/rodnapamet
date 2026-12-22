@@ -40,8 +40,8 @@ const DATABASE_DRIVERS = {
 };
 
 /** @type {import('eslint').Linter.Config} */
-export const sqlRule = {
-  name: 'sql-lives-in-packages-db',
+export const syntaxRule = {
+  name: 'sql-in-packages-db-and-values-outside-browser-files',
   files: ['{apps,packages}/**/*.{ts,tsx}'],
   ignores: ['packages/db/**'],
   rules: {
@@ -57,6 +57,12 @@ export const sqlRule = {
         selector,
         message: 'SQL and the viewer setting belong in packages/db, where row-level security is.',
       })),
+      {
+        selector:
+          'Program:has(> ExpressionStatement[directive="use client"]) > ExportNamedDeclaration > VariableDeclaration',
+        message:
+          "Server code gets a reference to a script file instead of this value. Keep it in a file without 'use client'.",
+      },
     ],
   },
 };
@@ -129,7 +135,7 @@ export default tseslint.config(
     },
   },
   ...layerRules,
-  sqlRule,
+  syntaxRule,
   {
     name: 'command-line-tools-may-print',
     files: ['tooling/*/src/{,*-}cli.ts', 'packages/*/scripts/*.ts'],

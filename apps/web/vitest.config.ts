@@ -9,7 +9,7 @@ const pictures: Plugin = {
   name: 'pictures-as-next-imports-them',
   enforce: 'pre',
   load: (id) =>
-    id.endsWith('.webp')
+    /\.(?:webp|jpg)$/u.test(id)
       ? `export default ${JSON.stringify({ src: `/${basename(id)}`, width: 200, height: 100 })}`
       : undefined,
 };
@@ -31,7 +31,13 @@ export default defineConfig({
     coverage: {
       ...shared.coverage,
       provider: 'istanbul',
-      include: ['instrumentation.ts', 'app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}', 'proxy.ts'],
+      include: [
+        'cache-handler.ts',
+        'instrumentation.ts',
+        'proxy.ts',
+        'app/**/*.{ts,tsx}',
+        'src/**/*.{ts,tsx}',
+      ],
     },
     // Vite must see the imports inside this package, to give it our settings.
     server: { deps: { inline: ['next-intl'] } },

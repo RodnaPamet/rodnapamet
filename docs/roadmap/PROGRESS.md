@@ -19,6 +19,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 2.2  | Languages and spelling  | #1, #2       |
 | 2.3  | Core components (part)  | #2           |
 | 2.4  | Home page (part)        | #2           |
+| 2.5  | Pages, old addresses    | #9           |
 
 What the steps marked "part" still need:
 
@@ -26,6 +27,16 @@ What the steps marked "part" still need:
   of how old each locked package is. `minimumReleaseAge` works only while pnpm chooses versions, not for
   a lock file that already names them.
 - 1.10: the staging server itself and the way there, once Ivaylo has chosen a company in ADR 0009.
-- 2.3: the cookie dialog comes with the first thing that needs consent (2.5). The loader and the gallery
-  come with the patterns for new sections (2.6).
+- 2.3: the cookie dialog comes with the first thing that needs consent. Step 2.5 brought none. The loader
+  and the gallery come with the patterns for new sections (2.6).
 - 2.4: the e-mail sign-up for the app needs the form with consent of 2.7.
+
+What later steps must not forget:
+
+- 1.10: the page "Лични данни" has to say how long the server's log is kept, once there is a server.
+- Every step that keeps something new about a person changes that page in the same pull request. The rules for
+  taking part come with the accounts.
+- 3.1: pages for people who have signed in need a nonce in their content policy (ADR 0010).
+- 4.4: the first visit to a page that is made on demand must have its hashes too (ADR 0010).
+- 5.x: old addresses of pictures and films (`/images`, `/uploads`, `/video`) get their new places when the
+  archive has them. Until then they are "not found".

@@ -33,7 +33,9 @@ describe('every language has its own address', () => {
     ['/en', '/en'],
     ['/oblast/vidin', '/bg/oblast/vidin'],
     ['/en/region/vidin', '/en/oblast/vidin'],
-    ['/favicon.ico', '/favicon.ico'],
+    ['/en/creed', '/en/veruyu'],
+    ['/robots.txt', '/robots.txt'],
+    ['/icon.png', '/icon.png'],
   ])('%s shows %s', async (path, page) => {
     expect(await visit(path)).toEqual({ leads: page, moved: false, cookies: [] });
   });
@@ -43,6 +45,20 @@ describe('every language has its own address', () => {
     ['/en/oblast/vidin', '/en/region/vidin'],
   ])('%s moves to %s', async (path, address) => {
     expect(await visit(path)).toMatchObject({ leads: address, moved: true });
+  });
+
+  it.each([
+    ['/nyama', '/bg/missing'],
+    ['/en/no-such-page', '/en/missing'],
+    ['/oblast/atlantis', '/bg/missing'],
+    ['/en/region/vidin/more', '/en/missing'],
+    // The page for this has no address of its own.
+    ['/en/missing', '/en/missing'],
+    // Not the code of any letter.
+    ['/%E0%A4%A', '/bg/missing'],
+  ])('%s does not exist, so it shows %s, which nobody keeps', async (path, page) => {
+    expect(await visit(path)).toEqual({ leads: page, moved: false, cookies: [] });
+    expect((await answerTo(path)).headers.get('cache-control')).toBe('no-cache');
   });
 
   it('does not guess a language from the browser', async () => {
@@ -76,6 +92,15 @@ describe('a test site', () => {
       expect(answer.headers.get('www-authenticate')).toMatch(/^Basic /u);
       expect(await answer.text()).toBe('');
       expect(answer.cookies.getAll()).toEqual([]);
+    },
+  );
+
+  it.each(['/en/region/vidin', '/no-such-page', '/robots.txt', '/beliefs'])(
+    'lets nobody keep %s for others',
+    async (path) => {
+      const authorization = `Basic ${btoa(`somebody:${PASSWORD}`)}`;
+      const answer = await answerTo(path, { authorization });
+      expect(answer.headers.get('cache-control')).toBe('private, no-cache');
     },
   );
 

@@ -1,17 +1,18 @@
 // @vitest-environment jsdom
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { show } from '../../tests/show.tsx';
 import type { Locale } from '../i18n/routing.ts';
 import { Shell } from './Shell.tsx';
+import { type Place, regionPage } from './site-map.ts';
 
 afterEach(() => {
   vi.useRealTimers();
 });
 
-const frame = (locale: Locale) =>
+const frame = (locale: Locale, here: Place = regionPage('vidin')) =>
   show(
-    <Shell here={{ pathname: '/oblast/[slug]', params: { slug: 'vidin' } }}>
+    <Shell here={here}>
       <p>Страница</p>
     </Shell>,
     locale,
@@ -39,6 +40,22 @@ it('leads to the parts of the home page in the language of the reader', () => {
     ['Community', '/en#Mission'],
     ['Sign in', '/en#Login'],
   ]);
+});
+
+it('leads to the creed on the home page from there, and to its own page from elsewhere', () => {
+  frame('bg', '/');
+  expect(links(screen.getByRole('banner'))).toContainEqual(['Верую', '/#About']);
+  cleanup();
+  frame('bg');
+  expect(links(screen.getByRole('banner'))).toContainEqual(['Верую', '/veruyu']);
+});
+
+it.each<[Locale, string[]]>([
+  ['bg', ['Лични данни', '/lichni-danni']],
+  ['en', ['Personal data', '/en/privacy']],
+])('says on every page in %s what happens with personal data', (locale, privacy) => {
+  frame(locale);
+  expect(links(screen.getByRole('contentinfo'))).toContainEqual(privacy);
 });
 
 it('lets the keyboard skip the menu', () => {

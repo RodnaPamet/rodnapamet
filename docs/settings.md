@@ -29,7 +29,9 @@ anything. Only `/api/v1/health` and `/api/v1/ready` answer without it. An empty 
 test site is never open by mistake. The site for everybody does not have this setting.
 
 `NEXT_PUBLIC_MEDIA_URL` and `SITE_URL` are different: they are public and become part of the pages when the
-site is built. Without them the site uses the addresses of today's site.
+site is built. The first says where films and photographs lie, and pages may load them from there only. The
+second is the address of the site itself, for search engines and for links that people share. Without them the
+site uses the addresses of today's site.
 
 The site can be built without any of these. The worker ends by itself after `SIGTERM`, once the work it has
 begun is done; give it 30 seconds.

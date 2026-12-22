@@ -7,6 +7,9 @@ export const routing = defineRouting({
   localePrefix: 'as-needed',
   pathnames: {
     '/': '/',
+    '/veruyu': { bg: '/veruyu', en: '/creed' },
+    '/lichni-danni': { bg: '/lichni-danni', en: '/privacy' },
+    '/zabravena-tayna-duma': { bg: '/zabravena-tayna-duma', en: '/forgotten-password' },
     '/oblast/[slug]': { bg: '/oblast/[slug]', en: '/region/[slug]' },
   },
   // A visitor gets the page of the address, whatever the browser says, and no cookie.

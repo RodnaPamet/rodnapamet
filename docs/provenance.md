@@ -8,7 +8,11 @@ The first cell is the path from the repository root, in backticks.
 
 | File                                            | Source                                                            | Licence                       | Changes we made                          |
 | ----------------------------------------------- | ----------------------------------------------------------------- | ----------------------------- | ---------------------------------------- |
+| `apps/web/app/apple-icon.png`                   | Put together by `tooling/textures` from our mark and cloth        | Own work, all rights reserved | None                                     |
+| `apps/web/app/icon.png`                         | Put together by `tooling/textures` from our mark                  | Own work, all rights reserved | None                                     |
+| `apps/web/src/shell/share.jpg`                  | Put together by `tooling/textures` from our logo and textures     | Own work, all rights reserved | None                                     |
 | `packages/ui/assets/brand/logo.webp`            | РоднаПамет, logo of www.rodnapamet.bg                             | Own work, all rights reserved | PNG to WebP                              |
+| `packages/ui/assets/brand/mark-large.webp`      | РоднаПамет, mark from the icon of the first app                   | Own work, all rights reserved | PNG to WebP                              |
 | `packages/ui/assets/brand/mark.webp`            | РоднаПамет, mark of www.rodnapamet.bg                             | Own work, all rights reserved | PNG to WebP                              |
 | `packages/ui/assets/textures/green-bottom.webp` | Drawn by `tooling/textures`                                       | Own work, all rights reserved | None                                     |
 | `packages/ui/assets/textures/green-cloth.webp`  | Drawn by `tooling/textures`                                       | Own work, all rights reserved | None                                     |
