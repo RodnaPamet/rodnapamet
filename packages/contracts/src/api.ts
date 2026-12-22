@@ -1,6 +1,12 @@
+import * as accounts from './accounts.ts';
 import { sendContactMessage } from './contact.ts';
 import type { Contract } from './contract.ts';
 import { getHealth, getReadiness } from './health.ts';
 
 /** Every address of the API. One that is missing here has no documentation and fails the tests. */
-export const API: readonly Contract[] = [getHealth, getReadiness, sendContactMessage];
+export const API: readonly Contract[] = [
+  getHealth,
+  getReadiness,
+  sendContactMessage,
+  ...Object.values(accounts),
+];

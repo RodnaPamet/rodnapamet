@@ -1,15 +1,18 @@
 import { aboutPerson, defineContract, Refusal, type ErrorBody } from '@rodnapamet/contracts';
-import { VISITOR, type Member, type Viewer } from '@rodnapamet/domain';
+import type { NewSession, SignedIn } from '@rodnapamet/core/accounts';
+import type { LogRecord } from '@rodnapamet/core/log';
+import { VISITOR, type Member } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { EVERYONE, MEMBERS, WATCHERS } from './access.ts';
-import { createKernel, type Ledger } from './kernel.ts';
+import { createKernel, type Browser, type Ledger } from './kernel.ts';
 import { perDay, perHour, perMinute } from './rate-limit.ts';
-import type { LogRecord } from '@rodnapamet/core/log';
 
 const ANA: Member = { kind: 'member', id: '0193f3a5-0000-7000-8000-000000000001' };
+const HER_SESSION: SignedIn = { member: ANA, session: '0193f3a5-0000-7000-8000-000000000002' };
+const NEW_SESSION: NewSession = { token: 'T'.repeat(43), endsAt: new Date('2027-03-01T08:00Z') };
 
-let viewer: Viewer;
+let signedIn: SignedIn | undefined;
 let records: LogRecord[];
 let ledger: { [K in keyof Ledger]: ReturnType<typeof vi.fn<Ledger[K]>> };
 
@@ -17,14 +20,14 @@ let hasPassword: boolean;
 
 const defineRoute = createKernel({
   mayEnter: () => hasPassword,
-  viewerOf: () => Promise.resolve(viewer),
+  whoAsks: () => Promise.resolve(signedIn),
   ledger: () => ledger,
   secret: () => 'secret of the test',
   log: (record) => records.push(record),
 });
 
 beforeEach(() => {
-  viewer = VISITOR;
+  signedIn = undefined;
   hasPassword = true;
   records = [];
   work.mockClear();
@@ -87,6 +90,8 @@ describe('a request that is right', () => {
       query: { notify: true },
       body: { name: 'Бов' },
       viewer: VISITOR,
+      session: undefined,
+      browser: expect.objectContaining({ name: '' }) as object,
       requestId: answer.response.headers.get('x-request-id'),
     });
   });
@@ -180,8 +185,90 @@ describe('a request that is wrong', () => {
   });
 });
 
+describe('a page of another site', () => {
+  const from = (site: string) => ({
+    body: { name: 'Бов' },
+    headers: { 'sec-fetch-site': site },
+  });
+
+  it.each(['cross-site', 'same-site'])('can not write (%s)', async (site) => {
+    signedIn = HER_SESSION;
+    expect((await send(rename, from(site))).status).toBe(403);
+    expect(ledger.count).not.toHaveBeenCalled();
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it('may read, because its browser keeps the answer from it', async () => {
+    const list = defineRoute({
+      contract: defineContract({
+        method: 'GET',
+        path: '/api/v1/villages',
+        summary: 'All villages',
+        response: z.object({}),
+      }),
+      access: EVERYONE,
+      rateLimit: perMinute(5),
+      handler: () => ({}),
+    });
+    const { headers } = from('cross-site');
+    const answer = await list(new Request('https://example.test/api/v1/villages', { headers }));
+    expect(answer.status).toBe(200);
+  });
+
+  it('is not one of ours', async () => {
+    expect((await send(rename, from('same-origin'))).status).toBe(200);
+  });
+});
+
+describe('the browser that asks', () => {
+  const firefox = 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0';
+  const routeThat = (handler: (question: { browser: Browser }) => void) =>
+    defineRoute({
+      contract: { ...renameVillage, response: z.object({}) },
+      access: EVERYONE,
+      rateLimit: perMinute(5),
+      handler: (question) => {
+        handler(question);
+        return {};
+      },
+    });
+  const ask = async (handler: (question: { browser: Browser }) => void) => {
+    const headers = { 'user-agent': firefox };
+    const { response } = await send(routeThat(handler), { body: { name: 'Бов' }, headers });
+    return response.headers.get('set-cookie');
+  };
+
+  it('is known by name', async () => {
+    const names: string[] = [];
+    expect(await ask(({ browser }) => names.push(browser.name))).toBeNull();
+    expect(names).toEqual(['Firefox, Linux']);
+  });
+
+  it('can be signed in and out', async () => {
+    const signedInWith = await ask(({ browser }) => {
+      browser.keep(NEW_SESSION);
+    });
+    expect(signedInWith).toContain(NEW_SESSION.token);
+    const signedOutWith = await ask(({ browser }) => {
+      browser.forget();
+    });
+    expect(signedOutWith).toContain('__Host-session=;');
+  });
+
+  it('is not signed in when the request fails', async () => {
+    const cookie = await ask(({ browser }) => {
+      browser.keep(NEW_SESSION);
+      throw new Refusal('not_found');
+    });
+    expect(cookie).toBeNull();
+  });
+});
+
 describe('who may ask', () => {
-  const handler = vi.fn(({ viewer: { id } }: { viewer: Member }) => ({ id: 1, name: id }));
+  const handler = vi.fn(({ viewer, session }: { viewer: Member; session: string }) => ({
+    id: 1,
+    name: `${viewer.id} ${session}`,
+  }));
   const members = defineRoute({
     contract: renameVillage,
     access: MEMBERS,
@@ -196,13 +283,16 @@ describe('who may ask', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it('is passed on to the handler', async () => {
-    viewer = ANA;
-    expect((await send(members, { body: { name: 'Бов' } })).body).toEqual({ id: 1, name: ANA.id });
+  it('is passed on to the handler, with the session', async () => {
+    signedIn = HER_SESSION;
+    expect((await send(members, { body: { name: 'Бов' } })).body).toEqual({
+      id: 1,
+      name: `${ANA.id} ${HER_SESSION.session}`,
+    });
   });
 
   it('tells a member that the account is not enough', async () => {
-    viewer = ANA;
+    signedIn = HER_SESSION;
     const staff = defineRoute({
       contract: renameVillage,
       access: { who: 'Nobody', admits: (viewer): viewer is never => !viewer },
@@ -234,7 +324,7 @@ describe('how often one may ask', () => {
     await send(rename, from('198.51.100.9, 192.0.2.1'));
     await send(rename, from('192.0.2.2'));
     await send(rename);
-    viewer = ANA;
+    signedIn = HER_SESSION;
     await send(rename, from('192.0.2.1'));
     const buckets = ledger.count.mock.calls.map(([bucket]) => bucket);
     expect(buckets[1]).toBe(buckets[0]);
@@ -268,6 +358,35 @@ describe('how often one may ask', () => {
       Promise.resolve({ requests: seconds === 60 ? 1 : 201, startsAgain: new Date() }),
     );
     expect((await from('192.0.2.3', { name: 'Бов' })).status).toBe(429);
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it('can have an end for each thing that is asked about, from wherever', async () => {
+    const careful = defineRoute({
+      contract: renameVillage,
+      access: EVERYONE,
+      rateLimit: perMinute(5),
+      rateLimitFor: { limit: perHour(3), what: ({ body }) => body.name },
+      handler: work,
+    });
+    const from = (address: string, name: string) =>
+      send(careful, { headers: { 'x-forwarded-for': address }, body: { name } });
+    await from('192.0.2.1', '?');
+    expect(ledger.count).toHaveBeenCalledOnce();
+
+    await from('192.0.2.1', 'Бов');
+    await from('192.0.2.2', 'Бов');
+    await from('192.0.2.2', 'Искрец');
+    const [, , about, , again, , other] = ledger.count.mock.calls;
+    expect(about?.[1]).toBe(3600);
+    expect(again).toEqual(about);
+    expect(other?.[0]).not.toBe(about?.[0]);
+
+    work.mockClear();
+    ledger.count.mockImplementation((_, seconds) =>
+      Promise.resolve({ requests: seconds === 60 ? 1 : 4, startsAgain: new Date() }),
+    );
+    expect((await from('192.0.2.3', 'Бов')).status).toBe(429);
     expect(work).not.toHaveBeenCalled();
   });
 
@@ -330,7 +449,7 @@ describe('a write with an Idempotency-Key', () => {
   const again = { body: { name: 'Бов' }, headers: { 'idempotency-key': 'key-000001' } };
 
   beforeEach(() => {
-    viewer = ANA;
+    signedIn = HER_SESSION;
   });
 
   it('is remembered with its answer', async () => {
@@ -373,9 +492,23 @@ describe('a write with an Idempotency-Key', () => {
     expect((await send(rename, { ...again, headers: { 'idempotency-key': 'x' } })).status).toBe(
       400,
     );
-    viewer = VISITOR;
+    signedIn = undefined;
     expect((await send(rename, again)).status).toBe(400);
     expect(work).not.toHaveBeenCalled();
+  });
+
+  it('is refused where there is a secret, because its answer would be kept', async () => {
+    const secret = defineRoute({
+      contract: renameVillage,
+      access: EVERYONE,
+      rateLimit: perMinute(5),
+      isSecret: true,
+      handler: work,
+    });
+    const answer = await send(secret, again);
+    expect(refusalOf(answer).fields).toEqual(['idempotency-key']);
+    expect(ledger.begin).not.toHaveBeenCalled();
+    expect((await send(secret, { body: { name: 'Бов' } })).status).toBe(200);
   });
 
   it('means nothing for a request that only reads', async () => {

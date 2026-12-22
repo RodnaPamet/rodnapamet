@@ -37,6 +37,34 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
        VALUES ($1, 'Ана', 'ana@example.org', 'Здравейте!', 'bg', $2)`,
       [randomUUID(), id],
     ),
+  member: (db, { id }) =>
+    db.admin.query(`INSERT INTO member (id, email, language) VALUES ($1, $2, 'bg')`, [
+      id,
+      `${id}@example.org`,
+    ]),
+  password: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO password (member_id, hash, changed_at) VALUES ($1, '$test$', now())`,
+      [member.id],
+    );
+  },
+  session: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO session (id, member_id, token_hash, kind, device, created_at, last_used_at,
+         idle_seconds, expires_at, ends_at)
+       VALUES ($1, $2, sha256('token'), 'web', 'Firefox, Windows', now(), now(),
+         86400, now() + interval '1 day', now() + interval '1 week')`,
+      [randomUUID(), member.id],
+    );
+  },
+  address_proof: (db, { id }) =>
+    db.admin.query(
+      `INSERT INTO address_proof (id, purpose, email, language)
+       VALUES ($1, 'new_password', $2, 'bg')`,
+      [randomUUID(), `${id}@example.org`],
+    ),
   rate_limit: (db, { id }) =>
     db.admin.query(
       `INSERT INTO rate_limit (bucket, used, resets_at) VALUES ($1, 1, now() + interval '1 day')`,

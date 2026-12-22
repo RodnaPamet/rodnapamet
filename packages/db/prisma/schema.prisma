@@ -124,6 +124,92 @@ model ContactMessage {
   @@map("contact_message")
 }
 
+/// Somebody with an account. What others may see of a person is not here.
+model Member {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// In small letters, and proved by a letter that arrived. Not everybody has one.
+  email     String?  @unique
+  /// Of our letters.
+  language  Language
+
+  password Password?
+  sessions Session[]
+
+  @@map("member")
+}
+
+/// Apart from "member", so that nothing that reads a member can carry this along.
+model Password {
+  memberId  String    @id @map("member_id") @db.Uuid
+  /// Says itself how it was made, so that a later way can replace it.
+  hash      String
+  changedAt DateTime  @map("changed_at") @db.Timestamptz(3)
+  /// When we wrote to the member that it has changed.
+  toldAt    DateTime? @map("told_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@map("password")
+}
+
+/// One device on which a member is signed in.
+model Session {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  memberId    String      @map("member_id") @db.Uuid
+  /// SHA-256 of what the device holds. Nobody can sign in with what stands here.
+  tokenHash   Bytes       @unique @map("token_hash")
+  kind        SessionKind
+  /// By which the member recognises it, for example "Firefox, Windows". Empty if we can not tell.
+  device      String
+  createdAt   DateTime    @map("created_at") @db.Timestamptz(3)
+  /// To the hour.
+  lastUsedAt  DateTime    @map("last_used_at") @db.Timestamptz(3)
+  /// How long it lasts without being used.
+  idleSeconds Int         @map("idle_seconds")
+  /// Moves with each use, up to the time below.
+  expiresAt   DateTime    @map("expires_at") @db.Timestamptz(3)
+  endsAt      DateTime    @map("ends_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, lastUsedAt])
+  @@index([expiresAt])
+  @@map("session")
+}
+
+/// Somebody says that an e-mail address is theirs. Whoever has the link from our letter is right.
+model AddressProof {
+  /// Made by the sender, so that a request that is sent twice counts once.
+  id           String       @id @db.Uuid
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  purpose      ProofPurpose
+  email        String
+  /// The password of the account that is to be. Nobody has an account before the address is proved.
+  passwordHash String?      @map("password_hash")
+  language     Language
+  /// When we wrote the letter, or decided against it.
+  answeredAt   DateTime?    @map("answered_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([email, answeredAt])
+  @@map("address_proof")
+}
+
+enum SessionKind {
+  web
+  app
+
+  @@map("session_kind")
+}
+
+enum ProofPurpose {
+  new_account
+  new_password
+
+  @@map("proof_purpose")
+}
+
 enum Language {
   bg
   en

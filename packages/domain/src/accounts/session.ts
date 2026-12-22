@@ -1,0 +1,46 @@
+/** In a browser, or in our app on a telephone that few others touch. */
+export type SessionKind = 'web' | 'app';
+
+/**
+ * How many days somebody stays signed in: "idle" without coming back, and "longest" in any case. Many of
+ * our members are old and seldom come. Whatever could do harm asks for the password again (step 3.2).
+ */
+export const SESSION_DAYS: Readonly<
+  Record<SessionKind, { readonly idle: number; readonly longest: number }>
+> = {
+  web: { idle: 30, longest: 180 },
+  app: { idle: 90, longest: 365 },
+};
+
+/** More devices than anybody has. When one more signs in, the one that was idle for longest is out. */
+export const MOST_SESSIONS = 50;
+
+const BROWSERS = [
+  // Most browsers also claim to be Chrome and Safari, so those come last.
+  [/\bEdg(?:e|A|iOS)?\//u, 'Edge'],
+  [/\b(?:OPR|OPT|Opera)\//u, 'Opera'],
+  [/\bSamsungBrowser\//u, 'Samsung Internet'],
+  [/\b(?:Firefox|FxiOS)\//u, 'Firefox'],
+  [/\b(?:Chrome|CriOS)\//u, 'Chrome'],
+  [/\bSafari\//u, 'Safari'],
+] as const;
+const SYSTEMS = [
+  [/\biPhone\b/u, 'iPhone'],
+  [/\biPad\b/u, 'iPad'],
+  // Says that it is Linux as well.
+  [/\bAndroid\b/u, 'Android'],
+  [/\bWindows\b/u, 'Windows'],
+  [/\bMacintosh\b/u, 'Mac'],
+  [/\bCrOS\b/u, 'ChromeOS'],
+  [/\bLinux\b/u, 'Linux'],
+] as const;
+
+/**
+ * A few words by which somebody recognises a browser, from what it says about itself. Everything else
+ * that it says would only help to follow people around, so it is not kept.
+ */
+export const deviceOf = (userAgent: string): string =>
+  [BROWSERS, SYSTEMS]
+    .map((names) => names.find(([pattern]) => pattern.test(userAgent))?.[1])
+    .filter(Boolean)
+    .join(', ');

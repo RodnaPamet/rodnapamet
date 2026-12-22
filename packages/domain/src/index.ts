@@ -1,3 +1,5 @@
+export { isGuessable, PASSWORD_LENGTH } from './accounts/password.ts';
+export { deviceOf, MOST_SESSIONS, SESSION_DAYS, type SessionKind } from './accounts/session.ts';
 export { isEmailAddress } from './mail/address.ts';
 export { familyNameFor, patronymicOf, type Sex } from './names/forms.ts';
 export { whereItBroke, type Broken } from './privacy/broken.ts';

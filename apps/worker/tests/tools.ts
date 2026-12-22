@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { memoryFiles, memoryPost, testClock } from '@rodnapamet/core/testing';
 import type { Tools } from '../src/consumer.ts';
 
@@ -7,4 +8,6 @@ export const testTools = (): Tools => ({
   post: memoryPost(),
   clock: testClock(),
   teamMailbox: 'team@example.org',
+  linkSecret: randomBytes(16).toString('hex'),
+  siteUrl: 'https://site.invalid',
 });

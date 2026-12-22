@@ -23,6 +23,8 @@ process.exitCode = await run(process.argv.slice(2), {
     post: smtpPost(settings.mail),
     clock: systemClock,
     teamMailbox: settings.teamMailbox,
+    linkSecret: settings.linkSecret,
+    siteUrl: settings.siteUrl,
   },
   log: writeLog,
   print: (line) => process.stdout.write(`${line}\n`),

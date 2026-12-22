@@ -27,7 +27,7 @@ it('starts on a server that has its settings', async () => {
   expect(await start(onServer)).toBeUndefined();
 });
 
-it.each(['APP_DATABASE_URL', 'SYSTEM_DATABASE_URL', 'RATE_LIMIT_SECRET'])(
+it.each(['APP_DATABASE_URL', 'SYSTEM_DATABASE_URL', 'RATE_LIMIT_SECRET', 'LINK_SECRET'])(
   'does not start on a server without %s',
   async (name) => {
     expect(await start({ ...onServer, [name]: '' })).toContain(`  ${name} is missing.\n`);

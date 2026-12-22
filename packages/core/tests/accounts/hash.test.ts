@@ -1,0 +1,47 @@
+import { expect, it } from 'vitest';
+import { hashPassword, isPassword } from '../../src/accounts/hash.ts';
+
+const PASSWORD = 'три синджира роби';
+
+it('knows the password again, and no other', async () => {
+  const hash = await hashPassword(PASSWORD);
+
+  expect(await isPassword(PASSWORD, hash)).toBe(true);
+  expect(await isPassword(`${PASSWORD} `, hash)).toBe(false);
+});
+
+it('costs what the cheat sheet of OWASP asks for', async () => {
+  expect(await hashPassword(PASSWORD)).toMatch(
+    /^\$argon2id\$v=19\$m=47104,t=1,p=1\$[\w+/]{22}\$[\w+/]{43}$/u,
+  );
+});
+
+it('writes the same password differently each time', async () => {
+  expect(await hashPassword(PASSWORD)).not.toBe(await hashPassword(PASSWORD));
+});
+
+it('reads what another library for argon2 has written, also with another cost', async () => {
+  // From the tests of the reference implementation: argon2id, version 19, t=2, m=2^16, p=1.
+  const hash =
+    '$argon2id$v=19$m=65536,t=2,p=1$c29tZXNhbHQ$CTFhFdXPJO1aFaMaO6Mm5c8y7cJHAph8ArZWb2GRPPc';
+
+  expect(await isPassword('password', hash)).toBe(true);
+  expect(await isPassword('Password', hash)).toBe(false);
+});
+
+it('takes one letter for the same, however the keyboard has typed it', async () => {
+  const typed = 'й'.normalize('NFD');
+  expect(typed).toHaveLength(2);
+
+  expect(await isPassword(`${typed}ordanka`, await hashPassword('йordanka'))).toBe(true);
+});
+
+it('says no where there is no password', async () => {
+  expect(await isPassword(PASSWORD)).toBe(false);
+});
+
+it('does not guess what a hash of somebody else means', async () => {
+  await expect(isPassword(PASSWORD, '$2y$10$abcdefghijklmnopqrstuv')).rejects.toThrow(
+    'This is not a hash that we have written.',
+  );
+});

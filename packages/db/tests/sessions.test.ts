@@ -1,0 +1,169 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { VISITOR, type Member } from '@rodnapamet/domain';
+import { describe, expect, it } from 'vitest';
+import { emit } from '../src/index.ts';
+import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
+
+const START = new Date('2027-03-01T08:00:00Z');
+const HOUR = 3600;
+const DAY = 24 * HOUR;
+const after = (seconds: number) => new Date(START.getTime() + seconds * 1000);
+const hashOf = (token: string) => createHash('sha256').update(token).digest();
+
+async function join(db: TestDatabase): Promise<Member> {
+  const member = newMember();
+  await db.admin.query(`INSERT INTO member (id, language) VALUES ($1, 'bg')`, [member.id]);
+  return member;
+}
+
+/** Signs in for ten days without use and thirty in all. */
+async function signIn(db: TestDatabase, { id: memberId }: Member, token: string) {
+  const id = randomUUID();
+  const session = {
+    id,
+    memberId,
+    tokenHash: hashOf(token),
+    kind: 'web' as const,
+    device: 'Firefox, Windows',
+    createdAt: START,
+    lastUsedAt: START,
+    idleSeconds: 10 * DAY,
+    expiresAt: after(10 * DAY),
+    endsAt: after(30 * DAY),
+  };
+  await db.withSystem('Test', (tx) => tx.session.createMany({ data: session }));
+  return id;
+}
+
+describe('a session', () => {
+  it('tells whose it is, only to whoever has its token', async () => {
+    const db = await testDatabase();
+    const ana = await join(db);
+    const session = await signIn(db, ana, 'ana');
+    await signIn(db, await join(db), 'boris');
+    expect(await db.sessions.use(hashOf('ana'), START)).toEqual({ member: ana, session });
+    expect(await db.sessions.use(hashOf('other'), START)).toBeUndefined();
+  });
+
+  it('lasts for as long as it is used, up to its end', async () => {
+    const db = await testDatabase();
+    await signIn(db, await join(db), 'ana');
+    const worksAfter = async (days: number) =>
+      (await db.sessions.use(hashOf('ana'), after(days * DAY))) !== undefined;
+    expect(await worksAfter(9)).toBe(true);
+    expect(await worksAfter(18)).toBe(true);
+    expect(await worksAfter(27)).toBe(true);
+    expect(await worksAfter(29.9)).toBe(true);
+    expect(await worksAfter(30)).toBe(false);
+  });
+
+  it('ends when nobody uses it', async () => {
+    const db = await testDatabase();
+    await signIn(db, await join(db), 'ana');
+    expect(await db.sessions.use(hashOf('ana'), after(10 * DAY))).toBeUndefined();
+  });
+
+  it('is written down again at most once an hour', async () => {
+    const db = await testDatabase();
+    await signIn(db, await join(db), 'ana');
+    const lastUsedAfterUse = async (seconds: number) => {
+      await db.sessions.use(hashOf('ana'), after(seconds));
+      return (await db.admin.query<{ last_used_at: Date }>('SELECT last_used_at FROM session'))
+        .rows[0]?.last_used_at;
+    };
+    expect(await lastUsedAfterUse(HOUR)).toEqual(START);
+    expect(await lastUsedAfterUse(HOUR + 1)).toEqual(after(HOUR + 1));
+  });
+});
+
+describe('members', () => {
+  it('see and end their own sessions and no others', async () => {
+    const db = await testDatabase();
+    const ana = await join(db);
+    const boris = await join(db);
+    const mine = await signIn(db, ana, 'ana');
+    const other = await signIn(db, boris, 'boris');
+    const seen = await db.withViewer(ana, (tx) => tx.session.findMany({ select: { id: true } }));
+    expect(seen).toEqual([{ id: mine }]);
+    const end = (id: string) =>
+      db.withViewer(ana, (tx) => tx.session.deleteMany({ where: { id } }));
+    expect((await end(other)).count).toBe(0);
+    expect((await end(mine)).count).toBe(1);
+    expect(await db.sessions.use(hashOf('ana'), START)).toBeUndefined();
+    expect(await db.sessions.use(hashOf('boris'), START)).toBeDefined();
+  });
+
+  it.each([
+    ['what stands for the token', 'SELECT token_hash FROM session'],
+    ['accounts', 'SELECT id FROM member'],
+    ['passwords', 'SELECT hash FROM password'],
+    ['who asked for a letter', 'SELECT id FROM address_proof'],
+  ])('can not see %s', async (_, sql) => {
+    const db = await testDatabase();
+    await expect(db.as('rodnapamet_app', newMember().id, sql)).rejects.toThrow('permission denied');
+  });
+});
+
+describe('an address that somebody says is theirs', () => {
+  const proof = () => ({
+    id: randomUUID(),
+    purpose: 'new_password' as const,
+    email: 'ana@example.org',
+    language: 'bg' as const,
+  });
+
+  it('is written down by a visitor, together with the event for the letter', async () => {
+    const db = await testDatabase();
+    const data = proof();
+    await db.withViewer(VISITOR, async (tx) => {
+      await tx.addressProof.createMany({ data });
+      await emit(tx, { name: 'address_proof.asked', about: data.id });
+    });
+    const { rows } = await db.admin.query('SELECT email, answered_at FROM address_proof');
+    expect(rows).toEqual([{ email: data.email, answered_at: null }]);
+  });
+
+  it('can not be written down as one that has had its letter', async () => {
+    const db = await testDatabase();
+    const data = { ...proof(), answeredAt: START };
+    await expect(
+      db.withViewer(VISITOR, (tx) => tx.addressProof.createMany({ data })),
+    ).rejects.toThrow('permission denied');
+  });
+
+  it('is all that a visitor may announce, besides a message to us', async () => {
+    const db = await testDatabase();
+    await expect(
+      db.withViewer(VISITOR, (tx) => emit(tx, { name: 'password.changed', about: randomUUID() })),
+    ).rejects.toThrow('row-level security');
+  });
+
+  it('is used by the system, which cannot make it stand for another address', async () => {
+    const db = await testDatabase();
+    await db.withViewer(VISITOR, (tx) => tx.addressProof.createMany({ data: proof() }));
+    await expect(
+      db.withSystem('Test', (tx) =>
+        tx.addressProof.updateMany({ data: { email: 'boris@example.org' } }),
+      ),
+    ).rejects.toThrow('permission denied');
+  });
+});
+
+describe('the database refuses', () => {
+  const ID = randomUUID();
+  it.each([
+    ['two ways to write one address', `INSERT INTO member VALUES ('${ID}', now(), 'A@b.c', 'bg')`],
+    ['a password as it was typed', `INSERT INTO password VALUES ('${ID}', 'secret', now())`],
+    [
+      'a token as it is',
+      `INSERT INTO session VALUES ('${ID}', '${ID}', 'token', 'web', '', now(), now(), 1, now(), now())`,
+    ],
+    [
+      'a new account without a password',
+      `INSERT INTO address_proof VALUES ('${ID}', now(), 'new_account', 'a@b.c', NULL, 'bg')`,
+    ],
+  ])('%s', async (_, sql) => {
+    const db = await testDatabase();
+    await expect(db.admin.query(sql)).rejects.toThrow('check constraint');
+  });
+});

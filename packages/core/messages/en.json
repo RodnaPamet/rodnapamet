@@ -8,5 +8,27 @@
       "subject": "Your message has arrived",
       "text": "Hello!\n\nYour message has reached us. We will read it and answer you at this address.\nIf you want to add something, just answer this letter.\n\nIf the message is not yours, somebody gave your address instead of their own. Then you do not have to do anything.\n\nRodnaPamet\n"
     }
+  },
+  "account": {
+    "newAccount": {
+      "subject": "Confirm your address",
+      "text": "Hello!\n\nSomebody, probably you, wants to join RodnaPamet with this address. To open your account, follow the link and type the password that you have chosen:\n\n{link}\n\nThe link works for 24 hours, and only once.\n\nIf it was not you, you do not have to do anything. Without this link nobody can open an account with your address.\n\nRodnaPamet\n"
+    },
+    "haveAccount": {
+      "subject": "You already have an account",
+      "text": "Hello!\n\nSomebody, probably you, wants to join RodnaPamet with this address. It already has an account, which stays as it is.\n\nYou can sign in here:\n{home}\n\nIf you have forgotten your password, ask for a new one here:\n{forgotten}\n\nIf it was not you, you do not have to do anything.\n\nRodnaPamet\n"
+    },
+    "newPassword": {
+      "subject": "A new password",
+      "text": "Hello!\n\nSomebody, probably you, wants a new password for your account at RodnaPamet. Choose it here:\n\n{link}\n\nThe link works for one hour, and only once. After that you have to sign in again on all your devices.\n\nIf it was not you, you do not have to do anything. Your old password still works.\n\nRodnaPamet\n"
+    },
+    "noAccount": {
+      "subject": "There is no account with this address",
+      "text": "Hello!\n\nSomebody, probably you, wants a new password for RodnaPamet, but no account has this address. Perhaps yours has another one.\n\nIf you do not have an account yet, you can join here:\n{home}\n\nIf it was not you, you do not have to do anything.\n\nRodnaPamet\n"
+    },
+    "passwordChanged": {
+      "subject": "Your password has changed",
+      "text": "Hello!\n\nThe password of your account at RodnaPamet has just been changed, and the account is no longer open on any device.\n\nIf it was not you, ask for a new password at once:\n{forgotten}\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
+    }
   }
 }

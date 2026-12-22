@@ -129,18 +129,21 @@ describe('syntheticFamily', () => {
   });
 
   it('names people the Bulgarian way', () => {
+    const names = {
+      female: /^(?:Примерова|Измислева|Несъществувалска|Образцина|Никойович)$/u,
+      male: /^(?:Примеров|Измислев|Несъществувалски|Образцин|Никойович)$/u,
+    };
     holds((family) => {
-      for (const { id, sex, patronymic, family: name } of family.people) {
+      // One comparison per family: one per person takes too long on a busy computer.
+      const given = family.people.map(({ id, patronymic }) => ({ id, patronymic }));
+      const expected = family.people.map(({ id, sex, patronymic }) => {
         const parents = family.birthParents(id).map(family.person);
         const father = parents.find((parent) => parent.sex === 'male');
-        if (father) expect(patronymic).toBe(patronymicOf(father.given, sex));
-        if (parents.length === 1) expect(patronymic).toBeUndefined();
-        expect(name).toMatch(
-          sex === 'female'
-            ? /^(?:Примерова|Измислева|Несъществувалска|Образцина|Никойович)$/u
-            : /^(?:Примеров|Измислев|Несъществувалски|Образцин|Никойович)$/u,
-        );
-      }
+        if (father) return { id, patronymic: patronymicOf(father.given, sex) };
+        return { id, patronymic: parents.length === 1 ? undefined : patronymic };
+      });
+      expect(given).toEqual(expected);
+      expect(family.people.filter(({ sex, family: name }) => !names[sex].test(name))).toEqual([]);
     });
   });
 });

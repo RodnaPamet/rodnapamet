@@ -3,6 +3,7 @@ import type { Member, Viewer } from '@rodnapamet/domain';
 import { openDeliveries, type Deliveries } from './deliveries.ts';
 import { PrismaClient, type Prisma } from './generated/client.ts';
 import { openLedger, type RequestLedger } from './requests.ts';
+import { openSessions, type Sessions } from './sessions.ts';
 
 export interface DatabaseOptions {
   /** Address for the role rodnapamet_app, which answers people's requests. */
@@ -29,6 +30,8 @@ export interface Database {
   ) => Promise<T>;
   /** What the API needs to know about requests, before and after it answers them. */
   readonly requests: RequestLedger;
+  /** Tells who signed in with what a request carries. */
+  readonly sessions: Sessions;
   /** What the worker needs to pass events on. */
   readonly deliveries: Deliveries;
   readonly close: () => Promise<void>;
@@ -61,6 +64,7 @@ export function openDatabase({ appUrl, systemUrl, maxConnections }: DatabaseOpti
   return {
     withViewer,
     requests: openLedger(app, withViewer),
+    sessions: openSessions(app),
     deliveries: openDeliveries(system),
     withSystem: async (reason, work) => {
       if (reason.trim() === '') throw new Error('Work by the system needs a reason.');
