@@ -3,6 +3,8 @@ import { MEDIA } from '../src/media.ts';
 
 /** Opens a page as a letter does. No server here knows this link, but the page can not tell. */
 const LINK = `#${'a'.repeat(64)}`;
+/** The same for whoever comes back from Google. */
+const VISIT = `#code=1&state=google.bg.${'a'.repeat(43)}`;
 
 /** One page of each type. A page type that is new gets its approved pictures and its budget with it. */
 export const PAGES = {
@@ -15,6 +17,7 @@ export const PAGES = {
   reminder: { bg: '/zabravena-tayna-duma', en: '/en/forgotten-password' },
   confirm: { bg: `/potvardi-adresa${LINK}`, en: `/en/confirm-address${LINK}` },
   'new-password': { bg: `/nova-tayna-duma${LINK}`, en: `/en/new-password${LINK}` },
+  arrival: { bg: `/vhod-s-profil${VISIT}`, en: `/en/sign-in-with-profile${VISIT}` },
   profile: { bg: '/moyat-profil', en: '/en/my-profile' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
@@ -45,9 +48,12 @@ export const DEVICES = [
   lastUsedAt: '2026-12-20T10:00:00.000Z',
 }));
 
+/** Goes to somebody whose mailbox is not at Google. */
+export const LETTER = { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6d', email: 'rada@example.com' };
+
 /**
  * The site as a visitor gets it, with these differences: the time stands still, somebody is signed
- * in on two devices, and nothing comes from other servers. A plain area of the same size takes the
+ * in on two devices or comes from Google, and nothing comes from other servers. A plain area of the same size takes the
  * place of each photograph.
  */
 export const test = plain.extend({
@@ -69,6 +75,9 @@ export const test = plain.extend({
     );
 
     await page.route('/api/v1/sessions', (route) => route.fulfill({ json: { sessions: DEVICES } }));
+    await page.route('/api/v1/provider-visits/confirmations', (route) =>
+      route.fulfill({ json: { letter: LETTER } }),
+    );
 
     await use(page);
     expect(mistakes, 'errors in the scripts of the page').toEqual([]);

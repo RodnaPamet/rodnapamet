@@ -1,14 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import {
+  goToProvider,
   openAccount,
   replacePassword,
   signInWithCode,
+  signInWithProvider,
   wishForAccount,
   wishForCode,
   wishForPassword,
 } from '@rodnapamet/core/accounts';
 import { receiveContactMessage } from '@rodnapamet/core/contact';
-import { memoryPost, memorySms } from '@rodnapamet/core/testing';
+import { openProviders } from '@rodnapamet/core/providers';
+import { memoryPost, memorySms, testProviders } from '@rodnapamet/core/testing';
 import { emit, type DeliveredEvent } from '@rodnapamet/db';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { VISITOR } from '@rodnapamet/domain';
@@ -32,6 +35,22 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'send-phone-code': async (database) => {
     const id = randomUUID();
     await wishForCode({ id, phone: '+359881234567', language: 'bg' }, { ...testTools(), database });
+    return example(id);
+  },
+  'send-identity-code': async (database) => {
+    const { clock } = testTools();
+    const { keys, fetch, agree } = await testProviders(clock.now);
+    const returnTo = 'https://example.test/api/v1/provider-visits/returns';
+    const providers = openProviders({ keys, returnTo, clock, fetch });
+    const tools = { ...testTools(), database, providers };
+
+    const { address, ticket } = goToProvider({ provider: 'google', language: 'bg' }, tools);
+    const visit = agree(address, { sub: '1', email: 'ana@example.org', email_verified: true });
+    const device = { kind: 'web', name: '' } as const;
+    await signInWithProvider(visit, ticket, device, tools);
+    const { id } = await database.withSystem('Look for the code', (tx) =>
+      tx.identityCode.findFirstOrThrow(),
+    );
     return example(id);
   },
 };
@@ -60,7 +79,7 @@ async function contactMessage(db: TestDatabase) {
   return id;
 }
 
-const example = (about = randomUUID()): DeliveredEvent => ({
+const example = (about: string = randomUUID()): DeliveredEvent => ({
   id: randomUUID(),
   name: 'village.renamed',
   about,

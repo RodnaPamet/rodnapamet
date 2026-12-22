@@ -1,12 +1,22 @@
+import { returnFromProvider } from '@rodnapamet/contracts';
 import * as accounts from '@rodnapamet/core/accounts';
 import { systemClock } from '@rodnapamet/core/clock';
+import { openProviders } from '@rodnapamet/core/providers';
 import { openedDatabase } from './database.ts';
+import { once } from './once.ts';
 import { settings } from './settings.ts';
 
-const tools = (): accounts.AccountTools & accounts.SessionTools => ({
+/** Google and Apple. They learn from us only this address, to which they send the browser back. */
+const providers = once(() => {
+  const { providers: keys, siteUrl } = settings();
+  return openProviders({ keys, returnTo: siteUrl + returnFromProvider.path, clock: systemClock });
+});
+
+const tools = (): accounts.VisitTools & accounts.SessionTools => ({
   database: openedDatabase(),
   clock: systemClock,
   linkSecret: settings().linkSecret,
+  providers: providers(),
 });
 
 /** Leaves the last of what a use case needs to this file, so that routes never hold the database. */
@@ -25,6 +35,9 @@ export const replacePassword = withTools(accounts.replacePassword);
 export const signIn = withTools(accounts.signIn);
 export const wishForCode = withTools(accounts.wishForCode);
 export const signInWithCode = withTools(accounts.signInWithCode);
+export const goToProvider = withTools(accounts.goToProvider);
+export const signInWithProvider = withTools(accounts.signInWithProvider);
+export const signInWithMailedCode = withTools(accounts.signInWithMailedCode);
 export const signOut = withTools(accounts.signOut);
 export const sessionsOf = withTools(accounts.sessionsOf);
 export const endSession = withTools(accounts.endSession);

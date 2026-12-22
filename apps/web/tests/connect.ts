@@ -25,7 +25,7 @@ export function useDatabase({ urls }: Pick<TestDatabase, 'urls'>): void {
 }
 
 /**
- * Somebody who uses our API, with the routes themselves in the place of a network. Keeps the cookie of
+ * Somebody who uses our API, with the routes themselves in the place of a network. Keeps the cookies of
  * our site, as browsers do.
  */
 export interface Caller {
@@ -36,22 +36,29 @@ export interface Caller {
 
 export function connect(headers: Record<string, string> = {}): Caller {
   let last: Response | undefined;
-  let cookie = '';
+  const cookies = new Map<string, string>();
   const ask = createClient({
     baseUrl: 'https://example.test',
-    headers: () => ({ ...headers, cookie }),
+    headers: () => ({ ...headers, cookie: [...cookies.values()].join('; ') }),
     fetch: async (input, init) => {
-      const request = new Request(input, init);
-      const { pathname } = new URL(request.url);
-      const { file, params } = find(pathname);
-      const route = (await load(file))[request.method];
-      if (!route) throw new Error(`No ${request.method} at ${pathname}.`);
-      last = await route(request, { params: Promise.resolve(params) });
-      cookie = last.headers.get('set-cookie')?.split(';')[0] ?? cookie;
+      last = await bring(new Request(input, init));
+      for (const cookie of last.headers.getSetCookie()) {
+        const [pair = ''] = cookie.split(';');
+        cookies.set(pair.split('=', 1).join(), pair);
+      }
       return last.clone();
     },
   });
   return { ask, last: () => last };
+}
+
+/** Brings a request to its route, as Next does. */
+export async function bring(request: Request): Promise<Response> {
+  const { pathname } = new URL(request.url);
+  const { file, params } = find(pathname);
+  const route = (await load(file))[request.method];
+  if (!route) throw new Error(`No ${request.method} at ${pathname}.`);
+  return route(request, { params: Promise.resolve(params) });
 }
 
 /** Like Next, prefers an address without parameters. */

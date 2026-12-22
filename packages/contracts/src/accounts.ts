@@ -1,7 +1,15 @@
 import { MOST_SESSIONS, PASSWORD_LENGTH } from '@rodnapamet/domain';
 import { z } from 'zod';
-import { defineContract } from './contract.ts';
-import { ACCOUNT_LIMITS, emailAddress, language, line, mobileNumber } from './fields.ts';
+import { defineContract, nextPage } from './contract.ts';
+import {
+  ACCOUNT_LIMITS,
+  emailAddress,
+  language,
+  line,
+  mobileNumber,
+  provider,
+  visitState,
+} from './fields.ts';
 
 const done = z.object({});
 /** Made by the sender. The same request sent again, after an answer got lost, counts once. */
@@ -12,12 +20,14 @@ const newPassword = z.string().min(PASSWORD_LENGTH.min).max(PASSWORD_LENGTH.max)
 const password = z.string().min(1).max(PASSWORD_LENGTH.max);
 /** From the link in a letter. It stands behind the # of the address, which browsers send nowhere. */
 const linkToken = z.string().regex(/^[\w-]{64}$/u);
-/** From the text message. Telephones show it in two groups, and so do people type it. */
+/** From a text message or a letter. Telephones show it in two groups, and so do people type it. */
 const code = z
   .string()
   .max(20)
   .overwrite((text) => text.replaceAll(/\s/gu, ''))
   .regex(new RegExp(`^\\d{${ACCOUNT_LIMITS.code}}$`, 'u'));
+/** From Google or Apple. Only they know how it is made. */
+const visitCode = z.string().min(1).max(2000);
 /** What the telephone is called, for the list of devices. */
 const device = line(100);
 
@@ -107,6 +117,54 @@ export const signInWithCodeInApp = defineContract({
   status: 201,
 });
 
+/*
+ * Signing in with a profile at Google or Apple. The browser first asks where to go. From there it comes
+ * back with a form, which leads on to a page of ours. That page finishes the visit.
+ */
+
+export const goToProvider = defineContract({
+  method: 'POST',
+  path: '/api/v1/provider-visits',
+  summary: 'Tells where to sign in at Google or Apple. Only the same browser can finish the visit',
+  body: z.object({ provider: provider(), language: language() }),
+  response: z.object({ address: z.url() }),
+  status: 201,
+});
+
+export const returnFromProvider = defineContract({
+  method: 'POST',
+  path: '/api/v1/provider-visits/returns',
+  summary: 'To where Google and Apple send the browser back',
+  // Whoever has changed their mind comes back without a code.
+  body: z.object({ code: visitCode.optional(), state: visitState() }),
+  response: nextPage,
+  isFromElsewhere: true,
+  status: 303,
+});
+
+export const signInWithProvider = defineContract({
+  method: 'POST',
+  path: '/api/v1/provider-visits/confirmations',
+  summary: 'Signs this browser in after its visit, and opens an account if there is none',
+  body: z.object({ code: visitCode, state: visitState() }),
+  response: z.object({
+    /**
+     * Not signed in yet: Google or Apple does not run the mailbox of this address, so we have sent a
+     * code there. That is so for every such address, whether it has an account or not.
+     */
+    letter: z.object({ id, email: z.string() }).nullable(),
+  }),
+});
+
+export const signInWithMailedCode = defineContract({
+  method: 'POST',
+  path: '/api/v1/provider-visits/codes',
+  summary: 'Signs this browser in with the code from the letter that follows some visits',
+  body: z.object({ id, code }),
+  response: done,
+  status: 201,
+});
+
 export const listSessions = defineContract({
   method: 'GET',
   path: '/api/v1/sessions',
@@ -157,4 +215,8 @@ export type LinkAndPassword = z.output<typeof confirmSignUp.body>;
 export type Credentials = z.output<typeof signIn.body>;
 export type CodeWish = z.output<typeof askForCode.body>;
 export type PhoneCode = z.output<typeof signInWithCode.body>;
+export type ProviderWish = z.output<typeof goToProvider.body>;
+export type ProviderVisit = z.output<typeof signInWithProvider.body>;
+export type ProviderAnswer = z.output<typeof signInWithProvider.response>;
+export type MailedCode = z.output<typeof signInWithMailedCode.body>;
 export type OpenSession = z.output<typeof listSessions.response>['sessions'][number];

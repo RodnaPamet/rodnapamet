@@ -17,6 +17,7 @@ import * as region from '../app/[locale]/oblast/[slug]/page.tsx';
 import * as home from '../app/[locale]/page.tsx';
 import * as creed from '../app/[locale]/veruyu/page.tsx';
 import * as supporters from '../app/[locale]/saratnitsi/page.tsx';
+import * as arrival from '../app/[locale]/vhod-s-profil/page.tsx';
 import * as phone from '../app/[locale]/vhod-s-telefon/page.tsx';
 import * as reminder from '../app/[locale]/zabravena-tayna-duma/page.tsx';
 import { routing } from '../src/i18n/routing.ts';
@@ -147,6 +148,13 @@ describe('the other pages', () => {
       '/en/confirm-address',
     ],
     [newPassword, 'Нова тайна дума', '/nova-tayna-duma', 'New password', '/en/new-password'],
+    [
+      arrival,
+      'Вход с профил',
+      '/vhod-s-profil',
+      'Sign in with a profile',
+      '/en/sign-in-with-profile',
+    ],
     [profile, 'Моят профил', '/moyat-profil', 'My profile', '/en/my-profile'],
   ])('have one title and one address in each language', async (page, bg, address, en, english) => {
     visit('bg');

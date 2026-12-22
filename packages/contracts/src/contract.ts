@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export type Path = `/api/v${number}/${string}`;
@@ -14,8 +14,13 @@ export interface Contract {
   readonly query?: z.ZodObject;
   readonly body?: z.ZodType;
   readonly response: z.ZodType;
+  /**
+   * A page of another site sends it, as a form, by leading the browser of its visitor here. It is
+   * answered like the question of a stranger, whoever has signed in, and leads on to the next page.
+   */
+  readonly isFromElsewhere?: true;
   /** Status of the answer when all went well. 200 if left out. */
-  readonly status?: 200 | 201 | 202;
+  readonly status?: 200 | 201 | 202 | 303;
 }
 
 type NamesIn<P extends string> = P extends `${string}{${infer Name}}${infer Rest}`
@@ -28,9 +33,19 @@ type FitsPath<P extends Path> = [NamesIn<P>] extends [never]
 
 type FitsMethod<M extends Method> = M extends 'GET' ? { readonly body?: never } : unknown;
 
-/** Describes one address. It does not compile when "params" does not fit the path, or a GET has a body. */
+/** The answer to a form of another site: the page of ours that comes next, never one of somebody else. */
+export const nextPage = z.object({ address: z.string().regex(/^\/(?![/\\])/u) });
+
+type FitsSender<C extends Contract> = C extends { readonly isFromElsewhere: true }
+  ? { readonly status: 303; readonly response: typeof nextPage }
+  : { readonly status?: 200 | 201 | 202 };
+
+/**
+ * Describes one address. It does not compile when "params" does not fit the path, a GET has a body, or
+ * a form of another site leads nowhere.
+ */
 export const defineContract = <const C extends Contract>(
-  contract: C & FitsPath<C['path']> & FitsMethod<C['method']>,
+  contract: C & FitsPath<C['path']> & FitsMethod<C['method']> & FitsSender<C>,
 ): C => contract;
 
 export const PARTS = ['params', 'query', 'body'] as const;

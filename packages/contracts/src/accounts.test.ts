@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   askForCode,
   confirmSignUp,
+  returnFromProvider,
   setNewPassword,
   signIn,
   signInWithApp,
   signInWithCode,
   signUp,
 } from './accounts.ts';
+import { visitOf } from './fields.ts';
 
 const WISH = {
   id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b',
@@ -88,4 +90,22 @@ describe('a telephone', () => {
   ])('may be called "%s": %s', (device, isRight) => {
     expect(signInWithApp.body.safeParse({ ...given, device }).success).toBe(isRight);
   });
+});
+
+describe('the way back from Google and Apple', () => {
+  const seal = 'Ab-_'.repeat(11).slice(1);
+
+  it('may have no code, and what else they send is left out', () => {
+    const state = `apple.bg.${seal}`;
+    const sent = { state, error: 'user_cancelled_authorize' };
+    expect(returnFromProvider.body.parse(sent)).toEqual({ state });
+    expect(visitOf(state)).toEqual({ provider: 'apple', language: 'bg' });
+  });
+
+  it.each(['', seal, `github.bg.${seal}`, `google.de.${seal}`, `google.bg.${seal}A`])(
+    'is not known by "%s"',
+    (state) => {
+      expect(returnFromProvider.body.safeParse({ code: '1', state }).success).toBe(false);
+    },
+  );
 });

@@ -15,6 +15,7 @@
     "./mail": "./src/mail.ts",
     "./mail/smtp": "./src/mail-smtp.ts",
     "./program": "./src/program.ts",
+    "./providers": "./src/providers.ts",
     "./settings": "./src/settings.ts",
     "./sms": "./src/sms.ts",
     "./testing": "./src/testing/index.ts"
@@ -28,6 +29,7 @@
     "@rodnapamet/contracts": "workspace:*",
     "@rodnapamet/db": "workspace:*",
     "@rodnapamet/domain": "workspace:*",
+    "jose": "6.3.1",
     "nodemailer": "10.6.8",
     "zod": "catalog:"
   },

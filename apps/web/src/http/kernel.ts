@@ -1,13 +1,13 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto';
-import { Refusal, type Answer, type Contract, type Input } from '@rodnapamet/contracts';
+import { nextPage, Refusal, type Answer, type Contract, type Input } from '@rodnapamet/contracts';
 import type { NewSession, SignedIn } from '@rodnapamet/core/accounts';
 import type { Log } from '@rodnapamet/core/log';
 import { deviceOf, VISITOR, whereItBroke, type Member, type Viewer } from '@rodnapamet/domain';
 import type { Access } from './access.ts';
-import { readJson } from './body.ts';
+import { readForm, readJson } from './body.ts';
 import { callerOf } from './caller.ts';
 import type { RateLimit } from './rate-limit.ts';
-import { sessionCookie } from './session.ts';
+import { sessionCookie, ticketCookie, ticketOf } from './session.ts';
 
 /** What the kernel needs from the rest of the server. Tests give it simpler ones. */
 export interface Ports {
@@ -81,6 +81,10 @@ export interface Browser {
   readonly keep: (session: NewSession) => void;
   /** The opposite. */
   readonly forget: () => void;
+  /** What it brings back from a visit to Google or Apple. */
+  readonly ticket: string | undefined;
+  /** Gives it a ticket for such a visit. An answer does only one of these three things. */
+  readonly giveTicket: (ticket: string) => void;
 }
 
 /** What Next calls. The contract stays readable, so that a test can compare it with the folder. */
@@ -136,6 +140,7 @@ export function createKernel(ports: Ports) {
           'x-request-id': requestId,
           ...(wait !== undefined && { 'retry-after': `${wait}` }),
           ...(outcome.cookie !== undefined && { 'set-cookie': outcome.cookie }),
+          ...(outcome.status === 303 && { location: nextPage.parse(outcome.body).address }),
         },
       });
     };
@@ -152,8 +157,10 @@ async function answer<C extends Contract, V extends Viewer>(
 ): Promise<Outcome> {
   const { contract, access, rateLimit, rateLimitFor, rateLimitForAll, handler } = declaration;
   if (!access.isOutsideTheWall && !ports.mayEnter(request)) throw new Refusal('unauthenticated');
-  if (contract.method !== 'GET' && isFromAnotherSite(request)) throw new Refusal('forbidden');
-  const signedIn = await ports.whoAsks(request);
+  const mayBeForeign = contract.method === 'GET' || contract.isFromElsewhere;
+  if (!mayBeForeign && isFromAnotherSite(request)) throw new Refusal('forbidden');
+  // Another site must not do anything here in the name of whoever it sends.
+  const signedIn = contract.isFromElsewhere ? undefined : await ports.whoAsks(request);
   const viewer: Viewer = signedIn?.member ?? VISITOR;
   const caller = viewer.kind === 'member' ? viewer.id : callerOf(request);
   await count(ports, contract, rateLimit, caller);
@@ -174,6 +181,10 @@ async function answer<C extends Contract, V extends Viewer>(
       },
       forget: () => {
         cookie = sessionCookie(request);
+      },
+      ticket: ticketOf(request),
+      giveTicket: (ticket) => {
+        cookie = ticketCookie(request, ticket);
       },
     };
     // A member always has a session, but the compiler can not see that the two come together.
@@ -213,7 +224,7 @@ async function count(
 }
 
 async function read<C extends Contract>(
-  { params, query, body }: C,
+  { params, query, body, isFromElsewhere }: C,
   request: Request,
   given: object | undefined,
   maxBytes: number,
@@ -228,7 +239,10 @@ async function read<C extends Contract>(
   };
   await check('params', params, given ?? {});
   await check('query', query, Object.fromEntries(new URL(request.url).searchParams));
-  if (body) await check('body', body, await readJson(request, maxBytes));
+  if (body) {
+    const readBody = isFromElsewhere ? readForm : readJson;
+    await check('body', body, await readBody(request, maxBytes));
+  }
   if (wrong.length > 0) throw new Refusal('bad_request', { fields: [...new Set(wrong)] });
   return input as Input<C>;
 }

@@ -14,3 +14,9 @@ export {
 export type { SignedIn } from '@rodnapamet/db';
 export { signIn } from './sign-in.ts';
 export { openAccount, wishForAccount } from './sign-up.ts';
+export {
+  goToProvider,
+  signInWithMailedCode,
+  signInWithProvider,
+  type VisitTools,
+} from './visit.ts';

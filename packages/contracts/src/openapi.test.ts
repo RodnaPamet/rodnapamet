@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { API } from './api.ts';
-import { defineContract } from './contract.ts';
+import { defineContract, nextPage } from './contract.ts';
 import { describeApi } from './openapi.ts';
 
 it('is written down as the contracts are now: run "pnpm openapi" when this fails', () => {
@@ -61,6 +61,27 @@ describe('describeApi', () => {
               content: json({ $ref: '#/components/schemas/Error' }),
             },
           },
+        },
+      },
+    });
+  });
+
+  it('says that a form of another site leads on', () => {
+    const comeBack = defineContract({
+      method: 'POST',
+      path: '/api/v1/returns',
+      summary: 'Come back',
+      body: z.object({ code: z.string() }),
+      response: nextPage,
+      isFromElsewhere: true,
+      status: 303,
+    });
+    const { paths } = describeApi([comeBack]);
+    expect(paths).toMatchObject({
+      '/api/v1/returns': {
+        post: {
+          requestBody: { content: { 'application/x-www-form-urlencoded': {} } },
+          responses: { 303: { headers: { location: { required: true } } } },
         },
       },
     });

@@ -135,8 +135,9 @@ model Member {
   /// Of our letters.
   language  Language
 
-  password Password?
-  sessions Session[]
+  password   Password?
+  sessions   Session[]
+  identities OutsideIdentity[]
 
   @@map("member")
 }
@@ -180,6 +181,21 @@ model Session {
   @@map("session")
 }
 
+/// A profile at Google or Apple with which a member signs in.
+model OutsideIdentity {
+  provider  IdentityProvider
+  /// What the provider calls the person. Unlike an address it never changes.
+  subject   String
+  memberId  String           @map("member_id") @db.Uuid
+  createdAt DateTime         @map("created_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@id([provider, subject])
+  @@index([memberId])
+  @@map("outside_identity")
+}
+
 /// Somebody says that an e-mail address is theirs. Whoever has the link from our letter is right.
 model AddressProof {
   /// Made by the sender, so that a request that is sent twice counts once.
@@ -215,6 +231,25 @@ model PhoneCode {
   @@map("phone_code")
 }
 
+/// Somebody came with a profile whose address is not proved. Whoever has the code from our letter is
+/// right.
+model IdentityCode {
+  id        String           @id @db.Uuid
+  createdAt DateTime         @map("created_at") @db.Timestamptz(3)
+  provider  IdentityProvider
+  subject   String
+  email     String
+  /// Of the letter, and of the account if there is none yet.
+  language  Language
+  sentAt    DateTime?        @map("sent_at") @db.Timestamptz(3)
+  /// How often somebody has typed a code for it. A short code allows only a few.
+  tries     Int              @default(0)
+
+  @@index([createdAt])
+  @@index([email])
+  @@map("identity_code")
+}
+
 enum SessionKind {
   web
   app
@@ -227,6 +262,13 @@ enum ProofPurpose {
   new_password
 
   @@map("proof_purpose")
+}
+
+enum IdentityProvider {
+  google
+  apple
+
+  @@map("identity_provider")
 }
 
 enum Language {

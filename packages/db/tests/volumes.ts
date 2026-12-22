@@ -41,6 +41,14 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT now() - interval '29 days' * (1 - n / $1::float) AS at) AS moment`,
   },
+  outside_identity: {
+    rows: 50_000,
+    why: 'Half of the members come with a profile at Google or Apple.',
+    sql: `INSERT INTO outside_identity (provider, subject, member_id, created_at)
+      SELECT CASE WHEN n % 4 = 0 THEN 'apple' ELSE 'google' END::identity_provider,
+        md5(n::text), pg_temp.member(n), now()
+      FROM generate_series(1, $1::integer) AS n`,
+  },
   address_proof: {
     rows: 12_000,
     why: 'A day in which as many people sign up as are let in: 500 an hour.',
@@ -55,6 +63,14 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
     why: 'A bit more than the codes of a day, of which at most 60 are sent in an hour.',
     sql: `INSERT INTO phone_code (id, created_at, phone, language, sent_at)
       SELECT pg_temp.new_id(n), at, '+35989' || lpad(n::text, 7, '0'), 'bg', at
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT now() - interval '1 day' * (1 - n / $1::float) AS at) AS moment`,
+  },
+  identity_code: {
+    rows: 1000,
+    why: 'Only a day of those whose address the provider does not vouch for.',
+    sql: `INSERT INTO identity_code (id, created_at, provider, subject, email, language, sent_at)
+      SELECT pg_temp.new_id(n), at, 'google', md5(n::text), 'come' || n || '@example.org', 'bg', at
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT now() - interval '1 day' * (1 - n / $1::float) AS at) AS moment`,
   },

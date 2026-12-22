@@ -12,6 +12,15 @@ export const MOST_TRIES = 5;
 /** Since when a code has to be asked for, so that it still works. */
 export const liveSince = (now: Date) => new Date(now.getTime() - CODE_MINUTES * 60_000);
 
+/**
+ * Counts a try of a code that still works. Do it before you look whether it is right, and keep it
+ * whatever comes after. So a hundred tries at the same moment are not more than five.
+ */
+export const oneTry = (id: string, now: Date) => ({
+  where: { id, createdAt: { gt: liveSince(now) }, tries: { lt: MOST_TRIES } },
+  data: { tries: { increment: 1 } },
+});
+
 /** Keeps that somebody waits for a code. The worker sends it. */
 export const wishForCode = (
   { id, phone, language }: CodeWish,
@@ -35,13 +44,8 @@ export async function signInWithCode(
   { database, clock, linkSecret }: AccountTools,
 ): Promise<NewSession> {
   const now = clock.now();
-  // Counted before we look whether it is right, and kept whatever comes after. So a hundred tries at
-  // the same moment are not more than five.
   const call = await database.withSystem('Count a try of a code', async (tx) => {
-    const { count } = await tx.phoneCode.updateMany({
-      where: { id, createdAt: { gt: liveSince(now) }, tries: { lt: MOST_TRIES } },
-      data: { tries: { increment: 1 } },
-    });
+    const { count } = await tx.phoneCode.updateMany(oneTry(id, now));
     return count === 0 ? null : tx.phoneCode.findUnique({ where: { id } });
   });
   if (!call) throw new Refusal('not_found');

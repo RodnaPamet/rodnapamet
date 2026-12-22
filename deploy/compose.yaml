@@ -46,6 +46,7 @@ services:
       <<: *databases
       RATE_LIMIT_SECRET: ${RATE_LIMIT_SECRET:?}
       LINK_SECRET: ${LINK_SECRET:?}
+      SITE_URL: https://site.invalid
       STAGING_PASSWORD: ${STAGING_PASSWORD:?}
     tmpfs: /srv/apps/web/.next/cache:uid=1000
     ports: ['127.0.0.1::3000']

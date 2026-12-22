@@ -1,7 +1,13 @@
-import { aboutPerson, defineContract, Refusal, type ErrorBody } from '@rodnapamet/contracts';
+import {
+  aboutPerson,
+  defineContract,
+  nextPage,
+  Refusal,
+  type ErrorBody,
+} from '@rodnapamet/contracts';
 import type { NewSession, SignedIn } from '@rodnapamet/core/accounts';
 import type { LogRecord } from '@rodnapamet/core/log';
-import { VISITOR, type Member } from '@rodnapamet/domain';
+import { VISITOR, type Member, type Viewer } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { EVERYONE, MEMBERS, WATCHERS } from './access.ts';
@@ -220,6 +226,80 @@ describe('a page of another site', () => {
   });
 });
 
+describe('a form that another site sends here', () => {
+  interface Question {
+    viewer: Viewer;
+    session: string | undefined;
+    body: { village: string };
+  }
+  const comeBack = vi.fn<(question: Question) => { address: string }>(() => ({
+    address: '/oblast/sofia#come',
+  }));
+  const arrival = defineRoute({
+    contract: defineContract({
+      method: 'POST',
+      path: '/api/v1/arrivals',
+      summary: 'Where a map of somebody else leads',
+      body: z.object({ village: z.string() }),
+      response: nextPage,
+      isFromElsewhere: true,
+      status: 303,
+    }),
+    access: EVERYONE,
+    rateLimit: perMinute(5),
+    handler: comeBack,
+  });
+  const arrive = (body: string, headers: Record<string, string> = {}) =>
+    arrival(
+      new Request('https://example.test/api/v1/arrivals', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'sec-fetch-site': 'cross-site',
+          ...headers,
+        },
+        body,
+      }),
+    );
+
+  beforeEach(() => {
+    comeBack.mockClear();
+  });
+
+  it('leads on to a page of ours', async () => {
+    const answer = await arrive('village=%D0%91%D0%BE%D0%B2&more=1');
+    expect([answer.status, answer.headers.get('location')]).toEqual([303, '/oblast/sofia#come']);
+    expect(comeBack.mock.calls[0]?.[0].body).toEqual({ village: 'Бов' });
+  });
+
+  it('does nothing in the name of whoever is signed in here', async () => {
+    signedIn = HER_SESSION;
+    await arrive('village=1');
+    expect(comeBack.mock.calls[0]?.[0]).toMatchObject({ viewer: VISITOR, session: undefined });
+  });
+
+  it('can not lead to a page of somebody else', async () => {
+    for (const address of ['https://example.org/', '//example.org', '/\\example.org']) {
+      comeBack.mockReturnValueOnce({ address });
+      const answer = await arrive('village=1');
+      expect([answer.status, answer.headers.get('location')]).toEqual([500, null]);
+    }
+  });
+
+  it('is counted, read and refused like everything else', async () => {
+    expect((await arrive('town=1')).status).toBe(400);
+    expect((await arrive('{"village":"1"}', { 'content-type': 'application/json' })).status).toBe(
+      400,
+    );
+    expect((await arrive(`village=${'x'.repeat(100_000)}`)).status).toBe(413);
+    ledger.count.mockResolvedValue({ requests: 6, startsAgain: new Date() });
+    expect((await arrive('village=1')).status).toBe(429);
+    hasPassword = false;
+    expect((await arrive('village=1')).status).toBe(401);
+    expect(comeBack).not.toHaveBeenCalled();
+  });
+});
+
 describe('the browser that asks', () => {
   const firefox = 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0';
   const routeThat = (handler: (question: { browser: Browser }) => void) =>
@@ -253,6 +333,21 @@ describe('the browser that asks', () => {
       browser.forget();
     });
     expect(signedOutWith).toContain('__Host-session=;');
+  });
+
+  it('gets a ticket for a visit elsewhere, and brings it back', async () => {
+    const ticket = 'K'.repeat(43);
+    const given = await ask(({ browser }) => {
+      expect(browser.ticket).toBeUndefined();
+      browser.giveTicket(ticket);
+    });
+    expect(given).toContain(`__Host-ticket=${ticket};`);
+    const tickets: (string | undefined)[] = [];
+    await send(
+      routeThat(({ browser }) => tickets.push(browser.ticket)),
+      { body: { name: 'Бов' }, headers: { cookie: `__Host-ticket=${ticket}` } },
+    );
+    expect(tickets).toEqual([ticket]);
   });
 
   it('is not signed in when the request fails', async () => {

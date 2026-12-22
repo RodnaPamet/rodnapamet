@@ -77,6 +77,14 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'Says on which devices the member is signed in. It is removed when it ends.',
   },
+  outside_identity: {
+    personal: true,
+    member: 'member_id',
+    exported: true,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'With which profile at Google or Apple the member signs in.',
+  },
   address_proof: {
     personal: true,
     member: 'email',
@@ -92,6 +100,14 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     erased: 'delete',
     withdrawn: 'keep',
     why: 'A telephone number that somebody gave to sign in. Gone when the code is used, or after a day.',
+  },
+  identity_code: {
+    personal: true,
+    member: 'email',
+    exported: false,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'The address in the profile with which somebody came. Gone when the code is used, or after a day.',
   },
   rate_limit: {
     personal: false,

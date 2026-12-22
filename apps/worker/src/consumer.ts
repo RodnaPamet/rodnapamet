@@ -1,4 +1,8 @@
-import { answerProof, tellOfNewPassword } from '@rodnapamet/core/accounts/letters';
+import {
+  answerProof,
+  sendIdentityCode,
+  tellOfNewPassword,
+} from '@rodnapamet/core/accounts/letters';
 import { sendPhoneCode } from '@rodnapamet/core/accounts/texts';
 import type { Clock } from '@rodnapamet/core/clock';
 import { acknowledge, handOver } from '@rodnapamet/core/contact';
@@ -26,7 +30,7 @@ export interface Tools {
   readonly clock: Clock;
   /** The mailbox that the team reads. */
   readonly teamMailbox: string;
-  /** Signs the links in letters and makes the codes in text messages. The site knows it too. */
+  /** Signs the links in letters and makes the codes in letters and text messages. The site knows it too. */
   readonly linkSecret: string;
   /** The address of the site, without a slash at the end. */
   readonly siteUrl: string;
@@ -65,5 +69,10 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'send-phone-code',
     events: ['phone_code.asked'],
     handle: ({ about }, context) => sendPhoneCode(about, context),
+  },
+  {
+    name: 'send-identity-code',
+    events: ['identity_code.asked'],
+    handle: ({ about }, context) => sendIdentityCode(about, context),
   },
 ];

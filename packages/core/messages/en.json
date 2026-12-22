@@ -29,6 +29,10 @@
     "passwordChanged": {
       "subject": "Your password has changed",
       "text": "Hello!\n\nThe password of your account at RodnaPamet has just been changed, and the account is no longer open on any device.\n\nIf it was not you, ask for a new password at once:\n{forgotten}\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
+    },
+    "signInCode": {
+      "subject": "Your code for RodnaPamet",
+      "text": "Hello!\n\nSomebody, probably you, is signing in to RodnaPamet with a profile at {provider} that has this address.\n\nThe code is {code} and works for {minutes} minutes. Type it into the page that is still open, and do not tell it to anybody.\n\nYou will not need a code the next time.\n\nIf it is not you, there is no need to do anything. Without the code nobody can sign in.\n\nRodnaPamet\n"
     }
   },
   "phone": {

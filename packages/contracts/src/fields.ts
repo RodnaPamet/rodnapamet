@@ -36,3 +36,14 @@ export const line = (longest: number) =>
 
 /** Of the page, and so of the letters that follow. */
 export const language = () => z.enum(['bg', 'en']);
+
+export const provider = () => z.enum(['google', 'apple']);
+
+/** Goes with the browser to Google or Apple and comes back: where it went, the language, and a seal. */
+export const visitState = () => z.string().regex(/^(?:google|apple)\.(?:bg|en)\.[\w-]{43}$/u);
+
+/** What such a state says openly. Whether we have written it, only its seal can tell. */
+export function visitOf(state: string) {
+  const [where, tongue] = state.split('.');
+  return { provider: provider().parse(where), language: language().parse(tongue) };
+}

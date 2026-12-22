@@ -261,6 +261,9 @@ importers:
       '@rodnapamet/domain':
         specifier: workspace:*
         version: link:../domain
+      jose:
+        specifier: 6.3.1
+        version: 6.3.1
       nodemailer:
         specifier: 10.6.8
         version: 10.6.8
@@ -2858,6 +2861,9 @@ packages:
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
+
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
   js-md4@0.3.2:
     resolution: {integrity: sha512-/GDnfQYsltsjRswQhN9fhv3EMw2sCpUdrdxyWDOUK7eyD++r3gRhzgiQgc/x4MAv2i1iuQ4lxO5mvqM3vj4bwA==}
@@ -6149,6 +6155,8 @@ snapshots:
   istanbul-lib-coverage@3.2.2: {}
 
   jiti@2.7.0: {}
+
+  jose@6.3.1: {}
 
   js-md4@0.3.2: {}
 

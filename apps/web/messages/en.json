@@ -277,6 +277,12 @@
       "otherNumber": "The number is wrong",
       "gone": "This code does not work any more. Ask for a new one.",
       "tooMany": "There were too many attempts. Try again later, and if it does not work tomorrow either, write to {email}."
+    },
+    "arrival": {
+      "title": "Sign in with a profile",
+      "how": "We have sent you a letter with a code, to be sure that the mailbox is yours. Enter it here. You will not need one the next time. If you do not see the letter, look in the folder for unwanted mail too.",
+      "code": "Code from the letter",
+      "gone": "The sign-in did not come to its end. Start again from <door>Sign in</door>, or <phone>sign in with your phone</phone>."
     }
   },
   "profile": {

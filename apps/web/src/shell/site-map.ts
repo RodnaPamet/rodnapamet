@@ -24,6 +24,7 @@ export const PUBLIC_PLACES: readonly Place[] = [
 
 /** They have something to say only to one person, so search engines do not need them. */
 export const OWN_PLACES = [
+  '/vhod-s-profil',
   '/potvardi-adresa',
   '/nova-tayna-duma',
   '/moyat-profil',

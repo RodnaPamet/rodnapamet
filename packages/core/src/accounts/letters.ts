@@ -1,10 +1,12 @@
 import type { Database } from '@rodnapamet/db';
+import { CODE_MINUTES } from '@rodnapamet/domain';
 import bg from '../../messages/bg.json' with { type: 'json' };
 import en from '../../messages/en.json' with { type: 'json' };
 import type { Clock } from '../clock.ts';
 import { fill } from '../fill.ts';
 import type { Post } from '../mail.ts';
-import { linkToken, type LinkPurpose } from './tokens.ts';
+import { liveSince } from './phone-code.ts';
+import { codeFor, linkToken, type LinkPurpose } from './tokens.ts';
 
 const LETTERS = { bg: bg.account, en: en.account };
 type Kind = keyof typeof LETTERS.bg;
@@ -74,11 +76,44 @@ export async function answerProof(id: string, tools: LetterTools): Promise<void>
   const { email, purpose, language, isMember, hasEnough } = proof;
   if (!hasEnough) {
     const { kind, to }: Answer = ANSWERS[purpose][isMember ? 'member' : 'stranger'];
-    const link = to && `${LETTER_PAGES[language][to]}#${linkToken(linkSecret, proof)}`;
-    await write(tools, { id: `${id}.letter`, to: email, language, kind, link });
+    const words = to && {
+      link: `${tools.siteUrl}${LETTER_PAGES[language][to]}#${linkToken(linkSecret, proof)}`,
+    };
+    await write(tools, { id: `${id}.letter`, to: email, language, kind, words });
   }
   await database.withSystem('Note that an address has its letter', (tx) =>
     tx.addressProof.updateMany({ where: { id }, data: { answeredAt: now } }),
+  );
+}
+
+/** Sends the code for whoever signs in with a profile at Google or Apple that has this address. */
+export async function sendIdentityCode(id: string, tools: LetterTools): Promise<void> {
+  const { database, clock, linkSecret } = tools;
+  const now = clock.now();
+  const call = await database.withSystem('Read who waits for a mailed code', async (tx) => {
+    const found = await tx.identityCode.findUnique({
+      where: { id, sentAt: null, createdAt: { gt: liveSince(now) } },
+    });
+    if (!found) return undefined;
+    const since = new Date(now.getTime() - DAY);
+    const letters = await tx.identityCode.count({
+      where: { email: found.email, sentAt: { gt: since } },
+    });
+    return { ...found, hasEnough: letters >= MOST_LETTERS };
+  });
+  if (!call) return;
+
+  const { email, language, provider, hasEnough } = call;
+  if (!hasEnough) {
+    const words = {
+      code: codeFor(linkSecret, call),
+      minutes: String(CODE_MINUTES),
+      provider: { google: 'Google', apple: 'Apple' }[provider],
+    };
+    await write(tools, { id: `${id}.code`, to: email, language, kind: 'signInCode', words });
+  }
+  await database.withSystem('Note that a mailed code is on its way', (tx) =>
+    tx.identityCode.updateMany({ where: { id }, data: { sentAt: now } }),
   );
 }
 
@@ -111,23 +146,23 @@ interface AccountLetter {
   readonly to: string;
   readonly language: Language;
   readonly kind: Kind;
-  readonly link?: string | undefined;
+  /** What stands in this letter only. */
+  readonly words?: Readonly<Record<string, string>> | undefined;
 }
 
 async function write(
   { post, siteUrl, teamMailbox }: LetterTools,
-  { id, to, language, kind, link }: AccountLetter,
+  { id, to, language, kind, words }: AccountLetter,
 ): Promise<void> {
   const { subject, text } = LETTERS[language][kind];
   const { home, forgotten } = LETTER_PAGES[language];
-  const pages = { home, forgotten, ...(link !== undefined && { link }) };
-  const words = Object.entries(pages).map(([name, path]) => [name, siteUrl + path] as const);
+  const pages = { home: siteUrl + home, forgotten: siteUrl + forgotten };
   // An address that does not exist gets no letter, and needs none.
   await post.send({
     id,
     to,
     replyTo: teamMailbox,
     subject,
-    text: fill(text, Object.fromEntries(words)),
+    text: fill(text, { ...pages, ...words }),
   });
 }

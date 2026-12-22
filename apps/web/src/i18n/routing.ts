@@ -12,6 +12,7 @@ export const routing = defineRouting({
     '/saratnitsi': { bg: '/saratnitsi', en: '/companions' },
     '/lichni-danni': { bg: '/lichni-danni', en: '/privacy' },
     '/vhod-s-telefon': { bg: '/vhod-s-telefon', en: '/sign-in-by-phone' },
+    '/vhod-s-profil': { bg: '/vhod-s-profil', en: '/sign-in-with-profile' },
     '/zabravena-tayna-duma': { bg: '/zabravena-tayna-duma', en: '/forgotten-password' },
     '/nova-tayna-duma': { bg: '/nova-tayna-duma', en: '/new-password' },
     '/potvardi-adresa': { bg: '/potvardi-adresa', en: '/confirm-address' },
