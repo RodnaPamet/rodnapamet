@@ -4,7 +4,7 @@ import type { ContactMessage } from '@rodnapamet/contracts';
 import { containsEgn } from '@rodnapamet/domain';
 import { Alert, FormColumn, RibbonButton, TextArea, TextField } from '@rodnapamet/ui';
 import {
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -57,8 +57,8 @@ export function ContactForm({
   const form = useRef<ComponentRef<'form'>>(null);
   const attempt = useRef({ id: '', written: '' });
 
-  // Brings whoever can not see the page to the first mistake, once its explanation is there.
-  useEffect(() => {
+  // Brings whoever can not see the page to the first mistake, together with its explanation.
+  useLayoutEffect(() => {
     const first = FIELDS.find((field) => wrong[field]);
     const field = first && form.current?.elements.namedItem(first);
     if (field instanceof HTMLElement) field.focus();

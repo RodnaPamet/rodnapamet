@@ -134,6 +134,22 @@ describe('mistakes', () => {
     expect(document.activeElement).toBe(screen.getByLabelText('Имейл'));
   });
 
+  it('that the server finds get the focus together with their explanation', async () => {
+    answers.mockResolvedValue(
+      Response.json({ error: { fields: ['body.email'] } }, { status: 400 }),
+    );
+    fill();
+    const focused = new Promise((resolve) => {
+      new MutationObserver(() => {
+        if (screen.queryByText('Лош имейл')) resolve(document.activeElement);
+      }).observe(document.body, { childList: true, characterData: true, subtree: true });
+    });
+    send();
+
+    const field = await focused;
+    expect(field).toBe(screen.getByLabelText('Имейл'));
+  });
+
   it('a personal number does not leave the browser', async () => {
     fill();
     // Has a valid check digit. It would belong to somebody born in 1875.
