@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { OUR_EMAIL } from '../contact/our-email.ts';
 import { addressOf } from '../shell/places.ts';
+import { ByPasskey } from './ByPasskey.tsx';
 import { CodeForm } from './CodeForm.tsx';
 import { useSecondStep } from './use-second-step.tsx';
 
@@ -63,6 +64,7 @@ export function Phone({ children }: { readonly children: ReactNode }) {
         {children}
         <p>{t.rich('phone.haveEmail', { door })}</p>
       </CodeForm>
+      <ByPasskey />
     </>
   );
 }

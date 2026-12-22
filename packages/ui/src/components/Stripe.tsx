@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import css from './Stripe.module.css';
+import css from './Sections.module.css';
 
 /** A strip of cloth across the page, red for main headings and green for smaller ones. */
 export function Stripe({

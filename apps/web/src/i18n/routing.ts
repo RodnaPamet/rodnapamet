@@ -18,6 +18,7 @@ export const routing = defineRouting({
     '/potvardi-adresa': { bg: '/potvardi-adresa', en: '/confirm-address' },
     '/moyat-profil': { bg: '/moyat-profil', en: '/my-profile' },
     '/moyat-profil/vhod': { bg: '/moyat-profil/vhod', en: '/my-profile/sign-in' },
+    '/moyat-profil/klyuchove': { bg: '/moyat-profil/klyuchove', en: '/my-profile/passkeys' },
     '/oblast/[slug]': { bg: '/oblast/[slug]', en: '/region/[slug]' },
     '/obraztsi': { bg: '/obraztsi', en: '/patterns' },
     '/obraztsi/selo': { bg: '/obraztsi/selo', en: '/patterns/village' },

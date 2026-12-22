@@ -1,20 +1,9 @@
-import { expect, type Page, type Request } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { ACCOUNT, LETTER, open, PAGES, test } from './site.ts';
-import { obstacles } from './tools.ts';
+import { answer, obstacles } from './tools.ts';
 
 const EMAIL = 'rada@example.com';
 const WORDS = 'три сини чаши';
-
-/** Answers in the place of our server, which has no database here, and keeps what it was asked. */
-async function answer(page: Page, method: string, path: string, status: number, body: object = {}) {
-  const asked: Request[] = [];
-  await page.route(`/api/v1${path}`, async (route, request) => {
-    if (request.method() !== method) return route.fallback();
-    asked.push(request);
-    return route.fulfill({ status, json: body });
-  });
-  return asked;
-}
 
 const form = (page: Page, name: string) => page.getByRole('form', { name });
 

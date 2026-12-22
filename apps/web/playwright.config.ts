@@ -6,6 +6,9 @@ import { SITE, TEST_SITE } from './browser/servers.ts';
 const BUDGET = 'budget.test.ts';
 const HEADERS = 'headers.test.ts';
 
+/** Only Chromium lets a test imitate a finger on a reader. */
+const PASSKEYS = 'passkeys.test.ts';
+
 /** Tests in real browsers, of the site as "pnpm build" made it. docs/browser-tests.md explains them. */
 export default defineConfig({
   testDir: 'browser',
@@ -26,8 +29,12 @@ export default defineConfig({
   projects: [
     { name: 'chromium-wide', use: devices['Desktop Chrome'] },
     { name: 'chromium-phone', use: devices['Pixel 7'], testIgnore: HEADERS },
-    { name: 'webkit-wide', use: devices['Desktop Safari'], testIgnore: [HEADERS, BUDGET] },
-    { name: 'webkit-phone', use: devices['iPhone 15'], testIgnore: [HEADERS, BUDGET] },
+    {
+      name: 'webkit-wide',
+      use: devices['Desktop Safari'],
+      testIgnore: [HEADERS, BUDGET, PASSKEYS],
+    },
+    { name: 'webkit-phone', use: devices['iPhone 15'], testIgnore: [HEADERS, BUDGET, PASSKEYS] },
   ],
   webServer: [SITE, TEST_SITE].map(({ url, env }) => ({
     command: 'pnpm start',

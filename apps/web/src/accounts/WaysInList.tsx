@@ -1,17 +1,17 @@
 'use client';
 
 import type { ContactKind, OwnAccount, RecoveryCodes as NewCodes } from '@rodnapamet/contracts';
-import { Alert, Dialog, Facts, Notice, RibbonButton, TextButton } from '@rodnapamet/ui';
+import { Dialog, Facts, Notice, TextButton } from '@rodnapamet/ui';
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { ask } from '../forms/ask.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { AccountForm } from './AccountForm.tsx';
 import { AddApp, type AddAppTexts } from './AddApp.tsx';
 import { CodeForm } from './CodeForm.tsx';
 import { NotThere, useOwn, type MissingText } from './own.tsx';
 import { RecoveryCodes } from './RecoveryCodes.tsx';
-import { signOutHere } from './sign-out.ts';
+import { SignInAgain } from './SignInAgain.tsx';
+import { Sure } from './Sure.tsx';
 
 type Way = ContactKind | 'password';
 const WAYS = ['email', 'phone', 'password'] as const satisfies readonly Way[];
@@ -55,8 +55,10 @@ export interface WaysInProps {
   readonly paths: Readonly<Record<'account' | 'remove' | 'session' | 'app' | 'codes', string>>;
   /** Where one signs in. */
   readonly doors: Readonly<Record<'home' | ContactKind, string>>;
+  /** Where one adds and removes passkeys, which need more words than there is room for here. */
+  readonly passkeys: string;
   readonly language: Locale;
-  readonly labels: Readonly<Record<Way | 'secondStep', string>>;
+  readonly labels: Readonly<Record<Way | 'secondStep' | 'passkeys', string>>;
   /** Everything for the forms but what only a browser can add. */
   readonly forms: Readonly<
     Record<ContactKind, Omit<ComponentProps<typeof CodeForm>, 'children' | 'onEnd'>>
@@ -84,7 +86,7 @@ type Task =
 
 /** With what a member signs in. After a fresh sign-in all of it can be changed here. */
 export function WaysInList(props: WaysInProps) {
-  const { paths, doors, language, labels, forms, notes, texts, children } = props;
+  const { paths, doors, passkeys, language, labels, forms, notes, texts, children } = props;
   const { own, setOwn, refresh } = useOwn<OwnAccount>(paths.account);
   const [task, setTask] = useState<Task>();
   const [news, setNews] = useState<string>();
@@ -117,11 +119,6 @@ export function WaysInList(props: WaysInProps) {
     refresh();
   };
 
-  const signInAgain = async () => {
-    const door = own.email === null ? doors.phone : doors.email;
-    if (!(await signOutHere(paths.session, door))) setNews(texts.failed);
-  };
-
   const isFresh = own.canChangeUntil !== null;
   const hasBoth = own.email !== null && own.phone !== null;
   const button = (words: string, next: Task) => (
@@ -137,6 +134,7 @@ export function WaysInList(props: WaysInProps) {
   );
   const secondStepButton = (does: SecondStepTask) =>
     button(notes.secondStep[does].button, { does });
+  const toPasskeys = own.passkeys.length > 0 ? texts.change : texts.add;
   const day = new Intl.DateTimeFormat(language, { dateStyle: 'long' });
 
   return (
@@ -186,16 +184,32 @@ export function WaysInList(props: WaysInProps) {
               </>
             ),
           },
+          {
+            name: labels.passkeys,
+            value: (
+              <>
+                <div>{own.passkeys.length || texts.none}</div>
+                <a href={passkeys} aria-label={`${toPasskeys}: ${labels.passkeys}`}>
+                  {toPasskeys}
+                </a>
+              </>
+            ),
+          },
         ]}
       />
       {codes.length > 0 && (
         <RecoveryCodes ref={codesTitle} codes={codes} texts={notes.secondStep.codes} />
       )}
       {!isFresh && (
-        <>
-          <p>{texts.signInAgainHow}</p>
-          <RibbonButton onClick={() => void signInAgain()}>{texts.signInAgain}</RibbonButton>
-        </>
+        <SignInAgain
+          own={own}
+          session={paths.session}
+          doors={doors}
+          texts={texts}
+          onFailed={() => {
+            setNews(texts.failed);
+          }}
+        />
       )}
       {task && (
         <Dialog
@@ -324,40 +338,5 @@ function Change({
       <p>{how}</p>
       {own[way] !== null && <p>{notes[way].old}</p>}
     </CodeForm>
-  );
-}
-
-/** Does something after one more question. */
-function Sure({
-  method,
-  path,
-  how,
-  button,
-  failed,
-  onDone,
-  onStale,
-}: Pick<Step, 'how' | 'button'> & {
-  readonly method: 'DELETE' | 'POST';
-  readonly path: string;
-  readonly failed: string;
-  readonly onDone: (answer: unknown) => void;
-  /** The page shows something that is no longer so. */
-  readonly onStale: () => void;
-}) {
-  const [state, setState] = useState<'asking' | 'sending' | 'failed'>('asking');
-  const go = async () => {
-    if (state === 'sending') return;
-    setState('sending');
-    const answer = await ask(method, path);
-    if (answer.outcome === 'done') onDone(answer.body);
-    else if (answer.outcome === 'notYou' || answer.outcome === 'gone') onStale();
-    else setState('failed');
-  };
-  return (
-    <>
-      <p>{how}</p>
-      {state === 'failed' && <Alert tone="error">{failed}</Alert>}
-      <RibbonButton onClick={() => void go()}>{button}</RibbonButton>
-    </>
   );
 }

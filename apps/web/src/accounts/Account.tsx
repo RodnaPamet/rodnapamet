@@ -15,6 +15,7 @@ import { OUR_EMAIL } from '../contact/our-email.ts';
 import { addressOf } from '../shell/places.ts';
 import { WAYS, type AccountWay, type Way } from './account-ways.ts';
 import { AccountForm } from './AccountForm.tsx';
+import { ByPasskey } from './ByPasskey.tsx';
 import { useSecondStep } from './use-second-step.tsx';
 
 const PATHS = {
@@ -105,6 +106,7 @@ export function Account({
         <Alert>{t('noScript', { email: OUR_EMAIL })}</Alert>
       </noscript>
       <AccountForm {...useAccountForm(way)}>{children}</AccountForm>
+      {way === 'signIn' && <ByPasskey />}
     </>
   );
 }

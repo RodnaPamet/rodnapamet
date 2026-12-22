@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import css from './PhotoSection.module.css';
+import css from './Sections.module.css';
 
 /**
  * A window onto a picture or film that stands still while the page moves over it. It needs no

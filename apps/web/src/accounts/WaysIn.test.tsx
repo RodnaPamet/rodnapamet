@@ -80,6 +80,7 @@ describe('what a member signs in with', () => {
       ['Мобилен телефон', 'Няма', 'Добави'],
       ['Тайна дума', 'Избрана', 'Смени'],
       ['Втора стъпка', 'Изключена', 'Включи'],
+      ['Ключове за достъп', 'Няма'],
     ]);
     expect(screen.getByText(HOW)).toBeDefined();
   });
@@ -100,6 +101,22 @@ describe('what a member signs in with', () => {
       ['Мобилен телефон', NUMBER, 'Смени'],
       ['Тайна дума', 'Може само заедно с имейл'],
     ]);
+  });
+
+  it.each([
+    [0, 'Няма', 'Добави'],
+    [2, '2', 'Смени'],
+  ])('leads to the passkeys: %i', async (count, said, word) => {
+    const key = (_: unknown, id: number) => ({
+      id: String(id),
+      device: '',
+      since: '',
+      lastUsedAt: null,
+    });
+    await open({ passkeys: Array.from({ length: count }, key) });
+    expect(row('Ключове за достъп')).toEqual(['Ключове за достъп', said]);
+    const link = screen.getByRole('link', { name: `${word}: Ключове за достъп` });
+    expect(link.getAttribute('href')).toBe('/moyat-profil/klyuchove');
   });
 
   it('is not shown to anybody else', async () => {
@@ -128,9 +145,9 @@ describe('some time after the sign-in', () => {
     ['a telephone', { email: null, phone: NUMBER, hasPassword: false }, '/vhod-s-telefon'],
   ])('nothing can be changed before a new one, with %s', async (_, own, door) => {
     await open({ ...own, ...later });
-    expect(rows().map(({ length }) => length)).toEqual([2, 2, 2, 2]);
+    expect(rows().map(({ length }) => length)).toEqual([2, 2, 2, 2, 2]);
     expect(screen.queryByRole('button', { name: 'Смени: Имейл' })).toBeNull();
-    expect(screen.getByText(/първо влез отново.*15 минути/u)).toBeDefined();
+    expect(screen.getByText(/влез отново.*15 минути/u)).toBeDefined();
     answer(200);
     press('Влез отново');
     await waitFor(() => {

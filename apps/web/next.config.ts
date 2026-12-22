@@ -28,7 +28,7 @@ const config: NextConfig = {
     imgOptTimeoutInSeconds: 60,
     // Without this every page loads the styles of all others in one file. The higher the number, the
     // fewer styles of large pages come along with small ones. "budget.test.ts" shows what it does.
-    cssChunking: { type: 'graph', requestCost: 100_000, weightDistribution: 6 },
+    cssChunking: { type: 'graph', requestCost: 100_000, weightDistribution: 11 },
   },
   images: {
     // The first is a fraction of the size of the second. Not every browser knows it.
