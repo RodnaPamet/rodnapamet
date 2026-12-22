@@ -21,10 +21,6 @@ import { useRegionLinks } from '../shell/region-links.ts';
 import css from './Home.module.css';
 import { Meadow } from './Meadow.tsx';
 
-/** Replaced by our own form in step 2.7. */
-const IDEAS_FORM =
-  'https://docs.google.com/forms/d/e/1FAIpQLSfOCtzUHJOgJ3qpH8-CyAzJbphh5xbMACM9Jue__td3C1fRKw/viewform';
-
 const TEAM = ['ivo', 'stefan', 'tosha', 'dancho', 'veli', 'ivan', 'dobri'] as const;
 
 const linkTo = (href: string) =>
@@ -36,6 +32,7 @@ const linkTo = (href: string) =>
 export function Home() {
   const t = useTranslations('home');
   const menu = useTranslations('menu');
+  const supporters = addressOf('/saratnitsi', useLocale());
   return (
     <>
       <Meadow film={MEDIA.meadow} pauseLabel={t('meadowPause')} playLabel={t('meadowPlay')}>
@@ -79,7 +76,7 @@ export function Home() {
         {t('supporters.title')}
       </Stripe>
       <Parchment>
-        <Lead>{t('supporters.call')}</Lead>
+        <Lead>{t.rich('supporters.call', { link: linkTo(supporters) })}</Lead>
       </Parchment>
 
       <Stripe tone="red" id="Mission">
@@ -151,9 +148,10 @@ function Collection() {
 
 function Team() {
   const t = useTranslations('home.team');
+  const contact = addressOf('/pishi-ni', useLocale());
   return (
     <Parchment>
-      <Lead strong>{t.rich('join', { link: linkTo(IDEAS_FORM) })}</Lead>
+      <Lead strong>{t.rich('join', { link: linkTo(contact) })}</Lead>
       <Lead strong>{t('us')}</Lead>
       <ul className={css['team']}>
         {TEAM.map((person) => (

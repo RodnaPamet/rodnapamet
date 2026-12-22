@@ -8,6 +8,8 @@ export const routing = defineRouting({
   pathnames: {
     '/': '/',
     '/veruyu': { bg: '/veruyu', en: '/creed' },
+    '/pishi-ni': { bg: '/pishi-ni', en: '/write-to-us' },
+    '/saratnitsi': { bg: '/saratnitsi', en: '/companions' },
     '/lichni-danni': { bg: '/lichni-danni', en: '/privacy' },
     '/zabravena-tayna-duma': { bg: '/zabravena-tayna-duma', en: '/forgotten-password' },
     '/oblast/[slug]': { bg: '/oblast/[slug]', en: '/region/[slug]' },

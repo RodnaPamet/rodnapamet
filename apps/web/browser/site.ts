@@ -5,6 +5,8 @@ import { MEDIA } from '../src/media.ts';
 export const PAGES = {
   home: { bg: '/', en: '/en' },
   creed: { bg: '/veruyu', en: '/en/creed' },
+  contact: { bg: '/pishi-ni', en: '/en/write-to-us' },
+  supporters: { bg: '/saratnitsi', en: '/en/companions' },
   privacy: { bg: '/lichni-danni', en: '/en/privacy' },
   reminder: { bg: '/zabravena-tayna-duma', en: '/en/forgotten-password' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },

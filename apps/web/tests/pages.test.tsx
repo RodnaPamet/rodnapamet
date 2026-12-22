@@ -1,16 +1,18 @@
 // @vitest-environment jsdom
 import { TEXT_SIZE_KEY } from '@rodnapamet/ui';
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { isHTTPAccessFallbackError } from 'next/dist/client/components/http-access-fallback/http-access-fallback';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as layout from '../app/[locale]/layout.tsx';
 import * as privacy from '../app/[locale]/lichni-danni/page.tsx';
 import * as missing from '../app/[locale]/missing/page.tsx';
+import * as contact from '../app/[locale]/pishi-ni/page.tsx';
 import * as region from '../app/[locale]/oblast/[slug]/page.tsx';
 import * as home from '../app/[locale]/page.tsx';
 import * as creed from '../app/[locale]/veruyu/page.tsx';
+import * as supporters from '../app/[locale]/saratnitsi/page.tsx';
 import * as reminder from '../app/[locale]/zabravena-tayna-duma/page.tsx';
 import { routing } from '../src/i18n/routing.ts';
 import { visit } from './root-params.ts';
@@ -33,15 +35,18 @@ beforeEach(() => {
 });
 
 describe('a visitor who can not see the page finds no obstacle', () => {
-  it.each(Object.entries({ home, creed, privacy, reminder, missing }))('on %s', async (_, page) => {
-    for (const locale of routing.locales) {
-      show(<page.default />, locale);
-      document.title = 'РоднаПамет';
-      document.documentElement.lang = locale;
-      expect(await accessibilityProblems(document.documentElement)).toEqual([]);
-      cleanup();
-    }
-  });
+  it.each(Object.entries({ home, creed, contact, supporters, privacy, reminder, missing }))(
+    'on %s',
+    async (_, page) => {
+      for (const locale of routing.locales) {
+        show(<page.default />, locale);
+        document.title = 'РоднаПамет';
+        document.documentElement.lang = locale;
+        expect(await accessibilityProblems(document.documentElement)).toEqual([]);
+        cleanup();
+      }
+    },
+  );
 });
 
 describe('the frame of all pages', () => {
@@ -115,6 +120,8 @@ describe('the page of a region', () => {
 describe('the other pages', () => {
   it.each([
     [creed, 'Верую', '/veruyu', 'Creed', '/en/creed'],
+    [contact, 'Пиши ни', '/pishi-ni', 'Write to us', '/en/write-to-us'],
+    [supporters, 'Съратници', '/saratnitsi', 'Companions', '/en/companions'],
     [privacy, 'Лични данни', '/lichni-danni', 'Personal data', '/en/privacy'],
     [
       reminder,
@@ -144,6 +151,31 @@ describe('the other pages', () => {
     expect(screen.getByText('dom@rodnapamet.bg').getAttribute('href')).toMatch(/^mailto:/u);
     expect(screen.getByText('Комисията за защита на личните данни').getAttribute('href')).toBe(
       'https://www.cpdp.bg',
+    );
+  });
+
+  it('say what happens to a message, and where it can be written', () => {
+    show(<privacy.default />);
+    expect(screen.getByText('Пиши ни').getAttribute('href')).toBe('/pishi-ni');
+    expect(screen.getByText(/най-много 30 дни/u)).toBeDefined();
+    expect(screen.getByText(/броим съобщенията/u)).toBeDefined();
+  });
+
+  it('take messages, and name our e-mail for those who prefer it', () => {
+    show(<contact.default />, 'en');
+    expect(screen.getByText('dom@rodnapamet.bg').getAttribute('href')).toBe(
+      'mailto:dom@rodnapamet.bg',
+    );
+    expect(screen.getByRole('button', { name: 'Send' }).matches(':disabled')).toBe(false);
+    expect(screen.getByLabelText<HTMLTextAreaElement>('Message').maxLength).toBe(4000);
+    const page = within(screen.getByRole('main'));
+    expect(page.getByText('Personal data').getAttribute('href')).toBe('/en/privacy');
+  });
+
+  it('lead those who want to help to the form', () => {
+    show(<supporters.default />, 'en');
+    expect(screen.getByRole('link', { name: 'Write to us' }).getAttribute('href')).toBe(
+      '/en/write-to-us',
     );
   });
 

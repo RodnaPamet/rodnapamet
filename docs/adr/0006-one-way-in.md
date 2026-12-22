@@ -38,6 +38,9 @@ remember are forgotten sooner or later, and a changed answer breaks phones that 
 ## Consequences
 
 - Each counted request writes to the database once more. Addresses that cost nothing say `unlimited` and why.
-- `defineAction` for server actions follows with the first form (2.7). Rule R3 already waits for it.
-- A visitor is counted by the last address in `x-forwarded-for`, which our own proxy adds. Whoever sets up
+- Forms use the API too (ADR 0011), so there are no server actions. Rule R3 refuses one that is not made with
+  `defineAction`, which does not exist yet.
+- An address may also have a limit for everybody together, which counts only requests that are right.
+- A visitor is counted by the last address in `x-forwarded-for`, which our own proxy adds. Of a long (IPv6)
+  address only the first half counts, because a home has all addresses that begin with it. Whoever sets up
   the hosting (1.10) has to check that exactly one proxy stands in front of the site.

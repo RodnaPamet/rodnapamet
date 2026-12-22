@@ -79,7 +79,7 @@
     },
     "supporters": {
       "title": "Companions",
-      "call": "Share the love for this undertaking and be one of us."
+      "call": "Share the love for this undertaking and <link>be one of us</link>."
     },
     "company": {
       "motto": "<em>\"Deeds are needed, not words\"</em> - V. I. Kunchev"
@@ -163,13 +163,54 @@
     "help": "With your help we can keep the dearest memories of our forebears, so that our great-grandchildren remember them too. Just as they were - modest, wise in the ways of life, beautiful, with hands roughened by work and a great heart beating for Bulgaria.",
     "pride": "Or were they different? Show everyone - be proud of your family - the spring of the love that we cannot do without."
   },
+  "contact": {
+    "title": "Write to us",
+    "invitation": "Do you have an idea, a memory, or the wish to help? Write to us.",
+    "answer": "We will answer by e-mail. You can also write directly to <mail></mail>.",
+    "form": {
+      "name": "Name",
+      "email": "E-mail",
+      "text": "Message",
+      "textHint": "Up to {count} characters. Please do not write a Bulgarian personal number (ЕГН).",
+      "trap": "Leave this field empty",
+      "submit": "Send",
+      "sending": "Sending…",
+      "sent": "Thank you! We have your message.",
+      "tooMany": "We can not take more messages at the moment. What you wrote is still in the fields. Try again later, or write to {email}.",
+      "failed": "The message was not sent. What you wrote is still in the fields. Try again, or write to {email}.",
+      "noScript": "The form works only with JavaScript. Without it, write to {email}.",
+      "wrong": {
+        "name": "Write only a name, on one line.",
+        "email": "Check the e-mail address. It should look like this: name@example.com.",
+        "text": "Check the message. It can have up to {count} characters.",
+        "egn": "Remove the Bulgarian personal number (ЕГН). We do not want to keep it."
+      }
+    },
+    "use": "We use what you write only to answer you. There is more in \"<link>Personal data</link>\"."
+  },
+  "supporters": {
+    "title": "Companions",
+    "call": "Share the love for this undertaking and be one of us.",
+    "help": {
+      "title": "How you can help",
+      "story": "Tell us about a person, a village or a custom that must not be forgotten.",
+      "skill": "If you read old handwriting, take photographs, translate, write software or know your part of Bulgaria well, join us.",
+      "share": "Tell your family and friends about RodnaPamet.",
+      "write": "Write to us"
+    },
+    "donations": {
+      "title": "Donations",
+      "none": "For now we do not collect donations."
+    }
+  },
   "privacy": {
     "title": "Personal data",
-    "nothing": "For now this site collects no personal data.",
+    "only": "The site collects personal data only if you write to us.",
+    "contact": "From the page \"<link>Write to us</link>\" we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering people who write to us (Article 6(1)(f) of the General Data Protection Regulation).",
+    "counting": "To protect the form from abuse, we count the messages from each network address. We do not write down the address itself, only a code that tells nothing without our key. We delete it within a few hours.",
     "later": "Sign-in, registration and the sharing of memories are not open yet. When they open, this page will say what we keep, why, and for how long.",
     "cookies": "The site sets no cookies and does not track visitors. If you choose large text, your choice is stored only in your own browser.",
     "network": "To send you a page, the server receives the network address of your device, as with any other site.",
-    "ideas": "The link for ideas on the home page leads to a form by Google. We receive what you write there, and Google processes it under its own rules.",
     "rights": {
       "title": "Your rights",
       "ask": "You can ask us what data we have about you, get a copy of it, and ask us to correct or delete it.",

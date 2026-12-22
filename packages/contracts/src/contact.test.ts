@@ -8,8 +8,8 @@ const message = {
   text: 'Здравейте!\n\nИскам да помогна.',
   language: 'bg',
 };
-/** Made up, with a valid check digit. */
-const EGN = '7501020018';
+/** Has a valid check digit. It would belong to somebody born in 1875. */
+const EGN = '7523169263';
 const wrongFields = (changes: object) =>
   sendContactMessage.body
     .safeParse({ ...message, ...changes })
