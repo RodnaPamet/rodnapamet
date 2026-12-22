@@ -1,8 +1,12 @@
 import { expect, it } from 'vitest';
 import { fill } from '../src/fill.ts';
 
-it('leaves braces alone for which there is no word, also in the words themselves', () => {
-  expect(fill('{name}: {text} {other}', { name: '{text}', text: 'Здравей' })).toBe(
-    '{text}: Здравей {other}',
+it('puts words in their places, and leaves braces in what somebody wrote', () => {
+  expect(fill('{name}: {text}', { name: '{text}', text: 'Здравей' })).toBe('{text}: Здравей');
+});
+
+it('refuses to leave a place empty', () => {
+  expect(() => fill('{name}: {text}', { name: 'Ана' })).toThrow(
+    'A text has a place for "text" and gets none.',
   );
 });

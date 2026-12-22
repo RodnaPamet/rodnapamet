@@ -66,6 +66,23 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT now() - interval '1 day' * (1 - n / $1::float) AS at) AS moment`,
   },
+  contact_code: {
+    rows: 1000,
+    why: 'Only a day of members who change something.',
+    sql: `INSERT INTO contact_code (id, created_at, member_id, email, sent_at)
+      SELECT pg_temp.new_id(n), at, pg_temp.member(n), 'other' || n || '@example.org', at
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT now() - interval '1 day' * (1 - n / $1::float) AS at) AS moment`,
+  },
+  former_contact: {
+    rows: 4000,
+    why: 'Eight days of members who change something.',
+    sql: `INSERT INTO former_contact (id, created_at, member_id, email, changed, until, written_at)
+      SELECT pg_temp.new_id(n), at, pg_temp.member(n), 'former' || n || '@example.org', 'email',
+        at + interval '1 week', at
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT now() - interval '8 days' * (1 - n / $1::float) AS at) AS moment`,
+  },
   identity_code: {
     rows: 1000,
     why: 'Only a day of those whose address the provider does not vouch for.',

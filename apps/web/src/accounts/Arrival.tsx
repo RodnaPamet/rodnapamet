@@ -1,5 +1,5 @@
 import { signInWithMailedCode, signInWithProvider } from '@rodnapamet/contracts';
-import { CODE_MINUTES } from '@rodnapamet/domain';
+import { CODE_MINUTES, TAKE_BACK_DAYS } from '@rodnapamet/domain';
 import { Alert } from '@rodnapamet/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -39,6 +39,10 @@ export function Arrival() {
             gone: t.rich('arrival.gone', {
               door: to(`${addressOf('/', locale)}#Login`),
               phone: to(addressOf('/vhod-s-telefon', locale)),
+            }),
+            taken: t.rich('taken', {
+              days: TAKE_BACK_DAYS,
+              forgotten: to(addressOf('/zabravena-tayna-duma', locale)),
             }),
             tooMany: t('tooMany'),
             failed,

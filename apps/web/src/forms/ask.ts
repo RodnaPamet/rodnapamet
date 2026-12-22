@@ -7,13 +7,18 @@ export type Answer =
   | { readonly outcome: 'wrong'; readonly fields: readonly string[] }
   | { readonly outcome: Refused };
 
-export type Refused = 'notYou' | 'gone' | 'tooMany' | 'failed';
+export type Refused = 'notYou' | 'gone' | 'taken' | 'tooMany' | 'failed';
 
-const REFUSED: Readonly<Record<number, Refused>> = { 401: 'notYou', 404: 'gone', 429: 'tooMany' };
+const REFUSED: Readonly<Record<number, Refused>> = {
+  401: 'notYou',
+  404: 'gone',
+  409: 'taken',
+  429: 'tooMany',
+};
 
 /** Asks our server for something without leaving the page. Never throws. */
 export async function ask(
-  method: 'GET' | 'POST' | 'DELETE',
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   to: string,
   content?: object,
 ): Promise<Answer> {

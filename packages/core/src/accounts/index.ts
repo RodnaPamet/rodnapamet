@@ -1,5 +1,12 @@
 export { LINK_HOURS, type AccountTools } from './links.ts';
 export { replacePassword, wishForPassword } from './new-password.ts';
+export {
+  accountOf,
+  changeContact,
+  changePassword,
+  removeContact,
+  wishForContact,
+} from './own-account.ts';
 export { signInWithCode, wishForCode } from './phone-code.ts';
 export {
   endOtherSessions,

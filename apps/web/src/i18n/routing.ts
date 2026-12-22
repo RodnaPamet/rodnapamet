@@ -17,6 +17,7 @@ export const routing = defineRouting({
     '/nova-tayna-duma': { bg: '/nova-tayna-duma', en: '/new-password' },
     '/potvardi-adresa': { bg: '/potvardi-adresa', en: '/confirm-address' },
     '/moyat-profil': { bg: '/moyat-profil', en: '/my-profile' },
+    '/moyat-profil/vhod': { bg: '/moyat-profil/vhod', en: '/my-profile/sign-in' },
     '/oblast/[slug]': { bg: '/oblast/[slug]', en: '/region/[slug]' },
     '/obraztsi': { bg: '/obraztsi', en: '/patterns' },
     '/obraztsi/selo': { bg: '/obraztsi/selo', en: '/patterns/village' },

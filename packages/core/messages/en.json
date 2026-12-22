@@ -28,14 +28,40 @@
     },
     "passwordChanged": {
       "subject": "Your password has changed",
-      "text": "Hello!\n\nThe password of your account at RodnaPamet has just been changed, and the account is no longer open on any device.\n\nIf it was not you, ask for a new password at once:\n{forgotten}\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
+      "text": "Hello!\n\nThe password of your account at RodnaPamet has just been changed. You have to sign in again on your other devices.\n\nIf you did not want this, ask for a new password at once:\n{forgotten}\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
     },
     "signInCode": {
       "subject": "Your code for RodnaPamet",
       "text": "Hello!\n\nSomebody, probably you, is signing in to RodnaPamet with a profile at {provider} that has this address.\n\nThe code is {code} and works for {minutes} minutes. Type it into the page that is still open, and do not tell it to anybody.\n\nYou will not need a code the next time.\n\nIf it is not you, there is no need to do anything. Without the code nobody can sign in.\n\nRodnaPamet\n"
+    },
+    "contactCode": {
+      "subject": "Your code for RodnaPamet",
+      "text": "Hello!\n\nSomebody, probably you, wants to sign in to their account at RodnaPamet with this address.\n\nThe code is {code} and works for {minutes} minutes. Type it into the page that is still open, and do not tell it to anybody.\n\nIf it was not you, you do not have to do anything. Without the code nobody can use your address.\n\nRodnaPamet\n"
+    },
+    "emailChanged": {
+      "subject": "The address of your account has changed",
+      "text": "Hello!\n\nThis address no longer opens your account at RodnaPamet. It has just been replaced or removed.\n\nIf you wanted this, you do not have to do anything.\n\nIf you did not, choose a new password with this address within {days} days:\n{forgotten}\n\nThen your account becomes what it was before the change, and nobody else stays in it.\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
+    },
+    "phoneChanged": {
+      "subject": "The telephone of your account has changed",
+      "text": "Hello!\n\nThe telephone that opens your account at RodnaPamet has just been added, replaced or removed.\n\nIf you wanted this, you do not have to do anything.\n\nIf you did not, choose a new password within {days} days:\n{forgotten}\n\nThen your account becomes what it was before the change, and nobody else stays in it.\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
+    },
+    "addressReturned": {
+      "subject": "Your address no longer belongs to an account",
+      "text": "Hello!\n\nThis address no longer opens an account at RodnaPamet. The account to which it was added has its earlier address again.\n\nIf that account is yours and you did not want this, answer this letter and we will help you.\n\nRodnaPamet\n"
+    },
+    "takeBack": {
+      "subject": "A new password",
+      "text": "Hello!\n\nSomebody, probably you, wants a new password for your account at RodnaPamet. Choose it here:\n\n{link}\n\nThe link works for one hour, and only once.\n\nPlease note: in the last {days} days the e-mail address or the telephone of the account was changed. The new password undoes that too. Your account becomes what it was before the change, and you have to sign in again on all your devices.\n\nIf you wanted the change and want to keep it, do not follow the link. Answer this letter instead.\n\nRodnaPamet\n"
+    },
+    "formerAddress": {
+      "subject": "Your address belonged to another account",
+      "text": "Hello!\n\nSomebody, probably you, wants to join RodnaPamet with this address. Until a few days ago it opened another account, so it cannot open a new one yet.\n\nIf that account is yours and you did not change its address, take it back with a new password:\n{forgotten}\n\nIf you want a new account, try again in {days} days or answer this letter.\n\nRodnaPamet\n"
     }
   },
   "phone": {
-    "code": "Your RodnaPamet code: {code}. It works for {minutes} minutes. Do not tell it to anybody.\n\n@{site} #{code}"
+    "code": "Your RodnaPamet code: {code}. It works for {minutes} minutes. Do not tell it to anybody.\n\n@{site} #{code}",
+    "phoneRemoved": "This number no longer opens your RodnaPamet account. Not what you wanted? Write to us: {team}",
+    "emailAdded": "An e-mail address was added to your RodnaPamet account. Not what you wanted? Write to us: {team}"
   }
 }

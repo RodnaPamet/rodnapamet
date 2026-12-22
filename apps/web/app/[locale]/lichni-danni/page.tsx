@@ -1,3 +1,4 @@
+import { TAKE_BACK_DAYS } from '@rodnapamet/domain';
 import { Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
@@ -28,7 +29,7 @@ export default function Page() {
       <Parchment>
         <Lead strong>{t('only')}</Lead>
         <Lead>{t.rich('contact', { link: (text) => <a href={contact}>{text}</a> })}</Lead>
-        <Lead>{t('account')}</Lead>
+        <Lead>{t('account', { days: TAKE_BACK_DAYS })}</Lead>
         <Lead>{t('devices')}</Lead>
         <Lead>{t('counting')}</Lead>
         <Lead>{t('cookies')}</Lead>

@@ -5,6 +5,8 @@ import type { Task } from './task.ts';
 export const ERROR_CODES = {
   bad_request: 400,
   unauthenticated: 401,
+  /** Signed in, but too long ago for this. */
+  sign_in_again: 401,
   forbidden: 403,
   not_found: 404,
   conflict: 409,
@@ -21,6 +23,7 @@ export type ErrorCode = keyof typeof ERROR_CODES;
 const EXPLANATIONS: Record<ErrorCode, string> = {
   bad_request: 'The request does not match its contract.',
   unauthenticated: 'Sign in first.',
+  sign_in_again: 'Sign in again first. This needs a session that has just begun.',
   forbidden: 'This account may not do that.',
   not_found: 'There is nothing here, or nothing that you may see.',
   conflict: 'Something else happened to this in the meantime.',

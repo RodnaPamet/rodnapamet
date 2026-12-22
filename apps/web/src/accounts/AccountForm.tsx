@@ -8,41 +8,34 @@ import { ask, type Refused } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
 import { useFirstMistake, useSameId, useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
+import { WAYS, type AccountWay, type Field, type Way } from './account-ways.ts';
 import { rememberSignedIn } from './signed-in.ts';
 
-type Field = 'email' | 'password' | 'repeat';
-
-interface Way {
-  readonly fields: readonly Field[];
-  /** A letter follows, in the language of the page. */
-  readonly sendsLetter?: true;
-  /** The page was opened from a letter, and proves it with what stands behind the # there. */
-  readonly needsLink?: true;
-  /** Whether somebody is signed in with this browser afterwards. */
-  readonly signsIn?: boolean;
+interface FieldTexts {
+  readonly label: string;
+  readonly hint?: string;
+  readonly wrong: string;
 }
 
-const WAYS = {
-  signIn: { fields: ['email', 'password'], signsIn: true },
-  signUp: { fields: ['email', 'password', 'repeat'], sendsLetter: true },
-  confirm: { fields: ['password'], needsLink: true, signsIn: true },
-  forgotten: { fields: ['email'], sendsLetter: true },
-  newPassword: { fields: ['password', 'repeat'], needsLink: true, signsIn: false },
-} as const satisfies Record<string, Way>;
-
-export type AccountWay = keyof typeof WAYS;
-
-export interface AccountTexts extends Readonly<
-  Record<Field | 'submit' | 'sending' | 'sentTo' | 'otherAddress', string>
-> {
+/** Each form gets only the words that it can show. */
+export interface AccountTexts {
   readonly title: string;
-  /** For a new password. */
-  readonly passwordHint: string;
+  /** The fields that this form has. */
+  readonly fields: {
+    readonly email?: FieldTexts & { readonly egn: string };
+    readonly password?: FieldTexts;
+    /** Only for a new password. */
+    readonly repeat?: FieldTexts;
+  };
+  readonly submit: string;
+  readonly sending: string;
   readonly done: ReactNode;
   readonly refused: Readonly<Record<Refused, ReactNode>>;
-  /** The page was opened without the link from the letter. Only pages that need one have this. */
+  /** If a letter follows. */
+  readonly sentTo?: string;
+  readonly otherAddress?: string;
+  /** The page was opened without the link from the letter. */
   readonly noLink?: ReactNode;
-  readonly wrong: Readonly<Record<Field | 'egn', string>>;
 }
 
 /** Everything that opens an account or a way into it, without leaving the page. */
@@ -52,6 +45,7 @@ export function AccountForm({
   language,
   limits,
   next,
+  onEnd,
   texts,
   children,
 }: {
@@ -61,11 +55,14 @@ export function AccountForm({
   readonly limits: { readonly email: number; readonly password: { min: number; max: number } };
   /** Where somebody goes who has signed in. */
   readonly next: string;
+  /** Called once there is nothing left to do here, because it is done or needs a new sign-in. */
+  readonly onEnd?: (how: 'done' | 'notYou') => void;
   readonly texts: AccountTexts;
   /** What the form is for. It goes away together with the form. */
   readonly children: ReactNode;
 }) {
-  const { fields, sendsLetter, needsLink, signsIn }: Way = WAYS[way];
+  const { fields, method = 'POST', sendsLetter, needsLink, signsIn }: Way = WAYS[way];
+  const { email, password, repeat } = texts.fields;
   const works = useWorks();
   const link = useLink();
   const [state, setState] = useState<'writing' | 'sending' | 'done' | Refused>('writing');
@@ -79,11 +76,11 @@ export function AccountForm({
     if (state === 'sending') return;
     // All fields hold text, so there is nothing else among the entries.
     const entries = Object.fromEntries(new FormData(event.currentTarget));
-    const { repeat, ...typed } = entries as Partial<Record<Field, string>>;
+    const { repeat: again, ...typed } = entries as Partial<Record<Field, string>>;
 
     const mistakes = {
-      ...(containsEgn(typed.email ?? '') && { email: texts.wrong.egn }),
-      ...(repeat !== undefined && repeat !== typed.password && { repeat: texts.wrong.repeat }),
+      ...(email && containsEgn(typed.email ?? '') && { email: email.egn }),
+      ...(repeat && again !== typed.password && { repeat: repeat.wrong }),
     };
     setWrong(mistakes);
     if (Object.keys(mistakes).length > 0) {
@@ -97,15 +94,16 @@ export function AccountForm({
       ...(sendsLetter && { language }),
       ...(needsLink && { token: link }),
     };
-    const answer = await ask('POST', to, sendsLetter ? { ...words, id: idOf(words) } : words);
+    const answer = await ask(method, to, sendsLetter ? { ...words, id: idOf(words) } : words);
     if (answer.outcome === 'wrong') {
       const known = fields.filter((field) => answer.fields.includes(field));
-      setWrong(Object.fromEntries(known.map((field) => [field, texts.wrong[field]])));
+      setWrong(Object.fromEntries(known.map((field) => [field, texts.fields[field]?.wrong])));
       setState(known.length > 0 ? 'writing' : 'failed');
       return;
     }
     setSentTo(typed.email ?? '');
     setState(answer.outcome);
+    if (answer.outcome === 'done' || answer.outcome === 'notYou') onEnd?.(answer.outcome);
     if (answer.outcome !== 'done' || signsIn === undefined) return;
     rememberSignedIn(signsIn);
     // Without the page that somebody came from, "back" would show a link that is used up.
@@ -137,10 +135,9 @@ export function AccountForm({
   }
   if (works && needsLink && !link) return <Alert tone="error">{texts.noLink}</Alert>;
 
-  const isNew = fields.includes('repeat');
   const secret = {
     type: 'password',
-    autoComplete: `${isNew ? 'new' : 'current'}-password`,
+    autoComplete: `${repeat ? 'new' : 'current'}-password`,
     required: true,
     maxLength: limits.password.max,
   };
@@ -153,9 +150,9 @@ export function AccountForm({
         disabled={!works}
         onSubmit={(event) => void submit(event)}
       >
-        {fields.includes('email') && (
+        {email && (
           <TextField
-            label={texts.email}
+            label={email.label}
             name="email"
             type="email"
             autoComplete="username"
@@ -165,16 +162,19 @@ export function AccountForm({
             error={wrong.email}
           />
         )}
-        {fields.includes('password') && (
+        {password && (
           <TextField
             {...secret}
-            label={texts.password}
+            label={password.label}
             name="password"
-            {...(isNew && { hint: texts.passwordHint, minLength: limits.password.min })}
+            hint={password.hint}
+            {...(repeat && { minLength: limits.password.min })}
             error={wrong.password}
           />
         )}
-        {isNew && <TextField {...secret} label={texts.repeat} name="repeat" error={wrong.repeat} />}
+        {repeat && (
+          <TextField {...secret} label={repeat.label} name="repeat" error={wrong.repeat} />
+        )}
         {state !== 'writing' && state !== 'sending' && (
           <Alert tone="error">{texts.refused[state]}</Alert>
         )}

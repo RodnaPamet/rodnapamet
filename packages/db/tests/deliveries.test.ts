@@ -252,11 +252,15 @@ describe('tidying', () => {
     await PLANTERS['contact_message']?.(db, newMember());
     await db.admin.query(`UPDATE contact_message SET created_at = now() - interval '31 days'`);
     await PLANTERS['contact_message']?.(db, newMember());
-    for (const proof of ['address_proof', 'phone_code', 'identity_code']) {
+    for (const proof of ['address_proof', 'phone_code', 'identity_code', 'contact_code']) {
       await PLANTERS[proof]?.(db, newMember());
       await db.admin.query(`UPDATE ${proof} SET created_at = now() - interval '25 hours'`);
       await PLANTERS[proof]?.(db, newMember());
     }
+    await PLANTERS['former_contact']?.(db, newMember());
+    await db.admin.query(`UPDATE former_contact SET until = now() - interval '25 hours'`);
+    await PLANTERS['former_contact']?.(db, newMember());
+    await db.admin.query(`UPDATE former_contact SET until = least(until, now())`);
     await PLANTERS['session']?.(db, newMember());
     await db.admin.query(`UPDATE session SET expires_at = now() - interval '1 second'`);
 
@@ -271,6 +275,8 @@ describe('tidying', () => {
     expect((await db.admin.query('SELECT id FROM address_proof')).rowCount).toBe(1);
     expect((await db.admin.query('SELECT id FROM phone_code')).rowCount).toBe(1);
     expect((await db.admin.query('SELECT id FROM identity_code')).rowCount).toBe(1);
+    expect((await db.admin.query('SELECT id FROM contact_code')).rowCount).toBe(1);
+    expect((await db.admin.query('SELECT id FROM former_contact')).rowCount).toBe(1);
     expect((await db.admin.query('SELECT id FROM session')).rowCount).toBe(0);
   });
 });

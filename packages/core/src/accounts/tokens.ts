@@ -54,7 +54,10 @@ const signature = (secret: string, { id, purpose, email, createdAt }: Wish) =>
 
 /** Somebody says that a telephone or a mailbox is theirs, as the database keeps it. */
 export type Call = { readonly id: string; readonly createdAt: Date } & (
-  { readonly phone: string } | { readonly email: string }
+  | { readonly phone: string }
+  | { readonly email: string }
+  /** A member who wants to add one of the two. */
+  | { readonly memberId: string; readonly email: string | null; readonly phone: string | null }
 );
 
 /**
@@ -62,9 +65,15 @@ export type Call = { readonly id: string; readonly createdAt: Date } & (
  * wish and kept nowhere. It is short enough to type, so whoever checks it has to count the tries.
  */
 export function codeFor(secret: string, call: Call): string {
-  const whose = 'phone' in call ? ['phone_code', call.phone] : ['identity_code', call.email];
-  const number = seal(secret, [...whose, call.id, call.createdAt.getTime()]).readUIntBE(0, 6);
+  const parts = [...whoseCode(call), call.id, call.createdAt.getTime()];
+  const number = seal(secret, parts).readUIntBE(0, 6);
   return String(number % 10 ** ACCOUNT_LIMITS.code).padStart(ACCOUNT_LIMITS.code, '0');
+}
+
+/** Every kind of code has its own name here, so that none of them does for another. */
+function whoseCode(call: Call): readonly (string | null)[] {
+  if ('memberId' in call) return ['contact_code', call.memberId, call.email, call.phone];
+  return 'phone' in call ? ['phone_code', call.phone] : ['identity_code', call.email];
 }
 
 export const isCodeFor = (secret: string, call: Call, given: string): boolean =>
@@ -105,5 +114,5 @@ export const isSame = (one: string, other: string): boolean =>
   timingSafeEqual(hashOfToken(one), hashOfToken(other));
 
 /** The first part says what the seal is for, so that one for this never does for that. */
-const seal = (secret: string, parts: readonly (string | number)[]) =>
+const seal = (secret: string, parts: readonly (string | number | null)[]) =>
   createHmac('sha256', secret).update(JSON.stringify(parts)).digest();

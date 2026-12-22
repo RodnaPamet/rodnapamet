@@ -135,9 +135,11 @@ model Member {
   /// Of our letters.
   language  Language
 
-  password   Password?
-  sessions   Session[]
-  identities OutsideIdentity[]
+  password       Password?
+  sessions       Session[]
+  identities     OutsideIdentity[]
+  contactCodes   ContactCode[]
+  formerContacts FormerContact[]
 
   @@map("member")
 }
@@ -231,6 +233,52 @@ model PhoneCode {
   @@map("phone_code")
 }
 
+/// A member says that an address or a telephone is theirs as well, or instead of the old one. Whoever
+/// has the code from our letter or text message is right.
+model ContactCode {
+  /// Made by the sender, so that a request that is sent twice counts once.
+  id        String    @id @db.Uuid
+  createdAt DateTime  @map("created_at") @db.Timestamptz(3)
+  memberId  String    @map("member_id") @db.Uuid
+  /// Exactly one of the two.
+  email     String?
+  phone     String?
+  sentAt    DateTime? @map("sent_at") @db.Timestamptz(3)
+  /// How often somebody has typed a code for it. A short code allows only a few.
+  tries     Int       @default(0)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([memberId])
+  @@map("contact_code")
+}
+
+/// With what a member signed in before a change. For a while whoever has the old mailbox can take the
+/// account back, and nobody else can have an account with any of it.
+model FormerContact {
+  id        String      @id @db.Uuid
+  createdAt DateTime    @map("created_at") @db.Timestamptz(3)
+  memberId  String      @map("member_id") @db.Uuid
+  email     String?
+  phone     String?
+  /// Which of the two is different now.
+  changed   ContactKind
+  /// No later than the change itself if there is nothing to take back.
+  until     DateTime    @db.Timestamptz(3)
+  /// When we told of the change, in a letter and in a text message.
+  writtenAt DateTime?   @map("written_at") @db.Timestamptz(3)
+  textedAt  DateTime?   @map("texted_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([until])
+  @@index([memberId])
+  @@index([email])
+  @@index([phone])
+  @@map("former_contact")
+}
+
 /// Somebody came with a profile whose address is not proved. Whoever has the code from our letter is
 /// right.
 model IdentityCode {
@@ -262,6 +310,13 @@ enum ProofPurpose {
   new_password
 
   @@map("proof_purpose")
+}
+
+enum ContactKind {
+  email
+  phone
+
+  @@map("contact_kind")
 }
 
 enum IdentityProvider {

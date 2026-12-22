@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import * as api from '@rodnapamet/contracts';
 import type { Task } from '@rodnapamet/contracts/task';
-import { answerProof } from '@rodnapamet/core/accounts/letters';
-import { sendPhoneCode } from '@rodnapamet/core/accounts/texts';
+import { answerProof, sendContactCode } from '@rodnapamet/core/accounts/letters';
+import { sendPhoneCode, textContactCode } from '@rodnapamet/core/accounts/texts';
 import { memoryPost, memorySms } from '@rodnapamet/core/testing';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -36,31 +36,33 @@ beforeEach(async () => {
 const browser = () => connect({ 'user-agent': FIREFOX }).ask;
 const app = (token: string) => connect({ authorization: `Bearer ${token}` }).ask;
 
+/** What the worker needs for its letters and text messages. */
+const worker = () => ({
+  database,
+  clock: { now: () => new Date() },
+  linkSecret: LINK_SECRET,
+  siteUrl: 'https://example.test',
+  teamMailbox: 'team@example.org',
+});
+
 /** The token in the letter that the worker writes. */
 async function letterFor(id: string) {
   const post = memoryPost();
-  await answerProof(id, {
-    database,
-    post,
-    clock: { now: () => new Date() },
-    linkSecret: LINK_SECRET,
-    siteUrl: 'https://example.test',
-    teamMailbox: 'team@example.org',
-  });
+  await answerProof(id, { ...worker(), post });
   return /#(?<token>[\w-]{64})/u.exec(post.letters[0]?.text ?? '')?.groups?.['token'] ?? '';
 }
 
 /** The code in the text message that the worker writes. */
-async function codeFor(id: string) {
+async function codeFor(id: string, send = sendPhoneCode) {
   const sms = memorySms();
-  await sendPhoneCode(id, {
-    database,
-    sms,
-    clock: { now: () => new Date() },
-    linkSecret: LINK_SECRET,
-    siteUrl: 'https://example.test',
-  });
+  await send(id, { ...worker(), sms });
   return sms.messages[0]?.text.slice(-6) ?? '';
+}
+
+async function mailedCode(id: string) {
+  const post = memoryPost();
+  await sendContactCode(id, { ...worker(), post });
+  return /\d{6}/u.exec(post.letters[0]?.text ?? '')?.[0] ?? '';
 }
 
 async function askForCode(ask = connect().ask, phone = NUMBER) {
@@ -174,6 +176,91 @@ describe('a member with a telephone and nothing else', () => {
     await expect(ask(api.signInWithCode, { body: { id, code } })).rejects.toMatchObject({
       code: 'not_found',
     });
+  });
+});
+
+describe('with what a member signs in', () => {
+  const OTHER = 'rada@example.org';
+  /** As if the member had signed in a while ago. */
+  const wait = () =>
+    database.admin.query("UPDATE session SET created_at = created_at - interval '16 minutes'");
+
+  it('can be changed, with a code that goes to the new address', async () => {
+    const ask = await join();
+    const id = randomUUID();
+    const wish = { id, kind: 'email', email: OTHER } as const;
+    expect(await ask(api.askForContactCode, { body: wish })).toEqual({ id });
+    await ask(api.changeContact, { body: { id, code: await mailedCode(id) } });
+
+    expect(await ask(api.getAccount)).toEqual({
+      email: OTHER,
+      phone: null,
+      hasPassword: true,
+      canChangeUntil: expect.stringMatching(/^\d{4}-.*Z$/u) as string,
+    });
+    const credentials = { email: OTHER, password: PASSWORD };
+    expect(await browser()(api.signIn, { body: credentials })).toEqual({});
+  });
+
+  it('can become a telephone alone', async () => {
+    const ask = await join();
+    const id = randomUUID();
+    await ask(api.askForContactCode, { body: { id, kind: 'phone', phone: NUMBER } });
+    await ask(api.changeContact, { body: { id, code: await codeFor(id, textContactCode) } });
+    await ask(api.removeContact, { params: { kind: 'email' } });
+
+    expect(await ask(api.getAccount)).toMatchObject({
+      email: null,
+      phone: '+359881234567',
+      hasPassword: false,
+    });
+    const last = ask(api.removeContact, { params: { kind: 'phone' } });
+    await expect(last).rejects.toMatchObject({ code: 'conflict', status: 409 });
+  });
+
+  it('can be another password, and only this device stays signed in', async () => {
+    const [atHome, atWork] = [await join(), browser()];
+    await atWork(api.signIn, { body: { email: EMAIL, password: PASSWORD } });
+    await atWork(api.changePassword, { body: { password: NEW_PASSWORD } });
+
+    await expect(atHome(api.listSessions)).rejects.toMatchObject(refused);
+    expect(await devicesOf(atWork)).toHaveLength(1);
+    const credentials = { email: EMAIL, password: NEW_PASSWORD };
+    expect(await atHome(api.signIn, { body: credentials })).toEqual({});
+  });
+
+  it('changes only soon after signing in', async () => {
+    const ask = await join();
+    await wait();
+    expect(await ask(api.getAccount)).toMatchObject({ canChangeUntil: null });
+    const id = randomUUID();
+    const answers = [
+      ask(api.askForContactCode, { body: { id, kind: 'email', email: OTHER } }),
+      ask(api.removeContact, { params: { kind: 'email' } }),
+      ask(api.changePassword, { body: { password: NEW_PASSWORD } }),
+    ];
+    const again = { code: 'sign_in_again', status: 401 };
+    await Promise.all(answers.map((answer) => expect(answer).rejects.toMatchObject(again)));
+  });
+
+  it('is nobody else’s business', async () => {
+    const { ask } = connect();
+    await expect(ask(api.getAccount)).rejects.toMatchObject(refused);
+    const boris = await join(browser(), 'boris@example.org');
+    const [ana, id] = [await join(), randomUUID()];
+    await ana(api.askForContactCode, { body: { id, kind: 'email', email: OTHER } });
+    const stolen = { id, code: await mailedCode(id) };
+    await expect(boris(api.changeContact, { body: stolen })).rejects.toMatchObject({
+      code: 'not_found',
+    });
+  });
+
+  it('can not be used to keep the mailbox of somebody else busy', async () => {
+    const [ana, boris] = [await join(), await join(browser(), 'boris@example.org')];
+    const wish = (ask: api.Client) =>
+      ask(api.askForContactCode, { body: { id: randomUUID(), kind: 'email', email: OTHER } });
+    for (let time = 1; time <= 5; time += 1) await wish(ana);
+    await expect(wish(boris)).rejects.toMatchObject({ code: 'rate_limited' });
   });
 });
 

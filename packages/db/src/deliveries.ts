@@ -168,6 +168,9 @@ export function openDeliveries(system: PrismaClient): Deliveries {
       await system.addressProof.deleteMany({ where: oldProof });
       await system.phoneCode.deleteMany({ where: oldProof });
       await system.identityCode.deleteMany({ where: oldProof });
+      await system.contactCode.deleteMany({ where: oldProof });
+      // A day longer than somebody can use it, because the letter about it may still be on its way.
+      await system.formerContact.deleteMany({ where: { until: { lt: before(PROOF_DAYS) } } });
       await system.session.deleteMany({ where: { expiresAt: { lt: now } } });
       await system.idempotencyKey.deleteMany({ where: { expiresAt: { lt: now } } });
       await system.rateLimit.deleteMany({ where: { resetsAt: { lt: now } } });

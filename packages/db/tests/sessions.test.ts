@@ -94,10 +94,32 @@ describe('members', () => {
     expect(await db.sessions.use(hashOf('boris'), START)).toBeDefined();
   });
 
+  it('see with what they sign in, and nobody else’s', async () => {
+    const db = await testDatabase();
+    const [ana, boris] = [await join(db), await join(db)];
+    await db.admin.query(
+      `INSERT INTO password (member_id, hash, changed_at) SELECT id, '$test$', now() FROM member`,
+    );
+    const seenBy = (member: Member) =>
+      db.withViewer(member, async (tx) => ({
+        members: await tx.member.findMany({ select: { id: true } }),
+        passwords: await tx.password.findMany({ select: { memberId: true } }),
+      }));
+
+    for (const { id, ...rest } of [ana, boris]) {
+      expect(await seenBy({ id, ...rest })).toEqual({
+        members: [{ id }],
+        passwords: [{ memberId: id }],
+      });
+    }
+  });
+
   it.each([
     ['what stands for the token', 'SELECT token_hash FROM session'],
-    ['accounts', 'SELECT id FROM member'],
+    ['when somebody joined', 'SELECT created_at FROM member'],
     ['passwords', 'SELECT hash FROM password'],
+    ['who asked to add something', 'SELECT id FROM contact_code'],
+    ['how to take an account back', 'SELECT id FROM former_contact'],
     ['who asked for a letter', 'SELECT id FROM address_proof'],
     ['who asked for a code', 'SELECT id FROM phone_code'],
     ['who comes with which profile', 'SELECT member_id FROM outside_identity'],
@@ -105,6 +127,41 @@ describe('members', () => {
   ])('can not see %s', async (_, sql) => {
     const db = await testDatabase();
     await expect(db.as('rodnapamet_app', newMember().id, sql)).rejects.toThrow('permission denied');
+  });
+});
+
+describe('an address that a member adds', () => {
+  const wish = (memberId: string) => ({
+    id: randomUUID(),
+    createdAt: START,
+    memberId,
+    email: 'other@example.org',
+  });
+  const ask = (db: TestDatabase, member: Member, data: ReturnType<typeof wish>) =>
+    db.withViewer(member, (tx) => tx.contactCode.createMany({ data }));
+
+  it('is written down by the member alone', async () => {
+    const db = await testDatabase();
+    const [ana, boris] = [await join(db), await join(db)];
+
+    expect((await ask(db, ana, wish(ana.id))).count).toBe(1);
+    await expect(ask(db, ana, wish(boris.id))).rejects.toThrow('row-level security');
+  });
+
+  it('can not be written down as one that has had its letter', async () => {
+    const db = await testDatabase();
+    const ana = await join(db);
+    const sent = { ...wish(ana.id), sentAt: START };
+
+    await expect(ask(db, ana, sent)).rejects.toThrow('permission denied');
+  });
+
+  it('is either an address or a telephone', async () => {
+    const db = await testDatabase();
+    const ana = await join(db);
+    const both = { ...wish(ana.id), phone: '+359881234567' };
+
+    await expect(ask(db, ana, both)).rejects.toThrow('contact_code_is_about_one');
   });
 });
 

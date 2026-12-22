@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Refusal, type CodeWish, type PhoneCode } from '@rodnapamet/contracts';
 import { emit } from '@rodnapamet/db';
 import { CODE_MINUTES, VISITOR } from '@rodnapamet/domain';
+import { holdOwner } from './former-contact.ts';
 import type { AccountTools } from './links.ts';
 import { beginSession, type Device, type NewSession } from './session.ts';
 import { isCodeFor } from './tokens.ts';
@@ -62,8 +63,8 @@ export async function signInWithCode(
       data: { id: randomUUID(), createdAt: now, phone, language },
       skipDuplicates: true,
     });
-    const member = await tx.member.findUniqueOrThrow({ where: { phone }, select: { id: true } });
-    return beginSession(tx, member.id, device, now);
+    const { id: memberId } = await holdOwner(tx, { phone }, now);
+    return beginSession(tx, memberId, device, now);
   });
   return { phone, session };
 }

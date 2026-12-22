@@ -24,7 +24,7 @@ export default function Page() {
   const t = useTranslations('profile');
   const text = useTranslations('profile.devices');
   const locale = useLocale();
-  const forgotten = addressOf('/zabravena-tayna-duma', locale);
+  const ways = addressOf('/moyat-profil/vhod', locale);
   return (
     <MemberShell here={HERE}>
       <Stripe tone="red" level={1}>
@@ -55,7 +55,7 @@ export default function Page() {
           }}
         >
           <Lead strong>{t('welcome')}</Lead>
-          <Lead>{t.rich('about', { forgotten: (words) => <a href={forgotten}>{words}</a> })}</Lead>
+          <Lead>{t.rich('about', { ways: (words) => <a href={ways}>{words}</a> })}</Lead>
         </Devices>
       </Parchment>
       <Stripe tone="red" />

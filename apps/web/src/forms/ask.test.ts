@@ -30,6 +30,7 @@ it('sends no content if there is none', async () => {
 it.each([
   [401, 'notYou'],
   [404, 'gone'],
+  [409, 'taken'],
   [429, 'tooMany'],
   [500, 'failed'],
   [403, 'failed'],

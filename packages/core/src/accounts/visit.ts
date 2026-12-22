@@ -8,8 +8,9 @@ import {
   type ProviderVisit,
   type ProviderWish,
 } from '@rodnapamet/contracts';
-import { emit, type SystemTransaction } from '@rodnapamet/db';
+import { emit, holdMember, type SystemTransaction } from '@rodnapamet/db';
 import type { Providers } from '../providers.ts';
+import { holdOwner } from './former-contact.ts';
 import type { AccountTools } from './links.ts';
 import { oneTry } from './phone-code.ts';
 import { beginSession, type Device, type NewSession } from './session.ts';
@@ -31,10 +32,13 @@ export function goToProvider(
   };
 }
 
-/** Of whom the provider has told us. */
-interface Newcomer {
+interface Profile {
   readonly provider: ProviderWish['provider'];
   readonly subject: string;
+}
+
+/** Of whom the provider has told us. */
+interface Newcomer extends Profile {
   readonly email: string;
   readonly language: ProviderWish['language'];
 }
@@ -56,12 +60,8 @@ export async function signInWithProvider(
 
   const now = clock.now();
   return database.withSystem('Sign in with a profile elsewhere', async (tx) => {
-    const known = await tx.outsideIdentity.findUnique({
-      where: { provider_subject: { provider, subject } },
-      select: { memberId: true },
-    });
-    if (known)
-      return { letter: null, session: await beginSession(tx, known.memberId, device, now) };
+    const memberId = await holdMemberWith(tx, { provider, subject });
+    if (memberId) return { letter: null, session: await beginSession(tx, memberId, device, now) };
 
     const email = emailAddress().safeParse(given).data;
     // Whoever keeps their address to themselves can sign in with their telephone.
@@ -95,7 +95,9 @@ export async function signInWithMailedCode(
     // Every code works once, also when it is used twice in the same moment.
     const { count } = await tx.identityCode.deleteMany({ where: { id } });
     if (count === 0) throw new Refusal('not_found');
-    return welcome(tx, call, device, now);
+    // Another letter may have joined the same profile to the account of an earlier address meanwhile.
+    const memberId = await holdMemberWith(tx, call);
+    return memberId ? beginSession(tx, memberId, device, now) : welcome(tx, call, device, now);
   });
 }
 
@@ -114,15 +116,23 @@ async function welcome(
     data: { id: randomUUID(), createdAt: now, email, language },
     skipDuplicates: true,
   });
-  const { id } = await tx.member.findUniqueOrThrow({ where: { email }, select: { id: true } });
+  const { id: memberId } = await holdOwner(tx, { email }, now);
   await tx.outsideIdentity.createMany({
-    data: { provider, subject, memberId: id, createdAt: now },
+    data: { provider, subject, memberId, createdAt: now },
     skipDuplicates: true,
   });
-  // Another window may have joined the same profile to the account of an earlier address meanwhile.
-  const { memberId } = await tx.outsideIdentity.findUniqueOrThrow({
-    where: { provider_subject: { provider, subject } },
-    select: { memberId: true },
-  });
   return beginSession(tx, memberId, device, now);
+}
+
+/** The member to whose account this profile is joined, if there is one. */
+async function holdMemberWith(tx: SystemTransaction, { provider, subject }: Profile) {
+  const joined = async () => {
+    const where = { provider_subject: { provider, subject } };
+    return (await tx.outsideIdentity.findUnique({ where, select: { memberId: true } }))?.memberId;
+  };
+  const memberId = await joined();
+  if (memberId === undefined) return undefined;
+  await holdMember(tx, { id: memberId });
+  // It is no longer joined if the account has been taken back while we waited.
+  return joined();
 }

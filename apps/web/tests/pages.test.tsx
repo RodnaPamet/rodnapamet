@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { SESSION_DAYS } from '@rodnapamet/domain';
+import { SESSION_DAYS, TAKE_BACK_DAYS } from '@rodnapamet/domain';
 import { TEXT_SIZE_KEY } from '@rodnapamet/ui';
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
 import { cleanup, screen, within } from '@testing-library/react';
@@ -10,6 +10,7 @@ import * as layout from '../app/[locale]/layout.tsx';
 import * as privacy from '../app/[locale]/lichni-danni/page.tsx';
 import * as missing from '../app/[locale]/missing/page.tsx';
 import * as profile from '../app/[locale]/moyat-profil/page.tsx';
+import * as ways from '../app/[locale]/moyat-profil/vhod/page.tsx';
 import * as newPassword from '../app/[locale]/nova-tayna-duma/page.tsx';
 import * as contact from '../app/[locale]/pishi-ni/page.tsx';
 import * as confirm from '../app/[locale]/potvardi-adresa/page.tsx';
@@ -45,7 +46,7 @@ beforeEach(() => {
 describe('a visitor who can not see the page finds no obstacle', () => {
   const pages = {
     ...{ home, creed, contact, supporters, privacy, missing },
-    ...{ reminder, confirm, newPassword, profile },
+    ...{ reminder, confirm, newPassword, profile, ways },
   };
   it.each(Object.entries(pages))('on %s', async (_, page) => {
     for (const locale of routing.locales) {
@@ -156,6 +157,7 @@ describe('the other pages', () => {
       '/en/sign-in-with-profile',
     ],
     [profile, 'Моят профил', '/moyat-profil', 'My profile', '/en/my-profile'],
+    [ways, 'Начини за вход', '/moyat-profil/vhod', 'Ways to sign in', '/en/my-profile/sign-in'],
   ])('have one title and one address in each language', async (page, bg, address, en, english) => {
     visit('bg');
     expect(await page.generateMetadata()).toMatchObject({
@@ -207,14 +209,15 @@ describe('the other pages', () => {
 
   it('say what we keep about members, and for how long', () => {
     show(<privacy.default />);
-    expect(screen.getByText(/отпечатък на тайната ти дума/u)).toBeDefined();
+    const account = screen.getByText(/отпечатък на тайната ти дума/u).textContent;
+    expect(account).toContain(`още ${TAKE_BACK_DAYS} дни`);
     const { idle, longest } = SESSION_DAYS.web;
     const devices = screen.getByText(/За всяко устройство/u).textContent;
     expect(devices).toContain(`след ${idle} дни`);
     expect(devices).toContain(`след ${longest} дни`);
   });
 
-  it.each([confirm, newPassword, profile])(
+  it.each([confirm, newPassword, profile, ways])(
     'stay out of search if nobody should start there',
     async (page) => {
       visit('bg');

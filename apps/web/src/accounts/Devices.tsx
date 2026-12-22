@@ -1,21 +1,17 @@
 'use client';
 
 import type { OpenSession } from '@rodnapamet/contracts';
-import { Alert, Loading, Notice, RibbonLink, TextButton } from '@rodnapamet/ui';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Notice, TextButton } from '@rodnapamet/ui';
+import { useRef, useState, type ReactNode } from 'react';
 import { ask } from '../forms/ask.ts';
-import { useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
 import css from './Devices.module.css';
+import { NotThere, useOwn, type MissingText } from './own.tsx';
 import { signOutHere } from './sign-out.ts';
 import { rememberSignedIn } from './signed-in.ts';
 
 type Text =
-  | 'loading'
-  | 'notLoaded'
-  | 'again'
-  | 'notYou'
-  | 'signIn'
+  | MissingText
   | 'unknown'
   | 'current'
   | 'lastUsed'
@@ -25,10 +21,7 @@ type Text =
   | 'ended'
   | 'failed';
 
-/**
- * The devices on which somebody is signed in, and the ways to end that. The page itself holds
- * nothing personal: this asks for it once the page is open.
- */
+/** The devices on which somebody is signed in, and the ways to end that. */
 export function Devices({
   paths,
   home,
@@ -43,41 +36,18 @@ export function Devices({
   /** Stands above the devices, and only if somebody is signed in. */
   readonly children: ReactNode;
 }) {
-  const works = useWorks();
-  const [open, setOpen] = useState<readonly OpenSession[] | 'loading' | 'notLoaded' | 'notYou'>(
-    'loading',
-  );
+  const { own, setOwn, refresh } = useOwn<{ readonly sessions: readonly OpenSession[] }>(paths.all);
   const [news, setNews] = useState<string>();
   const place = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (open !== 'loading') return undefined;
-    let isGone = false;
-    void ask('GET', paths.all).then((answer) => {
-      if (isGone) return;
-      if (answer.outcome === 'done') {
-        rememberSignedIn(true);
-        setOpen((answer.body as { sessions: readonly OpenSession[] }).sessions);
-      } else if (answer.outcome === 'notYou') {
-        rememberSignedIn(false);
-        setOpen('notYou');
-      } else {
-        setOpen('notLoaded');
-      }
-    });
-    return () => {
-      isGone = true;
-    };
-  }, [open, paths.all]);
 
   const end = async (to: string, stays: (session: OpenSession) => boolean) => {
     setNews(undefined);
     const { outcome } = await ask('DELETE', to);
     if (outcome === 'notYou') {
       rememberSignedIn(false);
-      setOpen('notYou');
+      setOwn('notYou');
     } else if (outcome === 'done' || outcome === 'gone') {
-      setOpen((sessions) => (typeof sessions === 'string' ? sessions : sessions.filter(stays)));
+      setOwn((now) => (typeof now === 'string' ? now : { sessions: now.sessions.filter(stays) }));
       setNews(texts.ended);
       // The button that was pressed is no longer there, and the focus would go with it.
       place.current?.focus();
@@ -91,35 +61,15 @@ export function Devices({
     if (!(await signOutHere(paths.current, home))) setNews(texts.failed);
   };
 
-  if (!works) return children;
-  if (open === 'loading') {
+  if (typeof own === 'string') {
+    const again = () => {
+      setOwn('loading');
+      refresh();
+    };
     return (
-      <>
+      <NotThere reason={own} home={home} onAgain={again} texts={texts}>
         {children}
-        <Loading label={texts.loading} />
-      </>
-    );
-  }
-  if (open === 'notYou') {
-    return (
-      <>
-        <Alert>{texts.notYou}</Alert>
-        <RibbonLink href={`${home}#Login`}>{texts.signIn}</RibbonLink>
-      </>
-    );
-  }
-  if (open === 'notLoaded') {
-    return (
-      <>
-        <Alert tone="error">{texts.notLoaded}</Alert>
-        <TextButton
-          onClick={() => {
-            setOpen('loading');
-          }}
-        >
-          {texts.again}
-        </TextButton>
-      </>
+      </NotThere>
     );
   }
 
@@ -128,7 +78,7 @@ export function Devices({
     <div ref={place} tabIndex={-1}>
       {children}
       <ul className={css['devices']}>
-        {open.map((session) => {
+        {own.sessions.map((session) => {
           const { id, isCurrent, lastUsedAt } = session;
           const device = session.device || texts.unknown;
           return (
@@ -157,7 +107,7 @@ export function Devices({
           );
         })}
       </ul>
-      {open.some(({ isCurrent }) => !isCurrent) && (
+      {own.sessions.some(({ isCurrent }) => !isCurrent) && (
         <TextButton onClick={() => void end(paths.all, ({ isCurrent }) => isCurrent)}>
           {texts.endOthers}
         </TextButton>

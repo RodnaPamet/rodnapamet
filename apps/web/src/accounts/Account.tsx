@@ -1,17 +1,20 @@
 import {
   ACCOUNT_LIMITS,
   askForNewPassword,
+  changePassword,
   confirmSignUp,
   setNewPassword,
   signIn,
   signUp,
 } from '@rodnapamet/contracts';
+import { TAKE_BACK_DAYS } from '@rodnapamet/domain';
 import { Alert } from '@rodnapamet/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { OUR_EMAIL } from '../contact/our-email.ts';
 import { addressOf } from '../shell/places.ts';
-import { AccountForm, type AccountWay } from './AccountForm.tsx';
+import { WAYS, type AccountWay, type Way } from './account-ways.ts';
+import { AccountForm } from './AccountForm.tsx';
 
 const PATHS = {
   signIn: signIn.path,
@@ -19,17 +22,13 @@ const PATHS = {
   confirm: confirmSignUp.path,
   forgotten: askForNewPassword.path,
   newPassword: setNewPassword.path,
+  change: changePassword.path,
 } as const satisfies Record<AccountWay, string>;
 
-/** One of the forms for accounts with its words, and a way out for whoever can not use it. */
-export function Account({
-  way,
-  children,
-}: {
-  readonly way: AccountWay;
-  /** What the form is for, if its title does not say it. */
-  readonly children?: ReactNode;
-}) {
+/** What the form for one of the ways needs, with all its words. */
+export function useAccountForm(
+  way: AccountWay,
+): Omit<ComponentProps<typeof AccountForm>, 'children' | 'onEnd'> {
   const t = useTranslations('account');
   const locale = useLocale();
   const home = addressOf('/', locale);
@@ -46,47 +45,63 @@ export function Account({
     profile: to(profile),
   };
   const failed = t('failed', { email: OUR_EMAIL });
-  const isFromLetter = way === 'confirm' || way === 'newPassword';
 
+  const { fields, sendsLetter, needsLink }: Way = WAYS[way];
+  const isNew = fields.includes('repeat');
+
+  return {
+    way,
+    to: PATHS[way],
+    language: locale,
+    limits: ACCOUNT_LIMITS,
+    next: profile,
+    texts: {
+      title: t(`${way}.title`),
+      fields: {
+        ...(fields.includes('email') && {
+          email: { label: t('email'), wrong: t('wrong.email'), egn: t('wrong.egn') },
+        }),
+        ...(fields.includes('password') && {
+          password: {
+            label: t('passwordLabel'),
+            ...(isNew && { hint: t('passwordHint', { min: ACCOUNT_LIMITS.password.min }) }),
+            wrong: way === 'confirm' ? t('wrong.notChosen') : t('wrong.easy'),
+          },
+        }),
+        ...(isNew && { repeat: { label: t('repeat'), wrong: t('wrong.repeat') } }),
+      },
+      submit: t('submit'),
+      sending: t('sending'),
+      done: t.rich(`${way}.done`, links),
+      ...(sendsLetter && { sentTo: t('sentTo'), otherAddress: t('otherAddress') }),
+      ...(needsLink && { noLink: t('noLink') }),
+      refused: {
+        notYou: way === 'signIn' ? t.rich('notYou', links) : failed,
+        gone: way === 'confirm' || way === 'newPassword' ? t.rich(`${way}.gone`, links) : failed,
+        taken: way === 'confirm' ? t.rich('taken', { ...links, days: TAKE_BACK_DAYS }) : failed,
+        tooMany: t('tooMany'),
+        failed,
+      },
+    },
+  };
+}
+
+/** One of the forms for accounts with its words, and a way out for whoever can not use it. */
+export function Account({
+  way,
+  children,
+}: {
+  readonly way: AccountWay;
+  /** What the form is for, if its title does not say it. */
+  readonly children?: ReactNode;
+}) {
+  const t = useTranslations('account');
   return (
     <>
       <noscript>
         <Alert>{t('noScript', { email: OUR_EMAIL })}</Alert>
       </noscript>
-      <AccountForm
-        way={way}
-        to={PATHS[way]}
-        language={locale}
-        limits={ACCOUNT_LIMITS}
-        next={profile}
-        texts={{
-          title: t(`${way}.title`),
-          email: t('email'),
-          password: t('passwordLabel'),
-          passwordHint: t('passwordHint', { min: ACCOUNT_LIMITS.password.min }),
-          repeat: t('repeat'),
-          submit: t('submit'),
-          sending: t('sending'),
-          sentTo: t('sentTo'),
-          otherAddress: t('otherAddress'),
-          done: t.rich(`${way}.done`, links),
-          ...(isFromLetter && { noLink: t('noLink') }),
-          refused: {
-            notYou: t.rich('notYou', links),
-            gone: isFromLetter ? t.rich(`${way}.gone`, links) : failed,
-            tooMany: t('tooMany'),
-            failed,
-          },
-          wrong: {
-            email: t('wrong.email'),
-            egn: t('wrong.egn'),
-            password: way === 'confirm' ? t('wrong.notChosen') : t('wrong.easy'),
-            repeat: t('wrong.repeat'),
-          },
-        }}
-      >
-        {children}
-      </AccountForm>
+      <AccountForm {...useAccountForm(way)}>{children}</AccountForm>
     </>
   );
 }

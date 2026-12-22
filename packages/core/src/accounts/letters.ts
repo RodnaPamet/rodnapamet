@@ -1,5 +1,5 @@
 import type { Database } from '@rodnapamet/db';
-import { CODE_MINUTES } from '@rodnapamet/domain';
+import { CODE_MINUTES, TAKE_BACK_DAYS } from '@rodnapamet/domain';
 import bg from '../../messages/bg.json' with { type: 'json' };
 import en from '../../messages/en.json' with { type: 'json' };
 import type { Clock } from '../clock.ts';
@@ -17,11 +17,24 @@ interface Answer {
   readonly to?: 'confirm' | 'replace';
 }
 
-/** Which letter an address gets, depending on whether it has an account, and which one has a link. */
+/** Whose address it is. An account that was changed in the last days can still be taken back. */
+type Owner = 'member' | 'changedMember' | 'formerMember' | 'stranger';
+
+/** Which letter an address gets, and which one has a link. */
 const ANSWERS = {
-  new_account: { member: { kind: 'haveAccount' }, stranger: { kind: 'newAccount', to: 'confirm' } },
-  new_password: { member: { kind: 'newPassword', to: 'replace' }, stranger: { kind: 'noAccount' } },
-} as const satisfies Record<LinkPurpose, Record<'member' | 'stranger', Answer>>;
+  new_account: {
+    member: { kind: 'haveAccount' },
+    changedMember: { kind: 'haveAccount' },
+    formerMember: { kind: 'formerAddress' },
+    stranger: { kind: 'newAccount', to: 'confirm' },
+  },
+  new_password: {
+    member: { kind: 'newPassword', to: 'replace' },
+    changedMember: { kind: 'takeBack', to: 'replace' },
+    formerMember: { kind: 'takeBack', to: 'replace' },
+    stranger: { kind: 'noAccount' },
+  },
+} as const satisfies Record<LinkPurpose, Record<Owner, Answer>>;
 
 /** The pages of the site to which our letters lead. */
 export const LETTER_PAGES = {
@@ -69,13 +82,18 @@ export async function answerProof(id: string, tools: LetterTools): Promise<void>
     const since = new Date(now.getTime() - DAY);
     const letters = await tx.addressProof.count({ where: { email, answeredAt: { gt: since } } });
     const members = await tx.member.count({ where: { email } });
-    return { ...found, isMember: members > 0, hasEnough: letters >= MOST_LETTERS };
+    const changes = await tx.formerContact.count({ where: { email, until: { gt: now } } });
+    return {
+      ...found,
+      owner: ownerOf(members > 0, changes > 0),
+      hasEnough: letters >= MOST_LETTERS,
+    };
   });
   if (!proof) return;
 
-  const { email, purpose, language, isMember, hasEnough } = proof;
+  const { email, purpose, language, owner, hasEnough } = proof;
   if (!hasEnough) {
-    const { kind, to }: Answer = ANSWERS[purpose][isMember ? 'member' : 'stranger'];
+    const { kind, to }: Answer = ANSWERS[purpose][owner];
     const words = to && {
       link: `${tools.siteUrl}${LETTER_PAGES[language][to]}#${linkToken(linkSecret, proof)}`,
     };
@@ -84,6 +102,11 @@ export async function answerProof(id: string, tools: LetterTools): Promise<void>
   await database.withSystem('Note that an address has its letter', (tx) =>
     tx.addressProof.updateMany({ where: { id }, data: { answeredAt: now } }),
   );
+}
+
+function ownerOf(isMember: boolean, hasChanged: boolean): Owner {
+  if (isMember) return hasChanged ? 'changedMember' : 'member';
+  return hasChanged ? 'formerMember' : 'stranger';
 }
 
 /** Sends the code for whoever signs in with a profile at Google or Apple that has this address. */
@@ -114,6 +137,55 @@ export async function sendIdentityCode(id: string, tools: LetterTools): Promise<
   }
   await database.withSystem('Note that a mailed code is on its way', (tx) =>
     tx.identityCode.updateMany({ where: { id }, data: { sentAt: now } }),
+  );
+}
+
+/** Sends the code to an address that a member wants to add. */
+export async function sendContactCode(id: string, tools: LetterTools): Promise<void> {
+  const { database, clock, linkSecret } = tools;
+  const now = clock.now();
+  const call = await database.withSystem('Read who waits for a code to an address', (tx) =>
+    tx.contactCode.findUnique({
+      where: { id, email: { not: null }, sentAt: null, createdAt: { gt: liveSince(now) } },
+      include: { member: { select: { language: true } } },
+    }),
+  );
+  if (!call?.email) return;
+  await write(tools, {
+    id: `${id}.code`,
+    to: call.email,
+    language: call.member.language,
+    kind: 'contactCode',
+    words: { code: codeFor(linkSecret, call), minutes: String(CODE_MINUTES) },
+  });
+  await database.withSystem('Note that a code to an address is on its way', (tx) =>
+    tx.contactCode.updateMany({ where: { id }, data: { sentAt: now } }),
+  );
+}
+
+/**
+ * Tells members at the address that they had before that something has changed, in case it was somebody
+ * else. From there they can take the account back, unless this is the news that it was taken back.
+ */
+export async function tellOfNewContact(id: string, tools: LetterTools): Promise<void> {
+  const { database, clock } = tools;
+  const former = await database.withSystem('Read whose address or telephone has changed', (tx) =>
+    tx.formerContact.findUnique({
+      where: { id, email: { not: null }, writtenAt: null },
+      include: { member: { select: { language: true } } },
+    }),
+  );
+  if (!former?.email) return;
+  const { email, changed, createdAt, until, member } = former;
+  const isOver = until <= createdAt;
+  await write(tools, {
+    id: `${id}.letter`,
+    to: email,
+    language: member.language,
+    kind: isOver ? 'addressReturned' : `${changed}Changed`,
+  });
+  await database.withSystem('Note that a former address knows of a change', (tx) =>
+    tx.formerContact.updateMany({ where: { id }, data: { writtenAt: clock.now() } }),
   );
 }
 
@@ -156,13 +228,17 @@ async function write(
 ): Promise<void> {
   const { subject, text } = LETTERS[language][kind];
   const { home, forgotten } = LETTER_PAGES[language];
-  const pages = { home: siteUrl + home, forgotten: siteUrl + forgotten };
+  const usual = {
+    home: siteUrl + home,
+    forgotten: siteUrl + forgotten,
+    days: String(TAKE_BACK_DAYS),
+  };
   // An address that does not exist gets no letter, and needs none.
   await post.send({
     id,
     to,
     replyTo: teamMailbox,
     subject,
-    text: fill(text, { ...pages, ...words }),
+    text: fill(text, { ...usual, ...words }),
   });
 }

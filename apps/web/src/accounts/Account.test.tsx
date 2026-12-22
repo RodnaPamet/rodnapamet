@@ -8,7 +8,7 @@ import { show } from '../../tests/show.tsx';
 import { MESSAGES } from '../i18n/messages.ts';
 import { addressOf } from '../shell/places.ts';
 import { Account } from './Account.tsx';
-import type { AccountWay } from './AccountForm.tsx';
+import type { AccountWay } from './account-ways.ts';
 
 const TOKEN = 'Ab_-'.repeat(16);
 const WORDS = 'три сини чаши';
