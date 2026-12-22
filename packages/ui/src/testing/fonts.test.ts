@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { missingCharacters, openFont, type FontRole } from './fonts.ts';
 
@@ -9,6 +10,28 @@ const SAMPLE =
 /** Width of the sample in Times New Roman, in units of its size. Measured once, in Liberation Serif,
  * which has the same widths. */
 const TIMES_WIDTH = 40.2417;
+
+const OUR_RULES = readFileSync(new URL('../styles/fonts.css', import.meta.url), 'utf8');
+
+it('uses the fonts for the same letters as the packages say, and leaves out only two scripts', () => {
+  const { resolve } = createRequire(import.meta.url);
+  const theirs = [
+    '@fontsource-variable/alegreya/wght.css',
+    '@fontsource-variable/alegreya/wght-italic.css',
+    '@fontsource/ponomar/400.css',
+  ].flatMap((file) => lettersOfFiles(readFileSync(resolve(file), 'utf8')));
+  const wanted = theirs.filter(([file]) => !/-(?:greek|greek-ext|vietnamese)-/u.test(file));
+  expect(wanted.length).toBeGreaterThan(10);
+  expect(
+    lettersOfFiles(OUR_RULES.replace(/@font-face \{\s*font-family: 'Borrowed.*?\}/su, '')),
+  ).toEqual(wanted);
+});
+
+/** The font files that some rules name, each with the letters that it is used for. */
+function lettersOfFiles(css: string): [file: string, letters: string][] {
+  const rules = css.matchAll(/([\w-]+\.woff2)[^;]*;\s*unicode-range:([^;]+);/gu);
+  return [...rules].map(([, file = '', letters = '']) => [file, letters.replaceAll(/\s/gu, '')]);
+}
 
 it('borrows from the heading font only what the text font does not have', () => {
   const has = (role: FontRole) => openFont(role).some((font) => font.hasGlyphForCodePoint(0x46d));
@@ -51,8 +74,7 @@ describe.each(['text', 'heading'] satisfies FontRole[])('the %s font', (role) =>
 });
 
 function fallbackFace(family: string): Record<string, number> {
-  const css = readFileSync(new URL('../styles/fonts.css', import.meta.url), 'utf8');
-  const [, rules = ''] = css.split(`font-family: '${family} Fallback';`);
+  const [, rules = ''] = OUR_RULES.split(`font-family: '${family} Fallback';`);
   const matches = rules.slice(0, rules.indexOf('}')).matchAll(/([\w-]+): ([\d.]+)%;/gu);
   return Object.fromEntries([...matches].map(([, name = '', value]) => [name, Number(value)]));
 }

@@ -1,6 +1,9 @@
 import { expect, test as plain, type Page } from '@playwright/test';
 import { MEDIA } from '../src/media.ts';
 
+/** Opens a page as a letter does. No server here knows this link, but the page can not tell. */
+const LINK = `#${'a'.repeat(64)}`;
+
 /** One page of each type. A page type that is new gets its approved pictures and its budget with it. */
 export const PAGES = {
   home: { bg: '/', en: '/en' },
@@ -9,6 +12,9 @@ export const PAGES = {
   supporters: { bg: '/saratnitsi', en: '/en/companions' },
   privacy: { bg: '/lichni-danni', en: '/en/privacy' },
   reminder: { bg: '/zabravena-tayna-duma', en: '/en/forgotten-password' },
+  confirm: { bg: `/potvardi-adresa${LINK}`, en: `/en/confirm-address${LINK}` },
+  'new-password': { bg: `/nova-tayna-duma${LINK}`, en: `/en/new-password${LINK}` },
+  profile: { bg: '/moyat-profil', en: '/en/my-profile' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
@@ -27,14 +33,28 @@ export const SAMPLES = {
 
 const PICTURES = [MEDIA.house, MEDIA.letters.wide, MEDIA.letters.tall];
 
+/** Where somebody is signed in who opens their profile. There is no database behind this site. */
+export const DEVICES = [
+  { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b', device: 'Firefox, Windows', isCurrent: true },
+  { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6c', device: 'Safari, iPhone', isCurrent: false },
+].map((device) => ({
+  ...device,
+  kind: 'web',
+  createdAt: '2026-12-01T10:00:00.000Z',
+  lastUsedAt: '2026-12-20T10:00:00.000Z',
+}));
+
 /**
- * The site as a visitor gets it, with two differences: the time stands still, and nothing comes from
- * other servers. A plain area of the same size takes the place of each photograph.
+ * The site as a visitor gets it, with these differences: the time stands still, somebody is signed
+ * in on two devices, and nothing comes from other servers. A plain area of the same size takes the
+ * place of each photograph.
  */
 export const test = plain.extend({
   page: async ({ page, baseURL }, use) => {
     const mistakes: string[] = [];
-    page.on('pageerror', ({ message }) => mistakes.push(message));
+    page.on('pageerror', ({ message }) => {
+      if (!isInterrupted(message, baseURL)) mistakes.push(message);
+    });
     await page.clock.setFixedTime('2026-12-22T09:00:00+02:00');
     await page.route(
       ({ origin }) => origin !== baseURL,
@@ -47,10 +67,21 @@ export const test = plain.extend({
       }),
     );
 
+    await page.route('/api/v1/sessions', (route) => route.fulfill({ json: { sessions: DEVICES } }));
+
     await use(page);
     expect(mistakes, 'errors in the scripts of the page').toEqual([]);
   },
 });
+
+/**
+ * WebKit complains like this when somebody leaves a page that is still waiting for an answer, even
+ * if the page deals with it. Requests to our own server can not fail these checks in any other way.
+ */
+const isInterrupted = (message: string, ours: string | undefined) =>
+  ours !== undefined &&
+  message.startsWith(`/${new URL(ours).host}/`) &&
+  message.endsWith(' due to access control checks.');
 
 function placeholder(asked: URLSearchParams): string {
   const { width, height } = PICTURES.find(({ src }) => src === asked.get('url')) ?? {
@@ -65,9 +96,20 @@ function placeholder(asked: URLSearchParams): string {
 export const area = (width: number, height: number, colour: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${colour}"/></svg>`;
 
-/** Opens a page and waits until everything that loads later is there, also far below. */
+/**
+ * Opens a page and waits until everything that loads later is there, also far below, and until React has
+ * taken the page over. Before that React would put back whatever a test changes.
+ */
 export async function open(page: Page, address: string): Promise<void> {
   await page.goto(address);
+  await page.getByRole('main').evaluate(async (main) => {
+    // React marks every part of the page once it knows it. The parts around it follow in the same moment.
+    while (!Object.keys(main).some((name) => name.startsWith('__reactFiber$'))) {
+      await new Promise(requestAnimationFrame);
+    }
+    await new Promise((done) => setTimeout(done));
+  });
+  await expect(page.getByRole('main').getByRole('status').filter({ hasText: '…' })).toHaveCount(0);
   await page.evaluate(async () => {
     for (const picture of document.images) picture.loading = 'eager';
     await Promise.all([

@@ -30,7 +30,7 @@ describe('every state can be used without seeing it', () => {
     ['Alert, error', <Alert tone="error" key="_" children="Няма връзка" />],
     [
       'Footer',
-      <Footer label="Още" links={[{ href: '/#Video', text: 'Сборник' }]} key="_">
+      <Footer label="Още" links={<a href="/#Video">Сборник</a>} key="_">
         Родна Памет
       </Footer>,
     ],

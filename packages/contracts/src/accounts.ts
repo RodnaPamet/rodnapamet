@@ -124,3 +124,4 @@ export type AccountWish = z.output<typeof signUp.body>;
 export type NewPasswordWish = z.output<typeof askForNewPassword.body>;
 export type LinkAndPassword = z.output<typeof confirmSignUp.body>;
 export type Credentials = z.output<typeof signIn.body>;
+export type OpenSession = z.output<typeof listSessions.response>['sessions'][number];

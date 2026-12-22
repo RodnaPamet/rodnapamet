@@ -1,19 +1,10 @@
-import {
-  FormColumn,
-  Lead,
-  Parchment,
-  PhotoSection,
-  RegionMap,
-  RibbonButton,
-  Alert,
-  Stripe,
-  TextField,
-  VideoFrame,
-} from '@rodnapamet/ui';
+import { Lead, Parchment, PhotoSection, RegionMap, Stripe, VideoFrame } from '@rodnapamet/ui';
 import logo from '@rodnapamet/ui/assets/brand/logo.webp';
 import { useLocale, useTranslations } from 'next-intl';
 import Image, { getImageProps } from 'next/image';
 import type { ReactNode } from 'react';
+import { Account } from '../accounts/Account.tsx';
+import { WhenSignedIn } from '../accounts/WhenSignedIn.tsx';
 import { MEDIA } from '../media.ts';
 import { Letters } from '../shell/Letters.tsx';
 import { addressOf } from '../shell/places.ts';
@@ -32,6 +23,7 @@ const linkTo = (href: string) =>
 export function Home() {
   const t = useTranslations('home');
   const menu = useTranslations('menu');
+  const account = useTranslations('account');
   const supporters = addressOf('/saratnitsi', useLocale());
   return (
     <>
@@ -105,14 +97,16 @@ export function Home() {
       </PhotoSection>
 
       <Stripe tone="red" id="Login">
-        {menu('signIn')}
+        {account('signIn.title')}
       </Stripe>
       <SignIn />
 
       <Stripe tone="red" id="Register">
-        {t('register.title')}
+        {account('signUp.title')}
       </Stripe>
-      <Register />
+      <Parchment>
+        <Account way="signUp" />
+      </Parchment>
 
       <Stripe tone="green" id="App">
         {t('app.title')}
@@ -170,47 +164,20 @@ function Team() {
   );
 }
 
-/** Both forms open with accounts, in step 3.1. Until then they show what is to come. */
 function SignIn() {
   const t = useTranslations('home.signIn');
-  const reminder = addressOf('/zabravena-tayna-duma', useLocale());
+  const locale = useLocale();
   return (
     <Parchment>
-      <Alert>{t('soon')}</Alert>
-      <FormColumn disabled>
-        <TextField label={t('email')} name="email" type="email" autoComplete="username" />
-        <TextField
-          label={t('passwordLabel')}
-          name="password"
-          type="password"
-          autoComplete="current-password"
-        />
-        <RibbonButton type="submit">{t('submit')}</RibbonButton>
-      </FormColumn>
+      <WhenSignedIn>
+        <Lead strong>
+          {t.rich('already', { link: linkTo(addressOf('/moyat-profil', locale)) })}
+        </Lead>
+      </WhenSignedIn>
+      <Account way="signIn" />
       <p>
-        <a href={reminder}>{t('forgotten')}</a>
+        <a href={addressOf('/zabravena-tayna-duma', locale)}>{t('forgotten')}</a>
       </p>
-    </Parchment>
-  );
-}
-
-function Register() {
-  const t = useTranslations('home.register');
-  return (
-    <Parchment>
-      <Alert>{t('soon')}</Alert>
-      <FormColumn disabled>
-        <TextField label={t('name')} name="name" autoComplete="name" />
-        <TextField label={t('email')} name="email" type="email" autoComplete="username" />
-        <TextField
-          label={t('passwordLabel')}
-          name="password"
-          type="password"
-          autoComplete="new-password"
-        />
-        <TextField label={t('repeat')} name="repeat" type="password" autoComplete="new-password" />
-        <RibbonButton type="submit">{t('submit')}</RibbonButton>
-      </FormColumn>
     </Parchment>
   );
 }

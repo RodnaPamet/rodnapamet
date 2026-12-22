@@ -10,8 +10,8 @@ export type Place =
 
 export const regionPage = (slug: RegionSlug): Place => ({ pathname: REGION, params: { slug } });
 
-/** Every page that visitors may look for. Any other address is answered with "not found". */
-export const PLACES: readonly Place[] = [
+/** Every page that anybody may look for. */
+export const PUBLIC_PLACES: readonly Place[] = [
   '/',
   '/veruyu',
   '/pishi-ni',
@@ -20,6 +20,16 @@ export const PLACES: readonly Place[] = [
   '/zabravena-tayna-duma',
   ...REGION_SLUGS.map(regionPage),
 ];
+
+/** They have something to say only to one person, so search engines do not need them. */
+export const OWN_PLACES = [
+  '/potvardi-adresa',
+  '/nova-tayna-duma',
+  '/moyat-profil',
+] as const satisfies readonly Place[];
+
+/** Every page that visitors can open. Any other address is answered with "not found". */
+export const PLACES: readonly Place[] = [...PUBLIC_PLACES, ...OWN_PLACES];
 
 /** Samples for the people who build the site. Only a test site shows them: see proxy.ts. */
 export const PATTERNS = [

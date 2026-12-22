@@ -11,18 +11,22 @@
   gap: 0 10px;
 }
 
-.links a {
+.links :is(a, button) {
   display: inline-grid;
   place-items: center;
   min-height: var(--rp-space-target);
-  padding-inline: 7px;
+  padding: 0 7px;
+  border: 0;
+  background: none;
   color: var(--rp-colour-ink);
+  font: inherit;
   letter-spacing: 3pt;
   text-decoration: none;
   text-transform: uppercase;
+  cursor: pointer;
 }
 
-.links a:hover {
+.links :is(a, button):hover {
   text-decoration: underline;
 }
 

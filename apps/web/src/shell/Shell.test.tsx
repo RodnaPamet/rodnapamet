@@ -2,6 +2,7 @@
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { show } from '../../tests/show.tsx';
+import { MemberShell } from '../accounts/MemberShell.tsx';
 import type { Locale } from '../i18n/routing.ts';
 import { Shell } from './Shell.tsx';
 import { type Place, regionPage } from './site-map.ts';
@@ -70,4 +71,24 @@ it('counts the years since the first site', () => {
   vi.useFakeTimers({ now: new Date('2031-05-24') });
   frame('bg');
   expect(screen.getByRole('contentinfo').textContent).toContain('© 2022-2031');
+});
+
+it('leads whoever is signed in with this browser to their profile', () => {
+  localStorage.setItem('signed-in', 'yes');
+  frame('en');
+  localStorage.clear();
+  for (const part of ['banner', 'contentinfo']) {
+    expect(links(screen.getByRole(part))).toContainEqual(['Profile', '/en/my-profile']);
+    expect(within(screen.getByRole(part)).queryByText('Sign in')).toBeNull();
+  }
+});
+
+it('ends the menu with the way out in the part for members', () => {
+  show(<MemberShell here="/moyat-profil">Моят профил</MemberShell>);
+  for (const part of ['banner', 'contentinfo']) {
+    const waysOut = within(screen.getByRole(part)).getAllByRole('button', { name: 'Изход' });
+    expect(waysOut.length).toBeGreaterThan(0);
+  }
+  expect(screen.queryByText('Вход')).toBeNull();
+  expect(screen.queryByText('Още')).toBeNull();
 });

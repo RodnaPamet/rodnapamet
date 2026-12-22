@@ -14,6 +14,7 @@
     "creed": "Creed",
     "company": "Community",
     "signIn": "Sign in",
+    "profile": "Profile",
     "signOut": "Sign out",
     "more": "More"
   },
@@ -85,20 +86,8 @@
       "motto": "<em>\"Deeds are needed, not words\"</em> - V. I. Kunchev"
     },
     "signIn": {
-      "email": "E-mail",
-      "passwordLabel": "Password",
-      "submit": "Continue",
-      "soon": "Sign-in to the new site opens soon.",
+      "already": "You are at home already. <link>Open your profile</link>.",
       "forgotten": "Forgotten password?"
-    },
-    "register": {
-      "title": "Join",
-      "name": "First and family name",
-      "email": "E-mail",
-      "passwordLabel": "Password",
-      "repeat": "Repeat the password",
-      "submit": "Continue",
-      "soon": "Registration on the new site opens soon."
     },
     "app": {
       "title": "App",
@@ -205,11 +194,12 @@
   },
   "privacy": {
     "title": "Personal data",
-    "only": "The site collects personal data only if you write to us.",
+    "only": "The site collects personal data only if you write to us or make a profile.",
     "contact": "From the page \"<link>Write to us</link>\" we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering people who write to us (Article 6(1)(f) of the General Data Protection Regulation).",
-    "counting": "To protect the form from abuse, we count the messages from each network address. We do not write down the address itself, only a code that tells nothing without our key. We delete it within a few hours.",
-    "later": "Sign-in, registration and the sharing of memories are not open yet. When they open, this page will say what we keep, why, and for how long.",
-    "cookies": "The site sets no cookies and does not track visitors. If you choose large text, your choice is stored only in your own browser.",
+    "account": "For your profile we keep your e-mail, the language in which we write to you, and a fingerprint of your password. Nobody can read the password from the fingerprint, not even we. We need the e-mail so that you can sign in, and to send you letters about your profile. If you do not confirm your address, there is no profile, and we delete what was entered within two days. The legal basis is the contract between us under which we keep your profile (Article 6(1)(b) of the General Data Protection Regulation).",
+    "devices": "For each device on which you are signed in, we keep when you signed in, when it was last used, and what its browser and system are called, for example \"Firefox, Windows\". So you can recognise them and sign out there. We delete this when you sign out, after 30 days without use, and after 180 days at the latest.",
+    "counting": "To protect the site from abuse, we count the messages and the attempts to sign in from each network address and with each e-mail. This counter does not hold the addresses themselves, only a code that tells nothing without our key. We delete it within a few hours.",
+    "cookies": "The site does not track visitors. It sets a single cookie, and only when you sign in, because it could not recognise you without it. Whether you chose large text and whether you are signed in is also noted by your browser, only for itself.",
     "network": "To send you a page, the server receives the network address of your device, as with any other site.",
     "rights": {
       "title": "Your rights",
@@ -221,12 +211,74 @@
       "name": "РоднаПамет.бг (RodnaPamet), a limited liability company, company number 206540382, Pleven, Bulgaria"
     }
   },
-  "reminder": {
-    "title": "Forgotten password",
-    "soon": "Sign-in to the new site opens soon. You will then be able to ask for a new password here.",
-    "how": "Enter your e-mail and press \"Continue\".",
+  "account": {
     "email": "E-mail",
-    "submit": "Continue"
+    "passwordLabel": "Password",
+    "passwordHint": "At least {min} characters that others could hardly guess. For example, a few words one after another.",
+    "repeat": "Repeat the password",
+    "submit": "Continue",
+    "sending": "One moment…",
+    "sentTo": "The letter is on its way to",
+    "otherAddress": "The address is wrong",
+    "notYou": "The e-mail or the password is not right. Try again, or ask for a <forgotten>new password</forgotten>.",
+    "tooMany": "There were too many attempts. Try again in an hour.",
+    "failed": "Something went wrong, and it did not work. Try again, or write to {email}.",
+    "noLink": "This page opens with the link from the letter that we sent you. Find it in your mailbox and follow the link in it.",
+    "noScript": "The form works only with JavaScript. If you need help, write to {email}.",
+    "notSignedOut": "We could not sign you out. Try again.",
+    "wrong": {
+      "email": "Check the e-mail address. It should look like this: name@example.com.",
+      "egn": "There is a Bulgarian personal number (ЕГН) in this address, and we do not want to keep it. Use another e-mail.",
+      "easy": "This password is too short or easy to guess. Choose another one.",
+      "notChosen": "This is not the password that you chose when you joined. Try again. If you do not remember it, join once more.",
+      "repeat": "The two passwords are not the same."
+    },
+    "signIn": {
+      "title": "Sign in",
+      "done": "Done! We are opening <profile>your profile</profile>."
+    },
+    "signUp": {
+      "title": "Join",
+      "done": "We have sent you a letter. Open it and follow the link in it. If you do not see it, look in the folder for unwanted mail too."
+    },
+    "confirm": {
+      "title": "Confirm your address",
+      "how": "Enter the password that you chose when you joined. Then your profile is ready.",
+      "done": "Done! We are opening <profile>your profile</profile>.",
+      "gone": "This link has been used already or is too old. If you have a profile, <door>sign in</door>. If not, <register>join once more</register>."
+    },
+    "forgotten": {
+      "title": "Forgotten password",
+      "how": "Enter your e-mail and press \"Continue\". We will send you a letter with which you can choose a new password.",
+      "done": "We have sent you a letter. Open it and follow the link in it. If you do not see it, look in the folder for unwanted mail too."
+    },
+    "newPassword": {
+      "title": "New password",
+      "how": "Choose a new password. You will then need to sign in with it again on all your devices.",
+      "done": "The new password is ready. <door>Sign in with it</door>.",
+      "gone": "This link has been used already or is too old. Ask for a <forgotten>new link</forgotten>."
+    }
+  },
+  "profile": {
+    "title": "My profile",
+    "welcome": "We are glad to have you with us.",
+    "about": "You are signed in on these devices. If you do not recognise one of them, sign out there and choose a <forgotten>new password</forgotten>.",
+    "noScript": "This page works only with JavaScript. If you need help, write to {email}.",
+    "devices": {
+      "loading": "Looking for your devices…",
+      "notLoaded": "We could not find your devices.",
+      "again": "Try again",
+      "notYou": "You are not signed in with this browser.",
+      "signIn": "Sign in",
+      "unknown": "Unknown device",
+      "current": "This device",
+      "lastUsed": "Last used on",
+      "end": "Sign out there",
+      "endOthers": "Sign out on all other devices",
+      "signOut": "Sign out",
+      "ended": "Done. You are no longer signed in there.",
+      "failed": "It did not work. Try again."
+    }
   },
   "notFound": {
     "title": "There is no such page",

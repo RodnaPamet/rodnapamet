@@ -1,14 +1,20 @@
 // @vitest-environment jsdom
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { accessibilityProblems } from '../testing/accessibility.ts';
 import { Header } from './Header.tsx';
 
-const LINKS = [
-  { href: '#Video', text: 'Сборник' },
-  { href: '#About', text: 'Верую' },
-];
+const leave = vi.fn();
+const LINKS = (
+  <>
+    <a href="#Video">Сборник</a>
+    <a href="#About">Верую</a>
+    <button type="button" onClick={leave}>
+      Изход
+    </button>
+  </>
+);
 
 function show() {
   const { container } = render(
@@ -32,9 +38,10 @@ it('leads home and to every part, on wide screens and on phones', async () => {
   expect(screen.getByRole('link', { name: 'Към началото' }).getAttribute('href')).toBe('/');
   for (const list of container.querySelectorAll('nav')) {
     const links = [...list.querySelectorAll('a')];
-    expect(links.map((link) => [link.getAttribute('href'), link.textContent])).toEqual(
-      LINKS.map(({ href, text }) => [href, text]),
-    );
+    expect(links.map((link) => [link.getAttribute('href'), link.textContent])).toEqual([
+      ['#Video', 'Сборник'],
+      ['#About', 'Верую'],
+    ]);
   }
   expect(await accessibilityProblems(container)).toEqual([]);
 });
@@ -47,10 +54,12 @@ it('opens on phones, and closes once a place is chosen', async () => {
   expect(menu.open).toBe(false);
 });
 
-it('stays open while its switches are used', async () => {
+it('stays open while its buttons are used', async () => {
   const { menu, button } = show();
   await userEvent.click(button);
   await userEvent.click(within(menu).getByText('А+'));
+  await userEvent.click(within(menu).getByText('Изход'));
+  expect(leave).toHaveBeenCalledOnce();
   expect(menu.open).toBe(true);
 });
 

@@ -45,7 +45,7 @@ const PLANTED = `<script>${RUN}</script><img src="/no-such-picture" alt="" onerr
 
 /** Opens a page with the planted scripts in it, and says how many of them ran. */
 export async function plant(page: Page, address: string, without?: string): Promise<unknown> {
-  await page.route(address, async (route) => {
+  await page.route(address.replace(/#.*/u, ''), async (route) => {
     const response = await route.fetch();
     const body = (await response.text()).replace('</body>', `${PLANTED}</body>`);
     const headers = Object.entries(response.headers()).filter(([name]) => name !== without);

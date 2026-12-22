@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { SESSION_DAYS } from '@rodnapamet/domain';
 import { TEXT_SIZE_KEY } from '@rodnapamet/ui';
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
 import { cleanup, screen, within } from '@testing-library/react';
@@ -8,7 +9,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as layout from '../app/[locale]/layout.tsx';
 import * as privacy from '../app/[locale]/lichni-danni/page.tsx';
 import * as missing from '../app/[locale]/missing/page.tsx';
+import * as profile from '../app/[locale]/moyat-profil/page.tsx';
+import * as newPassword from '../app/[locale]/nova-tayna-duma/page.tsx';
 import * as contact from '../app/[locale]/pishi-ni/page.tsx';
+import * as confirm from '../app/[locale]/potvardi-adresa/page.tsx';
 import * as region from '../app/[locale]/oblast/[slug]/page.tsx';
 import * as home from '../app/[locale]/page.tsx';
 import * as creed from '../app/[locale]/veruyu/page.tsx';
@@ -31,22 +35,25 @@ const never = Promise.resolve({ locale: '' });
 const noPage = (error: unknown) => isHTTPAccessFallbackError(error);
 
 beforeEach(() => {
+  // The page with the devices asks for them. Here nobody answers.
+  vi.stubGlobal('fetch', () => new Promise(() => undefined));
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
 });
 
 describe('a visitor who can not see the page finds no obstacle', () => {
-  it.each(Object.entries({ home, creed, contact, supporters, privacy, reminder, missing }))(
-    'on %s',
-    async (_, page) => {
-      for (const locale of routing.locales) {
-        show(<page.default />, locale);
-        document.title = 'РоднаПамет';
-        document.documentElement.lang = locale;
-        expect(await accessibilityProblems(document.documentElement)).toEqual([]);
-        cleanup();
-      }
-    },
-  );
+  const pages = {
+    ...{ home, creed, contact, supporters, privacy, missing },
+    ...{ reminder, confirm, newPassword, profile },
+  };
+  it.each(Object.entries(pages))('on %s', async (_, page) => {
+    for (const locale of routing.locales) {
+      show(<page.default />, locale);
+      document.title = 'РоднаПамет';
+      document.documentElement.lang = locale;
+      expect(await accessibilityProblems(document.documentElement)).toEqual([]);
+      cleanup();
+    }
+  });
 });
 
 describe('the frame of all pages', () => {
@@ -130,6 +137,15 @@ describe('the other pages', () => {
       'Forgotten password',
       '/en/forgotten-password',
     ],
+    [
+      confirm,
+      'Потвърди адреса си',
+      '/potvardi-adresa',
+      'Confirm your address',
+      '/en/confirm-address',
+    ],
+    [newPassword, 'Нова тайна дума', '/nova-tayna-duma', 'New password', '/en/new-password'],
+    [profile, 'Моят профил', '/moyat-profil', 'My profile', '/en/my-profile'],
   ])('have one title and one address in each language', async (page, bg, address, en, english) => {
     visit('bg');
     expect(await page.generateMetadata()).toMatchObject({
@@ -179,10 +195,32 @@ describe('the other pages', () => {
     );
   });
 
-  it('take no address for a new password before accounts exist', () => {
-    show(<reminder.default />);
-    expect(screen.getByLabelText<HTMLInputElement>('Имейл').matches(':disabled')).toBe(true);
-    expect(screen.getByRole('button', { name: 'Напред' }).matches(':disabled')).toBe(true);
+  it('say what we keep about members, and for how long', () => {
+    show(<privacy.default />);
+    expect(screen.getByText(/отпечатък на тайната ти дума/u)).toBeDefined();
+    const { idle, longest } = SESSION_DAYS.web;
+    const devices = screen.getByText(/За всяко устройство/u).textContent;
+    expect(devices).toContain(`след ${idle} дни`);
+    expect(devices).toContain(`след ${longest} дни`);
+  });
+
+  it.each([confirm, newPassword, profile])(
+    'stay out of search if nobody should start there',
+    async (page) => {
+      visit('bg');
+      expect(await page.generateMetadata()).toMatchObject({ robots: { index: false } });
+    },
+  );
+
+  it('explain what each form is for', () => {
+    location.hash = 'a'.repeat(64);
+    for (const page of [reminder, confirm, newPassword]) {
+      show(<page.default />, 'en');
+      const main = within(screen.getByRole('main'));
+      expect(main.getByRole('form').previousSibling?.textContent).toMatch(/password/u);
+      cleanup();
+    }
+    location.hash = '';
   });
 });
 

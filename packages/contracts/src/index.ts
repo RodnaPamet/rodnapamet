@@ -13,6 +13,7 @@ export {
   type Credentials,
   type LinkAndPassword,
   type NewPasswordWish,
+  type OpenSession,
 } from './accounts.ts';
 export { API } from './api.ts';
 export { createClient, type Client, type ClientOptions } from './client.ts';
@@ -27,6 +28,7 @@ export {
   type Result,
 } from './contract.ts';
 export { ERROR_CODES, errorBody, Refusal, type ErrorBody, type ErrorCode } from './error.ts';
+export { ACCOUNT_LIMITS } from './fields.ts';
 export { getHealth, getReadiness } from './health.ts';
 export { describeApi } from './openapi.ts';
 export { aboutPerson } from './person.ts';

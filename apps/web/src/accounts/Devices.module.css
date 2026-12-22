@@ -1,0 +1,29 @@
+.devices {
+  margin: 1.33em 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.devices li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--rp-colour-ink-soft);
+}
+
+.devices li > div {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.devices b {
+  font-size: var(--rp-text-lead);
+}
+
+.devices span {
+  color: var(--rp-colour-ink-soft);
+}

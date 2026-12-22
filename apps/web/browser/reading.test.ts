@@ -60,9 +60,9 @@ test.describe('with a very long name', () => {
 async function contentOf(page: Page, address: string) {
   await page.goto(address);
   const main = page.getByRole('main');
-  // The only thing that may be there for readers without JavaScript alone.
-  const [advice = ''] = await main.locator('noscript').allInnerTexts();
-  const text = (await main.innerText()).replace(advice, '');
+  // The only things that may be there for readers without JavaScript alone.
+  const advice = await main.locator('noscript').allInnerTexts();
+  const text = advice.reduce((rest, line) => rest.replace(line, ''), await main.innerText());
   const links = page.locator('a').evaluateAll((all) => all.map((link) => link.outerHTML));
   return { lines: text.split('\n').filter(Boolean), links: await links };
 }
@@ -70,7 +70,8 @@ async function contentOf(page: Page, address: string) {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  for (const type of PAGE_TYPES) {
+  // The profile asks for the devices of its reader once it is open, so this one has less to say.
+  for (const type of PAGE_TYPES.filter((type) => type !== 'profile')) {
     test(`${type} says the same and leads to the same places`, async ({ page, browser }) => {
       const visitor = await browser.newPage({ javaScriptEnabled: true });
       const expected = await contentOf(visitor, PAGES[type].bg);
@@ -102,8 +103,12 @@ test.describe('without JavaScript', () => {
     await expect(page).toHaveURL(PAGES.creed.bg);
   });
 
-  test('the form says that it needs JavaScript, and where to write instead', async ({ page }) => {
-    await page.goto(PAGES.contact.bg);
-    expect(await page.getByRole('main').innerText()).toContain('JavaScript');
-  });
+  for (const type of ['contact', 'reminder', 'confirm', 'new-password', 'profile'] as const) {
+    test(`${type} says that it needs JavaScript, and where to write instead`, async ({ page }) => {
+      await page.goto(PAGES[type].bg);
+      const words = await page.getByRole('main').innerText();
+      expect(words).toContain('JavaScript');
+      expect(words).toContain('dom@rodnapamet.bg');
+    });
+  }
 });
