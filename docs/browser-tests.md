@@ -9,14 +9,20 @@ each as a wide window and as a phone. They answer three questions about every ty
 | Does anything keep out people who can not see well? | R10  | Nothing that [axe](https://github.com/dequelabs/axe-core) finds |
 | Does it stay light enough for a slow connection?    | R9   | `budgets.json`, in thousands of bytes                           |
 
-`faults.test.ts` plants a fault for each question and expects it to be found. Three more files ask about
-the pages as a whole:
+`faults.test.ts` plants a fault for each question and expects it to be found. More files ask about the
+pages as a whole:
 
 - `policy.test.ts` plants foreign scripts in every type of page and expects that they do not run, and that
   the page itself needs nothing that its content policy refuses (ADR 0010).
 - `patterns.test.ts` asks the same of the samples for new sections (`/obraztsi`), and tries their dialogs
   with the keyboard. Visitors never see the samples, so a second server runs as a test site for them, with
   a password that is made for each run. They have no budget.
+- `reading.test.ts` looks for text that the screen or a box cuts off: at 320 points, with 200% zoom, with our
+  own large text, and with the longest Bulgarian word in the place of every text. It also compares each
+  page with and without JavaScript.
+- `headers.test.ts` asks every page, every endpoint, and files, old addresses and mistakes of each kind for
+  their security headers. It needs no window, so it runs once and not for every browser.
+- `contact.test.ts` writes to us, once well and once badly.
 - `journey.test.ts` opens one page after another without a single error, and breaks a page to see that it
   says so and comes back.
 
@@ -50,7 +56,8 @@ fails while a page of the site is missing there.
 ## What is different from a real visit
 
 - Nothing is fetched from other servers. A plain area stands in for each photograph, and films are
-  hidden. The budget therefore says nothing about photographs and films; step 2H measures those.
+  hidden. The budget therefore says nothing about photographs and films. `phone-line.night.ts` looks after
+  those every night ([ci.md](ci.md)).
 - The clock stands still, and so does everything that moves.
 - The cloth and the parchment are plain colours, except in one small picture of each browser. Woven
   cloth makes a picture ten times larger, and this repository keeps every version for ever.

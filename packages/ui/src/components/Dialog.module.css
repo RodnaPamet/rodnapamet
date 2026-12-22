@@ -29,7 +29,8 @@
 .sheet h2 {
   margin: 0 -24px 24px;
   padding: 6px 56px;
-  background: url('../../assets/textures/red-cloth.webp') 0 0 / 540px 88px;
+  background: var(--rp-colour-red-cloth) url('../../assets/textures/red-cloth.webp') 0 0 / 540px
+    88px;
   font-size: var(--rp-text-heading-green);
   line-height: var(--rp-line-heading-green);
 }

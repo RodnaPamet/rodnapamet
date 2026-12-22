@@ -8,7 +8,11 @@ export const MEDIA_URL =
 const at = (file: string) => new URL(file, MEDIA_URL).href;
 
 export const MEDIA = {
-  meadow: at('1030471361hd.mp4'),
+  meadow: {
+    film: at('1030471361hd.mp4'),
+    /** Its first moment. Today's site does not have this one. */
+    still: { src: at('meadow.jpg'), width: 1280, height: 720 },
+  },
   /** The film about what we collect. */
   film: [
     { src: at('initials.mp4'), type: 'video/mp4' },
@@ -24,3 +28,6 @@ export const MEDIA = {
   village: at('ivan-nedelchev-m11m_C4SQZk-unsplash.jpg'),
   tree: at('jeremy-bishop-EwKXn5CapA4-unsplash.jpg'),
 } as const;
+
+/** Every picture in the list above. The site makes smaller copies of these, and of no others. */
+export const PHOTOGRAPHS = JSON.stringify(MEDIA).match(/[^"]+\.(?:jpg|png)/gu) ?? [];

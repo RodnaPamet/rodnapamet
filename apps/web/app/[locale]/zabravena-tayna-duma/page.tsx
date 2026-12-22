@@ -39,7 +39,7 @@ export default function Page() {
         </FormColumn>
       </Parchment>
       <Stripe tone="green" />
-      <PhotoSection backdrop={<Letters />} />
+      <PhotoSection backdrop={<Letters first />} />
       <Stripe tone="red" />
     </Shell>
   );

@@ -29,7 +29,8 @@
 }
 
 .red {
-  background: url('../../assets/textures/red-cloth.webp') 0 0 / 540px 88px;
+  background: var(--rp-colour-red-cloth) url('../../assets/textures/red-cloth.webp') 0 0 / 540px
+    88px;
 }
 
 .red::before {
@@ -42,7 +43,8 @@
 }
 
 .green {
-  background: url('../../assets/textures/green-cloth.webp') 0 0 / 540px 94px;
+  background: var(--rp-colour-green-cloth) url('../../assets/textures/green-cloth.webp') 0 0 / 540px
+    94px;
 }
 
 .green::before {

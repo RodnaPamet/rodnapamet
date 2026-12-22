@@ -30,6 +30,8 @@ body {
   font-family: var(--rp-font-text);
   font-size: var(--rp-text-body);
   line-height: var(--rp-line-body);
+  /* A very long name goes on in the next line, instead of beyond the edge of the screen. */
+  overflow-wrap: anywhere;
 }
 
 /* One sheet of parchment lies still behind the whole page. */

@@ -31,6 +31,7 @@
     "ratchets": "node tooling/ratchets/src/cli.ts",
     "openapi": "pnpm --filter @rodnapamet/contracts openapi",
     "speed": "tooling/nightly/speed.sh",
+    "phone-line": "NEXT_PUBLIC_MEDIA_URL=http://media.localhost/images/ pnpm --filter @rodnapamet/web phone-line",
     "watch-problems": "node tooling/nightly/src/watch-cli.ts",
     "textures": "node tooling/textures/src/cli.ts",
     "tokens": "node packages/ui/src/styles/write-tokens.ts"

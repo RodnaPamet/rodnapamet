@@ -12,7 +12,7 @@ import {
 } from '@rodnapamet/ui';
 import logo from '@rodnapamet/ui/assets/brand/logo.webp';
 import { useLocale, useTranslations } from 'next-intl';
-import Image from 'next/image';
+import Image, { getImageProps } from 'next/image';
 import type { ReactNode } from 'react';
 import { MEDIA } from '../media.ts';
 import { Letters } from '../shell/Letters.tsx';
@@ -35,7 +35,12 @@ export function Home() {
   const supporters = addressOf('/saratnitsi', useLocale());
   return (
     <>
-      <Meadow film={MEDIA.meadow} pauseLabel={t('meadowPause')} playLabel={t('meadowPlay')}>
+      <Meadow
+        film={MEDIA.meadow.film}
+        still={getImageProps({ ...MEDIA.meadow.still, alt: '', quality: 55 }).props.src}
+        pauseLabel={t('meadowPause')}
+        playLabel={t('meadowPlay')}
+      >
         <h1 className={css['logo']}>
           <Logo eager />
         </h1>
@@ -95,7 +100,7 @@ export function Home() {
       </Parchment>
 
       <Stripe tone="green" />
-      <PhotoSection backdrop={<Image src={MEDIA.forest} alt="" fill sizes="100vw" quality={45} />}>
+      <PhotoSection backdrop={<Image src={MEDIA.forest} alt="" fill sizes="100vw" quality={55} />}>
         <Logo />
       </PhotoSection>
 
