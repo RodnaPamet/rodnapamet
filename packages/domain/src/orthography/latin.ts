@@ -51,7 +51,7 @@ function spell(word: string, letters: Readonly<Record<string, string>>): string 
 
 /** ЖЕКОВ is ZHEKOV and Жеков is Zhekov. A name with a hyphen is two words here. */
 function withCapitals(original: string, latin: string): string {
-  const [first = ''] = original;
+  const first = original.charAt(0);
   if (first === first.toLowerCase()) return latin;
   if (original.length > 1 && original === original.toUpperCase()) return latin.toUpperCase();
   return latin.charAt(0).toUpperCase() + latin.slice(1);

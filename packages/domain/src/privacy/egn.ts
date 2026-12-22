@@ -7,6 +7,9 @@
  */
 const WEIGHTS = [2, 4, 8, 5, 10, 9, 7, 3, 6] as const;
 
+/** Of births whose month is written as 1 to 12, 21 to 32 and 41 to 52. */
+const CENTURIES = [1900, 1800, 2000];
+
 /** Ten digits standing alone, also when written in groups such as "750102 0018". */
 const CANDIDATE = /(?<!\d)\d(?:[ \u00a0.-]?\d){9}(?!\d)/gu;
 
@@ -33,13 +36,8 @@ function hasRealBirthDate(egn: string): boolean {
   const codedMonth = Number(egn.slice(2, 4));
   const day = Number(egn.slice(4, 6));
 
-  const [century, month] =
-    codedMonth > 40
-      ? [2000, codedMonth - 40]
-      : codedMonth > 20
-        ? [1800, codedMonth - 20]
-        : [1900, codedMonth];
-
-  const date = new Date(Date.UTC(century + yearInCentury, month - 1, day));
-  return month >= 1 && month <= 12 && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  const century = CENTURIES[Math.floor(codedMonth / 20)] ?? Number.NaN;
+  const month = (codedMonth % 20) - 1;
+  // A day or month that does not exist runs over into another month.
+  return new Date(Date.UTC(century + yearInCentury, month, day)).getUTCMonth() === month;
 }

@@ -6,6 +6,7 @@ next-env.d.ts
 out/
 .expo/
 coverage/
+.stryker-tmp/
 .turbo/
 *.tsbuildinfo
 playwright-report/

@@ -1,10 +1,9 @@
 import { CHANGING_ROOTS, EXCEPTIONS, STEADY_ROOTS } from './lexicon.ts';
 
 const WORD = /[\p{Script=Cyrillic}\p{M}]+/gu;
-const OLD_LETTER = /[ѣѫѭ]|ъ$|ь(?!о)/u;
 const SOFT_NEXT = /^[^аеиоуъюяѣѫѭь]*[еиѣьюя]|^[^аеиоуъюяѣѫѭ]*[чжшщй]/u;
-/** One-syllable nouns whose stress moves to the article: снѣгъ is сняг, but снѣгътъ is снегът. */
-const MOVING_STRESS = /(?:брѣг|грѣх|свѣт|смѣх|снѣг|цвѣт)(?:а|ътъ)$/u;
+/** Nouns whose stress moves to the ending: снѣгъ is сняг, but снѣгътъ is снегът. */
+const MOVING_STRESS = /(?:брѣг|грѣх|свѣт|смѣх|снѣг|цвѣт)(?:а|ътъ)/u;
 
 /**
  * Bulgarian text in today's spelling. Text that is already in today's spelling comes back unchanged,
@@ -17,9 +16,7 @@ export function toModernSpelling(text: string): string {
       const next = /^[\s\p{P}]*(\p{L})/u.exec(text.slice(offset + word.length))?.[1];
       return likeOriginal(word, preposition(small, next?.toLowerCase()));
     }
-    return OLD_LETTER.test(small) || isException(small)
-      ? likeOriginal(word, modernWord(small))
-      : word;
+    return likeOriginal(word, modernWord(small));
   });
 }
 
@@ -56,19 +53,12 @@ function preposition(word: 'съ' | 'въ', next: string | undefined): string {
 
 const PREFIXES = Object.entries(EXCEPTIONS)
   .filter(([old]) => old.endsWith('*'))
-  .map(([old, modern]) => [old.slice(0, -1), modern] as const)
-  .toSorted(([a], [b]) => b.length - a.length);
-
-function findPrefix(word: string) {
-  return PREFIXES.find(([old]) => word.startsWith(old));
-}
-
-const isException = (word: string) => word in EXCEPTIONS || findPrefix(word) !== undefined;
+  .map(([old, modern]) => [old.slice(0, -1), modern] as const);
 
 function modernWord(word: string): string {
   const whole = EXCEPTIONS[word];
   if (whole !== undefined) return whole;
-  const prefix = findPrefix(word);
+  const prefix = PREFIXES.find(([old]) => word.startsWith(old));
   if (prefix) return prefix[1] + byRules(word.slice(prefix[0].length));
   return byRules(word);
 }
@@ -92,14 +82,13 @@ function readYat(word: string, at: number): 'е' | 'я' {
   const rest = word.slice(at + 1);
   // Past tenses: бѣхъ, видѣхме, четѣха.
   if (/^х(?:ъ|а|ме|те)$/u.test(rest)) return 'я';
-  if (rest === '' || SOFT_NEXT.test(rest) || MOVING_STRESS.test(word)) return 'е';
+  if (SOFT_NEXT.test(rest) || MOVING_STRESS.test(word)) return 'е';
   return CHANGING_ROOTS.some(holds) ? 'я' : 'е';
 }
 
-/** Gives the new word the capitals of the old one: Ѣ, ѢД and ѢДА each keep their look. */
+/** Gives the new word the capitals of the old one. "Съ" can become "Със", but "СЪ" is "СЪС". */
 function likeOriginal(original: string, modern: string): string {
-  if (original === original.toLowerCase()) return modern;
-  if (original.length > 1 && original === original.toUpperCase()) return modern.toUpperCase();
+  if (original === original.toUpperCase()) return modern.toUpperCase();
   const letters = [...original];
   return [...modern]
     .map((letter, at) => (isCapital(letters[at]) ? letter.toUpperCase() : letter))

@@ -18,6 +18,7 @@ pnpm lint             ESLint with types, including which workspace may import wh
 pnpm typecheck
 pnpm test             all workspaces; inside one workspace: pnpm exec vitest
 pnpm test:browser     look, accessibility and size of the built site in real browsers; docs/browser-tests.md
+pnpm test:mutation    plants small mistakes in packages/domain and counts those that no test notices
 pnpm coverage:gate    compares the reports of the last test run with coverage-floors.json
 pnpm ratchets         the repository's own rules, one line each
 pnpm openapi          writes packages/contracts/openapi.json again after a contract changed

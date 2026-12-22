@@ -87,7 +87,14 @@ export const layerRules = Object.entries(LAYERS).map(([workspace, allowed]) => (
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/', '**/coverage/', '**/.next/', '**/generated/', '**/next-env.d.ts'],
+    ignores: [
+      '**/node_modules/',
+      '**/coverage/',
+      '**/.stryker-tmp/',
+      '**/.next/',
+      '**/generated/',
+      '**/next-env.d.ts',
+    ],
   },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   js.configs.recommended,
