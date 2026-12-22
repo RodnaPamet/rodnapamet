@@ -13,6 +13,27 @@ type Without<Tag extends 'input' | 'textarea' | 'select'> = Omit<
   'className' | 'id'
 >;
 
+/** What stands below a field, and the names by which the field points screen readers to it. */
+export function useNotes({ hint, error }: Omit<About, 'label'>) {
+  const id = useId();
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
+  const notes = (
+    <>
+      {hint && (
+        <p id={`${id}-hint`} className={css['hint']}>
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} className={css['error']}>
+          {error}
+        </p>
+      )}
+    </>
+  );
+  return { id, describedBy: describedBy || undefined, notes };
+}
+
 /** The name above a field, the notes below it, and what ties them together for screen readers. */
 function Field({
   about: { label, hint, error },
@@ -25,26 +46,16 @@ function Field({
     readonly 'aria-describedby': string | undefined;
   }) => ReactNode;
 }) {
-  const id = useId();
-  const notes = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
+  const { id, describedBy, notes } = useNotes({ hint, error });
   return (
     <div className={css['field']}>
       <label htmlFor={id}>{label}</label>
       {children({
         id,
         'aria-invalid': error ? true : undefined,
-        'aria-describedby': notes || undefined,
+        'aria-describedby': describedBy,
       })}
-      {hint && (
-        <p id={`${id}-hint`} className={css['hint']}>
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} className={css['error']}>
-          {error}
-        </p>
-      )}
+      {notes}
     </div>
   );
 }

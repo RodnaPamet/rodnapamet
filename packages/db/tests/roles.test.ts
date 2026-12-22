@@ -113,29 +113,36 @@ it('tells what somebody may do at this very moment, while the session lasts', as
 });
 
 describe('a member', () => {
-  const grownUpOn = new Date('2030-01-01');
-
-  it('keeps their own profile, and says only once how old they are', async () => {
-    const { id: memberId } = ana;
-    await db.withViewer(ana, async (tx) => {
-      await tx.profile.createMany({ data: { memberId, name: 'Ана', grownUpOn } });
-      await tx.profile.updateMany({ where: { memberId }, data: { name: 'Ани' } });
-      expect(await tx.profile.findMany({ take: 2 })).toEqual([
-        { memberId, name: 'Ани', grownUpOn },
-      ]);
-    });
-    const older = db.withViewer(ana, (tx) =>
-      tx.profile.updateMany({ where: { memberId }, data: { grownUpOn: null } }),
+  const names = (viewer: Member) =>
+    db.withViewer(viewer, async (tx) =>
+      (await tx.profile.findMany({ take: 5 })).map(({ name }) => name),
     );
+
+  it('writes only their own name, and nothing about their age', async () => {
+    const boris = newMember();
+    await PLANTERS['profile']?.(db, boris);
+    const { id: memberId } = ana;
+    const profile = { memberId, name: 'Ана' };
+    const filledIn = db.withViewer(ana, (tx) => tx.profile.createMany({ data: profile }));
+    await expect(filledIn).rejects.toThrow('permission denied');
+
+    await db.withSystem('Test', (tx) => tx.profile.createMany({ data: profile }));
+    await db.withViewer(ana, (tx) => tx.profile.updateMany({ data: { name: 'Ани' } }));
+    expect(await names(ana)).toEqual(['Ани']);
+    expect(await names(boris)).toEqual(['Ана']);
+    const older = db.withViewer(ana, (tx) => tx.profile.updateMany({ data: { grownUpOn: null } }));
     await expect(older).rejects.toThrow('permission denied');
   });
 
-  it('cannot write the profile of somebody else', async () => {
-    const { id: memberId } = await join();
-    const work = db.withViewer(ana, (tx) =>
-      tx.profile.createMany({ data: { memberId, name: 'Борис' } }),
-    );
-    await expect(work).rejects.toThrow('row-level security');
+  it('sees what they may have more than others, and gives themselves nothing', async () => {
+    await PLANTERS['extra_allowance']?.(db, newMember());
+    const extra = { id: randomUUID(), memberId: ana.id, kind: 'trees', amount: 50 } as const;
+    const data = { ...extra, grantedAt: NOON };
+    const taken = db.withViewer(ana, (tx) => tx.extraAllowance.createMany({ data }));
+    await expect(taken).rejects.toThrow('permission denied');
+    await db.withSystem('Test', (tx) => tx.extraAllowance.createMany({ data }));
+    const seen = await db.withViewer(ana, (tx) => tx.extraAllowance.findMany({ take: 5 }));
+    expect(seen).toEqual([{ ...data, until: null }]);
   });
 
   it('sees which roles they have, but not who gave them, and gives none', async () => {
@@ -169,6 +176,10 @@ describe('whatever our code does, the database refuses', () => {
     ['a role that ends before it begins', values(`'admin', NULL, now(), NULL, '2020-01-01'`)],
     ['an end without a time', values(`'admin', NULL, now(), NULL, NULL, '${ID}'`)],
     ['a profile without a name', `INSERT INTO profile VALUES ('${ID}', '')`],
+    [
+      'less than nothing',
+      `INSERT INTO extra_allowance VALUES ('${ID}', '${ID}', 'trees', 0, now())`,
+    ],
   ])('%s', async (_, sql) => {
     await expect(db.admin.query(sql)).rejects.toThrow('check constraint');
   });

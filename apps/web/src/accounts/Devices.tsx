@@ -6,37 +6,34 @@ import { useRef, useState, type ReactNode } from 'react';
 import { ask } from '../forms/ask.ts';
 import type { Locale } from '../i18n/routing.ts';
 import css from './Devices.module.css';
-import { NotThere, useOwn, type MissingText } from './own.tsx';
 import { signOutHere } from './sign-out.ts';
-import { rememberSignedIn } from './signed-in.ts';
 
 type Text =
-  | MissingText
-  | 'unknown'
-  | 'current'
-  | 'lastUsed'
-  | 'end'
-  | 'endOthers'
-  | 'signOut'
-  | 'ended'
-  | 'failed';
+  'unknown' | 'current' | 'lastUsed' | 'end' | 'endOthers' | 'signOut' | 'ended' | 'failed';
 
 /** The devices on which somebody is signed in, and the ways to end that. */
 export function Devices({
   paths,
   home,
   language,
+  sessions,
   texts,
+  onEnd,
+  onGone,
   children,
 }: {
   readonly paths: Readonly<Record<'all' | 'one' | 'current', string>>;
   readonly home: string;
   readonly language: Locale;
+  readonly sessions: readonly OpenSession[];
   readonly texts: Readonly<Record<Text, string>>;
-  /** Stands above the devices, and only if somebody is signed in. */
+  /** Some devices have been signed out: those for which this is false. */
+  readonly onEnd: (stays: (session: OpenSession) => boolean) => void;
+  /** Nobody is signed in here any more. */
+  readonly onGone: () => void;
+  /** Stands above the devices. */
   readonly children: ReactNode;
 }) {
-  const { own, setOwn, refresh } = useOwn<{ readonly sessions: readonly OpenSession[] }>(paths.all);
   const [news, setNews] = useState<string>();
   const place = useRef<HTMLDivElement>(null);
 
@@ -44,10 +41,9 @@ export function Devices({
     setNews(undefined);
     const { outcome } = await ask('DELETE', to);
     if (outcome === 'notYou') {
-      rememberSignedIn(false);
-      setOwn('notYou');
+      onGone();
     } else if (outcome === 'done' || outcome === 'gone') {
-      setOwn((now) => (typeof now === 'string' ? now : { sessions: now.sessions.filter(stays) }));
+      onEnd(stays);
       setNews(texts.ended);
       // The button that was pressed is no longer there, and the focus would go with it.
       place.current?.focus();
@@ -61,24 +57,12 @@ export function Devices({
     if (!(await signOutHere(paths.current, home))) setNews(texts.failed);
   };
 
-  if (typeof own === 'string') {
-    const again = () => {
-      setOwn('loading');
-      refresh();
-    };
-    return (
-      <NotThere reason={own} home={home} onAgain={again} texts={texts}>
-        {children}
-      </NotThere>
-    );
-  }
-
   const day = new Intl.DateTimeFormat(language, { dateStyle: 'long' });
   return (
     <div ref={place} tabIndex={-1}>
       {children}
       <ul className={css['devices']}>
-        {own.sessions.map((session) => {
+        {sessions.map((session) => {
           const { id, isCurrent, lastUsedAt } = session;
           const device = session.device || texts.unknown;
           return (
@@ -107,7 +91,7 @@ export function Devices({
           );
         })}
       </ul>
-      {own.sessions.some(({ isCurrent }) => !isCurrent) && (
+      {sessions.some(({ isCurrent }) => !isCurrent) && (
         <TextButton onClick={() => void end(paths.all, ({ isCurrent }) => isCurrent)}>
           {texts.endOthers}
         </TextButton>

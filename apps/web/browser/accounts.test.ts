@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { ACCOUNT, LETTER, open, PAGES, test } from './site.ts';
+import { ACCOUNT, DEVICES, LETTER, open, PAGES, test } from './site.ts';
 import { answer, obstacles } from './tools.ts';
 
 const EMAIL = 'rada@example.com';
@@ -26,6 +26,30 @@ test('somebody signs up, follows the letter, and ends what is open elsewhere', a
   await confirm.getByRole('button').click();
   await expect(page).toHaveURL(PAGES.profile.bg);
   expect(proofs[0]?.postDataJSON()).toEqual({ token: 'a'.repeat(64), password: WORDS });
+
+  const facts = await answer(page, 'POST', '/profile', 201, { outcome: 'filled_in' });
+  const about = form(page, 'За теб');
+  await about.getByLabel('Име').fill('Рада');
+  await about.getByLabel('Ден').fill('4');
+  await about.getByLabel('Месец').selectOption('май');
+  await about.getByLabel('Година').fill('2010');
+  expect(await obstacles(page)).toEqual([]);
+  const profile = { name: 'Рада', grownUpOn: '2028-05-04' };
+  await answer(page, 'GET', '/profile', 200, { profile, sessions: DEVICES });
+  await about.getByLabel('Година').press('Enter');
+  await expect(page.getByRole('main')).toContainText('Здравей, Рада!');
+  await expect(page.getByRole('main')).toContainText('До 4 май 2028');
+  expect(facts[0]?.postDataJSON()).toEqual({ name: 'Рада', bornOn: '2010-05-04' });
+  expect(await obstacles(page)).toEqual([]);
+
+  const names = await answer(page, 'PUT', '/profile/name', 200);
+  await page.getByRole('button', { name: 'Смени името' }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByLabel('Име').fill('Рада Петрова');
+  expect(await obstacles(page)).toEqual([]);
+  await sheet.getByLabel('Име').press('Enter');
+  await expect(page.getByRole('main')).toContainText('Здравей, Рада Петрова!');
+  expect(names[0]?.postDataJSON()).toEqual({ name: 'Рада Петрова' });
 
   const ended = await answer(page, 'DELETE', '/sessions/*', 200);
   await page.getByRole('button', { name: 'Затвори: Safari, iPhone' }).click();

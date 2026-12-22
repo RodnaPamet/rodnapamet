@@ -199,16 +199,16 @@
   "privacy": {
     "title": "Personal data",
     "only": "The site collects personal data only if you write to us or make a profile.",
-    "contact": "From the page \"<link>Write to us</link>\" we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering people who write to us (Article 6(1)(f) of the General Data Protection Regulation).",
-    "account": "For your profile we keep the e-mail or the phone number with which you sign in and to which we write about it, when the number was last confirmed, the language of our letters, and a fingerprint of your password, from which not even we can read it. If you also sign in with a code from an app, we keep its encrypted key and fingerprints of your recovery codes. Of a passkey we keep the half that opens nothing, when and on which device it was made, and when it was used. If you change or remove the e-mail or the number, we keep the old one for {days} more days, so that you can take your profile back. If you ask our team for that, we keep the new e-mail or number and who of us decided for one year. We delete an unconfirmed profile within two days. The legal basis is the contract between us about your profile (Article 6(1)(b) of the General Data Protection Regulation).",
-    "devices": "For each device on which you are signed in, we keep when you signed in, when it was last used, and what its browser and system are called, for example \"Firefox, Windows\". So you can recognise them and sign out there. We delete this when you sign out, after 30 days without use, and after 180 days at the latest.",
-    "counting": "Because of abuse, we count the messages and the attempts to sign in from each network address, e-mail and telephone number. The counter holds only a code that tells nothing without our key. We delete it within two days.",
-    "cookies": "The site does not track visitors. It sets two cookies, and only when you sign in. Without the first it could not recognise you. The second is a code by which it remembers for a year that somebody has signed in from here, so that a stranger who guesses your password does not get in your way. Whether you chose large text and whether you are signed in is also noted by your browser, only for itself.",
-    "network": "To send you a page, the server receives the network address of your device, as with any other site.",
+    "contact": "From the page \"<link>Write to us</link>\" we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering you (Article 6(1)(f) of the General Data Protection Regulation).",
+    "account": "For your profile we keep your name, the e-mail or the phone number with which you sign in and to which we write about it, when the number was last confirmed, the language of our letters, and a fingerprint of your password, from which not even we can read it. Of your date of birth we keep only the day on which you turn 18, and only until it comes. If you have a role in our team, we keep it and who gave it for up to one year after it ends. If you also sign in with a code from an app, we keep its encrypted key and fingerprints of your recovery codes. Of a passkey we keep the half that opens nothing, when and on which device it was made, and when it was used. If you change or remove the e-mail or the number, we keep the old one for {days} more days, so that you can take your profile back. If you ask us for that, we keep the new one and who of us decided for one year. We delete an unconfirmed profile within two days. The legal basis is the contract between us about your profile (Article 6(1)(b) of the General Data Protection Regulation).",
+    "devices": "For each device on which you are signed in, we keep when you signed in, when it was last used, and what its browser and system are called, for example \"Firefox, Windows\". So you can recognise them. We delete this when you sign out there, after 30 days without use, and after 180 days at the latest.",
+    "counting": "Because of abuse, we count the messages and the attempts to sign in from each network address, e-mail and telephone number. For two days at most we keep only a code that tells nothing without our key.",
+    "cookies": "The site does not track visitors. It sets two cookies, and only when you sign in. Without the first it could not recognise you. The second remembers for a year that somebody has signed in from here, so that a stranger who guesses your password does not get in your way. Whether you chose large text and whether you are signed in is also noted by your browser, only for itself.",
+    "network": "The server receives the network address of your device, as with any other site.",
     "rights": {
       "title": "Your rights",
       "ask": "You can ask us what data we have about you, get a copy of it, and ask us to correct or delete it.",
-      "complain": "If our answer does not satisfy you, you can complain to the <link>Commission for Personal Data Protection</link> of Bulgaria."
+      "complain": "You can also complain to the <link>Commission for Personal Data Protection</link> of Bulgaria."
     },
     "company": {
       "title": "Who is responsible for this site",
@@ -329,22 +329,46 @@
   "profile": {
     "title": "My profile",
     "welcome": "We are glad to have you with us.",
-    "about": "You are signed in on these devices. If you do not recognise one of them, sign out there and choose a new password in <ways>Ways to sign in</ways>.",
     "noScript": "This page works only with JavaScript. If you need help, write to {email}.",
+    "loading": "Opening your profile…",
+    "notLoaded": "We could not open your profile.",
+    "again": "Try again",
+    "notYou": "You are not signed in with this browser.",
+    "signIn": "Sign in",
+    "failed": "It did not work. Try again.",
+    "hello": "Hello, {name}!",
+    "changeName": "Change the name",
+    "close": "Close",
+    "nameChanged": "Done. The name is changed.",
+    "young": "Until {day} strangers cannot find you or write to you, and you cannot publish anything about living people. If the date is wrong, write to {email}.",
+    "tooYoung": "Only people who have turned 14 can have a profile, so we have deleted yours. If the date was wrong, write to {email}.",
+    "about": {
+      "title": "About you",
+      "why": "Tell us your name and your birthday. Everybody who has turned 14 can have a profile.",
+      "name": "Name",
+      "nameHint": "Your first name is enough. Please do not write a personal number (ЕГН).",
+      "birthday": "Date of birth",
+      "day": "Day",
+      "month": "Month",
+      "year": "Year",
+      "birthdayHint": "We keep only the day on which you turn 18, and only until it comes.",
+      "submit": "Save",
+      "sending": "Saving…",
+      "wrong": {
+        "name": "Write only a name, on one line.",
+        "bornOn": "Check the day, the month and the year.",
+        "egn": "Remove the personal number (ЕГН). We do not want to keep it."
+      }
+    },
     "devices": {
-      "loading": "Looking for your devices…",
-      "notLoaded": "We could not find your devices.",
-      "again": "Try again",
-      "notYou": "You are not signed in with this browser.",
-      "signIn": "Sign in",
+      "about": "You are signed in on these devices. If you do not recognise one of them, sign out there and choose a new password in <ways>Ways to sign in</ways>.",
       "unknown": "Unknown device",
       "current": "This device",
       "lastUsed": "Last used on",
       "end": "Sign out there",
       "endOthers": "Sign out on all other devices",
       "signOut": "Sign out",
-      "ended": "Done. You are no longer signed in there.",
-      "failed": "It did not work. Try again."
+      "ended": "Done. You are no longer signed in there."
     }
   },
   "ways": {

@@ -27,3 +27,24 @@ const inBulgaria = new Intl.DateTimeFormat('sv-SE', {
 
 /** What stands on the calendars of Bulgaria at this moment. */
 export const dayInBulgaria = (moment: Date): Day => inBulgaria.format(moment);
+
+/** When somebody turns so many years old. Whoever was born on a 29 February may have to wait for March. */
+function birthday(born: Day, years: number): Day {
+  const day = new Date(`${born}T00:00:00Z`);
+  day.setUTCFullYear(day.getUTCFullYear() + years);
+  return day.toISOString().slice(0, 10);
+}
+
+/** Whoever looks younger or older than this has typed a wrong year. */
+const TYPES_FROM = 4;
+const OLDEST = 120;
+
+/** What follows from a date of birth. The date itself goes no further than this. */
+export type Admission = 'wrong' | 'too_young' | KnownAge;
+
+export function admissionOf(born: Day, today: Day): Admission {
+  const isAtLeast = (years: number) => birthday(born, years) <= today;
+  if (!isAtLeast(TYPES_FROM) || isAtLeast(OLDEST)) return 'wrong';
+  if (!isAtLeast(YOUNGEST)) return 'too_young';
+  return { grownUpOn: isAtLeast(GROWN_UP) ? null : birthday(born, GROWN_UP) };
+}

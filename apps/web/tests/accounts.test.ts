@@ -137,6 +137,33 @@ describe('a member', () => {
     expect(rows).toHaveLength(1);
   });
 
+  it('tells us their name and birthday once, and can change the name', async () => {
+    const ask = await join();
+    expect(await ask(api.getProfile)).toMatchObject({
+      profile: null,
+      sessions: [{ device: 'Firefox, Linux', isCurrent: true }],
+    });
+    const body = { name: 'Ана', bornOn: '1961-05-04' };
+    expect(await ask(api.fillInProfile, { body })).toEqual({ outcome: 'filled_in' });
+    // Who has told us their age can not tell us another one.
+    const other = { name: 'Ана', bornOn: '2010-05-04' };
+    expect(await ask(api.fillInProfile, { body: other })).toEqual({ outcome: 'filled_in' });
+    await ask(api.changeName, { body: { name: 'Ана Петрова' } });
+    const { profile } = await ask(api.getProfile);
+    expect(profile).toEqual({ name: 'Ана Петрова', grownUpOn: null });
+  });
+
+  it('has no account any more if they are under 14, and their browser forgets it', async () => {
+    const { ask, last } = connect();
+    await join(ask);
+    const body = { name: 'Ана', bornOn: '2020-05-04' };
+    expect(await ask(api.fillInProfile, { body })).toEqual({ outcome: 'too_young' });
+    expect(last()?.headers.get('set-cookie')).toMatch(/Max-Age=0|1970/u);
+    await expect(ask(api.getProfile)).rejects.toMatchObject(refused);
+    const { rows } = await database.admin.query('SELECT FROM member');
+    expect(rows).toHaveLength(0);
+  });
+
   it('can set a new password, and is then signed out everywhere', async () => {
     const ask = await join();
     const id = randomUUID();

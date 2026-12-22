@@ -139,6 +139,13 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
         CASE WHEN n % 20 = 0 THEN current_date + (n % 1400)::integer + 1 END
       FROM generate_series(1, $1::integer) AS n`,
   },
+  extra_allowance: {
+    rows: 1000,
+    why: 'Libraries, schools and families with large collections. Hardly anybody needs more.',
+    sql: `INSERT INTO extra_allowance (id, member_id, kind, amount, granted_at)
+      SELECT pg_temp.new_id(n), pg_temp.member(n), 'gigabytes', 200, now()
+      FROM generate_series(1, $1::integer) AS n`,
+  },
   role_grant: {
     rows: 10_000,
     why: 'Mostly contributors who may publish without review, and a steward for each fourth place.',

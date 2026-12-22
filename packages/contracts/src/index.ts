@@ -58,6 +58,14 @@ export {
   type OwnAccount,
 } from './own-account.ts';
 export {
+  changeName,
+  fillInProfile,
+  getProfile,
+  type AboutMember,
+  type OwnProfile,
+  type ProfileOutcome,
+} from './own-profile.ts';
+export {
   addPasskey,
   askPasskey,
   beginPasskey,

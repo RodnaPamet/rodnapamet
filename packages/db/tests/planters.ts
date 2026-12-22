@@ -146,6 +146,14 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [member.id],
     );
   },
+  extra_allowance: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO extra_allowance (id, member_id, kind, amount, granted_at)
+       VALUES ($1, $2, 'trees', 50, now())`,
+      [randomUUID(), member.id],
+    );
+  },
   role_grant: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(

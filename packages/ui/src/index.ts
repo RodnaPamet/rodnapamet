@@ -14,6 +14,7 @@ export {
 } from './tree-lines.ts';
 export { Frame, Cards, Card } from './components/Cards.tsx';
 export { Choices } from './components/Choices.tsx';
+export { BirthdayField, birthdayIn } from './components/BirthdayField.tsx';
 export { Dialog } from './components/Dialog.tsx';
 export { FamilyTree } from './components/FamilyTree.tsx';
 export { Footer } from './components/Footer.tsx';

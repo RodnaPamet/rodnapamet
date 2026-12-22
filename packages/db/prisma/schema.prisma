@@ -149,6 +149,7 @@ model Member {
   recoveries     AccountRecovery[]
   profile        Profile?
   roles          RoleGrant[]
+  extras         ExtraAllowance[]
 
   @@map("member")
 }
@@ -163,6 +164,30 @@ model Profile {
   member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
   @@map("profile")
+}
+
+/// Of something that costs us money, more than every member has. The usual amounts stand in the code.
+model ExtraAllowance {
+  id        String        @id @db.Uuid
+  memberId  String        @map("member_id") @db.Uuid
+  kind      AllowanceKind
+  /// Instead of the usual amount, not on top of it.
+  amount    Int
+  grantedAt DateTime      @map("granted_at") @db.Timestamptz(3)
+  /// From this moment on the usual amount counts again.
+  until     DateTime?     @db.Timestamptz(3)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@map("extra_allowance")
+}
+
+enum AllowanceKind {
+  trees
+  gigabytes
+
+  @@map("allowance_kind")
 }
 
 /// A role that our team gave to a member. docs/access.md says what each of them may do.

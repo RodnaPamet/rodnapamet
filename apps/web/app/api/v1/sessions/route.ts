@@ -27,17 +27,9 @@ export const GET = defineRoute({
   contract: listSessions,
   access: MEMBERS,
   rateLimit: perMinute(60),
-  handler: async ({ viewer, session }) => {
-    const sessions = await accounts.sessionsOf(viewer);
-    return {
-      sessions: sessions.map(({ createdAt, lastUsedAt, ...each }) => ({
-        ...each,
-        isCurrent: each.id === session,
-        createdAt: createdAt.toISOString(),
-        lastUsedAt: lastUsedAt.toISOString(),
-      })),
-    };
-  },
+  handler: async ({ viewer: member, session }) => ({
+    sessions: await accounts.sessionsOf({ member, session }),
+  }),
 });
 
 export const DELETE = defineRoute({

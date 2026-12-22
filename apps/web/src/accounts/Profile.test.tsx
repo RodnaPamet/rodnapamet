@@ -1,0 +1,223 @@
+// @vitest-environment jsdom
+import { fireEvent, screen, within } from '@testing-library/react';
+import { accessibilityProblems, teachDialogs } from '@rodnapamet/ui/testing';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { ComponentProps } from 'react';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as page from '../../app/[locale]/moyat-profil/page.tsx';
+import { show } from '../../tests/show.tsx';
+import { Profile } from './Profile.tsx';
+
+const answers = vi.fn<typeof fetch>();
+
+beforeAll(teachDialogs);
+beforeEach(() => {
+  localStorage.clear();
+  answers.mockReset();
+  vi.stubGlobal('fetch', answers);
+});
+
+const HERE = {
+  id: '1',
+  kind: 'web',
+  device: 'Firefox, Windows',
+  isCurrent: true,
+  createdAt: '2026-03-01T10:00:00.000Z',
+  lastUsedAt: '2026-05-24T10:00:00.000Z',
+};
+const NEW = { profile: null, sessions: [HERE] };
+const ANA = { profile: { name: 'Ана', grownUpOn: null }, sessions: [HERE] };
+const YOUNG = { profile: { name: 'Ана', grownUpOn: '2029-05-24' }, sessions: [HERE] };
+
+const answer = (status: number, body: object = {}) =>
+  answers.mockResolvedValueOnce(Response.json(body, { status }));
+/** Method, address and content of the latest request. */
+const asked = () => {
+  const [to, about] = answers.mock.lastCall ?? [];
+  const content = about?.body && (JSON.parse(about.body as string) as object);
+  return [`${about?.method ?? ''} ${to as string}`, ...(content ? [content] : [])];
+};
+const press = (name: string) => {
+  fireEvent.click(screen.getByRole('button', { name }));
+};
+const fill = (label: string, value: string) => {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+};
+const alert = async () => (await screen.findByRole('alert')).textContent;
+
+/** The page of somebody who has just signed up and tells us about themselves. */
+async function tell(
+  name = 'Ана',
+  [day, month, year]: readonly [string, string, string] = ['4', '5', '1961'],
+) {
+  answer(200, NEW);
+  show(<page.default />);
+  await screen.findByRole('form', { name: 'За теб' });
+  fill('Име', name);
+  fill('Ден', day);
+  fill('Месец', month);
+  fill('Година', year);
+}
+
+describe('whoever is new', () => {
+  it('is asked for a name and a birthday, and then greeted', async () => {
+    await tell();
+    expect(asked()).toEqual(['GET /api/v1/profile']);
+    expect(await accessibilityProblems(document.body)).toEqual([]);
+
+    answer(201, { outcome: 'filled_in' });
+    answer(200, ANA);
+    press('Запиши');
+    expect(asked()).toEqual(['POST /api/v1/profile', { name: 'Ана', bornOn: '1961-05-04' }]);
+    const greeting = await screen.findByText('Здравей, Ана!');
+    expect(screen.queryByRole('form')).toBeNull();
+    // Whoever hears the page goes on there, and not at its beginning.
+    expect(document.activeElement?.contains(greeting)).toBe(true);
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
+  it('can choose the month by its name', async () => {
+    await tell();
+    const months = within(screen.getByLabelText('Месец')).getAllByRole('option');
+    expect(months).toHaveLength(13);
+    expect([months[1]?.textContent, months[12]?.textContent]).toEqual(['януари', 'декември']);
+  });
+
+  it('sends the form only once', async () => {
+    await tell();
+    answers.mockReturnValue(new Promise(() => undefined));
+    press('Запиши');
+    fireEvent.submit(screen.getByRole('form'));
+    expect(answers).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: 'Записваме…' })).toBeTruthy();
+  });
+
+  it('under 14 has no profile any more, and learns why', async () => {
+    await tell('Ана', ['4', '5', '2020']);
+    expect(localStorage.length).toBe(1);
+    answer(201, { outcome: 'too_young' });
+    press('Запиши');
+    const why = await screen.findByText(/навършил 14 години, затова изтрихме твоя/u);
+    expect(document.activeElement?.contains(why)).toBe(true);
+    expect(why.textContent).toContain('dom@rodnapamet.bg');
+    expect(screen.queryByRole('form')).toBeNull();
+    expect(localStorage.length).toBe(0);
+  });
+
+  it.each([
+    ['name', 'Име', 'Напиши само име, на един ред.'],
+    ['bornOn', 'Ден', 'Провери деня, месеца и годината.'],
+  ])('learns what is wrong with "%s", and starts again there', async (field, label, words) => {
+    await tell();
+    answer(400, { error: { fields: [`body.${field}`] } });
+    press('Запиши');
+    expect(await screen.findByText(words)).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByLabelText(label));
+    expect(await accessibilityProblems(document.body)).toEqual([]);
+  });
+
+  it('can not give us an ЕГН', async () => {
+    await tell('Ана 7523169263');
+    press('Запиши');
+    expect(await screen.findByText('Махни ЕГН-то. Не искаме да го пазим.')).toBeTruthy();
+    expect(answers).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['our server fails', 500, {}],
+    ['something else is wrong', 400, { error: { fields: ['body.other'] } }],
+  ])('keeps what stands in the form if %s', async (_, status, body) => {
+    await tell();
+    answer(status, body);
+    press('Запиши');
+    expect(await alert()).toBe('Не успяхме. Опитай пак.');
+    expect(screen.getByLabelText<HTMLInputElement>('Име').value).toBe('Ана');
+  });
+
+  it('is led to the way in if somebody has signed them out', async () => {
+    await tell();
+    answer(401);
+    press('Запиши');
+    await screen.findByText('В този браузър профилът ти не е отворен.');
+    expect(localStorage.length).toBe(0);
+  });
+});
+
+describe('whoever has told us', () => {
+  const open = async (own: object = ANA) => {
+    answer(200, own);
+    show(<page.default />);
+    await screen.findByText('Здравей, Ана!');
+  };
+
+  it('is greeted and can change the name', async () => {
+    await open();
+    expect(screen.queryByText(/непознати/u)).toBeNull();
+    press('Смени името');
+    const dialog = within(screen.getByRole('dialog', { name: 'Смени името' }));
+    expect(dialog.getByLabelText<HTMLInputElement>('Име').value).toBe('Ана');
+    expect(dialog.queryByText('Дата на раждане')).toBeNull();
+
+    fill('Име', 'Ана Петрова $&');
+    answer(200);
+    press('Запиши');
+    await screen.findByText('Здравей, Ана Петрова $&!');
+    expect(asked()).toEqual(['PUT /api/v1/profile/name', { name: 'Ана Петрова $&' }]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('Готово. Името е сменено.')).toBeTruthy();
+    expect(screen.getByText('Firefox, Windows')).toBeTruthy();
+  });
+
+  it('can leave the name as it is', async () => {
+    await open();
+    press('Смени името');
+    press('Затвори');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(answers).toHaveBeenCalledTimes(1);
+  });
+
+  it('learns what is closed before they are 18, and until when', async () => {
+    await open(YOUNG);
+    const words = screen.getByText(/непознати/u).textContent;
+    expect(words).toMatch(/^До 24 май 2029/u);
+    expect(words).toContain('dom@rodnapamet.bg');
+  });
+});
+
+it('leads whoever is not signed in to the way in, and the menu forgets them', async () => {
+  localStorage.setItem('signed-in', 'yes');
+  answer(401);
+  show(<page.default />, 'en');
+  await screen.findByText('You are not signed in with this browser.');
+  expect(screen.queryByText(/glad to have you/u)).toBeNull();
+  const [link] = screen.getAllByRole('link', { name: 'Sign in' });
+  expect(link?.getAttribute('href')).toBe('/en#Login');
+  expect(localStorage.length).toBe(0);
+});
+
+it('tries again when it is asked to', async () => {
+  answer(500);
+  show(<page.default />);
+  await screen.findByText('Не успяхме да отворим профила ти.');
+  answer(200, ANA);
+  press('Опитай пак');
+  await screen.findByText('Здравей, Ана!');
+});
+
+it('forgets the answer if the page has gone', async () => {
+  let arrive: (response: Response) => void = () => undefined;
+  answers.mockReturnValue(new Promise((resolve) => (arrive = resolve)));
+  const { unmount } = show(<page.default />);
+  unmount();
+  arrive(Response.json(ANA));
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(localStorage.length).toBe(0);
+});
+
+it('only welcomes until the page can ask', () => {
+  const nothing = {
+    ...{ paths: {}, texts: {}, form: {}, birthday: {}, devices: {} },
+    ...{ home: '/', language: 'bg', longest: 100 },
+  } as ComponentProps<typeof Profile>;
+  expect(renderToStaticMarkup(<Profile {...nothing}>Здравей!</Profile>)).toBe('Здравей!');
+});
