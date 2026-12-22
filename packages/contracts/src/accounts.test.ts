@@ -7,6 +7,7 @@ import {
   signIn,
   signInWithApp,
   signInWithCode,
+  signInWithCodeInApp,
   signUp,
 } from './accounts.ts';
 import { visitOf } from './fields.ts';
@@ -77,6 +78,19 @@ describe('a code', () => {
 
   it.each(['', '12345', '1234567', '12345a', '12345٣'])('is not "%s"', (code) => {
     expect(given(code).success).toBe(false);
+  });
+
+  it.each([
+    [undefined, true],
+    [true, true],
+    [false, true],
+    ['yes', false],
+  ])('may come with an answer to whose account it is: %s', (isMine, isRight) => {
+    const answer = { id: WISH.id, code: '012345', isMine };
+    expect(signInWithCode.body.safeParse(answer).success).toBe(isRight);
+    expect(
+      signInWithCodeInApp.body.safeParse({ ...answer, device: 'Телефонът на Ана' }).success,
+    ).toBe(isRight);
   });
 });
 

@@ -93,6 +93,27 @@ test('somebody without an e-mail gets in with a telephone', async ({ page }) => 
   expect(codes[0]?.postDataJSON()).toEqual({ id, code: '012345' });
 });
 
+test('somebody with a number that was used before chooses whose profile it is', async ({
+  page,
+}) => {
+  await answer(page, 'POST', '/phone-codes', 202);
+  const path = '/phone-codes/confirmations';
+  await answer(page, 'POST', path, 400, { error: { fields: ['body.isMine'] } });
+  await open(page, PAGES.phone.bg);
+  const phone = form(page, 'Вход с телефон');
+  await phone.getByLabel('Мобилен телефон').fill('088 123 45 67');
+  await phone.getByRole('button', { name: 'Напред' }).click();
+  await phone.getByLabel('Код от съобщението').fill('012345');
+  await phone.getByRole('button', { name: 'Напред' }).click();
+  await expect(phone.getByText('Твой ли е този профил?')).toBeInViewport();
+  expect(await obstacles(page)).toEqual([]);
+
+  const codes = await answer(page, 'POST', path, 201);
+  await phone.getByRole('button', { name: 'Не, искам нов профил' }).click();
+  await expect(page).toHaveURL(PAGES.profile.bg);
+  expect(codes[0]?.postDataJSON()).toMatchObject({ code: '012345', isMine: false });
+});
+
 test('somebody comes back from Google, and gets in with the code from a letter', async ({
   page,
 }) => {

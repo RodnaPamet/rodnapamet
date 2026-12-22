@@ -126,14 +126,16 @@ model ContactMessage {
 
 /// Somebody with an account. What others may see of a person is not here.
 model Member {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id            String   @id @default(uuid(7)) @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   /// In small letters, and proved by a letter that arrived. Not everybody has one.
-  email     String?  @unique
+  email         String?  @unique
   /// As in +359881234567, and proved by a code that arrived. Everybody has at least one of the two.
-  phone     String?  @unique
+  phone         String?  @unique
+  /// When a code last arrived there. Says nothing about members without a telephone.
+  phoneProvedAt DateTime @default(now()) @map("phone_proved_at") @db.Timestamptz(3)
   /// Of our letters.
-  language  Language
+  language      Language
 
   password       Password?
   sessions       Session[]

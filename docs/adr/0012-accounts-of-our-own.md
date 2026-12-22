@@ -69,6 +69,16 @@ We would have switched off or replaced most of it, and then followed the repairs
     them 25 guesses a day out of a million. The whole site sends 60 an hour, because each costs money and strangers
     could make us pay for thousands.
   - Only Bulgarian mobile numbers get one. The number is checked before it leaves the browser.
+- **A number opens an account without a question only for 90 days after its last code** (step 3.2). Operators
+  give a number that somebody has left to somebody else, and its next owner must not inherit the account.
+  - Afterwards the right code is not enough. The page asks whether the old account is theirs, and only
+    whoever has just proved the number sees the question.
+  - "No" opens a new account. The number leaves the old one, whose owner hears of it by e-mail.
+  - "Yes" is not believed if the account has an address as well: then only a sign-in with that address opens
+    it. An account with nothing but the number opens, because there is no other way to its owner.
+  - Nobody can take the number from an account that has nothing else, because its owner would be locked out for
+    good. Whoever answers "no" there writes to our team.
+  - Every code proves the number again, so whoever signs in this way every few months never sees the question.
 - **Members change what they sign in with only shortly after a sign-in**, on the page "Начини за вход" (step
   3.2). Whoever finds an open computer cannot take the account with it.
   - A sign-in counts for 15 minutes. After that the page asks for a new one, and any way in is good for it.
@@ -115,9 +125,12 @@ We would have switched off or replaced most of it, and then followed the repairs
 - The app has no such mark yet. It comes with the app (phase 7).
 - A test site is behind a password that browsers send in the same header as an app its token. The app will
   need another way through that wall (phase 7).
-- A text message is the weakest of our ways in: numbers are moved to another card by deceit, and are given to
-  somebody else years after their owner left them. A later part of step 3.2 has to let nobody inherit an
-  account together with a number.
+- A text message is the weakest of our ways in: numbers are moved to another card by deceit. Nothing here
+  helps against that while the number still counts.
+- The 90 days are our assumption. We found no rule or promise that says how long an operator in Bulgaria waits
+  before it gives a number away. If one waits less, the next owner gets in without a question.
+- The next owner of a number can lie and say that the old account is theirs, if it has nothing but the number.
+  Once a profile has a name (step 3.3), the page can ask for it instead.
 - A stranger can use up the five codes of somebody else's telephone for a few seconds of work. A member then
   waits until the next day, unless this browser is known. Nobody's telephone rings more than five times for
   strangers.

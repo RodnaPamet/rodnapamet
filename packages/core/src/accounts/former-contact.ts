@@ -30,11 +30,15 @@ export async function replaceContact(
 ): Promise<void> {
   const { id: memberId, ...current } = before;
   const isAddress = 'email' in contact;
-  if (isAddress ? contact.email === current.email : contact.phone === current.phone) return;
+  const data = isAddress ? contact : { ...contact, phoneProvedAt: now };
+  if (isAddress ? contact.email === current.email : contact.phone === current.phone) {
+    await tx.member.update({ where: { id: memberId }, data });
+    return;
+  }
   // Two members who add the same one at the same moment both get past this. Then the table stops the
   // second one, who tries again and is refused here.
   if ((await tx.member.count({ where: contact })) > 0) throw new Refusal('conflict');
-  await tx.member.update({ where: { id: memberId }, data: contact });
+  await tx.member.update({ where: { id: memberId }, data });
   await refuseReserved(tx, contact, memberId, now);
   const isOld = isAddress && (await isOldAddress(tx, memberId, contact.email, now));
   await remember(tx, before, isAddress ? 'email' : 'phone', { now, isOver: isOld });
@@ -57,6 +61,19 @@ export async function dropContact(
 }
 
 /**
+ * Takes a number from a member because somebody else has it now. Only a letter tells them: a text message
+ * would reach the new owner.
+ */
+export async function giveUpNumber(
+  tx: SystemTransaction,
+  before: HeldMember,
+  now: Date,
+): Promise<void> {
+  await tx.member.update({ where: { id: before.id }, data: { phone: null } });
+  await remember(tx, before, 'phone', { now, isOver: true, textedAt: now });
+}
+
+/**
  * When members put their old address back, whoever has the one in between must not be able to take the
  * account from them in turn.
  */
@@ -73,15 +90,24 @@ async function isOldAddress(tx: SystemTransaction, memberId: string, email: stri
 /** Keeps with what the member signed in before, and lets the worker tell them there. */
 async function remember(
   tx: SystemTransaction,
-  { id: memberId, email, phone }: HeldMember,
+  { id: memberId, email, phone }: Pick<HeldMember, 'id' | 'email' | 'phone'>,
   changed: ContactKind,
-  /** It is over at once if the account must not go back to what stands here. */
-  { now, isOver }: { readonly now: Date; readonly isOver: boolean },
+  {
+    now,
+    isOver,
+    textedAt = null,
+  }: {
+    readonly now: Date;
+    /** Whether the account must not go back to what stands here. */
+    readonly isOver: boolean;
+    /** Set it if the telephone has to hear nothing of this. */
+    readonly textedAt?: Date | null;
+  },
 ): Promise<void> {
   const id = randomUUID();
   const until = isOver ? now : new Date(now.getTime() + TAKE_BACK_DAYS * 86_400_000);
   await tx.formerContact.create({
-    data: { id, createdAt: now, memberId, email, phone, changed, until },
+    data: { id, createdAt: now, memberId, email, phone, changed, until, textedAt },
   });
   await emit(tx, { name: 'contact.changed', about: id });
 }
@@ -150,7 +176,9 @@ export async function takeBack(
   await tx.formerContact.deleteMany({ where: since });
   await tx.outsideIdentity.deleteMany({ where: since });
   const { phone } = old;
-  await tx.member.update({ where: { id: memberId }, data: { email, phone } });
+  // They had the old telephone when it was changed. When it was last proved, nobody knows any more.
+  const phoneProvedAt = current.phone === phone ? current.phoneProvedAt : old.createdAt;
+  await tx.member.update({ where: { id: memberId }, data: { email, phone, phoneProvedAt } });
   const dropped = {
     id: memberId,
     email: current.email === email ? null : current.email,

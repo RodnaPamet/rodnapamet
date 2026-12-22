@@ -216,7 +216,7 @@ describe('somebody who changes an account while another wants it', () => {
       await expect(holdOwner(tx, { phone: NUMBER }, now)).rejects.toMatchObject({
         code: 'conflict',
       });
-      const changed = { id, email: THIEF, phone: null };
+      const changed = { id, email: THIEF, phone: null, phoneProvedAt: now };
       await expect(goBack(tx, changed, EMAIL, now)).rejects.toMatchObject({ code: 'not_found' });
     });
   });

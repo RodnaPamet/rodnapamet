@@ -8,7 +8,8 @@ const NUMBER = '+359881234567';
 async function oneMember() {
   const db = await testDatabase();
   const id = randomUUID();
-  const contacts = { email: 'ana@example.org', phone: NUMBER };
+  const provedAt = new Date('2026-09-01T08:30:00.123Z');
+  const contacts = { email: 'ana@example.org', phone: NUMBER, phoneProvedAt: provedAt };
   await db.withSystem('Prepare a test', (tx) =>
     tx.member.createMany({ data: { id, createdAt: new Date(), language: 'bg', ...contacts } }),
   );

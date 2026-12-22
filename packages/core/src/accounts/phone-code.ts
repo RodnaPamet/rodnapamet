@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { Refusal, type CodeWish, type PhoneCode } from '@rodnapamet/contracts';
-import { emit } from '@rodnapamet/db';
-import { CODE_MINUTES, VISITOR } from '@rodnapamet/domain';
-import { holdOwner } from './former-contact.ts';
+import { emit, type SystemTransaction } from '@rodnapamet/db';
+import { CODE_MINUTES, NUMBER_DAYS, VISITOR } from '@rodnapamet/domain';
+import { giveUpNumber, holdOwner } from './former-contact.ts';
 import type { AccountTools } from './links.ts';
 import { beginSession, type Device, type NewSession } from './session.ts';
 import { isCodeFor } from './tokens.ts';
@@ -40,7 +40,7 @@ export const wishForCode = (
  * else to ask, and so nobody has to know beforehand whether they have one.
  */
 export async function signInWithCode(
-  { id, code }: PhoneCode,
+  { id, code, isMine }: PhoneCode,
   device: Device,
   { database, clock, linkSecret }: AccountTools,
 ): Promise<{ readonly phone: string; readonly session: NewSession }> {
@@ -54,17 +54,44 @@ export async function signInWithCode(
     throw new Refusal('bad_request', { fields: ['body.code'] });
   }
 
-  const { phone, language } = call;
+  const { phone } = call;
   const session = await database.withSystem('Sign in with a telephone', async (tx) => {
     // Every code works once, also when it is used twice in the same moment.
     const { count } = await tx.phoneCode.deleteMany({ where: { id } });
     if (count === 0) throw new Refusal('not_found');
-    await tx.member.createMany({
-      data: { id: randomUUID(), createdAt: now, phone, language },
-      skipDuplicates: true,
-    });
-    const { id: memberId } = await holdOwner(tx, { phone }, now);
-    return beginSession(tx, memberId, device, now);
+    return beginSession(tx, await memberWith(tx, call, isMine, now), device, now);
   });
   return { phone, session };
+}
+
+/**
+ * The member with this number, or a new one. If the last code went there long ago, the number may belong
+ * to somebody else by now. Then we ask whose account it is, and believe those who say that it is not
+ * theirs. Whoever says that it is has to sign in with the address of the account, if it has one.
+ */
+async function memberWith(
+  tx: SystemTransaction,
+  { phone, language }: Pick<CodeWish, 'phone' | 'language'>,
+  isMine: boolean | undefined,
+  now: Date,
+): Promise<string> {
+  const holdOrOpen = async () => {
+    await tx.member.createMany({
+      data: { id: randomUUID(), createdAt: now, phone, phoneProvedAt: now, language },
+      skipDuplicates: true,
+    });
+    return holdOwner(tx, { phone }, now);
+  };
+  const member = await holdOrOpen();
+  const { id, email, phoneProvedAt } = member;
+  const isOld = now.getTime() - phoneProvedAt.getTime() > NUMBER_DAYS * 86_400_000;
+  if (isOld && email !== null && isMine !== undefined) {
+    if (isMine) throw new Refusal('sign_in_again');
+    await giveUpNumber(tx, member, now);
+    return (await holdOrOpen()).id;
+  }
+  // Without its number nobody would get into an account that has no address, so our team has to help.
+  if (isOld && !isMine) throw new Refusal('bad_request', { fields: ['body.isMine'] });
+  await tx.member.update({ where: { id }, data: { phoneProvedAt: now } });
+  return id;
 }

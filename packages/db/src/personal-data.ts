@@ -59,7 +59,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     exported: true,
     erased: 'delete',
     withdrawn: 'keep',
-    why: 'The account itself.',
+    why: 'The account itself: how to reach the member, and when the telephone last answered.',
   },
   password: {
     personal: true,

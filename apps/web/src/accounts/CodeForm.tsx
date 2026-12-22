@@ -2,12 +2,13 @@
 
 import { bulgarianMobile, containsEgn } from '@rodnapamet/domain';
 import { Alert, FormColumn, RibbonButton, TextButton, TextField } from '@rodnapamet/ui';
-import { useState, type ReactNode, type SyntheticEvent } from 'react';
+import { useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { ask, type Refused } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
 import { useFirstMistake, useSameId, useWorks } from '../forms/hooks.ts';
 import { rememberSignedIn } from './signed-in.ts';
+import { WhoseNumber, type WhoseNumberTexts } from './WhoseNumber.tsx';
 
 const FIELDS = ['contact', 'code'] as const;
 type Field = (typeof FIELDS)[number];
@@ -37,6 +38,8 @@ export interface CodeTexts {
     /** For an address with somebody's ЕГН in it. */
     readonly egn?: string;
   };
+  /** For a number that may have gone to somebody else. Without it nobody is asked. */
+  readonly whose?: WhoseNumberTexts;
 }
 
 /** A code that is on its way. */
@@ -80,6 +83,8 @@ export function CodeForm({
   const [contact, setContact] = useState('');
   const [call, setCall] = useState<Call>();
   const [state, setState] = useState<'writing' | 'sending' | 'done' | Refused>('writing');
+  /** What they last said to the question whose number it is. It is there once our server has asked. */
+  const [whose, setWhose] = useState<{ readonly isMine: boolean | undefined }>();
   const [wrong, setWrong] = useState<Partial<Record<Field, string>>>({});
   const form = useFirstMistake(FIELDS, wrong);
   const idOf = useSameId();
@@ -90,9 +95,11 @@ export function CodeForm({
     setWrong({});
     const answer = await ask(method, path, words);
     if (answer.outcome === 'wrong') {
+      const isAsked = texts.whose !== undefined && answer.fields.includes('isMine');
       const isKnown = answer.fields.includes(field === 'contact' ? kind : field);
-      if (isKnown) setWrong({ [field]: texts.wrong[field] });
-      setState(isKnown ? 'writing' : 'failed');
+      if (isAsked) setWhose((said) => said ?? { isMine: undefined });
+      else if (isKnown) setWrong({ [field]: texts.wrong[field] });
+      setState(isAsked || isKnown ? 'writing' : 'failed');
     } else if (answer.outcome !== 'done') {
       setState(answer.outcome);
       if (answer.outcome === 'notYou') onEnd?.('notYou');
@@ -105,6 +112,7 @@ export function CodeForm({
     flushSync(() => {
       setWrong({});
       setState('writing');
+      setWhose(undefined);
       setCall(stage);
     });
     form.current?.querySelector('input')?.focus();
@@ -122,24 +130,28 @@ export function CodeForm({
     return containsEgn(contact) ? texts.wrong.egn : undefined;
   };
 
-  const submit = async (event: SyntheticEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (state === 'sending') return;
-    if (!call) {
-      const reason = mistake();
-      if (!reason) return sendCode(1);
-      setState('writing');
-      setWrong({ contact: reason });
-      return;
-    }
-    const code = new FormData(event.currentTarget).get('code');
+  const sendContact = async () => {
+    const reason = mistake();
+    if (!reason) return sendCode(1);
+    setState('writing');
+    setWrong({ contact: reason });
+  };
+
+  const enter = async ({ id }: Call, isMine?: boolean) => {
+    const code = form.current?.querySelector('input')?.value;
     const { method, path } = to.enter;
-    if (!(await send(method, path, { id: call.id, code }, 'code'))) return;
+    setWhose((said) => said && { isMine });
+    if (!(await send(method, path, { id, code, isMine }, 'code'))) return;
     setState('done');
     onEnd?.('done');
     if (!next) return;
     rememberSignedIn(true);
     location.assign(next);
+  };
+
+  /** Goes on with what stands in the form, unless something is on its way already. */
+  const goOn = (isMine?: boolean) => {
+    if (state !== 'sending') void (call ? enter(call, isMine) : sendContact());
   };
 
   if (state === 'done') return <Done>{texts.done}</Done>;
@@ -151,7 +163,10 @@ export function CodeForm({
         ref={form}
         aria-label={texts.title}
         disabled={!works}
-        onSubmit={(event) => void submit(event)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          goOn();
+        }}
       >
         {call ? (
           <TextField
@@ -180,15 +195,27 @@ export function CodeForm({
             error={wrong.contact}
           />
         )}
+        {whose && texts.whose && (
+          <WhoseNumber
+            texts={texts.whose}
+            sending={state === 'sending' ? { ...whose, label: texts.sending } : undefined}
+            onAnswer={goOn}
+          />
+        )}
+        {state === 'writing' && whose?.isMine === false && !wrong.code && (
+          <Alert tone="error">{texts.whose?.stuck}</Alert>
+        )}
         {state !== 'writing' && state !== 'sending' && (
           <Alert tone="error">{texts.refused[state]}</Alert>
         )}
-        {state === 'writing' && call && call.time > 1 && !wrong.code && (
+        {state === 'writing' && call && call.time > 1 && !wrong.code && !whose && (
           <Alert tone="success">{texts.sentAgain}</Alert>
         )}
-        <RibbonButton type="submit">
-          {state === 'sending' ? texts.sending : texts.submit}
-        </RibbonButton>
+        {!whose && (
+          <RibbonButton type="submit">
+            {state === 'sending' ? texts.sending : texts.submit}
+          </RibbonButton>
+        )}
       </FormColumn>
       {call && (
         <p>

@@ -8,6 +8,8 @@ export interface HeldMember {
   readonly id: string;
   readonly email: string | null;
   readonly phone: string | null;
+  /** When a code last arrived at this telephone. */
+  readonly phoneProvedAt: Date;
 }
 
 /**
@@ -20,7 +22,8 @@ export async function holdMember(
   who: { readonly id: string } | Contact,
 ): Promise<HeldMember | undefined> {
   const [held] = await (tx as Prisma.TransactionClient).$queryRaw<HeldMember[]>`
-    SELECT id, email, phone FROM member WHERE ${isMember(who)} LIMIT 1 FOR NO KEY UPDATE`;
+    SELECT id, email, phone, phone_proved_at AS "phoneProvedAt" FROM member
+    WHERE ${isMember(who)} LIMIT 1 FOR NO KEY UPDATE`;
   return held;
 }
 

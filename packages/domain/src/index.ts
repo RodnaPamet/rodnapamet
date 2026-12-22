@@ -1,4 +1,4 @@
-export { CODE_MINUTES } from './accounts/code.ts';
+export { CODE_MINUTES, NUMBER_DAYS } from './accounts/code.ts';
 export { isGuessable, PASSWORD_LENGTH } from './accounts/password.ts';
 export {
   deviceOf,

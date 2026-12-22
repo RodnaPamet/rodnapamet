@@ -179,6 +179,46 @@ describe('a member with a telephone and nothing else', () => {
   });
 });
 
+describe('a number that was last confirmed long ago', () => {
+  const longAgo = () =>
+    database.admin.query("UPDATE member SET phone_proved_at = now() - interval '91 days'");
+
+  it('leads to the old account or to a new one, as the owner of the telephone says', async () => {
+    const { ask } = connect();
+    await ask(api.signInWithCode, { body: await askForCode() });
+    await longAgo();
+
+    const given = await askForCode();
+    await expect(connect().ask(api.signInWithCode, { body: given })).rejects.toMatchObject({
+      code: 'bad_request',
+      details: { fields: ['body.isMine'] },
+    });
+    await connect().ask(api.signInWithCode, { body: { ...given, isMine: true } });
+    expect((await database.admin.query('SELECT FROM member')).rows).toHaveLength(1);
+  });
+
+  it('can not open an account that has an address too', async () => {
+    const ask = await join();
+    const id = randomUUID();
+    await ask(api.askForContactCode, { body: { id, kind: 'phone', phone: NUMBER } });
+    await ask(api.changeContact, { body: { id, code: await codeFor(id, textContactCode) } });
+    // The seven days in which the change can be taken back are over as well.
+    await database.admin.query("UPDATE former_contact SET until = now() - interval '1 day'");
+    await longAgo();
+
+    const given = { ...(await askForCode()), device: 'Телефонът на Борис' };
+    await expect(
+      connect().ask(api.signInWithCodeInApp, { body: { ...given, isMine: true } }),
+    ).rejects.toMatchObject({ code: 'sign_in_again' });
+    const { token } = await connect().ask(api.signInWithCodeInApp, {
+      body: { ...given, isMine: false },
+    });
+
+    expect(await app(token)(api.getAccount)).toMatchObject({ email: null, phone: '+359881234567' });
+    expect(await ask(api.getAccount)).toMatchObject({ email: EMAIL, phone: null });
+  });
+});
+
 describe('with what a member signs in', () => {
   const OTHER = 'rada@example.org';
   /** As if the member had signed in a while ago. */
