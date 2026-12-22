@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { show } from '../../tests/show.tsx';
 import { routing } from '../i18n/routing.ts';
@@ -35,11 +35,21 @@ it('leads to all 28 regions, in the order of the alphabet', () => {
   expect(names).toEqual(names.toSorted((a, b) => a.localeCompare(b, 'en')));
 });
 
-it('takes no passwords before accounts exist', () => {
-  const { container } = show(<Home />);
-  const fields = [...container.querySelectorAll('input, form button')];
-  expect(fields).toHaveLength(8);
-  expect(fields.every((field) => field.matches(':disabled'))).toBe(true);
+it('has the ways in below their stripes, as before', () => {
+  show(<Home />);
+  const fields = (name: string) =>
+    [...screen.getByRole('form', { name }).querySelectorAll('input')].map(({ name }) => name);
+  expect(fields('Вход')).toEqual(['email', 'password']);
+  expect(fields('Бъди')).toEqual(['email', 'password', 'repeat']);
+});
+
+it('leads whoever is signed in to their profile', () => {
+  localStorage.setItem('signed-in', 'yes');
+  show(<Home />, 'en');
+  expect(screen.getByText('Open your profile').getAttribute('href')).toBe('/en/my-profile');
+  localStorage.clear();
+  fireEvent(window, new StorageEvent('storage'));
+  expect(screen.queryByText('Open your profile')).toBeNull();
 });
 
 it('leads those who want to help to our own pages', () => {

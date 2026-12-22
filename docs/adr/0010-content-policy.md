@@ -22,8 +22,10 @@ visit would build it again. The public pages are the ones that most people read,
   (`src/http/site-headers.ts`): nothing from other servers except our photographs, no frames, no forms that
   lead elsewhere. They have to leave scripts in the page open, because they can not know them. The second one
   closes that. A browser obeys both.
-- **Pages for people who have signed in get a nonce per request,** because they are made for each visit
-  anyway. That comes with the first of them, in step 3.1.
+- **Pages for people who have signed in are the same for everybody,** so they are made ahead and get their
+  hashes like the others (changed in step 3.1; the first plan was a nonce per request). What is personal is
+  not in them: the browser asks our API for it, with the cookie of its reader. So no store on the way can
+  ever keep or mix up somebody's data, and there is one kind of policy to check instead of two.
 - **"Not found" is a page like the others.** The one that Next offers arrives empty and is filled in by
   scripts. Ours lies at `/missing`, is made ahead, and the same store gives it the status 404. `proxy.ts` knows
   every address of the site and sends everything else there.
@@ -47,8 +49,8 @@ visit would build it again. The public pages are the ones that most people read,
 - `cache-handler.ts` builds on a class inside Next that has no promise to stay as it is. The version is
   pinned (ADR 0002), and the browser tests plant scripts in every type of page, so a new version that breaks
   this is noticed before it is merged.
-- A page that is made for each visit has only the general rules until 3.1 brings the nonce. The same test
-  fails for such a page.
+- A page that is made for each visit would have only the general rules. The same test fails for such a page,
+  so whoever needs one has to bring a nonce with it.
 - The address of the photographs becomes part of the rules when the site is built, not when it starts.
 - Our pages tell shared caches that they may keep them for a year. If a CDN ever stands in front of the site,
   every new version has to empty it.

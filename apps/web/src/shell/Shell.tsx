@@ -4,6 +4,7 @@ import mark from '@rodnapamet/ui/assets/brand/mark.webp';
 import cloth from '@rodnapamet/ui/assets/textures/red-cloth.webp';
 import type { ReactNode } from 'react';
 import { preload } from 'react-dom';
+import { WhenSignedIn } from '../accounts/WhenSignedIn.tsx';
 import { addressOf } from './places.ts';
 import css from './Shell.module.css';
 import type { Place } from './site-map.ts';
@@ -15,24 +16,30 @@ const FIRST_YEAR = 2022;
 /** Header, footer and everything else that surrounds the content of a page. */
 export function Shell({
   here,
-  signedIn = false,
+  wayOut,
   children,
 }: {
   readonly here: Place;
-  /** In the part for members. The menu then ends with the way out. */
-  readonly signedIn?: boolean;
+  /** For the part for members, where it takes the place of the way in. See "MemberShell". */
+  readonly wayOut?: ReactNode;
   readonly children: ReactNode;
 }) {
   const t = useTranslations();
   const locale = useLocale();
   const home = addressOf('/', locale);
-  const link = (part: string, text: string) => ({ href: `${home}#${part}`, text });
+  const collection = <a href={`${home}#Video`}>{t('menu.collection')}</a>;
+  const feast = <a href={`${home}#Pedigree`}>{t('menu.feast')}</a>;
+  const company = <a href={`${home}#Mission`}>{t('menu.company')}</a>;
 
   // The browser finds it late, in the styles, and it is the largest thing that most pages show.
   preload(cloth.src, { as: 'image', fetchPriority: 'high' });
 
-  // Where signing in and out happen is decided with the accounts in phase 3.
-  const door = link('Login', signedIn ? t('menu.signOut') : t('menu.signIn'));
+  // This page is the same for everybody, so the browser chooses the words that fit its reader.
+  const door = wayOut ?? (
+    <WhenSignedIn otherwise={<a href={`${home}#Login`}>{t('menu.signIn')}</a>}>
+      <a href={addressOf('/moyat-profil', locale)}>{t('menu.profile')}</a>
+    </WhenSignedIn>
+  );
 
   const tools = (
     <>
@@ -49,28 +56,32 @@ export function Shell({
       <Header
         home={{ href: home, label: t('site.home'), mark: mark.src }}
         menuLabel={t('menu.label')}
-        links={[
-          link('Video', t('menu.collection')),
-          link('Pedigree', t('menu.feast')),
-          // The home page has a short creed of its own.
-          here === '/'
-            ? link('About', t('menu.creed'))
-            : { href: addressOf('/veruyu', locale), text: t('menu.creed') },
-          link('Mission', t('menu.company')),
-          door,
-        ]}
+        links={
+          <>
+            {collection}
+            {feast}
+            {/* The home page has a short creed of its own. */}
+            <a href={here === '/' ? `${home}#About` : addressOf('/veruyu', locale)}>
+              {t('menu.creed')}
+            </a>
+            {company}
+            {door}
+          </>
+        }
         tools={tools}
       />
       <main id="content">{children}</main>
       <Footer
         label={t('footer.label')}
-        links={[
-          link('Video', t('menu.collection')),
-          link('Pedigree', t('menu.feast')),
-          link('Mission', t('menu.company')),
-          door,
-          { href: addressOf('/lichni-danni', locale), text: t('footer.privacy') },
-        ]}
+        links={
+          <>
+            {collection}
+            {feast}
+            {company}
+            {door}
+            <a href={addressOf('/lichni-danni', locale)}>{t('footer.privacy')}</a>
+          </>
+        }
         tools={<div className={css['tools']}>{tools}</div>}
       >
         {t('footer.copyright', { years: `${FIRST_YEAR}-${new Date().getFullYear()}` })}
@@ -78,7 +89,7 @@ export function Shell({
         <StagingVersion label={t('site.staging')} />
       </Footer>
       {/* The members' part is made of tools, and there this button would lie over the work. */}
-      {!signedIn && <ScrollMore label={t('menu.more')} />}
+      {!wayOut && <ScrollMore label={t('menu.more')} />}
     </>
   );
 }

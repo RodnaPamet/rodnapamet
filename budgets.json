@@ -5,6 +5,16 @@
   "supporters": { "document": 6, "stylesheet": 6, "script": 170, "font": 165, "image": 255 },
   "privacy": { "document": 6, "stylesheet": 6, "script": 170, "font": 120, "image": 255 },
   "reminder": { "document": 6, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },
+  "confirm": { "document": 7, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },
+  "new-password": { "document": 7, "stylesheet": 6, "script": 170, "font": 195, "image": 255 },
+  "profile": {
+    "document": 6,
+    "stylesheet": 7,
+    "script": 170,
+    "font": 195,
+    "image": 255,
+    "fetch": 1
+  },
   "region": { "document": 6, "stylesheet": 6, "script": 170, "font": 120, "image": 200 },
   "not-found": { "document": 6, "stylesheet": 6, "script": 170, "font": 120, "image": 200 }
 }

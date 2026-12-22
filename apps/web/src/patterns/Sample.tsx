@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { MemberShell } from '../accounts/MemberShell.tsx';
 import type { PATTERNS } from '../shell/site-map.ts';
 import { Shell } from '../shell/Shell.tsx';
 import css from './Patterns.module.css';
@@ -13,17 +14,18 @@ export const metadataOf = (title: string): Metadata => ({ title, robots: { index
 /** The shell of the site around a sample, with a line that says that nobody in it exists. */
 export function Sample({
   here,
-  signedIn,
+  signedIn = false,
   children,
 }: {
   readonly here: Pattern;
   readonly signedIn?: boolean;
   readonly children: ReactNode;
 }) {
+  const Frame = signedIn ? MemberShell : Shell;
   return (
-    <Shell here={here} {...(signedIn && { signedIn })}>
+    <Frame here={here}>
       {children}
       <p className={css['note']}>{useTexts().note}</p>
-    </Shell>
+    </Frame>
   );
 }

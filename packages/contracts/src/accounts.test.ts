@@ -19,6 +19,8 @@ describe('a wish for an account', () => {
     ['a short password', { password: 'я'.repeat(9) }],
     ['an endless password', { password: 'я'.repeat(201) }],
     ['no address', { email: 'ana' }],
+    // Has a valid check digit. It would belong to somebody born in 1875.
+    ['a personal number in the address', { email: '7523169263@example.org' }],
     ['no id', { id: '1' }],
     ['a language that we do not have', { language: 'de' }],
   ])('is refused with %s', (_, changes) => {

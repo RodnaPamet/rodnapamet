@@ -23,7 +23,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 2.6  | Patterns, new sections  | #10, #11     |
 | 2.7  | Supporters, contact     | #12          |
 | 2H   | Hardening               | #13          |
-| 3.1  | Sign-in (part)          | #14          |
+| 3.1  | Sign-in (part)          | #14, #15     |
 
 What the steps marked "part" still need:
 
@@ -37,9 +37,9 @@ What the steps marked "part" still need:
 - 2.6: Ivaylo has not approved the three key screens yet: the village page, the archive item and the tree
   editor.
 - 2H: VoiceOver, TalkBack and the keyboard, each tried by a person: [2H.md](../hardening/2H.md).
-- 3.1: the pages for sign-up, sign-in, a new password and the list of devices, with a new text on the page
-  "Лични данни"; then the code by phone, Google, Apple and the small task that takes the place of the limit for
-  one address (ADR 0012). Until the pages exist, the letters lead to addresses that are not there yet.
+- 3.1: the code by phone, Google, Apple and the small task that takes the place of the limit for one address
+  (ADR 0012). The old form also asked for a name: it comes back with the profile itself, in 3.3, because
+  nothing shows a name before that.
 - 2.7: the link to the donation provider, once Ivaylo has chosen one. The proof on staging follows with 1.10.
 
 What later steps must not forget:
@@ -51,7 +51,8 @@ What later steps must not forget:
   site has a storage they come from today's server, which answers a machine that asks often with a page
   instead of a picture. Today's server has no `meadow.jpg`, the first moment of the film on the home page:
   until our copies have it, people see only its colours before the film begins.
-- 3.1: pages for people who have signed in need a nonce in their content policy (ADR 0010).
+- 3.x and later: a page for members is the same for everybody and asks the API for what is personal
+  (ADR 0010).
 - 3.x to 5.x: the parts for new sections are described in `docs/design/patterns.md`. A sample that has become
   a real page leaves `apps/web/src/patterns`.
 - 4.4: the first visit to a page that is made on demand must have its hashes too (ADR 0010).

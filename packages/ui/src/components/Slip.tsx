@@ -1,5 +1,9 @@
 import css from './Slip.module.css';
-import type { MenuLink } from './Header.tsx';
+
+export interface MenuLink {
+  readonly href: string;
+  readonly text: string;
+}
 
 /** A slip of parchment with the parts of a section, such as those of the members' area. */
 export function Slip({

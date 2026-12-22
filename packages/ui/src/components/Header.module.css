@@ -50,24 +50,26 @@
   padding-inline: 10px 24px;
 }
 
-.pill a,
-.menu nav a {
+:is(.pill, .menu nav) :is(a, button) {
+  border: 0;
+  background: none;
   color: var(--rp-colour-link-on-pill);
+  font: inherit;
   font-size: var(--rp-text-menu);
   text-decoration: none;
   text-shadow: var(--rp-shadow-link);
   text-transform: uppercase;
+  cursor: pointer;
 }
 
-.pill a {
+.pill :is(a, button) {
   display: grid;
   place-items: center;
   height: var(--rp-space-target);
   padding-inline: 9px;
 }
 
-.pill a:hover,
-.menu nav a:hover {
+:is(.pill, .menu nav) :is(a, button):hover {
   text-decoration: underline;
 }
 
@@ -118,10 +120,11 @@
   box-shadow: var(--rp-shadow-film);
 }
 
-.menu nav a {
+.menu nav :is(a, button) {
   display: flex;
   align-items: center;
   min-height: 48px;
+  padding: 0;
 }
 
 /* The row of words needs about this much room. Where it does not fit, one button opens a list. */

@@ -149,7 +149,7 @@ describe('the editor of a tree', () => {
   });
 
   it('is in the part for members: the menu leads out, and no button lies over the sheet', () => {
-    const linksOut = () => screen.queryAllByRole('link', { name: 'Изход' }).length;
+    const waysOut = () => screen.queryAllByRole('button', { name: 'Изход' }).length;
     const linksIn = () => screen.queryAllByRole('link', { name: 'Вход' }).length;
     const more = () => screen.queryByRole('button', { name: 'Още' });
 
@@ -158,13 +158,13 @@ describe('the editor of a tree', () => {
     show(<item.default />);
     const doors = linksIn();
     expect(doors).toBeGreaterThan(1);
-    expect(linksOut()).toBe(0);
+    expect(waysOut()).toBe(0);
     expect(more()).not.toBeNull();
     cleanup();
 
     show(<tree.default />);
     expect(linksIn()).toBe(0);
-    expect(linksOut()).toBe(doors);
+    expect(waysOut()).toBe(doors);
     expect(more()).toBeNull();
   });
 });

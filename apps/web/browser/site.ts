@@ -1,6 +1,9 @@
 import { expect, test as plain, type Page } from '@playwright/test';
 import { MEDIA } from '../src/media.ts';
 
+/** Opens a page as a letter does. No server here knows this link, but the page can not tell. */
+const LINK = `#${'a'.repeat(64)}`;
+
 /** One page of each type. A page type that is new gets its approved pictures and its budget with it. */
 export const PAGES = {
   home: { bg: '/', en: '/en' },
@@ -9,6 +12,9 @@ export const PAGES = {
   supporters: { bg: '/saratnitsi', en: '/en/companions' },
   privacy: { bg: '/lichni-danni', en: '/en/privacy' },
   reminder: { bg: '/zabravena-tayna-duma', en: '/en/forgotten-password' },
+  confirm: { bg: `/potvardi-adresa${LINK}`, en: `/en/confirm-address${LINK}` },
+  'new-password': { bg: `/nova-tayna-duma${LINK}`, en: `/en/new-password${LINK}` },
+  profile: { bg: '/moyat-profil', en: '/en/my-profile' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
@@ -27,9 +33,21 @@ export const SAMPLES = {
 
 const PICTURES = [MEDIA.house, MEDIA.letters.wide, MEDIA.letters.tall];
 
+/** Where somebody is signed in who opens their profile. There is no database behind this site. */
+export const DEVICES = [
+  { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b', device: 'Firefox, Windows', isCurrent: true },
+  { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6c', device: 'Safari, iPhone', isCurrent: false },
+].map((device) => ({
+  ...device,
+  kind: 'web',
+  createdAt: '2026-12-01T10:00:00.000Z',
+  lastUsedAt: '2026-12-20T10:00:00.000Z',
+}));
+
 /**
- * The site as a visitor gets it, with two differences: the time stands still, and nothing comes from
- * other servers. A plain area of the same size takes the place of each photograph.
+ * The site as a visitor gets it, with these differences: the time stands still, somebody is signed
+ * in on two devices, and nothing comes from other servers. A plain area of the same size takes the
+ * place of each photograph.
  */
 export const test = plain.extend({
   page: async ({ page, baseURL }, use) => {
@@ -46,6 +64,8 @@ export const test = plain.extend({
         body: placeholder(new URL(request.url()).searchParams),
       }),
     );
+
+    await page.route('/api/v1/sessions', (route) => route.fulfill({ json: { sessions: DEVICES } }));
 
     await use(page);
     expect(mistakes, 'errors in the scripts of the page').toEqual([]);
@@ -68,6 +88,7 @@ export const area = (width: number, height: number, colour: string) =>
 /** Opens a page and waits until everything that loads later is there, also far below. */
 export async function open(page: Page, address: string): Promise<void> {
   await page.goto(address);
+  await expect(page.getByRole('main').getByRole('status').filter({ hasText: '…' })).toHaveCount(0);
   await page.evaluate(async () => {
     for (const picture of document.images) picture.loading = 'eager';
     await Promise.all([

@@ -27,14 +27,14 @@ export {
   RibbonLink,
   Alert,
 } from './components/Form.tsx';
-export { Header, type MenuLink } from './components/Header.tsx';
+export { Header } from './components/Header.tsx';
 export { Facts, Rows, Table, Pager, type Row } from './components/Lists.tsx';
 export { Parchment, Lead } from './components/Parchment.tsx';
 export { PhotoSection } from './components/PhotoSection.tsx';
 export { LargeTextSwitch, ToolLink } from './components/ReadingTools.tsx';
 export { RegionMap, type RegionLink } from './components/RegionMap.tsx';
 export { ScrollMore } from './components/ScrollMore.tsx';
-export { Slip } from './components/Slip.tsx';
+export { Slip, type MenuLink } from './components/Slip.tsx';
 export { Loading, Invitation, Notice } from './components/States.tsx';
 export { Stripe } from './components/Stripe.tsx';
 export { TextButton } from './components/TextButton.tsx';

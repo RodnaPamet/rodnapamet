@@ -13,7 +13,9 @@ for (const type of PAGE_TYPES) {
 }
 
 test('every type of page is looked at', () => {
-  const known = Object.values(PAGES).map(({ bg }) => bg.replace('gabrovo', '[slug]'));
+  const known = Object.values(PAGES).map(({ bg }) =>
+    bg.replace('gabrovo', '[slug]').replace(/#.*/u, ''),
+  );
   // patterns.test.ts looks at the samples, which visitors never see.
   expect([...known, ...PATTERNS]).toEqual(expect.arrayContaining(Object.keys(routing.pathnames)));
 });

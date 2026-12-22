@@ -110,3 +110,16 @@
   color: var(--rp-colour-success);
   font-weight: 700;
 }
+
+/* Here because nearly all of them stand in forms, and a file more is a request more. */
+.textButton {
+  min-height: var(--rp-space-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rp-colour-link);
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

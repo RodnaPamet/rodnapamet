@@ -1,0 +1,93 @@
+import { expect, type Page, type Request } from '@playwright/test';
+import { open, PAGES, test } from './site.ts';
+import { obstacles } from './tools.ts';
+
+const EMAIL = 'rada@example.com';
+const WORDS = 'три сини чаши';
+
+/** Answers in the place of our server, which has no database here, and keeps what it was asked. */
+async function answer(page: Page, method: string, path: string, status: number, body: object = {}) {
+  const asked: Request[] = [];
+  await page.route(`/api/v1${path}`, async (route, request) => {
+    if (request.method() !== method) return route.fallback();
+    asked.push(request);
+    return route.fulfill({ status, json: body });
+  });
+  return asked;
+}
+
+const form = (page: Page, name: string) => page.getByRole('form', { name });
+
+test('somebody signs up, follows the letter, and ends what is open elsewhere', async ({ page }) => {
+  const wishes = await answer(page, 'POST', '/sign-ups', 202);
+  await open(page, PAGES.home.bg);
+  const signUp = form(page, 'Бъди');
+  await signUp.getByLabel('Имейл').fill(EMAIL);
+  await signUp.getByLabel('Тайна дума', { exact: true }).fill(WORDS);
+  await signUp.getByLabel('Повтори тайната дума').fill(WORDS);
+  await signUp.getByRole('button', { name: 'Напред' }).click();
+  await expect(page.getByRole('main')).toContainText(`Писмото пътува към ${EMAIL}`);
+  expect(wishes[0]?.postDataJSON()).toMatchObject({ email: EMAIL, language: 'bg' });
+  expect(await obstacles(page)).toEqual([]);
+
+  const proofs = await answer(page, 'POST', '/sign-ups/confirmations', 201);
+  await open(page, PAGES.confirm.bg);
+  const confirm = form(page, 'Потвърди адреса си');
+  await confirm.getByLabel('Тайна дума').fill(WORDS);
+  await confirm.getByRole('button').click();
+  await expect(page).toHaveURL(PAGES.profile.bg);
+  expect(proofs[0]?.postDataJSON()).toEqual({ token: 'a'.repeat(64), password: WORDS });
+
+  const ended = await answer(page, 'DELETE', '/sessions/*', 200);
+  await page.getByRole('button', { name: 'Затвори: Safari, iPhone' }).click();
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1);
+  expect(ended).toHaveLength(1);
+  expect(await obstacles(page)).toEqual([]);
+
+  // Nobody who comes next to this browser gets back to the used link.
+  await page.goBack();
+  await expect(page).not.toHaveURL(/#/u);
+});
+
+test('the menu leads to the profile while somebody is signed in', async ({ page, isMobile }) => {
+  await answer(page, 'POST', '/sessions', 201);
+  await answer(page, 'DELETE', '/sessions/current', 200);
+  const top = page.getByRole('banner');
+  const inMenu = async (press: () => Promise<void>) => {
+    if (isMobile) await top.locator('summary').click();
+    await press();
+  };
+
+  await open(page, PAGES.home.en);
+  const signIn = form(page, 'Sign in');
+  await signIn.getByLabel('E-mail').fill(EMAIL);
+  await signIn.getByLabel('Password').fill(WORDS);
+  await signIn.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(PAGES.profile.en);
+
+  await open(page, PAGES.creed.en);
+  await inMenu(() => top.getByRole('link', { name: 'Profile' }).click());
+  await expect(page).toHaveURL(PAGES.profile.en);
+  await inMenu(() => top.getByRole('button', { name: 'Sign out' }).click());
+  await expect(page).toHaveURL(PAGES.home.en);
+  await inMenu(() => expect(top.getByRole('link', { name: 'Sign in' })).toBeVisible());
+});
+
+test('a wrong password is explained, and stays to be corrected', async ({ page }) => {
+  await answer(page, 'POST', '/sessions', 401);
+  await open(page, PAGES.home.bg);
+  const signIn = form(page, 'Вход');
+  await signIn.getByLabel('Имейл').fill(EMAIL);
+  await signIn.getByLabel('Тайна дума').fill(WORDS);
+  await signIn.getByLabel('Тайна дума').press('Enter');
+  await expect(signIn.getByRole('alert')).toContainText('не са верни');
+  await expect(signIn.getByLabel('Тайна дума')).toHaveValue(WORDS);
+  expect(await obstacles(page)).toEqual([]);
+});
+
+test('a page for a letter that is opened without its link has no obstacles', async ({ page }) => {
+  await open(page, '/nova-tayna-duma');
+  await expect(page.getByRole('alert').filter({ hasText: 'връзката' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('form')).toHaveCount(0);
+  expect(await obstacles(page)).toEqual([]);
+});

@@ -28,8 +28,9 @@ export default function Page() {
       <Parchment>
         <Lead strong>{t('only')}</Lead>
         <Lead>{t.rich('contact', { link: (text) => <a href={contact}>{text}</a> })}</Lead>
+        <Lead>{t('account')}</Lead>
+        <Lead>{t('devices')}</Lead>
         <Lead>{t('counting')}</Lead>
-        <Lead>{t('later')}</Lead>
         <Lead>{t('cookies')}</Lead>
         <Lead>{t('network')}</Lead>
       </Parchment>

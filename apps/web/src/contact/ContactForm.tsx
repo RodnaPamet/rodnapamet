@@ -3,21 +3,14 @@
 import type { ContactMessage } from '@rodnapamet/contracts';
 import { containsEgn } from '@rodnapamet/domain';
 import { Alert, FormColumn, RibbonButton, TextArea, TextField } from '@rodnapamet/ui';
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ComponentRef,
-  type SyntheticEvent,
-} from 'react';
+import { useState, type SyntheticEvent } from 'react';
+import { ask } from '../forms/ask.ts';
+import { Done } from '../forms/Done.tsx';
+import { useFirstMistake, useSameId, useWorks } from '../forms/hooks.ts';
 
 const FIELDS = ['name', 'email', 'text'] as const;
 type Field = (typeof FIELDS)[number];
 type Wrong = Partial<Record<Field, string>>;
-
-/** What became of a message. */
-type Outcome = 'sent' | 'tooMany' | 'failed' | readonly Field[];
 
 interface Texts extends Record<Field | 'sent' | 'tooMany' | 'failed', string> {
   readonly title: string;
@@ -27,8 +20,6 @@ interface Texts extends Record<Field | 'sent' | 'tooMany' | 'failed', string> {
   readonly sending: string;
   readonly wrong: Readonly<Record<Field | 'egn', string>>;
 }
-
-const never = () => () => undefined;
 
 /**
  * Writes to us without leaving the page. What somebody wrote stays in the fields until we have it.
@@ -45,24 +36,13 @@ export function ContactForm({
   readonly limits: Readonly<Record<Field, number>>;
   readonly texts: Texts;
 }) {
-  const works = useSyncExternalStore(
-    never,
-    () => true,
-    () => false,
-  );
+  const works = useWorks();
   const [state, setState] = useState<'writing' | 'sending' | 'sent' | 'tooMany' | 'failed'>(
     'writing',
   );
   const [wrong, setWrong] = useState<Wrong>({});
-  const form = useRef<ComponentRef<'form'>>(null);
-  const attempt = useRef({ id: '', written: '' });
-
-  // Brings whoever can not see the page to the first mistake, together with its explanation.
-  useLayoutEffect(() => {
-    const first = FIELDS.find((field) => wrong[field]);
-    const field = first && form.current?.elements.namedItem(first);
-    if (field instanceof HTMLElement) field.focus();
-  }, [wrong]);
+  const form = useFirstMistake(FIELDS, wrong);
+  const idOf = useSameId();
 
   const submit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -85,25 +65,19 @@ export function ContactForm({
     }
 
     setState('sending');
-    // The same words sent again are the same message, in case only the answer was lost.
-    const written = JSON.stringify(message);
-    if (attempt.current.written !== written) attempt.current = { id: crypto.randomUUID(), written };
-    const outcome = await send(to, { ...message, id: attempt.current.id });
-    if (typeof outcome === 'string') {
-      setState(outcome);
+    const answer = await ask('POST', to, { ...message, id: idOf(message) });
+    if (answer.outcome === 'done') {
+      setState('sent');
+    } else if (answer.outcome === 'wrong') {
+      const known = FIELDS.filter((field) => answer.fields.includes(field));
+      setWrong(Object.fromEntries(known.map((field) => [field, texts.wrong[field]])));
+      setState(known.length > 0 ? 'writing' : 'failed');
     } else {
-      setState('writing');
-      setWrong(Object.fromEntries(outcome.map((field) => [field, texts.wrong[field]])));
+      setState(answer.outcome === 'tooMany' ? 'tooMany' : 'failed');
     }
   };
 
-  if (state === 'sent') {
-    return (
-      <div tabIndex={-1} ref={(place) => place?.focus()}>
-        <Alert tone="success">{texts.sent}</Alert>
-      </div>
-    );
-  }
+  if (state === 'sent') return <Done>{texts.sent}</Done>;
   // While a message is on its way the fields stay open, or whoever uses the keyboard loses the place.
   return (
     <FormColumn
@@ -147,22 +121,4 @@ export function ContactForm({
       </RibbonButton>
     </FormColumn>
   );
-}
-
-async function send(to: string, message: ContactMessage): Promise<Outcome> {
-  try {
-    const response = await fetch(to, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(message),
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (response.ok) return 'sent';
-    if (response.status === 429) return 'tooMany';
-    const { error } = (await response.json()) as { error?: { fields?: readonly string[] } };
-    const wrong = FIELDS.filter((field) => error?.fields?.includes(`body.${field}`));
-    return wrong.length > 0 ? wrong : 'failed';
-  } catch {
-    return 'failed';
-  }
 }
