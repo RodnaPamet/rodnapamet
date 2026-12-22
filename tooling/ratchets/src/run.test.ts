@@ -30,6 +30,7 @@ beforeEach(() => {
   git('init', '--quiet', '--initial-branch=main');
   git('config', 'user.name', 'Test');
   git('config', 'user.email', 'test@example.invalid');
+  git('config', 'commit.gpgsign', 'false');
   commit(BASELINE, '{ "allowed": 0 }');
   git('switch', '--quiet', '--create', 'work');
 });
@@ -38,9 +39,13 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-function commit(file: string, text: string): void {
+function write(file: string, text: string): void {
   mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
   writeFileSync(path.join(root, file), text);
+}
+
+function commit(file: string, text: string): void {
+  write(file, text);
   git('add', '-A');
   git('commit', '--quiet', '--message', file);
 }
@@ -104,7 +109,7 @@ describe('runRatchets', () => {
 describe('command line', () => {
   it('ends with a non-zero exit code and one line per rule', () => {
     for (const { id } of RULES) {
-      commit(`tooling/ratchets/baselines/${id}.json`, '{ "allowed": 0, "pending": "9.9" }');
+      write(`tooling/ratchets/baselines/${id}.json`, '{ "allowed": 0, "pending": "9.9" }');
     }
     commit('src/a.ts', 'let x: any;');
     const result = spawnSync(process.execPath, [path.join(import.meta.dirname, 'cli.ts')], {

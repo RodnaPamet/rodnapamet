@@ -14,6 +14,7 @@ beforeEach(() => {
   git('init', '--quiet', '--initial-branch=main');
   git('config', 'user.name', 'Test');
   git('config', 'user.email', 'test@example.invalid');
+  git('config', 'commit.gpgsign', 'false');
   commit('first');
 });
 

@@ -65,6 +65,7 @@ describe('the search for changed limits', () => {
     git('init', '--quiet', '--initial-branch=main');
     git('config', 'user.name', 'Test');
     git('config', 'user.email', 'test@example.invalid');
+    git('config', 'commit.gpgsign', 'false');
     commit('README.md');
     git('switch', '--quiet', '--create', 'work');
   });
