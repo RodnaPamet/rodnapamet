@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { CODE_MINUTES } from '@rodnapamet/domain';
+import { accessibilityProblems } from '@rodnapamet/ui/testing';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { show } from '../../tests/show.tsx';
@@ -23,7 +24,9 @@ const answer = (status: number, body: object = {}) => {
   answers.mockResolvedValueOnce(Response.json(body, { status }));
 };
 const sent = () =>
-  answers.mock.calls.map(([to, how]) => [to, JSON.parse(how?.body as string)] as const);
+  answers.mock.calls.map(
+    ([to, how]) => [to, JSON.parse(how?.body as string) as Record<string, unknown>] as const,
+  );
 const number = () => screen.getByLabelText<HTMLInputElement>('Мобилен телефон');
 const code = () => screen.getByLabelText<HTMLInputElement>('Код от съобщението');
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
@@ -170,6 +173,80 @@ describe('a code', () => {
     say(code(), '012345');
     expect((await screen.findByRole('alert')).textContent).toMatch(reason);
     expect(assign).not.toHaveBeenCalled();
+  });
+});
+
+describe('a number that may have gone to somebody else', () => {
+  const WHOSE = { error: { fields: ['body.isMine'] } };
+  const MINE = 'Да, моят е';
+  const OTHER = 'Не, искам нов профил';
+  /** Types the code, and waits for the question. */
+  const beAsked = async () => {
+    await callFor();
+    answer(400, WHOSE);
+    say(code(), '012345');
+    return screen.findByText(/Твой ли е този профил/u);
+  };
+  const answersGiven = () =>
+    sent()
+      .slice(1)
+      .map(([, { isMine }]) => isMine);
+
+  it('is asked about, and nothing is answered by pressing the same key again', async () => {
+    const question = await beAsked();
+    expect(document.activeElement?.contains(question)).toBe(true);
+    expect(document.activeElement?.tagName).toBe('DIV');
+    expect(await accessibilityProblems(document.body)).toEqual([]);
+
+    answer(400, WHOSE);
+    fireEvent.submit(screen.getByRole('form'));
+    await waitFor(() => {
+      expect(answersGiven()).toEqual([undefined, undefined]);
+    });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it.each([
+    [MINE, true],
+    [OTHER, false],
+  ])('leads to a profile after the answer "%s"', async (name, isMine) => {
+    await beAsked();
+    answer(201);
+    press(name);
+    expect(screen.getAllByRole('button').map((each) => each.textContent)).toContain('Един момент…');
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledWith('/moyat-profil');
+    });
+    expect(sent().at(-1)?.[1]).toMatchObject({ code: '012345', isMine });
+  });
+
+  it('is confirmed after signing in with the address of the profile', async () => {
+    await beAsked();
+    answer(401);
+    press(MINE);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Този профил има и имейл/u);
+    expect(screen.getAllByRole('link').at(-1)?.getAttribute('href')).toBe('/#Login');
+    expect(screen.getByRole('button', { name: OTHER })).toBeDefined();
+  });
+
+  it('needs our team if nobody could come into the old profile without it', async () => {
+    await beAsked();
+    answer(400, WHOSE);
+    press(OTHER);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Пиши ни на dom@/u);
+  });
+
+  it('can be asked about with a wrong code or a new one too', async () => {
+    await beAsked();
+    answer(400, { error: { fields: ['body.code'] } });
+    press(OTHER);
+    await screen.findByText(/Кодът не е верен/u);
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    answer(202);
+    press('Изпрати ми нов код');
+    await screen.findByText(/Изпратихме ти нов код/u);
+    expect(screen.queryByText(/Твой ли е/u)).toBeNull();
   });
 });
 

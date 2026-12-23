@@ -356,6 +356,9 @@
                     "maxLength": 20,
                     "pattern": "^\\d{6}$"
                   },
+                  "isMine": {
+                    "type": "boolean"
+                  },
                   "device": {
                     "type": "string",
                     "maxLength": 100,
@@ -696,6 +699,9 @@
                     "type": "string",
                     "maxLength": 20,
                     "pattern": "^\\d{6}$"
+                  },
+                  "isMine": {
+                    "type": "boolean"
                   }
                 },
                 "required": ["id", "code"]

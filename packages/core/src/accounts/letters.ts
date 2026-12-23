@@ -52,6 +52,9 @@ export const LETTER_PAGES = {
   },
 } as const;
 
+/** What we write when there is nothing to take back. */
+const OVER = { email: 'addressReturned', phone: 'numberGone' } as const;
+
 const DAY = 86_400_000;
 /** To one address in one day, whoever asks for them. */
 const MOST_LETTERS = 10;
@@ -165,7 +168,8 @@ export async function sendContactCode(id: string, tools: LetterTools): Promise<v
 
 /**
  * Tells members at the address that they had before that something has changed, in case it was somebody
- * else. From there they can take the account back, unless this is the news that it was taken back.
+ * else. From there they can take the account back, unless this is the news that it was taken back, or
+ * that somebody else has their number now.
  */
 export async function tellOfNewContact(id: string, tools: LetterTools): Promise<void> {
   const { database, clock } = tools;
@@ -182,7 +186,7 @@ export async function tellOfNewContact(id: string, tools: LetterTools): Promise<
     id: `${id}.letter`,
     to: email,
     language: member.language,
-    kind: isOver ? 'addressReturned' : `${changed}Changed`,
+    kind: isOver ? OVER[changed] : `${changed}Changed`,
   });
   await database.withSystem('Note that a former address knows of a change', (tx) =>
     tx.formerContact.updateMany({ where: { id }, data: { writtenAt: clock.now() } }),

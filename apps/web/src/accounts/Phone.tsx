@@ -16,6 +16,7 @@ export function Phone({ children }: { readonly children: ReactNode }) {
     function link(text: ReactNode) {
       return <a href={href}>{text}</a>;
     };
+  const door = to(`${addressOf('/', locale)}#Login`);
   const failed = t('failed', { email: OUR_EMAIL });
 
   return (
@@ -42,17 +43,23 @@ export function Phone({ children }: { readonly children: ReactNode }) {
           sending: t('sending'),
           done: t.rich('signIn.done', { profile: to(profile) }),
           refused: {
-            notYou: failed,
+            notYou: t.rich('phone.useEmail', { door, email: OUR_EMAIL }),
             gone: t('phone.gone'),
             taken: t('phone.taken', { days: TAKE_BACK_DAYS, email: OUR_EMAIL }),
             tooMany: t('phone.tooMany', { email: OUR_EMAIL }),
             failed,
           },
           wrong: { contact: t('wrong.phone'), code: t('wrong.code') },
+          whose: {
+            question: t('phone.whose'),
+            mine: t('phone.mine'),
+            other: t('phone.notMine'),
+            stuck: t('phone.stuck', { email: OUR_EMAIL }),
+          },
         }}
       >
         {children}
-        <p>{t.rich('phone.haveEmail', { door: to(`${addressOf('/', locale)}#Login`) })}</p>
+        <p>{t.rich('phone.haveEmail', { door })}</p>
       </CodeForm>
     </>
   );

@@ -23,11 +23,16 @@ const linkToken = z.string().regex(/^[\w-]{64}$/u);
 const visitCode = z.string().min(1).max(2000);
 /** What the telephone is called, for the list of devices. */
 const device = line(100);
+/**
+ * Whether the account with this number is theirs. It is asked for, as a mistake in this field, if nobody
+ * has signed in with the number for long: it may have gone to somebody else meanwhile.
+ */
+const isMine = z.boolean().optional();
 
 /*
  * No answer here tells whether an address or a telephone has an account. The first two always say the
  * same, and the rest is in a letter to that address. A code opens an account if there is none, so with
- * telephones there is nothing to tell.
+ * telephones there is nothing to tell, except to whoever has the code.
  */
 
 export const signUp = defineContract({
@@ -96,7 +101,7 @@ export const signInWithCode = defineContract({
   method: 'POST',
   path: '/api/v1/phone-codes/confirmations',
   summary: 'Signs this browser in with the code, and opens an account if the number has none',
-  body: z.object({ id, code: shortCode() }),
+  body: z.object({ id, code: shortCode(), isMine }),
   response: done,
   status: 201,
 });
@@ -105,7 +110,7 @@ export const signInWithCodeInApp = defineContract({
   method: 'POST',
   path: '/api/v1/app-sessions/with-code',
   summary: 'Signs a telephone in with the code, and opens an account if the number has none',
-  body: z.object({ id, code: shortCode(), device }),
+  body: z.object({ id, code: shortCode(), isMine, device }),
   response: z.object({ token: z.string() }),
   status: 201,
 });

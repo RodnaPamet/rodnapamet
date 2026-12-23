@@ -50,6 +50,10 @@
       "subject": "Your address no longer belongs to an account",
       "text": "Hello!\n\nThis address no longer opens an account at RodnaPamet. The account to which it was added has its earlier address again.\n\nIf that account is yours and you did not want this, answer this letter and we will help you.\n\nRodnaPamet\n"
     },
+    "numberGone": {
+      "subject": "Your number is no longer with your profile",
+      "text": "Hello!\n\nNobody has signed in to your profile at RodnaPamet for a long time with the phone number that stands in it. Just now somebody else received a code on this number and said that the profile is not theirs. So we have removed the number from your profile. Nothing else in it has changed, and we have not shown it to anybody.\n\nYou can sign in with this e-mail address, as before:\n{home}\n\nIf the number is still yours, answer this letter and we will help you.\n\nRodnaPamet\n"
+    },
     "takeBack": {
       "subject": "A new password",
       "text": "Hello!\n\nSomebody, probably you, wants a new password for your account at RodnaPamet. Choose it here:\n\n{link}\n\nThe link works for one hour, and only once.\n\nPlease note: in the last {days} days the e-mail address or the telephone of the account was changed. The new password undoes that too. Your account becomes what it was before the change, and you have to sign in again on all your devices.\n\nIf you wanted the change and want to keep it, do not follow the link. Answer this letter instead.\n\nRodnaPamet\n"

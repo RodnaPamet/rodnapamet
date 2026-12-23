@@ -27,8 +27,11 @@ afterEach(() => {
 });
 
 function git(...args: string[]): string {
-  const identity = ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid'];
-  return execFileSync('git', [...identity, ...args], { cwd: root, encoding: 'utf8' });
+  const identity = ['user.name=Test', 'user.email=test@example.invalid', 'commit.gpgsign=false'];
+  return execFileSync('git', [...identity.flatMap((each) => ['-c', each]), ...args], {
+    cwd: root,
+    encoding: 'utf8',
+  });
 }
 
 function write(file: string, text: string): void {
