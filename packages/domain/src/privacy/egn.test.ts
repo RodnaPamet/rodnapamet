@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { containsEgn, isValidEgn } from './egn.ts';
 
@@ -20,16 +20,16 @@ const birth = fc.record({
 });
 
 describe('isValidEgn', () => {
-  it('accepts every well-formed number in all three centuries', () => {
-    fc.assert(
+  it('accepts every well-formed number in all three centuries', async () => {
+    await fc.assert(
       fc.property(birth, ({ year, month, day, serial }) => {
         expect(isValidEgn(makeEgn(year, month, day, serial))).toBe(true);
       }),
     );
   });
 
-  it('rejects a number with a wrong check digit', () => {
-    fc.assert(
+  it('rejects a number with a wrong check digit', async () => {
+    await fc.assert(
       fc.property(birth, fc.integer({ min: 1, max: 9 }), ({ year, month, day, serial }, shift) => {
         const egn = makeEgn(year, month, day, serial);
         const wrong = egn.slice(0, 9) + String((Number(egn.charAt(9)) + shift) % 10);
