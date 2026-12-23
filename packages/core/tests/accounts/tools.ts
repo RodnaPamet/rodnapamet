@@ -1,9 +1,12 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { Refusal } from '@rodnapamet/contracts';
 import type { Contact } from '@rodnapamet/db';
 import { testDatabase } from '@rodnapamet/db/testing';
 import {
   accountOf,
   changeContact,
+  confirmApp,
+  finishSignIn,
   goToProvider,
   openAccount,
   recognise,
@@ -11,6 +14,7 @@ import {
   signIn,
   signInWithCode,
   signInWithProvider,
+  startApp,
   wishForAccount,
   wishForCode,
   wishForContact,
@@ -22,12 +26,19 @@ import {
   sendContactCode,
   sendIdentityCode,
   tellOfNewContact,
+  tellOfSecondStep,
 } from '../../src/accounts/letters.ts';
-import { sendPhoneCode, textContactCode, textOfNewContact } from '../../src/accounts/texts.ts';
+import {
+  sendPhoneCode,
+  textContactCode,
+  textOfNewContact,
+  textOfSecondStep,
+} from '../../src/accounts/texts.ts';
 import { openProviders } from '../../src/providers.ts';
 import {
   memoryPost,
   memorySms,
+  shownByApp,
   testClock,
   testProviders,
   type Said,
@@ -42,6 +53,8 @@ export const PHONE: Device = { kind: 'app', name: 'iPhone' };
 export const NUMBER = '+359881234567';
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
+/** For so long an app shows the same code. */
+export const HALF_MINUTE = 30_000;
 
 interface Session {
   readonly token: string;
@@ -62,6 +75,7 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
     clock,
     providers: openProviders({ keys, fetch, clock, returnTo: `${SITE}/returns` }),
     linkSecret: randomBytes(16).toString('hex'),
+    secondStepKeys: [randomBytes(16).toString('hex')] as const,
     siteUrl: SITE,
     teamMailbox: 'team@example.org',
   };
@@ -142,6 +156,19 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
     const { email, phone } = await accountOf(await signedIn(session), tools);
     return { email, phone };
   };
+  /** What an app shows now into which somebody has typed this key. */
+  const shownFor = (key: string) => shownByApp(key, clock.now());
+  /** Turns the second step on with an app on a telephone. The app shows another code after that. */
+  const addApp = async (session: Session) => {
+    const who = await signedIn(session);
+    const { key } = await startApp(who, tools);
+    const app = () => shownFor(key);
+    const { recoveryCodes } = await confirmApp(who, app(), tools);
+    clock.advance(HALF_MINUTE);
+    return { app, recoveryCodes };
+  };
+  const finish = (id: string, code: string, device = BROWSER) =>
+    finishSignIn({ id, code }, device, tools);
   /** What the worker does after each change. Answers with the letters and messages that go out. */
   const notices = async () => {
     const before = { letters: post.letters.length, messages: sms.messages.length };
@@ -151,6 +178,13 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
     for (const { id } of rows) {
       await tellOfNewContact(id, tools);
       await textOfNewContact(id, tools);
+    }
+    const news = await database.admin.query<{ id: string }>(
+      'SELECT id FROM account_notice WHERE told_at IS NULL ORDER BY created_at',
+    );
+    for (const { id } of news.rows) {
+      await tellOfSecondStep(id, tools);
+      await textOfSecondStep(id, tools);
     }
     return {
       letters: post.letters.slice(before.letters).map(({ to, subject }) => ({ to, subject })),
@@ -178,6 +212,9 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
     change,
     takeBack,
     contacts,
+    shownFor,
+    addApp,
+    finish,
     notices,
     whoHas,
   };
@@ -195,8 +232,20 @@ export async function count(
     | 'outside_identity'
     | 'identity_code'
     | 'contact_code'
-    | 'former_contact',
+    | 'former_contact'
+    | 'authenticator'
+    | 'recovery_code'
+    | 'half_session'
+    | 'account_notice',
 ): Promise<number> {
   const { rows } = await database.admin.query<{ count: string }>(`SELECT count(*) FROM ${table}`);
   return Number(rows[0]?.count);
+}
+
+/** Under which name the site waits for the second step of whoever has just shown the first one. */
+export async function halfOf(entering: Promise<unknown>): Promise<string> {
+  const refusal: unknown = await entering.catch((error: unknown) => error);
+  const id = refusal instanceof Refusal ? refusal.details.secondStep?.id : undefined;
+  if (id === undefined) throw new Error('Nobody asked for a second step.', { cause: refusal });
+  return id;
 }

@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { patronymicOf } from '../names/forms.ts';
 import { syntheticFamily, type SyntheticFamily, type SyntheticPerson } from './families.ts';
@@ -13,8 +13,8 @@ const options = fc.record({
  * Checks a statement for many families. Together they have hundreds of thousands of people, so a check
  * collects what is wrong and calls expect once: a call for each person takes most of the time.
  */
-function holds(check: (family: Indexed) => void): void {
-  fc.assert(
+function holds(check: (family: Indexed) => void): Promise<void> {
+  return fc.assert(
     fc.property(options, (given) => {
       check(index(syntheticFamily({ ...given, today: TODAY })));
     }),
@@ -54,8 +54,8 @@ describe('syntheticFamily', () => {
     expect(() => syntheticFamily({ seed: 1, generations })).toThrow('5 to 10 generations');
   });
 
-  it('has as many generations as asked', () => {
-    fc.assert(
+  it('has as many generations as asked', async () => {
+    await fc.assert(
       fc.property(options, (given) => {
         const family = index(syntheticFamily(given));
         const depth = (id: string): number =>
@@ -69,8 +69,8 @@ describe('syntheticFamily', () => {
     );
   });
 
-  it('has parents who were alive and of an age to have children', () => {
-    holds((family) => {
+  it('has parents who were alive and of an age to have children', async () => {
+    await holds((family) => {
       const wrong = family.parents.filter(({ child, parent, kind }) => {
         const [young, old] = [family.person(child), family.person(parent)];
         const age = young.born - old.born;
@@ -81,8 +81,8 @@ describe('syntheticFamily', () => {
     });
   });
 
-  it('has couples of living adults, and nobody in the future', () => {
-    holds((family) => {
+  it('has couples of living adults, and nobody in the future', async () => {
+    await holds((family) => {
       const early = family.unions.filter(({ wife, husband, from }) =>
         [family.person(wife), family.person(husband)].some(
           ({ born, died = TODAY }) => from - born < 18 || died < from,
@@ -94,15 +94,15 @@ describe('syntheticFamily', () => {
     });
   });
 
-  it('has both living and dead people', () => {
-    holds(({ people }) => {
+  it('has both living and dead people', async () => {
+    await holds(({ people }) => {
       expect(people.some(({ died }) => died === undefined)).toBe(true);
       expect(people.some(({ died }) => died !== undefined)).toBe(true);
     });
   });
 
-  it('has a second marriage, an unknown father, an adoption and cousins who married', () => {
-    holds((family) => {
+  it('has a second marriage, an unknown father, an adoption and cousins who married', async () => {
+    await holds((family) => {
       const husbands = family.unions.map(({ husband }) => husband);
       expect(new Set(husbands).size).toBeLessThan(husbands.length);
       expect(family.people.some(({ id }) => family.birthParents(id).length === 1)).toBe(true);
@@ -117,8 +117,8 @@ describe('syntheticFamily', () => {
     });
   });
 
-  it('never marries brothers to sisters', () => {
-    holds((family) => {
+  it('never marries brothers to sisters', async () => {
+    await holds((family) => {
       for (const { wife, husband } of family.unions) {
         const shared = family
           .birthParents(wife)
@@ -128,12 +128,12 @@ describe('syntheticFamily', () => {
     });
   });
 
-  it('names people the Bulgarian way', () => {
+  it('names people the Bulgarian way', async () => {
     const names = {
       female: /^(?:Примерова|Измислева|Несъществувалска|Образцина|Никойович)$/u,
       male: /^(?:Примеров|Измислев|Несъществувалски|Образцин|Никойович)$/u,
     };
-    holds((family) => {
+    await holds((family) => {
       // One comparison per family: one per person takes too long on a busy computer.
       const given = family.people.map(({ id, patronymic }) => ({ id, patronymic }));
       const expected = family.people.map(({ id, sex, patronymic }) => {

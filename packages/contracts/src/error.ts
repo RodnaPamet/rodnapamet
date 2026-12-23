@@ -7,6 +7,8 @@ export const ERROR_CODES = {
   unauthenticated: 401,
   /** Signed in, but too long ago for this. */
   sign_in_again: 401,
+  /** One thing was right, and this member shows two. */
+  second_step: 401,
   forbidden: 403,
   not_found: 404,
   conflict: 409,
@@ -24,6 +26,7 @@ const EXPLANATIONS: Record<ErrorCode, string> = {
   bad_request: 'The request does not match its contract.',
   unauthenticated: 'Sign in first.',
   sign_in_again: 'Sign in again first. This needs a session that has just begun.',
+  second_step: 'Send a code from the authenticator app, or a recovery code, with this id.',
   forbidden: 'This account may not do that.',
   not_found: 'There is nothing here, or nothing that you may see.',
   conflict: 'Something else happened to this in the meantime.',
@@ -44,6 +47,8 @@ export const errorBody = z.object({
     fields: z.array(z.string()).optional(),
     /** What to find out first. Our clients do it by themselves: see task.ts. */
     task: z.object({ challenge: z.string(), zeros: z.number().int() }).optional(),
+    /** What the code from the app is for: see second-step.ts. */
+    secondStep: z.object({ id: z.uuid() }).optional(),
   }),
 });
 
@@ -54,6 +59,7 @@ export interface Details {
   /** Seconds after which it makes sense to ask again. */
   readonly retryAfter?: number;
   readonly task?: Task;
+  readonly secondStep?: { readonly id: string };
 }
 
 /** A request that is refused, thrown by whoever notices. Everything else that is thrown is "internal". */
@@ -73,7 +79,7 @@ export class Refusal extends Error {
   }
 
   toBody(requestId: string): ErrorBody {
-    const { fields, task } = this.details;
+    const { fields, task, secondStep } = this.details;
     return {
       error: {
         code: this.code,
@@ -81,6 +87,7 @@ export class Refusal extends Error {
         requestId,
         ...(fields && { fields: [...fields] }),
         ...(task && { task }),
+        ...(secondStep && { secondStep }),
       },
     };
   }

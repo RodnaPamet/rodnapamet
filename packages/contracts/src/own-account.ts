@@ -22,6 +22,10 @@ export const getAccount = defineContract({
     hasPassword: z.boolean(),
     /** Until when you may change them. Null if you have to sign in again first. */
     canChangeUntil: z.iso.datetime().nullable(),
+    /** Null if one thing is enough to sign in. Otherwise a code from an app is asked for as well. */
+    secondStep: z
+      .object({ since: z.iso.datetime(), recoveryCodesLeft: z.number().int() })
+      .nullable(),
   }),
 });
 

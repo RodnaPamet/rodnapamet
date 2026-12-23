@@ -106,6 +106,17 @@ describe('an answer', () => {
     });
   });
 
+  it('that asks for the second step says which one', async () => {
+    const secondStep = { id: '0f4ab1ad-6a7b-4f3b-9d0f-0a7f1e5f2c11' };
+    const answer = Response.json(new Refusal('second_step', { secondStep }).toBody('r-1'), {
+      status: 401,
+    });
+    await expect(answered(answer)).rejects.toMatchObject({
+      code: 'second_step',
+      details: { secondStep },
+    });
+  });
+
   it('that asks for a task first is followed by the same request with the answer', async () => {
     const task = { challenge: 'c'.repeat(39), zeros: 4 };
     const asks = () =>

@@ -53,6 +53,12 @@ it('takes a new password only if it is long enough', () => {
 });
 
 it('says of an account no more than its owner needs', () => {
-  const account = { email: null, phone: '+359881234567', hasPassword: false, canChangeUntil: null };
+  const account = {
+    email: null,
+    phone: '+359881234567',
+    hasPassword: false,
+    canChangeUntil: null,
+    secondStep: { since: '2027-03-01T08:00:00.000Z', recoveryCodesLeft: 9 },
+  };
   expect(getAccount.response.parse({ ...account, id: ID })).toEqual(account);
 });

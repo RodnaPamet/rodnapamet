@@ -7,7 +7,9 @@ export {
   removeContact,
   wishForContact,
 } from './own-account.ts';
+export { confirmApp, removeApp, renewRecoveryCodes, startApp } from './own-second-step.ts';
 export { signInWithCode, wishForCode } from './phone-code.ts';
+export { finishSignIn, type SecondStepTools } from './second-step.ts';
 export {
   endOtherSessions,
   endSession,

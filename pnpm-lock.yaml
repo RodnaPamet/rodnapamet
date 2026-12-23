@@ -46,8 +46,8 @@ catalogs:
       specifier: 4.14.1
       version: 4.14.1
     fast-check:
-      specifier: 4.11.1
-      version: 4.11.1
+      specifier: 5.0.1
+      version: 5.0.1
     jsdom:
       specifier: 31.3.0
       version: 31.3.0
@@ -267,6 +267,9 @@ importers:
       nodemailer:
         specifier: 10.6.8
         version: 10.6.8
+      uqr:
+        specifier: 0.1.3
+        version: 0.1.3
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -279,7 +282,7 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       fast-check:
         specifier: 'catalog:'
-        version: 4.11.1
+        version: 5.0.1
       postal-mime:
         specifier: 4.2.1
         version: 4.2.1
@@ -349,7 +352,7 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       fast-check:
         specifier: 'catalog:'
-        version: 4.11.1
+        version: 5.0.1
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -2605,9 +2608,9 @@ packages:
     resolution: {integrity: sha512-h5+1OzzfCC3Ef7VbtKdcv7zsstUQwUDlYpUTvjeUsJAssPgLn7QzbboPtL5ro04Mq0rPOsMzl7q5hIbRs2wD1A==}
     engines: {node: '>=8.0.0'}
 
-  fast-check@4.11.1:
-    resolution: {integrity: sha512-Kj5b8mS4aSm19XLX0jMewF+uixh57G8Uw2kE5vhjXETUuJzAQ6r3j3c3intUplKjbw4q8nq9UkBHeSHw4gw5tA==}
-    engines: {node: '>=12.17.0'}
+  fast-check@5.0.1:
+    resolution: {integrity: sha512-QhqzI5HwDBlYie0+RelgFvb/M8vadSaq23nAGsVU8KDYrVAog+2xMJ7OOLLhQEsCR4hjQ+UMSNMXaBBnKjZ7fA==}
+    engines: {node: '>=22.12.0'}
 
   fast-decode-uri-component@1.0.1:
     resolution: {integrity: sha512-WKgKWg5eUxvRZGwW8FvfbaH7AXSh2cL+3j5fMGzUMCxWBJ3dV3a7Wz8y2f/uQ0e3B6WmodD3oS54jTQ9HVTIIg==}
@@ -3602,6 +3605,9 @@ packages:
     hasBin: true
     peerDependencies:
       browserslist: '>= 4.21.0'
+
+  uqr@0.1.3:
+    resolution: {integrity: sha512-0rjE8iEJe4YmT9TOhwsZtqCMRLc5DXZUI2UEYUUg63ikBkqqE5EYWaI0etFe/5KUcmcYwLih2RND1kq+hrUJXA==}
 
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
@@ -5923,7 +5929,7 @@ snapshots:
     dependencies:
       pure-rand: 6.1.0
 
-  fast-check@4.11.1:
+  fast-check@5.0.1:
     dependencies:
       pure-rand: 8.4.2
 
@@ -6841,6 +6847,8 @@ snapshots:
       browserslist: 4.29.6
       escalade: 3.2.0
       picocolors: 1.1.1
+
+  uqr@0.1.3: {}
 
   uri-js@4.4.1:
     dependencies:

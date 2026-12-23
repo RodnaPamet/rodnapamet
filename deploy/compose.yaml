@@ -46,6 +46,7 @@ services:
       <<: *databases
       RATE_LIMIT_SECRET: ${RATE_LIMIT_SECRET:?}
       LINK_SECRET: ${LINK_SECRET:?}
+      SECOND_STEP_KEYS: ${SECOND_STEP_KEYS:?}
       SITE_URL: https://site.invalid
       STAGING_PASSWORD: ${STAGING_PASSWORD:?}
     tmpfs: /srv/apps/web/.next/cache:uid=1000

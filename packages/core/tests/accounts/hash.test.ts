@@ -1,5 +1,5 @@
-import { expect, it } from 'vitest';
-import { hashPassword, isPassword } from '../../src/accounts/hash.ts';
+import { describe, expect, it } from 'vitest';
+import { hashPassword, hashTogether, isPassword, whichIs } from '../../src/accounts/hash.ts';
 
 const PASSWORD = 'три синджира роби';
 
@@ -44,4 +44,28 @@ it('does not guess what a hash of somebody else means', async () => {
   await expect(isPassword(PASSWORD, '$2y$10$abcdefghijklmnopqrstuv')).rejects.toThrow(
     'This is not a hash that we have written.',
   );
+});
+
+describe('words that belong together', () => {
+  const CODES = ['ABCE-HKMP', 'TXY2-3456', '79AB-CEHK'];
+
+  it('are found with one calculation, because they share their salt', async () => {
+    const hashes = await hashTogether(CODES);
+
+    expect(new Set(hashes.map((hash) => hash.split('$')[4])).size).toBe(1);
+    expect(new Set(hashes).size).toBe(CODES.length);
+    expect(await Promise.all(CODES.map((code) => whichIs(code, hashes)))).toEqual(hashes);
+    expect(await whichIs('ABCE-HKMX', hashes)).toBeUndefined();
+    expect(await isPassword(CODES[1] ?? '', String(hashes[1]))).toBe(true);
+  });
+
+  it('have another salt each time', async () => {
+    expect(await hashTogether(CODES.slice(0, 1))).not.toEqual(
+      await hashTogether(CODES.slice(0, 1)),
+    );
+  });
+
+  it('are not found where there are none', async () => {
+    expect(await whichIs('ABCE-HKMP', [])).toBeUndefined();
+  });
 });

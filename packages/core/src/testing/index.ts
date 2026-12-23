@@ -5,6 +5,7 @@ import { checkedLetter, type Letter, type Post } from '../mail.ts';
 import { checkedMessage, type Sms, type TextMessage } from '../sms.ts';
 import { asSettings, testProviderKeys } from './providers.ts';
 
+export { shownByApp } from './authenticator.ts';
 export { asSettings, testProviderKeys, testProviders, type Said } from './providers.ts';
 
 /** A clock that stands still until a test moves it. */
@@ -94,6 +95,7 @@ export const SERVER_SETTINGS = {
   SYSTEM_DATABASE_URL: `postgres://rodnapamet_system:${PASSWORD}@db.invalid:5432/rodnapamet`,
   RATE_LIMIT_SECRET: randomBytes(16).toString('hex'),
   LINK_SECRET: randomBytes(16).toString('hex'),
+  SECOND_STEP_KEYS: randomBytes(16).toString('hex'),
   SITE_URL: 'https://site.invalid',
   FILES_URL: 'https://files.invalid',
   FILES_REGION: 'eu-central',

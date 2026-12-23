@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { modernForms, toModernSpelling } from './modern.ts';
 
@@ -116,7 +116,7 @@ describe('toModernSpelling', () => {
     expect(toModernSpelling('РоднаПаметъ пази паметьта')).toBe('РоднаПамет пази паметта');
   });
 
-  it('returns modern text unchanged', () => {
+  it('returns modern text unchanged', async () => {
     const letter = fc.constantFrom(...'абвгдежзийклмнопрстуфхцчшщъюяАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЮЯ');
     const word = fc.oneof(
       fc
@@ -124,7 +124,7 @@ describe('toModernSpelling', () => {
         .filter((text) => !/(?:ъ$)|праздн|сърдц/iu.test(text)),
       fc.constantFrom('Кольо', 'синьо', 'шофьор', 'в', 'във', 'с', 'със', 'ѝ', '1945', 'Ireland'),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(word), (words) => {
         const text = words.join(' ');
         expect(toModernSpelling(text)).toBe(text);
@@ -132,8 +132,8 @@ describe('toModernSpelling', () => {
     );
   });
 
-  it('gives the same when applied twice', () => {
-    fc.assert(
+  it('gives the same when applied twice', async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: fc.constantFrom(...'аебвнмстхкщъьѣѫѭо АЕѢѪ') }), (text) => {
         const once = toModernSpelling(text);
         const twice = toModernSpelling(once);
@@ -162,13 +162,13 @@ describe('modernForms', () => {
     expect(modernForms(old)).toEqual(forms);
   });
 
-  it('always starts with the usual form and never holds an old letter', () => {
+  it('always starts with the usual form and never holds an old letter', async () => {
     const word = fc.string({
       unit: fc.constantFrom(...'абвлмнрстеиоѣѫ'),
       minLength: 1,
       maxLength: 8,
     });
-    fc.assert(
+    await fc.assert(
       fc.property(word, (old) => {
         const forms = modernForms(old);
         expect(forms[0]).toBe(toModernSpelling(old));

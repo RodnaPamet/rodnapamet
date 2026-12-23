@@ -4,7 +4,8 @@ import { emit, type SystemTransaction } from '@rodnapamet/db';
 import { CODE_MINUTES, NUMBER_DAYS, VISITOR } from '@rodnapamet/domain';
 import { giveUpNumber, holdOwner } from './former-contact.ts';
 import type { AccountTools } from './links.ts';
-import { beginSession, type Device, type NewSession } from './session.ts';
+import { enter, entered } from './entrance.ts';
+import type { Device, NewSession } from './session.ts';
 import { isCodeFor } from './tokens.ts';
 
 /** How often one may be typed, wrong or right. */
@@ -55,13 +56,13 @@ export async function signInWithCode(
   }
 
   const { phone } = call;
-  const session = await database.withSystem('Sign in with a telephone', async (tx) => {
+  const entrance = await database.withSystem('Sign in with a telephone', async (tx) => {
     // Every code works once, also when it is used twice in the same moment.
     const { count } = await tx.phoneCode.deleteMany({ where: { id } });
     if (count === 0) throw new Refusal('not_found');
-    return beginSession(tx, await memberWith(tx, call, isMine, now), device, now);
+    return enter(tx, await memberWith(tx, call, isMine, now), device, now);
   });
-  return { phone, session };
+  return { phone, session: entered(entrance) };
 }
 
 /**

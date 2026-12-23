@@ -13,7 +13,8 @@ import type { Providers } from '../providers.ts';
 import { holdOwner } from './former-contact.ts';
 import type { AccountTools } from './links.ts';
 import { oneTry } from './phone-code.ts';
-import { beginSession, type Device, type NewSession } from './session.ts';
+import { enter, entered, type Entrance } from './entrance.ts';
+import type { Device, NewSession } from './session.ts';
 import { isCodeFor, isSame, newTicket, visitWith } from './tokens.ts';
 
 export interface VisitTools extends AccountTools {
@@ -59,21 +60,25 @@ export async function signInWithProvider(
   const { subject, email: given, hasMailbox } = await providers.profileFor(visit, code);
 
   const now = clock.now();
-  return database.withSystem('Sign in with a profile elsewhere', async (tx) => {
-    const memberId = await holdMemberWith(tx, { provider, subject });
-    if (memberId) return { letter: null, session: await beginSession(tx, memberId, device, now) };
+  const { letter, entrance } = await database.withSystem(
+    'Sign in with a profile elsewhere',
+    async (tx) => {
+      const memberId = await holdMemberWith(tx, { provider, subject });
+      if (memberId) return { letter: null, entrance: await enter(tx, memberId, device, now) };
 
-    const email = emailAddress().safeParse(given).data;
-    // Whoever keeps their address to themselves can sign in with their telephone.
-    if (email === undefined) throw new Refusal('not_found');
-    const newcomer = { provider, subject, email, language };
-    if (hasMailbox) return { letter: null, session: await welcome(tx, newcomer, device, now) };
+      const email = emailAddress().safeParse(given).data;
+      // Whoever keeps their address to themselves can sign in with their telephone.
+      if (email === undefined) throw new Refusal('not_found');
+      const newcomer = { provider, subject, email, language };
+      if (hasMailbox) return { letter: null, entrance: await welcome(tx, newcomer, device, now) };
 
-    const id = randomUUID();
-    await tx.identityCode.create({ data: { id, ...newcomer, createdAt: now } });
-    await emit(tx, { name: 'identity_code.asked', about: id });
-    return { letter: { id, email } };
-  });
+      const id = randomUUID();
+      await tx.identityCode.create({ data: { id, ...newcomer, createdAt: now } });
+      await emit(tx, { name: 'identity_code.asked', about: id });
+      return { letter: { id, email } };
+    },
+  );
+  return { letter, ...(entrance && { session: entered(entrance) }) };
 }
 
 /** Signs in whoever has the code from the letter that follows some visits. */
@@ -91,14 +96,15 @@ export async function signInWithMailedCode(
   if (!isCodeFor(linkSecret, call, code)) {
     throw new Refusal('bad_request', { fields: ['body.code'] });
   }
-  return database.withSystem('Sign in with a mailed code', async (tx) => {
+  const entrance = await database.withSystem('Sign in with a mailed code', async (tx) => {
     // Every code works once, also when it is used twice in the same moment.
     const { count } = await tx.identityCode.deleteMany({ where: { id } });
     if (count === 0) throw new Refusal('not_found');
     // Another letter may have joined the same profile to the account of an earlier address meanwhile.
     const memberId = await holdMemberWith(tx, call);
-    return memberId ? beginSession(tx, memberId, device, now) : welcome(tx, call, device, now);
+    return memberId ? enter(tx, memberId, device, now) : welcome(tx, call, device, now);
   });
+  return entered(entrance);
 }
 
 /**
@@ -111,7 +117,7 @@ async function welcome(
   { provider, subject, email, language }: Newcomer,
   device: Device,
   now: Date,
-): Promise<NewSession> {
+): Promise<Entrance> {
   await tx.member.createMany({
     data: { id: randomUUID(), createdAt: now, email, language },
     skipDuplicates: true,
@@ -121,7 +127,7 @@ async function welcome(
     data: { provider, subject, memberId, createdAt: now },
     skipDuplicates: true,
   });
-  return beginSession(tx, memberId, device, now);
+  return enter(tx, memberId, device, now);
 }
 
 /** The member to whose account this profile is joined, if there is one. */

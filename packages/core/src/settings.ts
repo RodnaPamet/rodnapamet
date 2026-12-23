@@ -1,6 +1,7 @@
 import { isEmailAddress } from '@rodnapamet/domain';
 import { createPrivateKey, type KeyObject } from 'node:crypto';
 import { z } from 'zod';
+import type { AppKeys } from './accounts/app-code.ts';
 import type { S3Options } from './files-s3.ts';
 import type { SmtpOptions } from './mail-smtp.ts';
 import type { AppleKeys, GoogleKeys, ProviderKeys } from './providers.ts';
@@ -14,6 +15,7 @@ export const DEVELOPMENT = {
   SYSTEM_DATABASE_URL: 'postgres://rodnapamet_system@127.0.0.1:54329/rodnapamet',
   RATE_LIMIT_SECRET: 'only for development, never on a server',
   LINK_SECRET: 'for links in development, never on a server',
+  SECOND_STEP_KEYS: 'only-for-development-and-never-on-a-server',
   SITE_URL: 'http://localhost:3000',
   FILES_URL: 'http://127.0.0.1:54330',
   FILES_REGION: 'development',
@@ -124,6 +126,14 @@ const optional = {
 
 const secret = required.min(32, { error: 'is shorter than 32 characters' });
 
+/** The first key encrypts. The others open what they have encrypted before. */
+const keys = required.transform((text, { issues }): AppKeys => {
+  const [first = '', ...others] = text.split(/\s+/u);
+  if ([first, ...others].every((key) => key.length >= 32)) return [first, ...others];
+  issues.push({ code: 'custom', message: 'has a key shorter than 32 characters', input: '' });
+  return z.NEVER;
+});
+
 const { STAGING_SMS_MAILBOX, ...optionalForSite } = optional;
 
 const site = z.object({
@@ -131,6 +141,7 @@ const site = z.object({
   ...optionalForSite,
   RATE_LIMIT_SECRET: secret,
   LINK_SECRET: secret,
+  SECOND_STEP_KEYS: keys,
   SITE_URL: address('https:', 'http:'),
 });
 
@@ -209,6 +220,8 @@ export interface SiteSettings {
   readonly rateLimitSecret: string;
   /** Tells whether a link comes from one of our letters. The worker has the same. */
   readonly linkSecret: string;
+  /** Encrypt the secrets of the apps with which members show who they are. */
+  readonly secondStepKeys: AppKeys;
   /** Where the site is, without a slash at the end. */
   readonly siteUrl: string;
   /** With which people may sign in. */
@@ -224,6 +237,7 @@ export function siteSettings(environment: Environment): SiteSettings {
     database: databasesOf(values),
     rateLimitSecret: values.RATE_LIMIT_SECRET,
     linkSecret: values.LINK_SECRET,
+    secondStepKeys: values.SECOND_STEP_KEYS,
     siteUrl: values.SITE_URL.origin,
     providers: { google: values.GOOGLE_SIGN_IN, apple: values.APPLE_SIGN_IN },
     stagingPassword: values.STAGING_PASSWORD,

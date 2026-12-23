@@ -1,5 +1,5 @@
 import type { ErrorCode } from '@rodnapamet/contracts';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 import { logLine, takeOverConsole, writeLog, type LogRecord } from '../src/log.ts';
 
@@ -42,7 +42,7 @@ describe('a line in the log', () => {
     expect(logLine({}, time)).toBe('{"time":"2027-03-01T08:00:00.000Z"}');
   });
 
-  it('never has a name, an address, a token or a text, whichever way they come', () => {
+  it('never has a name, an address, a token or a text, whichever way they come', async () => {
     const fields: readonly (keyof LogRecord)[] = [
       'requestId',
       'route',
@@ -56,7 +56,7 @@ describe('a line in the log', () => {
       'task',
       'milliseconds',
     ];
-    fc.assert(
+    await fc.assert(
       fc.property(personal, (secret) => {
         const record = Object.fromEntries(fields.map((field) => [field, secret])) as LogRecord;
         const everywhere = {

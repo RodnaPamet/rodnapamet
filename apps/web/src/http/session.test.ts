@@ -94,13 +94,13 @@ describe('the note that somebody has signed in here before', () => {
   const after = (...addresses: string[]) => {
     let cookie = '';
     for (const address of addresses) {
-      cookie = knownCookie(request({ ...atHome, cookie }), SECRET, address).split(';')[0] ?? '';
+      cookie = knownCookie(request({ ...atHome, cookie }), SECRET, [address]).split(';')[0] ?? '';
     }
     return request({ ...atHome, cookie });
   };
 
   it('stays for a year, and says nothing about anybody', () => {
-    expect(knownCookie(request(atHome), SECRET, HERS)).toMatch(
+    expect(knownCookie(request(atHome), SECRET, [HERS])).toMatch(
       /^__Host-known=[\w-]{22}\.[\w-]{22}; Path=\/; Max-Age=31536000; SameSite=Strict; HttpOnly; Secure$/u,
     );
   });
@@ -119,6 +119,16 @@ describe('the note that somebody has signed in here before', () => {
     expect(name).toBeDefined();
     expect(knownBrowser(family, SECRET, HIS)).toBe(name);
     expect(family.headers.get('cookie')?.split('.')).toHaveLength(3);
+  });
+
+  it('can hold for an address and a telephone at once', () => {
+    const cookie = knownCookie(after('c'), SECRET, [HERS, '+359881234567', HERS]).split(';')[0];
+    const both = request({ ...atHome, cookie: cookie ?? '' });
+    const name = knownBrowser(both, SECRET, 'c');
+    expect(name).toBeDefined();
+    expect(knownBrowser(both, SECRET, HERS)).toBe(name);
+    expect(knownBrowser(both, SECRET, '+359881234567')).toBe(name);
+    expect(cookie?.split('.')).toHaveLength(4);
   });
 
   it('is kept for the last five', () => {

@@ -4,8 +4,7 @@
 locals {
   admin = "rodnapamet_admin"
 
-  # Each program gets only what it needs. Every name is a setting in docs/settings.md, except
-  # SECOND_STEP_KEYS, which comes with step 3.2. Until then the site ignores it.
+  # Each program gets only what it needs. Every name is a setting in docs/settings.md.
   secrets_of = {
     site = [
       "APP_DATABASE_URL",

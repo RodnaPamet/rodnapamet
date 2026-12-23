@@ -142,6 +142,9 @@ model Member {
   identities     OutsideIdentity[]
   contactCodes   ContactCode[]
   formerContacts FormerContact[]
+  authenticator  Authenticator?
+  halfSessions   HalfSession[]
+  notices        AccountNotice[]
 
   @@map("member")
 }
@@ -281,6 +284,68 @@ model FormerContact {
   @@map("former_contact")
 }
 
+/// The app on the telephone of a member that shows a new code every 30 seconds. With it, whoever has
+/// the password alone does not get in.
+model Authenticator {
+  memberId    String    @id @map("member_id") @db.Uuid
+  /// From which the app makes its codes. Encrypted with a key that is not in the database.
+  secret      Bytes
+  createdAt   DateTime  @map("created_at") @db.Timestamptz(3)
+  /// When the member typed the first code. Before that the app is not asked for.
+  confirmedAt DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  /// To which 30 seconds since 1970 the last code belonged. No code works twice.
+  lastStep    Int?      @map("last_step")
+
+  member        Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  recoveryCodes RecoveryCode[]
+
+  @@map("authenticator")
+}
+
+/// Works once instead of the app, for when the telephone is gone. The member has it on paper.
+model RecoveryCode {
+  memberId String @map("member_id") @db.Uuid
+  /// Made like that of a password. All codes of a member share their salt.
+  hash     String
+
+  authenticator Authenticator @relation(fields: [memberId], references: [memberId], onDelete: Cascade)
+
+  @@id([memberId, hash])
+  @@map("recovery_code")
+}
+
+/// Somebody has shown the password, or another way in, and still has to show a code from the app.
+model HalfSession {
+  /// Only whoever has shown the first knows it.
+  id        String   @id @db.Uuid
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+  memberId  String   @map("member_id") @db.Uuid
+  /// How often somebody has typed a code for it. A short code allows only a few.
+  tries     Int      @default(0)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([memberId])
+  @@map("half_session")
+}
+
+/// Something about the second step of which the member has to hear.
+model AccountNotice {
+  id        String            @id @db.Uuid
+  createdAt DateTime          @map("created_at") @db.Timestamptz(3)
+  memberId  String            @map("member_id") @db.Uuid
+  kind      AccountNoticeKind
+  /// When we told the member, in a letter or in a text message.
+  toldAt    DateTime?         @map("told_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([memberId])
+  @@map("account_notice")
+}
+
 /// Somebody came with a profile whose address is not proved. Whoever has the code from our letter is
 /// right.
 model IdentityCode {
@@ -319,6 +384,18 @@ enum ContactKind {
   phone
 
   @@map("contact_kind")
+}
+
+enum AccountNoticeKind {
+  app_added
+  app_removed
+  codes_renewed
+  /// Somebody has signed in with one.
+  code_used
+  /// Somebody who has the password typed wrong codes.
+  codes_missed
+
+  @@map("account_notice_kind")
 }
 
 enum IdentityProvider {

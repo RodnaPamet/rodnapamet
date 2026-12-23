@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { bulgarianMobile } from './number.ts';
 
@@ -23,8 +23,8 @@ describe('a mobile number', () => {
     expect(bulgarianMobile(`${beginning}1234567`)).toBe(`+359${beginning.slice(1)}1234567`);
   });
 
-  it('stays as it is when it is asked about again', () => {
-    fc.assert(
+  it('stays as it is when it is asked about again', async () => {
+    await fc.assert(
       fc.property(fc.stringMatching(/^0(?:8[789]|9[89])\d{7}$/u), (text) => {
         const number = bulgarianMobile(text);
         expect(bulgarianMobile(number ?? '')).toBe(number);

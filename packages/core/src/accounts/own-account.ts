@@ -27,10 +27,21 @@ export const accountOf = (
     });
     const passwords = await tx.password.count({ where: { memberId: id } });
     const until = await freshUntil(tx, session);
+    const app = await tx.authenticator.findUnique({
+      where: { memberId: id },
+      select: { confirmedAt: true },
+    });
+    // Only this column, because members may not read what stands for a code.
+    const { memberId: recoveryCodesLeft } = await tx.recoveryCode.count({
+      where: { memberId: id },
+      select: { memberId: true },
+    });
+    const since = app?.confirmedAt?.toISOString();
     return {
       ...contacts,
       hasPassword: passwords > 0,
       canChangeUntil: until && until > clock.now() ? until.toISOString() : null,
+      secondStep: since === undefined ? null : { since, recoveryCodesLeft },
     };
   });
 
@@ -91,7 +102,6 @@ export const removeContact = (
     const now = clock.now();
     const before = await hold(tx, member.id);
     await refuseStale(tx, session, now);
-    // The password first, because signIn holds it before it looks at the member.
     if (kind === 'email') await tx.password.deleteMany({ where: { memberId: member.id } });
     await dropContact(tx, before, kind, now);
   });
@@ -114,7 +124,7 @@ export async function changePassword(
   });
 }
 
-async function hold(tx: SystemTransaction, id: string) {
+export async function hold(tx: SystemTransaction, id: string) {
   const member = await holdMember(tx, { id });
   if (!member) throw new Refusal('not_found');
   return member;

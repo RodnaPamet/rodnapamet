@@ -57,4 +57,15 @@ export {
   type OwnAccount,
 } from './own-account.ts';
 export { aboutPerson } from './person.ts';
+export {
+  addAuthenticator,
+  confirmAuthenticator,
+  finishSignIn,
+  finishSignInInApp,
+  removeAuthenticator,
+  renewRecoveryCodes,
+  type AppToAdd,
+  type RecoveryCodes,
+  type SecondStep,
+} from './second-step.ts';
 export { isSolved, solveTask, TASK_ANSWER, type Task } from './task.ts';

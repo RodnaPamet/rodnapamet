@@ -5,6 +5,7 @@ import en from '../../messages/en.json' with { type: 'json' };
 import type { Clock } from '../clock.ts';
 import { fill } from '../fill.ts';
 import type { Post } from '../mail.ts';
+import { NOTICES } from './notices.ts';
 import { liveSince } from './phone-code.ts';
 import { codeFor, linkToken, type LinkPurpose } from './tokens.ts';
 
@@ -214,6 +215,28 @@ export async function tellOfNewPassword(memberId: string, tools: LetterTools): P
   }
   await database.withSystem('Note that a member knows of the new password', (tx) =>
     tx.password.updateMany({ where: { memberId, changedAt }, data: { toldAt: clock.now() } }),
+  );
+}
+
+/** Tells members of what has happened to the second step of their sign-in. */
+export async function tellOfSecondStep(id: string, tools: LetterTools): Promise<void> {
+  const { database, clock } = tools;
+  const news = await database.withSystem('Read who hears of the second step', async (tx) => {
+    const notice = await tx.accountNotice.findUnique({
+      where: { id, toldAt: null },
+      select: { kind: true, memberId: true, member: { select: { email: true, language: true } } },
+    });
+    if (!notice?.member.email) return undefined;
+    const { kind, memberId, member } = notice;
+    const left = await tx.recoveryCode.count({ where: { memberId } });
+    return { kind, to: notice.member.email, language: member.language, left };
+  });
+  if (!news) return;
+  const { kind, to, language, left } = news;
+  const words = { left: String(left) };
+  await write(tools, { id: `${id}.letter`, to, language, kind: NOTICES[kind], words });
+  await database.withSystem('Note that a member knows of the second step', (tx) =>
+    tx.accountNotice.updateMany({ where: { id }, data: { toldAt: clock.now() } }),
   );
 }
 

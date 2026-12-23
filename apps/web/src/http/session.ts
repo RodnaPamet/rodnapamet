@@ -46,15 +46,15 @@ export function knownBrowser(
   return isKnown ? browser : undefined;
 }
 
-/** Notes the address in front of those that are there, in a form from which nobody can read it. */
+/** Notes addresses in front of those that are there, in a form from which nobody can read them. */
 export function knownCookie(
   { headers }: Pick<Request, 'headers'>,
   secret: string,
-  address: string,
+  addresses: readonly string[],
 ): string {
   const [browser = randomBytes(16).toString('base64url'), ...seals] = knownIn(headers);
-  const seal = knownSeal(secret, browser, address);
-  const all = [seal, ...seals.filter((other) => other !== seal)].slice(0, KNOWN_ADDRESSES);
+  const added = addresses.map((address) => knownSeal(secret, browser, address));
+  const all = [...new Set([...added, ...seals])].slice(0, KNOWN_ADDRESSES);
   const rules = [`Max-Age=${KNOWN_DAYS * 86_400}`, 'SameSite=Strict'];
   return writeCookie(headers, KNOWN, [browser, ...all].join('.'), rules);
 }

@@ -17,7 +17,11 @@ beforeEach(async () => {
   vi.spyOn(process.stdout, 'write').mockReturnValue(true);
   elsewhere = await testProviders(clock.now);
   vi.stubGlobal('fetch', elsewhere.fetch);
-  const secrets = { RATE_LIMIT_SECRET: 'also only for this test, and long enough', LINK_SECRET };
+  const secrets = {
+    RATE_LIMIT_SECRET: 'also only for this test, and long enough',
+    LINK_SECRET,
+    SECOND_STEP_KEYS: 'this-one-too-and-just-as-long-as-the-others',
+  };
   for (const [name, value] of Object.entries({ ...secrets, ...asSettings(elsewhere.keys) })) {
     vi.stubEnv(name, value);
   }
