@@ -121,6 +121,8 @@ describe('members', () => {
     ['who asked to add something', 'SELECT id FROM contact_code'],
     ['the secret of an app', 'SELECT secret FROM authenticator'],
     ['recovery codes', 'SELECT hash FROM recovery_code'],
+    ['what a passkey is known by', 'SELECT credential FROM passkey'],
+    ['with what a passkey is checked', 'SELECT public_key FROM passkey'],
     ['who still owes the second step', 'SELECT id FROM half_session'],
     ['of what we have told somebody', 'SELECT id FROM account_notice'],
     ['how to take an account back', 'SELECT id FROM former_contact'],

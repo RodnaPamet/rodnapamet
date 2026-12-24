@@ -141,6 +141,14 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'That somebody signed in and still owes the second step. Gone when it is shown, or after a day.',
   },
+  passkey: {
+    personal: true,
+    member: 'member_id',
+    exported: true,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'Says on which devices the member has a key for signing in. The key itself never leaves them.',
+  },
   account_notice: {
     personal: true,
     member: 'member_id',

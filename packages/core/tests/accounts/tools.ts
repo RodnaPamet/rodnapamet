@@ -4,6 +4,9 @@ import type { Contact } from '@rodnapamet/db';
 import { testDatabase } from '@rodnapamet/db/testing';
 import {
   accountOf,
+  addPasskey,
+  askPasskey,
+  beginPasskey,
   changeContact,
   confirmApp,
   finishSignIn,
@@ -13,6 +16,7 @@ import {
   replacePassword,
   signIn,
   signInWithCode,
+  signInWithPasskey,
   signInWithProvider,
   startApp,
   wishForAccount,
@@ -40,8 +44,11 @@ import {
   memorySms,
   shownByApp,
   testClock,
+  testPasskey,
   testProviders,
   type Said,
+  type TestPasskey,
+  type Told,
 } from '../../src/testing/index.ts';
 
 export const SITE = 'https://site.invalid';
@@ -169,6 +176,16 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
   };
   const finish = (id: string, code: string, device = BROWSER) =>
     finishSignIn({ id, code }, device, tools);
+  /** Makes a passkey on this device, which can sign in with it from now on. */
+  const makePasskey = async (session: Session, passkey = testPasskey(), device = PHONE) => {
+    const who = await signedIn(session);
+    await addPasskey(who, passkey.made(await beginPasskey(who, tools)), device.name, tools);
+    // Whatever comes next is another moment. Questions of the same one are the same.
+    clock.advance(1);
+    return passkey;
+  };
+  const enterByPasskey = async (passkey: TestPasskey, lies?: Partial<Told>, device = PHONE) =>
+    signInWithPasskey(passkey.answer(askPasskey(tools), lies), device, tools);
   /** What the worker does after each change. Answers with the letters and messages that go out. */
   const notices = async () => {
     const before = { letters: post.letters.length, messages: sms.messages.length };
@@ -215,6 +232,8 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
     shownFor,
     addApp,
     finish,
+    makePasskey,
+    enterByPasskey,
     notices,
     whoHas,
   };
@@ -236,7 +255,8 @@ export async function count(
     | 'authenticator'
     | 'recovery_code'
     | 'half_session'
-    | 'account_notice',
+    | 'account_notice'
+    | 'passkey',
 ): Promise<number> {
   const { rows } = await database.admin.query<{ count: string }>(`SELECT count(*) FROM ${table}`);
   return Number(rows[0]?.count);

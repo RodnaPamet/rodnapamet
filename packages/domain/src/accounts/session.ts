@@ -24,6 +24,12 @@ export const TAKE_BACK_DAYS = 7;
 /** More devices than anybody has. When one more signs in, the one that was idle for longest is out. */
 export const MOST_SESSIONS = 50;
 
+/** For how many minutes a question to a passkey can be answered. */
+export const PASSKEY_MINUTES = 5;
+
+/** More passkeys than anybody needs. */
+export const MOST_PASSKEYS = 20;
+
 const BROWSERS = [
   // Most browsers also claim to be Chrome and Safari, so those come last.
   [/\bEdg(?:e|A|iOS)?\//u, 'Edge'],

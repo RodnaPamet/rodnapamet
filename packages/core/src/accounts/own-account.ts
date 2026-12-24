@@ -6,6 +6,7 @@ import {
   type OwnAccount,
 } from '@rodnapamet/contracts';
 import { emit, holdMember, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
+import { MOST_PASSKEYS } from '@rodnapamet/domain';
 import { dropContact, replaceContact } from './former-contact.ts';
 import { freshUntil, refuseStale } from './fresh.ts';
 import { hashPassword } from './hash.ts';
@@ -37,11 +38,22 @@ export const accountOf = (
       select: { memberId: true },
     });
     const since = app?.confirmedAt?.toISOString();
+    const passkeys = await tx.passkey.findMany({
+      where: { memberId: id },
+      orderBy: { createdAt: 'desc' },
+      take: MOST_PASSKEYS,
+      select: { id: true, device: true, createdAt: true, usedAt: true },
+    });
     return {
       ...contacts,
       hasPassword: passwords > 0,
       canChangeUntil: until && until > clock.now() ? until.toISOString() : null,
       secondStep: since === undefined ? null : { since, recoveryCodesLeft },
+      passkeys: passkeys.map(({ createdAt, usedAt, ...passkey }) => ({
+        ...passkey,
+        since: createdAt.toISOString(),
+        lastUsedAt: usedAt?.toISOString() ?? null,
+      })),
     };
   });
 

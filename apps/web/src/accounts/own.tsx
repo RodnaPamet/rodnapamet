@@ -61,12 +61,11 @@ export function NotThere({
   readonly children: ReactNode;
 }) {
   const works = useWorks();
-  if (!works) return children;
-  if (reason === 'loading') {
+  if (!works || reason === 'loading') {
     return (
       <>
         {children}
-        <Loading label={texts.loading} />
+        {works && <Loading label={texts.loading} />}
       </>
     );
   }

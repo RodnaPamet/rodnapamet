@@ -55,6 +55,7 @@ export const ACCOUNT = {
   phone: null,
   hasPassword: true,
   secondStep: null,
+  passkeys: [],
   canChangeUntil: '2026-12-22T07:10:00.000Z',
 };
 

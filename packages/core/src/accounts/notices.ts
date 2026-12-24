@@ -8,6 +8,8 @@ export const NOTICES = {
   codes_renewed: 'codesRenewed',
   code_used: 'codeUsed',
   codes_missed: 'codesMissed',
+  passkey_added: 'passkeyAdded',
+  passkey_removed: 'passkeyRemoved',
 } as const;
 
 /** Keeps that a member has to hear of something. The worker writes the letter or the text message. */

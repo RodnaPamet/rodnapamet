@@ -59,9 +59,51 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "passkeys": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "device": {
+                            "type": "string"
+                          },
+                          "since": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          "lastUsedAt": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": ["id", "device", "since", "lastUsedAt"]
+                      }
                     }
                   },
-                  "required": ["email", "phone", "hasPassword", "canChangeUntil", "secondStep"]
+                  "required": [
+                    "email",
+                    "phone",
+                    "hasPassword",
+                    "canChangeUntil",
+                    "secondStep",
+                    "passkeys"
+                  ]
                 }
               }
             }
@@ -354,6 +396,231 @@
             "schema": {
               "type": "string",
               "enum": ["email", "phone"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/passkey-challenges": {
+      "post": {
+        "summary": "What a device needs to make a passkey for you. Needs a session that has just begun",
+        "responses": {
+          "201": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rp": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name"]
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "displayName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "name", "displayName"]
+                    },
+                    "challenge": {
+                      "type": "string"
+                    },
+                    "pubKeyCredParams": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "public-key"
+                          },
+                          "alg": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": ["type", "alg"]
+                      }
+                    },
+                    "timeout": {
+                      "type": "number",
+                      "const": 300000
+                    },
+                    "excludeCredentials": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "public-key"
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["type", "id"]
+                      }
+                    },
+                    "authenticatorSelection": {
+                      "type": "object",
+                      "properties": {
+                        "residentKey": {
+                          "type": "string",
+                          "const": "required"
+                        },
+                        "requireResidentKey": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "userVerification": {
+                          "type": "string",
+                          "const": "required"
+                        }
+                      },
+                      "required": ["residentKey", "requireResidentKey", "userVerification"]
+                    },
+                    "attestation": {
+                      "type": "string",
+                      "const": "none"
+                    }
+                  },
+                  "required": [
+                    "rp",
+                    "user",
+                    "challenge",
+                    "pubKeyCredParams",
+                    "timeout",
+                    "excludeCredentials",
+                    "authenticatorSelection",
+                    "attestation"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/passkeys": {
+      "post": {
+        "summary": "Keeps the passkey that this device has just made for you",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clientDataJSON": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "pattern": "^[\\w-]+$"
+                  },
+                  "authenticatorData": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "pattern": "^[\\w-]+$"
+                  },
+                  "publicKey": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "pattern": "^[\\w-]+$"
+                  }
+                },
+                "required": ["clientDataJSON", "authenticatorData", "publicKey"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/passkeys/{id}": {
+      "delete": {
+        "summary": "Nobody signs in with this passkey any more. Needs a session that has just begun",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -741,6 +1008,50 @@
                     }
                   },
                   "required": ["status", "version"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/passkey-challenges": {
+      "post": {
+        "summary": "What a device needs to sign in with a passkey",
+        "responses": {
+          "201": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "challenge": {
+                      "type": "string"
+                    },
+                    "rpId": {
+                      "type": "string"
+                    },
+                    "timeout": {
+                      "type": "number",
+                      "const": 300000
+                    },
+                    "userVerification": {
+                      "type": "string",
+                      "const": "required"
+                    }
+                  },
+                  "required": ["challenge", "rpId", "timeout", "userVerification"]
                 }
               }
             }
@@ -1405,6 +1716,67 @@
         "summary": "Signs the device that asks out",
         "responses": {
           "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/passkeys": {
+      "post": {
+        "summary": "Signs this browser in with a passkey, which stands for both steps",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 1364,
+                    "pattern": "^[\\w-]+$"
+                  },
+                  "clientDataJSON": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "pattern": "^[\\w-]+$"
+                  },
+                  "authenticatorData": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "pattern": "^[\\w-]+$"
+                  },
+                  "signature": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "pattern": "^[\\w-]+$"
+                  }
+                },
+                "required": ["id", "clientDataJSON", "authenticatorData", "signature"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
             "description": "Done",
             "content": {
               "application/json": {

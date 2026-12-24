@@ -32,7 +32,13 @@ describe('an own account', () => {
     const session = await join();
     const canChangeUntil = new Date(clock.now().getTime() + 15 * MINUTE).toISOString();
 
-    const account = { email: EMAIL, phone: null, hasPassword: true, secondStep: null };
+    const account = {
+      email: EMAIL,
+      phone: null,
+      hasPassword: true,
+      secondStep: null,
+      passkeys: [],
+    };
     expect(await accountOf(await signedIn(session), tools)).toEqual({ ...account, canChangeUntil });
 
     clock.advance(15 * MINUTE);

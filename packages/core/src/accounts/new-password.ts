@@ -11,9 +11,9 @@ export const wishForPassword = (wish: NewPasswordWish, tools: AccountTools): Pro
 /**
  * Whoever knew the old password is signed out everywhere, and so is everybody else. If the address or the
  * telephone was changed in the last days, that is undone too: this is how members get their account back
- * from somebody who has taken it. So does an authenticator app that was added in these days, because it
- * would shut the member out. An older one stays: whoever has the mailbox does not get past it. Answers
- * with the address that the link has proved.
+ * from somebody who has taken it. An authenticator app and passkeys that were added in these days go too:
+ * the app would shut the member out, and a passkey would let the other one in. Older ones stay: whoever
+ * has the mailbox does not get past the app. Answers with the address that the link has proved.
  */
 export async function replacePassword(
   { token, password }: LinkAndPassword,
@@ -36,6 +36,7 @@ export async function replacePassword(
     await tx.authenticator.deleteMany({
       where: { memberId, OR: [{ confirmedAt: null }, { confirmedAt: lately }] },
     });
+    await tx.passkey.deleteMany({ where: { memberId, createdAt: lately } });
     await takeBack(tx, member, email, now);
   });
   return { email };

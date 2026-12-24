@@ -59,6 +59,10 @@ it('says of an account no more than its owner needs', () => {
     hasPassword: false,
     canChangeUntil: null,
     secondStep: { since: '2027-03-01T08:00:00.000Z', recoveryCodesLeft: 9 },
+    passkeys: [
+      { id: ID, device: 'Safari, iOS', since: '2027-03-01T08:00:00.000Z', lastUsedAt: null },
+    ],
   };
-  expect(getAccount.response.parse({ ...account, id: ID })).toEqual(account);
+  const more = account.passkeys.map((passkey) => ({ ...passkey, credential: 'aB-_' }));
+  expect(getAccount.response.parse({ ...account, passkeys: more, id: ID })).toEqual(account);
 });

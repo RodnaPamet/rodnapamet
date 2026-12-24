@@ -24,7 +24,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 2.7  | Supporters, contact     | #12             |
 | 2H   | Hardening               | #13             |
 | 3.1  | Sign-in (part)          | #14 to #18      |
-| 3.2  | Safer sign-in (part)    | #20, #24 to #26 |
+| 3.2  | Safer sign-in (part)    | #20, #24 to #27 |
 
 What the steps marked "part" still need:
 
@@ -39,7 +39,7 @@ What the steps marked "part" still need:
 - 2H: VoiceOver, TalkBack and the keyboard, each tried by a person: [2H.md](../hardening/2H.md).
 - 3.1: the buttons for Google and Apple, once there are keys for both (`docs/settings.md`). The old form also
   asked for a name: it comes back with the profile itself, in 3.3, because nothing shows a name before that.
-- 3.2: passkeys, and the written way back into a lost account. It has to
+- 3.2: the pages for passkeys, and the written way back into a lost account. It has to
   help the next owner of a number whose old account has nothing else, and whoever has lost the app and all
   recovery codes (ADR 0012).
 - 2.7: the proof on staging follows with 1.10.
@@ -71,3 +71,5 @@ What later steps must not forget:
 - 4.4: the first visit to a page that is made on demand must have its hashes too (ADR 0010).
 - 5.x: old addresses of pictures and films (`/images`, `/uploads`, `/video`) get their new places when the
   archive has them. Until then they are "not found".
+- 7.x: passkeys in the app need two files on our site that name it, and an answer from Android names the app
+  instead of the site (ADR 0012).
