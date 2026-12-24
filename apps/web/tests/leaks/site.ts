@@ -5,7 +5,13 @@ import { fileURLToPath } from 'node:url';
 import type { Standing } from '@rodnapamet/domain';
 import { sealedApp, SERVER_SETTINGS } from '@rodnapamet/core/testing';
 import type { TestDatabase } from '@rodnapamet/db/testing';
-import { emailOf, nameOf, phoneOf, plantEverywhere } from '@rodnapamet/db/testing/planters';
+import {
+  emailOf,
+  nameOf,
+  phoneOf,
+  plantEverywhere,
+  plantSettlements,
+} from '@rodnapamet/db/testing/planters';
 import { onTestFinished } from 'vitest';
 import type { Whose } from './crawler.ts';
 
@@ -55,7 +61,8 @@ export interface Viewer {
 /** Our team only counts as such with both steps. */
 const HALF_WAY = 'an administrator without the second step';
 
-const HOME = 'a village';
+/** The settlement that our stewards look after. */
+const HOME = '1';
 
 const grownUp = { age: 'grown', suspended: false, roles: [], stewardOf: [] } as const;
 
@@ -121,6 +128,7 @@ export async function viewer(database: TestDatabase, kind: string): Promise<View
       grownUpOn,
     ]);
   }
+  await plantSettlements(database, HOME);
   for (const role of kind === HALF_WAY ? ['admin'] : standing.roles) {
     await admin.query(
       `INSERT INTO role_grant (id, member_id, role, settlement, granted_at)

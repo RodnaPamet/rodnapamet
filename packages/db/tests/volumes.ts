@@ -175,12 +175,31 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       SELECT pg_temp.new_id(n), pg_temp.member(n), 'gigabytes', 200, now()
       FROM generate_series(1, $1::integer) AS n`,
   },
+  area: {
+    rows: 1000,
+    why: 'Beside the 293 of today: ten regions with municipalities, as many as former times had.',
+    sql: `INSERT INTO area (id, kind, name, name_latin, slug, part_of)
+      SELECT code || number, CASE WHEN number = '' THEN 'region' ELSE 'municipality' END::area_kind,
+        'Измислено', 'Izmisleno', CASE WHEN number = '' THEN 'izmisleno-' || lower(code) END,
+        CASE WHEN number <> '' THEN code END
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT 'ZZ' || chr(65 + (n - 1) % 10) AS code,
+          CASE WHEN n <= 10 THEN '' ELSE lpad(((n - 1) / 10)::text, 2, '0') END AS number) AS part`,
+  },
+  settlement: {
+    rows: 5000,
+    why: 'Beside the 5,257 that come with the site: quarters, huts and places that are gone.',
+    sql: `INSERT INTO settlement (id, name, name_latin, kind, status, municipality)
+      SELECT 100000 + n, 'Измислено', 'Izmisleno', 'huts', 'abandoned',
+        (SELECT id FROM area WHERE id = 'ZZA' || lpad((1 + n % 99)::text, 2, '0'))
+      FROM generate_series(1, $1::integer) AS n`,
+  },
   role_grant: {
     rows: 10_000,
     why: 'Mostly contributors who may publish without review, and a steward for each fourth place.',
     sql: `INSERT INTO role_grant (id, member_id, role, settlement, granted_at, granted_by)
       SELECT pg_temp.new_id(n), pg_temp.member(n), kind::role,
-        CASE WHEN kind = 'steward' THEN 'place-' || n END, now() - interval '1 day', gen_random_uuid()
+        CASE WHEN kind = 'steward' THEN 100000 + n END, now() - interval '1 day', gen_random_uuid()
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT CASE WHEN n <= 5 THEN 'admin' WHEN n <= 50 THEN 'moderator'
           WHEN n <= 1400 THEN 'steward' ELSE 'trusted' END AS kind) AS role`,
