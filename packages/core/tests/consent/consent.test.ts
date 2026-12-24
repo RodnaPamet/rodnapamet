@@ -8,13 +8,11 @@ import {
   openSlip,
   recordConsents,
   takeBackByCode,
-  takeBackByTelephone,
   takeBackOwn,
   type Heard,
 } from '../../src/consent/index.ts';
 import { sendSlip } from '../../src/consent/slip-message.ts';
-import { makeAdmin } from '../../src/staff.ts';
-import { accounts, count, EMAIL, HOUR, NUMBER, SITE } from '../accounts/tools.ts';
+import { accounts, count, HOUR, NUMBER, SITE } from '../accounts/tools.ts';
 
 const NEWS = { purpose: 'news', textVersion: 1, language: 'bg' } as const;
 
@@ -306,30 +304,5 @@ describe('the text message with the code', () => {
     const later = { ...tools, linkSecret: randomBytes(16).toString('hex') };
     await expect(sendSlip(heard.slipId, later)).rejects.toThrow('LINK_SECRET has changed');
     expect(sms.messages).toEqual([]);
-  });
-});
-
-describe('our team', () => {
-  it('takes a consent back for somebody who calls', async () => {
-    const { ana, tools, says, session, signedIn, addApp, database } = await people();
-    const { member, session: here } = await signedIn(session);
-    const heard = says();
-    const code = await recordConsents(ana, heard, tools);
-    const consent = heard.consents[0]?.id ?? '';
-    const staff = { member, session: here };
-    await expect(takeBackByTelephone(staff, consent, tools)).rejects.toMatchObject({
-      code: 'forbidden',
-    });
-    await addApp(session);
-    await makeAdmin(EMAIL, tools);
-    await expect(takeBackByTelephone(staff, randomUUID(), tools)).rejects.toMatchObject({
-      code: 'not_found',
-    });
-    await takeBackByTelephone(staff, consent, tools);
-    expect((await openSlip(code, tools)).consents).toEqual([]);
-    const { rows } = await database.admin.query(
-      `SELECT way, taken_by AS by FROM consent_withdrawal`,
-    );
-    expect(rows).toEqual([{ way: 'telephone', by: ana.id }]);
   });
 });

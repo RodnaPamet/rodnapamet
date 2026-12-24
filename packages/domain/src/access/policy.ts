@@ -42,6 +42,7 @@ export const POLICY = {
   see_message: TEAM,
   see_member: TEAM,
   suspend_member: TEAM,
+  correct_age: TEAM,
   recover_account: TEAM,
   see_audit: TEAM,
 

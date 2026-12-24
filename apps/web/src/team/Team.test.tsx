@@ -68,6 +68,8 @@ async function enter(role: 'admin' | 'moderator' = 'admin') {
   await screen.findByRole('form', { name: 'Намери профил' });
 }
 
+const form = (name: string) => within(screen.getByRole('form', { name }));
+
 async function find(member: FoundMember | null, who = 'rada@example.com') {
   answer(200, { member });
   fill('Имейл, телефон или номер на профил', who);
@@ -200,7 +202,7 @@ describe('opening the data', () => {
     await find(NEW);
     unfold('Отвори данните');
     fill('За какво ти трябват', 'recovery');
-    fill('Причина', REASON);
+    fill('Причина', REASON, form('Отвори данните'));
     answer(201, OPENED);
     press('Отвори');
     await screen.findByText('Рада');
@@ -221,7 +223,7 @@ describe('opening the data', () => {
     await enter();
     await find(NEW);
     unfold('Отвори данните');
-    fill('Причина', REASON);
+    fill('Причина', REASON, form('Отвори данните'));
     answer(201, {
       ...OPENED,
       name: null,
@@ -250,7 +252,7 @@ describe('opening the data', () => {
     await enter();
     await find(NEW);
     unfold('Отвори данните');
-    fill('Причина', 'Човекът каза, че е 7523169263');
+    fill('Причина', 'Човекът каза, че е 7523169263', form('Отвори данните'));
     press('Отвори');
     expect(screen.getByText(/^Провери причината/u)).toBeDefined();
     expect(answers).toHaveBeenCalledTimes(2);
@@ -260,7 +262,7 @@ describe('opening the data', () => {
     await enter();
     await find(NEW);
     unfold('Отвори данните');
-    fill('Причина', REASON);
+    fill('Причина', REASON, form('Отвори данните'));
     answer(404);
     press('Отвори');
     expect(await alert()).toBe('Този профил вече го няма.');
@@ -411,6 +413,66 @@ describe('giving a lost account back', () => {
     const link = screen.getByRole('link', { name: 'Изгубени профили' });
     expect(link.getAttribute('href')).toBe('/ekip/izgubeni-profili');
   });
+});
+
+describe('a wrong age', () => {
+  const correct = (day: string, reason = REASON) => {
+    unfold('Поправи възрастта');
+    const here = form('Поправи възрастта');
+    for (const [label, value] of [
+      ['Ден', day],
+      ['Месец', '5'],
+      ['Година', '1950'],
+      ['Причина', reason],
+    ] as const)
+      fill(label, value, here);
+    press('Поправи', here);
+  };
+
+  it('is corrected with a reason', async () => {
+    await enter('moderator');
+    await find(NEW);
+    answer(200);
+    correct('24');
+    await screen.findByText('Възрастта е поправена.');
+    expect(asked()).toEqual([
+      `POST ${ACCOUNT}/age-corrections`,
+      { bornOn: '1950-05-24', reason: REASON },
+    ]);
+    expect(await accessibilityProblems(document.body)).toEqual([]);
+  });
+
+  it('stays if the day or the reason can not be right', async () => {
+    await enter();
+    await find(NEW);
+    answer(400, { error: { code: 'bad_request', fields: ['body.bornOn'] } });
+    correct('31');
+    expect(await screen.findByText(/^Провери деня, месеца и годината/u)).toBeDefined();
+    const before = addresses().length;
+    correct('24', 'Каза, че е 7523169263 и пита');
+    expect(await screen.findByText(/^Провери причината/u)).toBeDefined();
+    expect(addresses()).toHaveLength(before);
+  });
+
+  it('can not be corrected before the member has told us any', async () => {
+    await enter();
+    await find(NEW);
+    answer(409);
+    correct('24');
+    expect(await alert()).toMatch(/^Човекът още не ни е казал рождения си ден/u);
+  });
+
+  it('of one’s own is for others to correct', async () => {
+    await enter();
+    await find({ ...NEW, isYou: true });
+    expect(screen.queryByText('Поправи възрастта')).toBeNull();
+  });
+});
+
+it('the way to the consents of somebody who calls is here too', async () => {
+  await enter('moderator');
+  const link = screen.getByRole('link', { name: 'Съгласия по телефона' });
+  expect(link.getAttribute('href')).toBe('/ekip/saglasiya');
 });
 
 describe('the roles', () => {

@@ -15,14 +15,16 @@ export function Team({
   language,
   texts,
   words,
+  birthday,
   missing,
 }: {
   readonly paths: FoundPaths &
-    Readonly<Record<'profile' | 'find' | 'requests' | 'recoveries', string>>;
+    Readonly<Record<'profile' | 'find' | 'requests' | 'recoveries' | 'consents', string>>;
   readonly home: string;
   readonly language: Locale;
   readonly texts: TeamTexts;
   readonly words: RecordWords;
+  readonly birthday: ComponentProps<typeof Found>['birthday'];
   readonly missing: ComponentProps<typeof OnlyTeam>['texts'];
 }) {
   const number = useBehindHash();
@@ -44,12 +46,16 @@ export function Team({
                 language={language}
                 texts={texts}
                 words={words}
+                birthday={birthday}
                 onStale={onStale}
               />
             )}
           />
           <p>
             <a href={paths.recoveries}>{texts.recoveries}</a>
+          </p>
+          <p>
+            <a href={paths.consents}>{texts.consents}</a>
           </p>
           {isAdmin && (
             <p>

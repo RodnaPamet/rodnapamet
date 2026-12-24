@@ -33,12 +33,15 @@ export { API } from './api.ts';
 export { createClient, type Client, type ClientOptions } from './client.ts';
 export {
   askForNews,
+  findConsents,
   giveConsent,
   joinNews,
   listConsents,
   openSlip,
   takeBackConsent,
+  takeBackForCaller,
   takeBackWithSlip,
+  type ConsentsWish,
   type NewConsent,
   type NewsConsent,
   type NewsWish,
@@ -145,6 +148,7 @@ export {
   type SecondStep,
 } from './second-step.ts';
 export {
+  correctAge,
   findMember,
   giveRole,
   liftSuspension,
@@ -153,6 +157,7 @@ export {
   suspendMember,
   takeRole,
   type Acts,
+  type AgeCorrection,
   type ActsWish,
   type FoundMember,
   type MemberWish,

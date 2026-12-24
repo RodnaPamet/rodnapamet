@@ -33,6 +33,7 @@ export const PAGES = {
   record: { bg: '/ekip/zapis', en: '/en/team/record' },
   requests: { bg: '/ekip/iskaniya', en: '/en/team/requests' },
   recoveries: { bg: '/ekip/izgubeni-profili', en: '/en/team/lost-accounts' },
+  callers: { bg: '/ekip/saglasiya', en: '/en/team/consents' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
@@ -191,6 +192,7 @@ const TEAM_PAGES: readonly string[] = [
   PAGES.record,
   PAGES.requests,
   PAGES.recoveries,
+  PAGES.callers,
 ].flatMap(({ bg, en }) => [bg, en]);
 
 /** Goes to somebody whose mailbox is not at Google. */

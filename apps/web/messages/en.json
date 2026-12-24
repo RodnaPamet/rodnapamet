@@ -245,7 +245,7 @@
     "requests": "If you make a request about personal data, we keep your name, your e-mail address and the request in order to carry it out. A request that you do not confirm is deleted within ten days. We keep the others for {years} years after our answer, so that we can prove what we did. The legal basis is our duty by law (Article 6(1)(c) of the Regulation), and for those years our legitimate interest (point (f)).",
     "counting": "Because of abuse, we count the messages and the attempts to sign in from each network address, e-mail and telephone number. For two days at most we keep only a code that tells nothing without our key.",
     "cookies": "The site does not track visitors. It sets two cookies, and only when you sign in. Without the first it could not recognise you. The second remembers for a year that somebody has signed in from here, so that a stranger who guesses your password does not get in your way. Whether you chose large text and whether you are signed in is also noted by your browser, only for itself.",
-    "network": "The server receives the network address of your device, as with any other site.",
+    "network": "The site is on a server of Google in Belgium. For 30 days it notes which network address opened what, so that we can find mistakes and abuse. The legal basis is our legitimate interest (point (f)).",
     "rights": {
       "title": "Your rights",
       "ask": "You can <link>ask us what data we have about you</link>, get a copy of it, and ask us to correct or delete it. You do not need a profile for that.",
@@ -625,6 +625,7 @@
     "close": "Close",
     "requests": "Requests about data",
     "recoveries": "Lost accounts",
+    "consents": "Consents by telephone",
     "find": {
       "title": "Find an account",
       "who": "E-mail, telephone or number of an account",
@@ -731,6 +732,15 @@
         "days": "Write a number from 1 to {count}, or leave the field empty."
       },
       "done": "The account is suspended. We have written to the member why."
+    },
+    "age": {
+      "title": "Correct the age",
+      "hint": "Only if the member has made a mistake in the date. We keep nothing but the day on which they turn 18, and only until it comes.",
+      "submit": "Correct",
+      "sending": "Correcting…",
+      "taken": "The member has not told us their birthday yet. They can do that themselves in their profile.",
+      "done": "The age is corrected.",
+      "wrong": "Check the day, the month and the year. Nobody under 14 can have a profile: ask them to delete it."
     },
     "lift": {
       "title": "Open the account again",
@@ -928,6 +938,23 @@
       "how": "The account will stay as it is now.",
       "done": "The account stays as it was."
     }
+  },
+  "callers": {
+    "title": "Consents by telephone",
+    "about": "Here we take back a consent for somebody who calls us. Every search stays in the record, which the whole team reads.",
+    "quiet": "If the caller has no code, do not say what you see. Let them first say what they agreed to, and with which e-mail address or telephone number.",
+    "who": "Code, e-mail, telephone or number of an account",
+    "whoHint": "The code has 12 digits. The caller got it from us when they gave their consent.",
+    "reason": "Reason",
+    "reasonHint": "At least {count} characters. Write when the person called and what they want. No names, e-mail addresses or telephone numbers: the record stays for {years} years.",
+    "submit": "Search",
+    "sending": "Searching…",
+    "wrong": {
+      "who": "This is not a code of 12 digits, an e-mail address, a Bulgarian mobile number or the number of an account.",
+      "reason": "Check the reason. It cannot hold an e-mail address, a telephone number or an ЕГН."
+    },
+    "found": "These consents are in force.",
+    "none": "There is no consent to take back."
   },
   "notFound": {
     "title": "There is no such page",

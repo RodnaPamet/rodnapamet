@@ -1,10 +1,8 @@
 import { Refusal, type SlipWithdrawal } from '@rodnapamet/contracts';
-import { takeBackConsent, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
-import { may, readSlipCode, type Member } from '@rodnapamet/domain';
+import { takeBackConsent, type SystemTransaction } from '@rodnapamet/db';
+import { readSlipCode, type Member } from '@rodnapamet/domain';
 import { hashSlipCode } from '../accounts/hash.ts';
 import { hold } from '../accounts/own-account.ts';
-import { mustBeAllowed } from '../policies/allowed.ts';
-import type { StaffTools } from '../staff.ts';
 import type { ConsentTools } from './slip.ts';
 
 /** A member takes a consent back. Doing it again changes nothing. */
@@ -31,19 +29,6 @@ export async function takeBackByCode(
   });
 }
 
-/** Somebody of our team takes a consent back for a person who has called. */
-export const takeBackByTelephone = (
-  staff: SignedIn,
-  consentId: string,
-  { database, clock }: StaffTools,
-): Promise<void> =>
-  database.withSystem('Take back what a caller has agreed to', async (tx) => {
-    const at = clock.now();
-    await mustBeAllowed(tx, staff, at, (who) => may(who, 'see_consent', null));
-    await mustExist(tx, { id: consentId });
-    await takeBackConsent(tx, { consentId, at, way: 'telephone', takenBy: staff.member.id });
-  });
-
 /** By what we find the slip of a code. Nobody has a slip for something that is no code at all. */
 export async function hashOf(typed: string): Promise<Buffer<ArrayBuffer>> {
   const digits = readSlipCode(typed);
@@ -59,12 +44,14 @@ export const ofMember = (memberId: string, email: string | null) => ({
   OR: [{ memberId }, ...(email === null ? [] : [{ newsReader: { email } }])],
 });
 
-interface Whose extends Partial<ReturnType<typeof ofMember>> {
+interface Which extends Partial<ReturnType<typeof ofMember>> {
   readonly id: string;
   readonly slip?: { readonly codeHash: Uint8Array<ArrayBuffer> };
 }
 
-async function mustExist(tx: SystemTransaction, where: Whose): Promise<void> {
-  const found = await tx.consent.findFirst({ where, select: { id: true } });
+/** The consent, if it is of whoever wants to take it back. */
+export async function mustExist(tx: SystemTransaction, where: Which) {
+  const found = await tx.consent.findFirst({ where, select: { memberId: true } });
   if (!found) throw new Refusal('not_found');
+  return found;
 }

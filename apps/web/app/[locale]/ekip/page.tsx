@@ -1,4 +1,5 @@
 import {
+  correctAge,
   findMember,
   getProfile,
   giveRole,
@@ -51,15 +52,23 @@ export default function Page() {
             open: openMember.path,
             recover: openRecovery.path,
             suspend: suspendMember.path,
+            age: correctAge.path,
             role: giveRole.path,
             record,
             requests: addressOf('/ekip/iskaniya', language),
             recoveries: addressOf('/ekip/izgubeni-profili', language),
+            consents: addressOf('/ekip/saglasiya', language),
           }}
           home={addressOf('/', language)}
           language={language}
           texts={MESSAGES[language].team}
           words={wordsOfRecord(language)}
+          birthday={{
+            label: profile('about.birthday'),
+            day: profile('about.day'),
+            month: profile('about.month'),
+            year: profile('about.year'),
+          }}
           missing={{
             loading: t('loading'),
             notLoaded: t('notLoaded'),

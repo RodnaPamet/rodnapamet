@@ -19,6 +19,9 @@ export type RecoveryTexts = OpeningTexts & Pick<TeamTexts, 'checks' | 'close'>;
 /** Every text of the page with the lost accounts. */
 export type LostTexts = Messages['recoveries'];
 
+/** Every text of the page with the consents of people who call. */
+export type CallerTexts = Messages['callers'];
+
 /** Every text of the page with the requests about data. */
 export type DeskTexts = Messages['requestDesk'];
 
