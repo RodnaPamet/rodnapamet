@@ -482,6 +482,12 @@
           "due_at": "We delete it on"
         }
       },
+      "old_account": {
+        "title": "Account on the old site",
+        "columns": {
+          "name": "Name there"
+        }
+      },
       "audit_log": {
         "title": "Recorded actions",
         "columns": {

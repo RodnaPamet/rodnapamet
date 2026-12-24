@@ -36,6 +36,13 @@ const WITHDRAWN = z.discriminatedUnion('way', [
 export const noteErased = (id: string, { files, clock }: GoneTools): Promise<void> =>
   write(files, `${MEMBERS}/${id}`, { at: clock.now().toISOString() });
 
+/** The ids of everybody who was written down as gone. */
+export async function goneMembers(files: Pick<FileStore, 'list'>): Promise<ReadonlySet<string>> {
+  const gone = new Set<string>();
+  for await (const ids of idsIn(files, MEMBERS)) for (const id of ids) gone.add(id);
+  return gone;
+}
+
 /** Writes down that a consent has ended, and how. */
 export async function noteWithdrawn(id: string, { database, files }: GoneTools): Promise<void> {
   const found = await database.withSystem('Read how a consent has ended', (tx) =>
@@ -115,7 +122,7 @@ async function read(files: FileStore, key: string): Promise<unknown> {
 }
 
 /** The ids in a list, some hundred at a time. */
-async function* idsIn(files: FileStore, folder: string): AsyncGenerator<string[]> {
+async function* idsIn(files: Pick<FileStore, 'list'>, folder: string): AsyncGenerator<string[]> {
   let ids: string[] = [];
   for await (const key of files.list(folder)) {
     ids.push(key.slice(folder.length + 1));

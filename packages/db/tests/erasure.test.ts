@@ -33,6 +33,25 @@ async function everything(): Promise<{ table: string; row: string }[]> {
 }
 
 describe('R18: erasing a member', () => {
+  it('says also which accounts of the old site were theirs, so that an import leaves them out', async () => {
+    const ana = newMember();
+    await plantEverywhere(db, ana);
+    // The oldest of her accounts there has given this one its id.
+    await db.admin.query('INSERT INTO old_account (id, member_id) VALUES ($1, $1)', [ana.id]);
+    const { rows: hers } = await db.admin.query<{ id: string }>(
+      'SELECT id FROM old_account WHERE member_id = $1',
+      [ana.id],
+    );
+    expect(hers.length).toBeGreaterThan(1);
+
+    await erase(ana);
+
+    const { rows } = await db.admin.query<{ id: string }>(
+      "SELECT aggregate_id AS id FROM outbox WHERE name = 'member.erased' ORDER BY id",
+    );
+    expect(rows).toEqual(hers.toSorted((a, b) => (a.id < b.id ? -1 : 1)));
+  });
+
   it('leaves nothing of them in any table, except ids that lead to nobody', async () => {
     const ana = newMember();
     await plantEverywhere(db, ana);

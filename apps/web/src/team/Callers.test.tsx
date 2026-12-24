@@ -42,6 +42,7 @@ async function lookFor(who: string, status: number, body: object = {}) {
     roles: ['moderator'],
     sessions: [],
     profile: null,
+    broughtOver: null,
     leavesAt: null,
     suspension: null,
   });
@@ -97,6 +98,7 @@ describe('somebody who calls', () => {
       roles: ['moderator'],
       sessions: [],
       profile: null,
+      broughtOver: null,
       leavesAt: null,
       suspension: null,
     });
@@ -129,7 +131,14 @@ describe('the search', () => {
   });
 
   it('is only for our team', async () => {
-    answer(200, { roles: [], sessions: [], profile: null, leavesAt: null, suspension: null });
+    answer(200, {
+      roles: [],
+      sessions: [],
+      profile: null,
+      broughtOver: null,
+      leavesAt: null,
+      suspension: null,
+    });
     show(<page.default />);
     expect(await screen.findByText(/^Тази страница е за екипа ни/u)).toBeDefined();
     expect(screen.queryByRole('form')).toBeNull();

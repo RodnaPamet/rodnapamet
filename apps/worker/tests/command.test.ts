@@ -1,14 +1,17 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { text } from 'node:stream/consumers';
 import { emit } from '@rodnapamet/db';
 import { newMember, testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { LogRecord } from '@rodnapamet/core/log';
-import { SERVER_SETTINGS } from '@rodnapamet/core/testing';
+import { oldHash, oldSiteExport, SERVER_SETTINGS } from '@rodnapamet/core/testing';
 import { run } from '../src/command.ts';
+import { oldAccounts } from '../src/old-accounts.ts';
 import { testTools } from './tools.ts';
 
 async function command(database: TestDatabase, ...args: string[]) {
@@ -82,20 +85,90 @@ it('makes a member an admin who has an app for the second step', async () => {
   expect(rows).toEqual([{ member_id: id, role: 'admin' }]);
 });
 
-it.each([['replay'], ['replay', 'search', 'first'], ['admin'], ['help']])(
-  'explains itself after "%s"',
-  async (...args) => {
-    const { code, text } = await command(await testDatabase(), ...args);
-    expect(code).toBe(2);
-    expect(text).toContain('replay <consumer> <position>');
-  },
-);
+it.each([
+  ['replay'],
+  ['replay', 'search', 'first'],
+  ['admin'],
+  ['old-accounts'],
+  ['old-accounts', 'x', '-w'],
+  ['help'],
+])('explains itself after "%s"', async (...args) => {
+  const { code, text } = await command(await testDatabase(), ...args);
+  expect(code).toBe(2);
+  expect(text).toContain('replay <consumer> <position>');
+});
 
 it('deletes again who had left us, after a backup', async () => {
   const db = await testDatabase();
   const { code, text } = await command(db, 'forget-again');
   expect(code).toBe(0);
   expect(text).toBe('Ended 0 consents and deleted 0 members again.');
+});
+
+describe('the accounts of the old site', () => {
+  const exported = async (users: Parameters<typeof oldSiteExport>[0]) => {
+    const folder = await mkdtemp(path.join(tmpdir(), 'old-'));
+    onTestFinished(async () => rm(folder, { recursive: true }));
+    const file = path.join(folder, 'users.json');
+    await writeFile(file, oldSiteExport(users));
+    return file;
+  };
+
+  it('are brought over when asked twice, and nobody is named', async () => {
+    const db = await testDatabase();
+    const Password = await oldHash('три синджира роби');
+    const users = [{ Password }, { Password: null }, { EMail: 'member1@example.org' }];
+    const file = await exported([...users, { EMailVerified: '0' }, { EMail: 'none' }]);
+    const members = async () =>
+      (await db.admin.query('SELECT count(*)::int AS members FROM member')).rows as unknown[];
+
+    const said = await command(db, 'old-accounts', file);
+    expect(said.code).toBe(0);
+    expect(said.text.split('\n')).toEqual([
+      '     2 become members',
+      '     1 have the address of another old account, and are joined to that one',
+      '       3',
+      '     0 have the address of a member of this site, and are joined to them',
+      '     0 came with an earlier import',
+      '     0 are of people who have left this site, and stay away',
+      '     0 have an address that may still go back to another member: try again in a week',
+      '     1 were never confirmed, and stay behind',
+      '     1 have no address that works, and stay behind',
+      '       5',
+      '     1 of the new members have no password that we can check, and need a new one',
+      '       2',
+      '     0 of the new members have no name that we can show',
+      'Nothing was written. Add --write to do it.',
+    ]);
+    expect(await members()).toEqual([{ members: 0 }]);
+
+    const done = await command(db, 'old-accounts', file, '--write');
+    expect(done).toEqual({ code: 0, text: said.text.replace(/Nothing.*$/u, 'Done.') });
+    expect(await members()).toEqual([{ members: 2 }]);
+  });
+
+  it('stay where they are if the file is another one, or none', async () => {
+    const db = await testDatabase();
+    const missing = await command(db, 'old-accounts', '/there/is/none');
+    expect(missing).toEqual({ code: 1, text: 'This file cannot be read.' });
+    const { code, text } = await command(db, 'old-accounts', import.meta.filename, '--write');
+    expect({ code, text }).toEqual({ code: 1, text: expect.stringContaining('JSON') as string });
+  });
+
+  it('stay where they are if nobody can say who has left this site', async () => {
+    const database = await testDatabase();
+    const list = () => {
+      throw new Error('No storage');
+    };
+    const answer = oldAccounts(await exported([{}]), true, {
+      database,
+      files: { list },
+      clock: testTools().clock,
+      print: vi.fn(),
+    });
+    await expect(answer).rejects.toThrow('No storage');
+    expect((await database.admin.query('SELECT FROM member')).rowCount).toBe(0);
+  });
 });
 
 it('works until it is told to stop, and logs what breaks', async () => {

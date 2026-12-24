@@ -48,7 +48,7 @@ free, and it still costs us space for every book that somebody sends.
 
 - We believe what somebody writes, as every site does that asks for no document. A child who writes another
   year gets in. Reports by others are the answer to that (step 5.7).
-- An old account that comes from today's site has contributions and no age. It must not be deleted by this
-  form: step 3.8 decides what happens with it.
+- An old account that comes from today's site has contributions and no age. So this form does not
+  delete it on the spot: it gets 14 days ([ADR 0023](0023-old-accounts.md)).
 - The account of a child is deleted without a letter. The page says why, and where to write if the date was
   wrong.

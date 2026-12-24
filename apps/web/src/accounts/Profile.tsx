@@ -27,6 +27,7 @@ export function Profile({
   birthday,
   devices,
   team,
+  news,
   children,
 }: {
   readonly paths: Readonly<Record<'profile' | 'name', string>>;
@@ -34,23 +35,28 @@ export function Profile({
   readonly language: Locale;
   /** How many characters a name may have. */
   readonly longest: number;
-  readonly texts: Readonly<Record<MissingText | GreetingText | 'leaving' | 'tooYoung', string>>;
+  readonly texts: Readonly<
+    Record<MissingText | GreetingText | 'leaving' | 'tooYoung' | 'tooYoungToStay', string>
+  >;
   readonly suspended: Readonly<Record<SuspensionText, string>>;
   readonly form: AboutTexts;
   readonly birthday: NonNullable<ComponentProps<typeof AboutForm>['birthday']>;
   readonly devices: Pick<ComponentProps<typeof Devices>, 'paths' | 'texts' | 'children'>;
   /** The page for our team, and what it is called. Nobody else sees the way there. */
   readonly team: Readonly<Record<'href' | 'title', string>>;
+  /** For whoever had a profile on the old site, before they go on in this one. */
+  readonly news: ReactNode;
   /** Stands above everything until we know the name. */
   readonly children: ReactNode;
 }) {
   const { own, setOwn, refresh } = useOwn<OwnProfile>(paths.profile);
   const [told, setTold] = useState<ProfileOutcome>();
 
-  if (told === 'too_young') {
+  // Whoever comes from the old site gets two weeks to put a wrong date right.
+  if (told?.outcome === 'too_young') {
     return (
       <div tabIndex={-1} ref={focus}>
-        <Alert>{texts.tooYoung}</Alert>
+        <Alert>{told.leavesAt ? texts.tooYoungToStay : texts.tooYoung}</Alert>
       </div>
     );
   }
@@ -66,7 +72,7 @@ export function Profile({
     );
   }
 
-  const { profile, sessions, leavesAt, suspension } = own;
+  const { profile, broughtOver, sessions, leavesAt, suspension } = own;
   const change = (how: (now: OwnProfile) => OwnProfile) => {
     setOwn((now) => (typeof now === 'string' ? now : how(now)));
   };
@@ -93,17 +99,19 @@ export function Profile({
       ) : (
         <>
           {children}
+          {broughtOver && news}
           <AboutForm
             {...every}
+            {...(broughtOver?.name && { name: broughtOver.name })}
             method="POST"
             to={paths.profile}
             birthday={birthday}
             onDone={(_, answer) => {
-              const { outcome } = answer as { readonly outcome: ProfileOutcome };
-              if (outcome === 'too_young') rememberSignedIn(false);
+              const now = answer as ProfileOutcome;
               // The form stays until the answer is there.
-              else refresh();
-              setTold(outcome);
+              if (now.outcome === 'filled_in') refresh();
+              else if (!now.leavesAt) rememberSignedIn(false);
+              setTold(now);
             }}
           />
         </>

@@ -226,6 +226,7 @@ export const test = plain.extend({
         json: {
           profile: null,
           sessions: DEVICES,
+          broughtOver: null,
           leavesAt: null,
           suspension: null,
           roles: TEAM_PAGES.includes(new URL(page.url()).pathname) ? ['admin'] : [],

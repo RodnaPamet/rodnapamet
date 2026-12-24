@@ -4,6 +4,8 @@ import { changeName, fillInProfile, profileOf, sessionsOf } from '../../src/acco
 import { allowancesOf } from '../../src/allowances.ts';
 import { accounts, count, DAY } from './tools.ts';
 
+const FILLED_IN = { outcome: 'filled_in', leavesAt: null };
+
 /** Ana has just signed up. It is 1 March 2027. */
 async function ana() {
   const all = await accounts();
@@ -22,12 +24,13 @@ describe('the profile', () => {
       sessions: await sessionsOf(her, tools),
       leavesAt: null,
       suspension: null,
+      broughtOver: null,
     });
   });
 
   it('keeps the name, and nothing about the age of whoever is grown up', async () => {
     const { about, profile, database } = await ana();
-    expect(await about('Ана', '1960-05-24')).toBe('filled_in');
+    expect(await about('Ана', '1960-05-24')).toEqual(FILLED_IN);
     expect(await profile()).toEqual({ name: 'Ана', grownUpOn: null });
     const { rows } = await database.admin.query('SELECT grown_up_on FROM profile');
     expect(rows).toEqual([{ grown_up_on: null }]);
@@ -38,7 +41,7 @@ describe('the profile', () => {
     const today = clock.now();
     const inTwoDays = new Date(today.getTime() + 2 * DAY).toISOString().slice(0, 10);
     const bornOn = `${String(Number(inTwoDays.slice(0, 4)) - 18)}${inTwoDays.slice(4)}`;
-    expect(await about('Ана', bornOn)).toBe('filled_in');
+    expect(await about('Ана', bornOn)).toEqual(FILLED_IN);
     expect(await profile()).toEqual({ name: 'Ана', grownUpOn: inTwoDays });
     clock.advance(2 * DAY);
     expect(await profile()).toEqual({ name: 'Ана', grownUpOn: null });
@@ -58,7 +61,7 @@ describe('somebody under 14', () => {
   it('keeps nothing with us, not even the account', async () => {
     const { about, database, whoHas, join } = await ana();
     const boris = await join('boris@example.org');
-    expect(await about('Ана', '2015-01-01')).toBe('too_young');
+    expect(await about('Ана', '2015-01-01')).toEqual({ outcome: 'too_young', leavesAt: null });
     for (const table of ['member', 'session', 'password'] as const) {
       expect(await count(database, table), table).toBe(1);
     }
@@ -72,12 +75,59 @@ describe('somebody under 14', () => {
   });
 });
 
+describe('somebody from the old site', () => {
+  /** Ana's account has come from there. She was called so. */
+  const old = async (...names: (string | null)[]) => {
+    const all = await ana();
+    for (const [at, name] of names.entries()) {
+      await all.database.admin.query(
+        'INSERT INTO old_account (id, member_id, name) VALUES ($1, $2, $3)',
+        [`00000000-0000-8000-8000-00000000000${at}`, all.member.id, name],
+      );
+    }
+    const page = async () => profileOf(all.her, all.tools);
+    return { ...all, page };
+  };
+
+  it('is told so until they have a profile, with the name that they had there', async () => {
+    const { page, about, database } = await old(null, 'Ана', 'Ани');
+    expect(await page()).toMatchObject({ profile: null, broughtOver: { name: 'Ана' } });
+    await about('Ана Иванова', '1960-05-24');
+    expect(await page()).toMatchObject({ profile: { name: 'Ана Иванова' }, broughtOver: null });
+    // From now on only one name of hers is here.
+    const { rows } = await database.admin.query('SELECT DISTINCT name FROM old_account');
+    expect(rows).toEqual([{ name: null }]);
+  });
+
+  it('is told so also when we could not bring the name', async () => {
+    const { page } = await old(null);
+    expect(await page()).toMatchObject({ broughtOver: { name: null } });
+  });
+
+  it('leaves in two weeks if they are under 14, and can put a wrong year right', async () => {
+    const { page, about, database } = await old('Ана');
+    const answer = await about('Ана', '2015-01-01');
+    const { leavesAt, broughtOver, profile } = await page();
+    expect(answer).toEqual({ outcome: 'too_young', leavesAt });
+    expect({ leavesAt, broughtOver, profile }).toEqual({
+      leavesAt: '2027-03-15T08:00:00.000Z',
+      broughtOver: { name: 'Ана' },
+      profile: null,
+    });
+    // Saying it again changes nothing.
+    expect(await about('Ана', '2015-01-01')).toEqual(answer);
+    expect(await count(database, 'departure')).toBe(1);
+    expect(await about('Ана', '1960-05-24')).toEqual(FILLED_IN);
+    expect(await page()).toMatchObject({ profile: { name: 'Ана' }, leavesAt });
+  });
+});
+
 describe('telling us a second time', () => {
   it('changes the name, but never the age', async () => {
     const { about, profile } = await ana();
     await about('Ана', '2010-06-01');
     for (const bornOn of ['1960-05-24', '2015-01-01']) {
-      expect(await about(`Ана ${bornOn}`, bornOn)).toBe('filled_in');
+      expect(await about(`Ана ${bornOn}`, bornOn)).toEqual(FILLED_IN);
       expect(await profile()).toEqual({ name: `Ана ${bornOn}`, grownUpOn: '2028-06-01' });
     }
   });

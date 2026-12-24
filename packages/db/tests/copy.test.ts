@@ -58,6 +58,7 @@ describe('the copy of what we keep about a member', () => {
       'extra_allowance',
       'member',
       'news_reader',
+      'old_account',
       'profile',
       'role_grant',
     ]);

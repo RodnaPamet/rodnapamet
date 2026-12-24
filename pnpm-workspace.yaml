@@ -35,6 +35,7 @@ ignoredBuiltDependencies:
   - '@parcel/watcher' # Its programs, and those of swc, arrive as ready-made packages.
   - '@prisma/engines' # Fetches its migration program when it is first needed instead.
   - '@swc/core'
+  - bcrypt # Comes ready-made too.
   - prisma
 
 saveExact: true
