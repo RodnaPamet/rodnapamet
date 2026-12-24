@@ -13,7 +13,7 @@ import { checkedMessage, type Sms, type TextMessage } from '../sms.ts';
 import { asSettings, testProviderKeys } from './providers.ts';
 
 export { passkeySite, readMade, readShown } from '../accounts/passkey-proof.ts';
-export { shownByApp } from './authenticator.ts';
+export { sealedApp, shownByApp } from './authenticator.ts';
 export { oldHash, oldSiteExport, syntheticOldUsers, type OldUser } from './old-site.ts';
 export { testPasskey, type TestPasskey, type Told } from './passkey.ts';
 export { asSettings, testProviderKeys, testProviders, type Said } from './providers.ts';

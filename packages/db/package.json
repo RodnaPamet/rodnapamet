@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./testing": "./tests/setup/database.ts",
+    "./testing/planters": "./tests/planters.ts",
     "./testing/server": "./tests/setup/server.ts"
   },
   "scripts": {

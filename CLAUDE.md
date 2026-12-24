@@ -21,6 +21,7 @@ pnpm lint             ESLint with types, including which workspace may import wh
 pnpm typecheck
 pnpm test             all workspaces; inside one workspace: pnpm exec vitest
 pnpm test:browser     look, accessibility and size of the built site in real browsers; docs/browser-tests.md
+pnpm test:leaks       asks the built site everything as every kind of visitor; docs/visibility.md
 pnpm test:mutation    plants small mistakes in packages/domain and counts those that no test notices
 pnpm speed            times the built site on the full database; docs/ci.md
 pnpm coverage:gate    compares the reports of the last test run with coverage-floors.json

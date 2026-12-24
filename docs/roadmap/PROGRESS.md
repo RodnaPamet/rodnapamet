@@ -31,6 +31,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.6  | Data requests           | #36 to #39      |
 | 3.7  | Team's console          | #40 to #45      |
 | 3.8  | Old accounts            | #46             |
+| 3H   | Hardening               | #47             |
 
 What the steps marked "part" still need:
 
@@ -86,8 +87,10 @@ What later steps must not forget:
   beyond that needs a reason, as an account does ([ADR 0021](../adr/0021-the-record.md)).
 - 5.4, 5.6 and 7.3: the form for a photo or an interview calls `recordConsents`, shows or prints the slip, and
   "Лични данни" then says what we keep about people without an account.
-- 3H: the leak crawler can use `syntheticTree()` for its families, and measures how long an answer about a
-  hidden person takes.
+- 8.1: the owner that the leak crawler asks about gets a family from `syntheticTree()`, and it also measures
+  how long an answer about a hidden person takes.
+- Every new address of the API needs a fixture in `apps/web/tests/leaks/fixtures.ts`, or `pnpm test:leaks`
+  fails.
 - 3.x and later: a page for members is the same for everybody and asks the API for what is personal
   (ADR 0010).
 - 3.x to 5.x: the parts for new sections are described in `docs/design/patterns.md`. A sample that has become
