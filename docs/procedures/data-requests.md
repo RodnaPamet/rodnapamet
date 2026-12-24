@@ -98,5 +98,8 @@ stay for two years, because that long somebody can complain about it (ЗЗЛД, 
 themselves. **Delete the letters of the request from the team mailbox when it is closed.** Nothing does that
 for you.
 
-The console comes with step 3.7. Until then nobody but our own team can use the new site, so there is nothing
-to answer.
+## Where the console is
+
+On the page "Искания за данни" of our team, which only administrators see. Opening a request there asks for no
+reason, because the request itself is the reason. It is written down all the same, so everybody in the team can
+read in the record who has opened which request, extended it, answered it, reported a death or made the copy.

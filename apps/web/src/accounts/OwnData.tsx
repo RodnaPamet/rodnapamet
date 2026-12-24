@@ -60,7 +60,7 @@ export function OwnData({
         />
       )}
       {aboutCopy}
-      {isFresh && <Copy path={paths.copy} language={language} texts={texts} onStale={refresh} />}
+      {isFresh && <Copy path={paths.copy} content={{ language }} texts={texts} onStale={refresh} />}
       <Departure
         own={own}
         path={paths.departure}

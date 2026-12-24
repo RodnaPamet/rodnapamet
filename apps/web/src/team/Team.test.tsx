@@ -1,22 +1,26 @@
 // @vitest-environment jsdom
 import type { FoundMember, OpenedMember } from '@rodnapamet/contracts';
 import { accessibilityProblems, teachDialogs } from '@rodnapamet/ui/testing';
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, screen, within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import * as page from '../../app/[locale]/ekip/page.tsx';
+import {
+  alert,
+  answer,
+  answers,
+  asked,
+  dialog,
+  fill,
+  press,
+  startAfresh,
+  unfold,
+} from '../../tests/answers.ts';
 import { show } from '../../tests/show.tsx';
 import { OnlyTeam } from './OnlyTeam.tsx';
 
-const answers = vi.fn<typeof fetch>();
-
 beforeAll(teachDialogs);
-beforeEach(() => {
-  localStorage.clear();
-  location.hash = '';
-  answers.mockReset();
-  vi.stubGlobal('fetch', answers);
-});
+beforeEach(startAfresh);
 
 const ID = '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b';
 const ACCOUNT = `/api/v1/staff/members/${ID}`;
@@ -54,26 +58,6 @@ const OPENED: OpenedMember = {
   suspension: null,
 };
 const REASON = 'Не може да влезе, искане 3F2A-91BC';
-
-const answer = (status: number, body: object = {}) =>
-  answers.mockResolvedValueOnce(Response.json(body, { status }));
-/** Method, address and content of the latest request. */
-const asked = () => {
-  const [to, about] = answers.mock.lastCall ?? [];
-  const content = about?.body && (JSON.parse(about.body as string) as object);
-  return [`${about?.method ?? ''} ${to as string}`, ...(content ? [content] : [])];
-};
-const press = (name: string, where: Pick<typeof screen, 'getByRole'> = screen) => {
-  fireEvent.click(where.getByRole('button', { name }));
-};
-const fill = (label: string, value: string) => {
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
-};
-const unfold = (title: string) => {
-  fireEvent.click(screen.getByText(title, { selector: 'summary, summary *' }));
-};
-const alert = async () => (await screen.findByRole('alert')).textContent;
-const dialog = () => within(screen.getByRole('dialog'));
 
 /** The page as somebody with this role sees it. */
 async function enter(role: 'admin' | 'moderator' = 'admin') {
@@ -124,6 +108,15 @@ describe('whoever opens the page', () => {
     );
     expect(renderToStaticMarkup(page)).toBe('');
   });
+});
+
+it('leads administrators to the requests about data, and nobody else', async () => {
+  await enter('admin');
+  const link = screen.getByRole('link', { name: 'Искания за данни' });
+  expect(link.getAttribute('href')).toBe('/ekip/iskaniya');
+  cleanup();
+  await enter('moderator');
+  expect(screen.queryByRole('link', { name: 'Искания за данни' })).toBeNull();
 });
 
 describe('finding an account', () => {

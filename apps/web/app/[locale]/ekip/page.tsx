@@ -45,6 +45,7 @@ export default function Page() {
             suspend: suspendMember.path,
             role: giveRole.path,
             record,
+            requests: addressOf('/ekip/iskaniya', language),
           }}
           home={addressOf('/', language)}
           language={language}

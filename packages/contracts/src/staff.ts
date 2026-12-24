@@ -164,6 +164,8 @@ export const listActs = defineContract({
           /** Null if the site noted it by itself. The name is there only for those of our team. */
           by: z.object({ id: z.uuid(), name: z.string().nullable() }).nullable(),
           to: z.uuid().nullable(),
+          /** The request about personal data for which it was done. */
+          request: z.object({ id: z.uuid(), number: z.string() }).nullable(),
           purpose: z.enum(OPENING_PURPOSES).nullable(),
           reason: z.string().nullable(),
         }),

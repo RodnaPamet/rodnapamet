@@ -6,7 +6,6 @@ import { Alert, Facts, Fold, RibbonButton, RibbonLink } from '@rodnapamet/ui';
 import { useState } from 'react';
 import { ask } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
-import type { Locale } from '../i18n/routing.ts';
 
 export type CopyText =
   | 'copy'
@@ -36,16 +35,19 @@ function keep(copy: AccountCopy): Copied {
   };
 }
 
-/** Everything that we keep about a member, to read here and to take along. */
+/** Everything that we keep about a member, to read here and to take along: for them, or for their heirs. */
 export function Copy({
   path,
-  language,
+  content,
   texts,
+  onDone,
   onStale,
 }: {
   readonly path: string;
-  readonly language: Locale;
+  /** In which language, or of whom. */
+  readonly content: object;
   readonly texts: Readonly<Record<CopyText, string>>;
+  readonly onDone?: () => void;
   /** Called when the sign-in is no longer fresh, or over. */
   readonly onStale: () => void;
 }) {
@@ -55,9 +57,10 @@ export function Copy({
   const make = async () => {
     if (state === 'sending') return;
     setState('sending');
-    const answer = await ask('POST', path, { language });
+    const answer = await ask('POST', path, content);
     if (answer.outcome === 'done') {
       setCopied(keep(answer.body as AccountCopy));
+      onDone?.();
     } else if (answer.outcome === 'notYou') {
       onStale();
       setState('ready');

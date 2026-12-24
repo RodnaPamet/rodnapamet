@@ -7,6 +7,7 @@ import { isHTTPAccessFallbackError } from 'next/dist/client/components/http-acce
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as layout from '../app/[locale]/layout.tsx';
+import * as requests from '../app/[locale]/ekip/iskaniya/page.tsx';
 import * as record from '../app/[locale]/ekip/zapis/page.tsx';
 import * as team from '../app/[locale]/ekip/page.tsx';
 import * as dataRequest from '../app/[locale]/lichni-danni/iskane/page.tsx';
@@ -192,6 +193,7 @@ describe('the other pages', () => {
     [ownData, 'Данните ми', '/moyat-profil/danni', 'My data', '/en/my-profile/my-data'],
     [team, 'За екипа', '/ekip', 'For our team', '/en/team'],
     [record, 'Кой какво е направил', '/ekip/zapis', 'Who did what', '/en/team/record'],
+    [requests, 'Искания за данни', '/ekip/iskaniya', 'Requests about data', '/en/team/requests'],
     [newPassword, 'Нова тайна дума', '/nova-tayna-duma', 'New password', '/en/new-password'],
     [
       arrival,
