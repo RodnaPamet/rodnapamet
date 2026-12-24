@@ -6,6 +6,7 @@ import {
   tellOfNewPassword,
   tellOfSecondStep,
 } from '@rodnapamet/core/accounts/letters';
+import { tellOfRecovery, textOfRecovery } from '@rodnapamet/core/accounts/recovery-news';
 import {
   sendPhoneCode,
   textContactCode,
@@ -113,5 +114,15 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'text-of-second-step',
     events: ['account_notice.added'],
     handle: ({ about }, context) => textOfSecondStep(about, context),
+  },
+  {
+    name: 'tell-of-recovery',
+    events: ['recovery_notice.added'],
+    handle: ({ about }, context) => tellOfRecovery(about, context),
+  },
+  {
+    name: 'text-of-recovery',
+    events: ['recovery_notice.added'],
+    handle: ({ about }, context) => textOfRecovery(about, context),
   },
 ];

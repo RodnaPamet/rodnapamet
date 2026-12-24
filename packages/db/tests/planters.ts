@@ -131,6 +131,22 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [randomUUID(), member.id],
     );
   },
+  account_recovery: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO account_recovery (id, member_id, email, opened_at, opened_by, opened_check)
+       VALUES ($1, $2, 'new@example.org', now(), $3, 'seen')`,
+      [randomUUID(), member.id, randomUUID()],
+    );
+  },
+  recovery_notice: async (db, member) => {
+    await PLANTERS['account_recovery']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO recovery_notice (id, created_at, recovery_id, kind, email)
+       SELECT $1, now(), id, 'claimed', 'old@example.org' FROM account_recovery WHERE member_id = $2`,
+      [randomUUID(), member.id],
+    );
+  },
   identity_code: (db, { id }) =>
     db.admin.query(
       `INSERT INTO identity_code (id, created_at, provider, subject, email, language)

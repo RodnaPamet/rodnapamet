@@ -120,6 +120,25 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT now() - interval '7 days' * (1 - n / $1::float) AS at) AS moment`,
   },
+  account_recovery: {
+    rows: 1000,
+    why: 'A year in which one member in a hundred loses every way in.',
+    sql: `INSERT INTO account_recovery (id, member_id, email, opened_at, opened_by, opened_check,
+        approved_at, approved_by, approved_check, finished_at, finished_by)
+      SELECT pg_temp.new_id(n), pg_temp.member(n), 'new' || n || '@example.org', at, one, 'seen',
+        at + interval '1 day', other, 'knows_account', at + interval '9 days', one
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT now() - interval '1 year' * (1 - n / $1::float) AS at) AS moment,
+        LATERAL (SELECT gen_random_uuid() AS one, gen_random_uuid() AS other) AS team`,
+  },
+  recovery_notice: {
+    rows: 1000,
+    why: 'Only a week of letters and text messages about recoveries.',
+    sql: `INSERT INTO recovery_notice (id, created_at, recovery_id, kind, email, sent_at)
+      SELECT pg_temp.new_id(n), at, pg_temp.new_id(n), 'claimed', 'old' || n || '@example.org', at
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT now() - interval '7 days' * (1 - n / $1::float) AS at) AS moment`,
+  },
   identity_code: {
     rows: 1000,
     why: 'Only a day of those whose address the provider does not vouch for.',

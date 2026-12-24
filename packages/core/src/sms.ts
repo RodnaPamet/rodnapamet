@@ -17,8 +17,8 @@ export interface TextMessage {
   readonly text: string;
 }
 
-/** Two parts in Cyrillic letters. Each part costs money. */
-const LONGEST = 134;
+/** Three parts in Cyrillic letters. Each part costs money, so only the ones with a link need them all. */
+const LONGEST = 201;
 
 export function checkedMessage(message: TextMessage): TextMessage {
   if (!/^[\w.-]{8,100}$/u.test(message.id)) throw new Error('A text message needs an id.');

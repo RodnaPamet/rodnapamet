@@ -44,12 +44,14 @@ export const LETTER_PAGES = {
     confirm: '/potvardi-adresa',
     replace: '/nova-tayna-duma',
     forgotten: '/zabravena-tayna-duma',
+    stop: '/spri-promyanata',
   },
   en: {
     home: '/en',
     confirm: '/en/confirm-address',
     replace: '/en/new-password',
     forgotten: '/en/forgotten-password',
+    stop: '/en/stop-change',
   },
 } as const;
 
@@ -249,7 +251,7 @@ interface AccountLetter {
   readonly words?: Readonly<Record<string, string>> | undefined;
 }
 
-async function write(
+export async function write(
   { post, siteUrl, teamMailbox }: LetterTools,
   { id, to, language, kind, words }: AccountLetter,
 ): Promise<void> {

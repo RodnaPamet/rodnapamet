@@ -6,6 +6,8 @@ import { open, PAGE_TYPES, PAGES, test } from './site.ts';
  * pages twice, which shows as an error that every test here notices.
  */
 test('one page after another opens without errors', async ({ page }) => {
+  // Every new page makes this way longer.
+  test.setTimeout(PAGE_TYPES.length * 3000);
   for (const language of ['bg', 'en', 'bg'] as const) {
     for (const type of PAGE_TYPES) await open(page, PAGES[type][language]);
   }

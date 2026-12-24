@@ -6,6 +6,7 @@ export {
   endSession,
   goToProvider,
   listSessions,
+  objectToRecovery,
   returnFromProvider,
   setNewPassword,
   signIn,

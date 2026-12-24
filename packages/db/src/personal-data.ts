@@ -157,6 +157,22 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'What we wrote to the member about the second step. Gone after a week.',
   },
+  account_recovery: {
+    personal: true,
+    member: 'member_id',
+    exported: true,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'Who asked for a lost account, and who of the team decided what. Gone after a year.',
+  },
+  recovery_notice: {
+    personal: true,
+    member: 'recovery_id',
+    exported: false,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'What we wrote about a recovery, and where. It goes with the recovery, or after a week.',
+  },
   identity_code: {
     personal: true,
     member: 'email',

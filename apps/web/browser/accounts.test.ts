@@ -38,6 +38,18 @@ test('somebody signs up, follows the letter, and ends what is open elsewhere', a
   await expect(page).not.toHaveURL(/#/u);
 });
 
+test('a member stops our team with one press, and not by opening the letter', async ({ page }) => {
+  const objections = await answer(page, 'POST', '/recovery-objections', 200);
+  await open(page, PAGES.stop.en);
+  const stop = form(page, 'Stop the change').getByRole('button', { name: 'Stop the change' });
+  await expect(stop).toBeEnabled();
+  expect(objections).toHaveLength(0);
+  await stop.click();
+  await expect(page.getByRole('main').getByRole('status')).toContainText('We have stopped');
+  expect(objections[0]?.postDataJSON()).toEqual({ token: 'a'.repeat(64) });
+  expect(await obstacles(page)).toEqual([]);
+});
+
 test('the menu leads to the profile while somebody is signed in', async ({ page, isMobile }) => {
   await answer(page, 'POST', '/sessions', 201);
   await answer(page, 'DELETE', '/sessions/current', 200);

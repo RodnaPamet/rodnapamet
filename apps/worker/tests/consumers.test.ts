@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   goToProvider,
   openAccount,
+  openRecovery,
   replacePassword,
   signInWithCode,
   signInWithProvider,
@@ -60,7 +61,22 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'tell-of-second-step': async (db) => example(await accountNotice(db, await member(db))),
   'text-of-second-step': async (db) =>
     example(await accountNotice(db, await member(db, { phone: '+359881234567' }))),
+  'tell-of-recovery': async (db) => example(await recoveryNotice(db, { email: 'ana@example.org' })),
+  'text-of-recovery': async (db) => example(await recoveryNotice(db, { phone: '+359881234567' })),
 };
+
+async function recoveryNotice(db: TestDatabase, contact: Contact) {
+  const memberId = await member(db, contact);
+  const [by, claimed] = [randomUUID(), { email: 'new@example.org' }];
+  await openRecovery(
+    { memberId, contact: claimed, check: 'seen', by },
+    { ...testTools(), database: db },
+  );
+  const { id } = await db.withSystem('Look for the notice', (tx) =>
+    tx.recoveryNotice.findFirstOrThrow(),
+  );
+  return id;
+}
 
 async function accountNotice(db: TestDatabase, memberId: string) {
   const id = randomUUID();

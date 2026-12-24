@@ -36,15 +36,15 @@ describe.each<[string, () => { readonly sms: Sms; readonly sent: () => readonly 
   it('may be as long as two parts', async () => {
     const { sms } = open();
 
-    expect(await sms.send({ ...message, text: 'я'.repeat(134) })).toBe('sent');
+    expect(await sms.send({ ...message, text: 'я'.repeat(201) })).toBe('sent');
   });
 
   it.each([
     ['without an id', { id: '' }, 'needs an id'],
     ['to a number of one country', { to: '0881234567' }, 'exactly one number'],
     ['to two numbers', { to: '+359881234567,+359887654321' }, 'exactly one number'],
-    ['without text', { text: ' ' }, '1 to 134 characters'],
-    ['that are too long', { text: 'я'.repeat(135) }, '1 to 134 characters'],
+    ['without text', { text: ' ' }, '1 to 201 characters'],
+    ['that are too long', { text: 'я'.repeat(202) }, '1 to 201 characters'],
   ])('are not sent %s', async (_name, wrong, problem) => {
     const { sms, sent } = open();
 

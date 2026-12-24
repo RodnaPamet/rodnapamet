@@ -9,7 +9,7 @@ import { NOTICES } from './notices.ts';
 import { liveSince } from './phone-code.ts';
 import { codeFor, type Call } from './tokens.ts';
 
-const TEXTS = { bg: bg.phone, en: en.phone };
+export const TEXTS = { bg: bg.phone, en: en.phone };
 
 export interface TextTools {
   readonly database: Pick<Database, 'withSystem'>;

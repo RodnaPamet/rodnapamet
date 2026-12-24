@@ -24,7 +24,7 @@ We would have switched off or replaced most of it, and then followed the repairs
 ## Decision
 
 - **Rules, use cases and tables are ours**, in the usual places: `packages/domain/src/accounts`,
-  `packages/core/src/accounts` and fourteen tables.
+  `packages/core/src/accounts` and sixteen tables.
 - **Cryptography is not.** Argon2id, HMAC, signatures and random numbers come from Node. What Google and
   Apple need comes from a small library for exactly that (`jose`).
 - **An address is proved before there is an account.** Until then only a wish is kept, for a day. The link in
@@ -77,7 +77,7 @@ We would have switched off or replaced most of it, and then followed the repairs
   - "Yes" is not believed if the account has an address as well: then only a sign-in with that address opens
     it. An account with nothing but the number opens, because there is no other way to its owner.
   - Nobody can take the number from an account that has nothing else, because its owner would be locked out for
-    good. Whoever answers "no" there writes to our team.
+    good. Whoever answers "no" there signs up by e-mail, and gets the number once its old account has moved.
   - Every code proves the number again, so whoever signs in this way every few months never sees the question.
 - **Members change what they sign in with only shortly after a sign-in**, on the page "Начини за вход" (step
   3.2). Whoever finds an open computer cannot take the account with it.
@@ -130,6 +130,17 @@ We would have switched off or replaced most of it, and then followed the repairs
     knows passkeys. No browser offers one by itself: the form is for everybody, a passkey for those who want it.
   - Adding and removing one needs a fresh sign-in, and the member hears of each. A new password by letter
     takes those away that are less than 7 days old, as it does with an app: a thief could have added them.
+- **Our team can give an account back, but nobody of the team can do it alone** (step 3.2). It is for members
+  who have lost every way in. [The procedure](../procedures/account-recovery.md) says how.
+  - One opens it, another one approves it, and nobody does either for their own account. The database holds
+    these rules as well, so a mistake in our code does not give an account away.
+  - The account hears of it on every address and telephone that it has, and of those that it had until 7 days
+    ago. A link in each letter leads to one button that stops everything. The page does not press it by itself,
+    because programs that look for viruses open the links in letters.
+  - After the approval 7 days have to pass. A "no" ends them, and only a new approval begins them again.
+  - A "no" counts once. Otherwise a thief who has the old mailbox could keep the owner out for good.
+  - The account gets one new address or number, and everything else that opened it is gone, also the 7 days
+    in which old addresses can take it back. We hand out no password: the member asks for a letter or a code.
 - **Google and Apple only tell us who somebody is.** We ask them for an address and nothing else, and keep
   no key to anything there. What they say counts after `jose` has checked its signature against their keys,
   for whom it is, its age and that it belongs to this visit.
@@ -170,8 +181,12 @@ We would have switched off or replaced most of it, and then followed the repairs
   need another way through that wall (phase 7).
 - A text message is the weakest of our ways in: numbers are moved to another card by deceit. Nothing here
   helps against that while the number still counts.
-- Whoever loses the app and all recovery codes writes to our team. Until the last part of step 3.2 is written
-  the team has no way to help them.
+- Whoever loses the app and all recovery codes writes to our team, and waits for at least a week.
+- The team has no pages for a recovery yet. They come with the console (step 3.7), and with them the check that
+  whoever acts belongs to the team, and a list in which others see what was done. Two of the team who deceive
+  together are stopped by nothing but the letters to the member and that list.
+- Letters are the only warning. Whoever is signed in and reads no letters sees nothing of a recovery. The
+  console could bring a note on their pages.
 - Without `SECOND_STEP_KEYS` only recovery codes open the accounts with an app. The key belongs in the backup
   of the settings, away from that of the database.
 - Whoever loses the device with the passkey signs in as before. That is why nobody can have a passkey alone:
@@ -193,7 +208,7 @@ We would have switched off or replaced most of it, and then followed the repairs
 - Whoever still has the old mailbox can take the account back for 7 days, also after a change that the member
   wanted. We accept that: such a change is rare, and a stolen account is worse.
 - Members with only a telephone cannot take anything back by themselves, because a number can be stolen as
-  easily as it was changed. They write to our team. The last part of step 3.2 says what the team may do.
+  easily as it was changed. They write to our team.
 - The page does not ask for the old password before it takes a new one, because some members have none. The
   fresh sign-in takes its place. Step 3H notes this at point 6.2.3 of the ASVS.
 - A new address or number leaves other devices signed in. Only a new password signs them out.

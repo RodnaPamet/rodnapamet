@@ -37,6 +37,7 @@ export const wishForAccount = withTools(accounts.wishForAccount);
 export const openAccount = withTools(accounts.openAccount);
 export const wishForPassword = withTools(accounts.wishForPassword);
 export const replacePassword = withTools(accounts.replacePassword);
+export const objectToRecovery = withTools(accounts.objectToRecovery);
 export const signIn = withTools(accounts.signIn);
 export const wishForCode = withTools(accounts.wishForCode);
 export const signInWithCode = withTools(accounts.signInWithCode);

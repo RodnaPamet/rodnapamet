@@ -48,6 +48,23 @@ export function isLinkOf(secret: string, wish: Wish, token: string): boolean {
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
+/** Somebody asks our team for the account of a member, as the database keeps it. */
+export interface Asked {
+  readonly id: string;
+  readonly memberId: string;
+  readonly openedAt: Date;
+}
+
+/** What stands in the link with which the member says no. Like all links it is kept nowhere. */
+export const objectionToken = (secret: string, { id, memberId, openedAt }: Asked): string =>
+  Buffer.concat([
+    bytesOf(id),
+    seal(secret, ['objection', id, memberId, openedAt.getTime()]),
+  ]).toString('base64url');
+
+export const isObjectionTo = (secret: string, asked: Asked, token: string): boolean =>
+  isSame(token, objectionToken(secret, asked));
+
 const bytesOf = (id: string) => Buffer.from(id.replaceAll('-', ''), 'hex');
 
 const signature = (secret: string, { id, purpose, email, createdAt }: Wish) =>
