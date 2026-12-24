@@ -108,10 +108,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           config-file: ./.github/dependency-review.yml
+      # Also after a refusal above, so that everything wrong with a package is told at once.
+      - uses: ./.github/actions/install
+        if: ${{ !cancelled() }}
+      - run: pnpm new-packages
+        if: ${{ !cancelled() }}
 
   codeql:
     name: Security analysis
@@ -120,6 +126,7 @@ jobs:
     permissions:
       contents: read
       security-events: write
+      checks: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -129,6 +136,11 @@ jobs:
           languages: javascript-typescript, actions
           queries: security-extended
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      - if: github.event_name == 'pull_request'
+        run: .github/scripts/check-security-findings.sh "$COMMIT"
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ github.token }}
 
   pins:
     name: Actions are what their label says
@@ -152,7 +164,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: look
-        run: .github/scripts/find-guarded-changes.sh "$BASE"
+        # The script as it was before this change: a change may not decide whether it needs approval.
+        shell: bash
+        run: git show "$BASE:.github/scripts/find-guarded-changes.sh" | bash -s -- "$BASE"
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
 

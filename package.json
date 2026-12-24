@@ -30,6 +30,7 @@
     "images:try": "deploy/try.sh",
     "coverage:gate": "node tooling/coverage-gate/src/cli.ts",
     "ratchets": "node tooling/ratchets/src/cli.ts",
+    "new-packages": "node tooling/ratchets/src/new-packages-cli.ts",
     "access-table": "pnpm --filter @rodnapamet/domain access-table",
     "openapi": "pnpm --filter @rodnapamet/contracts openapi && prettier --write packages/contracts/openapi.json",
     "speed": "tooling/nightly/speed.sh",
