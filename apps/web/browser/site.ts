@@ -54,6 +54,7 @@ export const ACCOUNT = {
   email: 'rada@example.com',
   phone: null,
   hasPassword: true,
+  secondStep: null,
   canChangeUntil: '2026-12-22T07:10:00.000Z',
 };
 

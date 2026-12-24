@@ -5,7 +5,8 @@ export type Answer =
   | { readonly outcome: 'done'; readonly body: unknown }
   /** With the names of the fields in which something is wrong. */
   | { readonly outcome: 'wrong'; readonly fields: readonly string[] }
-  | { readonly outcome: Refused };
+  /** With the id of a sign-in that still needs a code from an app, if that is all that is missing. */
+  | { readonly outcome: Refused; readonly half?: string };
 
 export type Refused = 'notYou' | 'gone' | 'taken' | 'tooMany' | 'failed';
 
@@ -34,10 +35,12 @@ export async function ask(
   try {
     let response = await send();
     if (response.status === TASK_REQUIRED) response = await send(await answerTo(response));
+    if (response.ok) return { outcome: 'done', body: await response.json() };
+    // Something between us and the server may refuse in its own words.
+    const { error } = (await response.json().catch(() => ({}))) as { error?: OurError };
     const outcome = REFUSED[response.status];
-    if (outcome) return { outcome };
-    const body: unknown = await response.json();
-    return response.ok ? { outcome: 'done', body } : wrongFields(body);
+    if (!outcome) return wrongFields(error);
+    return { outcome, ...(error?.secondStep && { half: error.secondStep.id }) };
   } catch {
     return { outcome: 'failed' };
   }
@@ -53,9 +56,13 @@ async function answerTo(response: Response) {
   return { [TASK_ANSWER]: await solveTask(error.task) };
 }
 
+interface OurError {
+  readonly fields?: readonly string[];
+  readonly secondStep?: { readonly id: string };
+}
+
 /** Reads them from an error of ours, which names a field as in "body.email". */
-function wrongFields(body: unknown): Answer {
-  const { error } = body as { error?: { fields?: readonly string[] } };
+function wrongFields(error?: OurError): Answer {
   const names = error?.fields?.map((field) => field.replace(/^body\./u, '')) ?? [];
   return names.length > 0 ? { outcome: 'wrong', fields: names } : { outcome: 'failed' };
 }

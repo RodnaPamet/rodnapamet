@@ -103,6 +103,8 @@ We would have switched off or replaced most of it, and then followed the repairs
   - Ten wrong codes in a day are the end for that day, because a code is only one of a million. Recovery
     codes still work then, so nobody can shut a member out in this way. The member hears that somebody has
     their first step.
+  - A telephone cannot scan its own screen, so beside the QR code there is a link that opens the app, and the
+    key itself for typing.
   - Turning it on or off and making new recovery codes needs a fresh sign-in, and the member hears of each.
     Turning it on signs the other devices out.
   - A new password by letter does not turn it off, or the mailbox would be enough again. Only an app that is

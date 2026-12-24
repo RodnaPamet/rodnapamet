@@ -292,9 +292,25 @@
     },
     "arrival": {
       "title": "Sign in with a profile",
-      "how": "We have sent you a letter with a code, to be sure that the mailbox is yours. Enter it here. You will not need one the next time. If you do not see the letter, look in the folder for unwanted mail too.",
+      "how": "We have sent you a letter with a code, to be sure that the mailbox is yours. Enter it here. If you do not see the letter, look in the folder for unwanted mail too.",
       "code": "Code from the letter",
-      "gone": "The sign-in did not come to its end. Start again from <door>Sign in</door>, or <phone>sign in with your phone</phone>."
+      "gone": "The sign-in did not come to its end. Start again from <door>Sign in</door>."
+    },
+    "secondStep": {
+      "title": "Second step",
+      "app": {
+        "how": "Write the six digits that your app shows for RodnaPamet.",
+        "code": "Digits from the app",
+        "other": "Use a recovery code"
+      },
+      "paper": {
+        "how": "Write one of the codes that you kept. If they are gone, write to us at {email}.",
+        "code": "Recovery code",
+        "other": "Use the app"
+      },
+      "again": "Begin again",
+      "gone": "The sign-in did not come to its end.",
+      "tooMany": "There were too many tries. Use a recovery code or try again tomorrow."
     }
   },
   "profile": {
@@ -332,10 +348,10 @@
     "remove": "Remove",
     "close": "Close",
     "signInAgain": "Sign in again",
-    "signInAgainHow": "To change something here, sign in again first. This protects your profile if a device was left open. After that you have {minutes} minutes.",
+    "signInAgainHow": "To change something here, sign in again first. After that you have {minutes} minutes.",
     "email": {
       "title": "New e-mail",
-      "how": "We will send a code to this address, to be sure that it is yours.",
+      "how": "We will send a code to this address.",
       "old": "We will tell the old address that it has been changed. For {days} days you can get your profile back from there, if it was not you.",
       "taken": "This address belongs to another profile, or did until recently. If that one is yours too, write to {email}.",
       "done": "Done. You now sign in with this e-mail.",
@@ -345,13 +361,45 @@
     },
     "phone": {
       "title": "New phone",
-      "how": "We will send a text message with a code to this number, to be sure that it is yours.",
+      "how": "We will send a code to this number.",
       "old": "We will tell the old number that it has been changed.",
+      "wrong": "This is not a Bulgarian mobile number. Check it.",
       "taken": "This number belongs to another profile, or did until recently. If that one is yours too, write to {email}.",
       "done": "Done. You can now sign in with this phone.",
       "removeTitle": "Without a phone",
       "removeHow": "The number will be removed. You will sign in only with your e-mail.",
       "removed": "Done. The phone is removed."
+    },
+    "secondStep": {
+      "off": "Off",
+      "onSince": "On since",
+      "codesLeft": "Recovery codes:",
+      "turnOn": {
+        "title": "Second step",
+        "button": "Turn on",
+        "how": "This way nobody gets in with only your password or your number. You need an app for codes, for example Google Authenticator.",
+        "scan": "Scan the picture with the app and write the six digits that it shows.",
+        "picture": "QR code",
+        "here": "Open the app",
+        "key": "Or enter this key in it:",
+        "gone": "Too much time has passed. Start again."
+      },
+      "turnOff": {
+        "title": "No second step",
+        "button": "Turn off",
+        "how": "You will sign in without digits from the app and without recovery codes.",
+        "done": "Done. The second step is off."
+      },
+      "renew": {
+        "title": "New recovery codes",
+        "button": "New codes",
+        "how": "The old codes will no longer work."
+      },
+      "codes": {
+        "title": "Done! Keep your recovery codes",
+        "how": "We will not show them again. They let you in if you do not have the app. Each code works once.",
+        "print": "Print"
+      }
     }
   },
   "notFound": {

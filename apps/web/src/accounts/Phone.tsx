@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { OUR_EMAIL } from '../contact/our-email.ts';
 import { addressOf } from '../shell/places.ts';
 import { CodeForm } from './CodeForm.tsx';
+import { useSecondStep } from './use-second-step.tsx';
 
 /** The way in with a telephone, with its words and a way out for whoever can not use it. */
 export function Phone({ children }: { readonly children: ReactNode }) {
@@ -30,6 +31,7 @@ export function Phone({ children }: { readonly children: ReactNode }) {
         wish={{ language: locale }}
         longest={ACCOUNT_LIMITS.phone}
         next={profile}
+        secondStep={useSecondStep()}
         texts={{
           title: t('phone.title'),
           contact: t('phone.number'),

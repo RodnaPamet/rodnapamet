@@ -15,6 +15,7 @@ import { OUR_EMAIL } from '../contact/our-email.ts';
 import { addressOf } from '../shell/places.ts';
 import { WAYS, type AccountWay, type Way } from './account-ways.ts';
 import { AccountForm } from './AccountForm.tsx';
+import { useSecondStep } from './use-second-step.tsx';
 
 const PATHS = {
   signIn: signIn.path,
@@ -48,6 +49,7 @@ export function useAccountForm(
 
   const { fields, sendsLetter, needsLink }: Way = WAYS[way];
   const isNew = fields.includes('repeat');
+  const secondStep = useSecondStep();
 
   return {
     way,
@@ -55,6 +57,7 @@ export function useAccountForm(
     language: locale,
     limits: ACCOUNT_LIMITS,
     next: profile,
+    ...(way === 'signIn' && { secondStep }),
     texts: {
       title: t(`${way}.title`),
       fields: {

@@ -1,9 +1,11 @@
 import {
   ACCOUNT_LIMITS,
+  addAuthenticator,
   askForContactCode,
   changeContact,
   getAccount,
   removeContact,
+  renewRecoveryCodes,
   signOut,
   type ContactKind,
 } from '@rodnapamet/contracts';
@@ -39,7 +41,7 @@ export function WaysIn({ children }: { readonly children: ReactNode }) {
       contactHint: account('phone.numberHint'),
       code: account('phone.code'),
       otherContact: account('phone.otherNumber'),
-      wrong: { contact: account('wrong.phone') },
+      wrong: { contact: t('phone.wrong') },
     },
   };
   const codeForm = (
@@ -78,9 +80,17 @@ export function WaysIn({ children }: { readonly children: ReactNode }) {
     how: t(`${kind}.how`),
     old: t(`${kind}.old`, { days: TAKE_BACK_DAYS }),
     done: t(`${kind}.done`),
-    removeTitle: t(`${kind}.removeTitle`),
-    removeHow: t(`${kind}.removeHow`),
-    removed: t(`${kind}.removed`),
+    remove: {
+      title: t(`${kind}.removeTitle`),
+      how: t(`${kind}.removeHow`),
+      button: t('remove'),
+      done: t(`${kind}.removed`),
+    },
+  });
+  const step = (does: 'turnOff' | 'renew') => ({
+    title: t(`secondStep.${does}.title`),
+    how: t(`secondStep.${does}.how`),
+    button: t(`secondStep.${does}.button`),
   });
 
   return (
@@ -89,18 +99,54 @@ export function WaysIn({ children }: { readonly children: ReactNode }) {
         <Alert>{shared('noScript', { email: OUR_EMAIL })}</Alert>
       </noscript>
       <WaysInList
-        paths={{ account: getAccount.path, remove: removeContact.path, session: signOut.path }}
+        paths={{
+          account: getAccount.path,
+          remove: removeContact.path,
+          session: signOut.path,
+          app: addAuthenticator.path,
+          codes: renewRecoveryCodes.path,
+        }}
         doors={{ home, email: `${home}#Login`, phone: addressOf('/vhod-s-telefon', locale) }}
+        language={locale}
         labels={{
           email: said.email.contact,
           phone: said.phone.contact,
           password: account('passwordLabel'),
+          secondStep: account('secondStep.title'),
         }}
         forms={{ email: codeForm('email'), phone: codeForm('phone'), password }}
         notes={{
           email: notes('email'),
           phone: notes('phone'),
           password: { how: account('change.how'), done: account('change.done') },
+          secondStep: {
+            turnOff: { ...step('turnOff'), done: t('secondStep.turnOff.done') },
+            renew: step('renew'),
+            turnOn: {
+              title: t('secondStep.turnOn.title'),
+              button: t('secondStep.turnOn.button'),
+              texts: {
+                how: t('secondStep.turnOn.how'),
+                devices: account('change.how'),
+                begin: account('submit'),
+                scan: t('secondStep.turnOn.scan'),
+                picture: t('secondStep.turnOn.picture'),
+                here: t('secondStep.turnOn.here'),
+                key: t('secondStep.turnOn.key'),
+                code: account('secondStep.app.code'),
+                wrong: account('wrong.code'),
+                turnOn: t('secondStep.turnOn.button'),
+                sending: account('sending'),
+                gone: t('secondStep.turnOn.gone'),
+                failed: shared('devices.failed'),
+              },
+            },
+            codes: {
+              title: t('secondStep.codes.title'),
+              how: t('secondStep.codes.how'),
+              print: t('secondStep.codes.print'),
+            },
+          },
         }}
         texts={{
           loading: t('loading'),
@@ -111,6 +157,9 @@ export function WaysIn({ children }: { readonly children: ReactNode }) {
           none: t('none'),
           chosen: t('chosen'),
           needsEmail: t('needsEmail'),
+          off: t('secondStep.off'),
+          onSince: t('secondStep.onSince'),
+          codesLeft: t('secondStep.codesLeft'),
           change: t('change'),
           add: t('add'),
           remove: t('remove'),
