@@ -5,6 +5,7 @@ stories, family trees, family crests, and a way to find one's kin.
 
 - **Site today:** [www.rodnapamet.bg](https://www.rodnapamet.bg)
 - **Plan:** [docs/roadmap/ROADMAP.md](docs/roadmap/ROADMAP.md)
+- **Starting from nothing:** [docs/start.md](docs/start.md)
 
 This repository is being built. It replaces the earlier PHP site and Xamarin app with one TypeScript
 codebase for web, iOS and Android.
