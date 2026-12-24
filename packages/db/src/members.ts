@@ -3,6 +3,9 @@ import type { SystemTransaction } from './database.ts';
 import { emit } from './events.ts';
 import { Prisma } from './generated/client.ts';
 
+/** Of one member. The old site took an address once, but not always written the same way. */
+const MOST_OLD_ACCOUNTS = 1000;
+
 /** With what somebody signs in. */
 export type Contact = { readonly email: string } | { readonly phone: string };
 
@@ -32,7 +35,8 @@ export async function holdMember(
 /**
  * Deletes a held member and everything of theirs. Most of it hangs on the member and goes with them. What
  * was only sent to their address or telephone has to be named here. The proof of what they agreed to
- * stays for a while, under an id that no longer leads to anybody.
+ * stays for a while, under an id that no longer leads to anybody. An account from the old site is named as
+ * gone too, so that the next import does not bring it back.
  */
 export async function eraseMember(
   tx: SystemTransaction,
@@ -56,8 +60,14 @@ export async function eraseMember(
     await tx.phoneCode.deleteMany({ where: { phone } });
     await tx.consentSlip.updateMany({ where: { phone }, data: { phone: null } });
   }
+  const old = await tx.oldAccount.findMany({
+    where: { memberId: id, id: { not: id } },
+    select: { id: true },
+    take: MOST_OLD_ACCOUNTS,
+  });
   await tx.member.delete({ where: { id } });
-  await emit(tx, { name: 'member.erased', about: id });
+  const gone = [{ id }, ...old];
+  await emit(tx, ...gone.map(({ id: about }) => ({ name: 'member.erased', about }) as const));
 }
 
 function isMember(who: { readonly id: string } | Contact): Prisma.Sql {

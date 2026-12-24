@@ -19,8 +19,8 @@ export const POST = defineRoute({
   access: MEMBERS,
   rateLimit: perMinute(20),
   handler: async ({ viewer, body, browser }) => {
-    const outcome = await accounts.fillInProfile(viewer, body);
-    if (outcome === 'too_young') browser.forget();
-    return { outcome };
+    const told = await accounts.fillInProfile(viewer, body);
+    if (told.outcome === 'too_young' && !told.leavesAt) browser.forget();
+    return told;
   },
 });

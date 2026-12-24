@@ -161,6 +161,13 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       SELECT pg_temp.member(n), now() + interval '14 days' * n / $1
       FROM generate_series(1, $1::integer) AS n`,
   },
+  old_account: {
+    rows: 5000,
+    why: 'Far more than the old site had members. One in five has come and filled in a profile.',
+    sql: `INSERT INTO old_account (id, member_id, name)
+      SELECT gen_random_uuid(), pg_temp.member(n), CASE WHEN n % 5 > 0 THEN 'Член ' || n END
+      FROM generate_series(1, $1::integer) AS n`,
+  },
   extra_allowance: {
     rows: 1000,
     why: 'Libraries, schools and families with large collections. Hardly anybody needs more.',

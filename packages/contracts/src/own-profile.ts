@@ -1,9 +1,9 @@
 import { ROLES } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
-import { ACCOUNT_LIMITS, leavesAt, line, openSessions, suspension } from './fields.ts';
+import { leavesAt, memberName, openSessions, suspension } from './fields.ts';
 
-const name = line(ACCOUNT_LIMITS.name);
+const name = memberName();
 
 export const getProfile = defineContract({
   method: 'GET',
@@ -18,6 +18,8 @@ export const getProfile = defineContract({
         grownUpOn: z.iso.date().nullable(),
       })
       .nullable(),
+    /** Whoever had an account on the old site and has no profile here yet, and what they were called there. */
+    broughtOver: z.object({ name: z.string().nullable() }).nullable(),
     /** Where the profile is open, so that its page has to ask only once. */
     sessions: openSessions(),
     leavesAt: leavesAt(),
@@ -33,8 +35,15 @@ export const fillInProfile = defineContract({
   summary: 'Tells us your name and how old you are',
   // Sent again it changes the name, but never the age.
   body: z.object({ name, bornOn: z.iso.date() }),
-  /** Whoever is under 14 can have no profile, so their account is gone and nobody is signed in. */
-  response: z.object({ outcome: z.enum(['filled_in', 'too_young']) }),
+  response: z.object({
+    outcome: z.enum(['filled_in', 'too_young']),
+    /**
+     * Whoever is under 14 can have no profile. Without a day here their account is gone and nobody is signed
+     * in. One from the old site goes only on this day: a year is easily mistyped, and that account cannot be
+     * made again.
+     */
+    leavesAt: leavesAt(),
+  }),
 });
 
 export const changeName = defineContract({
@@ -48,4 +57,4 @@ export const changeName = defineContract({
 export type Suspension = NonNullable<OwnProfile['suspension']>;
 export type OwnProfile = z.output<typeof getProfile.response>;
 export type AboutMember = z.output<typeof fillInProfile.body>;
-export type ProfileOutcome = z.output<typeof fillInProfile.response>['outcome'];
+export type ProfileOutcome = z.output<typeof fillInProfile.response>;

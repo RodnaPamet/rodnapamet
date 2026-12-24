@@ -269,6 +269,7 @@ model Member {
   suspensions    Suspension[]
   extras         ExtraAllowance[]
   departure      Departure?
+  oldAccounts    OldAccount[]
 
   @@map("member")
 }
@@ -286,6 +287,20 @@ model Departure {
   @@index([dueAt])
   @@index([requestId])
   @@map("departure")
+}
+
+/// An account on the site before this one, and whose it is now. Two old accounts can belong to one member.
+model OldAccount {
+  /// Calculated from the number that the old site had for it.
+  id       String  @id @db.Uuid
+  memberId String  @map("member_id") @db.Uuid
+  /// What the member was called there, until they have filled in a profile here.
+  name     String?
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@map("old_account")
 }
 
 /// What a member has told us about themselves. Without it they may do no more than a visitor.

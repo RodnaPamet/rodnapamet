@@ -71,6 +71,7 @@ export {
   ACCOUNT_LIMITS,
   ACTS_AT_ONCE,
   emailAddress,
+  memberName,
   RECOVERIES_AT_ONCE,
   REQUEST_LIMITS,
   visitOf,

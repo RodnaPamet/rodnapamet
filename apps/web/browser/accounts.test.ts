@@ -28,7 +28,10 @@ test('somebody signs up, follows the letter, and ends what is open elsewhere', a
   await expect(page).toHaveURL(PAGES.profile.bg);
   expect(proofs[0]?.postDataJSON()).toEqual({ token: 'a'.repeat(64), password: WORDS });
 
-  const facts = await answer(page, 'POST', '/profile', 201, { outcome: 'filled_in' });
+  const facts = await answer(page, 'POST', '/profile', 201, {
+    outcome: 'filled_in',
+    leavesAt: null,
+  });
   const about = form(page, 'За теб');
   await about.getByLabel('Име').fill('Рада');
   await about.getByLabel('Ден').fill('4');
@@ -39,6 +42,7 @@ test('somebody signs up, follows the letter, and ends what is open elsewhere', a
   await answer(page, 'GET', '/profile', 200, {
     profile,
     sessions: DEVICES,
+    broughtOver: null,
     leavesAt: null,
     suspension: null,
     roles: [],
@@ -185,6 +189,22 @@ test('a visit to Google that was broken off can start again', async ({ page }) =
   expect(await obstacles(page)).toEqual([]);
   await page.getByRole('main').getByRole('link', { name: 'Вход' }).click();
   await expect(form(page, 'Вход')).toBeInViewport();
+});
+
+test('somebody from the old site reads what is new, and finds their name', async ({ page }) => {
+  await answer(page, 'GET', '/profile', 200, {
+    profile: null,
+    sessions: DEVICES,
+    broughtOver: { name: 'Рада' },
+    leavesAt: null,
+    suspension: null,
+    roles: [],
+  });
+  await open(page, PAGES.profile.bg);
+  const what = page.getByRole('main').getByRole('link', { name: 'какво пазим за теб' });
+  await expect(what).toHaveAttribute('href', PAGES['profile-data'].bg);
+  await expect(form(page, 'За теб').getByLabel('Име')).toHaveValue('Рада');
+  expect(await obstacles(page)).toEqual([]);
 });
 
 test('a wrong password is explained, and stays to be corrected', async ({ page }) => {

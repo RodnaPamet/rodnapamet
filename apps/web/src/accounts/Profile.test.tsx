@@ -25,7 +25,14 @@ const HERE = {
   createdAt: '2026-03-01T10:00:00.000Z',
   lastUsedAt: '2026-05-24T10:00:00.000Z',
 };
-const NEW = { profile: null, sessions: [HERE], leavesAt: null, suspension: null, roles: [] };
+const NEW = {
+  profile: null,
+  sessions: [HERE],
+  broughtOver: null,
+  leavesAt: null,
+  suspension: null,
+  roles: [],
+};
 const ANA = { ...NEW, profile: { name: 'Ана', grownUpOn: null } };
 const YOUNG = { ...NEW, profile: { name: 'Ана', grownUpOn: '2029-05-24' } };
 
@@ -37,6 +44,8 @@ const asked = () => {
   const content = about?.body && (JSON.parse(about.body as string) as object);
   return [`${about?.method ?? ''} ${to as string}`, ...(content ? [content] : [])];
 };
+/** Somebody whose profile we brought over from the old site. */
+const OLD = { ...NEW, broughtOver: { name: 'Ана Стоянова' } };
 const press = (name: string) => {
   fireEvent.click(screen.getByRole('button', { name }));
 };
@@ -49,8 +58,9 @@ const alert = async () => (await screen.findByRole('alert')).textContent;
 async function tell(
   name = 'Ана',
   [day, month, year]: readonly [string, string, string] = ['4', '5', '1961'],
+  own: typeof NEW | typeof OLD = NEW,
 ) {
-  answer(200, NEW);
+  answer(200, own);
   show(<page.default />);
   await screen.findByRole('form', { name: 'За теб' });
   fill('Име', name);
@@ -65,7 +75,7 @@ describe('whoever is new', () => {
     expect(asked()).toEqual(['GET /api/v1/profile']);
     expect(await accessibilityProblems(document.body)).toEqual([]);
 
-    answer(201, { outcome: 'filled_in' });
+    answer(201, { outcome: 'filled_in', leavesAt: null });
     answer(200, ANA);
     press('Запиши');
     expect(asked()).toEqual(['POST /api/v1/profile', { name: 'Ана', bornOn: '1961-05-04' }]);
@@ -95,13 +105,18 @@ describe('whoever is new', () => {
   it('under 14 has no profile any more, and learns why', async () => {
     await tell('Ана', ['4', '5', '2020']);
     expect(localStorage.length).toBe(1);
-    answer(201, { outcome: 'too_young' });
+    answer(201, { outcome: 'too_young', leavesAt: null });
     press('Запиши');
     const why = await screen.findByText(/навършил 14 години, затова изтрихме твоя/u);
     expect(document.activeElement?.contains(why)).toBe(true);
     expect(why.textContent).toContain('dom@rodnapamet.bg');
     expect(screen.queryByRole('form')).toBeNull();
     expect(localStorage.length).toBe(0);
+  });
+
+  it('hears nothing about the old site', async () => {
+    await tell();
+    expect(screen.queryByText(/идва от стария/u)).toBeNull();
   });
 
   it.each([
@@ -140,6 +155,37 @@ describe('whoever is new', () => {
     press('Запиши');
     await screen.findByText('В този браузър профилът ти не е отворен.');
     expect(localStorage.length).toBe(0);
+  });
+});
+
+describe('whoever comes from the old site', () => {
+  it('reads what we keep before they go on, and finds their name there', async () => {
+    answer(200, OLD);
+    show(<page.default />);
+    await screen.findByRole('form', { name: 'За теб' });
+    expect(screen.getByText(/профилът ти идва от стария/u)).toBeTruthy();
+    const what = screen.getByRole('link', { name: 'какво пазим за теб' });
+    expect(what.getAttribute('href')).toBe('/lichni-danni/profil');
+    expect(screen.getByLabelText<HTMLInputElement>('Име').value).toBe('Ана Стоянова');
+    expect(await accessibilityProblems(document.body)).toEqual([]);
+  });
+
+  it('writes their name themselves if we do not know it', async () => {
+    answer(200, { ...NEW, broughtOver: { name: null } });
+    show(<page.default />);
+    await screen.findByRole('form', { name: 'За теб' });
+    expect(screen.getByText(/профилът ти идва от стария/u)).toBeTruthy();
+    expect(screen.getByLabelText<HTMLInputElement>('Име').value).toBe('');
+  });
+
+  it('under 14 has two weeks to say that the date was wrong, and stays signed in', async () => {
+    await tell('Ана', ['4', '5', '2020'], OLD);
+    answer(201, { outcome: 'too_young', leavesAt: '2027-01-05T09:00:00.000Z' });
+    press('Запиши');
+    const why = await screen.findByText(/навършил 14 години, затова до 14 дни/u);
+    expect(document.activeElement?.contains(why)).toBe(true);
+    expect(screen.queryByRole('form')).toBeNull();
+    expect(localStorage.length).toBe(1);
   });
 });
 

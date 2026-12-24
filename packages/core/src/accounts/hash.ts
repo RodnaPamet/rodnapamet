@@ -1,5 +1,6 @@
 import { argon2, randomBytes, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
+import { compare } from 'bcrypt';
 
 /** The first choice of the OWASP Password Storage Cheat Sheet. The memory is in KiB: 46 MiB. */
 const COST = { memory: 47_104, passes: 1, parallelism: 1 };
@@ -45,13 +46,31 @@ export async function whichIs(
 /** The hash of no password at all. */
 const NOBODY = written(randomBytes(SALT_BYTES), randomBytes(HASH_BYTES));
 
+/** How the site before this one wrote its hashes: bcrypt, as PHP writes it, and always at this cost. */
+const OLD = /^\$2y\$10\$[\dA-Za-z./]{53}$/u;
+
+/** Whether the site before this one made the hash. We read those, and never write one. */
+export const isOldHash = (hash: string): boolean => OLD.test(hash);
+
+/** An old hash of no password at all. */
+const OLD_NOBODY = `$2y$10$${'.'.repeat(53)}`;
+
 /**
  * Whether it is the password. Without a hash the answer is no, after the same work as always, so
- * the time does not tell whether there is an account.
+ * the time does not tell whether there is an account. For the same reason both kinds of hash are
+ * calculated every time: otherwise the time would tell who had an account on the old site. The half for
+ * the old ones can go when none of them is left (ADR 0023).
  */
 export async function isPassword(password: string, hash: string = NOBODY): Promise<boolean> {
-  const { salt, expected, ...cost } = read(hash);
-  return timingSafeEqual(await hashWith(password, salt, cost, expected.length), expected);
+  const isOld = isOldHash(hash);
+  const { salt, expected, ...cost } = read(isOld ? NOBODY : hash);
+  const [found, isOldPassword] = await Promise.all([
+    hashWith(password, salt, cost, expected.length),
+    // Exactly as it was typed, because the old site did not change it either. The library knows this
+    // calculation only by its other name.
+    compare(password, `$2b${(isOld ? hash : OLD_NOBODY).slice(3)}`),
+  ]);
+  return isOld ? isOldPassword : timingSafeEqual(found, expected);
 }
 
 /**

@@ -262,7 +262,10 @@ export async function count(
     | 'consent'
     | 'consent_slip'
     | 'consent_withdrawal'
-    | 'news_reader',
+    | 'news_reader'
+    | 'old_account'
+    | 'outbox'
+    | 'departure',
 ): Promise<number> {
   const { rows } = await database.admin.query<{ count: string }>(`SELECT count(*) FROM ${table}`);
   return Number(rows[0]?.count);

@@ -285,6 +285,14 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'That the member has asked to be deleted, and on which day it happens.',
   },
+  old_account: {
+    personal: true,
+    member: 'member_id',
+    exported: { columns: { name: 'text' }, withheldFromHeirs: false },
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'Whose an account on the old site is now, and the name there until its owner has filled in theirs.',
+  },
   extra_allowance: {
     personal: true,
     member: 'member_id',

@@ -63,7 +63,14 @@ const REASON = 'Не може да влезе, искане 3F2A-91BC';
 
 /** The page as somebody with this role sees it. */
 async function enter(role: 'admin' | 'moderator' = 'admin') {
-  answer(200, { roles: [role], sessions: [], profile: null, leavesAt: null, suspension: null });
+  answer(200, {
+    roles: [role],
+    sessions: [],
+    profile: null,
+    broughtOver: null,
+    leavesAt: null,
+    suspension: null,
+  });
   show(<page.default />);
   await screen.findByRole('form', { name: 'Намери профил' });
 }

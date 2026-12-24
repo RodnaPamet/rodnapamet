@@ -66,6 +66,9 @@ export const slipCode = () =>
 export const line = (longest: number) =>
   z.string().trim().max(longest).regex(LINE).refine(withoutEgn);
 
+/** What members are called here. */
+export const memberName = () => line(ACCOUNT_LIMITS.name);
+
 /** A text of any number of lines. */
 export const lines = (longest: number) =>
   z.string().trim().max(longest).regex(LINES).refine(withoutEgn);

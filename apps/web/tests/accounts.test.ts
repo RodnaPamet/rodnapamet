@@ -5,9 +5,13 @@ import { openRecovery } from '@rodnapamet/core/accounts';
 import { answerProof, sendContactCode } from '@rodnapamet/core/accounts/letters';
 import { tellOfRecovery } from '@rodnapamet/core/accounts/recovery-news';
 import { sendPhoneCode, textContactCode } from '@rodnapamet/core/accounts/texts';
+import { bringOldAccounts } from '@rodnapamet/core/old-accounts';
 import {
+  memoryFiles,
   memoryPost,
   memorySms,
+  oldHash,
+  oldSiteExport,
   shownByApp,
   testPasskey,
   type TestPasskey,
@@ -144,10 +148,16 @@ describe('a member', () => {
       sessions: [{ device: 'Firefox, Linux', isCurrent: true }],
     });
     const body = { name: 'Ана', bornOn: '1961-05-04' };
-    expect(await ask(api.fillInProfile, { body })).toEqual({ outcome: 'filled_in' });
+    expect(await ask(api.fillInProfile, { body })).toEqual({
+      outcome: 'filled_in',
+      leavesAt: null,
+    });
     // Who has told us their age can not tell us another one.
     const other = { name: 'Ана', bornOn: '2010-05-04' };
-    expect(await ask(api.fillInProfile, { body: other })).toEqual({ outcome: 'filled_in' });
+    expect(await ask(api.fillInProfile, { body: other })).toEqual({
+      outcome: 'filled_in',
+      leavesAt: null,
+    });
     await ask(api.changeName, { body: { name: 'Ана Петрова' } });
     const { profile } = await ask(api.getProfile);
     expect(profile).toEqual({ name: 'Ана Петрова', grownUpOn: null });
@@ -157,11 +167,47 @@ describe('a member', () => {
     const { ask, last } = connect();
     await join(ask);
     const body = { name: 'Ана', bornOn: '2020-05-04' };
-    expect(await ask(api.fillInProfile, { body })).toEqual({ outcome: 'too_young' });
+    expect(await ask(api.fillInProfile, { body })).toEqual({
+      outcome: 'too_young',
+      leavesAt: null,
+    });
     expect(last()?.headers.get('set-cookie')).toMatch(/Max-Age=0|1970/u);
     await expect(ask(api.getProfile)).rejects.toMatchObject(refused);
     const { rows } = await database.admin.query('SELECT FROM member');
     expect(rows).toHaveLength(0);
+  });
+
+  it('from the old site opens their profile with the password from there', async () => {
+    const people = [
+      { Name: 'Ана Стоянова', EMail: EMAIL, Password: await oldHash(PASSWORD) },
+      { EMail: 'boyan@example.org', Password: await oldHash(PASSWORD) },
+    ];
+    const tools = { database, files: memoryFiles(), clock: { now: () => new Date() } };
+    await bringOldAccounts(oldSiteExport(people), { isToWrite: true }, tools);
+
+    const { ask, last } = connect();
+    expect(await ask(api.signIn, { body: { email: EMAIL, password: PASSWORD } })).toBeTruthy();
+    const { profile, broughtOver } = await ask(api.getProfile);
+    expect({ profile, broughtOver }).toEqual({
+      profile: null,
+      broughtOver: { name: 'Ана Стоянова' },
+    });
+    // Until they have told us their age, nothing else is open to them.
+    const body = { name: 'Ана', bornOn: '2020-05-04' };
+    const { outcome, leavesAt } = await ask(api.fillInProfile, { body });
+    expect(outcome).toBe('too_young');
+    expect(last()?.headers.get('set-cookie')).toBeNull();
+    expect(leavesAt).not.toBeNull();
+    expect((await ask(api.getProfile)).leavesAt).toBe(leavesAt);
+    // The date was wrong.
+    await ask(api.stay);
+    const right = { name: 'Ана', bornOn: '1961-05-04' };
+    expect(await ask(api.fillInProfile, { body: right })).toEqual({
+      outcome: 'filled_in',
+      leavesAt: null,
+    });
+    const { rows } = await database.admin.query('SELECT name FROM old_account ORDER BY name');
+    expect(rows).toEqual([{ name: 'Member 2' }, { name: null }]);
   });
 
   it('can set a new password, and is then signed out everywhere', async () => {

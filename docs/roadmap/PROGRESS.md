@@ -30,6 +30,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.5  | Consent                 | #34, #35        |
 | 3.6  | Data requests           | #36 to #39      |
 | 3.7  | Team's console          | #40 to #45      |
+| 3.8  | Old accounts            | #46             |
 
 What the steps marked "part" still need:
 
@@ -52,9 +53,8 @@ What later steps must not forget:
   measure. That needs an action in [access.md](../access.md), an act in the record of our team with who gave
   it, and a sentence on "Данни в профила ти".
 - Before the first real member: the terms, with the rules of the site. Until then our team can suspend an
-  account only for breaking the law ([ADR 0022](../adr/0022-suspension.md)).
-- 3.8: an old account has contributions and no age. The form must not delete it when it says "under 14"
-  ([ADR 0014](../adr/0014-age-and-allowances.md)).
+  account only for breaking the law ([ADR 0022](../adr/0022-suspension.md)). Whoever comes from the old site
+  accepts them where they fill in their profile ([ADR 0023](../adr/0023-old-accounts.md)).
 - 4.1: the settlement of a steward (`role_grant.settlement`) points at nothing until there is a catalogue.
 - Every step that keeps something new about a person changes that page in the same pull request. The rules for
   taking part come with the accounts.
@@ -72,8 +72,9 @@ What later steps must not forget:
 - 8.1: who takes over the trees of somebody who has died, and what of them the heirs get
   ([ADR 0020](../adr/0020-deceased.md)).
 - 5.1: when members have files, the copy of their data becomes a job of the worker with an archive.
-- 3.8: the ids of accounts from the old site are calculated from their old ids, so that a second import meets
-  the list of who has left ([ADR 0017](../adr/0017-leaving.md)).
+- A year after the accounts of the old site have come over: delete the old hashes that are left, and the code
+  that checks them ([ADR 0023](../adr/0023-old-accounts.md)).
+- 5.11: the recordings of the old site find their member through `old_account`.
 - 6.3: when there are backups, "Данни в профила ти" says how long somebody who has left is still in them, and
   [restore.md](../procedures/restore.md) gets the commands. The bucket with the files is not taken back to an
   older state together with the database.

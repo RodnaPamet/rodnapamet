@@ -3,6 +3,7 @@ import type { Log } from '@rodnapamet/core/log';
 import { makeAdmin } from '@rodnapamet/core/staff';
 import type { Database } from '@rodnapamet/db';
 import { CONSUMERS, type Tools } from './consumer.ts';
+import { oldAccounts } from './old-accounts.ts';
 import { startWorker } from './worker.ts';
 
 interface Surroundings {
@@ -19,7 +20,8 @@ const USAGE = `work                            handles events until it is stoppe
 failures                        lists what was given up
 replay <consumer> <position>    tries one of those again
 admin <e-mail>                  makes a member an admin: docs/procedures/roles.md
-forget-again                    after a backup: docs/procedures/restore.md`;
+forget-again                    after a backup: docs/procedures/restore.md
+old-accounts <file> [--write]   from the old site: docs/procedures/old-accounts.md`;
 
 const NEW_ADMIN = {
   done: 'They are an admin from now on, whenever they sign in with both steps.',
@@ -62,6 +64,9 @@ export async function run(
     const { consents, members } = await forgetAgain({ ...tools, database });
     print(`Ended ${consents} consents and deleted ${members} members again.`);
     return 0;
+  }
+  if (command === 'old-accounts' && args[0] && (args.length === 1 || args[1] === '--write')) {
+    return oldAccounts(args[0], args.length > 1, { ...tools, database, print });
   }
   if (command === 'replay' && consumer && Number.isSafeInteger(Number(position))) {
     const found = await database.deliveries.replay(consumer, Number(position));

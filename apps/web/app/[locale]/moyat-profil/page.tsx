@@ -6,6 +6,7 @@ import {
   listSessions,
   signOut,
 } from '@rodnapamet/contracts';
+import { LEAVING_DAYS } from '@rodnapamet/domain';
 import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
@@ -64,6 +65,7 @@ export default function Page() {
             young: t('young', { day: '{day}', email: OUR_EMAIL }),
             leaving: t('leaving', { day: '{day}' }),
             tooYoung: t('tooYoung', { email: OUR_EMAIL }),
+            tooYoungToStay: t('tooYoungToStay', { days: LEAVING_DAYS }),
           }}
           suspended={{
             until: suspended('until', { day: '{day}' }),
@@ -113,6 +115,13 @@ export default function Page() {
             ),
           }}
           team={{ href: addressOf('/ekip', locale), title: team('title') }}
+          news={
+            <Lead>
+              {t.rich('broughtOver', {
+                link: (words) => <a href={addressOf('/lichni-danni/profil', locale)}>{words}</a>,
+              })}
+            </Lead>
+          }
         >
           <Lead strong>{t('welcome')}</Lead>
           <Lead>{about('why')}</Lead>

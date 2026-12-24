@@ -23,6 +23,7 @@
     "./log": "./src/log.ts",
     "./mail": "./src/mail.ts",
     "./mail/smtp": "./src/mail-smtp.ts",
+    "./old-accounts": "./src/old-accounts/index.ts",
     "./program": "./src/program.ts",
     "./providers": "./src/providers.ts",
     "./settings": "./src/settings.ts",
@@ -39,12 +40,14 @@
     "@rodnapamet/contracts": "workspace:*",
     "@rodnapamet/db": "workspace:*",
     "@rodnapamet/domain": "workspace:*",
+    "bcrypt": "6.0.0",
     "jose": "6.3.1",
     "nodemailer": "10.6.8",
     "uqr": "0.1.3",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@types/bcrypt": "6.0.0",
     "@types/node": "catalog:",
     "@vitest/coverage-istanbul": "catalog:",
     "fast-check": "catalog:",
