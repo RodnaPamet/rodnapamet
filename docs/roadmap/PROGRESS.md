@@ -31,7 +31,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.6  | Data requests           | #36 to #39      |
 | 3.7  | Team's console          | #40 to #45      |
 | 3.8  | Old accounts            | #46             |
-| 3H   | Hardening               | #47             |
+| 3H   | Hardening               | #47, #48        |
 
 What the steps marked "part" still need:
 
@@ -42,6 +42,8 @@ What the steps marked "part" still need:
   chosen it gets a worker and storage for files.
 - 2.3: the cookie dialog comes with the first thing that needs consent. Step 2.5 brought none.
 - 2H: VoiceOver, TalkBack and the keyboard, each tried by a person: [2H.md](../hardening/2H.md).
+- 3H: passkeys, codes and letters on real devices, a lost account given back by two of our team, and Ivaylo's
+  word on the points where we differ from the standard: [3H.md](../hardening/3H.md).
 - 3.1: the buttons for Google and Apple, once there are keys for both (`docs/settings.md`). The old form also
   asked for a name: that is now the first question of the page "Моят профил".
 - 2.7: the proof on staging follows with 1.10.

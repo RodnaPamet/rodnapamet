@@ -270,6 +270,9 @@ it('helps programs that keep passwords', () => {
   expect(field('Имейл').autocomplete).toBe('username');
   expect(field('Тайна дума').autocomplete).toBe('new-password');
   expect(field('Тайна дума').minLength).toBe(10);
+  // Nobody reads it over a shoulder, and a program may paste it.
+  expect(field('Тайна дума').type).toBe('password');
+  expect(fireEvent.paste(field('Тайна дума'))).toBe(true);
 });
 
 describe('our news without an account', () => {

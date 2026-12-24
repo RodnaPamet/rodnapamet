@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { eraseDue } from '@rodnapamet/core/accounts';
 import { remindOfRequests } from '@rodnapamet/core/data-requests/letters';
@@ -143,4 +144,4 @@ class WorkersDied extends Error {
 
 /** 5 seconds, 20, 80 and so on, up to an hour: a service that is down for a while is no reason to give up. */
 export const secondsAfter = (attempt: number) =>
-  Math.min(3600, 5 * 4 ** (attempt - 1)) * (1 + Math.random() / 5);
+  Math.min(3600, 5 * 4 ** (attempt - 1)) * (1 + randomInt(200) / 1000);

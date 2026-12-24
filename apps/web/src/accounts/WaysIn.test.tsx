@@ -359,7 +359,7 @@ describe('the second step', () => {
   it('begins with a picture, a link and a key for the app', async () => {
     await open();
     press('Включи: Втора стъпка');
-    expect(sheet().getByText(/Google Authenticator/u)).toBeDefined();
+    expect(sheet().getByText(/открадне.*номера.*Google Authenticator/u)).toBeDefined();
     expect(sheet().getByText(/другите си устройства/u)).toBeDefined();
     answer(201, toAdd);
     yes('Напред');

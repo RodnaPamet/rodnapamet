@@ -1,6 +1,6 @@
 import { forgetAgain } from '@rodnapamet/core/gone';
 import type { Log } from '@rodnapamet/core/log';
-import { makeAdmin } from '@rodnapamet/core/staff';
+import { makeAdmin, signEverybodyOut, signMemberOut } from '@rodnapamet/core/staff';
 import type { Database } from '@rodnapamet/db';
 import { CONSUMERS, type Tools } from './consumer.ts';
 import { oldAccounts } from './old-accounts.ts';
@@ -20,6 +20,8 @@ const USAGE = `work                            handles events until it is stoppe
 failures                        lists what was given up
 replay <consumer> <position>    tries one of those again
 admin <e-mail>                  makes a member an admin: docs/procedures/roles.md
+sign-out <e-mail or telephone>  ends every session of a member: docs/procedures/sign-out.md
+sign-out everybody              ends every session there is
 forget-again                    after a backup: docs/procedures/restore.md
 old-accounts <file> [--write]   from the old site: docs/procedures/old-accounts.md`;
 
@@ -59,6 +61,16 @@ export async function run(
     const outcome = await makeAdmin(consumer, { database, clock: tools.clock });
     print(NEW_ADMIN[outcome]);
     return outcome === 'done' ? 0 : 1;
+  }
+  if (command === 'sign-out' && args.length === 1 && args[0]) {
+    const isForAll = args[0] === 'everybody';
+    const ended = isForAll
+      ? await signEverybodyOut({ database })
+      : await signMemberOut(args[0], { database });
+    print(
+      ended === undefined ? 'No member has this address or number.' : `Ended ${ended} sessions.`,
+    );
+    return ended === undefined ? 1 : 0;
   }
   if (command === 'forget-again') {
     const { consents, members } = await forgetAgain({ ...tools, database });

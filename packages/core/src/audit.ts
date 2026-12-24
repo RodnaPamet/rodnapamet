@@ -25,7 +25,8 @@ export type ActName =
   | 'role_taken';
 
 /** What happens to an account that has to be written down, whoever did it. */
-export type EventNoted = keyof typeof NOTICES | 'password_changed' | 'contact_changed';
+export type EventNoted =
+  keyof typeof NOTICES | 'password_changed' | 'contact_changed' | 'signed_out';
 
 /** What somebody did that has to be written down. */
 export interface Act {

@@ -59,7 +59,7 @@ site that does not exist yet.
 | Tell a tree with only living people from one that never was             | Both are not there                                                                                                          | `redact`      |
 | Compare the answer before and after the family adds somebody            | Both are the same. The version, the time of the last change and the number of pages must be made from what is shown         | `leaks`, 8.1  |
 | Guess the address of a person                                           | Ids are random, and hidden is answered like missing                                                                         | 8.1           |
-| Measure how long an answer takes                                        | Open. The limit of requests makes it slow work, and the time has to be measured                                             | 3H, 10.8      |
+| Measure how long an answer takes                                        | Open. The limit of requests makes it slow work, and the time has to be measured                                             | 8.1, 10.8     |
 | Enter a living person in their own tree as deceased and share it        | Without a source or a second member the death counts for nobody outside. A report "this person is alive" hides them at once | `living`, 5.7 |
 | Confirm their own false death from a second account                     | Open. Two accounts of one person look like two people, so the report has to do it                                           | 5.7, 8.4      |
 | Find a living person in a photograph, a caption or a recording          | No function can see that. Whoever sends it declares it, and a person checks                                                 | 5.1, 5.7      |

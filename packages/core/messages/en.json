@@ -527,7 +527,8 @@
             "recovery_dropped": "a lost account not given back",
             "role_given": "role given",
             "role_taken": "role taken away",
-            "roles_changed": "role given from the server"
+            "roles_changed": "role given from the server",
+            "signed_out": "signed out on every device, from the server"
           },
           "purpose": {
             "help": "to help the member",

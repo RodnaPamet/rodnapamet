@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import path from 'node:path';
 import { LEAVING_DAYS, SESSION_DAYS, TAKE_BACK_DAYS } from '@rodnapamet/domain';
 import { TEXT_SIZE_KEY } from '@rodnapamet/ui';
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
 import { cleanup, screen, within } from '@testing-library/react';
 import { isHTTPAccessFallbackError } from 'next/dist/client/components/http-access-fallback/http-access-fallback';
+import type { ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as layout from '../app/[locale]/layout.tsx';
@@ -35,6 +37,7 @@ import * as arrival from '../app/[locale]/vhod-s-profil/page.tsx';
 import * as phone from '../app/[locale]/vhod-s-telefon/page.tsx';
 import * as reminder from '../app/[locale]/zabravena-tayna-duma/page.tsx';
 import { routing } from '../src/i18n/routing.ts';
+import { OWN_PLACES } from '../src/shell/site-map.ts';
 import { visit } from './root-params.ts';
 import { show } from './show.tsx';
 
@@ -69,6 +72,24 @@ describe('a visitor who can not see the page finds no obstacle', () => {
       expect(await accessibilityProblems(document.documentElement)).toEqual([]);
       cleanup();
     }
+  });
+});
+
+describe('every page of a member and of our team has a way out', () => {
+  const places = OWN_PLACES.filter((place) => /^\/(?:moyat-profil|ekip)\b/u.test(place));
+  it.each(places)('%s', async (place) => {
+    const page = (await import(
+      path.join(import.meta.dirname, '../app/[locale]', place, 'page.tsx')
+    )) as {
+      readonly default: ComponentType;
+    };
+    show(<page.default />);
+    // One at the top of wide pages, one in the menu of narrow ones, and one at the foot.
+    expect(screen.getAllByRole('button', { name: 'Изход' })).toHaveLength(3);
+  });
+
+  it('and there are ten of them', () => {
+    expect(places).toHaveLength(10);
   });
 });
 

@@ -146,9 +146,10 @@ const APPROVED = [
      approved_at = now() - interval '8 days', approved_by = gen_random_uuid()
    WHERE member_id = $1`,
 ];
+const IS_THEIRS = 'email = (SELECT email FROM member WHERE id = $1)';
 const WAITS = `UPDATE data_request SET closed_at = NULL, closed_by = NULL, outcome = NULL, answer = NULL
-  WHERE email LIKE $1::text || '%'`;
-const HAS_DIED = `UPDATE data_request SET subject = 'deceased', person_name = 'Ана' WHERE email LIKE $1::text || '%'`;
+  WHERE ${IS_THEIRS}`;
+const HAS_DIED = `UPDATE data_request SET subject = 'deceased', person_name = 'Ана' WHERE ${IS_THEIRS}`;
 
 /** Nobody gives the same consent twice, so the planted one is taken back. */
 const NO_CONSENT = `INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
@@ -309,8 +310,9 @@ export const FIXTURES: readonly Fixture[] = [
         ...NO_OPEN_RECOVERY,
         WAITS,
         HAS_DIED,
-        `UPDATE departure SET due_at = now() - interval '1 minute', request_id = (SELECT id FROM data_request WHERE email LIKE $1::text || '%')
-         WHERE member_id = $1::text::uuid`,
+        `UPDATE departure SET due_at = now() - interval '1 minute',
+           request_id = (SELECT id FROM data_request WHERE ${IS_THEIRS})
+         WHERE member_id = $1`,
       ],
     },
     (about) => ({ params: { id: row(about, 'data_request') }, body: { member: about.id } }),

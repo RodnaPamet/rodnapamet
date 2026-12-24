@@ -2,7 +2,14 @@ import { randomUUID } from 'node:crypto';
 import type { Role } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import bg from '../messages/bg.json' with { type: 'json' };
-import { appoint, dismiss, makeAdmin, type RoleOfMember } from '../src/staff.ts';
+import {
+  appoint,
+  dismiss,
+  makeAdmin,
+  signEverybodyOut,
+  signMemberOut,
+  type RoleOfMember,
+} from '../src/staff.ts';
 import { removeApp } from '../src/accounts/index.ts';
 import { accounts, EMAIL, halfOf, PASSWORD } from './accounts/tools.ts';
 
@@ -202,4 +209,39 @@ it('gives nobody else the power to appoint', async () => {
   await appoint(await ana(), { memberId: member.iva, ...MODERATOR }, tools);
   await expect(appoint(await iva(), wanted, tools)).rejects.toMatchObject({ code: 'forbidden' });
   await expect(dismiss(await iva(), wanted, tools)).rejects.toMatchObject({ code: 'forbidden' });
+});
+
+describe('from the server', () => {
+  it('a member is signed out everywhere, also where only the code was missing', async () => {
+    const { ana, member, sessions, tools, app, enter, finish, signedIn, database } = await team();
+    const half = await halfOf(enter());
+    expect(await signMemberOut(` ${EMAIL.toUpperCase()}`, tools)).toBe(1);
+    await expect(ana()).rejects.toThrow('ended');
+    await expect(finish(half, app())).rejects.toMatchObject({ code: 'not_found' });
+    await signedIn(sessions.iva);
+    const { rows } = await database.admin.query(
+      "SELECT member_id, subject_id FROM audit_log WHERE action = 'signed_out'",
+    );
+    expect(rows).toEqual([{ member_id: null, subject_id: member.ana }]);
+  });
+
+  it('is found by the telephone as well, and nobody else is', async () => {
+    const { enterByPhone, tools, signedIn } = await accounts();
+    const session = await enterByPhone();
+    expect(await signMemberOut('0881 234 567', tools)).toBe(1);
+    await expect(signedIn(session)).rejects.toThrow('ended');
+    for (const contact of ['+359 881 234 567 1', 'nobody@example.org', 'everybody']) {
+      expect(await signMemberOut(contact, tools)).toBeUndefined();
+    }
+  });
+
+  it('everybody is signed out at once', async () => {
+    const { ana, iva, tools, app, enter, finish } = await team();
+    const half = await halfOf(enter());
+    expect(await signEverybodyOut(tools)).toBe(2);
+    await expect(ana()).rejects.toThrow('ended');
+    await expect(iva()).rejects.toThrow('ended');
+    await expect(finish(half, app())).rejects.toMatchObject({ code: 'not_found' });
+    expect(await signEverybodyOut(tools)).toBe(0);
+  });
 });

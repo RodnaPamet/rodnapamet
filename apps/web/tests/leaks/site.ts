@@ -35,7 +35,7 @@ export async function startSite({ urls }: TestDatabase, port: number): Promise<s
   });
   const stopped = once(server, 'exit');
   onTestFinished(async () => {
-    server.kill();
+    server.kill('SIGKILL'); // It would first answer what a failed test still asks.
     await stopped;
   });
   for (;;) {

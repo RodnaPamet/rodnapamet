@@ -2,8 +2,12 @@ import { randomUUID } from 'node:crypto';
 import type { Member } from '@rodnapamet/domain';
 import type { TestDatabase } from './setup/database.ts';
 
-export const emailOf = ({ id }: Member) => `${id}@example.org`;
-export const nameOf = ({ id }: Member) => `Ана ${id}`;
+/** The id without digits, because some of them could be an ЕГН, which no text may contain. */
+const lettersOf = (id: string) =>
+  id.replaceAll(/\d/gu, (digit) => 'ghijklmnop'.charAt(Number(digit)));
+
+export const emailOf = ({ id }: Member) => `${lettersOf(id)}@example.org`;
+export const nameOf = ({ id }: Member) => `Ана ${lettersOf(id)}`;
 export const phoneOf = ({ id }: Member) =>
   `+35988${String(Number.parseInt(id.slice(-5), 16)).padStart(7, '0')}`;
 

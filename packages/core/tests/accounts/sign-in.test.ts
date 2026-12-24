@@ -1,7 +1,7 @@
 import { MOST_SESSIONS } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import { signIn } from '../../src/accounts/index.ts';
-import { accounts, BROWSER, count, EMAIL, PASSWORD, PHONE } from './tools.ts';
+import { accounts, BROWSER, count, DAY, EMAIL, PASSWORD, PHONE } from './tools.ts';
 
 describe('signing in', () => {
   it('begins a session on each device', async () => {
@@ -25,6 +25,14 @@ describe('signing in', () => {
 
     expect(await whoHas(before)).toBeUndefined();
     expect(await whoHas(after)).toBeDefined();
+  });
+
+  it('works with the same password for as long as its member likes', async () => {
+    const { join, enter, clock, whoHas } = await accounts();
+    const { member } = (await whoHas(await join())) ?? {};
+    clock.advance(10 * 365 * DAY);
+
+    expect((await whoHas(await enter()))?.member).toEqual(member);
   });
 
   it('makes room for one more device where somebody has too many', async () => {
