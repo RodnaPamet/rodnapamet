@@ -19,3 +19,4 @@
 **/vitest*.config.ts
 **/playwright*.config.ts
 packages/db/src/generated
+**/data

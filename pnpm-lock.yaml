@@ -534,12 +534,18 @@ importers:
       '@typescript-eslint/parser':
         specifier: 8.76.0
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
+      '@typescript-eslint/types':
+        specifier: 8.77.1-alpha.13
+        version: 8.77.1-alpha.13
       '@vitest/coverage-istanbul':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
       eslint:
         specifier: 10.17.0
         version: 10.17.0(jiti@2.7.0)
+      minimist:
+        specifier: 0.0.8
+        version: 0.0.8
       vite:
         specifier: 'catalog:'
         version: 8.4.4(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)
@@ -2204,6 +2210,10 @@ packages:
     resolution: {integrity: sha512-24hyaXm6fNuSu0vsfyRuhVRqh0EVlKEu0cSswcC2+j/1TwZgEkiP7ubE+u9D4NRO0HyUpdC/I6K+BrFfG4VU+g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
+  '@typescript-eslint/types@8.77.1-alpha.13':
+    resolution: {integrity: sha512-gPk3ReTERZBnFLflIj1ctB7onydkisPCNadbgKw0jMkW74FHfKOvCsib5uHfyPk7SJamh+3AkzFHIi8TavtXJA==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
   '@typescript-eslint/typescript-estree@8.76.0':
     resolution: {integrity: sha512-EMNEt7arO9LBf2STCerEOuEmw8MPdIt3LDBAbvPM3w4vSrJomCto6p2kZ4QGUvPH8dEV86FyHLeZ5hEJ3Yoj7g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
@@ -3142,6 +3152,9 @@ packages:
   minimatch@11.0.19:
     resolution: {integrity: sha512-k74Kq8GIMPEh/ygepGxIYNv/AMT1lf98ckFRB9HnSAkGdEjyXih2Y+kb/jGLU8myZtadZa2ldDunKROH4rEn6Q==}
     engines: {node: 20 || >=22}
+
+  minimist@0.0.8:
+    resolution: {integrity: sha512-miQKw5Hv4NS1Psg2517mV4e4dYNaO3++hjAvLOAzKqZ61rH8NS1SK+vbfBWZ5PY/Me/bEWhUwqMghEW5Fb9T7Q==}
 
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
@@ -5600,6 +5613,8 @@ snapshots:
 
   '@typescript-eslint/types@8.76.0': {}
 
+  '@typescript-eslint/types@8.77.1-alpha.13': {}
+
   '@typescript-eslint/typescript-estree@8.76.0(typescript@6.0.3)':
     dependencies:
       '@typescript-eslint/project-service': 8.76.0(typescript@6.0.3)
@@ -6542,6 +6557,8 @@ snapshots:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.9
       brace-expansion: 5.1.6
+
+  minimist@0.0.8: {}
 
   minimist@1.2.8: {}
 

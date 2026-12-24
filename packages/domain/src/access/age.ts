@@ -2,10 +2,10 @@
 export type Day = string;
 
 /** The youngest who may have a profile. From this age on Bulgarian law lets them agree to it themselves. */
-export const YOUNGEST = 14;
+export const YOUNGEST = 13;
 
 /** From then on nothing is closed to a member because of their age. */
-export const GROWN_UP = 18;
+export const GROWN_UP   =   18;
 
 /** "unknown" until they have told us. Until then they may do no more than a visitor. */
 export type Age = 'unknown' | 'young' | 'grown';
