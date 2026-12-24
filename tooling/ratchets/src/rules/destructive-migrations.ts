@@ -8,7 +8,8 @@ const DESTRUCTIVE = [
   /\bRENAME\b/iu,
   /\bALTER\s+(?:COLUMN\s+)?\S+\s+(?:SET\s+DATA\s+)?TYPE\b/iu,
   /\bSET\s+NOT\s+NULL\b/iu,
-  /\bTRUNCATE\b/iu,
+  // Not "BEFORE TRUNCATE", which is how a trigger says what it watches for.
+  /(?<!\b(?:BEFORE|AFTER|OR)\s+)\bTRUNCATE\b/iu,
   /\bDELETE\s+FROM\b/iu,
   /\bADD\s+(?:COLUMN\s+)?(?!CONSTRAINT\b)[^,]*\bNOT\s+NULL\b(?![^,]*\bDEFAULT\b)/iu,
 ];

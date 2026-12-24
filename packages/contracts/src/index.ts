@@ -64,7 +64,7 @@ export {
   type DataRequest,
 } from './data-requests.ts';
 export { ERROR_CODES, errorBody, Refusal, type ErrorBody, type ErrorCode } from './error.ts';
-export { ACCOUNT_LIMITS, emailAddress, visitOf } from './fields.ts';
+export { ACCOUNT_LIMITS, ACTS_AT_ONCE, emailAddress, visitOf } from './fields.ts';
 export { getHealth, getReadiness } from './health.ts';
 export { describeApi } from './openapi.ts';
 export {
@@ -113,4 +113,15 @@ export {
   type RecoveryCodes,
   type SecondStep,
 } from './second-step.ts';
+export {
+  findMember,
+  listActs,
+  openMember,
+  type Acts,
+  type ActsWish,
+  type FoundMember,
+  type MemberWish,
+  type OpenedMember,
+  type Opening,
+} from './staff.ts';
 export { isSolved, solveTask, TASK_ANSWER, type Task } from './task.ts';

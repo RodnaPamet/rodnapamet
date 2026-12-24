@@ -271,6 +271,14 @@ describe('tidying', () => {
     await db.admin.query(`UPDATE former_contact SET until = least(until, now())`);
     await PLANTERS['session']?.(db, newMember());
     await db.admin.query(`UPDATE session SET expires_at = now() - interval '1 second'`);
+    await db.admin.query(
+      `INSERT INTO audit_log (id, action, member_id, created_at)
+       VALUES (gen_random_uuid(), 'done.new', $1, now() - interval '4 years'),
+         (gen_random_uuid(), 'done.old', $1, now() - interval '61 months'),
+         (gen_random_uuid(), 'noted.new', NULL, now() - interval '11 months'),
+         (gen_random_uuid(), 'noted.old', NULL, now() - interval '13 months')`,
+      [A],
+    );
 
     await db.deliveries.tidy();
     const { rows } = await db.admin.query('SELECT name FROM outbox ORDER BY position');
@@ -288,5 +296,7 @@ describe('tidying', () => {
     ).toEqual([{ open: false }]);
     expect((await db.admin.query('SELECT id FROM former_contact')).rowCount).toBe(1);
     expect((await db.admin.query('SELECT id FROM session')).rowCount).toBe(0);
+    const acts = await db.admin.query('SELECT action FROM audit_log ORDER BY action');
+    expect(acts.rows).toEqual([{ action: 'done.new' }, { action: 'noted.new' }]);
   });
 });

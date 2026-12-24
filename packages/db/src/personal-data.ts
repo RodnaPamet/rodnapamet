@@ -49,7 +49,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     personal: true,
     member: 'member_id',
     exported: {
-      columns: { created_at: 'moment', action: 'word' },
+      columns: { created_at: 'moment', action: 'word', purpose: 'word' },
       leftOut: {
         reason: 'May speak of somebody else.',
         subject_type: 'Follows from the action.',
@@ -58,7 +58,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     },
     erased: 'keep',
     withdrawn: 'keep',
-    why: 'Shows who did what. After an erasure the id no longer leads to a person.',
+    why: 'Shows who did what, and to whom. After an erasure the id no longer leads to a person.',
   },
   idempotency_key: {
     personal: true,

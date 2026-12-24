@@ -5,6 +5,7 @@ import {
   MOST_SESSIONS,
   PASSWORD_LENGTH,
   readSlipCode,
+  REASON_LENGTH,
 } from '@rodnapamet/domain';
 import { z } from 'zod';
 
@@ -66,6 +67,25 @@ export const line = (longest: number) =>
 /** A text of any number of lines. */
 export const lines = (longest: number) =>
   z.string().trim().max(longest).regex(LINES).refine(withoutEgn);
+
+/** Many entries of the record come in one answer, but not all. */
+export const ACTS_AT_ONCE = 50;
+
+const NUMBER = /\+?\d(?:[\s\-/.()]*\d){8,}/gu;
+
+/** Whether a text says how to write to somebody or call them. */
+const namesContact = (text: string) =>
+  /[^\s@]@[^\s@]/u.test(text) ||
+  (text.match(NUMBER) ?? []).some((number) => bulgarianMobile(number) !== undefined);
+
+/**
+ * Why somebody of our team does something. It stays for years, also when the member has long gone, so it
+ * names a request or an account by its number, and never a person.
+ */
+export const reason = () =>
+  line(REASON_LENGTH.max)
+    .min(REASON_LENGTH.min)
+    .refine((text) => !namesContact(text));
 
 /** From the link in a letter. It stands behind the # of the address, which browsers send nowhere. */
 export const letterToken = () => z.string().regex(/^[\w-]{64}$/u);

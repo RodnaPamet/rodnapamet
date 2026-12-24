@@ -58,20 +58,37 @@ model Delivery {
   @@map("delivery")
 }
 
-/// Who did what, and why. Rows are never changed or removed.
+/// Who did what, and why. No row is ever changed, and none is removed before it is old.
 model AuditEntry {
-  id          String   @id @default(uuid(7)) @db.Uuid
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id          String          @id @default(uuid(7)) @db.Uuid
+  /// By the clock of the database. Nobody who adds a row may say when.
+  createdAt   DateTime        @default(dbgenerated()) @map("created_at") @db.Timestamptz(3)
   /// The member who acted, or nothing when the system did.
-  memberId    String?  @map("member_id") @db.Uuid
+  memberId    String?         @map("member_id") @db.Uuid
   action      String
+  /// For what somebody of our team opened an account.
+  purpose     OpeningPurpose?
   reason      String?
-  subjectType String?  @map("subject_type")
-  subjectId   String?  @map("subject_id") @db.Uuid
+  subjectType String?         @map("subject_type")
+  subjectId   String?         @map("subject_id") @db.Uuid
 
   @@index([subjectType, subjectId])
   @@index([memberId])
+  @@index([createdAt])
   @@map("audit_log")
+}
+
+/// What gave somebody of our team the reason to open what we have about a member.
+enum OpeningPurpose {
+  /// The member asked us for help.
+  help
+  recovery
+  /// A request about data, by law.
+  request
+  /// Something was reported, or looks wrong.
+  report
+  /// An authority asked in writing.
+  authority
 }
 
 /// The answer to a request that must not happen twice.

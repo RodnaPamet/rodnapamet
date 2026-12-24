@@ -138,6 +138,28 @@ describe('the copy of what we keep about a member', () => {
     ]);
   });
 
+  it('has what our team did with the account, but not who it was or what they wrote', async () => {
+    const [ana, admin] = [newMember(), newMember()];
+    await PLANTERS['member']?.(db, ana);
+    await db.admin.query(
+      `INSERT INTO audit_log (id, action, member_id, subject_type, subject_id, purpose, reason)
+       VALUES (gen_random_uuid(), 'member_opened', $1, 'member', $2, 'help', 'Boris wrote for her'),
+         (gen_random_uuid(), 'member_opened', $1, 'member', $1, 'help', 'Somebody else'),
+         (gen_random_uuid(), 'item_hidden', $1, 'item', $2, NULL, NULL)`,
+      [admin.id, ana.id],
+    );
+
+    const log = part(await copy(ana), 'audit_log');
+
+    expect(log?.rows.map((row) => row.map(({ column, value }) => [column, value]))).toEqual([
+      [
+        ['created_at', expect.any(String)],
+        ['action', 'member_opened'],
+        ['purpose', 'help'],
+      ],
+    ]);
+  });
+
   it('has the consents that came with the address before there was an account', async () => {
     const ana = newMember();
     await PLANTERS['member']?.(db, ana);

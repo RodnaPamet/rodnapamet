@@ -29,6 +29,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.4  | Who is seen             | #33             |
 | 3.5  | Consent                 | #34, #35        |
 | 3.6  | Data requests           | #36 to #39      |
+| 3.7  | Team's console (part)   | #40             |
 
 What the steps marked "part" still need:
 
@@ -67,13 +68,9 @@ What later steps must not forget:
   address for that yet.
 - 3.7: the console opens, approves and ends the recovery of an account, as `docs/procedures/account-recovery.md`
   says, and shows when an account was last used. Until then our team can help nobody who has lost every way in.
-- 3.7: what our team opens about a person beyond `redact()` needs a reason, and lists for the team go through
-  `redact()` too.
 - 3.7: our team extends and closes requests about data in the console (`extendRequest`, `closeRequest`), as
   [data-requests.md](../procedures/data-requests.md) says. Whoever has no e-mail address needs our postal
   address for a request, and it is not on the site yet.
-- 3.7: whether the copy of a member's data also names what our team did with their account, such as opening it
-  for a reason ([ADR 0018](../adr/0018-copy.md)). It names now what the member did.
 - 3.7: the console reports a death and makes the copy for the family (`reportDeath`, `copyForHeirs`). Before it
   closes a request it shows whether that copy was made and who else asks about the same person, because the
   account goes with the answer.
@@ -88,6 +85,8 @@ What later steps must not forget:
 - 8.x: the first history that keeps values about people encrypts them with a key per person.
 - 3.7: our team takes a consent back for somebody who calls (`takeBackByTelephone`), and finds it without the
   slip. The number to call has to be named.
+- 5.7: lists for our team about people in trees and in the archive go through `redact()` too. What it opens
+  beyond that needs a reason, as an account does ([ADR 0021](../adr/0021-the-record.md)).
 - 5.4, 5.6 and 7.3: the form for a photo or an interview calls `recordConsents`, shows or prints the slip, and
   "Лични данни" then says what we keep about people without an account.
 - 3H: the leak crawler can use `syntheticTree()` for its families, and measures how long an answer about a

@@ -8,6 +8,7 @@ import {
   type SystemTransaction,
 } from '@rodnapamet/db';
 import { TAKE_BACK_DAYS } from '@rodnapamet/domain';
+import { note } from '../audit.ts';
 
 /*
  * With what a member signed in before the last changes. For a few days it still gives the account back
@@ -112,6 +113,7 @@ async function remember(
   await tx.formerContact.create({
     data: { id, createdAt: now, memberId, email, phone, changed, until, textedAt },
   });
+  await note(tx, 'contact_changed', memberId);
   await emit(tx, { name: 'contact.changed', about: id });
 }
 

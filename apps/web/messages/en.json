@@ -276,7 +276,7 @@
     "copy": {
       "title": "A copy",
       "how": "You can make a copy of everything listed here in \"<link>My data</link>\".",
-      "record": "We record when it was made, so that you can see it if somebody else asked for it, and so that we can prove that we gave it to you (Article 5(2) of the Regulation). The record stays after we delete your profile, but only with the profile's number."
+      "record": "We record when it was made, when you change what you sign in with, and who of us opened your profile, when and why. The copy says when and for what. We keep the record for up to {years} years as proof (Article 5(2) of the Regulation), and after we delete your profile only with its number."
     },
     "leaving": {
       "title": "Deletion",

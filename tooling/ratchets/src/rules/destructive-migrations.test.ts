@@ -14,6 +14,7 @@ describe('R17 destructive migrations', () => {
     'ALTER TABLE person ALTER COLUMN born SET NOT NULL',
     'ALTER TABLE person ADD COLUMN born int NOT NULL',
     'TRUNCATE person',
+    'CREATE FUNCTION f() RETURNS void LANGUAGE sql AS $$ TRUNCATE person; $$',
     'delete from person',
   ])('finds %s', (sql) => {
     expect(check(`CREATE TABLE a (id int);\n${sql};`)).toEqual([sql]);
@@ -25,6 +26,7 @@ describe('R17 destructive migrations', () => {
     "ALTER TABLE person ADD COLUMN kind text NOT NULL DEFAULT 'x'",
     'ALTER TABLE person ADD CONSTRAINT c CHECK (born IS NOT NULL)',
     'CREATE POLICY p ON person FOR DELETE TO rodnapamet_app USING (true)',
+    'CREATE TRIGGER t BEFORE UPDATE OR TRUNCATE ON person EXECUTE FUNCTION f()',
     '/* DROP TABLE person; */ SELECT 1',
   ])('accepts %s', (sql) => {
     expect(check(`${sql};`)).toEqual([]);

@@ -31,12 +31,12 @@ export async function reportDeath(
     // They wanted to go themselves. Now the family has to have time for its copy.
     await tx.departure.deleteMany({ where: { memberId, requestId: null } });
     await begin(tx, { memberId, requestId }, now);
-  });
-  await writeDown(database, staff.member, {
-    action: 'death_reported',
-    to: memberId,
-    reason: requestId,
-    at: now,
+    // Last, and before the rest is kept: what cannot be written down does not happen.
+    await writeDown(database, staff.member, {
+      action: 'death_reported',
+      to: memberId,
+      reason: requestId,
+    });
   });
 }
 
@@ -68,7 +68,6 @@ export async function copyForHeirs(
     action: 'copy_for_heirs',
     to: memberId,
     reason: requestId,
-    at: now,
   });
   return { madeAt: now.toISOString(), sections: sectionsOf(tables, language) };
 }

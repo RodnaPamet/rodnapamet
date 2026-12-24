@@ -10,6 +10,7 @@ export {
 export { allowanceOf, ALLOWANCES, type AllowanceKind, type Extra } from './access/allowance.ts';
 export { may, type Action, type LocalAction } from './access/policy.ts';
 export {
+  ROLES,
   STAFF,
   standingOf,
   type Facts,
@@ -51,6 +52,13 @@ export {
   type RequestWish,
 } from './privacy/data-request.ts';
 export { containsEgn, isValidEgn } from './privacy/egn.ts';
+export {
+  ACT_RECORD_YEARS,
+  OPENING_PURPOSES,
+  REASON_LENGTH,
+  SYSTEM_RECORD_YEARS,
+  type OpeningPurpose,
+} from './privacy/record.ts';
 export { VISITOR, type Member, type Viewer, type Visitor } from './privacy/viewer.ts';
 export { latinSpellings, toLatin } from './orthography/latin.ts';
 export { modernForms, toModernSpelling } from './orthography/modern.ts';
