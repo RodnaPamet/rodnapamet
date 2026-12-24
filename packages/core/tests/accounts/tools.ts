@@ -107,8 +107,8 @@ export async function accounts(unknownAddresses: readonly string[] = []) {
     const link = { token: await wishAccount(email), password: PASSWORD };
     return (await openAccount(link, device, tools)).session;
   };
-  const enter = async (device = BROWSER, password = PASSWORD) =>
-    signIn({ email: EMAIL, password }, device, tools);
+  const enter = async (device = BROWSER, password = PASSWORD, email = EMAIL) =>
+    signIn({ email, password }, device, tools);
   /** Asks for a code and reads it on the telephone. */
   const wishCode = async (phone = NUMBER, id: string = randomUUID()) => {
     await wishForCode({ id, phone, language: 'bg' }, tools);

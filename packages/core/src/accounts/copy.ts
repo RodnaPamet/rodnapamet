@@ -9,6 +9,7 @@ import {
 import type { Purpose } from '@rodnapamet/domain';
 import bg from '../../messages/bg.json' with { type: 'json' };
 import en from '../../messages/en.json' with { type: 'json' };
+import { writeDown } from '../audit.ts';
 import type { Clock } from '../clock.ts';
 import { textOf } from '../consent/texts.ts';
 import { dayIn, minuteIn, type Language } from './day.ts';
@@ -50,18 +51,18 @@ export async function copyOwn(
     async (tx) => {
       const held = await hold(tx, member.id);
       await refuseStale(tx, session, now);
-      return copyOf(tx, held);
+      return copyOf(tx, held, 'member');
     },
   );
-  await database.withViewer(member, (tx) =>
-    // Not "create", which would read back what members may only add to.
-    tx.auditEntry.createMany({ data: { memberId: member.id, action: 'copy', createdAt: now } }),
-  );
+  await writeDown(database, member, { action: 'copy', at: now });
   return { madeAt: now.toISOString(), sections: sectionsOf(tables, language) };
 }
 
 /** What we do not have is not there, so that nobody reads through empty headings. */
-function sectionsOf(tables: readonly CopiedTable[], language: Language): AccountCopy['sections'] {
+export function sectionsOf(
+  tables: readonly CopiedTable[],
+  language: Language,
+): AccountCopy['sections'] {
   const texts = TEXTS[language];
   return Object.entries(texts.tables).flatMap(([name, { title }]) => {
     const found = tables.find(({ table }) => table === name);

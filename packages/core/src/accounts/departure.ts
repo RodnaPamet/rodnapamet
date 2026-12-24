@@ -32,11 +32,24 @@ export const leave = (
     const now = clock.now();
     await hold(tx, memberId);
     await refuseStale(tx, session, now);
-    const dueAt = new Date(now.getTime() + LEAVING_DAYS * DAY);
-    const data = { memberId, dueAt };
-    const { count } = await tx.departure.createMany({ data, skipDuplicates: true });
-    if (count > 0) await notify(tx, memberId, 'leaving', now);
+    // Whoever signs in and asks for this has not died, so the family gets nothing of it.
+    await tx.departure.deleteMany({ where: { memberId, requestId: { not: null } } });
+    await begin(tx, { memberId, requestId: null }, now);
   });
+
+/**
+ * The account of a held member goes in two weeks, because they want it or because the family has told us
+ * with this request that they have died. The member hears of it, and can object until the end.
+ */
+export async function begin(
+  tx: SystemTransaction,
+  { memberId, requestId }: { readonly memberId: string; readonly requestId: string | null },
+  now: Date,
+): Promise<void> {
+  const data = { memberId, requestId, dueAt: new Date(now.getTime() + LEAVING_DAYS * DAY) };
+  const { count } = await tx.departure.createMany({ data, skipDuplicates: true });
+  if (count > 0) await notify(tx, memberId, requestId ? 'death_reported' : 'leaving', now);
+}
 
 /** The member has thought again. As long as the account is there, this is never too late. */
 export const stay = (
@@ -48,17 +61,23 @@ export const stay = (
     await keep(tx, id, clock.now());
   });
 
-/** The account of a held member does not go, if it was about to. */
-export async function keep(tx: SystemTransaction, memberId: string, now: Date): Promise<void> {
-  const { count } = await tx.departure.deleteMany({ where: { memberId } });
+/** The account of a held member does not go, if it was about to: at all, or because of this request. */
+export async function keep(
+  tx: SystemTransaction,
+  memberId: string,
+  now: Date,
+  requestId?: string,
+): Promise<void> {
+  const because = requestId === undefined ? {} : { requestId };
+  const { count } = await tx.departure.deleteMany({ where: { memberId, ...because } });
   if (count > 0) await notify(tx, memberId, 'staying', now);
 }
 
 /**
- * Whose time has come. Not as long as our team looks at who an account belongs to: the thief may have
- * asked for this, and an account that is gone can be given back to nobody.
+ * Whose two weeks are over without an objection. Not as long as our team looks at who an account belongs to:
+ * the thief may have asked for this, and an account that is gone can be given back to nobody.
  */
-const isDue = (now: Date) => {
+export const isOver = (now: Date) => {
   const goesOn = {
     finishedAt: null,
     droppedAt: null,
@@ -66,6 +85,12 @@ const isDue = (now: Date) => {
   };
   return { dueAt: { lte: now }, member: { recoveries: { none: goesOn } } };
 };
+
+/** Whose account goes now. After a death not before the family has our answer, and with it their copy. */
+const isDue = (now: Date) => ({
+  ...isOver(now),
+  OR: [{ requestId: null }, { request: { outcome: 'done' as const } }],
+});
 
 /**
  * Deletes the accounts whose two weeks are over, each on its own, so that one that cannot be deleted does

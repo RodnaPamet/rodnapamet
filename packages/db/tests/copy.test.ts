@@ -9,11 +9,11 @@ beforeEach(async () => {
   db = await testDatabase();
 });
 
-const copy = ({ id }: Member) =>
+const copy = ({ id }: Member, reader: 'member' | 'heirs' = 'member') =>
   db.withSystem('Test', async (tx) => {
     const held = await holdMember(tx, { id });
     if (!held) throw new Error('There is no such member.');
-    return copyOf(tx, held);
+    return copyOf(tx, held, reader);
   });
 const part = (parts: readonly CopiedTable[], table: string) =>
   parts.find((one) => one.table === table);
@@ -43,6 +43,26 @@ describe('the copy of what we keep about a member', () => {
       as: 'text',
       value: nameOf(ana),
     });
+  });
+
+  it('is smaller for the heirs, who get what DATA_HANDLING does not withhold from them', async () => {
+    const ana = newMember();
+    await plantEverywhere(db, ana);
+
+    const parts = await copy(ana, 'heirs');
+
+    const found = parts.flatMap(({ rows }) => rows.flat().map(({ table }) => table));
+    expect([...new Set(found)].toSorted()).toEqual([
+      'consent',
+      'consent_withdrawal',
+      'extra_allowance',
+      'member',
+      'news_reader',
+      'profile',
+      'role_grant',
+    ]);
+    const given = EXPORTED.filter(({ withheldFromHeirs }) => withheldFromHeirs === false);
+    expect(new Set(found)).toEqual(new Set(given.map(({ table }) => table)));
   });
 
   it('has nothing of anybody else', async () => {

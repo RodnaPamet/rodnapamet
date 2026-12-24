@@ -1,14 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { emailAddress, Refusal } from '@rodnapamet/contracts';
-import {
-  holdMember,
-  standingNow,
-  type Database,
-  type SignedIn,
-  type SystemTransaction,
-} from '@rodnapamet/db';
+import { holdMember, type Database, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
 import { may, STAFF, type Role } from '@rodnapamet/domain';
 import type { Clock } from './clock.ts';
+import { mustBeAllowed } from './policies/allowed.ts';
 
 export interface StaffTools {
   readonly database: Pick<Database, 'withSystem'>;
@@ -80,9 +75,7 @@ async function holdBoth(tx: SystemTransaction, admin: SignedIn, memberId: string
     const held = await holdMember(tx, { id: either });
     if (held?.id === memberId) isThere = true;
   }
-  if (memberId === id || !may(await standingNow(tx, admin, now), 'appoint')) {
-    throw new Refusal('forbidden');
-  }
+  await mustBeAllowed(tx, admin, now, (who) => memberId !== id && may(who, 'appoint'));
   if (!isThere) throw new Refusal('not_found');
 }
 

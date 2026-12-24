@@ -13,6 +13,7 @@ export const NOTICES = {
   passkey_removed: 'passkeyRemoved',
   leaving: 'leaving',
   staying: 'staying',
+  death_reported: 'deathReported',
 } as const;
 
 /** What is heard of a recovery, by the member and by whoever asks for the account. */
@@ -45,7 +46,9 @@ interface Notice {
 /** What stands in what a member hears, as it is now. Nothing if it is no longer true. */
 export async function wordsOf(tx: SystemTransaction, { kind, memberId, member }: Notice) {
   const left = String(await tx.recoveryCode.count({ where: { memberId } }));
-  if (kind !== 'leaving') return { left };
+  if (kind !== 'leaving' && kind !== 'death_reported') return { left };
   const departure = await tx.departure.findUnique({ where: { memberId } });
-  return departure ? { left, day: dayIn(member.language, departure.dueAt) } : undefined;
+  const isReported = departure?.requestId != null;
+  if (!departure || isReported !== (kind === 'death_reported')) return undefined;
+  return { left, day: dayIn(member.language, departure.dueAt) };
 }

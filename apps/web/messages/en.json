@@ -281,6 +281,7 @@
     "leaving": {
       "title": "Deletion",
       "how": "You can delete your profile from \"<link>My data</link>\". We wait {days} days, in case you change your mind or somebody else asked for it, and then delete everything listed here.",
+      "heirs": "If somebody dies, their heirs and others with a legal interest can ask for a copy (Art. 25e of the Bulgarian Personal Data Protection Act). First we write to the address and the telephone in the profile and wait {days} days for an objection. The copy has no messages, devices or ways to sign in. After that we delete the profile.",
       "stays": "Without your name, the records of your consents stay, and the number of the profile with the day on which it was deleted. If we ever have to bring the site back from a backup, that number lets us delete your profile again. This is how we meet our duty that what is deleted stays deleted (Article 17 of the Regulation)."
     },
     "rights": "Your rights, and who is responsible for the site, are in \"<link>Personal data</link>\"."

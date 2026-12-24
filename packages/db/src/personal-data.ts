@@ -25,7 +25,12 @@ interface Copied {
   readonly columns: Readonly<Record<string, CopiedAs>>;
   /** Which others the copy lacks, and why. */
   readonly leftOut?: Readonly<Record<string, string>>;
+  /** Why the heirs of a member who has died do not get these rows, or false if they do. */
+  readonly withheldFromHeirs: false | string;
 }
+
+/** Helps nobody but somebody who wants to sign in in the same way. */
+const ENTRANCE = 'Says how the member signed in, which nobody else has to know.';
 
 export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   outbox: {
@@ -49,6 +54,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         reason: 'May speak of somebody else.',
         subject_type: 'Follows from the action.',
       },
+      withheldFromHeirs: 'Says when they did what here, which nobody else has to know.',
     },
     erased: 'keep',
     withdrawn: 'keep',
@@ -75,6 +81,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         handed_over_at: 'moment',
         acknowledged_at: 'moment',
       },
+      withheldFromHeirs: 'Messages are not given out, because they speak of others too.',
     },
     erased: 'delete',
     withdrawn: 'keep',
@@ -92,6 +99,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         wrong_names: 'number',
         language: 'word',
       },
+      withheldFromHeirs: false,
     },
     erased: 'delete',
     withdrawn: 'keep',
@@ -119,6 +127,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         ends_at: 'moment',
       },
       leftOut: { idle_seconds: 'Is what makes the end above move.' },
+      withheldFromHeirs: ENTRANCE,
     },
     erased: 'delete',
     withdrawn: 'keep',
@@ -127,7 +136,10 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   outside_identity: {
     personal: true,
     member: 'member_id',
-    exported: { columns: { created_at: 'moment', provider: 'word', subject: 'text' } },
+    exported: {
+      columns: { created_at: 'moment', provider: 'word', subject: 'text' },
+      withheldFromHeirs: ENTRANCE,
+    },
     erased: 'delete',
     withdrawn: 'keep',
     why: 'With which profile at Google or Apple the member signs in.',
@@ -177,6 +189,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         written_at: 'moment',
         texted_at: 'moment',
       },
+      withheldFromHeirs: 'An earlier address or number can belong to somebody else by now.',
     },
     erased: 'delete',
     withdrawn: 'keep',
@@ -216,6 +229,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         counter: 'Is a number that the device sends.',
         asked_at: 'Is a moment before the last use.',
       },
+      withheldFromHeirs: ENTRANCE,
     },
     erased: 'delete',
     withdrawn: 'keep',
@@ -246,6 +260,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         email: 'May belong to somebody else, who only said that the account is theirs.',
         phone: 'May belong to somebody else as well.',
       },
+      withheldFromHeirs: 'Is about whoever asked for the account, and that may be somebody else.',
     },
     erased: 'delete',
     withdrawn: 'keep',
@@ -254,7 +269,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   profile: {
     personal: true,
     member: 'member_id',
-    exported: { columns: { name: 'text', grown_up_on: 'day' } },
+    exported: { columns: { name: 'text', grown_up_on: 'day' }, withheldFromHeirs: false },
     erased: 'delete',
     withdrawn: 'keep',
     why: "The name, and until they are 18 the day on which that is. We keep nobody's date of birth.",
@@ -262,7 +277,10 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   departure: {
     personal: true,
     member: 'member_id',
-    exported: { columns: { due_at: 'moment' } },
+    exported: {
+      columns: { due_at: 'moment' },
+      withheldFromHeirs: 'Is about their own request, and they know of it.',
+    },
     erased: 'delete',
     withdrawn: 'keep',
     why: 'That the member has asked to be deleted, and on which day it happens.',
@@ -272,6 +290,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     member: 'member_id',
     exported: {
       columns: { granted_at: 'moment', kind: 'word', amount: 'number', until: 'moment' },
+      withheldFromHeirs: false,
     },
     erased: 'delete',
     withdrawn: 'keep',
@@ -282,6 +301,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     member: 'member_id',
     exported: {
       columns: { granted_at: 'moment', role: 'word', settlement: 'text', ended_at: 'moment' },
+      withheldFromHeirs: false,
     },
     erased: 'delete',
     withdrawn: 'keep',
@@ -326,6 +346,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         language: 'word',
         way: 'word',
       },
+      withheldFromHeirs: false,
     },
     erased: 'keep',
     withdrawn: 'keep',
@@ -334,7 +355,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   consent_withdrawal: {
     personal: true,
     member: 'consent_id',
-    exported: { columns: { withdrawn_at: 'moment', way: 'word' } },
+    exported: { columns: { withdrawn_at: 'moment', way: 'word' }, withheldFromHeirs: false },
     erased: 'keep',
     withdrawn: 'keep',
     why: 'Proof that somebody has taken a consent back, and when. The consent says whose it was.',
@@ -342,7 +363,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   news_reader: {
     personal: true,
     member: 'consent_id',
-    exported: { columns: { email: 'text' } },
+    exported: { columns: { email: 'text' }, withheldFromHeirs: false },
     erased: 'delete',
     withdrawn: { consent: 'consent_id' },
     why: 'To whom we may write when there is something new. The consent says who agreed to it.',

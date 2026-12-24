@@ -28,7 +28,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.3  | Roles and rights        | #30 to #32      |
 | 3.4  | Who is seen             | #33             |
 | 3.5  | Consent                 | #34, #35        |
-| 3.6  | Data requests (part)    | #36 to #38      |
+| 3.6  | Data requests           | #36 to #39      |
 
 What the steps marked "part" still need:
 
@@ -67,16 +67,18 @@ What later steps must not forget:
   address for that yet.
 - 3.7: the console opens, approves and ends the recovery of an account, as `docs/procedures/account-recovery.md`
   says, and shows when an account was last used. Until then our team can help nobody who has lost every way in.
-- 3.6: an account whose owner has died must be closed before the family sees them as deceased
-  ([visibility.md](../visibility.md)).
 - 3.7: what our team opens about a person beyond `redact()` needs a reason, and lists for the team go through
   `redact()` too.
-- 3.6: what heirs get when they ask about somebody who has died.
 - 3.7: our team extends and closes requests about data in the console (`extendRequest`, `closeRequest`), as
   [data-requests.md](../procedures/data-requests.md) says. Whoever has no e-mail address needs our postal
   address for a request, and it is not on the site yet.
 - 3.7: whether the copy of a member's data also names what our team did with their account, such as opening it
   for a reason ([ADR 0018](../adr/0018-copy.md)). It names now what the member did.
+- 3.7: the console reports a death and makes the copy for the family (`reportDeath`, `copyForHeirs`). Before it
+  closes a request it shows whether that copy was made and who else asks about the same person, because the
+  account goes with the answer.
+- 8.1: who takes over the trees of somebody who has died, and what of them the heirs get
+  ([ADR 0020](../adr/0020-deceased.md)).
 - 5.1: when members have files, the copy of their data becomes a job of the worker with an archive.
 - 3.8: the ids of accounts from the old site are calculated from their old ids, so that a second import meets
   the list of who has left ([ADR 0017](../adr/0017-leaving.md)).

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { SESSION_DAYS, TAKE_BACK_DAYS } from '@rodnapamet/domain';
+import { LEAVING_DAYS, SESSION_DAYS, TAKE_BACK_DAYS } from '@rodnapamet/domain';
 import { TEXT_SIZE_KEY } from '@rodnapamet/ui';
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
 import { cleanup, screen, within } from '@testing-library/react';
@@ -255,7 +255,8 @@ describe('the other pages', () => {
     cleanup();
     show(<profileData.default />);
     expect(screen.getByText(`още ${TAKE_BACK_DAYS} дни`, { exact: false })).toBeDefined();
-    expect(screen.getByText(/съгласие за нещо/u)).toBeDefined();
+    expect(screen.getByText(/Когато дадеш съгласие/u)).toBeDefined();
+    expect(screen.getByText(/След смърт/u).textContent).toContain(`чакаме ${LEAVING_DAYS} дни`);
     const { idle, longest } = SESSION_DAYS.web;
     const devices = screen.getByText(/За всяко устройство/u).textContent;
     expect(devices).toContain(`след ${idle} дни`);

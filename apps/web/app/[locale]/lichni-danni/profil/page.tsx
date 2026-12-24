@@ -54,6 +54,7 @@ export default function Page() {
         <Lead>
           {t.rich('leaving.how', { days: LEAVING_DAYS, link: (text) => <a href={own}>{text}</a> })}
         </Lead>
+        <Lead>{t('leaving.heirs', { days: LEAVING_DAYS })}</Lead>
         <Lead>{t('leaving.stays')}</Lead>
         <Lead>{t.rich('rights', { link: (text) => <a href={privacy}>{text}</a> })}</Lead>
       </Parchment>

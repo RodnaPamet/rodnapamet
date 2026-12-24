@@ -157,6 +157,10 @@
       "subject": "Your account stays",
       "text": "Hello!\n\nYour account at RodnaPamet stays, and we will not delete it.\n\nIf you did not want this, choose a new password:\n{forgotten}\n\nAfter that you can ask us to delete it again:\n{data}\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
     },
+    "deathReported": {
+      "subject": "Important: we were told that the person with this account has died",
+      "text": "Hello!\n\nWe were told that the person with this account at RodnaPamet has died. If that is so, please accept our condolences.\n\nIf the account is yours and this is a mistake, sign in by {day} and choose to stay:\n{data}\n\nUntil then we give nothing to anybody. After that the heirs can have a copy of the data in the account, without the messages, and we delete it.\n\nIf you do not remember your password, choose a new one:\n{forgotten}\n\nIf you still cannot sign in or have questions, just answer this letter.\n\nRodnaPamet\n"
+    },
     "recoveryClaimed": {
       "subject": "Somebody asks for your account",
       "text": "Hello!\n\nSomebody wrote to us that they cannot sign in to your account at RodnaPamet, and asked to sign in with another e-mail address or telephone. If that was you, there is nothing to do.\n\nIf it was not you, stop it here:\n{stop}\n\nNothing changes unless two people of our team approve it. Even then we write to you and wait for {wait} days.\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
@@ -191,6 +195,7 @@
     "passkeyRemoved": "One of your RodnaPamet passkeys was removed. Not what you wanted? Write to us: {team}",
     "leaving": "On {day} we delete your account at RodnaPamet. To keep it, sign in before then. Not you? Write to us: {team}",
     "staying": "Your RodnaPamet account stays and we will not delete it. Not what you wanted? Write to us: {team}",
+    "deathReported": "We were told that the owner of this number has died. If not, sign in to RodnaPamet by {day} or write to {team}",
     "recoveryClaimed": "Somebody asks for your account at RodnaPamet with another e-mail or phone. Not you? Stop it: {stop}",
     "recoveryGranted": "On {day} your account at RodnaPamet moves to another e-mail or phone. Stop it: {stop}",
     "recoveryMoved": "Your account at RodnaPamet now opens only with another e-mail or phone. Not what you wanted? Write to us: {team}",
@@ -434,7 +439,9 @@
         },
         "words": {
           "action": {
-            "copy": "a copy of the data"
+            "copy": "a copy of the data",
+            "death_reported": "death of a member noted",
+            "copy_for_heirs": "copy for heirs"
           }
         }
       }
