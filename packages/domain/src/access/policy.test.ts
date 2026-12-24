@@ -52,6 +52,7 @@ const EXPECTED: Readonly<Record<Action, string>> = {
   see_message: '.........xxxx',
   see_member: '.........xxxx',
   suspend_member: '.........xxxx',
+  correct_age: '.........xxxx',
   recover_account: '.........xxxx',
   see_audit: '.........xxxx',
   answer_request: '...........xx',

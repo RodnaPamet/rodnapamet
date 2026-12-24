@@ -61,7 +61,10 @@ Documents of this kind are seen, not kept. Write down which one it was, and its 
 - Look for the person in trees, pictures, books, recordings and consents, under all spellings that they name.
 - Give only what is about this person. Cover or leave out other living people, and never give messages between
   members.
-- **Correction:** correct it, or say why not.
+- **Correction:** correct it, or say why not. A wrong age is corrected on "За екипа", under "Поправи
+  възрастта". Speak to the person first, and take their word for it: the site never asked for proof, and we ask
+  for no document either. Be careful when it makes a child a grown-up, and speak to a parent then. Whoever is
+  under 14 can have no profile, so help them to delete it.
 - **Deletion or "do not use it":** hide what is about a living person at once, and think about the rest after
   that. An archive may keep some things in the public interest. If you want to rely on that, ask our lawyer
   first.

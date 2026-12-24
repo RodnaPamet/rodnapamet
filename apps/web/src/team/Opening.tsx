@@ -1,20 +1,15 @@
 'use client';
 
 import type { OpenedMember } from '@rodnapamet/contracts';
-import {
-  ACT_RECORD_YEARS,
-  containsEgn,
-  OPENING_PURPOSES,
-  REASON_LENGTH,
-  type OpeningPurpose,
-} from '@rodnapamet/domain';
-import { Alert, Facts, SelectField, TextArea } from '@rodnapamet/ui';
+import { OPENING_PURPOSES, type OpeningPurpose } from '@rodnapamet/domain';
+import { Alert, Facts, SelectField } from '@rodnapamet/ui';
 import { useState, type ReactNode } from 'react';
 import { withDay } from '../accounts/day.ts';
 import type { Locale } from '../i18n/routing.ts';
+import { ReasonField, reasonIn } from './ReasonField.tsx';
 import { Roles } from './Roles.tsx';
 import { TeamForm } from './TeamForm.tsx';
-import { filled, type OpeningTexts, type OpeningWords } from './texts.ts';
+import type { OpeningTexts, OpeningWords } from './texts.ts';
 
 const FIELDS = ['purpose', 'reason'];
 
@@ -49,8 +44,8 @@ export function Opening({
       path={path}
       fields={FIELDS}
       read={(entries) => {
-        const reason = entries.get('reason') as string;
-        return containsEgn(reason)
+        const reason = reasonIn(entries);
+        return reason === undefined
           ? ['reason']
           : { purpose: only ?? entries.get('purpose'), reason };
       }}
@@ -72,20 +67,7 @@ export function Opening({
               ))}
             </SelectField>
           )}
-          <TextArea
-            label={opening.reason}
-            name="reason"
-            autoComplete="off"
-            required
-            rows={3}
-            minLength={REASON_LENGTH.min}
-            maxLength={REASON_LENGTH.max}
-            hint={filled(opening.reasonHint, {
-              count: REASON_LENGTH.min,
-              years: ACT_RECORD_YEARS,
-            })}
-            error={wrong['reason']}
-          />
+          <ReasonField texts={opening} wrong={wrong['reason']} />
         </>
       )}
     </TeamForm>

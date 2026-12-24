@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { Refusal, type SuspensionWish } from '@rodnapamet/contracts';
-import type { SignedIn, SystemTransaction } from '@rodnapamet/db';
-import { may, STAFF } from '@rodnapamet/domain';
+import type { SignedIn } from '@rodnapamet/db';
+import { may } from '@rodnapamet/domain';
 import { notify } from '../accounts/notices.ts';
 import { writeDown } from '../audit.ts';
-import { holdOther, mustBeAllowed } from '../policies/allowed.ts';
 import { lastsAt } from '../suspension.ts';
+import { holdToChange } from './hold.ts';
 import type { ConsoleTools } from './open.ts';
 
 const DAY = 86_400_000;
@@ -23,7 +23,7 @@ export async function suspend(
   const now = clock.now();
   const until = days === null ? null : new Date(now.getTime() + days * DAY);
   await database.withSystem('Suspend an account', async (tx) => {
-    await holdForSuspension(tx, staff, memberId, now);
+    await holdToChange(tx, staff, memberId, now, (who) => may(who, 'suspend_member'));
     if ((await tx.suspension.count({ where: { memberId, ...lastsAt(now) } })) > 0) {
       throw new Refusal('conflict');
     }
@@ -47,7 +47,7 @@ export async function liftSuspension(
 ): Promise<void> {
   const now = clock.now();
   await database.withSystem('Lift a suspension', async (tx) => {
-    await holdForSuspension(tx, staff, memberId, now);
+    await holdToChange(tx, staff, memberId, now, (who) => may(who, 'suspend_member'));
     const { count } = await tx.suspension.updateMany({
       where: { memberId, ...lastsAt(now) },
       data: { endedAt: now, endedBy: staff.member.id },
@@ -56,18 +56,4 @@ export async function liftSuspension(
     await notify(tx, memberId, 'suspension_lifted', now);
     await writeDown(database, staff.member, { action: 'suspension_lifted', to: memberId });
   });
-}
-
-/** Nobody does it to themselves, and somebody of our team is up to whoever gives the roles. */
-async function holdForSuspension(
-  tx: SystemTransaction,
-  staff: SignedIn,
-  memberId: string,
-  now: Date,
-) {
-  await holdOther(tx, staff, memberId, now, (who) => may(who, 'suspend_member'));
-  const ofTeam = { memberId, endedAt: null, role: { in: [...STAFF] } };
-  if ((await tx.roleGrant.count({ where: ofTeam })) > 0) {
-    await mustBeAllowed(tx, staff, now, (who) => may(who, 'appoint'));
-  }
 }

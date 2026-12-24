@@ -24,6 +24,7 @@ from it with `pnpm access-table`, and a test fails when the two differ.
 | See a private message that was reported                                 | 18       |         |        |         |         | yes         | yes         |
 | Find a member and open what we have about them                          | 18       |         |        |         |         | yes         | yes         |
 | Close an account for some time                                          | 18       |         |        |         |         | yes         | yes         |
+| Correct an age that a member has typed wrong                            | 18       |         |        |         |         | yes         | yes         |
 | Give a lost account back, together with another of the team             | 18       |         |        |         |         | yes         | yes         |
 | See who of the team has done what                                       | 18       |         |        |         |         | yes         | yes         |
 | See what people ask about their personal data, and answer it            | 18       |         |        |         |         |             | yes         |

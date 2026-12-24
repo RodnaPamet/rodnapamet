@@ -54,4 +54,6 @@ Many of the people in our recordings are old and will never have an account.
 - 12 digits can be guessed only by trying. All tries together are limited, and one address gets few of them.
 - A store outside the database, such as the search index or a cache, does not hear of a deletion there. The
   first of them adds an event for it, with its own consumer.
+- Our team takes a consent back for somebody who calls, and says nothing about what else there is:
+  [consent-by-telephone.md](../procedures/consent-by-telephone.md).
 - **Open, before the first recording (5.6):** a lawyer reads the texts. Ivaylo names a telephone number.

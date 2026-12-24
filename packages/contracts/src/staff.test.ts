@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findMember, listActs, openMember } from './staff.ts';
+import { correctAge, findMember, listActs, openMember } from './staff.ts';
 
 const ID = '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b';
 /** Has a valid check digit. It would belong to somebody born in 1875. */
@@ -65,4 +65,23 @@ it('the record is asked for by the number of an account, not by a name', () => {
   expect(isWish({})).toBe(true);
   expect(isWish({ to: ID, by: ID })).toBe(true);
   expect(isWish({ to: 'Ана' })).toBe(false);
+});
+
+describe('a corrected age', () => {
+  const isTaken = (body: object) => correctAge.body.safeParse(body).success;
+  const reason = 'Сбърка годината, писа ни';
+
+  it('is a day with a reason', () => {
+    expect(isTaken({ bornOn: '1950-05-24', reason })).toBe(true);
+  });
+
+  it.each<[string, object]>([
+    ['a day that does not exist', { bornOn: '1950-02-30', reason }],
+    ['a day written another way', { bornOn: '24.05.1950', reason }],
+    ['no day', { reason }],
+    ['no reason', { bornOn: '1950-05-24' }],
+    ['an ЕГН in the reason', { bornOn: '1950-05-24', reason: `Каза, че е ${EGN} и пита` }],
+  ])('is not %s', (_name, body) => {
+    expect(isTaken(body)).toBe(false);
+  });
 });

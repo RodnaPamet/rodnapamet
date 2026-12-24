@@ -21,20 +21,26 @@ export async function openSlip(code: string, { database }: Tools): Promise<Opene
   return database.withSystem('Read what somebody has agreed to', async (tx) => {
     const slip = await tx.consentSlip.findUnique({
       where: { codeHash },
-      select: { id: true, language: true },
+      select: { language: true },
     });
     if (!slip) throw new Refusal('not_found');
-    return { language: slip.language, consents: await standing(tx, { slipId: slip.id }) };
+    return { language: slip.language, consents: await standing(tx, { slip: { codeHash } }) };
   });
 }
 
 /** More than this nobody can read. The older ones appear once some of these are taken back. */
 const MOST = 100;
 
+/** How we know whose a consent is: by the account, the slip or the address to which our news go. */
+export type Whose =
+  | ReturnType<typeof ofMember>
+  | { readonly slip: { readonly codeHash: Uint8Array<ArrayBuffer> } }
+  | { readonly newsReader: { readonly email: string } };
+
 /** What has not been taken back, the latest first. */
-async function standing(
+export async function standing(
   tx: ViewerTransaction | SystemTransaction,
-  whose: ReturnType<typeof ofMember> | { readonly slipId: string },
+  whose: Whose,
 ): Promise<StandingConsent[]> {
   const rows = await tx.consent.findMany({
     where: { ...whose, withdrawal: null },

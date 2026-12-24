@@ -1,4 +1,10 @@
-import type { ActsWish, MemberWish, Opening, SuspensionWish } from '@rodnapamet/contracts';
+import type {
+  ActsWish,
+  AgeCorrection,
+  MemberWish,
+  Opening,
+  SuspensionWish,
+} from '@rodnapamet/contracts';
 import { systemClock } from '@rodnapamet/core/clock';
 import * as team from '@rodnapamet/core/console';
 import { appoint, dismiss, type RoleOfMember } from '@rodnapamet/core/staff';
@@ -15,6 +21,9 @@ export const openMember = (staff: SignedIn, id: string, opening: Opening) =>
   team.openMember(staff, id, opening, tools());
 
 export const listActs = (staff: SignedIn, wish: ActsWish) => team.listActs(staff, wish, tools());
+
+export const correctAge = (staff: SignedIn, id: string, correction: AgeCorrection) =>
+  team.correctAge(staff, id, correction, tools());
 
 export const suspendMember = (staff: SignedIn, id: string, wish: SuspensionWish) =>
   team.suspend(staff, id, wish, tools());

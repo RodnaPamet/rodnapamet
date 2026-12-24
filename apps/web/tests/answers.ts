@@ -29,8 +29,12 @@ export const press = (name: string, where: Pick<typeof screen, 'getByRole'> = sc
   fireEvent.click(where.getByRole('button', { name }));
 };
 
-export const fill = (label: string, value: string) => {
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+export const fill = (
+  label: string,
+  value: string,
+  where: Pick<typeof screen, 'getByLabelText'> = screen,
+) => {
+  fireEvent.change(where.getByLabelText(label), { target: { value } });
 };
 
 export const unfold = (title: string) => {

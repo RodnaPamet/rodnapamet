@@ -7,6 +7,9 @@ import { BOYAN, people, send } from './people.ts';
 const OPENING = { purpose: 'help', reason: 'Не може да влезе, писа ни (3F2A-91BC)' } as const;
 const wish = { by: 'email', email: BOYAN } as const;
 
+/** Born so many years before today, on the first of January. */
+const bornBefore = (years: number) => `${String(new Date().getUTCFullYear() - years)}-01-01`;
+
 it('tells members which rights they have here and now', async () => {
   const { ana, boyan } = await people();
   const rolesOf = async ({ ask }: ReturnType<typeof connect>) => (await ask(api.getProfile)).roles;
@@ -105,6 +108,61 @@ describe('a role', () => {
   });
 });
 
+describe('an age is corrected', () => {
+  const reason = 'Сбърка годината, писа ни';
+
+  it('once the member has told us one, and with a day that can be right', async () => {
+    const { ana, boyan } = await people();
+    const { member } = await ana.ask(api.findMember, { body: wish });
+    const params = { id: member?.id ?? '' };
+    const correct = (bornOn: string) =>
+      ana.ask(api.correctAge, { params, body: { bornOn, reason } });
+
+    await expect(correct('1950-05-24')).rejects.toMatchObject({ code: 'conflict' });
+    await boyan.ask(api.fillInProfile, { body: { name: 'Боян', bornOn: bornBefore(16) } });
+    expect((await boyan.ask(api.getProfile)).profile?.grownUpOn).not.toBeNull();
+
+    await expect(correct(bornBefore(10))).rejects.toMatchObject({ code: 'bad_request' });
+    await correct('1950-05-24');
+    expect((await boyan.ask(api.getProfile)).profile).toEqual({ name: 'Боян', grownUpOn: null });
+
+    const { acts } = await ana.ask(api.listActs, { query: { to: params.id } });
+    expect(acts[0]).toMatchObject({ action: 'age_corrected', reason });
+    expect(JSON.stringify(acts)).not.toContain('1950');
+  });
+});
+
+describe('somebody who calls', () => {
+  const sought = { ...wish, reason: 'Обади се днес, не иска повече новини' };
+
+  it('has a consent taken back by our team', async () => {
+    const { ana, boyan } = await people();
+    await boyan.ask(api.fillInProfile, { body: { name: 'Боян', bornOn: '1950-05-24' } });
+    const id = randomUUID();
+    const news = { id, purpose: 'news', textVersion: 1, language: 'bg' } as const;
+    await boyan.ask(api.giveConsent, { body: news });
+
+    const { consents } = await ana.ask(api.findConsents, { body: sought });
+    expect(consents).toMatchObject([{ id, purpose: 'news', way: 'tap' }]);
+    await ana.ask(api.takeBackForCaller, { params: { id } });
+    expect(await boyan.ask(api.listConsents)).toEqual({ consents: [] });
+    const unknown = ana.ask(api.takeBackForCaller, { params: { id: randomUUID() } });
+    await expect(unknown).rejects.toMatchObject({ code: 'not_found' });
+    const { acts } = await ana.ask(api.listActs, { query: {} });
+    expect(acts.map(({ action }) => action)).toEqual(
+      expect.arrayContaining(['consents_opened', 'consent_taken_back']),
+    );
+  });
+
+  it('is not looked for without a reason', async () => {
+    const { ana } = await people();
+    for (const body of [wish, { ...sought, reason: 'x' }, { reason: sought.reason }]) {
+      const answer = await send(ana, 'POST', 'consent-searches', body);
+      expect(answer.status).toBe(400);
+    }
+  });
+});
+
 describe('nothing is opened', () => {
   it('without a reason', async () => {
     const { ana } = await people();
@@ -138,6 +196,11 @@ describe('nothing is opened', () => {
       const closed = who.ask(api.suspendMember, { params, body: { ...LAW, days: 1 } });
       await expect(closed).rejects.toMatchObject({ code });
       await expect(who.ask(api.liftSuspension, { params })).rejects.toMatchObject({ code });
+      const born = { bornOn: '1950-05-24', reason: OPENING.reason };
+      await expect(who.ask(api.correctAge, { params, body: born })).rejects.toMatchObject({ code });
+      const sought = { ...wish, reason: OPENING.reason };
+      await expect(who.ask(api.findConsents, { body: sought })).rejects.toMatchObject({ code });
+      await expect(who.ask(api.takeBackForCaller, { params })).rejects.toMatchObject({ code });
       const role = { params: { ...params, role: 'trusted' } } as const;
       await expect(who.ask(api.giveRole, role)).rejects.toMatchObject({ code });
       await expect(who.ask(api.takeRole, role)).rejects.toMatchObject({ code });
@@ -152,6 +215,8 @@ it('no answer to the team signs anybody in as somebody else', async () => {
   expect(ana.last()?.headers.getSetCookie()).toEqual([]);
   await ana.ask(api.openMember, { params: { id: member?.id ?? '' }, body: OPENING });
   expect(ana.last()?.headers.getSetCookie()).toEqual([]);
+  await ana.ask(api.findConsents, { body: { ...wish, reason: OPENING.reason } });
+  expect(ana.last()?.headers.getSetCookie()).toEqual([]);
   expect(await ana.ask(api.getAccount)).toEqual(before);
   expect((await boyan.ask(api.listSessions)).sessions).toHaveLength(1);
   // Whoever adds an address for the team names it here, and looks at what it answers.
@@ -159,6 +224,8 @@ it('no answer to the team signs anybody in as somebody else', async () => {
     ROUTES.map(({ address }) => address).filter((address) => address.includes('/staff/')),
   ).toEqual([
     '/api/v1/staff/acts',
+    '/api/v1/staff/consent-searches',
+    '/api/v1/staff/consents/{id}',
     '/api/v1/staff/data-requests/{id}/answer',
     '/api/v1/staff/data-requests/{id}/copies',
     '/api/v1/staff/data-requests/{id}/deaths',
@@ -166,6 +233,7 @@ it('no answer to the team signs anybody in as somebody else', async () => {
     '/api/v1/staff/data-requests/{id}/openings',
     '/api/v1/staff/data-requests',
     '/api/v1/staff/member-searches',
+    '/api/v1/staff/members/{id}/age-corrections',
     '/api/v1/staff/members/{id}/openings',
     '/api/v1/staff/members/{id}/recoveries',
     '/api/v1/staff/members/{id}/roles/{role}',

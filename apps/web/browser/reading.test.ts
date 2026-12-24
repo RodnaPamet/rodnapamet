@@ -90,6 +90,7 @@ test.describe('without JavaScript', () => {
     'record',
     'requests',
     'recoveries',
+    'callers',
     'arrival',
   ];
   for (const type of PAGE_TYPES.filter((type) => !personal.includes(type))) {

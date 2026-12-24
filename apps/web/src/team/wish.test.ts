@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { filled } from './texts.ts';
-import { wishOf } from './wish.ts';
+import { consentsWishOf, wishOf } from './wish.ts';
 
 const ID = '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b';
 
@@ -20,6 +20,19 @@ describe('what somebody of our team looks for', () => {
       expect(wishOf(text)).toBeUndefined();
     },
   );
+});
+
+describe('what somebody who calls names', () => {
+  it.each([
+    ['1234 5678 9012', { by: 'code', code: '123456789012' }],
+    ['1234-5678-9012', { by: 'code', code: '123456789012' }],
+    ['+359 88 123 4567', { by: 'phone', phone: '+359881234567' }],
+    ['rada@example.com', { by: 'email', email: 'rada@example.com' }],
+    [ID, { by: 'id', id: ID }],
+    ['1234 5678', undefined],
+  ])('is recognised in "%s"', (text, wish) => {
+    expect(consentsWishOf(text)).toEqual(wish);
+  });
 });
 
 describe('a text with places in it', () => {

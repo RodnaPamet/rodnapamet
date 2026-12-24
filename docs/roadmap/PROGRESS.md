@@ -29,7 +29,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.4  | Who is seen             | #33             |
 | 3.5  | Consent                 | #34, #35        |
 | 3.6  | Data requests           | #36 to #39      |
-| 3.7  | Team's console (part)   | #40 to #44      |
+| 3.7  | Team's console          | #40 to #45      |
 
 What the steps marked "part" still need:
 
@@ -48,14 +48,14 @@ What later steps must not forget:
 
 - Before the first real member: a company that sends the codes by text message, chosen by Ivaylo and named on
   the page "Лични данни" (ADR 0012).
-- 3.7: the console asks `may()` for every action in [access.md](../access.md). It also gives one member more
-  trees or space (`extra_allowance`, and the page "Лични данни" then says so), and corrects a wrong age.
+- 5.1 and 8.1: an admin gives one member more space or more trees (`extra_allowance`) once there is something to
+  measure. That needs an action in [access.md](../access.md), an act in the record of our team with who gave
+  it, and a sentence on "Данни в профила ти".
 - Before the first real member: the terms, with the rules of the site. Until then our team can suspend an
   account only for breaking the law ([ADR 0022](../adr/0022-suspension.md)).
 - 3.8: an old account has contributions and no age. The form must not delete it when it says "under 14"
   ([ADR 0014](../adr/0014-age-and-allowances.md)).
 - 4.1: the settlement of a steward (`role_grant.settlement`) points at nothing until there is a catalogue.
-- 1.10: the page "Лични данни" has to say how long the server's log is kept, once there is a server.
 - Every step that keeps something new about a person changes that page in the same pull request. The rules for
   taking part come with the accounts.
 - 1.10: a test site needs its own copies of the photographs and films (`NEXT_PUBLIC_MEDIA_URL`). Until the
@@ -78,8 +78,9 @@ What later steps must not forget:
   [restore.md](../procedures/restore.md) gets the commands. The bucket with the files is not taken back to an
   older state together with the database.
 - 8.x: the first history that keeps values about people encrypts them with a key per person.
-- 3.7: our team takes a consent back for somebody who calls (`takeBackByTelephone`), and finds it without the
-  slip. The number to call has to be named.
+- 5.4 and 5.6: our team finds the consent of somebody who calls also by the photograph or the interview. Before
+  the first of them Ivaylo names the number to call
+  ([consent-by-telephone.md](../procedures/consent-by-telephone.md)).
 - 5.7: lists for our team about people in trees and in the archive go through `redact()` too. What it opens
   beyond that needs a reason, as an account does ([ADR 0021](../adr/0021-the-record.md)).
 - 5.4, 5.6 and 7.3: the form for a photo or an interview calls `recordConsents`, shows or prints the slip, and

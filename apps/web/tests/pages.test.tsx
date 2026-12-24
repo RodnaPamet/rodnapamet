@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as layout from '../app/[locale]/layout.tsx';
 import * as requests from '../app/[locale]/ekip/iskaniya/page.tsx';
 import * as recoveries from '../app/[locale]/ekip/izgubeni-profili/page.tsx';
+import * as callers from '../app/[locale]/ekip/saglasiya/page.tsx';
 import * as record from '../app/[locale]/ekip/zapis/page.tsx';
 import * as team from '../app/[locale]/ekip/page.tsx';
 import * as dataRequest from '../app/[locale]/lichni-danni/iskane/page.tsx';
@@ -201,6 +202,13 @@ describe('the other pages', () => {
       '/ekip/izgubeni-profili',
       'Lost accounts',
       '/en/team/lost-accounts',
+    ],
+    [
+      callers,
+      'Съгласия по телефона',
+      '/ekip/saglasiya',
+      'Consents by telephone',
+      '/en/team/consents',
     ],
     [newPassword, 'Нова тайна дума', '/nova-tayna-duma', 'New password', '/en/new-password'],
     [

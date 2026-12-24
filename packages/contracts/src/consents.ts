@@ -1,7 +1,7 @@
 import { PURPOSES } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
-import { emailAddress, language, letterToken, slipCode } from './fields.ts';
+import { emailAddress, language, letterToken, mobileNumber, reason, slipCode } from './fields.ts';
 
 /*
  * Somebody lets us do something that we may not do otherwise. Every purpose is asked for alone, and what
@@ -90,9 +90,35 @@ export const takeBackWithSlip = defineContract({
   response: z.object({}),
 });
 
+/**
+ * Finds what somebody who calls has agreed to. The body holds what they say about themselves: the code on
+ * their slip, or how we know them. An empty answer does not say whether we know them at all.
+ */
+export const findConsents = defineContract({
+  method: 'POST',
+  path: '/api/v1/staff/consent-searches',
+  summary: 'Shows our team what a caller has agreed to, after a reason that stays written down',
+  body: z.discriminatedUnion('by', [
+    z.object({ by: z.literal('code'), code: slipCode(), reason: reason() }),
+    z.object({ by: z.literal('email'), email: emailAddress(), reason: reason() }),
+    z.object({ by: z.literal('phone'), phone: mobileNumber(), reason: reason() }),
+    z.object({ by: z.literal('id'), id, reason: reason() }),
+  ]),
+  response: z.object({ consents: z.array(standing) }),
+});
+
+export const takeBackForCaller = defineContract({
+  method: 'DELETE',
+  path: '/api/v1/staff/consents/{id}',
+  summary: 'Takes a consent back for somebody who has called, for our team',
+  params: z.object({ id }),
+  response: z.object({}),
+});
+
 export type StandingConsent = z.output<typeof standing>;
 export type NewConsent = z.output<typeof giveConsent.body>;
 export type NewsWish = z.output<typeof askForNews.body>;
 export type NewsConsent = z.output<typeof joinNews.body>;
+export type ConsentsWish = z.output<typeof findConsents.body>;
 export type OpenedSlip = z.output<typeof openSlip.response>;
 export type SlipWithdrawal = z.output<typeof takeBackWithSlip.body>;

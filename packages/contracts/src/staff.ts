@@ -101,6 +101,19 @@ export const openMember = defineContract({
   }),
 });
 
+/**
+ * Corrects an age that a member has typed wrong, after they have told us. The date of birth is not kept, as
+ * when they told us themselves.
+ */
+export const correctAge = defineContract({
+  method: 'POST',
+  path: '/api/v1/staff/members/{id}/age-corrections',
+  summary: 'Corrects the age of a member, after a reason that stays written down, for our team',
+  params,
+  body: z.object({ bornOn: z.iso.date(), reason: reason() }),
+  response: z.object({}),
+});
+
 /** Closes an account for some time. Its member gets everything that stands here as our reasons. */
 export const suspendMember = defineContract({
   method: 'POST',
@@ -184,6 +197,7 @@ export type MemberWish = z.output<typeof findMember.body>;
 export type FoundMember = NonNullable<z.output<typeof findMember.response>['member']>;
 export type Opening = z.output<typeof openMember.body>;
 export type OpenedMember = z.output<typeof openMember.response>;
+export type AgeCorrection = z.output<typeof correctAge.body>;
 export type SuspensionWish = z.output<typeof suspendMember.body>;
 export type ActsWish = z.output<typeof listActs.query>;
 export type Acts = z.output<typeof listActs.response>;

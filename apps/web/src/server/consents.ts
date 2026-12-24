@@ -22,5 +22,7 @@ export const agree = withTools(consents.agree);
 export const takeBackOwn = withTools(consents.takeBackOwn);
 export const openSlip = withTools(consents.openSlip);
 export const takeBackByCode = withTools(consents.takeBackByCode);
+export const consentsOfCaller = withTools(consents.consentsOfCaller);
+export const takeBackByTelephone = withTools(consents.takeBackByTelephone);
 export const wishForNews = withTools(consents.wishForNews);
 export const joinReaders = withTools(consents.joinNews);

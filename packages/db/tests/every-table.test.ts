@@ -197,6 +197,30 @@ describe('the audit log', () => {
     await expect(open({ ...opening, ...missing })).rejects.toThrow('an_opening_has_a_reason');
   });
 
+  it.each([
+    ['consents_opened', 'nobody who did it', { by: null }],
+    ['consents_opened', 'no purpose', { purpose: null }],
+    ['consents_opened', 'a reason that says nothing', { reason: 'called    ' }],
+    ['age_corrected', 'nobody whose age it was', { to: null }],
+    ['age_corrected', 'no reason', { reason: null }],
+  ])('refuses "%s" with %s', async (action, _name, missing) => {
+    const db = await testDatabase();
+    const act = {
+      by: randomUUID(),
+      to: action === 'age_corrected' ? randomUUID() : null,
+      purpose: 'request',
+      reason: 'Called this morning',
+    };
+    const write = ({ by, to, purpose, reason }: Record<keyof typeof act, string | null>) =>
+      db.admin.query(
+        `INSERT INTO audit_log (id, action, member_id, subject_type, subject_id, purpose, reason)
+         VALUES (gen_random_uuid(), $1, $2, 'member', $3, $4, $5)`,
+        [action, by, to, purpose, reason],
+      );
+    await write(act);
+    await expect(write({ ...act, ...missing })).rejects.toThrow('acts_for_callers_have_a_reason');
+  });
+
   it('refuses an opened request that is not named', async () => {
     const db = await testDatabase();
     const open = (by: string | null, request: string | null) =>

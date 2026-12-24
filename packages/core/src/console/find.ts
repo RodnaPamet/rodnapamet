@@ -47,7 +47,8 @@ export async function findMember(
   );
 }
 
-function whom(wish: MemberWish) {
+/** One account, by what is known about it. */
+export function whom(wish: MemberWish) {
   switch (wish.by) {
     case 'email':
       return { email: wish.email };

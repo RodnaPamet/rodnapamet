@@ -8,6 +8,7 @@ import { flushSync } from 'react-dom';
 import { withDay } from '../accounts/day.ts';
 import { Sure } from '../accounts/Sure.tsx';
 import type { Locale } from '../i18n/routing.ts';
+import { Age } from './Age.tsx';
 import { Opening } from './Opening.tsx';
 import { Recover } from './Recover.tsx';
 import { Roles } from './Roles.tsx';
@@ -15,7 +16,7 @@ import { Suspend } from './Suspend.tsx';
 import { filled, type RecordWords, type TeamTexts } from './texts.ts';
 
 export type FoundPaths = Readonly<
-  Record<'open' | 'recover' | 'suspend' | 'role' | 'record', string>
+  Record<'open' | 'recover' | 'suspend' | 'age' | 'role' | 'record', string>
 >;
 
 /** A steward also needs a settlement, and those come with the catalogue. */
@@ -38,6 +39,7 @@ export function Found({
   language,
   texts,
   words,
+  birthday,
   onStale,
 }: {
   readonly member: FoundMember;
@@ -46,6 +48,7 @@ export function Found({
   readonly language: Locale;
   readonly texts: TeamTexts;
   readonly words: RecordWords;
+  readonly birthday: ComponentProps<typeof Age>['birthday'];
   readonly onStale: () => void;
 }) {
   // A search is written down, so what changes here is not looked up again.
@@ -154,6 +157,20 @@ export function Found({
         >
           {lift.title}
         </TextButton>
+      )}
+      {mayChange && (
+        <Fold title={texts.age.title}>
+          <Age
+            path={own(paths.age)}
+            texts={texts}
+            birthday={birthday}
+            language={language}
+            onDone={() => {
+              end(texts.age.done, now);
+            }}
+            onStale={onStale}
+          />
+        </Fold>
       )}
       {mayChange && isAdmin && (
         <Fold title={texts.roles.title}>
