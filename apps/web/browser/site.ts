@@ -32,6 +32,7 @@ export const PAGES = {
   team: { bg: '/ekip', en: '/en/team' },
   record: { bg: '/ekip/zapis', en: '/en/team/record' },
   requests: { bg: '/ekip/iskaniya', en: '/en/team/requests' },
+  recoveries: { bg: '/ekip/izgubeni-profili', en: '/en/team/lost-accounts' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
@@ -120,6 +121,46 @@ export const REQUESTS = [
   },
 ];
 
+/** Two lost accounts: one still needs a second colleague, for the other the week has passed. */
+export const RECOVERIES = [
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b11',
+    member: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b12',
+    isYours: false,
+    state: 'asked',
+    until: null,
+    opened: {
+      at: '2026-12-21T09:40:00.000Z',
+      by: { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b13', name: 'Мария Примерова' },
+      check: 'knows_account',
+    },
+    isOpenedByYou: false,
+    objectedAt: null,
+    approved: null,
+    ended: null,
+  },
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b14',
+    member: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b15',
+    isYours: false,
+    state: 'ready',
+    until: '2027-01-13T08:00:00.000Z',
+    opened: {
+      at: '2026-12-13T08:00:00.000Z',
+      by: { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b16', name: null },
+      check: 'seen',
+    },
+    isOpenedByYou: true,
+    objectedAt: null,
+    approved: {
+      at: '2026-12-14T08:00:00.000Z',
+      by: { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b13', name: 'Мария Примерова' },
+      check: 'old_contact',
+    },
+    ended: null,
+  },
+];
+
 /** What stands in the record: a colleague opened an account, and somebody got a role on the server. */
 export const ACTS = [
   {
@@ -145,9 +186,12 @@ export const ACTS = [
 ];
 
 /** The pages that only our team sees. Whoever opens them here belongs to it. */
-const TEAM_PAGES: readonly string[] = [PAGES.team, PAGES.record, PAGES.requests].flatMap(
-  ({ bg, en }) => [bg, en],
-);
+const TEAM_PAGES: readonly string[] = [
+  PAGES.team,
+  PAGES.record,
+  PAGES.requests,
+  PAGES.recoveries,
+].flatMap(({ bg, en }) => [bg, en]);
 
 /** Goes to somebody whose mailbox is not at Google. */
 export const LETTER = { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6d', email: 'rada@example.com' };
@@ -195,6 +239,9 @@ export const test = plain.extend({
     );
     await page.route('/api/v1/staff/data-requests*', (route) =>
       route.fulfill({ json: { requests: REQUESTS, next: null } }),
+    );
+    await page.route('/api/v1/staff/recoveries*', (route) =>
+      route.fulfill({ json: { recoveries: RECOVERIES, next: null } }),
     );
     await page.route('/api/v1/provider-visits/confirmations', (route) =>
       route.fulfill({ json: { letter: LETTER } }),

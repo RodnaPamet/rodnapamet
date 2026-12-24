@@ -17,7 +17,8 @@ export function Team({
   words,
   missing,
 }: {
-  readonly paths: FoundPaths & Readonly<Record<'profile' | 'find' | 'requests', string>>;
+  readonly paths: FoundPaths &
+    Readonly<Record<'profile' | 'find' | 'requests' | 'recoveries', string>>;
   readonly home: string;
   readonly language: Locale;
   readonly texts: TeamTexts;
@@ -47,6 +48,9 @@ export function Team({
               />
             )}
           />
+          <p>
+            <a href={paths.recoveries}>{texts.recoveries}</a>
+          </p>
           {isAdmin && (
             <p>
               <a href={paths.requests}>{texts.requests}</a>

@@ -9,11 +9,14 @@ import { withDay } from '../accounts/day.ts';
 import { Sure } from '../accounts/Sure.tsx';
 import type { Locale } from '../i18n/routing.ts';
 import { Opening } from './Opening.tsx';
+import { Recover } from './Recover.tsx';
 import { Roles } from './Roles.tsx';
 import { Suspend } from './Suspend.tsx';
 import { filled, type RecordWords, type TeamTexts } from './texts.ts';
 
-export type FoundPaths = Readonly<Record<'open' | 'suspend' | 'role' | 'record', string>>;
+export type FoundPaths = Readonly<
+  Record<'open' | 'recover' | 'suspend' | 'role' | 'record', string>
+>;
 
 /** A steward also needs a settlement, and those come with the catalogue. */
 const GIVEN = ['trusted', 'moderator', 'admin'] as const satisfies readonly Role[];
@@ -49,6 +52,7 @@ export function Found({
   const [now, setNow] = useState(member);
   const [step, setStep] = useState<Step>();
   const [said, setSaid] = useState<string>();
+  const [isRecovering, setIsRecovering] = useState(false);
   const place = useRef<HTMLDivElement>(null);
   const { account, lift } = texts;
   const { id, roles } = now;
@@ -108,6 +112,19 @@ export function Found({
       {!now.isYou && (
         <Fold title={texts.opening.title}>
           <Opening path={own(paths.open)} {...{ language, texts, words, onStale }} />
+        </Fold>
+      )}
+      {!now.isYou && !isRecovering && (
+        <Fold title={texts.recovery.title}>
+          <Recover
+            path={own(paths.recover)}
+            texts={texts}
+            onDone={() => {
+              setIsRecovering(true);
+              end(texts.recovery.done, now);
+            }}
+            onStale={onStale}
+          />
         </Fold>
       )}
       {!now.isYou && !mayChange && <p>{account.isTeam}</p>}

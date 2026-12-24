@@ -624,6 +624,7 @@
     "tooMany": "Those were many tries at once. Wait a little and try again.",
     "close": "Close",
     "requests": "Requests about data",
+    "recoveries": "Lost accounts",
     "find": {
       "title": "Find an account",
       "who": "E-mail, telephone or number of an account",
@@ -659,6 +660,16 @@
         "reason": "Check the reason. It cannot hold an e-mail address, a telephone number or an ЕГН."
       }
     },
+    "checks": {
+      "title": "How we know whose account it is",
+      "hint": "What stands on the site proves nothing.",
+      "choose": "Choose a check",
+      "ways": {
+        "old_contact": "answer from an old contact",
+        "knows_account": "right answers on the account",
+        "seen": "one of us knows them"
+      }
+    },
     "opened": {
       "title": "Data of the account",
       "none": "none",
@@ -671,6 +682,7 @@
       },
       "email": "E-mail",
       "phone": "Telephone",
+      "recovery": "The account goes to",
       "language": "Language",
       "languages": {
         "bg": "Bulgarian",
@@ -689,6 +701,19 @@
       "until": "until {day}",
       "noEnd": "without an end",
       "death": "Somebody has told us that this person has died."
+    },
+    "recovery": {
+      "title": "Give a lost account back",
+      "how": "Only if the person cannot sign in alone any more. Somebody else of our team has to agree, and then the member has {days} days to say no.",
+      "contact": "New e-mail or mobile telephone",
+      "contactHint": "The member will sign in with it from now on.",
+      "submit": "Begin",
+      "sending": "Beginning…",
+      "taken": "Either we are giving this account back already, or the new address or number belongs to another account.",
+      "wrong": {
+        "contact": "This is neither an e-mail address nor a Bulgarian mobile number."
+      },
+      "done": "It has begun, and we have written to the member wherever we can. Now a second one of our team has to agree."
     },
     "suspend": {
       "title": "Suspend the account",
@@ -851,6 +876,57 @@
       "taken": "This request has an answer already.",
       "wrong": "Check the answer. No ЕГН, please.",
       "done": "Done. The answer is on its way. Delete the letters of this request from the team's mailbox."
+    }
+  },
+  "recoveries": {
+    "title": "Lost accounts",
+    "about": "Here we give accounts back to people who cannot sign in any more. One of us begins on the page <team>For our team</team>, another one agrees, and then the member has {days} days to say no.",
+    "loading": "Reading which accounts we give back…",
+    "notLoaded": "We could not read which accounts we give back.",
+    "none": "We are not giving any account back now.",
+    "noneEnded": "None is over yet.",
+    "more": "Show more",
+    "showEnded": "Show those that are over",
+    "showGoing": "Show those that go on",
+    "open": "Look",
+    "all": "To all lost accounts",
+    "changed": "Something has changed in the meantime. Look at the list again.",
+    "states": {
+      "asked": "Waits for a second one of our team",
+      "refused": "The member has said no",
+      "waiting": "The member can say no until {day}",
+      "ready": "Can be given back until {day}",
+      "lapsed": "The time is over, it can only be left",
+      "finished": "Given back",
+      "dropped": "Not given back"
+    },
+    "facts": {
+      "opened": "Begun",
+      "objected": "A no came",
+      "approved": "Agreed",
+      "ended": "Over"
+    },
+    "isYours": "This is your own account. The others of our team decide about it.",
+    "isOpenedByYou": "You began this, so somebody else of our team has to agree.",
+    "openFirst": "To agree, first open the data. The new address or number is there too.",
+    "approve": {
+      "title": "Agree as the second one",
+      "how": "Make your own check, without relying on the first one. Then the member has {days} days to say no.",
+      "afterNo": "Somebody has said no from the old address or number. Agree only if it is clear who.",
+      "submit": "Agree",
+      "sending": "Agreeing…",
+      "done": "Agreed. We have written to the member that they have {days} days to say no."
+    },
+    "finish": {
+      "title": "Give the account back",
+      "how": "The new address or number will be the only way in. First look in the mailbox of our team whether the member has not written no.",
+      "taken": "Either something has changed in the meantime, or the new address or number belongs to another account now.",
+      "done": "The account is given back. We have written to the member how to sign in."
+    },
+    "drop": {
+      "title": "Leave the account as it is",
+      "how": "The account will stay as it is now.",
+      "done": "The account stays as it was."
     }
   },
   "notFound": {

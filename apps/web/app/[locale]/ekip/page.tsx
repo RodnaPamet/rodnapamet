@@ -1,4 +1,11 @@
-import { findMember, getProfile, giveRole, openMember, suspendMember } from '@rodnapamet/contracts';
+import {
+  findMember,
+  getProfile,
+  giveRole,
+  openMember,
+  openRecovery,
+  suspendMember,
+} from '@rodnapamet/contracts';
 import { wordsOfRecord } from '@rodnapamet/core/console/texts';
 import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
@@ -42,10 +49,12 @@ export default function Page() {
             profile: getProfile.path,
             find: findMember.path,
             open: openMember.path,
+            recover: openRecovery.path,
             suspend: suspendMember.path,
             role: giveRole.path,
             record,
             requests: addressOf('/ekip/iskaniya', language),
+            recoveries: addressOf('/ekip/izgubeni-profili', language),
           }}
           home={addressOf('/', language)}
           language={language}

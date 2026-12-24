@@ -3,8 +3,9 @@
 For the people of our team who answer when somebody writes that they can no longer sign in. Why it works
 this way is in [ADR 0012](../adr/0012-accounts-of-our-own.md).
 
-**Nobody can start yet.** The steps below exist in the code, with their tests, but the pages for the team come with
-the console (step 3.7). Until then the answer to such a letter is that we are not ready.
+All of it is done on our own pages, by whoever is a moderator or an administrator. "За екипа" has the search for a
+member, with the form that begins a recovery. "Изгубени профили" lists every recovery of the last year, with who
+did what.
 
 ## What the code makes sure of
 
@@ -21,8 +22,9 @@ the console (step 3.7). Until then the answer to such a letter is that we are no
   code like everybody else.
 - We keep for a year who opened, approved and ended it, and when.
 
-It does not help against two of the team who deceive together. The console will show every recovery to all
-who may see it (step 3.7).
+It does not help against two of the team who deceive together. Nothing but the letters to the member stops them.
+That is why "Изгубени профили" shows every recovery to all of the team. Look through the list now and then,
+also through the ended ones.
 
 ## First: does it need us at all?
 
@@ -55,13 +57,19 @@ the app away and needs the 7 days too, because a thief with the mailbox would wr
    What stands on the public pages proves nothing, and relatives know nearly everything else. Ask something new
    if they are quick with an answer.
 
-4. Look when the account was last used. If somebody was there yesterday, the owner has not lost it.
+4. Find the member under "За екипа" and open the account, with "връщане на изгубен профил" as the purpose. It says when
+   the account was last used. If somebody was there yesterday, the owner has not lost it.
 5. **Never ask for an identity card, and never for an ЕГН.** If somebody sends one, delete the letter and say so.
+6. Fill in "Върни изгубен профил" below the member: the new address or number, and what you noted in step 3. It
+   sends the first letters at once.
 
 ## Approving it
 
 Whoever approves makes sure again, on their own and if possible in another way, and does not take the word of
 whoever opened it. A recovery that is only passed on is one that a single person decided.
+
+"Изгубени профили" has the form, behind "Виж". It asks for a reason and opens the account first, so that you
+have seen the new address and when the account was last used.
 
 If you have doubts, do not approve. The owner loses a few days. The other way round they lose their account.
 
@@ -74,13 +82,18 @@ say it for ever. So **before you end it, look in the mailbox of the team** for a
 
 ## Ending it
 
-After the 7 days one of the team ends it, and the letter to the new address says how to go on. Tell nobody by
+After the 7 days one of the team ends it with "Върни профила", and the letter to the new address says how to go on. Tell nobody by
 telephone that it is done before that letter has gone out.
 
-If the owner is back meanwhile, or we do not believe the story, drop it. One of the team is enough for that,
+If the owner is back meanwhile, or we do not believe the story, drop it with "Откажи връщането". One of the team is enough for that,
 because then nothing changes.
 
 ## An account of somebody of the team
 
 The same, with others: whoever owns the account neither opens nor approves nor ends it. So it needs two
 colleagues.
+
+The way back in does not bring the role back. The rights of our team count only for somebody whose app for the
+codes is older than the role, and the recovery took that app away. Once they have a new one, an administrator
+gives the role again ([roles.md](roles.md)). The last administrator comes back with the command
+`admin <e-mail>` of the worker.

@@ -129,11 +129,9 @@ async function endedConsent(database: TestDatabase) {
 
 async function recoveryNotice(db: TestDatabase, contact: Contact) {
   const memberId = await member(db, contact);
-  const [by, claimed] = [randomUUID(), { email: 'new@example.org' }];
-  await openRecovery(
-    { memberId, contact: claimed, check: 'seen', by },
-    { ...testTools(), database: db },
-  );
+  const claimed = { email: 'new@example.org' };
+  const lost = { memberId, contact: claimed, check: 'seen', by: randomUUID() } as const;
+  await db.withSystem('Prepare a test', (tx) => openRecovery(tx, lost, testTools().clock.now()));
   const { id } = await db.withSystem('Look for the notice', (tx) =>
     tx.recoveryNotice.findFirstOrThrow(),
   );

@@ -1,6 +1,7 @@
 import { Refusal, type OpenedMember, type Opening } from '@rodnapamet/contracts';
 import type { Database, SignedIn } from '@rodnapamet/db';
 import { ageOf, dayInBulgaria, may } from '@rodnapamet/domain';
+import { GOES_ON } from '../accounts/recovery.ts';
 import { writeDown } from '../audit.ts';
 import type { Clock } from '../clock.ts';
 import { mustBeAllowed } from '../policies/allowed.ts';
@@ -56,6 +57,10 @@ export async function openMember(
         select: { provider: true },
       }),
       suspension: await suspensionOf(tx, id, now),
+      recovery: await tx.accountRecovery.findFirst({
+        where: { memberId: id, ...GOES_ON },
+        select: { id: true, email: true, phone: true },
+      }),
     };
   });
   await writeDown(database, staff.member, { action: 'member_opened', to: id, purpose, reason });
@@ -81,5 +86,6 @@ export async function openMember(
     leavesAt: departure?.dueAt.toISOString() ?? null,
     isDeathReported: Boolean(departure?.requestId),
     suspension: member.suspension,
+    recovery: member.recovery,
   };
 }

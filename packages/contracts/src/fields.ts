@@ -73,6 +73,9 @@ export const lines = (longest: number) =>
 /** Many entries of the record come in one answer, but not all. */
 export const ACTS_AT_ONCE = 50;
 
+/** How many lost accounts our team reads about at once. */
+export const RECOVERIES_AT_ONCE = 50;
+
 /** Of what our team reads and writes about requests for personal data. */
 export const REQUEST_LIMITS = {
   atOnce: 50,

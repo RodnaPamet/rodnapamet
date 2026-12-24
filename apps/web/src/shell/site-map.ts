@@ -41,6 +41,7 @@ export const OWN_PLACES = [
   '/ekip',
   '/ekip/zapis',
   '/ekip/iskaniya',
+  '/ekip/izgubeni-profili',
 ] as const satisfies readonly Place[];
 
 /** Every page that visitors can open. Any other address is answered with "not found". */

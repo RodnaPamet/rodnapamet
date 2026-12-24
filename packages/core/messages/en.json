@@ -512,6 +512,10 @@
             "staying": "deletion of the account called off",
             "suspended": "account suspended",
             "suspension_lifted": "account opened again",
+            "recovery_opened": "began to give a lost account back",
+            "recovery_approved": "a second person agreed to give a lost account back",
+            "recovery_finished": "a lost account given back",
+            "recovery_dropped": "a lost account not given back",
             "role_given": "role given",
             "role_taken": "role taken away",
             "roles_changed": "role given from the server"

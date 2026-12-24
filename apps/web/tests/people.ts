@@ -8,6 +8,7 @@ import { beforeEach, vi } from 'vitest';
 import { bring, connect, useDatabase } from './connect.ts';
 
 export const [ANA, BOYAN] = ['ana@example.org', 'boyan@example.org'] as const;
+const IVA = 'iva@example.org';
 const PASSWORD = 'три синджира роби';
 const LINK_SECRET = 'only for this test, and long enough for it';
 
@@ -53,14 +54,29 @@ export async function join(email: string) {
   return caller;
 }
 
+/** Joins with all that somebody needs whom our team wants to have. */
+async function joinWithApp(email: string, name: string) {
+  const caller = await join(email);
+  await caller.ask(api.fillInProfile, { body: { name, bornOn: '1980-05-24' } });
+  const { key } = await caller.ask(api.addAuthenticator);
+  await caller.ask(api.confirmAuthenticator, { body: { code: shownByApp(key, new Date()) } });
+  return caller;
+}
+
 /** Ana, who is an admin, and Boyan, who has an ordinary account. */
 export async function people() {
-  const [ana, boyan] = [await join(ANA), await join(BOYAN)];
-  await ana.ask(api.fillInProfile, { body: { name: 'Ана Примерова', bornOn: '1980-05-24' } });
-  const { key } = await ana.ask(api.addAuthenticator);
-  await ana.ask(api.confirmAuthenticator, { body: { code: shownByApp(key, new Date()) } });
+  const [ana, boyan] = [await joinWithApp(ANA, 'Ана Примерова'), await join(BOYAN)];
   await makeAdmin(ANA, worker().tools);
   return { ana, boyan };
+}
+
+/** Iva, whom an admin makes a moderator. */
+export async function moderator(admin: ReturnType<typeof connect>) {
+  const iva = await joinWithApp(IVA, 'Ива Примерова');
+  const { member } = await admin.ask(api.findMember, { body: { by: 'email', email: IVA } });
+  const params = { id: member?.id ?? '', role: 'moderator' } as const;
+  await admin.ask(api.giveRole, { params });
+  return iva;
 }
 
 /** Asks the way somebody would who writes their own requests: our own caller refuses such a body. */

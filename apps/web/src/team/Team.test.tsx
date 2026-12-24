@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import * as page from '../../app/[locale]/ekip/page.tsx';
 import {
+  addresses,
   alert,
   answer,
   answers,
@@ -56,6 +57,7 @@ const OPENED: OpenedMember = {
   leavesAt: null,
   isDeathReported: false,
   suspension: null,
+  recovery: null,
 };
 const REASON = 'Не може да влезе, искане 3F2A-91BC';
 
@@ -346,6 +348,68 @@ describe('suspending an account', () => {
     expect(screen.getByText(/^Това е профил на човек от екипа/u)).toBeDefined();
     expect(screen.queryByText('Спри профила')).toBeNull();
     expect(screen.getByText('Отвори данните')).toBeDefined();
+  });
+});
+
+describe('giving a lost account back', () => {
+  it('begins with a new way in, and with how we know whose the account is', async () => {
+    await enter('moderator');
+    await find(MODERATOR);
+    unfold('Върни изгубен профил');
+    fill('Нов имейл или мобилен телефон', 'rada.new@example.com');
+    fill('Как знаем чий е профилът', 'knows_account');
+    expect(await accessibilityProblems(document.body)).toEqual([]);
+    answer(201);
+    press('Започни');
+    await screen.findByText(/^Започнахме и писахме на човека навсякъде/u);
+    expect(asked()).toEqual([
+      `POST ${ACCOUNT}/recoveries`,
+      { by: 'email', email: 'rada.new@example.com', check: 'knows_account' },
+    ]);
+    // One at a time, so there is nothing more to begin.
+    expect(screen.queryByText('Върни изгубен профил')).toBeNull();
+  });
+
+  it('can be to a telephone, but not to the number of an account', async () => {
+    await enter('moderator');
+    await find(NEW);
+    unfold('Върни изгубен профил');
+    fill('Нов имейл или мобилен телефон', ID);
+    fill('Как знаем чий е профилът', 'seen');
+    const before = addresses().length;
+    press('Започни');
+    await screen.findByText('Това не е имейл или български мобилен телефон.');
+    expect(addresses()).toHaveLength(before);
+
+    fill('Нов имейл или мобилен телефон', '0888 123 456');
+    answer(409);
+    press('Започни');
+    expect(await alert()).toMatch(/^Или вече връщаме този профил/u);
+    expect(asked()[1]).toEqual({ by: 'phone', phone: '+359888123456', check: 'seen' });
+  });
+
+  it('waits until somebody says how we know', async () => {
+    await enter('moderator');
+    await find(NEW);
+    unfold('Върни изгубен профил');
+    fill('Нов имейл или мобилен телефон', 'rada.new@example.com');
+    const before = addresses().length;
+    press('Започни');
+    const check = screen.getByLabelText<HTMLSelectElement>('Как знаем чий е профилът');
+    expect(check.validity.valueMissing).toBe(true);
+    expect(addresses()).toHaveLength(before);
+  });
+
+  it('is for others to do with one’s own account', async () => {
+    await enter('admin');
+    await find({ ...NEW, isYou: true });
+    expect(screen.queryByText('Върни изгубен профил')).toBeNull();
+  });
+
+  it('is on a page of its own from then on, for all of our team', async () => {
+    await enter('moderator');
+    const link = screen.getByRole('link', { name: 'Изгубени профили' });
+    expect(link.getAttribute('href')).toBe('/ekip/izgubeni-profili');
   });
 });
 

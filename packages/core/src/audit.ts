@@ -14,6 +14,10 @@ export type ActName =
   | 'member_opened'
   | 'suspended'
   | 'suspension_lifted'
+  | 'recovery_opened'
+  | 'recovery_approved'
+  | 'recovery_finished'
+  | 'recovery_dropped'
   | 'role_given'
   | 'role_taken';
 

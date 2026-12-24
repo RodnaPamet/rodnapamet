@@ -29,7 +29,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.4  | Who is seen             | #33             |
 | 3.5  | Consent                 | #34, #35        |
 | 3.6  | Data requests           | #36 to #39      |
-| 3.7  | Team's console (part)   | #40 to #43      |
+| 3.7  | Team's console (part)   | #40 to #44      |
 
 What the steps marked "part" still need:
 
@@ -67,8 +67,6 @@ What later steps must not forget:
   come back with a form. Apple needs the domain from which our letters come.
 - 3.6: Apple tells a server when somebody takes back their consent or deletes their profile there. We have no
   address for that yet.
-- 3.7: the console opens, approves and ends the recovery of an account, as `docs/procedures/account-recovery.md`
-  says, and shows when an account was last used. Until then our team can help nobody who has lost every way in.
 - 3.6: whoever has no e-mail address needs our postal address for a request about data, and it is not on the
   site yet.
 - 8.1: who takes over the trees of somebody who has died, and what of them the heirs get
