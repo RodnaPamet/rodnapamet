@@ -58,7 +58,7 @@ async function problemWith(
 export async function checkNewPackages(options: NewPackagesOptions): Promise<0 | 1> {
   const { read, readBefore, askForDates, now, print } = options;
   // The age as it was before: a change may not lower the limit for itself.
-  const { minimumReleaseAge: minutes } = parse(readBefore(SETTINGS) ?? '') as Settings;
+  const { minimumReleaseAge: minutes } = parse(readBefore(SETTINGS) ?? '{}') as Settings;
   if (!minutes) throw new Error(`${SETTINGS} had no minimumReleaseAge.`);
   const { minimumReleaseAgeExclude: exceptions = [] } = parse(read(SETTINGS)) as Settings;
 

@@ -13,10 +13,18 @@ RATE_LIMIT_SECRET=$(openssl rand -hex 32) LINK_SECRET=$(openssl rand -hex 32)
 SECOND_STEP_KEYS=$(openssl rand -hex 32) FILES_SECRET_ACCESS_KEY=$(openssl rand -hex 16)
 export RATE_LIMIT_SECRET LINK_SECRET SECOND_STEP_KEYS FILES_SECRET_ACCESS_KEY
 
+# The whole output only when it fails: "--quiet" would hide the reason as well.
+output=$(mktemp)
 for image in site worker; do
-  docker buildx build --quiet --load --file deploy/Dockerfile --target "$image" \
-    --build-arg VERSION="$VERSION" --tag "rodnapamet-$image:$VERSION" .
+  docker buildx build --progress plain --load --file deploy/Dockerfile --target "$image" \
+    --build-arg VERSION="$VERSION" --tag "rodnapamet-$image:$VERSION" . >"$output" 2>&1 || {
+    tail -n 80 "$output" >&2
+    rm "$output"
+    exit 1
+  }
+  echo "rodnapamet-$image:$VERSION is built."
 done
+rm "$output"
 
 try() { docker compose --progress quiet --file deploy/compose.yaml "$@"; }
 

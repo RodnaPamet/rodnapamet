@@ -3,7 +3,7 @@ import path from 'node:path';
 import { findBase, openGit, readAt } from '@rodnapamet/repository';
 import { askNpm, checkNewPackages } from './new-packages.ts';
 
-const root = path.join(import.meta.dirname, '../../..');
+const root = process.cwd();
 const git = openGit(root);
 const base = findBase(git, process.env['RATCHET_BASE'] ?? 'origin/main');
 

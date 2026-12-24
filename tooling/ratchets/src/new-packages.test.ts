@@ -1,4 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { askNpm, checkNewPackages, type AskForDates } from './new-packages.ts';
 
 const NOW = new Date('2027-01-10T12:00:00Z');
@@ -101,6 +105,74 @@ describe('checkNewPackages', () => {
     const { printed, asked } = await check({ packages });
     expect(asked).toHaveLength(45);
     expect(printed.at(-1)).toBe('45 new packages, 45 problems.');
+  });
+
+  it('takes every package for new when there was no lock file', async () => {
+    const print = vi.fn<(line: string) => void>();
+    const code = await checkNewPackages({
+      read: (file) => (file === 'pnpm-lock.yaml' ? "packages: { 'old@1.0.0': {} }" : SETTINGS),
+      readBefore: (file) => (file === 'pnpm-lock.yaml' ? undefined : SETTINGS),
+      askForDates: () => Promise.resolve({}),
+      now: NOW,
+      print,
+    });
+    expect(code).toBe(1);
+    expect(print.mock.calls).toEqual([
+      ['old@1.0.0 does not come from npm.'],
+      ['1 new packages, 1 problems.'],
+    ]);
+  });
+
+  it('fails when there were no settings at all', async () => {
+    const answer = checkNewPackages({
+      read: () => SETTINGS,
+      readBefore: () => undefined,
+      askForDates: () => Promise.resolve({}),
+      now: NOW,
+      print: () => undefined,
+    });
+    await expect(answer).rejects.toThrow('had no minimumReleaseAge');
+  });
+});
+
+describe('command line', () => {
+  it('compares the folder with the commit it was asked about', async () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'new-packages-'));
+    onTestFinished(() => {
+      rmSync(root, { recursive: true });
+    });
+    const git = (...words: string[]) => execFileSync('git', words, { cwd: root });
+    writeFileSync(path.join(root, 'pnpm-workspace.yaml'), SETTINGS);
+    writeFileSync(path.join(root, 'pnpm-lock.yaml'), lockFile({ 'known@1.0.0': FROM_NPM }));
+    git('init', '--quiet', '--initial-branch=main');
+    git('add', '.');
+    git(
+      '-c',
+      'user.name=T',
+      '-c',
+      'user.email=t@t',
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '-qm',
+      'a',
+    );
+    const elsewhere = '{tarball: https://example.org/a.tgz}';
+    writeFileSync(path.join(root, 'pnpm-lock.yaml'), lockFile({ 'known@2.0.0': elsewhere }));
+
+    vi.stubEnv('RATCHET_BASE', 'main');
+    vi.spyOn(process, 'cwd').mockReturnValue(root);
+    const print = vi.spyOn(console, 'log').mockReturnValue();
+    const { exitCode } = process;
+    onTestFinished(() => {
+      process.exitCode = exitCode;
+    });
+    await import('./new-packages-cli.ts');
+    expect(process.exitCode).toBe(1);
+    expect(print.mock.calls).toEqual([
+      ['known@2.0.0 does not come from npm.'],
+      ['1 new packages, 1 problems.'],
+    ]);
   });
 });
 
