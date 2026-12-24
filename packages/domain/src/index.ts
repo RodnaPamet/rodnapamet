@@ -38,7 +38,39 @@ export { isSameName } from './names/same.ts';
 export { bulgarianMobile } from './phone/number.ts';
 export { whereItBroke, type Broken } from './privacy/broken.ts';
 export { containsEgn, isValidEgn } from './privacy/egn.ts';
-export type { Shown } from './privacy/shown.ts';
 export { VISITOR, type Member, type Viewer, type Visitor } from './privacy/viewer.ts';
 export { latinSpellings, toLatin } from './orthography/latin.ts';
 export { modernForms, toModernSpelling } from './orthography/modern.ts';
+export { withEvidence, type PersonInTree } from './visibility/evidence.ts';
+export {
+  livingStatus,
+  OLD_CHILD,
+  OLDEST_LIVING,
+  type Evidence,
+  type LivingStatus,
+} from './visibility/living.ts';
+export type {
+  Doubt,
+  LifeEvent,
+  LifeEventKind,
+  Name,
+  OtherName,
+  OtherNameKind,
+  ParentKind,
+  ParentLink,
+  Partnership,
+  Period,
+  Person,
+  Tree,
+} from './visibility/person.ts';
+export {
+  redact,
+  redactTree,
+  type Context,
+  type Looking,
+  type ShownParentLink,
+  type ShownPartnership,
+  type ShownPerson,
+  type ShownTree,
+} from './visibility/redact.ts';
+export type { Shown } from './visibility/shown.ts';

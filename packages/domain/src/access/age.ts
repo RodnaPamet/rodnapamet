@@ -29,7 +29,7 @@ const inBulgaria = new Intl.DateTimeFormat('sv-SE', {
 export const dayInBulgaria = (moment: Date): Day => inBulgaria.format(moment);
 
 /** When somebody turns so many years old. Whoever was born on a 29 February may have to wait for March. */
-function birthday(born: Day, years: number): Day {
+export function birthday(born: Day, years: number): Day {
   const day = new Date(`${born}T00:00:00Z`);
   day.setUTCFullYear(day.getUTCFullYear() + years);
   return day.toISOString().slice(0, 10);

@@ -18,8 +18,17 @@
         "functions": 100,
         "lines": 100,
         "statements": 100
-      },
-      "pending": "3.6"
+      }
+    },
+    {
+      "path": "packages/domain/src/access/",
+      "workspace": "packages/domain",
+      "floors": {
+        "branches": 100,
+        "functions": 100,
+        "lines": 100,
+        "statements": 100
+      }
     },
     {
       "path": "packages/domain/src/kinship/",
