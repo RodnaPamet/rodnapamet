@@ -188,7 +188,15 @@ describe('askNpm', () => {
   it('returns when each version appeared', async () => {
     const ask = answer(200, { time: { '1.0.0': OLD } });
     expect(await askNpm('@scope/old')).toEqual({ '1.0.0': OLD });
-    expect(ask).toHaveBeenCalledWith('https://registry.npmjs.org/@scope%2fold');
+    expect(ask).toHaveBeenCalledWith('https://registry.npmjs.org/%40scope%2Fold');
+  });
+
+  it('asks for one package, whatever the lock file calls it', async () => {
+    const ask = answer(404, {});
+    await askNpm('@scope/old/../../other?full');
+    expect(ask).toHaveBeenCalledWith(
+      'https://registry.npmjs.org/%40scope%2Fold%2F..%2F..%2Fother%3Ffull',
+    );
   });
 
   it('knows no dates of a package that does not exist or names none', async () => {

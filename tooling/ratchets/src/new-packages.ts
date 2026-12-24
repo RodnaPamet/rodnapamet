@@ -84,7 +84,7 @@ export async function checkNewPackages(options: NewPackagesOptions): Promise<0 |
 
 /** Asks the public registry, which pnpm installs from as well. */
 export async function askNpm(name: string): Promise<Readonly<Record<string, string>>> {
-  const answer = await fetch(`https://registry.npmjs.org/${name.replace('/', '%2f')}`);
+  const answer = await fetch(`https://registry.npmjs.org/${encodeURIComponent(name)}`);
   if (answer.status === 404) return {};
   if (!answer.ok) throw new Error(`npm answered ${answer.status} about ${name}.`);
   return ((await answer.json()) as { time?: Record<string, string> }).time ?? {};

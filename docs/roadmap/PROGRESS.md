@@ -36,7 +36,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 
 What the steps marked "part" still need:
 
-- 1H: The two gates that only GitHub can run still need a pull request with a planted fault each
+- 1H: That GitHub refuses a package with a known vulnerability still needs a pull request with such a package
   ([1H.md](../hardening/1H.md#still-open)).
 - 1.10: Ivaylo makes the test site with the command in [deploy.md](../deploy.md). After the letter company is
   chosen it gets a worker and storage for files.
