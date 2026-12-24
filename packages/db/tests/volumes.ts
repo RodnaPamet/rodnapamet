@@ -49,6 +49,21 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
         md5(n::text), pg_temp.member(n), now()
       FROM generate_series(1, $1::integer) AS n`,
   },
+  data_request: {
+    rows: 2000,
+    why: 'Two years with almost three requests a day, of which the last month waits for an answer.',
+    sql: `INSERT INTO data_request (id, created_at, name, email, language, subject, person_name, wish,
+        details, confirmed_at, answer_by, handed_over_at, closed_at, closed_by, outcome, answer)
+      SELECT pg_temp.new_id(n), at, 'Name ' || n, 'name' || n || '@example.org', 'bg', 'deceased',
+        'Name ' || n, 'copy', repeat('A sentence. ', 30), at, at::date + 30, at,
+        CASE WHEN is_old THEN at + interval '20 days' END,
+        CASE WHEN is_old THEN gen_random_uuid() END,
+        CASE WHEN is_old THEN 'done'::request_outcome END,
+        CASE WHEN is_old THEN repeat('A sentence. ', 30) END
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT now() - interval '2 years' * (1 - n / $1::float) AS at) AS moment,
+        LATERAL (SELECT at < now() - interval '30 days' AS is_old) AS age`,
+  },
   address_proof: {
     rows: 12_000,
     why: 'A day in which as many people sign up as are let in: 500 an hour.',

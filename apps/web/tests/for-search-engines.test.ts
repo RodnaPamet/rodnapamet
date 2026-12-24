@@ -6,8 +6,8 @@ const pages = sitemap();
 const addresses = pages.map(({ url }) => url);
 
 it('lists every page once in each language', () => {
-  // The home page, seven pages of text, the one for a telephone and 28 regions.
-  expect(addresses).toHaveLength((1 + 7 + 1 + 28) * 2);
+  // The home page, eight pages of text, the one for a telephone and 28 regions.
+  expect(addresses).toHaveLength((1 + 8 + 1 + 28) * 2);
   expect(new Set(addresses).size).toBe(addresses.length);
   for (const address of [
     '/',

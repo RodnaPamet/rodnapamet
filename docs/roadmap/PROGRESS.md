@@ -28,7 +28,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.3  | Roles and rights        | #30 to #32      |
 | 3.4  | Who is seen             | #33             |
 | 3.5  | Consent                 | #34, #35        |
-| 3.6  | Data requests (part)    | #36, #37        |
+| 3.6  | Data requests (part)    | #36 to #38      |
 
 What the steps marked "part" still need:
 
@@ -71,7 +71,10 @@ What later steps must not forget:
   ([visibility.md](../visibility.md)).
 - 3.7: what our team opens about a person beyond `redact()` needs a reason, and lists for the team go through
   `redact()` too.
-- 3.6: requests from people without an account and from heirs.
+- 3.6: what heirs get when they ask about somebody who has died.
+- 3.7: our team extends and closes requests about data in the console (`extendRequest`, `closeRequest`), as
+  [data-requests.md](../procedures/data-requests.md) says. Whoever has no e-mail address needs our postal
+  address for a request, and it is not on the site yet.
 - 3.7: whether the copy of a member's data also names what our team did with their account, such as opening it
   for a reason ([ADR 0018](../adr/0018-copy.md)). It names now what the member did.
 - 5.1: when members have files, the copy of their data becomes a job of the worker with an archive.

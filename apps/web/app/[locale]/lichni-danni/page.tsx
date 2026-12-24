@@ -1,4 +1,4 @@
-import { CONSENT_RECORD_YEARS } from '@rodnapamet/domain';
+import { CONSENT_RECORD_YEARS, REQUEST_RECORD_YEARS } from '@rodnapamet/domain';
 import { Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
@@ -24,6 +24,7 @@ export default function Page() {
   const contact = addressOf('/pishi-ni', locale);
   const profile = addressOf('/lichni-danni/profil', locale);
   const slip = addressOf('/ottegli-saglasie', locale);
+  const request = addressOf('/lichni-danni/iskane', locale);
   return (
     <Shell here={HERE}>
       <Stripe tone="red" level={1}>
@@ -39,13 +40,14 @@ export default function Page() {
             link: (text) => <a href={slip}>{text}</a>,
           })}
         </Lead>
+        <Lead>{t('requests', { years: REQUEST_RECORD_YEARS })}</Lead>
         <Lead>{t('counting')}</Lead>
         <Lead>{t('cookies')}</Lead>
         <Lead>{t('network')}</Lead>
       </Parchment>
       <Stripe tone="green">{t('rights.title')}</Stripe>
       <Parchment>
-        <Lead>{t('rights.ask')}</Lead>
+        <Lead>{t.rich('rights.ask', { link: (text) => <a href={request}>{text}</a> })}</Lead>
         <Lead>
           {t.rich('rights.complain', {
             link: (text) => <a href="https://www.cpdp.bg">{text}</a>,

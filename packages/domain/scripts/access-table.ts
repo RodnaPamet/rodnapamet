@@ -22,6 +22,7 @@ const WORDS: Readonly<Record<Action, string>> = {
   suspend_member: 'Close an account for some time',
   recover_account: 'Give a lost account back, together with another of the team',
   see_audit: 'See who of the team has done what',
+  answer_request: 'See what people ask about their personal data, and answer it',
   appoint: 'Give a role and take it away',
 };
 

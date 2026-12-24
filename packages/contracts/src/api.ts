@@ -2,6 +2,7 @@ import * as accounts from './accounts.ts';
 import * as consents from './consents.ts';
 import { sendContactMessage } from './contact.ts';
 import type { Contract } from './contract.ts';
+import * as dataRequests from './data-requests.ts';
 import { getHealth, getReadiness } from './health.ts';
 import * as ownAccount from './own-account.ts';
 import * as ownProfile from './own-profile.ts';
@@ -15,6 +16,7 @@ export const API: readonly Contract[] = [
   sendContactMessage,
   ...Object.values(accounts),
   ...Object.values(consents),
+  ...Object.values(dataRequests),
   ...Object.values(ownAccount),
   ...Object.values(ownProfile),
   ...Object.values(passkeys),

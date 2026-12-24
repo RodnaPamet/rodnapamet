@@ -24,6 +24,7 @@ export const ACCOUNT_LIMITS = {
 } as const;
 
 const LINE = /^[^\p{Cc}\p{Zl}\p{Zp}]+$/u;
+const LINES = /^(?:[^\p{Cc}]|[\t\n\r])+$/u;
 
 export const withoutEgn = (text: string) => !containsEgn(text);
 
@@ -61,6 +62,10 @@ export const slipCode = () =>
 /** Something short that somebody writes, such as a name. */
 export const line = (longest: number) =>
   z.string().trim().max(longest).regex(LINE).refine(withoutEgn);
+
+/** A text of any number of lines. */
+export const lines = (longest: number) =>
+  z.string().trim().max(longest).regex(LINES).refine(withoutEgn);
 
 /** From the link in a letter. It stands behind the # of the address, which browsers send nowhere. */
 export const letterToken = () => z.string().regex(/^[\w-]{64}$/u);

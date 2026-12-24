@@ -7,6 +7,7 @@ import { isHTTPAccessFallbackError } from 'next/dist/client/components/http-acce
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as layout from '../app/[locale]/layout.tsx';
+import * as dataRequest from '../app/[locale]/lichni-danni/iskane/page.tsx';
 import * as privacy from '../app/[locale]/lichni-danni/page.tsx';
 import * as profileData from '../app/[locale]/lichni-danni/profil/page.tsx';
 import * as missing from '../app/[locale]/missing/page.tsx';
@@ -18,6 +19,7 @@ import * as confirm from '../app/[locale]/potvardi-adresa/page.tsx';
 import * as ownData from '../app/[locale]/moyat-profil/danni/page.tsx';
 import * as consents from '../app/[locale]/moyat-profil/saglasiya/page.tsx';
 import * as slip from '../app/[locale]/ottegli-saglasie/page.tsx';
+import * as confirmRequest from '../app/[locale]/potvardi-iskane/page.tsx';
 import * as confirmNews from '../app/[locale]/potvardi-novini/page.tsx';
 import * as stop from '../app/[locale]/spri-promyanata/page.tsx';
 import * as region from '../app/[locale]/oblast/[slug]/page.tsx';
@@ -52,7 +54,7 @@ beforeEach(() => {
 describe('a visitor who can not see the page finds no obstacle', () => {
   const pages = {
     ...{ home, creed, contact, supporters, privacy, profileData, missing },
-    ...{ reminder, confirm, newPassword, profile, ways },
+    ...{ reminder, confirm, newPassword, profile, ways, dataRequest, confirmRequest },
   };
   it.each(Object.entries(pages))('on %s', async (_, page) => {
     for (const locale of routing.locales) {
@@ -169,6 +171,20 @@ describe('the other pages', () => {
       'News from RodnaPamet',
       '/en/confirm-news',
     ],
+    [
+      dataRequest,
+      'Искане за лични данни',
+      '/lichni-danni/iskane',
+      'A request about personal data',
+      '/en/privacy/request',
+    ],
+    [
+      confirmRequest,
+      'Потвърди искането си',
+      '/potvardi-iskane',
+      'Confirm your request',
+      '/en/confirm-request',
+    ],
     [slip, 'Оттегли съгласие', '/ottegli-saglasie', 'Take a consent back', '/en/withdraw-consent'],
     [consents, 'Съгласия', '/moyat-profil/saglasiya', 'Consents', '/en/my-profile/consents'],
     [ownData, 'Данните ми', '/moyat-profil/danni', 'My data', '/en/my-profile/my-data'],
@@ -246,7 +262,7 @@ describe('the other pages', () => {
     expect(devices).toContain(`след ${longest} дни`);
   });
 
-  it.each([confirm, newPassword, profile, ways])(
+  it.each([confirm, confirmRequest, newPassword, profile, ways])(
     'stay out of search if nobody should start there',
     async (page) => {
       visit('bg');

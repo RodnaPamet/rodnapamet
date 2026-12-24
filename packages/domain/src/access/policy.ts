@@ -45,6 +45,7 @@ export const POLICY = {
   recover_account: TEAM,
   see_audit: TEAM,
 
+  answer_request: { age: GROWN_UP, admin: 'anywhere' },
   appoint: { age: GROWN_UP, admin: 'anywhere' },
 } as const satisfies Readonly<Record<string, Rule>>;
 

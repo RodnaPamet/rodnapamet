@@ -6,10 +6,12 @@ import {
   idInLink,
   isCodeFor,
   isLinkOf,
+  isRequestToken,
   isSame,
   linkToken,
   newSessionToken,
   newTicket,
+  requestToken,
   visitWith,
   type Call,
   type Wish,
@@ -63,6 +65,36 @@ describe('the token in a link', () => {
   ])('is worth nothing %s', (_, wrong) => {
     expect(isLinkOf(secret, wish, wrong)).toBe(false);
     expect(idInLink(wrong)).toMatch(/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/u);
+  });
+});
+
+describe('the token for a request about personal data', () => {
+  const secret = randomBytes(16).toString('hex');
+  const asked = {
+    id: randomUUID(),
+    email: 'ana@example.org',
+    createdAt: new Date('2027-03-01T08:00:00Z'),
+  };
+  const token = requestToken(secret, asked);
+
+  it('says which request it belongs to', () => {
+    expect(token).toMatch(/^[\w-]{64}$/u);
+    expect(idInLink(token)).toBe(asked.id);
+    expect(isRequestToken(secret, asked, token)).toBe(true);
+  });
+
+  it.each([
+    ['another address', { email: 'boris@example.org' }],
+    ['another time', { createdAt: new Date('2027-03-01T08:00:00.001Z') }],
+    ['another request', { id: randomUUID() }],
+  ])('is worth nothing for %s', (_, change) => {
+    expect(isRequestToken(secret, { ...asked, ...change }, token)).toBe(false);
+  });
+
+  it('is worth nothing when it was made for something else', () => {
+    const wish: Wish = { ...asked, purpose: 'new_account' };
+    expect(isRequestToken(secret, asked, linkToken(secret, wish))).toBe(false);
+    expect(isLinkOf(secret, wish, token)).toBe(false);
   });
 });
 

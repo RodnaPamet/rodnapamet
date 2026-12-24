@@ -3,23 +3,25 @@
 import type { ContactMessage } from '@rodnapamet/contracts';
 import { containsEgn } from '@rodnapamet/domain';
 import { Alert, FormColumn, RibbonButton, TextArea, TextField } from '@rodnapamet/ui';
-import { useState, type SyntheticEvent } from 'react';
+import { useState, type ReactNode, type SyntheticEvent } from 'react';
 import { ask } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
 import { useFirstMistake, useSameId, useWorks } from '../forms/hooks.ts';
 
-const FIELDS = ['name', 'email', 'text'] as const;
-type Field = (typeof FIELDS)[number];
-type Wrong = Partial<Record<Field, string>>;
+type Field = 'name' | 'email' | 'text';
+/** What is wrong, by the name of the field. */
+type Wrong = Readonly<Record<string, string | undefined>>;
 
-interface Texts extends Record<Field | 'sent' | 'tooMany' | 'failed', string> {
+export interface ContactTexts extends Record<Field | 'sent' | 'tooMany' | 'failed', string> {
   readonly title: string;
   readonly textHint: string;
   readonly trap: string;
   readonly submit: string;
   readonly sending: string;
-  readonly wrong: Readonly<Record<Field | 'egn', string>>;
+  readonly wrong: Readonly<Record<string, string>> & { readonly egn: string };
 }
+
+const FIELDS = ['name', 'email', 'text'];
 
 /**
  * Writes to us without leaving the page. What somebody wrote stays in the fields until we have it.
@@ -30,18 +32,27 @@ export function ContactForm({
   language,
   limits,
   texts,
+  fields = FIELDS,
+  message = 'text',
+  children,
 }: {
   readonly to: string;
   readonly language: ContactMessage['language'];
   readonly limits: Readonly<Record<Field, number>>;
-  readonly texts: Texts;
+  readonly texts: ContactTexts;
+  /** The fields that can hold a mistake, in their order on the page. */
+  readonly fields?: readonly string[];
+  /** Which of them has the room for many words. */
+  readonly message?: string;
+  /** What else there is to fill in, before those words. */
+  readonly children?: (wrong: Wrong) => ReactNode;
 }) {
   const works = useWorks();
   const [state, setState] = useState<'writing' | 'sending' | 'sent' | 'tooMany' | 'failed'>(
     'writing',
   );
   const [wrong, setWrong] = useState<Wrong>({});
-  const form = useFirstMistake(FIELDS, wrong);
+  const form = useFirstMistake(fields, wrong);
   const idOf = useSameId();
 
   const submit = async (event: SyntheticEvent<HTMLFormElement>) => {
@@ -49,10 +60,10 @@ export function ContactForm({
     if (state === 'sending') return;
     // All fields hold text, so there is nothing else among the entries.
     const entries = Object.fromEntries(new FormData(event.currentTarget));
-    const { website, ...words } = entries as Record<Field | 'website', string>;
-    const message = { ...words, language };
+    const { website, ...written } = entries as Record<string, string>;
+    const words = { ...written, language };
 
-    const withEgn = FIELDS.filter((field) => containsEgn(message[field]));
+    const withEgn = fields.filter((field) => containsEgn(written[field] ?? ''));
     setWrong(Object.fromEntries(withEgn.map((field) => [field, texts.wrong.egn])));
     if (withEgn.length > 0) {
       setState('writing');
@@ -65,11 +76,11 @@ export function ContactForm({
     }
 
     setState('sending');
-    const answer = await ask('POST', to, { ...message, id: idOf(message) });
+    const answer = await ask('POST', to, { ...words, id: idOf(words) });
     if (answer.outcome === 'done') {
       setState('sent');
     } else if (answer.outcome === 'wrong') {
-      const known = FIELDS.filter((field) => answer.fields.includes(field));
+      const known = fields.filter((field) => answer.fields.includes(field));
       setWrong(Object.fromEntries(known.map((field) => [field, texts.wrong[field]])));
       setState(known.length > 0 ? 'writing' : 'failed');
     } else {
@@ -92,7 +103,7 @@ export function ContactForm({
         autoComplete="name"
         required
         maxLength={limits.name}
-        error={wrong.name}
+        error={wrong['name']}
       />
       <TextField
         label={texts.email}
@@ -101,16 +112,17 @@ export function ContactForm({
         autoComplete="email"
         required
         maxLength={limits.email}
-        error={wrong.email}
+        error={wrong['email']}
       />
+      {children?.(wrong)}
       <TextArea
         label={texts.text}
         hint={texts.textHint}
-        name="text"
+        name={message}
         rows={8}
         required
         maxLength={limits.text}
-        error={wrong.text}
+        error={wrong[message]}
       />
       <div hidden>
         <TextField label={texts.trap} name="website" autoComplete="off" />

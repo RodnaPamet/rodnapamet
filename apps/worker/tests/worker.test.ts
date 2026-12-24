@@ -2,8 +2,10 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import path from 'node:path';
+import { memoryPost } from '@rodnapamet/core/testing';
 import { emit } from '@rodnapamet/db';
 import { newMember, testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
+import { VISITOR } from '@rodnapamet/domain';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { LogRecord } from '@rodnapamet/core/log';
 import { CONSUMERS, type Consumer } from '../src/consumer.ts';
@@ -103,6 +105,27 @@ describe('a worker', () => {
       expect(await tools.files.read(`gone/members/${id}`)).toBeDefined();
     });
     expect((await db.admin.query('SELECT FROM member')).rowCount).toBe(0);
+  });
+
+  it('reminds the team of requests that have waited for long', async () => {
+    const db = await testDatabase();
+    const post = memoryPost();
+    const tools = { ...testTools(), post };
+    const now = tools.clock.now();
+    await db.withViewer(VISITOR, (tx) => {
+      const asked = { name: 'Ана', email: 'ana@example.org', details: 'Здравейте!' };
+      const about = { language: 'bg', subject: 'self', wish: 'copy' } as const;
+      return tx.dataRequest.createMany({
+        data: { id: randomUUID(), ...asked, ...about, createdAt: now },
+      });
+    });
+    await db.withSystem('Prepare a test', (tx) =>
+      tx.dataRequest.updateMany({ data: { confirmedAt: now, answerBy: now } }),
+    );
+    start(db, vi.fn(), { tools });
+    await vi.waitFor(() => {
+      expect(post.letters.map(({ to }) => to)).toEqual([tools.teamMailbox]);
+    });
   });
 
   it('refuses two consumers with one name', async () => {
