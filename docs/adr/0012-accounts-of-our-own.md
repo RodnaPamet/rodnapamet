@@ -187,11 +187,12 @@ We would have switched off or replaced most of it, and then followed the repairs
 - A text message is the weakest of our ways in: numbers are moved to another card by deceit. Nothing here
   helps against that while the number still counts.
 - Whoever loses the app and all recovery codes writes to our team, and waits for at least a week.
-- The team has no pages for a recovery yet. They come with the console (step 3.7), and with them the check that
-  whoever acts belongs to the team, and a list in which others see what was done. Two of the team who deceive
-  together are stopped by nothing but the letters to the member and that list.
-- Letters are the only warning. Whoever is signed in and reads no letters sees nothing of a recovery. The
-  console could bring a note on their pages.
+- Two of the team who deceive together are stopped by nothing but the letters to the member. The page "Изгубени
+  профили" shows all of the team what was done, by whom and how they knew, so a third person can notice.
+- Letters are the only warning. Whoever is signed in and reads no letters sees nothing of a recovery. A note on
+  their pages would help, and nobody has built it.
+- Somebody of our team who gets their account back has no rights any more, because a role counts only with an app
+  that is older than the role. An administrator has to give it again.
 - Without `SECOND_STEP_KEYS` only recovery codes open the accounts with an app. The key belongs in the backup
   of the settings, away from that of the database.
 - Whoever loses the device with the passkey signs in as before. That is why nobody can have a passkey alone:

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Refusal } from '@rodnapamet/contracts';
 import { emit, type Contact, type HeldMember, type SystemTransaction } from '@rodnapamet/db';
-import { RECOVERY_DAYS, RECOVERY_OPEN_DAYS } from '@rodnapamet/domain';
+import { recoveryState, type RecoveryCheck } from '@rodnapamet/domain';
 import { keep } from './departure.ts';
 import { provedNumber, refuseReserved } from './former-contact.ts';
 import type { AccountTools } from './links.ts';
@@ -14,14 +14,15 @@ import { idInLink, isObjectionTo } from './tokens.ts';
  * telephone. Nobody of the team can do that alone: a second one has to agree, and then the member has a
  * week in which one press of a button stops it. We write to every address and telephone that the account
  * has or had a few days ago. docs/procedures/account-recovery.md says what the team has to look at.
+ *
+ * What the team does stands here as steps of a transaction that has already asked for their rights:
+ * console/recoveries.ts does that, and writes down who did what.
  */
 
-const DAY = 86_400_000;
 /** The first of them count, because a thief can only have added the later ones. */
 const MOST_FORMER = 20;
-
-/** How somebody of the team made sure that the account belongs to whoever asks for it. */
-export type RecoveryCheck = 'old_contact' | 'knows_account' | 'seen';
+/** Of an account there is only one of these at a time. */
+export const GOES_ON = { finishedAt: null, droppedAt: null };
 
 /** With what one signs in, as the database keeps it: exactly one of the two. */
 interface Way {
@@ -37,7 +38,8 @@ interface Act {
 }
 
 /** Keeps that somebody asks for an account, and warns the member. Answers under which id. */
-export const openRecovery = (
+export async function openRecovery(
+  tx: SystemTransaction,
   {
     memberId,
     contact,
@@ -50,58 +52,56 @@ export const openRecovery = (
     readonly check: RecoveryCheck;
     readonly by: string;
   },
-  { database, clock }: AccountTools,
-): Promise<string> =>
-  database.withSystem('Open the recovery of an account', async (tx) => {
-    const now = clock.now();
-    const member = await hold(tx, memberId);
-    refuseOwn(memberId, by);
-    await refuseTaken(tx, contact, memberId);
-    await refuseReserved(tx, contact, memberId, now);
-    const isOpen = { memberId, finishedAt: null, droppedAt: null };
-    if ((await tx.accountRecovery.count({ where: isOpen })) > 0) throw new Refusal('conflict');
-    const id = randomUUID();
-    await tx.accountRecovery.create({
-      data: { id, memberId, ...contact, openedAt: now, openedBy: by, openedCheck: check },
-    });
-    const ways = await waysOf(tx, member, now);
-    await tell(tx, id, now, ways.map(hears('claimed')));
-    return id;
+  now: Date,
+): Promise<string> {
+  const member = await hold(tx, memberId);
+  refuseOwn(memberId, by);
+  await refuseTaken(tx, contact, memberId);
+  await refuseReserved(tx, contact, memberId, now);
+  if ((await tx.accountRecovery.count({ where: { memberId, ...GOES_ON } })) > 0) {
+    throw new Refusal('conflict');
+  }
+  const id = randomUUID();
+  await tx.accountRecovery.create({
+    data: { id, memberId, ...contact, openedAt: now, openedBy: by, openedCheck: check },
   });
+  const ways = await waysOf(tx, member, now);
+  await tell(tx, id, now, ways.map(hears('claimed')));
+  return id;
+}
 
 /**
  * The second of the team agrees. From now on the member has a week to say no. If they did so before, the
  * second one must have heard why, and the week begins again.
  */
-export const approveRecovery = (
+export async function approveRecovery(
+  tx: SystemTransaction,
   {
     id,
     check,
     by,
-    knowsObjection = false,
+    knowsObjection,
   }: Act & {
     readonly check: RecoveryCheck;
     /** Whether they know that the member has said no. */
-    readonly knowsObjection?: boolean;
+    readonly knowsObjection: boolean;
   },
-  { database, clock }: AccountTools,
-): Promise<void> =>
-  database.withSystem('Approve the recovery of an account', async (tx) => {
-    const now = clock.now();
-    const { recovery, member } = await holdRecovery(tx, id);
-    refuseOwn(member.id, by);
-    if (by === recovery.openedBy) throw new Refusal('forbidden');
-    const isRefused = hasObjection(recovery);
-    if (isRefused ? !knowsObjection : recovery.approvedAt !== null) throw new Refusal('conflict');
-    await tx.accountRecovery.update({
-      where: { id },
-      data: { approvedAt: now, approvedBy: by, approvedCheck: check },
-    });
-    const ways = await waysOf(tx, member, now);
-    // Whoever asked from an old address of the account reads the day in the same letter as the member.
-    const waits = ways.some(isNew(recovery)) ? [] : [recovery];
-    await tell(tx, id, now, [...ways.map(hears('granted')), ...waits.map(hears('waits'))]);
+  now: Date,
+): Promise<void> {
+  const { recovery, member } = await holdRecovery(tx, id);
+  refuseOwn(member.id, by);
+  if (by === recovery.openedBy) throw new Refusal('forbidden');
+  const { state } = recoveryState(recovery, now);
+  if (state !== (knowsObjection ? 'refused' : 'asked')) throw new Refusal('conflict');
+  await tx.accountRecovery.update({
+    where: { id },
+    data: { approvedAt: now, approvedBy: by, approvedCheck: check },
   });
+  const ways = await waysOf(tx, member, now);
+  // Whoever asked from an old address of the account reads the day in the same letter as the member.
+  const waits = ways.some(isNew(recovery)) ? [] : [recovery];
+  await tell(tx, id, now, [...ways.map(hears('granted')), ...waits.map(hears('waits'))]);
+}
 
 /**
  * The member says no, with the link in one of our letters. It counts once: afterwards our team hears both
@@ -121,53 +121,54 @@ export async function objectToRecovery(
 }
 
 /** Ends it without a change, because the member is back, or because we do not believe the other one. */
-export const dropRecovery = ({ id, by }: Act, { database, clock }: AccountTools): Promise<void> =>
-  database.withSystem('Drop the recovery of an account', async (tx) => {
-    await holdRecovery(tx, id);
-    const data = { droppedAt: clock.now(), droppedBy: by };
-    await tx.accountRecovery.update({ where: { id }, data });
-  });
+export async function dropRecovery(
+  tx: SystemTransaction,
+  { id, by }: Act,
+  now: Date,
+): Promise<void> {
+  await holdRecovery(tx, id);
+  await tx.accountRecovery.update({ where: { id }, data: { droppedAt: now, droppedBy: by } });
+}
 
 /**
  * Gives the account its new address or telephone after the week, if nobody has said no. Every other way in
  * goes, because we do not know who has it. We hand nobody a key: the member asks for a letter or a code
  * there, like everybody else.
  */
-export const finishRecovery = ({ id, by }: Act, { database, clock }: AccountTools): Promise<void> =>
-  database.withSystem('Give an account back', async (tx) => {
-    const now = clock.now();
-    const { recovery, member } = await holdRecovery(tx, id);
-    const memberId = member.id;
-    refuseOwn(memberId, by);
-    const { approvedAt } = recovery;
-    const days = approvedAt === null ? 0 : (now.getTime() - approvedAt.getTime()) / DAY;
-    const isTime = days >= RECOVERY_DAYS && days < RECOVERY_OPEN_DAYS;
-    if (!isTime || hasObjection(recovery)) throw new Refusal('conflict');
-    const ways = await waysOf(tx, member, now);
-    const { email, phone } = recovery;
-    const contact = email === null ? { phone: String(phone) } : { email };
-    await refuseTaken(tx, contact, memberId);
-    await tx.member.update({
-      where: { id: memberId },
-      data: { email, phone, ...(phone !== null && provedNumber(now)) },
-    });
-    await refuseReserved(tx, contact, memberId, now);
-    const theirs = { where: { memberId } };
-    await tx.password.deleteMany(theirs);
-    await tx.session.deleteMany(theirs);
-    await tx.halfSession.deleteMany(theirs);
-    await tx.authenticator.deleteMany(theirs);
-    await tx.passkey.deleteMany(theirs);
-    await tx.outsideIdentity.deleteMany(theirs);
-    await tx.contactCode.deleteMany(theirs);
-    // Whoever had the account may have wanted it to go.
-    await keep(tx, memberId, now);
-    // From here on nobody takes the account back with an address that it had before.
-    await tx.formerContact.deleteMany(theirs);
-    await tx.accountRecovery.update({ where: { id }, data: { finishedAt: now, finishedBy: by } });
-    const moved = ways.filter((way) => !isNew(recovery)(way));
-    await tell(tx, id, now, [...moved.map(hears('moved')), hears('ready')(recovery)]);
+export async function finishRecovery(
+  tx: SystemTransaction,
+  { id, by }: Act,
+  now: Date,
+): Promise<void> {
+  const { recovery, member } = await holdRecovery(tx, id);
+  const memberId = member.id;
+  refuseOwn(memberId, by);
+  if (recoveryState(recovery, now).state !== 'ready') throw new Refusal('conflict');
+  const ways = await waysOf(tx, member, now);
+  const { email, phone } = recovery;
+  const contact = email === null ? { phone: String(phone) } : { email };
+  await refuseTaken(tx, contact, memberId);
+  await tx.member.update({
+    where: { id: memberId },
+    data: { email, phone, ...(phone !== null && provedNumber(now)) },
   });
+  await refuseReserved(tx, contact, memberId, now);
+  const theirs = { where: { memberId } };
+  await tx.password.deleteMany(theirs);
+  await tx.session.deleteMany(theirs);
+  await tx.halfSession.deleteMany(theirs);
+  await tx.authenticator.deleteMany(theirs);
+  await tx.passkey.deleteMany(theirs);
+  await tx.outsideIdentity.deleteMany(theirs);
+  await tx.contactCode.deleteMany(theirs);
+  // Whoever had the account may have wanted it to go.
+  await keep(tx, memberId, now);
+  // From here on nobody takes the account back with an address that it had before.
+  await tx.formerContact.deleteMany(theirs);
+  await tx.accountRecovery.update({ where: { id }, data: { finishedAt: now, finishedBy: by } });
+  const moved = ways.filter((way) => !isNew(recovery)(way));
+  await tell(tx, id, now, [...moved.map(hears('moved')), hears('ready')(recovery)]);
+}
 
 /** A recovery that goes on, and its member, whom nobody else changes until we are done. */
 async function holdRecovery(tx: SystemTransaction, id: string) {
@@ -175,21 +176,10 @@ async function holdRecovery(tx: SystemTransaction, id: string) {
   if (!found) throw new Refusal('not_found');
   const member = await hold(tx, found.memberId);
   // Whoever held the member before us may have ended it.
-  const recovery = await tx.accountRecovery.findUnique({
-    where: { id, finishedAt: null, droppedAt: null },
-  });
+  const recovery = await tx.accountRecovery.findUnique({ where: { id, ...GOES_ON } });
   if (!recovery) throw new Refusal('not_found');
   return { recovery, member };
 }
-
-/** Whether somebody has said no since the last approval. */
-const hasObjection = ({
-  objectedAt,
-  approvedAt,
-}: {
-  readonly objectedAt: Date | null;
-  readonly approvedAt: Date | null;
-}) => objectedAt !== null && (approvedAt === null || objectedAt > approvedAt);
 
 /** Nobody of our team decides about an account of their own. */
 function refuseOwn(memberId: string, by: string) {

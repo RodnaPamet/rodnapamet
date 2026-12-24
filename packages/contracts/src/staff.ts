@@ -94,6 +94,10 @@ export const openMember = defineContract({
     /** Whether it goes because somebody has shown us that its member has died. */
     isDeathReported: z.boolean(),
     suspension: suspension(),
+    /** With what the member wants to sign in from now on, while our team gives them the account back. */
+    recovery: z
+      .object({ id: z.uuid(), email: z.string().nullable(), phone: z.string().nullable() })
+      .nullable(),
   }),
 });
 

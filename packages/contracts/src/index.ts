@@ -64,7 +64,14 @@ export {
   type DataRequest,
 } from './data-requests.ts';
 export { ERROR_CODES, errorBody, Refusal, type ErrorBody, type ErrorCode } from './error.ts';
-export { ACCOUNT_LIMITS, ACTS_AT_ONCE, emailAddress, REQUEST_LIMITS, visitOf } from './fields.ts';
+export {
+  ACCOUNT_LIMITS,
+  ACTS_AT_ONCE,
+  emailAddress,
+  RECOVERIES_AT_ONCE,
+  REQUEST_LIMITS,
+  visitOf,
+} from './fields.ts';
 export { getHealth, getReadiness } from './health.ts';
 export { describeApi } from './openapi.ts';
 export {
@@ -103,6 +110,17 @@ export {
   type PasskeyWish,
 } from './passkeys.ts';
 export { aboutPerson } from './person.ts';
+export {
+  approveRecovery,
+  dropRecovery,
+  finishRecovery,
+  listRecoveries,
+  openRecovery,
+  type ListedRecoveries,
+  type RecoveriesWish,
+  type RecoveryApproval,
+  type RecoveryWish,
+} from './recoveries.ts';
 export {
   answerDataRequest,
   copyForHeirs,

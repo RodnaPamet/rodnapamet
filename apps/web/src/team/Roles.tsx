@@ -1,7 +1,7 @@
 import type { FoundMember } from '@rodnapamet/contracts';
 import { withDay } from '../accounts/day.ts';
 import type { Locale } from '../i18n/routing.ts';
-import { filled, type RecordWords, type TeamTexts } from './texts.ts';
+import { filled, type OpeningTexts, type OpeningWords } from './texts.ts';
 
 /** What somebody may do here, and since when. */
 export function Roles({
@@ -12,8 +12,8 @@ export function Roles({
 }: {
   readonly of: Pick<FoundMember, 'roles'>;
   readonly language: Locale;
-  readonly texts: TeamTexts;
-  readonly words: RecordWords;
+  readonly texts: Pick<OpeningTexts, 'account'>;
+  readonly words: Pick<OpeningWords, 'roles'>;
 }) {
   if (roles.length === 0) return texts.account.noRoles;
   return roles.map(({ role, settlement, since }) => (

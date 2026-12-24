@@ -30,6 +30,7 @@ export const routing = defineRouting({
     '/ekip': { bg: '/ekip', en: '/team' },
     '/ekip/zapis': { bg: '/ekip/zapis', en: '/team/record' },
     '/ekip/iskaniya': { bg: '/ekip/iskaniya', en: '/team/requests' },
+    '/ekip/izgubeni-profili': { bg: '/ekip/izgubeni-profili', en: '/team/lost-accounts' },
     '/oblast/[slug]': { bg: '/oblast/[slug]', en: '/region/[slug]' },
     '/obraztsi': { bg: '/obraztsi', en: '/patterns' },
     '/obraztsi/selo': { bg: '/obraztsi/selo', en: '/patterns/village' },

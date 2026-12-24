@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Contact } from '@rodnapamet/db';
+import type { Contact, SystemTransaction } from '@rodnapamet/db';
 import { describe, expect, it } from 'vitest';
 import {
   approveRecovery,
@@ -28,12 +28,17 @@ async function lost(contact: Contact = { email: NEW_EMAIL }) {
   const session = await all.join();
   const memberId = (await all.signedIn(session)).member.id;
 
+  /** What somebody of our team does, once console/recoveries.ts has found that they may. */
+  const act = <Done>(step: (tx: SystemTransaction, now: Date) => Promise<Done>) =>
+    database.withSystem('Act for our team', (tx) => step(tx, all.clock.now()));
   const open = (by = IVA, asked = contact, whose = memberId) =>
-    openRecovery({ memberId: whose, contact: asked, check: 'old_contact', by }, tools);
+    act((tx, now) =>
+      openRecovery(tx, { memberId: whose, contact: asked, check: 'old_contact', by }, now),
+    );
   const approve = (id: string, by = PETAR, knowsObjection = false) =>
-    approveRecovery({ id, check: 'knows_account', by, knowsObjection }, tools);
-  const finish = (id: string, by = IVA) => finishRecovery({ id, by }, tools);
-  const drop = (id: string, by = IVA) => dropRecovery({ id, by }, tools);
+    act((tx, now) => approveRecovery(tx, { id, check: 'knows_account', by, knowsObjection }, now));
+  const finish = (id: string, by = IVA) => act((tx, now) => finishRecovery(tx, { id, by }, now));
+  const drop = (id: string, by = IVA) => act((tx, now) => dropRecovery(tx, { id, by }, now));
   /** What the worker does. Answers what each address and telephone reads. */
   const news = async () => {
     const before = { letters: post.letters.length, messages: sms.messages.length };

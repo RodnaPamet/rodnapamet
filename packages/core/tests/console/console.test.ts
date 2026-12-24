@@ -87,6 +87,7 @@ describe('opening an account', () => {
       leavesAt: null,
       isDeathReported: false,
       suspension: null,
+      recovery: null,
     });
   });
 

@@ -1,7 +1,8 @@
 import { ACTS_AT_ONCE, type Acts, type ActsWish } from '@rodnapamet/contracts';
-import type { SignedIn, SystemTransaction } from '@rodnapamet/db';
-import { may, requestNumber, STAFF } from '@rodnapamet/domain';
+import type { SignedIn } from '@rodnapamet/db';
+import { may, requestNumber } from '@rodnapamet/domain';
 import { mustBeAllowed } from '../policies/allowed.ts';
+import { namesOfTeam } from './names.ts';
 import type { ConsoleTools } from './open.ts';
 
 /**
@@ -47,14 +48,3 @@ export const listActs = (
       next: found.length > shown.length ? (shown.at(-1)?.id ?? null) : null,
     };
   });
-
-/** Of those who are or were of our team. Everybody else stays a number until somebody opens them. */
-async function namesOfTeam(tx: SystemTransaction, ids: readonly string[]) {
-  const roles = { some: { role: { in: [...STAFF] } } };
-  const found = await tx.profile.findMany({
-    where: { memberId: { in: [...new Set(ids)] }, member: { roles } },
-    take: ACTS_AT_ONCE,
-    select: { memberId: true, name: true },
-  });
-  return new Map(found.map(({ memberId, name }) => [memberId, name]));
-}

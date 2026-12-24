@@ -163,12 +163,12 @@ describe('the account of somebody who has died', () => {
   });
 
   it('stays as long as somebody tries to get back into it', async () => {
-    const { report, copy, close, inTwoWeeks, clock, memberId, tools, round } = await family();
+    const { report, copy, close, inTwoWeeks, clock, memberId, database, round } = await family();
     await report();
     clock.advance(13 * DAY);
     const contact = { email: 'stoyan.new@example.org' };
-    const by = randomUUID();
-    await openRecovery({ memberId, contact, check: 'old_contact', by }, tools);
+    const lost = { memberId, contact, check: 'old_contact', by: randomUUID() } as const;
+    await database.withSystem('Prepare a test', (tx) => openRecovery(tx, lost, clock.now()));
     clock.advance(2 * DAY);
     await expect(copy()).rejects.toMatchObject(NOT_NOW);
     await close();

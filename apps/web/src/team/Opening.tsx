@@ -1,14 +1,20 @@
 'use client';
 
 import type { OpenedMember } from '@rodnapamet/contracts';
-import { ACT_RECORD_YEARS, containsEgn, OPENING_PURPOSES, REASON_LENGTH } from '@rodnapamet/domain';
+import {
+  ACT_RECORD_YEARS,
+  containsEgn,
+  OPENING_PURPOSES,
+  REASON_LENGTH,
+  type OpeningPurpose,
+} from '@rodnapamet/domain';
 import { Alert, Facts, SelectField, TextArea } from '@rodnapamet/ui';
 import { useState, type ReactNode } from 'react';
 import { withDay } from '../accounts/day.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { Roles } from './Roles.tsx';
 import { TeamForm } from './TeamForm.tsx';
-import { filled, type RecordWords, type TeamTexts } from './texts.ts';
+import { filled, type OpeningTexts, type OpeningWords } from './texts.ts';
 
 const FIELDS = ['purpose', 'reason'];
 
@@ -16,16 +22,24 @@ const focus = (place: HTMLElement | null) => place?.focus();
 
 interface About {
   readonly language: Locale;
-  readonly texts: TeamTexts;
-  readonly words: RecordWords;
+  readonly texts: OpeningTexts;
+  readonly words: OpeningWords;
+  /** What comes after everything that we have about the member. */
+  readonly children?: ReactNode;
 }
 
 /** Asks why, and only then shows who somebody is. */
 export function Opening({
   path,
+  only,
   onStale,
   ...about
-}: About & { readonly path: string; readonly onStale: () => void }) {
+}: About & {
+  readonly path: string;
+  /** What the page is for. Without it one chooses. */
+  readonly only?: OpeningPurpose;
+  readonly onStale: () => void;
+}) {
   const { texts, words } = about;
   const [member, setMember] = useState<OpenedMember>();
   if (member) return <Opened member={member} {...about} />;
@@ -36,7 +50,9 @@ export function Opening({
       fields={FIELDS}
       read={(entries) => {
         const reason = entries.get('reason') as string;
-        return containsEgn(reason) ? ['reason'] : { purpose: entries.get('purpose'), reason };
+        return containsEgn(reason)
+          ? ['reason']
+          : { purpose: only ?? entries.get('purpose'), reason };
       }}
       wrongs={opening.wrong}
       texts={{ ...texts, taken: texts.failed, ...opening }}
@@ -47,13 +63,15 @@ export function Opening({
     >
       {(wrong) => (
         <>
-          <SelectField label={opening.purpose} name="purpose" autoComplete="off">
-            {OPENING_PURPOSES.map((purpose) => (
-              <option key={purpose} value={purpose}>
-                {words.purposes[purpose]}
-              </option>
-            ))}
-          </SelectField>
+          {only === undefined && (
+            <SelectField label={opening.purpose} name="purpose" autoComplete="off">
+              {OPENING_PURPOSES.map((purpose) => (
+                <option key={purpose} value={purpose}>
+                  {words.purposes[purpose]}
+                </option>
+              ))}
+            </SelectField>
+          )}
           <TextArea
             label={opening.reason}
             name="reason"
@@ -77,9 +95,15 @@ export function Opening({
 const PROVIDERS = { google: 'Google', apple: 'Apple' } as const;
 
 /** What we have about the member. It is gone from the screen with the next search. */
-function Opened({ member, language, texts, words }: About & { readonly member: OpenedMember }) {
+function Opened({
+  member,
+  language,
+  texts,
+  words,
+  children,
+}: About & { readonly member: OpenedMember }) {
   const { opened } = texts;
-  const { entrance, suspension } = member;
+  const { entrance, recovery, suspension } = member;
   const facts: readonly (readonly [name: string, value: ReactNode])[] = [
     [opened.name, member.name ?? opened.none],
     [opened.age, opened.ages[member.age]],
@@ -112,6 +136,7 @@ function Opened({ member, language, texts, words }: About & { readonly member: O
       <Facts
         facts={[
           ...facts.map(([name, value]) => ({ name, value })),
+          ...(recovery ? [{ name: opened.recovery, value: recovery.email ?? recovery.phone }] : []),
           ...(suspension
             ? [
                 {
@@ -132,6 +157,7 @@ function Opened({ member, language, texts, words }: About & { readonly member: O
             : []),
         ]}
       />
+      {children}
     </div>
   );
 }

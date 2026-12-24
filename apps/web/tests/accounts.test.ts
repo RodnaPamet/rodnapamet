@@ -186,9 +186,9 @@ describe('a member for whose account somebody else asks', () => {
     const { rows: members } = await database.admin.query<{ id: string }>('SELECT id FROM member');
     const [memberId = ''] = members.map(({ id }) => id);
     const contact = { email: 'somebody@example.org' };
-    const id = await openRecovery(
-      { memberId, contact, check: 'seen', by: randomUUID() },
-      { ...worker() },
+    const lost = { memberId, contact, check: 'seen', by: randomUUID() } as const;
+    const id = await database.withSystem('Prepare a test', (tx) =>
+      openRecovery(tx, lost, new Date()),
     );
     const { rows: notices } = await database.admin.query<{ id: string }>(
       'SELECT id FROM recovery_notice',
