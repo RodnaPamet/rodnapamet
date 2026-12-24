@@ -1,0 +1,464 @@
+import {
+  addAuthenticator,
+  addPasskey,
+  answerDataRequest,
+  approveRecovery,
+  askForCode,
+  askForContactCode,
+  askForNews,
+  askForNewPassword,
+  askPasskey,
+  beginPasskey,
+  changeContact,
+  changeName,
+  changePassword,
+  confirmAuthenticator,
+  confirmDataRequest,
+  confirmSignUp,
+  copyAccount,
+  copyForHeirs,
+  correctAge,
+  dropRecovery,
+  endOtherSessions,
+  endSession,
+  extendDataRequest,
+  fillInProfile,
+  findConsents,
+  findMember,
+  finishRecovery,
+  finishSignIn,
+  finishSignInInApp,
+  getAccount,
+  getHealth,
+  getProfile,
+  getReadiness,
+  giveConsent,
+  giveRole,
+  goToProvider,
+  joinNews,
+  leave,
+  liftSuspension,
+  listActs,
+  listConsents,
+  listDataRequests,
+  listRecoveries,
+  listSessions,
+  objectToRecovery,
+  openDataRequest,
+  openMember,
+  openRecovery,
+  openSlip,
+  removeAuthenticator,
+  removeContact,
+  removePasskey,
+  renewRecoveryCodes,
+  reportDeath,
+  returnFromProvider,
+  sendContactMessage,
+  sendDataRequest,
+  setNewPassword,
+  signIn,
+  signInWithApp,
+  signInWithCode,
+  signInWithCodeInApp,
+  signInWithMailedCode,
+  signInWithPasskey,
+  signInWithProvider,
+  signOut,
+  signUp,
+  stay,
+  suspendMember,
+  takeBackConsent,
+  takeBackForCaller,
+  takeBackWithSlip,
+  takeRole,
+  type Contract,
+  type Question,
+} from '@rodnapamet/contracts';
+import { textToAsk } from '@rodnapamet/core/consent/texts';
+import { randomUUID } from 'node:crypto';
+import type { Rule, Target, Whose } from './crawler.ts';
+
+/** What stands in the address and in the body of a question. */
+export interface Parts {
+  readonly params?: Readonly<Record<string, string>>;
+  readonly query?: Readonly<Record<string, string>>;
+  readonly body?: unknown;
+}
+
+export interface Fixture extends Target {
+  readonly contract: Contract;
+  /** Puts the owner ($1) into the state that the question is about. */
+  readonly given: readonly string[];
+  readonly ask: (about: Whose, asker: Whose) => Parts;
+}
+
+type Ask<C extends Contract> = (about: Whose, asker: Whose) => Question<C>;
+
+const target = <C extends Contract>(
+  contract: C,
+  how: Rule & Pick<Target, 'leaves' | 'refusedWith' | 'knownBy'> & { given?: readonly string[] },
+  ...[ask]: Partial<Question<C>> extends Question<C> ? [ask?: Ask<C>] : [ask: Ask<C>]
+): Fixture => {
+  const { given = [], leaves, refusedWith, knownBy, ...rule } = how;
+  const name = `${contract.method} ${contract.path}`;
+  return {
+    name,
+    contract,
+    rule,
+    given,
+    leaves,
+    refusedWith,
+    knownBy,
+    ask: (ask as Fixture['ask'] | undefined) ?? (() => ({})),
+  };
+};
+
+/** The id of the row that was planted for them in this table. */
+const row = ({ rows }: Whose, table: string): string => {
+  const id = rows[table];
+  if (id === undefined) throw new Error(`Nothing with an id is planted in ${table}`);
+  return id;
+};
+
+/** A link from a letter to them, but not one that we have signed. */
+const forgedLink = (about: Whose, table: string) =>
+  Buffer.concat([
+    Buffer.from(row(about, table).replaceAll('-', ''), 'hex'),
+    Buffer.alloc(32),
+  ]).toString('base64url');
+
+const PASSWORD = 'още един дълъг ред';
+const REASON = 'So that the crawler can see the answer.';
+const WRONG_CODE = '000000';
+const DEVICE = 'Телефон';
+const STATE = `google.bg.${'a'.repeat(43)}`;
+const NEWS = {
+  purpose: 'news',
+  textVersion: textToAsk('news', 'bg').version,
+  language: 'bg',
+} as const;
+const newId = () => randomUUID();
+
+const NO_OPEN_RECOVERY = ['DELETE FROM account_recovery WHERE member_id = $1'];
+const APPROVED = [
+  `UPDATE account_recovery SET opened_at = now() - interval '9 days', approved_check = 'seen',
+     approved_at = now() - interval '8 days', approved_by = gen_random_uuid()
+   WHERE member_id = $1`,
+];
+const WAITS = `UPDATE data_request SET closed_at = NULL, closed_by = NULL, outcome = NULL, answer = NULL
+  WHERE email LIKE $1::text || '%'`;
+const HAS_DIED = `UPDATE data_request SET subject = 'deceased', person_name = 'Ана' WHERE email LIKE $1::text || '%'`;
+
+/** Nobody gives the same consent twice, so the planted one is taken back. */
+const NO_CONSENT = `INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
+  SELECT id, now(), 'account' FROM consent WHERE member_id = $1`;
+
+const LETTER = 'whoever asks gets the same answer, and the owner a letter or a message';
+const CHOSEN = 'the id is random, and only the browser that asked for the code has it';
+const TRIES = 'a wrong code is counted, so that nobody can try them all';
+
+/** One or more for each address of the API: what is asked, and who may get something for it. */
+export const FIXTURES: readonly Fixture[] = [
+  // What members see of themselves.
+  target(getAccount, { shows: 'owner' }),
+  target(getProfile, { shows: 'owner' }),
+  target(listSessions, { shows: 'owner' }),
+  target(listConsents, { shows: 'owner' }),
+  target(copyAccount, { shows: 'owner' }, () => ({ body: { language: 'bg' } })),
+  target(beginPasskey, { shows: 'owner' }),
+  target(addAuthenticator, {
+    shows: 'owner',
+    given: ['DELETE FROM authenticator WHERE member_id = $1'],
+  }),
+
+  // What members do with their own account.
+  target(endSession, { does: 'owner' }, (about) => ({ params: { id: row(about, 'session') } })),
+  target(endOtherSessions, { does: 'owner' }),
+  target(signOut, { does: 'owner' }),
+  target(giveConsent, { does: 'owner', given: [NO_CONSENT] }, () => ({
+    body: { id: newId(), ...NEWS },
+  })),
+  target(takeBackConsent, { does: 'owner' }, (about) => ({
+    params: { id: row(about, 'consent') },
+  })),
+  target(
+    askForContactCode,
+    { does: 'owner', leaves: { rowsIn: ['contact_code'], because: LETTER } },
+    (about, { id }) => ({
+      // The owner asks for a new address, and everybody else for the address of the owner.
+      body: {
+        id: newId(),
+        kind: 'email',
+        email: about.id === id ? `new.${about.email}` : about.email,
+      },
+    }),
+  ),
+  target(
+    changeContact,
+    { nobody: 'only the code from the letter changes something', refusedWith: 400 },
+    (about) => ({ body: { id: row(about, 'contact_code'), code: WRONG_CODE } }),
+  ),
+  target(removeContact, { does: 'owner' }, () => ({ params: { kind: 'phone' } })),
+  target(changePassword, { does: 'owner' }, () => ({ body: { password: PASSWORD } })),
+  target(leave, { does: 'owner', given: ['DELETE FROM departure WHERE member_id = $1'] }),
+  target(stay, { does: 'owner' }),
+  target(
+    fillInProfile,
+    { does: 'owner', given: ['DELETE FROM profile WHERE member_id = $1'] },
+    (_about, { name }) => ({ body: { name, bornOn: '1980-01-01' } }),
+  ),
+  target(changeName, { does: 'owner' }, (_about, { name }) => ({ body: { name: `${name} Б` } })),
+  target(
+    addPasskey,
+    { nobody: 'only a device that we have asked can answer', refusedWith: 400 },
+    () => ({
+      body: { clientDataJSON: 'e30', authenticatorData: 'AAAA', publicKey: 'AAAA' },
+    }),
+  ),
+  target(removePasskey, { does: 'owner' }, (about) => ({ params: { id: row(about, 'passkey') } })),
+  target(
+    confirmAuthenticator,
+    { nobody: 'only the code of the app confirms it', refusedWith: 400 },
+    () => ({ body: { code: WRONG_CODE } }),
+  ),
+  target(removeAuthenticator, { does: 'owner' }),
+  target(renewRecoveryCodes, { does: 'owner' }),
+
+  // What our team sees and does.
+  target(findMember, { shows: 'see_member' }, ({ phone }) => ({ body: { by: 'phone', phone } })),
+  target(openMember, { shows: 'see_member' }, ({ id }) => ({
+    params: { id },
+    body: { purpose: 'help', reason: REASON },
+  })),
+  target(correctAge, { does: 'correct_age' }, ({ id }) => ({
+    params: { id },
+    body: { bornOn: '1980-01-01', reason: REASON },
+  })),
+  target(suspendMember, { does: 'suspend_member' }, ({ id }) => ({
+    params: { id },
+    body: { ground: 'rules', cause: 'team', explanation: REASON, days: null },
+  })),
+  target(
+    liftSuspension,
+    {
+      does: 'suspend_member',
+      given: ['UPDATE suspension SET ended_at = NULL, ended_by = NULL WHERE member_id = $1'],
+    },
+    ({ id }) => ({ params: { id } }),
+  ),
+  target(giveRole, { does: 'appoint' }, ({ id }) => ({ params: { id, role: 'moderator' } })),
+  target(takeRole, { does: 'appoint' }, ({ id }) => ({ params: { id, role: 'trusted' } })),
+  target(
+    listActs,
+    {
+      shows: 'see_audit',
+      given: [
+        `INSERT INTO audit_log (id, member_id, action, subject_type, subject_id)
+         VALUES (gen_random_uuid(), gen_random_uuid(), 'test', 'member', $1)`,
+      ],
+    },
+    () => ({ query: {} }),
+  ),
+  target(findConsents, { shows: 'see_consent' }, ({ id }) => ({
+    body: { by: 'id', id, reason: REASON },
+  })),
+  target(takeBackForCaller, { does: 'see_consent' }, (about) => ({
+    params: { id: row(about, 'consent') },
+  })),
+  target(listRecoveries, { shows: 'recover_account' }, () => ({ query: {} })),
+  target(openRecovery, { does: 'recover_account', given: NO_OPEN_RECOVERY }, ({ id, email }) => ({
+    params: { id },
+    body: { by: 'email', email: `lost.${email}`, check: 'seen' },
+  })),
+  target(approveRecovery, { does: 'recover_account' }, (about) => ({
+    params: { id: row(about, 'account_recovery') },
+    body: { check: 'seen', knowsObjection: false },
+  })),
+  target(finishRecovery, { does: 'recover_account', given: APPROVED }, (about) => ({
+    params: { id: row(about, 'account_recovery') },
+  })),
+  target(dropRecovery, { does: 'recover_account' }, (about) => ({
+    params: { id: row(about, 'account_recovery') },
+  })),
+  target(listDataRequests, { shows: 'answer_request', given: [WAITS] }, () => ({ query: {} })),
+  target(openDataRequest, { shows: 'answer_request' }, (about) => ({
+    params: { id: row(about, 'data_request') },
+  })),
+  target(extendDataRequest, { does: 'answer_request', given: [WAITS] }, (about) => ({
+    params: { id: row(about, 'data_request') },
+    body: { because: REASON },
+  })),
+  target(answerDataRequest, { does: 'answer_request', given: [WAITS] }, (about) => ({
+    params: { id: row(about, 'data_request') },
+    body: { outcome: 'done', text: REASON },
+  })),
+  target(
+    reportDeath,
+    {
+      does: 'answer_request',
+      given: [WAITS, HAS_DIED, 'DELETE FROM departure WHERE member_id = $1'],
+    },
+    (about) => ({ params: { id: row(about, 'data_request') }, body: { member: about.id } }),
+  ),
+  target(
+    copyForHeirs,
+    {
+      shows: 'answer_request',
+      given: [
+        ...NO_OPEN_RECOVERY,
+        WAITS,
+        HAS_DIED,
+        `UPDATE departure SET due_at = now() - interval '1 minute', request_id = (SELECT id FROM data_request WHERE email LIKE $1::text || '%')
+         WHERE member_id = $1::text::uuid`,
+      ],
+    },
+    (about) => ({ params: { id: row(about, 'data_request') }, body: { member: about.id } }),
+  ),
+
+  // What anybody may ask without an account. It must not tell who has one.
+  target(getHealth, { nobody: 'says only that the site works' }),
+  target(getReadiness, { nobody: 'says only what the site can reach' }),
+  target(sendContactMessage, { nobody: 'takes a letter to us' }, (_about, { name, email }) => ({
+    body: { id: newId(), name, email, text: REASON, language: 'bg' },
+  })),
+  target(
+    signUp,
+    { nobody: 'the rest is in the letter', leaves: { rowsIn: ['address_proof'], because: LETTER } },
+    ({ email }) => ({ body: { id: newId(), email, password: PASSWORD, language: 'bg' } }),
+  ),
+  target(confirmSignUp, { nobody: 'only our own link is good' }, (about) => ({
+    body: { token: forgedLink(about, 'address_proof'), password: PASSWORD },
+  })),
+  target(
+    askForNewPassword,
+    { nobody: 'the rest is in the letter', leaves: { rowsIn: ['address_proof'], because: LETTER } },
+    ({ email }) => ({ body: { id: newId(), email, language: 'bg' } }),
+  ),
+  target(setNewPassword, { nobody: 'only our own link is good' }, (about) => ({
+    body: { token: forgedLink(about, 'address_proof'), password: PASSWORD },
+  })),
+  target(objectToRecovery, { nobody: 'only our own link is good' }, (about) => ({
+    body: { token: forgedLink(about, 'account_recovery') },
+  })),
+  target(signIn, { nobody: 'the password is wrong' }, ({ email }) => ({
+    body: { email, password: PASSWORD },
+  })),
+  target(signInWithApp, { nobody: 'the password is wrong' }, ({ email }) => ({
+    body: { email, password: PASSWORD, device: DEVICE },
+  })),
+  target(
+    askForCode,
+    { nobody: 'the code is in the message', leaves: { rowsIn: ['phone_code'], because: LETTER } },
+    ({ phone }) => ({ body: { id: newId(), phone, language: 'bg' } }),
+  ),
+  target(
+    signInWithCode,
+    {
+      nobody: 'the code is wrong',
+      leaves: { rowsIn: ['phone_code'], because: TRIES },
+      refusedWith: 400,
+      knownBy: CHOSEN,
+    },
+    (about) => ({ body: { id: row(about, 'phone_code'), code: WRONG_CODE } }),
+  ),
+  target(
+    signInWithCodeInApp,
+    {
+      nobody: 'the code is wrong',
+      leaves: { rowsIn: ['phone_code'], because: TRIES },
+      refusedWith: 400,
+      knownBy: CHOSEN,
+    },
+    (about) => ({ body: { id: row(about, 'phone_code'), code: WRONG_CODE, device: DEVICE } }),
+  ),
+  target(
+    finishSignIn,
+    {
+      nobody: 'the code is wrong',
+      leaves: { rowsIn: ['half_session', 'account_notice'], because: TRIES },
+      refusedWith: 400,
+      knownBy: CHOSEN,
+    },
+    (about) => ({ body: { id: row(about, 'half_session'), code: WRONG_CODE } }),
+  ),
+  target(
+    finishSignInInApp,
+    {
+      nobody: 'the code is wrong',
+      leaves: { rowsIn: ['half_session', 'account_notice'], because: TRIES },
+      refusedWith: 400,
+      knownBy: CHOSEN,
+    },
+    (about) => ({ body: { id: row(about, 'half_session'), code: WRONG_CODE, device: DEVICE } }),
+  ),
+  target(goToProvider, { nobody: 'leads to Google or Apple' }, () => ({
+    body: { provider: 'google', language: 'bg' },
+  })),
+  target(
+    returnFromProvider,
+    { nobody: 'only whoever has left from here comes back', refusedWith: 400 },
+    () => ({
+      body: { code: 'nobody', state: STATE },
+    }),
+  ),
+  target(signInWithProvider, { nobody: 'nobody was at Google with this' }, () => ({
+    body: { code: 'nobody', state: STATE },
+  })),
+  target(
+    signInWithMailedCode,
+    {
+      nobody: 'the code is wrong',
+      leaves: { rowsIn: ['identity_code'], because: TRIES },
+      refusedWith: 400,
+      knownBy: CHOSEN,
+    },
+    (about) => ({ body: { id: row(about, 'identity_code'), code: WRONG_CODE } }),
+  ),
+  target(askPasskey, { nobody: 'is the same question for everybody' }),
+  target(signInWithPasskey, { nobody: 'no device has answered' }, () => ({
+    body: { id: 'AAAA', clientDataJSON: 'e30', authenticatorData: 'AAAA', signature: 'AAAA' },
+  })),
+  target(
+    askForNews,
+    {
+      nobody: 'the rest is in the letter',
+      leaves: { rowsIn: ['address_proof', 'news_reader'], because: LETTER },
+    },
+    ({ email }) => ({ body: { id: newId(), email, language: 'bg' } }),
+  ),
+  target(joinNews, { nobody: 'only our own link is good' }, (about) => ({
+    body: {
+      token: forgedLink(about, 'address_proof'),
+      textVersion: NEWS.textVersion,
+      language: 'bg',
+    },
+  })),
+  target(openSlip, { nobody: 'the code is on the slip' }, () => ({
+    body: { code: '000000000000' },
+  })),
+  target(takeBackWithSlip, { nobody: 'the code is on the slip' }, (about) => ({
+    body: { code: '000000000000', consent: row(about, 'consent') },
+  })),
+  target(
+    sendDataRequest,
+    {
+      nobody: 'we answer by letter, and only after the address is confirmed',
+      leaves: { rowsIn: ['data_request'], because: LETTER },
+    },
+    ({ email, name }) => ({
+      body: {
+        id: newId(),
+        name,
+        email,
+        language: 'bg',
+        subject: 'self',
+        wish: 'copy',
+        details: REASON,
+      },
+    }),
+  ),
+  target(confirmDataRequest, { nobody: 'only our own link is good' }, (about) => ({
+    body: { token: forgedLink(about, 'data_request') },
+  })),
+];

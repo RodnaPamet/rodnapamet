@@ -47,6 +47,8 @@ jobs:
       - run: pnpm files:start
       - run: pnpm test
       - run: pnpm coverage:gate
+      - run: pnpm build
+      - run: pnpm test:leaks
 
   browser:
     name: Look, accessibility and size in real browsers (${{ matrix.half }} of 2)

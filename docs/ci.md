@@ -1,13 +1,13 @@
 # Automatic checks
 
 Every pull request and every commit on `main` runs `.github/workflows/ci.yml`. On your own computer,
-`pnpm check` runs the same checks, except those marked "GitHub only" and three that take longer and have
-commands of their own: `pnpm test:browser`, `pnpm test:mutation` and `pnpm images:try`.
+`pnpm check` runs the same checks, except those marked "GitHub only" and four that take longer and have
+commands of their own: `pnpm test:browser`, `pnpm test:leaks`, `pnpm test:mutation` and `pnpm images:try`.
 
 | Job                                             | What it stops                                                                                                                                                                                    |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Format, lint, types, ratchets, build            | Unformatted or unsafe code, a forbidden import between layers, a broken rule from section 6 of the roadmap, a site that does not build                                                           |
-| Tests and coverage                              | A failing test, or coverage below `coverage-floors.json`                                                                                                                                         |
+| Tests and coverage                              | A failing test, coverage below `coverage-floors.json`, or an answer that shows or changes something of somebody else. See [visibility.md](visibility.md#the-leak-crawler)                        |
 | Look, accessibility and size in real browsers   | A page that no longer looks as approved, an obstacle for people with disabilities, a page that downloads too much. See [browser-tests.md](browser-tests.md)                                      |
 | Tests notice mistakes                           | Tests that prove too little. [Stryker](https://stryker-mutator.io) plants several hundred small mistakes in `packages/domain`, one at a time, and at least 90% of them must make a test fail     |
 | Both images work together                       | A site that works here but not on a server: a file missing from an image, a program that cannot start with the rights it has there, a database that cannot be set up. See [deploy.md](deploy.md) |

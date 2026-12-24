@@ -18,6 +18,7 @@
     "typecheck": "tsc -p tsconfig.json && pnpm -r --parallel typecheck",
     "test": "pnpm -r --workspace-concurrency=3 test",
     "test:browser": "pnpm --filter @rodnapamet/web test:browser",
+    "test:leaks": "pnpm --filter @rodnapamet/web test:leaks",
     "test:mutation": "pnpm --filter @rodnapamet/domain test:mutation",
     "golden": "pnpm --filter @rodnapamet/web golden",
     "db:start": "packages/db/scripts/local-postgres.sh start",

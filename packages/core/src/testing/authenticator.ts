@@ -1,4 +1,9 @@
-import { appCode, stepAt } from '../accounts/app-code.ts';
+import { randomBytes } from 'node:crypto';
+import { appCode, sealSecret, stepAt } from '../accounts/app-code.ts';
+
+/** The secret of an app of this member as the database holds it, under this key of the settings. */
+export const sealedApp = (memberId: string, key: string): Uint8Array =>
+  sealSecret(randomBytes(20), memberId, [key]);
 
 /** What an authenticator app shows at a moment after somebody has typed this key into it. */
 export const shownByApp = (key: string, moment: Date): string =>
