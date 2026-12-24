@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type ConsoleMessage, type Page } from '@playwright/test';
+import { expect, type ConsoleMessage, type Page, type Request } from '@playwright/test';
 import budgets from '../../../budgets.json' with { type: 'json' };
 import { area, open, type PageType } from './site.ts';
 
@@ -151,4 +151,21 @@ export async function unreadable(page: Page, width: number): Promise<string[]> {
     }
     return [...found];
   }, width);
+}
+
+/** Answers in the place of our server, which has no database here, and keeps what it was asked. */
+export async function answer(
+  page: Page,
+  method: string,
+  path: string,
+  status: number,
+  body: object = {},
+) {
+  const asked: Request[] = [];
+  await page.route(`/api/v1${path}`, async (route, request) => {
+    if (request.method() !== method) return route.fallback();
+    asked.push(request);
+    return route.fulfill({ status, json: body });
+  });
+  return asked;
 }

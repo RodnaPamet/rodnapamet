@@ -67,14 +67,24 @@ async function contentOf(page: Page, address: string) {
   return { lines: text.split('\n').filter(Boolean), links: await links };
 }
 
+/**
+ * A page learns only from its script whether this browser has passkeys, and then takes their button
+ * away if it has none. The WebKit that runs our tests has none, Safari has them.
+ */
+function teachPasskeys() {
+  const known = { parseRequestOptionsFromJSON: () => undefined };
+  Object.assign(window, { PublicKeyCredential: known });
+}
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   // These ask our server about their reader once they are open, so here they have less to say.
-  const personal: readonly PageType[] = ['profile', 'ways', 'arrival'];
+  const personal: readonly PageType[] = ['profile', 'ways', 'passkeys', 'arrival'];
   for (const type of PAGE_TYPES.filter((type) => !personal.includes(type))) {
     test(`${type} says the same and leads to the same places`, async ({ page, browser }) => {
       const visitor = await browser.newPage({ javaScriptEnabled: true });
+      await visitor.addInitScript(teachPasskeys);
       const expected = await contentOf(visitor, PAGES[type].bg);
       await visitor.close();
       expect(await contentOf(page, PAGES[type].bg)).toEqual(expected);

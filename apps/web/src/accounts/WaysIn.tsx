@@ -107,12 +107,14 @@ export function WaysIn({ children }: { readonly children: ReactNode }) {
           codes: renewRecoveryCodes.path,
         }}
         doors={{ home, email: `${home}#Login`, phone: addressOf('/vhod-s-telefon', locale) }}
+        passkeys={addressOf('/moyat-profil/klyuchove', locale)}
         language={locale}
         labels={{
           email: said.email.contact,
           phone: said.phone.contact,
           password: account('passwordLabel'),
           secondStep: account('secondStep.title'),
+          passkeys: t('passkeys'),
         }}
         forms={{ email: codeForm('email'), phone: codeForm('phone'), password }}
         notes={{

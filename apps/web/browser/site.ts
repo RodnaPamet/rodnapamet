@@ -20,6 +20,7 @@ export const PAGES = {
   arrival: { bg: `/vhod-s-profil${VISIT}`, en: `/en/sign-in-with-profile${VISIT}` },
   profile: { bg: '/moyat-profil', en: '/en/my-profile' },
   ways: { bg: '/moyat-profil/vhod', en: '/en/my-profile/sign-in' },
+  passkeys: { bg: '/moyat-profil/klyuchove', en: '/en/my-profile/passkeys' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;

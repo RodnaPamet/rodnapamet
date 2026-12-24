@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import css from './VideoFrame.module.css';
+import css from './Sections.module.css';
 
 /** A film in the golden frame of the site. */
 export function VideoFrame({

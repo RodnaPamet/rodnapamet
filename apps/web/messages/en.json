@@ -311,6 +311,11 @@
       "again": "Begin again",
       "gone": "The sign-in did not come to its end.",
       "tooMany": "There were too many tries. Use a recovery code or try again tomorrow."
+    },
+    "passkey": {
+      "enter": "Sign in with a passkey",
+      "stopped": "This device gave us no passkey. If you do not have one yet, sign in another way and add it under \"Ways to sign in\".",
+      "gone": "This passkey no longer works. Sign in another way."
     }
   },
   "profile": {
@@ -336,13 +341,14 @@
   },
   "ways": {
     "title": "Ways to sign in",
-    "about": "You sign in to your profile with these. If there are two, one of them helps you when you lose the other.",
+    "about": "If you lose one way, you sign in with another.",
     "back": "My profile",
     "loading": "Looking for your details…",
     "notLoaded": "We could not find your details.",
     "none": "None",
     "chosen": "Chosen",
     "needsEmail": "Only together with an e-mail",
+    "passkeys": "Passkeys",
     "change": "Change",
     "add": "Add",
     "remove": "Remove",
@@ -401,6 +407,25 @@
         "print": "Print"
       }
     }
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "about": "With a passkey you sign in with your finger, your face or the code that unlocks your phone or computer. You need no password and no codes.",
+    "whose": "Only add one on a device of your own: whoever can unlock it can also open your profile.",
+    "loading": "Looking for your passkeys…",
+    "notLoaded": "We could not find your passkeys.",
+    "none": "You have no passkey yet.",
+    "since": "Added on",
+    "lastUsed": "Last used on",
+    "add": "Add one on this device",
+    "added": "Done. Now this device lets you in as well.",
+    "cannot": "This browser cannot make passkeys. Try a newer one.",
+    "stopped": "The device made no passkey. If it was not you who stopped it, check that its screen locks, and try again.",
+    "has": "This device already has a passkey for your profile.",
+    "many": "You can have at most {most} passkeys. Remove one of them first.",
+    "removeTitle": "Without this passkey",
+    "removeHow": "Nobody will be able to sign in with it. Delete it on the device as well, or the device will keep offering it. You will find it there among the saved passwords.",
+    "removed": "Done. The passkey is removed."
   },
   "notFound": {
     "title": "There is no such page",

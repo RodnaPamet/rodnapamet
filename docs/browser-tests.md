@@ -23,6 +23,10 @@ pages as a whole:
 - `headers.test.ts` asks every page, every endpoint, and files, old addresses and mistakes of each kind for
   their security headers. It needs no window, so it runs once and not for every browser.
 - `contact.test.ts` writes to us, once well and once badly.
+- `accounts.test.ts` signs up, signs in and changes the ways to do so, with answers that the test gives in the
+  place of the server.
+- `passkeys.test.ts` makes a passkey and signs in with it. The browser believes that a reader for fingers is
+  attached, and what comes out of it goes through the checks of our server. Only Chromium offers this.
 - `journey.test.ts` opens one page after another without a single error, and breaks a page to see that it
   says so and comes back.
 

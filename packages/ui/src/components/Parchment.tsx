@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import css from './Parchment.module.css';
+import css from './Sections.module.css';
 
 /** A column of centred text on the parchment that lies behind the whole page. */
 export function Parchment({

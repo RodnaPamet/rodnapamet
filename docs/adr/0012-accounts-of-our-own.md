@@ -125,6 +125,9 @@ We would have switched off or replaced most of it, and then followed the repairs
     last one.
   - Passkeys belong to the name of the site without "www", for good. With another name, all of them would stop
     working.
+  - The page for them says in one sentence what a passkey is, because most members meet the word here for the
+    first time. The button for signing in with one stands below the form and shows only where the browser
+    knows passkeys. No browser offers one by itself: the form is for everybody, a passkey for those who want it.
   - Adding and removing one needs a fresh sign-in, and the member hears of each. A new password by letter
     takes those away that are less than 7 days old, as it does with an app: a thief could have added them.
 - **Google and Apple only tell us who somebody is.** We ask them for an address and nothing else, and keep
