@@ -271,8 +271,21 @@ describe('R18: every table says what happens to personal data', () => {
   });
 });
 
-/** The migrations are written by hand, so this proves that the typed client describes them. */
 describe('the migrations', () => {
+  it('leave every table empty, so no account comes with the site', async () => {
+    const db = await testDatabase();
+    const tables = (await tablesOf(db)).map(({ name }) => name).filter((name) => !EXEMPT.has(name));
+    const filled = await Promise.all(
+      tables.map(async (name) => ({
+        name,
+        rows: (await db.admin.query(`SELECT 1 FROM ${name} LIMIT 1`)).rowCount,
+      })),
+    );
+    expect(filled.filter(({ rows }) => rows !== 0)).toEqual([]);
+    expect(tables).toEqual(expect.arrayContaining(['member', 'password', 'role_grant']));
+  });
+
+  // They are written by hand, so this proves that the typed client describes them.
   // Starts Prisma's own program, which takes seconds on a busy computer.
   it('produce the tables that the schema describes', () => {
     const url = urlFor(inject('adminUrl'), inject('template'), 'rodnapamet_owner');

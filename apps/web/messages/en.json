@@ -512,7 +512,7 @@
       "turnOn": {
         "title": "Second step",
         "button": "Turn on",
-        "how": "This way nobody gets in with only your password or your number. You need an app for codes, for example Google Authenticator.",
+        "how": "This way it is not enough if somebody steals your password or your number. You need an app for codes, for example Google Authenticator.",
         "scan": "Scan the picture with the app and write the six digits that it shows.",
         "picture": "QR code",
         "here": "Open the app",

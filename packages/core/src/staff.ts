@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { emailAddress, Refusal } from '@rodnapamet/contracts';
 import { holdMember, type Database, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
-import { may, STAFF, type Role } from '@rodnapamet/domain';
+import { bulgarianMobile, may, STAFF, type Role } from '@rodnapamet/domain';
 import { notify } from './accounts/notices.ts';
 import { note, writeDown } from './audit.ts';
 import type { Clock } from './clock.ts';
@@ -69,6 +69,34 @@ export const makeAdmin = (
     await give(tx, { memberId: member.id, role: 'admin', settlement: null }, null, clock.now());
     await note(tx, 'roles_changed', member.id);
     return 'done';
+  });
+
+/**
+ * Signs a member out on every device, and answers how many there were. From the server, for whoever has
+ * lost a telephone and cannot get in, or when we see that somebody else is in there.
+ */
+export const signMemberOut = (
+  contact: string,
+  { database }: Pick<StaffTools, 'database'>,
+): Promise<number | undefined> =>
+  database.withSystem('Sign a member out everywhere from the server', async (tx) => {
+    const email = emailAddress().safeParse(contact).data;
+    const phone = bulgarianMobile(contact);
+    const whose = email === undefined ? phone !== undefined && { phone } : { email };
+    const member = whose ? await holdMember(tx, whose) : undefined;
+    if (!member) return undefined;
+    const theirs = { where: { memberId: member.id } };
+    await tx.halfSession.deleteMany(theirs);
+    const { count } = await tx.session.deleteMany(theirs);
+    await note(tx, 'signed_out', member.id);
+    return count;
+  });
+
+/** Signs everybody out, as when a copy of the site or its keys may have come into wrong hands. */
+export const signEverybodyOut = ({ database }: Pick<StaffTools, 'database'>): Promise<number> =>
+  database.withSystem('Sign everybody out from the server', async (tx) => {
+    await tx.halfSession.deleteMany();
+    return (await tx.session.deleteMany()).count;
   });
 
 const hasApp = async (tx: SystemTransaction, memberId: string) =>

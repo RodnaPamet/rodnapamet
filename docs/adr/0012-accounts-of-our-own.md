@@ -175,8 +175,8 @@ We would have switched off or replaced most of it, and then followed the repairs
 
 ## Consequences
 
-- We carry the responsibility for this code. Step 3H goes through the OWASP ASVS point by point, and links
-  each point to a test.
+- We carry the responsibility for this code. [Step 3H](../hardening/3H-sign-in.md) goes through the OWASP
+  ASVS point by point, and links each point to a test.
 - The task makes noise expensive, and does not keep out somebody who means it: a graphics card does it many
   thousand times faster than a telephone. Against guessing we have the limits and the refused easy passwords.
   So whoever does 90 tasks in an hour still closes an address for that hour, but not for its owner in a
@@ -217,7 +217,7 @@ We would have switched off or replaced most of it, and then followed the repairs
 - Members with only a telephone cannot take anything back by themselves, because a number can be stolen as
   easily as it was changed. They write to our team.
 - The page does not ask for the old password before it takes a new one, because some members have none. The
-  fresh sign-in takes its place. Step 3H notes this at point 6.2.3 of the ASVS.
+  fresh sign-in takes its place. [Step 3H](../hardening/3H-sign-in.md) notes this at point 6.2.3 of the ASVS.
 - A new address or number leaves other devices signed in. Only a new password signs them out.
 - Nobody can go to Google or Apple yet. That needs an account of ours at each, and the buttons in "Вход" and
   "Бъди" with the logos and the look that both prescribe. They come together, with a sentence on the page

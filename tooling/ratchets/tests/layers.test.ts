@@ -1,7 +1,7 @@
 import { openRepository } from '@rodnapamet/repository';
 import { Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
-import { LAYERS, layerRules, syntaxRule } from '../../../eslint.config.js';
+import { chanceRule, LAYERS, layerRules, syntaxRule } from '../../../eslint.config.js';
 
 const linter = new Linter();
 const packages = Object.keys(LAYERS).filter((workspace) => !workspace.startsWith('apps/'));
@@ -82,5 +82,17 @@ describe("Files marked 'use client'", () => {
       0,
     );
     expect(check("export const KEY = 'text';")).toBe(0);
+  });
+});
+
+describe('chance', () => {
+  const check = (code: string, file: string) => linter.verify(code, [chanceRule], file).length;
+
+  it('comes from the system, whose numbers nobody can guess', () => {
+    for (const code of ['Math.random();', "Math['random']();", 'const { random } = Math;']) {
+      expect(check(code, 'packages/core/src/a/b.ts')).toBe(1);
+      expect(check(code, 'apps/web/app/a.tsx')).toBe(1);
+    }
+    expect(check('randomBytes(32); Math.round(1.5);', 'packages/core/src/a/b.ts')).toBe(0);
   });
 });

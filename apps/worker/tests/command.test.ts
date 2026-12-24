@@ -85,10 +85,47 @@ it('makes a member an admin who has an app for the second step', async () => {
   expect(rows).toEqual([{ member_id: id, role: 'admin' }]);
 });
 
+it('signs out one member, or everybody', async () => {
+  const db = await testDatabase();
+  const members = [newMember(), newMember()];
+  for (const [at, { id }] of members.entries()) {
+    await db.admin.query(
+      `INSERT INTO member (id, created_at, email, phone, phone_proved_at, language)
+       VALUES ($1, now(), $2, $3, now(), 'bg')`,
+      [id, `${id}@example.org`, `+35988812345${at}`],
+    );
+    for (const device of ['Firefox', 'Safari']) {
+      await db.admin.query(
+        `INSERT INTO session (id, member_id, token_hash, kind, device, created_at, last_used_at,
+                              idle_seconds, expires_at, ends_at, both_steps)
+         VALUES (gen_random_uuid(), $1, sha256($2), 'web', $3, now(), now(), 60,
+                 now() + interval '1 minute', now() + interval '1 day', false)`,
+        [id, Buffer.from(`${id} ${device}`), device],
+      );
+    }
+  }
+  const whose = async () =>
+    (await db.admin.query('SELECT member_id FROM session')).rows as unknown[];
+  expect(await command(db, 'sign-out', 'nobody@example.org')).toEqual({
+    code: 1,
+    text: 'No member has this address or number.',
+  });
+  expect(await whose()).toHaveLength(4);
+  expect(await command(db, 'sign-out', '0888 123 450')).toEqual({
+    code: 0,
+    text: 'Ended 2 sessions.',
+  });
+  expect(await whose()).toEqual([{ member_id: members[1]?.id }, { member_id: members[1]?.id }]);
+  expect((await command(db, 'sign-out', 'everybody')).text).toBe('Ended 2 sessions.');
+  expect(await whose()).toEqual([]);
+});
+
 it.each([
   ['replay'],
   ['replay', 'search', 'first'],
   ['admin'],
+  ['sign-out'],
+  ['sign-out', '0888', '123456'],
   ['old-accounts'],
   ['old-accounts', 'x', '-w'],
   ['help'],

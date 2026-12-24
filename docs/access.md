@@ -61,4 +61,5 @@ from it with `pnpm access-table`, and a test fails when the two differ.
 - An action whose answer depends on the settlement does not compile without one.
 
 How roles are given and taken away: [procedures/roles.md](procedures/roles.md). How an account is suspended:
-[procedures/suspension.md](procedures/suspension.md).
+[procedures/suspension.md](procedures/suspension.md). How members sign in: [accounts.md](accounts.md). How we sign
+somebody out, or everybody: [procedures/sign-out.md](procedures/sign-out.md).

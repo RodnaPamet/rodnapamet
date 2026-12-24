@@ -1,4 +1,5 @@
-import { generateKeyPairSync } from 'node:crypto';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
+import { decodeJwt, SignJWT, UnsecuredJWT, type JWTPayload } from 'jose';
 import { describe, expect, it, vi } from 'vitest';
 import { visitWith } from '../src/accounts/tokens.ts';
 import { openProviders, type ProviderOptions } from '../src/providers.ts';
@@ -149,6 +150,44 @@ describe.each(NAMES)('somebody who comes back from %s', (name) => {
     const { code } = agree(providers.addressToGo(visit), ANA);
 
     await expect(providers.profileFor(visit, code)).rejects.toThrow('signature');
+  });
+
+  it.each<[string, (said: JWTPayload) => string | Promise<string>, string]>([
+    ['nobody', (said) => new UnsecuredJWT(said).encode(), 'alg'],
+    [
+      'whoever shares a secret with us',
+      (said) => new SignJWT(said).setProtectedHeader({ alg: 'HS256' }).sign(randomBytes(32)),
+      'alg',
+    ],
+    [
+      'somebody who brings the key along',
+      (said) => {
+        const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+        const theirs = {
+          jwk: publicKey.export({ format: 'jwk' }),
+          jku: 'https://example.org/keys',
+        };
+        return new SignJWT(said)
+          .setProtectedHeader({ alg: 'RS256', kid: 'first', ...theirs })
+          .sign(privateKey);
+      },
+      'signature',
+    ],
+  ])('is not believed if the answer is signed by %s', async (_, sign, reason) => {
+    const { agree, options, visitOf } = await world();
+    const providers = openProviders({
+      ...options,
+      fetch: async (to, init) => {
+        const answer = await options.fetch(to, init);
+        if (init?.method !== 'POST') return answer;
+        const { id_token: real } = (await answer.json()) as { readonly id_token: string };
+        return Response.json({ id_token: await sign(decodeJwt(real)) });
+      },
+    });
+    const visit = visitOf(name);
+    const { code } = agree(providers.addressToGo(visit), ANA);
+
+    await expect(providers.profileFor(visit, code)).rejects.toThrow(reason);
   });
 
   it('may bring an answer from a clock that differs a little', async () => {

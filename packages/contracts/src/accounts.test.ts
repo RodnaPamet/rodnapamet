@@ -40,6 +40,10 @@ describe('a wish for an account', () => {
 });
 
 describe('a password', () => {
+  it.each([10, 64, 200])('may have %i characters', (length) => {
+    expect(signUp.body.safeParse({ ...WISH, password: 'я'.repeat(length) }).success).toBe(true);
+  });
+
   it('must be long only when it is new', () => {
     const given = { token: TOKEN, password: 'кратка' };
     expect(confirmSignUp.body.safeParse(given).success).toBe(true);

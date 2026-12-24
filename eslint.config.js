@@ -67,6 +67,22 @@ export const syntaxRule = {
   },
 };
 
+/** @type {import('eslint').Linter.Config} */
+export const chanceRule = {
+  name: 'chance-that-nobody-can-guess',
+  files: ['{apps,packages}/*/{src,app}/**/*.{ts,tsx}'],
+  rules: {
+    'no-restricted-properties': [
+      'error',
+      {
+        object: 'Math',
+        property: 'random',
+        message: 'Its numbers can be guessed. Take randomBytes, randomInt or randomUUID.',
+      },
+    ],
+  },
+};
+
 /** @type {import('eslint').Linter.Config[]} */
 export const layerRules = Object.entries(LAYERS).map(([workspace, allowed]) => ({
   name: `layers/${workspace}`,
@@ -136,6 +152,7 @@ export default tseslint.config(
   },
   ...layerRules,
   syntaxRule,
+  chanceRule,
   {
     name: 'command-line-tools-may-print',
     files: ['tooling/*/src/{,*-}cli.ts', 'packages/*/scripts/*.ts'],
