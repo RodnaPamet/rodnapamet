@@ -349,6 +349,14 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'The address in the profile with which somebody came. Gone when the code is used, or after a day.',
   },
+  area: {
+    personal: false,
+    why: 'The regions and municipalities of the state, which everybody may read.',
+  },
+  settlement: {
+    personal: false,
+    why: 'Towns and villages, which everybody may read. Who lives there is not said.',
+  },
   rate_limit: {
     personal: false,
     why: 'Holds counters under a keyed hash, which leads to nobody, and is emptied within hours.',

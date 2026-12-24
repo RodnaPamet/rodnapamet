@@ -29,6 +29,7 @@ pnpm ratchets         the repository's own rules, one line each
 pnpm new-packages     refuses packages of a change that are too young or not from npm; docs/dependencies.md
 pnpm openapi          writes packages/contracts/openapi.json again after a contract changed
 pnpm access-table     writes the table in docs/access.md again after the rights of a role changed
+pnpm places <folder>  compares the list of places with new files of the statistics institute; docs/places.md
 pnpm build            the site as visitors get it
 ```
 
@@ -45,7 +46,7 @@ pnpm build            the site as visitors get it
 | `packages/core`                          | Use cases and access policies                                          |
 | `packages/ui`                            | Colours, textures, fonts, components                                   |
 | `apps/web`, `apps/worker`, `apps/mobile` | Thin shells around the above                                           |
-| `tooling/*`                              | The checks themselves                                                  |
+| `tooling/*`                              | The checks themselves, and the tool that makes the list of places      |
 
 Imports name the file with its extension (`./egn.ts`), because Node runs these files directly.
 Decisions are in `docs/adr`. Write one when a later session would otherwise ask "why?".

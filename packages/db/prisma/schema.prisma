@@ -411,7 +411,7 @@ model RoleGrant {
   id         String    @id @db.Uuid
   memberId   String    @map("member_id") @db.Uuid
   role       Role
-  /// Only a steward has one. It becomes a key of its own when there are settlements (step 4.1).
+  /// Only a steward has one: the id of the settlement they look after.
   settlement String?
   /// A role of our team counts only if the app for the second step was there before this moment.
   grantedAt  DateTime  @map("granted_at") @db.Timestamptz(3)
@@ -420,9 +420,11 @@ model RoleGrant {
   endedAt    DateTime? @map("ended_at") @db.Timestamptz(3)
   endedBy    String?   @map("ended_by") @db.Uuid
 
-  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  member      Member      @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  lookedAfter Settlement? @relation(fields: [settlement], references: [id], onDelete: Restrict)
 
   @@index([memberId])
+  @@index([settlement])
   @@map("role_grant")
 }
 
@@ -861,4 +863,77 @@ enum Language {
   en
 
   @@map("language")
+}
+
+/// A region or a municipality of today, by the code that the state gave it.
+model Area {
+  id        String   @id
+  kind      AreaKind
+  name      String
+  nameLatin String   @map("name_latin")
+  /// Only a region has one: its name in the address of its page.
+  slug      String?  @unique
+  /// The region of a municipality.
+  partOf    String?  @map("part_of")
+
+  whole       Area?        @relation("AreaParts", fields: [partOf], references: [id], onDelete: Restrict)
+  parts       Area[]       @relation("AreaParts")
+  settlements Settlement[]
+
+  @@index([partOf])
+  @@map("area")
+}
+
+/// A town, a village or another place where people live or lived. docs/places.md tells where it comes from.
+model Settlement {
+  /// Ours. It is in the address of a page, so it is never changed and never given again.
+  id           String           @id
+  /// The state's number. Not every place has one.
+  ekatte       String?          @unique
+  name         String
+  nameLatin    String           @map("name_latin")
+  kind         SettlementKind
+  status       SettlementStatus
+  municipality String?
+  latitude     Float?
+  longitude    Float?
+  /// The settlement to which a merged one belongs now.
+  mergedInto   String?          @map("merged_into")
+
+  area     Area?        @relation(fields: [municipality], references: [id], onDelete: Restrict)
+  whole    Settlement?  @relation("SettlementParts", fields: [mergedInto], references: [id], onDelete: Restrict)
+  parts    Settlement[] @relation("SettlementParts")
+  stewards RoleGrant[]
+
+  @@index([municipality])
+  @@index([mergedInto])
+  @@map("settlement")
+}
+
+enum AreaKind {
+  region
+  municipality
+
+  @@map("area_kind")
+}
+
+enum SettlementKind {
+  town
+  village
+  monastery
+  hamlet
+  huts
+  resort
+  quarter
+
+  @@map("settlement_kind")
+}
+
+enum SettlementStatus {
+  existing
+  merged
+  abandoned
+  flooded
+
+  @@map("settlement_status")
 }

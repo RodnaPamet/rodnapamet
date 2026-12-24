@@ -33,6 +33,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.7  | Team's console          | #40 to #45      |
 | 3.8  | Old accounts            | #46             |
 | 3H   | Hardening               | #47, #48        |
+| 4.1  | Gazetteer               | #50             |
 
 What the steps marked "part" still need:
 
@@ -58,7 +59,12 @@ What later steps must not forget:
 - Before the first real member: the terms, with the rules of the site. Until then our team can suspend an
   account only for breaking the law ([ADR 0022](../adr/0022-suspension.md)). Whoever comes from the old site
   accepts them where they fill in their profile ([ADR 0023](../adr/0023-old-accounts.md)).
-- 4.1: the settlement of a steward (`role_grant.settlement`) points at nothing until there is a catalogue.
+- 4.3: the borders of the municipalities come from the same official files as the list of places
+  ([places.md](../places.md)). Every page that shows places names the source, НСИ.
+- 4.6: the page of our team gets a field to choose a settlement with, and offers the role of steward from then on.
+- 4.6: resorts, quarters and vanished villages come from members and stewards. The import leaves them alone.
+- 5.11: four pairs of villages have the same name, kind and municipality in the old app
+  ([places.md](../places.md)). A person decides which one a recording belongs to.
 - Every step that keeps something new about a person changes that page in the same pull request. The rules for
   taking part come with the accounts.
 - 1.10: a test site needs its own copies of the photographs and films (`NEXT_PUBLIC_MEDIA_URL`). Until the

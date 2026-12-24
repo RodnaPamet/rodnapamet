@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { plantSettlements } from '@rodnapamet/db/testing/planters';
 import type { Role } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import bg from '../messages/bg.json' with { type: 'json' };
@@ -17,7 +18,7 @@ const IVA = 'iva@example.org';
 const TRUSTED = { role: 'trusted', settlement: null } as const;
 const MODERATOR = { role: 'moderator', settlement: null } as const;
 const ADMIN = { role: 'admin', settlement: null } as const;
-const STEWARD = { role: 'steward', settlement: 'elena' } as const;
+const STEWARD = { role: 'steward', settlement: '1' } as const;
 
 /** Ana, who becomes the first admin, and Iva, who has an ordinary account. */
 async function team() {
@@ -30,6 +31,7 @@ async function team() {
   for (const id of Object.values(member)) {
     await database.admin.query(`INSERT INTO profile (member_id, name) VALUES ($1, 'Име')`, [id]);
   }
+  await plantSettlements(database, '1', '2');
   const { app } = await addApp(sessions.ana);
   await makeAdmin(EMAIL, tools);
 
@@ -101,7 +103,7 @@ describe('an admin', () => {
     await appoint(await ana(), { memberId, ...TRUSTED }, tools);
     await appoint(await ana(), { memberId, ...STEWARD }, tools);
     expect((await iva()).standing.roles.toSorted()).toEqual(['steward', 'trusted']);
-    expect((await iva()).standing.stewardOf).toEqual(['elena']);
+    expect((await iva()).standing.stewardOf).toEqual(['1']);
 
     clock.advance(1);
     await dismiss(await ana(), { memberId, ...STEWARD }, tools);
@@ -122,13 +124,13 @@ describe('an admin', () => {
     };
     await appoint(await ana(), { memberId, ...STEWARD }, tools);
     expect(await heard()).toBe('отговорник за населено място');
-    await appoint(await ana(), { memberId, ...STEWARD, settlement: 'gabrovo' }, tools);
+    await appoint(await ana(), { memberId, ...STEWARD, settlement: '2' }, tools);
     expect(await heard()).toBe('отговорник за населено място');
     await appoint(await ana(), { memberId, ...TRUSTED }, tools);
     expect(await heard()).toBe('доверен сътрудник, отговорник за населено място');
 
     clock.advance(1);
-    for (const settlement of ['elena', 'gabrovo']) {
+    for (const settlement of ['1', '2']) {
       await dismiss(await ana(), { memberId, role: 'steward', settlement }, tools);
       await heard();
     }

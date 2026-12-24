@@ -53,8 +53,8 @@ begun is done; give it 30 seconds.
 
 `node packages/db/scripts/set-up.ts` is a third program, which runs before each new version
 ([deploy.md](deploy.md)). It makes the three roles and the database if they are missing, gives the roles the
-passwords from these addresses, and adds tables that are new. A second run changes only
-what differs. It has four
+passwords from these addresses, adds tables that are new, and brings the list of places
+([places.md](places.md)) up to date. A second run changes only what differs. It has four
 settings of its own, and only it may know the first two:
 
 | Setting               | What it is                                                                             |

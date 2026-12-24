@@ -23,7 +23,7 @@ open "Смени ролите". The link to the page stands at the end of one's 
 
 - **Moderators and admins** need the app first, as above. Without it the role cannot be given.
 - **A steward** is a steward of one settlement. For two settlements they get the role twice. The page offers
-  this role from step 4.1 on, when there is a catalogue to choose the settlement from.
+  this role from step 4.6 on, when there is a field to choose the settlement with.
 - Nobody changes their own roles. That is also why there is always one admin left: the last one has nobody who
   could take the role from them.
 - The member hears of it each time, by letter or by text message, with the roles that they have now. Whoever

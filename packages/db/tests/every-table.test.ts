@@ -25,6 +25,9 @@ async function tablesOf(db: TestDatabase): Promise<{ name: string; forced: boole
   return rows;
 }
 
+/** What everybody may read, signed in or not. Nobody changes it through the site. */
+const OPEN_TO_ALL = new Set(['area', 'settlement']);
+
 /** How many rows the statement reached. Being refused outright counts as none. */
 async function reach(db: TestDatabase, role: Role, setting: string | undefined, sql: string) {
   try {
@@ -103,10 +106,15 @@ describe('R5: nobody reaches another member’s rows', () => {
         `UPDATE ${table} SET ${column} = ${column}`,
         `DELETE FROM ${table}`,
       ]) {
-        expect(await reach(db, 'rodnapamet_app', setting, sql), `${who}: ${sql}`).toBe(0);
+        const reached = OPEN_TO_ALL.has(table) && sql.startsWith('SELECT') ? 1 : 0;
+        expect(await reach(db, 'rodnapamet_app', setting, sql), `${who}: ${sql}`).toBe(reached);
       }
     }
     expect((await db.admin.query(`SELECT * FROM ${table}`)).rowCount).toBe(1);
+  });
+
+  it('opens a table to everybody only if it says nothing about people', () => {
+    for (const table of OPEN_TO_ALL) expect(DATA_HANDLING[table]?.personal, table).toBe(false);
   });
 
   it('would notice a policy that lets everyone in', async () => {

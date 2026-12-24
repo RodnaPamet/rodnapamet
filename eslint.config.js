@@ -25,6 +25,7 @@ export const LAYERS = {
   'tooling/repository': [],
   'tooling/coverage-gate': ['repository'],
   'tooling/ratchets': ['repository'],
+  'tooling/places': ['domain'],
   'tooling/textures': [],
   'tooling/nightly': [],
 };

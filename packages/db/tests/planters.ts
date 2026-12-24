@@ -11,6 +11,15 @@ export const nameOf = ({ id }: Member) => `Ана ${lettersOf(id)}`;
 export const phoneOf = ({ id }: Member) =>
   `+35988${String(Number.parseInt(id.slice(-5), 16)).padStart(7, '0')}`;
 
+/** Settlements with these ids, of which nothing else matters. */
+export const plantSettlements = ({ admin }: Pick<TestDatabase, 'admin'>, ...ids: string[]) =>
+  admin.query(
+    `INSERT INTO settlement (id, name, name_latin, kind, status)
+     SELECT id, 'Боженци', 'Bozhentsi', 'village', 'abandoned' FROM unnest($1::text[]) AS id
+     ON CONFLICT DO NOTHING`,
+    [ids],
+  );
+
 /**
  * Puts a row that belongs to this member into each table. The same rows can be there already, because
  * some tables need another one first. Rule R5 tries to reach these rows as
@@ -189,6 +198,12 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [randomUUID(), member.id],
     );
   },
+  area: (db) =>
+    db.admin.query(
+      `INSERT INTO area (id, kind, name, name_latin, slug)
+       VALUES ('GAB', 'region', 'Габрово', 'Gabrovo', 'gabrovo') ON CONFLICT DO NOTHING`,
+    ),
+  settlement: (db) => plantSettlements(db, '1'),
   role_grant: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(

@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { VISITOR, type Member, type Role } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { standingNow } from '../src/index.ts';
-import { nameOf, PLANTERS } from './planters.ts';
+import { nameOf, PLANTERS, plantSettlements } from './planters.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
 
 const NOON = new Date('2027-03-01T10:00:00Z');
@@ -16,6 +16,7 @@ let ana: Member;
 beforeEach(async () => {
   db = await testDatabase();
   ana = await join();
+  await plantSettlements(db, '1', '2');
 });
 
 async function join(): Promise<Member> {
@@ -83,12 +84,12 @@ describe('a request', () => {
   it('knows the roles that have not ended, and only of whoever asks', async () => {
     await signIn(false);
     await give('trusted');
-    await give('steward', { settlement: 'elena' });
-    await give('steward', { settlement: 'tryavna' }, later(5));
+    await give('steward', { settlement: '1' });
+    await give('steward', { settlement: '2' }, later(5));
     await PLANTERS['role_grant']?.(db, newMember());
     const { roles, stewardOf } = (await whatAnaMay()) ?? {};
     expect(roles?.toSorted()).toEqual(['steward', 'trusted']);
-    expect(stewardOf).toEqual(['elena']);
+    expect(stewardOf).toEqual(['1']);
   });
 
   it.each([
@@ -175,7 +176,7 @@ describe('whatever our code does, the database refuses', () => {
     ['a role that somebody gives themselves', values(`'admin', NULL, now(), '${ID}'`)],
     ['a steward of nothing', values(`'steward', NULL, now()`)],
     ['a steward of a settlement without a name', values(`'steward', '', now()`)],
-    ['an admin of one settlement', values(`'admin', 'elena', now()`)],
+    ['an admin of one settlement', values(`'admin', '1', now()`)],
     ['a role that ends before it begins', values(`'admin', NULL, now(), NULL, '2020-01-01'`)],
     ['an end without a time', values(`'admin', NULL, now(), NULL, NULL, '${ID}'`)],
     ['a profile without a name', `INSERT INTO profile VALUES ('${ID}', '')`],
@@ -191,9 +192,9 @@ describe('whatever our code does, the database refuses', () => {
     await give('admin', {}, later(1));
     await give('admin', { grantedAt: later(1) });
     await expect(give('admin', { grantedAt: later(2) })).rejects.toThrow('Unique constraint');
-    await give('steward', { settlement: 'elena' });
-    await give('steward', { settlement: 'tryavna' });
-    await expect(give('steward', { settlement: 'elena' })).rejects.toThrow('Unique constraint');
+    await give('steward', { settlement: '1' });
+    await give('steward', { settlement: '2' });
+    await expect(give('steward', { settlement: '1' })).rejects.toThrow('Unique constraint');
   });
 
   it('a change of what was given and by whom', async () => {

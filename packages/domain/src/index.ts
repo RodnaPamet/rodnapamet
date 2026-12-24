@@ -56,6 +56,18 @@ export { isEmailAddress } from './mail/address.ts';
 export { familyNameFor, patronymicOf, type Sex } from './names/forms.ts';
 export { isSameName } from './names/same.ts';
 export { bulgarianMobile } from './phone/number.ts';
+export {
+  faultsOf,
+  regionOf,
+  SETTLEMENT_KINDS,
+  SETTLEMENT_STATUSES,
+  type Catalogue,
+  type Municipality,
+  type Region,
+  type Settlement,
+  type SettlementKind,
+  type SettlementStatus,
+} from './places/catalogue.ts';
 export { whereItBroke, type Broken } from './privacy/broken.ts';
 export {
   answerBy,
