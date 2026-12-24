@@ -15,6 +15,7 @@
     "./contact": "./src/contact.ts",
     "./files": "./src/files.ts",
     "./files/s3": "./src/files-s3.ts",
+    "./gone": "./src/gone.ts",
     "./log": "./src/log.ts",
     "./mail": "./src/mail.ts",
     "./mail/smtp": "./src/mail-smtp.ts",

@@ -24,6 +24,7 @@ export {
   deviceOf,
   FRESH_MINUTES,
   MOST_PASSKEYS,
+  LEAVING_DAYS,
   MOST_SESSIONS,
   PASSKEY_MINUTES,
   RECOVERY_DAYS,
@@ -32,7 +33,7 @@ export {
   TAKE_BACK_DAYS,
   type SessionKind,
 } from './accounts/session.ts';
-export { isAboutThing, PURPOSES, type Purpose } from './consent/purposes.ts';
+export { CONSENT_RECORD_YEARS, isAboutThing, PURPOSES, type Purpose } from './consent/purposes.ts';
 export { readSlipCode, SLIP_DIGITS, writeSlipCode } from './consent/slip-code.ts';
 export { isEmailAddress } from './mail/address.ts';
 export { familyNameFor, patronymicOf, type Sex } from './names/forms.ts';

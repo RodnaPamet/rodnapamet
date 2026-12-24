@@ -45,6 +45,7 @@ const account = (passkeys: object[], own: object = {}) => ({
   secondStep: null,
   passkeys,
   canChangeUntil: '2026-05-24T10:15:00.000Z',
+  leavesAt: null,
   ...own,
 });
 

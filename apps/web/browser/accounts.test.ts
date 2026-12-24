@@ -35,7 +35,11 @@ test('somebody signs up, follows the letter, and ends what is open elsewhere', a
   await about.getByLabel('Година').fill('2010');
   expect(await obstacles(page)).toEqual([]);
   const profile = { name: 'Рада', grownUpOn: '2028-05-04' };
-  await answer(page, 'GET', '/profile', 200, { profile, sessions: DEVICES });
+  await answer(page, 'GET', '/profile', 200, {
+    profile,
+    sessions: DEVICES,
+    leavesAt: null,
+  });
   await about.getByLabel('Година').press('Enter');
   await expect(page.getByRole('main')).toContainText('Здравей, Рада!');
   await expect(page.getByRole('main')).toContainText('До 4 май 2028');
@@ -307,4 +311,28 @@ test('nothing can be changed long after the sign-in, before a new one', async ({
   await page.getByRole('button', { name: 'Sign in again' }).click();
   await expect(form(page, 'Sign in')).toBeInViewport();
   expect(ended).toHaveLength(1);
+});
+
+test('somebody asks to be deleted, reads what it means, and thinks again', async ({ page }) => {
+  const asked = await answer(page, 'POST', '/account/departure', 200);
+  const stayed = await answer(page, 'DELETE', '/account/departure', 200);
+  await open(page, PAGES['own-data'].en);
+  await page.getByRole('button', { name: 'Delete my profile' }).click();
+  const told = page.getByRole('main').getByRole('status');
+  const dialog = page.getByRole('dialog', { name: 'Deleting your profile' });
+  await expect(dialog).toContainText('in 14 days');
+  expect(await obstacles(page)).toEqual([]);
+  expect(asked).toEqual([]);
+
+  await answer(page, 'GET', '/account', 200, { ...ACCOUNT, leavesAt: '2027-01-05T07:00:00.000Z' });
+  await dialog.getByRole('button', { name: 'Delete my profile' }).click();
+  await expect(told).toContainText('On January 5, 2027 we will delete');
+  await expect(page.locator(':focus')).toContainText('On January 5, 2027');
+  expect(await obstacles(page)).toEqual([]);
+  expect(asked).toHaveLength(1);
+
+  await page.getByRole('button', { name: 'Keep my profile' }).click();
+  await expect(told).toHaveText('Done. Your profile stays.');
+  await expect(page.getByRole('button', { name: 'Delete my profile' })).toBeVisible();
+  expect(stayed).toHaveLength(1);
 });

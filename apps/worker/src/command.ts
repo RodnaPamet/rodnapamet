@@ -1,3 +1,4 @@
+import { forgetAgain } from '@rodnapamet/core/gone';
 import type { Log } from '@rodnapamet/core/log';
 import { makeAdmin } from '@rodnapamet/core/staff';
 import type { Database } from '@rodnapamet/db';
@@ -17,7 +18,8 @@ interface Surroundings {
 const USAGE = `work                            handles events until it is stopped
 failures                        lists what was given up
 replay <consumer> <position>    tries one of those again
-admin <e-mail>                  makes a member an admin: docs/procedures/roles.md`;
+admin <e-mail>                  makes a member an admin: docs/procedures/roles.md
+forget-again                    after a backup: docs/procedures/restore.md`;
 
 const NEW_ADMIN = {
   done: 'They are an admin from now on, whenever they sign in with both steps.',
@@ -55,6 +57,11 @@ export async function run(
     const outcome = await makeAdmin(consumer, { database, clock: tools.clock });
     print(NEW_ADMIN[outcome]);
     return outcome === 'done' ? 0 : 1;
+  }
+  if (command === 'forget-again') {
+    const { consents, members } = await forgetAgain({ ...tools, database });
+    print(`Ended ${consents} consents and deleted ${members} members again.`);
+    return 0;
   }
   if (command === 'replay' && consumer && Number.isSafeInteger(Number(position))) {
     const found = await database.deliveries.replay(consumer, Number(position));

@@ -6,7 +6,7 @@ import { emit } from '@rodnapamet/db';
 import { newMember, testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { LogRecord } from '@rodnapamet/core/log';
-import type { Consumer } from '../src/consumer.ts';
+import { CONSUMERS, type Consumer } from '../src/consumer.ts';
 import { testTools } from './tools.ts';
 import { secondsAfter, startWorker, type WorkerOptions } from '../src/worker.ts';
 
@@ -86,6 +86,23 @@ describe('a worker', () => {
       const order = seen.filter((line) => line.startsWith(about));
       expect(order).toEqual(steps.map((to) => `${about} ${to}`));
     }
+  });
+
+  it('deletes whoever has left us, and keeps in mind who it was', async () => {
+    const db = await testDatabase();
+    const { id } = newMember();
+    const tools = testTools();
+    const now = tools.clock.now();
+    await db.withSystem('Prepare a test', async (tx) => {
+      const email = 'ana@example.org';
+      await tx.member.createMany({ data: { id, email, language: 'bg', createdAt: now } });
+      await tx.departure.createMany({ data: { memberId: id, dueAt: now } });
+    });
+    start(db, vi.fn(), { tools, consumers: CONSUMERS });
+    await vi.waitFor(async () => {
+      expect(await tools.files.read(`gone/members/${id}`)).toBeDefined();
+    });
+    expect((await db.admin.query('SELECT FROM member')).rowCount).toBe(0);
   });
 
   it('refuses two consumers with one name', async () => {

@@ -248,6 +248,7 @@ describe('a page for a link from a letter', () => {
         forgotten: addressOf('/zabravena-tayna-duma', language),
         join: addressOf('/potvardi-novini', language),
         profile: addressOf('/moyat-profil', language),
+        data: addressOf('/moyat-profil/danni', language),
       });
       expect(SLIP_PAGES[language]).toBe(addressOf('/ottegli-saglasie', language));
     }

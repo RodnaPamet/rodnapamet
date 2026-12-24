@@ -27,6 +27,12 @@ export const RECOVERY_DAYS = 7;
 /** Within how many days of the approval that has to happen. After that the reasons for it are old. */
 export const RECOVERY_OPEN_DAYS = 30;
 
+/**
+ * How many days pass before an account goes whose member wants to leave. More than TAKE_BACK_DAYS, so that
+ * whoever gets their account back from a thief still finds it.
+ */
+export const LEAVING_DAYS = 14;
+
 /** More devices than anybody has. When one more signs in, the one that was idle for longest is out. */
 export const MOST_SESSIONS = 50;
 

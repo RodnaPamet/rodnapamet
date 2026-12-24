@@ -1,0 +1,74 @@
+import { getAccount, leave, signOut } from '@rodnapamet/contracts';
+import { FRESH_MINUTES, LEAVING_DAYS } from '@rodnapamet/domain';
+import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
+import type { Metadata } from 'next';
+import { useLocale, useTranslations } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { Departure } from '../../../../src/accounts/Departure.tsx';
+import { MemberShell } from '../../../../src/accounts/MemberShell.tsx';
+import { OUR_EMAIL } from '../../../../src/contact/our-email.ts';
+import { addressesFor, addressOf } from '../../../../src/shell/places.ts';
+
+const HERE = '/moyat-profil/danni';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('ownData');
+  return {
+    title: t('title'),
+    alternates: addressesFor(HERE, await getLocale()),
+    robots: { index: false },
+  };
+}
+
+/** The same page for everybody: what belongs to one person comes from the API, in their browser. */
+export default function Page() {
+  const t = useTranslations('ownData');
+  const profile = useTranslations('profile');
+  const ways = useTranslations('ways');
+  const language = useLocale();
+  const home = addressOf('/', language);
+  const details = addressOf('/lichni-danni/profil', language);
+  return (
+    <MemberShell here={HERE}>
+      <Stripe tone="red" level={1}>
+        {t('title')}
+      </Stripe>
+      <Parchment>
+        <noscript>
+          <Alert>{profile('noScript', { email: OUR_EMAIL })}</Alert>
+        </noscript>
+        <Lead>{t.rich('about', { link: (words) => <a href={details}>{words}</a> })}</Lead>
+        <Departure
+          paths={{ account: getAccount.path, departure: leave.path, session: signOut.path }}
+          doors={{ home, email: `${home}#Login`, phone: addressOf('/vhod-s-telefon', language) }}
+          language={language}
+          texts={{
+            loading: t('loading'),
+            notLoaded: t('notLoaded'),
+            again: profile('again'),
+            notYou: profile('notYou'),
+            signIn: profile('signIn'),
+            leave: t('leave'),
+            leaveTitle: t('leaveTitle'),
+            leaveHow: t('leaveHow', { days: LEAVING_DAYS }),
+            leaving: t('leaving', { day: '{day}' }),
+            stay: t('stay'),
+            sending: t('sending'),
+            stays: t('stays'),
+            failed: profile('failed'),
+            close: profile('close'),
+            signInAgain: ways('signInAgain'),
+            signInAgainHow: ways('signInAgainHow', { minutes: FRESH_MINUTES }),
+          }}
+        >
+          <Lead strong>{t('leaveTitle')}</Lead>
+          <Lead>{t('leaveAbout', { days: LEAVING_DAYS })}</Lead>
+        </Departure>
+        <p>
+          <a href={addressOf('/moyat-profil', language)}>{profile('title')}</a>
+        </p>
+      </Parchment>
+      <Stripe tone="red" />
+    </MemberShell>
+  );
+}

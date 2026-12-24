@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
-import { ACCOUNT_LIMITS, line, openSessions } from './fields.ts';
+import { ACCOUNT_LIMITS, leavesAt, line, openSessions } from './fields.ts';
 
 const name = line(ACCOUNT_LIMITS.name);
 
@@ -19,6 +19,7 @@ export const getProfile = defineContract({
       .nullable(),
     /** Where the profile is open, so that its page has to ask only once. */
     sessions: openSessions(),
+    leavesAt: leavesAt(),
   }),
 });
 

@@ -1,3 +1,4 @@
+import { CONSENT_RECORD_YEARS } from '@rodnapamet/domain';
 import { Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
@@ -32,7 +33,12 @@ export default function Page() {
         <Lead strong>{t('only')}</Lead>
         <Lead>{t.rich('contact', { link: (text) => <a href={contact}>{text}</a> })}</Lead>
         <Lead>{t.rich('account', { link: (text) => <a href={profile}>{text}</a> })}</Lead>
-        <Lead>{t.rich('news', { link: (text) => <a href={slip}>{text}</a> })}</Lead>
+        <Lead>
+          {t.rich('news', {
+            years: CONSENT_RECORD_YEARS,
+            link: (text) => <a href={slip}>{text}</a>,
+          })}
+        </Lead>
         <Lead>{t('counting')}</Lead>
         <Lead>{t('cookies')}</Lead>
         <Lead>{t('network')}</Lead>

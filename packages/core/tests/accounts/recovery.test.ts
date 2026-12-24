@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import {
   approveRecovery,
   dropRecovery,
+  eraseDue,
   finishRecovery,
+  leave,
   objectToRecovery,
   openRecovery,
   signIn,
@@ -309,6 +311,51 @@ describe('a member who has lost nothing', () => {
     expect(answers.every(({ status }) => status === 'rejected')).toBe(true);
     const { rows } = await database.admin.query('SELECT objected_at FROM account_recovery');
     expect(rows).toEqual([{ objected_at: null }]);
+  });
+});
+
+describe('an account that is about to be deleted', () => {
+  /** Whoever has taken the account wants it gone, and our team looks at whose it is. */
+  async function taken() {
+    const all = await lost();
+    const { signedIn, session, tools, clock, database } = all;
+    await leave(await signedIn(session), tools);
+    clock.advance(13 * DAY);
+    const id = await all.open();
+    return {
+      ...all,
+      id,
+      /** Whether it is still there, some days later. */
+      isThereIn: async (days: number) => {
+        clock.advance(days * DAY);
+        await eraseDue(tools);
+        return (await count(database, 'member')) === 1;
+      },
+    };
+  }
+
+  it('waits as long as our team looks at whose it is', async () => {
+    const { isThereIn } = await taken();
+    expect(await isThereIn(2)).toBe(true);
+  });
+
+  it('stays once it is given back', async () => {
+    const { id, approve, finish, clock, isThereIn } = await taken();
+    await approve(id);
+    clock.advance(WEEK);
+    await finish(id);
+    expect(await isThereIn(60)).toBe(true);
+  });
+
+  it('goes when our team gives up', async () => {
+    const { id, drop, isThereIn } = await taken();
+    await drop(id);
+    expect(await isThereIn(1)).toBe(false);
+  });
+
+  it('goes when nobody has followed the request up', async () => {
+    const { isThereIn } = await taken();
+    expect(await isThereIn(30)).toBe(false);
   });
 });
 

@@ -152,8 +152,20 @@ model Member {
   profile        Profile?
   roles          RoleGrant[]
   extras         ExtraAllowance[]
+  departure      Departure?
 
   @@map("member")
+}
+
+/// A member has asked to be deleted. Until that day they can change their mind, and the row goes.
+model Departure {
+  memberId String   @id @map("member_id") @db.Uuid
+  dueAt    DateTime @map("due_at") @db.Timestamptz(3)
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([dueAt])
+  @@map("departure")
 }
 
 /// What a member has told us about themselves. Without it they may do no more than a visitor.
@@ -201,7 +213,7 @@ model ConsentSlip {
   @@map("consent_slip")
 }
 
-/// Somebody has agreed to something. It says nothing about who they are, and it stays as it is for good.
+/// Somebody has agreed to something. It says nothing about who they are, and nobody ever changes it.
 model Consent {
   id          String         @id @db.Uuid
   /// Stays when the account goes, and leads to nobody then.
@@ -234,8 +246,9 @@ model ConsentWithdrawal {
   /// Who of the team has heard it on the telephone.
   takenBy     String?       @map("taken_by") @db.Uuid
 
-  consent Consent @relation(fields: [consentId], references: [id], onDelete: Restrict)
+  consent Consent @relation(fields: [consentId], references: [id], onDelete: Cascade)
 
+  @@index([withdrawnAt])
   @@map("consent_withdrawal")
 }
 
@@ -600,6 +613,10 @@ enum AccountNoticeKind {
   codes_missed
   passkey_added
   passkey_removed
+  /// They have asked to be deleted.
+  leaving
+  /// They have changed their mind.
+  staying
 
   @@map("account_notice_kind")
 }
@@ -671,6 +688,8 @@ enum WithdrawalWay {
   account
   code
   telephone
+  /// Their account has been deleted.
+  leaving
 
   @@map("withdrawal_way")
 }

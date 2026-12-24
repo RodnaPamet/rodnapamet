@@ -15,7 +15,9 @@ Many of the people in our recordings are old and will never have an account.
 
 - **What somebody agreed to is written once.** `consent` holds the purpose, the thing it is about, the version
   and language of the text, when, and how: a tap, a spoken "yes" in the recording, or a signature on paper.
-  Taking it back adds a row to `consent_withdrawal`. No role of the database may change or delete either.
+  Taking it back adds a row to `consent_withdrawal`. No role of the database may change
+  either. Both go five years after the consent has ended, and the database refuses it any earlier
+  ([ADR 0017](0017-leaving.md)).
 - **The texts are in `packages/core/messages`, and a version never changes.** A new wording is added behind the
   old one. A test holds a fingerprint of every version. A purpose without a text can not be agreed to: "being
   found" and "counting" get theirs with the steps that need them.
@@ -53,5 +55,3 @@ Many of the people in our recordings are old and will never have an account.
 - A store outside the database, such as the search index or a cache, does not hear of a deletion there. The
   first of them adds an event for it, with its own consumer.
 - **Open, before the first recording (5.6):** a lawyer reads the texts. Ivaylo names a telephone number.
-- **Open, 3.6:** how long the record stays after a consent has ended or its member has gone. Until then nothing
-  deletes it.

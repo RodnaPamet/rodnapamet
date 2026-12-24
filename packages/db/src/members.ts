@@ -1,4 +1,6 @@
+import { takeBackEverything } from './consents.ts';
 import type { SystemTransaction } from './database.ts';
+import { emit } from './events.ts';
 import { Prisma } from './generated/client.ts';
 
 /** With what somebody signs in. */
@@ -25,6 +27,33 @@ export async function holdMember(
     SELECT id, email, phone, phone_proved_at AS "phoneProvedAt" FROM member
     WHERE ${isMember(who)} LIMIT 1 FOR NO KEY UPDATE`;
   return held;
+}
+
+/**
+ * Deletes a held member and everything of theirs. Most of it hangs on the member and goes with them. What
+ * was only sent to their address or telephone has to be named here. The proof of what they agreed to
+ * stays for a while, under an id that no longer leads to anybody.
+ */
+export async function eraseMember(
+  tx: SystemTransaction,
+  member: HeldMember,
+  at: Date,
+): Promise<void> {
+  const { id, email, phone } = member;
+  await takeBackEverything(tx, member, at);
+  await tx.idempotencyKey.deleteMany({ where: { memberId: id } });
+  await tx.contactMessage.deleteMany({ where: { memberId: id } });
+  if (email !== null) {
+    await tx.contactMessage.deleteMany({ where: { email } });
+    await tx.addressProof.deleteMany({ where: { email } });
+    await tx.identityCode.deleteMany({ where: { email } });
+  }
+  if (phone !== null) {
+    await tx.phoneCode.deleteMany({ where: { phone } });
+    await tx.consentSlip.updateMany({ where: { phone }, data: { phone: null } });
+  }
+  await tx.member.delete({ where: { id } });
+  await emit(tx, { name: 'member.erased', about: id });
 }
 
 function isMember(who: { readonly id: string } | Contact): Prisma.Sql {

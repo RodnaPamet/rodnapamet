@@ -25,9 +25,13 @@ const HERE = {
   createdAt: '2026-03-01T10:00:00.000Z',
   lastUsedAt: '2026-05-24T10:00:00.000Z',
 };
-const NEW = { profile: null, sessions: [HERE] };
-const ANA = { profile: { name: 'Ана', grownUpOn: null }, sessions: [HERE] };
-const YOUNG = { profile: { name: 'Ана', grownUpOn: '2029-05-24' }, sessions: [HERE] };
+const NEW = { profile: null, sessions: [HERE], leavesAt: null };
+const ANA = { profile: { name: 'Ана', grownUpOn: null }, sessions: [HERE], leavesAt: null };
+const YOUNG = {
+  profile: { name: 'Ана', grownUpOn: '2029-05-24' },
+  sessions: [HERE],
+  leavesAt: null,
+};
 
 const answer = (status: number, body: object = {}) =>
   answers.mockResolvedValueOnce(Response.json(body, { status }));
@@ -174,6 +178,15 @@ describe('whoever has told us', () => {
     press('Затвори');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(answers).toHaveBeenCalledTimes(1);
+  });
+
+  it('is reminded that the profile goes, and where it can be kept', async () => {
+    answer(200, { ...ANA, leavesAt: '2026-06-07T22:30:00.000Z' });
+    show(<page.default />);
+    expect(await screen.findByText(/^На 8 юни 2026 г\. ще изтрием профила ти\./u)).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Данните ми' }).getAttribute('href')).toBe(
+      '/moyat-profil/danni',
+    );
   });
 
   it('learns what is closed before they are 18, and until when', async () => {

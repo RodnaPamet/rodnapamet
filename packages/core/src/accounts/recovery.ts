@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Refusal } from '@rodnapamet/contracts';
 import { emit, type Contact, type HeldMember, type SystemTransaction } from '@rodnapamet/db';
 import { RECOVERY_DAYS, RECOVERY_OPEN_DAYS } from '@rodnapamet/domain';
+import { keep } from './departure.ts';
 import { provedNumber, refuseReserved } from './former-contact.ts';
 import type { AccountTools } from './links.ts';
 import type { RECOVERY_NEWS } from './notices.ts';
@@ -159,6 +160,8 @@ export const finishRecovery = ({ id, by }: Act, { database, clock }: AccountTool
     await tx.passkey.deleteMany(theirs);
     await tx.outsideIdentity.deleteMany(theirs);
     await tx.contactCode.deleteMany(theirs);
+    // Whoever had the account may have wanted it to go.
+    await keep(tx, memberId, now);
     // From here on nobody takes the account back with an address that it had before.
     await tx.formerContact.deleteMany(theirs);
     await tx.accountRecovery.update({ where: { id }, data: { finishedAt: now, finishedBy: by } });

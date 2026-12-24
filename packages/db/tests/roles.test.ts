@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { VISITOR, type Member, type Role } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { standingNow } from '../src/index.ts';
-import { PLANTERS } from './planters.ts';
+import { nameOf, PLANTERS } from './planters.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
 
 const NOON = new Date('2027-03-01T10:00:00Z');
@@ -129,7 +129,7 @@ describe('a member', () => {
     await db.withSystem('Test', (tx) => tx.profile.createMany({ data: profile }));
     await db.withViewer(ana, (tx) => tx.profile.updateMany({ data: { name: 'Ани' } }));
     expect(await names(ana)).toEqual(['Ани']);
-    expect(await names(boris)).toEqual(['Ана']);
+    expect(await names(boris)).toEqual([nameOf(boris)]);
     const older = db.withViewer(ana, (tx) => tx.profile.updateMany({ data: { grownUpOn: null } }));
     await expect(older).rejects.toThrow('permission denied');
   });

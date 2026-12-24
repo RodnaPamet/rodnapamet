@@ -14,7 +14,7 @@ import { recordConsents } from '@rodnapamet/core/consent';
 import { receiveContactMessage } from '@rodnapamet/core/contact';
 import { openProviders } from '@rodnapamet/core/providers';
 import { memoryPost, memorySms, testProviders } from '@rodnapamet/core/testing';
-import { emit, type Contact, type DeliveredEvent } from '@rodnapamet/db';
+import { emit, takeBackConsent, type Contact, type DeliveredEvent } from '@rodnapamet/db';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { VISITOR } from '@rodnapamet/domain';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -65,6 +65,8 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'tell-of-recovery': async (db) => example(await recoveryNotice(db, { email: 'ana@example.org' })),
   'text-of-recovery': async (db) => example(await recoveryNotice(db, { phone: '+359881234567' })),
   'send-consent-slip': async (db) => example(await consentSlip(db)),
+  'note-erased-member': () => Promise.resolve(example(randomUUID())),
+  'note-ended-consent': async (db) => example(await endedConsent(db)),
 };
 
 async function consentSlip(database: TestDatabase) {
@@ -82,6 +84,18 @@ async function consentSlip(database: TestDatabase) {
     { ...testTools(), database },
   );
   return slipId;
+}
+
+async function endedConsent(database: TestDatabase) {
+  const slipId = await consentSlip(database);
+  const { id: consentId } = await database.withSystem('Look for the consent', (tx) =>
+    tx.consent.findFirstOrThrow({ where: { slipId } }),
+  );
+  const at = testTools().clock.now();
+  await database.withSystem('Prepare a test', (tx) =>
+    takeBackConsent(tx, { consentId, at, way: 'code' }),
+  );
+  return consentId;
 }
 
 async function recoveryNotice(db: TestDatabase, contact: Contact) {

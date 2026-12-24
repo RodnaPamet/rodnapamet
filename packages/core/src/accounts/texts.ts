@@ -5,7 +5,7 @@ import en from '../../messages/en.json' with { type: 'json' };
 import type { Clock } from '../clock.ts';
 import { fill } from '../fill.ts';
 import type { Sms } from '../sms.ts';
-import { NOTICES } from './notices.ts';
+import { NOTICES, wordsOf } from './notices.ts';
 import { liveSince } from './phone-code.ts';
 import { codeFor, type Call } from './tokens.ts';
 
@@ -81,21 +81,26 @@ export async function textOfNewContact(
 }
 
 /** Tells members who have only a telephone. The others get a letter, which can say more. */
-export async function textOfSecondStep(
+export async function textOfNotice(
   id: string,
   { database, sms, clock, teamMailbox }: TextTools,
 ): Promise<void> {
-  const notice = await database.withSystem('Read whose telephone hears of the second step', (tx) =>
-    tx.accountNotice.findUnique({
+  const reason = 'Read whose telephone hears of their account';
+  const news = await database.withSystem(reason, async (tx) => {
+    const notice = await tx.accountNotice.findUnique({
       where: { id, toldAt: null, member: { email: null } },
-      select: { kind: true, member: { select: { phone: true, language: true } } },
-    }),
-  );
-  if (!notice?.member.phone) return;
-  const { kind, member } = notice;
-  const text = fill(TEXTS[member.language][NOTICES[kind]], { team: teamMailbox });
-  await sms.send({ id: `${id}.text`, to: notice.member.phone, text });
-  await database.withSystem('Note that a telephone knows of the second step', (tx) =>
+      select: { kind: true, memberId: true, member: { select: { phone: true, language: true } } },
+    });
+    if (!notice?.member.phone) return undefined;
+    const words = await wordsOf(tx, notice);
+    const { kind, member } = notice;
+    return words && { kind, to: notice.member.phone, language: member.language, words };
+  });
+  if (!news) return;
+  const { kind, to, language, words } = news;
+  const text = fill(TEXTS[language][NOTICES[kind]], { ...words, team: teamMailbox });
+  await sms.send({ id: `${id}.text`, to, text });
+  await database.withSystem('Note that a telephone knows of their account', (tx) =>
     tx.accountNotice.updateMany({ where: { id }, data: { toldAt: clock.now() } }),
   );
 }

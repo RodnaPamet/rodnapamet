@@ -2,8 +2,14 @@ import { randomUUID } from 'node:crypto';
 import type { Member } from '@rodnapamet/domain';
 import type { TestDatabase } from './setup/database.ts';
 
+export const emailOf = ({ id }: Member) => `${id}@example.org`;
+export const nameOf = ({ id }: Member) => `Ана ${id}`;
+export const phoneOf = ({ id }: Member) =>
+  `+35988${String(Number.parseInt(id.slice(-5), 16)).padStart(7, '0')}`;
+
 /**
- * Puts a row that belongs to this member into each table. Rule R5 tries to reach these rows as
+ * Puts a row that belongs to this member into each table. The same rows can be there already, because
+ * some tables need another one first. Rule R5 tries to reach these rows as
  * somebody else, so a new table needs a planter here before its tests can pass.
  */
 export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Promise<unknown>> = {
@@ -17,7 +23,7 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
     await PLANTERS['outbox']?.(db, member);
     await db.admin.query(
       `INSERT INTO delivery (consumer, position, aggregate_id)
-       SELECT 'test', position, aggregate_id FROM outbox`,
+       SELECT 'test', position, aggregate_id FROM outbox ON CONFLICT DO NOTHING`,
     );
   },
   audit_log: (db, { id }) =>
@@ -31,17 +37,18 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
        VALUES ($1, 'k', 'x', now() + interval '1 day')`,
       [id],
     ),
-  contact_message: (db, { id }) =>
+  contact_message: (db, member) =>
     db.admin.query(
       `INSERT INTO contact_message (id, name, email, text, language, member_id)
-       VALUES ($1, 'Ана', 'ana@example.org', 'Здравейте!', 'bg', $2)`,
-      [randomUUID(), id],
+       VALUES ($1, $2, $3, 'Здравейте!', 'bg', $4)`,
+      [randomUUID(), nameOf(member), emailOf(member), member.id],
     ),
-  member: (db, { id }) =>
-    db.admin.query(`INSERT INTO member (id, email, language) VALUES ($1, $2, 'bg')`, [
-      id,
-      `${id}@example.org`,
-    ]),
+  member: (db, member) =>
+    db.admin.query(
+      `INSERT INTO member (id, email, phone, phone_proved_at, language)
+       VALUES ($1, $2, $3, now(), 'bg') ON CONFLICT DO NOTHING`,
+      [member.id, emailOf(member), phoneOf(member)],
+    ),
   password: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(
@@ -54,51 +61,51 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
     await db.admin.query(
       `INSERT INTO session (id, member_id, token_hash, kind, device, created_at, last_used_at,
          idle_seconds, expires_at, ends_at)
-       VALUES ($1, $2, sha256('token'), 'web', 'Firefox, Windows', now(), now(),
+       VALUES ($1, $2, sha256($3::text::bytea), 'web', 'Firefox, Windows', now(), now(),
          86400, now() + interval '1 day', now() + interval '1 week')`,
-      [randomUUID(), member.id],
+      [randomUUID(), member.id, `token of ${member.id}`],
     );
   },
-  address_proof: (db, { id }) =>
+  address_proof: (db, member) =>
     db.admin.query(
       `INSERT INTO address_proof (id, purpose, email, language)
        VALUES ($1, 'new_password', $2, 'bg')`,
-      [randomUUID(), `${id}@example.org`],
+      [randomUUID(), emailOf(member)],
     ),
-  phone_code: (db) =>
-    db.admin.query(
-      `INSERT INTO phone_code (id, phone, language) VALUES ($1, '+359881234567', 'bg')`,
-      [randomUUID()],
-    ),
+  phone_code: (db, member) =>
+    db.admin.query(`INSERT INTO phone_code (id, phone, language) VALUES ($1, $2, 'bg')`, [
+      randomUUID(),
+      phoneOf(member),
+    ]),
   outside_identity: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(
       `INSERT INTO outside_identity (provider, subject, member_id, created_at)
        VALUES ('google', $1, $2, now())`,
-      ['103547991597142817347', member.id],
+      [`subject of ${member.id}`, member.id],
     );
   },
   contact_code: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(
       `INSERT INTO contact_code (id, created_at, member_id, phone)
-       VALUES ($1, now(), $2, '+359881234567')`,
-      [randomUUID(), member.id],
+       VALUES ($1, now(), $2, $3)`,
+      [randomUUID(), member.id, phoneOf(member)],
     );
   },
   former_contact: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(
       `INSERT INTO former_contact (id, created_at, member_id, phone, changed, until)
-       VALUES ($1, now(), $2, '+359881234567', 'phone', now() + interval '1 week')`,
-      [randomUUID(), member.id],
+       VALUES ($1, now(), $2, $3, 'phone', now() + interval '1 week')`,
+      [randomUUID(), member.id, phoneOf(member)],
     );
   },
   authenticator: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(
       `INSERT INTO authenticator (member_id, secret, created_at, confirmed_at, last_step)
-       VALUES ($1, 'sealed', now(), now(), 1)`,
+       VALUES ($1, 'sealed', now(), now(), 1) ON CONFLICT DO NOTHING`,
       [member.id],
     );
   },
@@ -135,14 +142,21 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
     await PLANTERS['member']?.(db, member);
     await db.admin.query(
       `INSERT INTO account_recovery (id, member_id, email, opened_at, opened_by, opened_check)
-       VALUES ($1, $2, 'new@example.org', now(), $3, 'seen')`,
-      [randomUUID(), member.id, randomUUID()],
+       VALUES ($1, $2, $3, now(), $4, 'seen') ON CONFLICT DO NOTHING`,
+      [randomUUID(), member.id, `new-${emailOf(member)}`, randomUUID()],
     );
   },
   profile: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(
-      `INSERT INTO profile (member_id, name, grown_up_on) VALUES ($1, 'Ана', '2030-01-01')`,
+      `INSERT INTO profile (member_id, name, grown_up_on) VALUES ($1, $2, '2030-01-01')`,
+      [member.id, nameOf(member)],
+    );
+  },
+  departure: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO departure (member_id, due_at) VALUES ($1, now() + interval '14 days')`,
       [member.id],
     );
   },
@@ -165,26 +179,27 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
     await PLANTERS['account_recovery']?.(db, member);
     await db.admin.query(
       `INSERT INTO recovery_notice (id, created_at, recovery_id, kind, email)
-       SELECT $1, now(), id, 'claimed', 'old@example.org' FROM account_recovery WHERE member_id = $2`,
-      [randomUUID(), member.id],
+       SELECT $1, now(), id, 'claimed', $2 FROM account_recovery WHERE member_id = $3`,
+      [randomUUID(), `old-${emailOf(member)}`, member.id],
     );
   },
-  identity_code: (db, { id }) =>
+  identity_code: (db, member) =>
     db.admin.query(
       `INSERT INTO identity_code (id, created_at, provider, subject, email, language)
        VALUES ($1, now(), 'google', '103547991597142817347', $2, 'bg')`,
-      [randomUUID(), `${id}@example.org`],
+      [randomUUID(), emailOf(member)],
     ),
-  rate_limit: (db, { id }) =>
+  // The real name of a bucket is sealed, so that it leads to nobody.
+  rate_limit: (db) =>
     db.admin.query(
       `INSERT INTO rate_limit (bucket, used, resets_at) VALUES ($1, 1, now() + interval '1 day')`,
-      [id],
+      [randomUUID()],
     ),
-  consent_slip: (db) =>
+  consent_slip: (db, member) =>
     db.admin.query(
       `INSERT INTO consent_slip (id, created_at, code_hash, language, phone)
-       VALUES ($1, now(), sha256('012345678901'), 'bg', '+359881234567')`,
-      [randomUUID()],
+       VALUES ($1, now(), sha256($2::text::bytea), 'bg', $3)`,
+      [randomUUID(), `code of ${member.id}`, phoneOf(member)],
     ),
   consent: (db, { id }) =>
     db.admin.query(
@@ -196,13 +211,16 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
     await PLANTERS['consent']?.(db, member);
     await db.admin.query(
       `INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
-       SELECT id, now(), 'account' FROM consent`,
+       SELECT id, now(), 'account' FROM consent
+       WHERE member_id = $1 AND id NOT IN (SELECT consent_id FROM news_reader)`,
+      [member.id],
     );
   },
   news_reader: async (db, member) => {
     await PLANTERS['consent']?.(db, member);
     await db.admin.query(
-      `INSERT INTO news_reader (consent_id, email) SELECT id, 'reader@example.org' FROM consent`,
+      `INSERT INTO news_reader (consent_id, email) SELECT id, $1 FROM consent WHERE member_id = $2`,
+      [emailOf(member), member.id],
     );
   },
 };

@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { eraseDue } from '@rodnapamet/core/accounts';
 import type { Log } from '@rodnapamet/core/log';
 import type { Database, Delivery } from '@rodnapamet/db';
 import { whereItBroke, type Broken } from '@rodnapamet/domain';
@@ -118,6 +119,7 @@ export function startWorker({
   const running = Promise.all([
     repeat('spread', pauseMs, async () => (await deliveries.spread(wanted)) > 0),
     repeat('tidy', HOUR, () => deliveries.tidy().then(() => false)),
+    repeat('erase', HOUR, () => eraseDue({ database, clock: tools.clock })),
     ...Array.from({ length: hands }, () => repeat('take', pauseMs, takeOne)),
   ]);
 

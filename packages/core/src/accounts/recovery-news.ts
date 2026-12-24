@@ -1,5 +1,6 @@
 import { RECOVERY_DAYS } from '@rodnapamet/domain';
 import { fill } from '../fill.ts';
+import { dayIn } from './day.ts';
 import { LETTER_PAGES, write, type LetterTools } from './letters.ts';
 import { RECOVERY_NEWS } from './notices.ts';
 import { TEXTS, type TextTools } from './texts.ts';
@@ -43,19 +44,13 @@ async function newsFor(
   const day = new Date(from.getTime() + RECOVERY_DAYS * 86_400_000);
   const pages = LETTER_PAGES[language];
   const words = {
-    day: DAY_FORMATS[language].format(day),
+    day: dayIn(language, day),
     wait: String(RECOVERY_DAYS),
     home: siteUrl + pages.home,
     stop: `${siteUrl}${pages.stop}#${objectionToken(linkSecret, recovery)}`,
   };
   return { to, language, kind: RECOVERY_NEWS[kind], words };
 }
-
-const inBulgaria = { dateStyle: 'long', timeZone: 'Europe/Sofia' } as const;
-const DAY_FORMATS = {
-  bg: new Intl.DateTimeFormat('bg-BG', inBulgaria),
-  en: new Intl.DateTimeFormat('en-GB', inBulgaria),
-};
 
 const noteSent = (id: string, { database, clock }: LetterTools | TextTools) =>
   database.withSystem('Note that somebody knows of the recovery of an account', (tx) =>

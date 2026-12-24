@@ -1,11 +1,18 @@
 import type { SystemTransaction } from './database.ts';
+import { emit } from './events.ts';
 import { Prisma, type PrismaClient } from './generated/client.ts';
+import type { HeldMember } from './members.ts';
 import { DATA_HANDLING } from './personal-data.ts';
 
-/** How somebody has taken a consent back, and who of the team has heard it on the telephone. */
+/** How a consent has ended, and who of the team has heard it on the telephone. */
 export type TakenBack = { readonly consentId: string; readonly at: Date } & (
-  { readonly way: 'account' | 'code' } | { readonly way: 'telephone'; readonly takenBy: string }
+  | { readonly way: 'account' | 'code' | 'leaving' }
+  | { readonly way: 'telephone'; readonly takenBy: string }
 );
+
+interface Ended {
+  readonly id: string;
+}
 
 type RawSql = Pick<PrismaClient, '$queryRaw' | '$executeRaw'>;
 
@@ -24,7 +31,7 @@ const STORES = Object.entries(DATA_HANDLING).flatMap(([table, handling]) =>
  */
 export async function takeBackConsent(tx: SystemTransaction, what: TakenBack): Promise<number> {
   const raw = tx as unknown as RawSql;
-  const ended = await raw.$queryRaw<{ readonly id: string }[]>`
+  const ended = await raw.$queryRaw<Ended[]>`
     WITH asked AS (
       SELECT consent.*, coalesce(news_reader.email, member.email) AS address
       FROM consent
@@ -46,11 +53,35 @@ export async function takeBackConsent(tx: SystemTransaction, what: TakenBack): P
     WHERE consent.purpose = asked.purpose AND consent.thing_id IS NOT DISTINCT FROM asked.thing_id
     ON CONFLICT DO NOTHING
     RETURNING consent_id AS id`;
+  await forget(tx, ended);
+  return ended.length;
+}
+
+/** Takes back whatever a member has agreed to, because the account goes. Also news to their address. */
+export async function takeBackEverything(
+  tx: SystemTransaction,
+  { id, email }: HeldMember,
+  at: Date,
+): Promise<void> {
+  const ended = await (tx as unknown as RawSql).$queryRaw<Ended[]>`
+    INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
+    SELECT consent.id, ${at}, 'leaving' FROM consent
+      LEFT JOIN news_reader ON news_reader.consent_id = consent.id
+    WHERE (consent.member_id = ${id}::uuid OR news_reader.email = ${email})
+      AND NOT EXISTS (SELECT FROM consent_withdrawal WHERE consent_id = consent.id)
+    ON CONFLICT DO NOTHING
+    RETURNING consent_id AS id`;
+  await forget(tx, ended);
+}
+
+/** Removes what we keep because of these consents, and tells of their end. */
+async function forget(tx: SystemTransaction, ended: readonly Ended[]): Promise<void> {
   const ids = ended.map(({ id }) => id);
   for (const { table, consent } of STORES) {
-    await raw.$executeRaw`DELETE FROM ${table} WHERE ${consent} = ANY(${ids}::uuid[])`;
+    await (tx as unknown as RawSql).$executeRaw`
+      DELETE FROM ${table} WHERE ${consent} = ANY(${ids}::uuid[])`;
   }
-  return ids.length;
+  await emit(tx, ...ids.map((about) => ({ name: 'consent.withdrawn', about }) as const));
 }
 
 /**

@@ -12,6 +12,8 @@ export interface FileStore {
   readonly read: (key: string) => Promise<KeptFile | undefined>;
   /** Removes the file. It is no mistake if there is none, so that this can be tried again. */
   readonly remove: (key: string) => Promise<void>;
+  /** The keys of all files in a folder such as "originals", in no order that anybody may count on. */
+  readonly list: (folder: string) => AsyncIterable<string>;
 }
 
 export interface KeptFile {
@@ -30,6 +32,7 @@ export class FileExists extends Error {
 
 const PART = '[a-z0-9]+(?:-[a-z0-9]+)*';
 const KEY = new RegExp(`^${PART}(?:/${PART})+$`, 'u');
+const FOLDER = new RegExp(`^${PART}(?:/${PART})*$`, 'u');
 
 /**
  * Keys are made by our own code from words and ids, such as "originals/0197…". The name a file had
@@ -40,6 +43,14 @@ export function checkedKey(key: string): string {
     throw new Error('A key is made of small letters, digits, "-" and at least one "/".');
   }
   return key;
+}
+
+/** The beginning of all keys in a folder. Without the slash "gone" would also find "gone-again/…". */
+export function checkedFolder(folder: string): string {
+  if (!FOLDER.test(folder)) {
+    throw new Error('A folder is made of small letters, digits, "-" and "/" between them.');
+  }
+  return `${folder}/`;
 }
 
 /** A type in a form that can be sent to a browser as it is. */

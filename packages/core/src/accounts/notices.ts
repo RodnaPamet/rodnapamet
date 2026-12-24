@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { emit, type SystemTransaction } from '@rodnapamet/db';
+import { dayIn, type Language } from './day.ts';
 
 /** Of what members hear, and how the letter and the text message about it are called in messages/. */
 export const NOTICES = {
@@ -10,6 +11,8 @@ export const NOTICES = {
   codes_missed: 'codesMissed',
   passkey_added: 'passkeyAdded',
   passkey_removed: 'passkeyRemoved',
+  leaving: 'leaving',
+  staying: 'staying',
 } as const;
 
 /** What is heard of a recovery, by the member and by whoever asks for the account. */
@@ -31,4 +34,18 @@ export async function notify(
   const id = randomUUID();
   await tx.accountNotice.create({ data: { id, memberId, kind, createdAt: now } });
   await emit(tx, { name: 'account_notice.added', about: id });
+}
+
+interface Notice {
+  readonly kind: keyof typeof NOTICES;
+  readonly memberId: string;
+  readonly member: { readonly language: Language };
+}
+
+/** What stands in what a member hears, as it is now. Nothing if it is no longer true. */
+export async function wordsOf(tx: SystemTransaction, { kind, memberId, member }: Notice) {
+  const left = String(await tx.recoveryCode.count({ where: { memberId } }));
+  if (kind !== 'leaving') return { left };
+  const departure = await tx.departure.findUnique({ where: { memberId } });
+  return departure ? { left, day: dayIn(member.language, departure.dueAt) } : undefined;
 }

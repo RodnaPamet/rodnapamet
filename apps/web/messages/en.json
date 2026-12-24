@@ -201,7 +201,7 @@
     "only": "The site collects personal data only if you write to us, ask for our news or make a profile.",
     "contact": "From the page \"<link>Write to us</link>\" we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering you (Article 6(1)(f) of the General Data Protection Regulation).",
     "account": "For your profile we keep what it needs to work. All of it is listed in \"<link>The data in your profile</link>\".",
-    "news": "To send you news without a profile we keep your e-mail address and your consent: with which text, in which language and when it was given. An address that you do not confirm is deleted within two days. You can <link>take the consent back</link> at any time with the code from our letter. Of the code we keep only a fingerprint. Within one hour after that we delete the address, and only the record remains that the consent was given and when it was taken back. The legal basis is your consent (Article 6(1)(a) of the Regulation), and for the record our duty to prove it (Article 7(1)).",
+    "news": "To send you news without a profile we keep your e-mail address and your consent: with which text, in which language and when it was given. An address that you do not confirm is deleted within two days. You can <link>take the consent back</link> at any time with the code from our letter. Of the code we keep only a fingerprint. Within one hour after that we delete the address, and only the record remains that the consent was given and when it was taken back. After {years} years we delete that too. The legal basis is your consent (Article 6(1)(a) of the Regulation), and for the record our duty to prove it (Article 7(1)).",
     "counting": "Because of abuse, we count the messages and the attempts to sign in from each network address, e-mail and telephone number. For two days at most we keep only a code that tells nothing without our key.",
     "cookies": "The site does not track visitors. It sets two cookies, and only when you sign in. Without the first it could not recognise you. The second remembers for a year that somebody has signed in from here, so that a stranger who guesses your password does not get in your way. Whether you chose large text and whether you are signed in is also noted by your browser, only for itself.",
     "network": "The server receives the network address of your device, as with any other site.",
@@ -229,8 +229,13 @@
     "consents": {
       "title": "Consent",
       "given": "When you agree to something, for example that we send you news, we keep what it is for, which text you agreed to and in which language, and when and how you did it.",
-      "takenBack": "You can take it back at any time. Within one hour at most we delete everything that we keep only because of it. What stays is the record that you agreed and when you took it back, so that we can prove it.",
+      "takenBack": "You can take it back at any time. Within one hour at most we delete everything that we keep only because of it. What stays is the record that you agreed and when you took it back, so that we can prove it. After {years} years we delete that too.",
       "basis": "The legal basis is your consent (Article 6(1)(a) of the Regulation), and for the record it is our duty to prove it (Article 7(1))."
+    },
+    "leaving": {
+      "title": "Deletion",
+      "how": "You can delete your profile from \"<link>My data</link>\". We wait {days} days, in case you change your mind or somebody else asked for it, and then delete everything listed here.",
+      "stays": "Without your name, the records of your consents stay, and the number of the profile with the day on which it was deleted. If we ever have to bring the site back from a backup, that number lets us delete your profile again. This is how we meet our duty that what is deleted stays deleted (Article 17 of the Regulation)."
     },
     "rights": "Your rights, and who is responsible for the site, are in \"<link>Personal data</link>\"."
   },
@@ -402,7 +407,8 @@
       "endOthers": "Sign out on all other devices",
       "signOut": "Sign out",
       "ended": "Done. You are no longer signed in there."
-    }
+    },
+    "leaving": "On {day} we will delete your profile. In \"My data\" you can keep it."
   },
   "ways": {
     "title": "Ways to sign in",
@@ -526,6 +532,20 @@
       "failed": "That did not work. See whether your <profile>profile</profile> has a name and a date of birth, and try again.",
       "link": "Your consents and news by e-mail"
     }
+  },
+  "ownData": {
+    "title": "My data",
+    "about": "What we keep about you is in \"<link>The data in your profile</link>\".",
+    "loading": "Opening your profile…",
+    "notLoaded": "We could not open your profile.",
+    "leaveTitle": "Deleting your profile",
+    "leaveAbout": "You can delete your profile whenever you like. We wait {days} days, in case you change your mind, and then delete everything that we know about you. Only the records of your consents stay, without your name.",
+    "leave": "Delete my profile",
+    "leaveHow": "We will delete your profile and everything in it in {days} days. Until then you sign in as before and can change your mind. After that nobody can bring it back.",
+    "leaving": "On {day} we will delete your profile and everything in it.",
+    "stay": "Keep my profile",
+    "sending": "Saving…",
+    "stays": "Done. Your profile stays."
   },
   "notFound": {
     "title": "There is no such page",
