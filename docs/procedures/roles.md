@@ -3,9 +3,6 @@
 What each role may do stands in [access.md](../access.md). This page is for our team and for whoever looks
 after the server. Why it works this way is in [ADR 0013](../adr/0013-roles.md).
 
-**No role counts yet**, because nobody can fill in the age in their profile. That form is the next part of
-step 3.3.
-
 ## The first admin
 
 There is nobody yet who could give this role, so it is given on the server.

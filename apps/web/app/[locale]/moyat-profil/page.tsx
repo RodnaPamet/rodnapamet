@@ -1,10 +1,17 @@
-import { endSession, listSessions, signOut } from '@rodnapamet/contracts';
+import {
+  ACCOUNT_LIMITS,
+  changeName,
+  endSession,
+  getProfile,
+  listSessions,
+  signOut,
+} from '@rodnapamet/contracts';
 import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Devices } from '../../../src/accounts/Devices.tsx';
 import { MemberShell } from '../../../src/accounts/MemberShell.tsx';
+import { Profile } from '../../../src/accounts/Profile.tsx';
 import { OUR_EMAIL } from '../../../src/contact/our-email.ts';
 import { addressesFor, addressOf } from '../../../src/shell/places.ts';
 
@@ -22,7 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The same page for everybody: what belongs to one person comes from the API, in their browser. */
 export default function Page() {
   const t = useTranslations('profile');
-  const text = useTranslations('profile.devices');
+  const about = useTranslations('profile.about');
+  const device = useTranslations('profile.devices');
   const locale = useLocale();
   const ways = addressOf('/moyat-profil/vhod', locale);
   return (
@@ -34,29 +42,66 @@ export default function Page() {
         <noscript>
           <Alert>{t('noScript', { email: OUR_EMAIL })}</Alert>
         </noscript>
-        <Devices
-          paths={{ all: listSessions.path, one: endSession.path, current: signOut.path }}
+        <Profile
+          paths={{ profile: getProfile.path, name: changeName.path }}
           home={addressOf('/', locale)}
           language={locale}
+          longest={ACCOUNT_LIMITS.name}
           texts={{
-            loading: text('loading'),
-            notLoaded: text('notLoaded'),
-            again: text('again'),
-            notYou: text('notYou'),
-            signIn: text('signIn'),
-            unknown: text('unknown'),
-            current: text('current'),
-            lastUsed: text('lastUsed'),
-            end: text('end'),
-            endOthers: text('endOthers'),
-            signOut: text('signOut'),
-            ended: text('ended'),
-            failed: text('failed'),
+            loading: t('loading'),
+            notLoaded: t('notLoaded'),
+            again: t('again'),
+            notYou: t('notYou'),
+            signIn: t('signIn'),
+            hello: t('hello', { name: '{name}' }),
+            changeName: t('changeName'),
+            close: t('close'),
+            nameChanged: t('nameChanged'),
+            young: t('young', { day: '{day}', email: OUR_EMAIL }),
+            tooYoung: t('tooYoung', { email: OUR_EMAIL }),
+          }}
+          form={{
+            title: about('title'),
+            name: about('name'),
+            nameHint: about('nameHint'),
+            submit: about('submit'),
+            sending: about('sending'),
+            failed: t('failed'),
+            wrong: {
+              name: about('wrong.name'),
+              bornOn: about('wrong.bornOn'),
+              egn: about('wrong.egn'),
+            },
+          }}
+          birthday={{
+            texts: {
+              label: about('birthday'),
+              day: about('day'),
+              month: about('month'),
+              year: about('year'),
+            },
+            hint: about('birthdayHint'),
+          }}
+          devices={{
+            paths: { all: listSessions.path, one: endSession.path, current: signOut.path },
+            texts: {
+              unknown: device('unknown'),
+              current: device('current'),
+              lastUsed: device('lastUsed'),
+              end: device('end'),
+              endOthers: device('endOthers'),
+              signOut: device('signOut'),
+              ended: device('ended'),
+              failed: t('failed'),
+            },
+            children: (
+              <Lead>{device.rich('about', { ways: (words) => <a href={ways}>{words}</a> })}</Lead>
+            ),
           }}
         >
           <Lead strong>{t('welcome')}</Lead>
-          <Lead>{t.rich('about', { ways: (words) => <a href={ways}>{words}</a> })}</Lead>
-        </Devices>
+          <Lead>{about('why')}</Lead>
+        </Profile>
       </Parchment>
       <Stripe tone="red" />
     </MemberShell>

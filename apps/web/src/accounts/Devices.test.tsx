@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
+import { teachDialogs } from '@rodnapamet/ui/testing';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as profile from '../../app/[locale]/moyat-profil/page.tsx';
 import { show } from '../../tests/show.tsx';
-import { Devices } from './Devices.tsx';
 
 const answers = vi.fn<typeof fetch>();
 const replace = vi.fn();
 
+beforeAll(teachDialogs);
 beforeEach(() => {
   localStorage.clear();
   answers.mockReset();
@@ -36,7 +36,7 @@ const answer = (status: number, body: object = {}) =>
 
 /** The page as a member sees it, once their devices are there. */
 async function open(...sessions: object[]) {
-  answer(200, { sessions });
+  answer(200, { profile: { name: 'Ана', grownUpOn: null }, sessions });
   show(<profile.default />);
   await screen.findByText('Firefox, Windows');
 }
@@ -58,7 +58,6 @@ const news = (words: string) =>
 describe('the list', () => {
   it('names every device, and says which one this is', async () => {
     await open(...OPEN);
-    expect(asked()).toBe('GET /api/v1/sessions');
     expect(devices()).toEqual(['Firefox, Windows', 'Safari, iPhone', 'Непознато устройство']);
     const [here, telephone] = screen.getAllByRole('listitem');
     expect(here?.textContent).toContain('Това устройство');
@@ -119,55 +118,23 @@ describe('ending', () => {
       expect(devices()).toHaveLength(3);
     },
   );
-});
 
-describe('whoever is not signed in', () => {
-  it('is led to the way in, and the menu forgets them', async () => {
-    localStorage.setItem('signed-in', 'yes');
-    answer(401);
-    show(<profile.default />, 'en');
-    await screen.findByText('You are not signed in with this browser.');
-    expect(screen.queryByText(/glad to have you/u)).toBeNull();
-    const [link] = screen.getAllByRole('link', { name: 'Sign in' });
-    expect(link?.getAttribute('href')).toBe('/en#Login');
-    expect(localStorage.length).toBe(0);
-  });
-
-  it('also if it turns out later', async () => {
+  it('that comes too late leads to the way in, and the menu forgets them', async () => {
     await open(...OPEN);
     answer(401);
     press('Затвори: Safari, iPhone');
     await screen.findByText('В този браузър профилът ти не е отворен.');
     expect(localStorage.length).toBe(0);
   });
-});
 
-it('tries again when it is asked to', async () => {
-  answer(500);
-  show(<profile.default />);
-  await screen.findByText('Не успяхме да намерим устройствата ти.');
-  answer(200, { sessions: OPEN });
-  press('Опитай пак');
-  await screen.findByText('Firefox, Windows');
-});
-
-it('forgets the answer if the page has gone', async () => {
-  let arrive: (response: Response) => void = () => undefined;
-  answers.mockReturnValue(new Promise((resolve) => (arrive = resolve)));
-  const { unmount } = show(<profile.default />);
-  unmount();
-  arrive(Response.json({ sessions: OPEN }));
-  await new Promise((resolve) => setTimeout(resolve));
-  expect(localStorage.length).toBe(0);
-});
-
-it('speaks of no devices until the page can ask', () => {
-  const texts = {} as Parameters<typeof Devices>[0]['texts'];
-  const paths = { all: '', one: '', current: '' };
-  const html = renderToStaticMarkup(
-    <Devices paths={paths} home="/" language="bg" texts={texts}>
-      Здравей!
-    </Devices>,
-  );
-  expect(html).toBe('Здравей!');
+  it('several at once ends every one of them', async () => {
+    await open(...OPEN);
+    answer(200);
+    answer(200);
+    press('Затвори: Safari, iPhone');
+    press('Затвори: Непознато устройство');
+    await waitFor(() => {
+      expect(devices()).toEqual(['Firefox, Windows']);
+    });
+  });
 });

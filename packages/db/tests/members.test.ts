@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { holdMember } from '../src/index.ts';
-import { testDatabase } from './setup/database.ts';
+import { PLANTERS } from './planters.ts';
+import { newMember, testDatabase } from './setup/database.ts';
 
 const NUMBER = '+359881234567';
 
@@ -52,5 +53,29 @@ describe('holding a member', () => {
 
     expect(await Promise.all(later)).toEqual([{ ...member, phone: null }, undefined]);
     expect(order).toEqual(['first', 'another', 'another']);
+  });
+});
+
+describe('deleting a member', () => {
+  const left = async (planted: string) => {
+    const db = await testDatabase();
+    const member = newMember();
+    await PLANTERS[planted]?.(db, member);
+    const { count } = await db.withSystem('Test', (tx) =>
+      tx.member.deleteMany({ where: { id: member.id } }),
+    );
+    const { rows } = await db.admin.query(`SELECT FROM ${planted}`);
+    return { deleted: count, left: rows.length };
+  };
+
+  it.each(['session', 'password', 'passkey', 'account_notice'])(
+    'takes their %s with them',
+    async (table) => {
+      expect(await left(table)).toEqual({ deleted: 1, left: 0 });
+    },
+  );
+
+  it('is impossible once they have a profile, whatever our code asks for', async () => {
+    expect(await left('profile')).toEqual({ deleted: 0, left: 1 });
   });
 });

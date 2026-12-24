@@ -1,4 +1,4 @@
-import { MOST_SESSIONS, PASSWORD_LENGTH } from '@rodnapamet/domain';
+import { PASSWORD_LENGTH } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract, nextPage } from './contract.ts';
 import {
@@ -7,6 +7,7 @@ import {
   line,
   mobileNumber,
   newPassword,
+  openSessions,
   provider,
   shortCode,
   visitState,
@@ -175,22 +176,7 @@ export const listSessions = defineContract({
   method: 'GET',
   path: '/api/v1/sessions',
   summary: 'The devices on which you are signed in, the one used last first',
-  response: z.object({
-    sessions: z
-      .array(
-        z.object({
-          id,
-          kind: z.enum(['web', 'app']),
-          /** Such as "Firefox, Windows". Empty if we do not know it. */
-          device: z.string(),
-          /** Whether it is the one that asks. */
-          isCurrent: z.boolean(),
-          createdAt: z.iso.datetime(),
-          lastUsedAt: z.iso.datetime(),
-        }),
-      )
-      .max(MOST_SESSIONS),
-  }),
+  response: z.object({ sessions: openSessions() }),
 });
 
 export const endSession = defineContract({

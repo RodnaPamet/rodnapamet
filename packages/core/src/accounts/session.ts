@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { Refusal } from '@rodnapamet/contracts';
-import type { Database, Recognised, SignedIn, SystemTransaction } from '@rodnapamet/db';
+import { Refusal, type OpenSession } from '@rodnapamet/contracts';
+import type {
+  Database,
+  Recognised,
+  SignedIn,
+  SystemTransaction,
+  ViewerTransaction,
+} from '@rodnapamet/db';
 import { MOST_SESSIONS, SESSION_DAYS, type Member, type SessionKind } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
 import { hashOfToken, newSessionToken } from './tokens.ts';
@@ -76,15 +82,31 @@ export const recognise = (
 ): Promise<Recognised | undefined> => database.sessions.use(hashOfToken(token), clock.now());
 
 /** The devices on which a member is signed in, the one used last at the top. */
-export const sessionsOf = (member: Member, { database, clock }: SessionTools) =>
-  database.withViewer(member, (tx) =>
-    tx.session.findMany({
-      where: { expiresAt: { gt: clock.now() } },
-      orderBy: { lastUsedAt: 'desc' },
-      take: MOST_SESSIONS,
-      select: { id: true, kind: true, device: true, createdAt: true, lastUsedAt: true },
-    }),
-  );
+export const sessionsOf = (
+  { member, session }: SignedIn,
+  { database, clock }: SessionTools,
+): Promise<OpenSession[]> =>
+  database.withViewer(member, (tx) => readSessions(tx, session, clock.now()));
+
+/** All that the viewer may see, which are their own. */
+export async function readSessions(
+  tx: ViewerTransaction,
+  current: string,
+  now: Date,
+): Promise<OpenSession[]> {
+  const sessions = await tx.session.findMany({
+    where: { expiresAt: { gt: now } },
+    orderBy: { lastUsedAt: 'desc' },
+    take: MOST_SESSIONS,
+    select: { id: true, kind: true, device: true, createdAt: true, lastUsedAt: true },
+  });
+  return sessions.map(({ createdAt, lastUsedAt, ...each }) => ({
+    ...each,
+    isCurrent: each.id === current,
+    createdAt: createdAt.toISOString(),
+    lastUsedAt: lastUsedAt.toISOString(),
+  }));
+}
 
 /** Signs one device out. Only the member's own can be ended: see the policy of the table. */
 export async function endSession(member: Member, id: string, tools: SessionTools): Promise<void> {

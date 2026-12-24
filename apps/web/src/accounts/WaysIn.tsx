@@ -140,7 +140,7 @@ export function WaysIn({ children }: { readonly children: ReactNode }) {
                 turnOn: t('secondStep.turnOn.button'),
                 sending: account('sending'),
                 gone: t('secondStep.turnOn.gone'),
-                failed: shared('devices.failed'),
+                failed: shared('failed'),
               },
             },
             codes: {
@@ -153,9 +153,9 @@ export function WaysIn({ children }: { readonly children: ReactNode }) {
         texts={{
           loading: t('loading'),
           notLoaded: t('notLoaded'),
-          again: shared('devices.again'),
-          notYou: shared('devices.notYou'),
-          signIn: shared('devices.signIn'),
+          again: shared('again'),
+          notYou: shared('notYou'),
+          signIn: shared('signIn'),
           none: t('none'),
           chosen: t('chosen'),
           needsEmail: t('needsEmail'),
@@ -168,7 +168,7 @@ export function WaysIn({ children }: { readonly children: ReactNode }) {
           close: t('close'),
           signInAgain: t('signInAgain'),
           signInAgainHow: t('signInAgainHow', { minutes: FRESH_MINUTES }),
-          failed: shared('devices.failed'),
+          failed: shared('failed'),
         }}
       >
         {children}

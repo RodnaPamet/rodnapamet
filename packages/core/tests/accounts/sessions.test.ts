@@ -1,4 +1,4 @@
-import type { Member } from '@rodnapamet/domain';
+import type { SignedIn } from '@rodnapamet/db';
 import { describe, expect, it } from 'vitest';
 import { endOtherSessions, endSession, sessionsOf, signOut } from '../../src/accounts/index.ts';
 import { accounts, BROWSER, DAY, PHONE } from './tools.ts';
@@ -14,36 +14,39 @@ async function twoDevices() {
   return { ...all, browser, phone, ...signedIn };
 }
 
-const devices = async ({ tools }: Awaited<ReturnType<typeof accounts>>, member: Member) =>
-  (await sessionsOf(member, tools)).map(({ device }) => device);
+const devices = async ({ tools }: Awaited<ReturnType<typeof accounts>>, signedIn: SignedIn) =>
+  (await sessionsOf(signedIn, tools)).map(({ device }) => device);
 
 describe('the list of devices', () => {
   it('begins with the one that was used last', async () => {
     const all = await twoDevices();
-    const { tools, clock, member, session } = all;
+    const { tools, clock, session } = all;
 
-    expect(await devices(all, member)).toEqual([PHONE.name, BROWSER.name]);
-    expect((await sessionsOf(member, tools))[0]).toEqual({
+    expect(await devices(all, all)).toEqual([PHONE.name, BROWSER.name]);
+    const [phone, browser] = await sessionsOf(all, tools);
+    expect(phone).toEqual({
       id: session,
       kind: 'app',
       device: PHONE.name,
-      createdAt: clock.now(),
-      lastUsedAt: clock.now(),
+      isCurrent: true,
+      createdAt: clock.now().toISOString(),
+      lastUsedAt: clock.now().toISOString(),
     });
+    expect(browser).toMatchObject({ kind: 'web', isCurrent: false });
   });
 
   it('has only those of the member', async () => {
     const all = await twoDevices();
     const other = await all.whoHas(await all.join('boris@example.org'));
 
-    expect(other && (await devices(all, other.member))).toEqual([BROWSER.name]);
+    expect(other && (await devices(all, other))).toEqual([BROWSER.name]);
   });
 
   it('leaves out those that are signed out by now', async () => {
     const all = await twoDevices();
     all.clock.advance(29 * DAY);
 
-    expect(await devices(all, all.member)).toEqual([PHONE.name]);
+    expect(await devices(all, all)).toEqual([PHONE.name]);
   });
 });
 

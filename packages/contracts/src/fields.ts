@@ -1,4 +1,10 @@
-import { bulgarianMobile, containsEgn, isEmailAddress, PASSWORD_LENGTH } from '@rodnapamet/domain';
+import {
+  bulgarianMobile,
+  containsEgn,
+  isEmailAddress,
+  MOST_SESSIONS,
+  PASSWORD_LENGTH,
+} from '@rodnapamet/domain';
 import { z } from 'zod';
 
 /** The longest that any mail server takes. */
@@ -10,6 +16,8 @@ export const ACCOUNT_LIMITS = {
   email: EMAIL_LENGTH,
   password: PASSWORD_LENGTH,
   phone: PHONE_LENGTH,
+  /** Of a member, as others see it. */
+  name: 100,
   /** Of the code that we send to a telephone. */
   code: 6,
 } as const;
@@ -58,3 +66,20 @@ export function visitOf(state: string) {
   const [where, tongue] = state.split('.');
   return { provider: provider().parse(where), language: language().parse(tongue) };
 }
+
+/** The devices on which a member is signed in, the one used last first. */
+export const openSessions = () =>
+  z
+    .array(
+      z.object({
+        id: z.uuid(),
+        kind: z.enum(['web', 'app']),
+        /** Such as "Firefox, Windows". Empty if we do not know it. */
+        device: z.string(),
+        /** Whether it is the one that asks. */
+        isCurrent: z.boolean(),
+        createdAt: z.iso.datetime(),
+        lastUsedAt: z.iso.datetime(),
+      }),
+    )
+    .max(MOST_SESSIONS);

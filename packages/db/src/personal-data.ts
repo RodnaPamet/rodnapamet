@@ -173,6 +173,14 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: "The name, and until they are 18 the day on which that is. We keep nobody's date of birth.",
   },
+  extra_allowance: {
+    personal: true,
+    member: 'member_id',
+    exported: true,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'Of what a member may have more than others, such as space for a large collection.',
+  },
   role_grant: {
     personal: true,
     member: 'member_id',

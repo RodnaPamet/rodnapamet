@@ -7,6 +7,7 @@ export {
   removeContact,
   wishForContact,
 } from './own-account.ts';
+export { changeName, fillInProfile, profileOf, type ProfileTools } from './own-profile.ts';
 export { confirmApp, removeApp, renewRecoveryCodes, startApp } from './own-second-step.ts';
 export { addPasskey, beginPasskey, removePasskey } from './own-passkeys.ts';
 export { askPasskey, signInWithPasskey, type PasskeyTools } from './passkey.ts';
