@@ -1,4 +1,4 @@
-import { generateKeyPairSync, randomBytes } from 'node:crypto';
+import { createPublicKey, generateKeyPairSync, randomBytes, type KeyObject } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { passkeySite, readMade, readShown } from '../../src/accounts/passkey-proof.ts';
 import { testPasskey, type Told } from '../../src/testing/index.ts';
@@ -11,6 +11,12 @@ const publicKeyOf = (made: { publicKey: string }) => bytes(made.publicKey);
 
 const WISH = { rp: { id: SITE.id, name: '' }, challenge: 'question' };
 const QUESTION = { rpId: SITE.id, challenge: 'question' };
+
+/** Only what a device would tell us of such a key. Nobody could sign with it. */
+const rsaKey = (bits: number) => {
+  const n = Buffer.alloc(bits / 8, 0xff).toString('base64url');
+  return createPublicKey({ format: 'jwk', key: { kty: 'RSA', n, e: 'AQAB' } });
+};
 
 /** What is wrong with a device or a page that should not get in. */
 const LIES: readonly (readonly [string, Partial<Told>])[] = [
@@ -87,14 +93,19 @@ describe('a new passkey', () => {
   });
 
   it('has a key that is strong enough', () => {
-    const withKeys = (keys: ReturnType<typeof generateKeyPairSync>) =>
-      readMade(testPasskey({ origin: SITE.origin, keys }).made(WISH), SITE);
+    const made = testPasskey({ origin: SITE.origin }).made(WISH);
+    const withKey = (key: KeyObject) => {
+      const publicKey = key.export({ type: 'spki', format: 'der' }).toString('base64url');
+      return readMade({ ...made, publicKey }, SITE);
+    };
 
-    expect(withKeys(generateKeyPairSync('ed25519'))).toBeDefined();
-    expect(withKeys(generateKeyPairSync('rsa', { modulusLength: 2048 }))).toBeDefined();
-    expect(withKeys(generateKeyPairSync('rsa', { modulusLength: 1024 }))).toBeUndefined();
-    expect(withKeys(generateKeyPairSync('ec', { namedCurve: 'secp256k1' }))).toBeUndefined();
-    expect(withKeys(generateKeyPairSync('x25519'))).toBeUndefined();
+    expect(withKey(generateKeyPairSync('ed25519').publicKey)).toBeDefined();
+    expect(withKey(rsaKey(2048))).toBeDefined();
+    expect(withKey(rsaKey(2040))).toBeUndefined();
+    expect(withKey(rsaKey(1024))).toBeUndefined();
+    const { publicKey } = generateKeyPairSync('ec', { namedCurve: 'secp256k1' });
+    expect(withKey(publicKey)).toBeUndefined();
+    expect(withKey(generateKeyPairSync('x25519').publicKey)).toBeUndefined();
   });
 });
 
