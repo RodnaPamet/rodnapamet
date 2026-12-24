@@ -1,0 +1,63 @@
+# The list of places
+
+`packages/db/data/places.json` has the regions, municipalities and settlements of Bulgaria. Before each new
+version it is brought into the database (`packages/db/src/places.ts`). Why it is made like this:
+[ADR 0024](adr/0024-the-list-of-places.md).
+
+|                | In the list | Comes from                                         |
+| -------------- | ----------- | -------------------------------------------------- |
+| Regions        | 28          | Statistical regions of the level NUTS 3            |
+| Municipalities | 265         | Local administrative units                         |
+| Settlements    | 5,257       | 5,256 of the register, and Каменар, merged in 2022 |
+
+The state of 31 December 2025: 257 towns, 4,997 villages and 2 monasteries.
+
+## Where it comes from
+
+From the National Statistical Institute, on its page
+[Files with spatial data](https://www.nsi.bg/nrnm/spatial-data-files):
+
+| File                    | Holds                             | What of it goes into our list                  |
+| ----------------------- | --------------------------------- | ---------------------------------------------- |
+| `SU_BG_NSI_NM_2025_1`   | A point for each settlement       | Name, Latin name, kind, municipality and point |
+| `SU_BG_NSI_LAU_2024_1`  | The borders of the municipalities | Their names. The borders only check the points |
+| `SU_BG_NSI_NUTS_2024_1` | The statistical regions           | The names of the regions                       |
+
+Their terms, from the description of each file: "Свободен достъп и ползване, при условие че се посочва
+източникът на информацията – НСИ." So whoever shows the list names the source: Национален статистически
+институт (НСИ).
+
+The register EKATTE itself ([download as JSON](https://www.nsi.bg/nrnm/ekatte/zip/download?files_type=json)) is
+there to compare with. Its terms do not allow a list made from it, so nothing of it goes into ours.
+
+## Bringing it up to date
+
+1. Download the newest version of the three map files and the register. Unpack the three `.gpkg` files and
+   `ek_atte.json`, `ek_obst.json` and `ek_obl.json` into an empty folder.
+2. Run `pnpm places <folder>`. It checks everything, shows what would change, and writes nothing.
+3. If it says that a settlement left the register, look up the decision of the state and write into
+   `tooling/places/src/ours.ts` what became of the place. The register names the decision.
+4. Read the difference. Then run `pnpm places <folder> --write` and open a pull request with the new file.
+
+The tool stops if:
+
+- the map files and the register do not have the same regions, municipalities and settlements;
+- a point lies outside the borders of its municipality, or outside Bulgaria;
+- two settlements have the same number or code, or something else breaks a rule of
+  `packages/domain/src/places/catalogue.ts`.
+
+## Compared with the list of the old app
+
+The app of 2021 has 5,257 entries. They are compared by name, kind and municipality, because the app gave some
+codes to more than one village:
+
+    node tooling/places/src/app-list-cli.ts <Mesta.json>
+
+| Entries | Result                                                                                              |
+| ------- | --------------------------------------------------------------------------------------------------- |
+| 5,248   | Clear                                                                                               |
+| 8       | Four pairs of the same name, kind and municipality: Бов, Лакатник, Орешец and Вълчовци              |
+| 1       | Стефан Стамболово in Полски Тръмбеш, named Градина by a decree of the president of 10 December 2025 |
+
+What was recorded for one of the four pairs is assigned by a person when the old recordings are brought over
+(step 5.11).
