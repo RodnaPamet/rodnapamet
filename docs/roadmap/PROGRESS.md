@@ -15,6 +15,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 1.8  | Storage, mail, settings | #5              |
 | 1.9  | Test bench              | #6, #7          |
 | 1.10 | Staging (part)          | #8, #19         |
+| 1H   | Hardening (part)        | #49             |
 | 2.1  | Tokens, fonts, textures | #1              |
 | 2.2  | Languages and spelling  | #1, #2          |
 | 2.3  | Core components (part)  | #2              |
@@ -35,9 +36,8 @@ One row per step that has a pull request. Status is not written here: read it fr
 
 What the steps marked "part" still need:
 
-- 1.9: The planted fault for R14 needs a pull request of its own, so it is part of 1H. Also for 1H: a check
-  of how old each locked package is. `minimumReleaseAge` works only while pnpm chooses versions, not for
-  a lock file that already names them.
+- 1H: The two gates that only GitHub can run still need a pull request with a planted fault each
+  ([1H.md](../hardening/1H.md#still-open)).
 - 1.10: Ivaylo makes the test site with the command in [deploy.md](../deploy.md). After the letter company is
   chosen it gets a worker and storage for files.
 - 2.3: the cookie dialog comes with the first thing that needs consent. Step 2.5 brought none.

@@ -26,12 +26,14 @@ pnpm test:mutation    plants small mistakes in packages/domain and counts those 
 pnpm speed            times the built site on the full database; docs/ci.md
 pnpm coverage:gate    compares the reports of the last test run with coverage-floors.json
 pnpm ratchets         the repository's own rules, one line each
+pnpm new-packages     refuses packages of a change that are too young or not from npm; docs/dependencies.md
 pnpm openapi          writes packages/contracts/openapi.json again after a contract changed
 pnpm access-table     writes the table in docs/access.md again after the rights of a role changed
 pnpm build            the site as visitors get it
 ```
 
-`coverage:gate` and `ratchets` compare with `origin/main`, so fetch it first.
+`coverage:gate`, `ratchets` and `new-packages` compare with `origin/main`, so fetch it first.
+[docs/start.md](docs/start.md) begins with an empty computer.
 
 ## Where things go
 
