@@ -1,0 +1,19 @@
+{
+  "name": "@rodnapamet/places",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run && node ../../tooling/coverage-gate/src/cli.ts stamp",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@rodnapamet/domain": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@vitest/coverage-istanbul": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

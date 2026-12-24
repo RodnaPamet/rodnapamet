@@ -476,6 +476,25 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(jsdom@31.3.0)(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1))
 
+  tooling/places:
+    dependencies:
+      '@rodnapamet/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      '@vitest/coverage-istanbul':
+        specifier: 'catalog:'
+        version: 5.1.2(vitest@5.1.2)
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.4(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(jsdom@31.3.0)(vite@8.4.4(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1))
+
   tooling/ratchets:
     dependencies:
       '@formatjs/icu-messageformat-parser':

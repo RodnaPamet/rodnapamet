@@ -4,3 +4,4 @@ coverage/
 .next/
 **/generated/
 docs/roadmap/ROADMAP.md
+packages/db/data/places.json
