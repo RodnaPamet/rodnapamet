@@ -50,6 +50,13 @@ describe('the command that imports the places', () => {
     expect(readFileSync(file, 'utf8')).toBe(written);
   });
 
+  it('stops, if there is a list that it cannot read, for every place would get a new id', async () => {
+    const folder = folderOf(smallWorld());
+    writeFileSync(file, '{ "validOn": ');
+    await expect(run('cli', folder, '--write')).rejects.toThrow(SyntaxError);
+    expect(readFileSync(file, 'utf8')).toBe('{ "validOn": ');
+  });
+
   it.each([[[]], [['one', 'two']]])('says how to use it, if called with %j', async (args) => {
     expect(await run('cli', ...args)).toMatchObject({
       code: 2,
