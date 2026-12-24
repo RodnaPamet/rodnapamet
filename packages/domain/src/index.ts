@@ -32,6 +32,8 @@ export {
   TAKE_BACK_DAYS,
   type SessionKind,
 } from './accounts/session.ts';
+export { isAboutThing, PURPOSES, type Purpose } from './consent/purposes.ts';
+export { readSlipCode, SLIP_DIGITS, writeSlipCode } from './consent/slip-code.ts';
 export { isEmailAddress } from './mail/address.ts';
 export { familyNameFor, patronymicOf, type Sex } from './names/forms.ts';
 export { isSameName } from './names/same.ts';

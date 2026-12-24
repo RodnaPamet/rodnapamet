@@ -180,4 +180,29 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       `INSERT INTO rate_limit (bucket, used, resets_at) VALUES ($1, 1, now() + interval '1 day')`,
       [id],
     ),
+  consent_slip: (db) =>
+    db.admin.query(
+      `INSERT INTO consent_slip (id, created_at, code_hash, language, phone)
+       VALUES ($1, now(), sha256('012345678901'), 'bg', '+359881234567')`,
+      [randomUUID()],
+    ),
+  consent: (db, { id }) =>
+    db.admin.query(
+      `INSERT INTO consent (id, member_id, purpose, text_version, language, way, given_at)
+       VALUES ($1, $2, 'news', 1, 'bg', 'tap', now())`,
+      [randomUUID(), id],
+    ),
+  consent_withdrawal: async (db, member) => {
+    await PLANTERS['consent']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
+       SELECT id, now(), 'account' FROM consent`,
+    );
+  },
+  news_reader: async (db, member) => {
+    await PLANTERS['consent']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO news_reader (consent_id, email) SELECT id, 'reader@example.org' FROM consent`,
+    );
+  },
 };

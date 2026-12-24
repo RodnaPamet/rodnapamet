@@ -31,6 +31,17 @@ export {
 } from './accounts.ts';
 export { API } from './api.ts';
 export { createClient, type Client, type ClientOptions } from './client.ts';
+export {
+  giveConsent,
+  listConsents,
+  openSlip,
+  takeBackConsent,
+  takeBackWithSlip,
+  type NewConsent,
+  type OpenedSlip,
+  type SlipWithdrawal,
+  type StandingConsent,
+} from './consents.ts';
 export { CONTACT_LIMITS, sendContactMessage, type ContactMessage } from './contact.ts';
 export {
   defineContract,

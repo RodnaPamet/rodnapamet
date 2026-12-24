@@ -13,6 +13,7 @@ export const PAGES = {
   contact: { bg: '/pishi-ni', en: '/en/write-to-us' },
   supporters: { bg: '/saratnitsi', en: '/en/companions' },
   privacy: { bg: '/lichni-danni', en: '/en/privacy' },
+  'profile-data': { bg: '/lichni-danni/profil', en: '/en/privacy/profile' },
   phone: { bg: '/vhod-s-telefon', en: '/en/sign-in-by-phone' },
   reminder: { bg: '/zabravena-tayna-duma', en: '/en/forgotten-password' },
   confirm: { bg: `/potvardi-adresa${LINK}`, en: `/en/confirm-address${LINK}` },

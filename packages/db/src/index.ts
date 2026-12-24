@@ -1,3 +1,4 @@
+export { takeBackConsent, type TakenBack } from './consents.ts';
 export {
   openDatabase,
   type Database,

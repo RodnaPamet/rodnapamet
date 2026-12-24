@@ -1,4 +1,3 @@
-import { TAKE_BACK_DAYS } from '@rodnapamet/domain';
 import { Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
@@ -20,7 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default function Page() {
   const t = useTranslations('privacy');
-  const contact = addressOf('/pishi-ni', useLocale());
+  const locale = useLocale();
+  const contact = addressOf('/pishi-ni', locale);
+  const profile = addressOf('/lichni-danni/profil', locale);
   return (
     <Shell here={HERE}>
       <Stripe tone="red" level={1}>
@@ -29,8 +30,7 @@ export default function Page() {
       <Parchment>
         <Lead strong>{t('only')}</Lead>
         <Lead>{t.rich('contact', { link: (text) => <a href={contact}>{text}</a> })}</Lead>
-        <Lead>{t('account', { days: TAKE_BACK_DAYS })}</Lead>
-        <Lead>{t('devices')}</Lead>
+        <Lead>{t.rich('account', { link: (text) => <a href={profile}>{text}</a> })}</Lead>
         <Lead>{t('counting')}</Lead>
         <Lead>{t('cookies')}</Lead>
         <Lead>{t('network')}</Lead>

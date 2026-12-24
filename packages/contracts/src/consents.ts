@@ -1,0 +1,72 @@
+import { PURPOSES } from '@rodnapamet/domain';
+import { z } from 'zod';
+import { defineContract } from './contract.ts';
+import { language, slipCode } from './fields.ts';
+
+/*
+ * Somebody lets us do something that we may not do otherwise. Every purpose is asked for alone, and what
+ * somebody agrees to can be taken back as easily as it was given.
+ */
+
+const id = z.uuid();
+/** Which wording they have read. It grows by one whenever we have to ask in other words. */
+const textVersion = z.number().int().min(1).max(1000);
+
+const standing = z.object({
+  id,
+  purpose: z.enum(PURPOSES),
+  /** Word for word what they have agreed to. */
+  text: z.string(),
+  language: language(),
+  /** By a tap on a page or in the app, aloud in a recording, or on paper. */
+  way: z.enum(['tap', 'spoken', 'signed']),
+  givenAt: z.iso.datetime(),
+});
+
+export const listConsents = defineContract({
+  method: 'GET',
+  path: '/api/v1/consents',
+  summary: 'To what you have agreed and have not taken back',
+  response: z.object({ consents: z.array(standing) }),
+});
+
+export const giveConsent = defineContract({
+  method: 'POST',
+  path: '/api/v1/consents',
+  summary: 'Agrees to something. Needs an e-mail address in your account, because news go there',
+  // You choose the id, so that the same request sent twice is one consent. We refuse "body.textVersion" if
+  // we ask in newer words by now. Then the page has to be opened again.
+  body: z.object({ id, purpose: z.enum(['news']), textVersion, language: language() }),
+  response: z.object({}),
+  status: 201,
+});
+
+export const takeBackConsent = defineContract({
+  method: 'DELETE',
+  path: '/api/v1/consents/{id}',
+  summary: 'Takes a consent back, and with it what we keep because of it',
+  params: z.object({ id }),
+  response: z.object({}),
+});
+
+export const openSlip = defineContract({
+  method: 'POST',
+  path: '/api/v1/consent-slips',
+  summary: 'What somebody without an account has agreed to, for whoever has the code on their slip',
+  // In the body, because addresses end up in logs and in the history of a browser.
+  body: z.object({ code: slipCode() }),
+  response: z.object({ language: language(), consents: z.array(standing) }),
+});
+
+export const takeBackWithSlip = defineContract({
+  method: 'POST',
+  path: '/api/v1/consent-slips/withdrawals',
+  summary: 'Takes a consent back with the code on a slip',
+  body: z.object({ code: slipCode(), consent: id }),
+  response: z.object({}),
+});
+
+export type StandingConsent = z.output<typeof standing>;
+export type NewConsent = z.output<typeof giveConsent.body>;
+export type OpenedSlip = z.output<typeof openSlip.response>;
+export type SlipWithdrawal = z.output<typeof takeBackWithSlip.body>;

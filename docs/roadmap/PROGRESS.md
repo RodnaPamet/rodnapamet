@@ -27,6 +27,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.2  | Safer sign-in           | #20, #24 to #29 |
 | 3.3  | Roles and rights        | #30 to #32      |
 | 3.4  | Who is seen             | #33             |
+| 3.5  | Consent (part)          | #34             |
 
 What the steps marked "part" still need:
 
@@ -38,6 +39,9 @@ What the steps marked "part" still need:
 - 2.3: the cookie dialog comes with the first thing that needs consent. Step 2.5 brought none.
 - 2.4: the e-mail sign-up for the app needs a list of addresses with consent, a letter that confirms it and a
   way to leave. Step 2.7 built only the form for messages.
+- 3.5, second part: news for people without an account, and the pages: the one that a slip names
+  (`SLIP_PAGES`), and one where members see what they have agreed to. Letters with news need a way out in one
+  click, and one letter for each address ([ADR 0016](../adr/0016-consent.md)).
 - 2H: VoiceOver, TalkBack and the keyboard, each tried by a person: [2H.md](../hardening/2H.md).
 - 3.1: the buttons for Google and Apple, once there are keys for both (`docs/settings.md`). The old form also
   asked for a name: that is now the first question of the page "Моят профил".
@@ -71,6 +75,11 @@ What later steps must not forget:
   ([visibility.md](../visibility.md)).
 - 3.7: what our team opens about a person beyond `redact()` needs a reason, and lists for the team go through
   `redact()` too.
+- 3.6: how long the record of a consent stays after it has ended, and what becomes of it when its member goes.
+- 3.7: our team takes a consent back for somebody who calls (`takeBackByTelephone`), and finds it without the
+  slip. The number to call has to be named.
+- 5.4, 5.6 and 7.3: the form for a photo or an interview calls `recordConsents`, shows or prints the slip, and
+  "Лични данни" then says what we keep about people without an account.
 - 3H: the leak crawler can use `syntheticTree()` for its families, and measures how long an answer about a
   hidden person takes.
 - 3.x and later: a page for members is the same for everybody and asks the API for what is personal

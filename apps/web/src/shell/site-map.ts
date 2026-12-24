@@ -17,6 +17,7 @@ export const PUBLIC_PLACES: readonly Place[] = [
   '/pishi-ni',
   '/saratnitsi',
   '/lichni-danni',
+  '/lichni-danni/profil',
   '/vhod-s-telefon',
   '/zabravena-tayna-duma',
   ...REGION_SLUGS.map(regionPage),

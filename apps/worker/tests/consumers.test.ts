@@ -10,6 +10,7 @@ import {
   wishForCode,
   wishForPassword,
 } from '@rodnapamet/core/accounts';
+import { recordConsents } from '@rodnapamet/core/consent';
 import { receiveContactMessage } from '@rodnapamet/core/contact';
 import { openProviders } from '@rodnapamet/core/providers';
 import { memoryPost, memorySms, testProviders } from '@rodnapamet/core/testing';
@@ -63,7 +64,25 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
     example(await accountNotice(db, await member(db, { phone: '+359881234567' }))),
   'tell-of-recovery': async (db) => example(await recoveryNotice(db, { email: 'ana@example.org' })),
   'text-of-recovery': async (db) => example(await recoveryNotice(db, { phone: '+359881234567' })),
+  'send-consent-slip': async (db) => example(await consentSlip(db)),
 };
+
+async function consentSlip(database: TestDatabase) {
+  const heardBy = { kind: 'member', id: await member(database) } as const;
+  const slipId = randomUUID();
+  const photo = {
+    id: randomUUID(),
+    purpose: 'photo',
+    thingId: randomUUID(),
+    textVersion: 1,
+  } as const;
+  await recordConsents(
+    heardBy,
+    { slipId, language: 'bg', way: 'signed', phone: '+359881234567', consents: [photo] },
+    { ...testTools(), database },
+  );
+  return slipId;
+}
 
 async function recoveryNotice(db: TestDatabase, contact: Contact) {
   const memberId = await member(db, contact);

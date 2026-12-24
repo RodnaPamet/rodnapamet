@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { hashPassword, hashTogether, isPassword, whichIs } from '../../src/accounts/hash.ts';
+import {
+  hashPassword,
+  hashSlipCode,
+  hashTogether,
+  isPassword,
+  whichIs,
+} from '../../src/accounts/hash.ts';
 
 const PASSWORD = 'три синджира роби';
 
@@ -68,4 +74,10 @@ describe('words that belong together', () => {
   it('are not found where there are none', async () => {
     expect(await whichIs('ABCE-HKMP', [])).toBeUndefined();
   });
+});
+
+it('finds the code on a slip of paper also in years: this hash never changes', async () => {
+  expect((await hashSlipCode('123456789012')).toString('hex')).toBe(
+    'd981a93c9822fa564225de4c80776e54b6fa13f8cb1bbb5f770024aa62f3a4b4',
+  );
 });

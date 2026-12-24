@@ -4,6 +4,7 @@
   "contact": { "address": "/pishi-ni", "perSecond": 1, "limit": 100 },
   "supporters": { "address": "/saratnitsi", "perSecond": 1, "limit": 100 },
   "privacy": { "address": "/lichni-danni", "perSecond": 1, "limit": 100 },
+  "profile-data": { "address": "/lichni-danni/profil", "perSecond": 1, "limit": 100 },
   "phone": { "address": "/vhod-s-telefon", "perSecond": 1, "limit": 100 },
   "reminder": { "address": "/zabravena-tayna-duma", "perSecond": 1, "limit": 100 },
   "confirm": { "address": "/potvardi-adresa", "perSecond": 1, "limit": 100 },
