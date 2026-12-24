@@ -18,12 +18,12 @@ The same command helps when no admin is left who can sign in.
 
 ## Everybody else
 
-An admin gives and takes roles in the console. That page comes with step 3.7; until then only the first admin
-exists.
+An admin gives and takes roles on the page "За екипа": find the account by e-mail, telephone or number, and
+open "Смени ролите". The link to the page stands at the end of one's own profile.
 
 - **Moderators and admins** need the app first, as above. Without it the role cannot be given.
-- **A steward** is a steward of one settlement. For two settlements they get the role twice. From step 4.1 on
-  the console offers the settlements from the catalogue; before that nothing checks whether one exists.
+- **A steward** is a steward of one settlement. For two settlements they get the role twice. The page offers
+  this role from step 4.1 on, when there is a catalogue to choose the settlement from.
 - Nobody changes their own roles. That is also why there is always one admin left: the last one has nobody who
   could take the role from them.
 - The member hears of it each time, by letter or by text message, with the roles that they have now. Whoever

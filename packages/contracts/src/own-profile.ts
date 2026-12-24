@@ -1,3 +1,4 @@
+import { ROLES } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
 import { ACCOUNT_LIMITS, leavesAt, line, openSessions, suspension } from './fields.ts';
@@ -21,6 +22,8 @@ export const getProfile = defineContract({
     sessions: openSessions(),
     leavesAt: leavesAt(),
     suspension: suspension(),
+    /** The roles whose rights you have here and now. Those of our team need both steps when you sign in. */
+    roles: z.array(z.enum(ROLES)),
   }),
 });
 

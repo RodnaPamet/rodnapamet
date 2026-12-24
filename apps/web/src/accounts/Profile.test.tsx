@@ -25,7 +25,7 @@ const HERE = {
   createdAt: '2026-03-01T10:00:00.000Z',
   lastUsedAt: '2026-05-24T10:00:00.000Z',
 };
-const NEW = { profile: null, sessions: [HERE], leavesAt: null, suspension: null };
+const NEW = { profile: null, sessions: [HERE], leavesAt: null, suspension: null, roles: [] };
 const ANA = { ...NEW, profile: { name: 'Ана', grownUpOn: null } };
 const YOUNG = { ...NEW, profile: { name: 'Ана', grownUpOn: '2029-05-24' } };
 

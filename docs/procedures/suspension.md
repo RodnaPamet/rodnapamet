@@ -10,6 +10,12 @@ This page is for moderators and admins. Why it works this way is in
 2. Read what the member has sent so far. One mistake is not a habit.
 3. Do not decide about somebody you know. Leave it to another of the team.
 
+## How
+
+On the page "За екипа" find the account and choose "Спри профила". The same page opens it again. Open the data
+of the account only if you need them for this. An account of somebody of our team can only be suspended by an admin, and nobody suspends
+their own.
+
 ## The explanation
 
 The member reads every word of it, in a letter and in their profile. Write to them, not about them.

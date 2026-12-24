@@ -43,20 +43,26 @@ export function useSameId(): (words: object) => string {
   }, []);
 }
 
-const LINK = /^#(?<token>[\w-]{64})$/u;
+const LINK = /^[\w-]{64}$/u;
 
-function whenLinkChanges(listener: () => void) {
+function whenItChanges(listener: () => void) {
   window.addEventListener('hashchange', listener);
   return () => {
     window.removeEventListener('hashchange', listener);
   };
 }
 
-/** What the link of a letter carries behind the #, or nothing. Browsers send that part nowhere. */
-export function useLink(): string {
+/** What stands behind the # of the address, or nothing. Browsers send that part nowhere. */
+export function useBehindHash(): string {
   return useSyncExternalStore(
-    whenLinkChanges,
-    () => LINK.exec(location.hash)?.groups?.['token'] ?? '',
+    whenItChanges,
+    () => location.hash.slice(1),
     () => '',
   );
+}
+
+/** What the link of a letter carries, or nothing. */
+export function useLink(): string {
+  const words = useBehindHash();
+  return LINK.test(words) ? words : '';
 }

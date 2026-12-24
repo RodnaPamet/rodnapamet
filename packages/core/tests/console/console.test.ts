@@ -19,6 +19,7 @@ describe('finding an account', () => {
       roles: [],
       leavesAt: null,
       isSuspended: false,
+      isYou: false,
     };
     expect(await find(iva, { by: 'email', email: BOYAN })).toEqual(found);
     expect(await find(iva, { by: 'phone', phone: NUMBER })).toEqual(found);
@@ -34,6 +35,11 @@ describe('finding an account', () => {
     expect(await find(iva, { by: 'id', id: boyan.id })).toMatchObject({
       leavesAt: '2027-03-15T08:01:00.000Z',
     });
+  });
+
+  it('says when it is the account of whoever looks', async () => {
+    const { find, iva } = await team();
+    expect(await find(iva, { by: 'id', id: iva.id })).toMatchObject({ isYou: true });
   });
 
   it('is written down, also when nobody was there, but not for what somebody looked', async () => {

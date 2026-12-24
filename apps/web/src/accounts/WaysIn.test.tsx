@@ -20,7 +20,7 @@ beforeEach(() => {
   answers.mockReset();
   replace.mockReset();
   vi.stubGlobal('fetch', answers);
-  vi.stubGlobal('location', { replace });
+  vi.stubGlobal('location', { replace, hash: '' });
 });
 
 const answer = (status: number, body: object = {}) =>

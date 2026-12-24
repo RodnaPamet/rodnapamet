@@ -29,7 +29,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3.4  | Who is seen             | #33             |
 | 3.5  | Consent                 | #34, #35        |
 | 3.6  | Data requests           | #36 to #39      |
-| 3.7  | Team's console (part)   | #40, #41        |
+| 3.7  | Team's console (part)   | #40 to #42      |
 
 What the steps marked "part" still need:
 

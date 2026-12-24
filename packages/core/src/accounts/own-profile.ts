@@ -15,11 +15,11 @@ export interface ProfileTools {
   readonly clock: Clock;
 }
 
-/** What members have told us about themselves, and where their profile is open. */
+/** What members have told us about themselves, and where their profile is open. Their roles are read with the session. */
 export const profileOf = (
   { member, session }: SignedIn,
   { database, clock }: ProfileTools,
-): Promise<OwnProfile> =>
+): Promise<Omit<OwnProfile, 'roles'>> =>
   database.withViewer(member, async (tx) => {
     const now = clock.now();
     const kept = await tx.profile.findUnique({

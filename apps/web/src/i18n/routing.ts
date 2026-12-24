@@ -27,6 +27,8 @@ export const routing = defineRouting({
     '/moyat-profil/klyuchove': { bg: '/moyat-profil/klyuchove', en: '/my-profile/passkeys' },
     '/moyat-profil/saglasiya': { bg: '/moyat-profil/saglasiya', en: '/my-profile/consents' },
     '/moyat-profil/danni': { bg: '/moyat-profil/danni', en: '/my-profile/my-data' },
+    '/ekip': { bg: '/ekip', en: '/team' },
+    '/ekip/zapis': { bg: '/ekip/zapis', en: '/team/record' },
     '/oblast/[slug]': { bg: '/oblast/[slug]', en: '/region/[slug]' },
     '/obraztsi': { bg: '/obraztsi', en: '/patterns' },
     '/obraztsi/selo': { bg: '/obraztsi/selo', en: '/patterns/village' },
