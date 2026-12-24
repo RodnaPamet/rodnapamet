@@ -5,7 +5,8 @@ import { hold } from '../accounts/own-account.ts';
 import { hashSlipCode } from '../accounts/hash.ts';
 import { slipCodeFor } from '../accounts/tokens.ts';
 import { codeOf, type ConsentTools, type SlipTools } from './slip.ts';
-import { newestText, textOf } from './texts.ts';
+import { ofMember } from './take-back.ts';
+import { refuseOtherText, textOf, wrongText } from './texts.ts';
 
 /**
  * Writes down that a member agrees. Only what we ask today counts: with an older text they have agreed to
@@ -16,12 +17,12 @@ export async function agree(
   { id, purpose, textVersion, language }: NewConsent,
   { database, clock }: ConsentTools,
 ): Promise<void> {
-  if (textVersion !== newestText(purpose, language)?.version) throw wrongText();
+  refuseOtherText(purpose, language, textVersion);
   await database.withSystem('Write down what a member agrees to', async (tx) => {
     const { email } = await hold(tx, memberId);
     // News go to the address of the account, and this account has none.
     if (email === null) throw new Refusal('conflict');
-    const stands = { memberId, purpose, textVersion, withdrawal: null };
+    const stands = { ...ofMember(memberId, email), purpose, textVersion, withdrawal: null };
     if (await tx.consent.findFirst({ where: stands, select: { id: true } })) return;
     const given = { id, memberId, purpose, textVersion, language, way: 'tap' } as const;
     const { count } = await tx.consent.createMany({
@@ -94,5 +95,3 @@ async function slipOf(tx: SystemTransaction, id: string, takenBy: string) {
   if (!slip) throw new Refusal('conflict');
   return slip;
 }
-
-const wrongText = () => new Refusal('bad_request', { fields: ['body.textVersion'] });

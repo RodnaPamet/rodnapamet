@@ -5,6 +5,7 @@ import {
   ACCOUNT_LIMITS,
   emailAddress,
   language,
+  letterToken,
   line,
   mobileNumber,
   newPassword,
@@ -19,8 +20,6 @@ const done = z.object({});
 const id = z.uuid();
 /** One that somebody already has. Rules for new ones may change, and old ones must go on working. */
 const password = z.string().min(1).max(PASSWORD_LENGTH.max);
-/** From the link in a letter. It stands behind the # of the address, which browsers send nowhere. */
-const linkToken = z.string().regex(/^[\w-]{64}$/u);
 /** From Google or Apple. Only they know how it is made. */
 const visitCode = z.string().min(1).max(2000);
 /** What the telephone is called, for the list of devices. */
@@ -64,7 +63,7 @@ export const confirmSignUp = defineContract({
   method: 'POST',
   path: '/api/v1/sign-ups/confirmations',
   summary: 'Opens the account with the link from the letter and its password, and signs in',
-  body: z.object({ token: linkToken, password }),
+  body: z.object({ token: letterToken(), password }),
   response: done,
   status: 201,
 });
@@ -73,7 +72,7 @@ export const setNewPassword = defineContract({
   method: 'POST',
   path: '/api/v1/password-resets/confirmations',
   summary: 'Sets a new password with the link from the letter, and signs out everywhere',
-  body: z.object({ token: linkToken, password: newPassword() }),
+  body: z.object({ token: letterToken(), password: newPassword() }),
   response: done,
 });
 
@@ -81,7 +80,7 @@ export const objectToRecovery = defineContract({
   method: 'POST',
   path: '/api/v1/recovery-objections',
   summary: 'Stops our team from giving the account to somebody else, with the link from the letter',
-  body: z.object({ token: linkToken }),
+  body: z.object({ token: letterToken() }),
   response: done,
 });
 

@@ -47,6 +47,7 @@ export function AccountForm({
   limits,
   next,
   secondStep,
+  also,
   onEnd,
   texts,
   children,
@@ -59,6 +60,8 @@ export function AccountForm({
   readonly next: string;
   /** For the way that may need more than a password. */
   readonly secondStep?: SecondStepProps;
+  /** What the form sends beside the words that somebody types. */
+  readonly also?: Readonly<Record<string, string | number>> | undefined;
   /** Called once there is nothing left to do here, because it is done or needs a new sign-in. */
   readonly onEnd?: (how: 'done' | 'notYou') => void;
   readonly texts: AccountTexts;
@@ -96,6 +99,7 @@ export function AccountForm({
     setState('sending');
     const words = {
       ...typed,
+      ...also,
       ...(sendsLetter && { language }),
       ...(needsLink && { token: link }),
     };
@@ -166,7 +170,8 @@ export function AccountForm({
             label={email.label}
             name="email"
             type="email"
-            autoComplete="username"
+            // For our news nobody signs in, so a password manager has nothing to do here.
+            autoComplete={way === 'news' ? 'email' : 'username'}
             required
             maxLength={limits.email}
             defaultValue={sentTo}

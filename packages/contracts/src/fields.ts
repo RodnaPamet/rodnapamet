@@ -62,6 +62,9 @@ export const slipCode = () =>
 export const line = (longest: number) =>
   z.string().trim().max(longest).regex(LINE).refine(withoutEgn);
 
+/** From the link in a letter. It stands behind the # of the address, which browsers send nowhere. */
+export const letterToken = () => z.string().regex(/^[\w-]{64}$/u);
+
 /** Of the page, and so of the letters that follow. */
 export const language = () => z.enum(['bg', 'en']);
 

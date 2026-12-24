@@ -28,6 +28,10 @@ Many of the people in our recordings are old and will never have an account.
 - **Whoever says no means every time they said yes.** Two consents of one person for the same purpose and thing
   end together. News go to an address, so there the address decides who is the same person.
 - **Nobody is asked twice for the same.** If the consent stands, a second "yes" writes nothing.
+- **News to people without an account begin with a letter to them.** Anybody may type an address, so nothing is
+  agreed to before the link in that letter is used. The slip of an address is calculated from the address, so
+  every later letter carries the same digits, and the link with them needs no second secret. A member sees in
+  their account what was agreed to with their address, also before they had the account.
 
 ## Other options
 
@@ -42,6 +46,9 @@ Many of the people in our recordings are old and will never have an account.
 
 - The digits are calculated from the id of the slip and `LINK_SECRET`. After that secret changes the old slips
   still work, because only their fingerprints are compared. But we can not print or send such digits again.
+- For news a new `LINK_SECRET` means new digits for the same address. The digits of either letter end the news.
+- After somebody has left the news, their address is gone but the record of it still has its slip. With the
+  address and our secret we can find that record again. That is wanted: it is how we prove that they had agreed.
 - 12 digits can be guessed only by trying. All tries together are limited, and one address gets few of them.
 - A store outside the database, such as the search index or a cache, does not hear of a deletion there. The
   first of them adds an event for it, with its own consumer.

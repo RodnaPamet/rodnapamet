@@ -3,7 +3,7 @@ import { PURPOSES } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import bg from '../../messages/bg.json' with { type: 'json' };
 import en from '../../messages/en.json' with { type: 'json' };
-import { newestText, textOf } from '../../src/consent/texts.ts';
+import { newestText, textOf, textToAsk } from '../../src/consent/texts.ts';
 
 const TEXTS = { bg: bg.consent, en: en.consent };
 
@@ -40,11 +40,13 @@ describe('the texts to which people agree', () => {
 
   it('give the last one to whoever is asked today', () => {
     expect(newestText('news', 'bg')).toEqual({ version: 1, text: bg.consent.news[0] });
+    expect(textToAsk('news', 'bg')).toEqual(newestText('news', 'bg'));
     expect(newestText('photo', 'en')).toEqual({ version: 1, text: en.consent.photo[0] });
   });
 
   it('give none for a purpose about which we do not ask yet', () => {
     expect(newestText('analytics', 'bg')).toBeUndefined();
+    expect(() => textToAsk('analytics', 'bg')).toThrow('no text yet');
     expect(textOf('analytics', 'bg', 1)).toBeUndefined();
   });
 

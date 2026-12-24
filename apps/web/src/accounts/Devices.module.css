@@ -17,6 +17,8 @@
 
 .devices li > div {
   display: grid;
+  /* Without a width of its own Safari lets a very long word push the whole page wider. */
+  grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
 

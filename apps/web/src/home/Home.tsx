@@ -112,6 +112,9 @@ export function Home() {
       <Parchment>
         <Lead>{t('app.call')}</Lead>
         <Lead strong>{t('app.soon')}</Lead>
+        <Account way="news">
+          <Lead>{account('news.how')}</Lead>
+        </Account>
       </Parchment>
       <Stripe tone="red" />
     </>

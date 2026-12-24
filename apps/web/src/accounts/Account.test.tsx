@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { LETTER_PAGES } from '@rodnapamet/core/accounts/letters';
+import { SLIP_PAGES } from '@rodnapamet/core/consent/slip-message';
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -72,6 +73,7 @@ describe('what goes out', () => {
       { token: TOKEN, password: WORDS },
     ],
     ['stop', {}, '/api/v1/recovery-objections', { token: TOKEN }],
+    ['news', { Имейл: EMAIL }, '/api/v1/news-readers', { id, email: EMAIL, language: 'bg' }],
   ])('from %s is what the server needs, and nothing else', async (way, words, to, content) => {
     answer(200);
     send(way, words);
@@ -113,6 +115,7 @@ describe('afterwards', () => {
   it.each<[AccountWay, Record<string, string>]>([
     ['signUp', SIGN_UP],
     ['forgotten', { Имейл: EMAIL }],
+    ['news', { Имейл: EMAIL }],
   ])('of %s somebody sees where the letter goes, and can correct it', async (way, words) => {
     answer(202);
     send(way, words);
@@ -243,7 +246,10 @@ describe('a page for a link from a letter', () => {
         replace: addressOf('/nova-tayna-duma', language),
         stop: addressOf('/spri-promyanata', language),
         forgotten: addressOf('/zabravena-tayna-duma', language),
+        join: addressOf('/potvardi-novini', language),
+        profile: addressOf('/moyat-profil', language),
       });
+      expect(SLIP_PAGES[language]).toBe(addressOf('/ottegli-saglasie', language));
     }
   });
 });
@@ -263,4 +269,39 @@ it('helps programs that keep passwords', () => {
   expect(field('Имейл').autocomplete).toBe('username');
   expect(field('Тайна дума').autocomplete).toBe('new-password');
   expect(field('Тайна дума').minLength).toBe(10);
+});
+
+describe('our news without an account', () => {
+  const agree = async (status: number) => {
+    answer(status);
+    show(
+      <Account way="confirmNews" also={{ textVersion: 1, language: 'bg' }}>
+        Искам новините
+      </Account>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Съгласие' }));
+    return screen.findByRole(status === 201 ? 'status' : 'alert');
+  };
+
+  it('sends which words somebody has agreed to, and does not take them for a member', async () => {
+    expect((await agree(201)).textContent).toContain('ще ти пишем');
+    expect(answers.mock.calls[0]).toMatchObject(['/api/v1/news-readers/confirmations', {}]);
+    expect(JSON.parse(answers.mock.calls[0]?.[1]?.body as string)).toEqual({
+      token: TOKEN,
+      textVersion: 1,
+      language: 'bg',
+    });
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('says where to ask again if the link does not work any more', async () => {
+    await agree(404);
+    const link = screen.getByRole('link', { name: 'поискай ги отново' });
+    expect(link.getAttribute('href')).toBe('/#App');
+  });
+
+  it('lets a browser offer the address of its owner', () => {
+    show(<Account way="news" />);
+    expect(field('Имейл').autocomplete).toBe('email');
+  });
 });

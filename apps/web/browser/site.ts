@@ -19,10 +19,13 @@ export const PAGES = {
   confirm: { bg: `/potvardi-adresa${LINK}`, en: `/en/confirm-address${LINK}` },
   'new-password': { bg: `/nova-tayna-duma${LINK}`, en: `/en/new-password${LINK}` },
   stop: { bg: `/spri-promyanata${LINK}`, en: `/en/stop-change${LINK}` },
+  'confirm-news': { bg: `/potvardi-novini${LINK}`, en: `/en/confirm-news${LINK}` },
+  slip: { bg: '/ottegli-saglasie', en: '/en/withdraw-consent' },
   arrival: { bg: `/vhod-s-profil${VISIT}`, en: `/en/sign-in-with-profile${VISIT}` },
   profile: { bg: '/moyat-profil', en: '/en/my-profile' },
   ways: { bg: '/moyat-profil/vhod', en: '/en/my-profile/sign-in' },
   passkeys: { bg: '/moyat-profil/klyuchove', en: '/en/my-profile/passkeys' },
+  consents: { bg: '/moyat-profil/saglasiya', en: '/en/my-profile/consents' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
@@ -62,13 +65,33 @@ export const ACCOUNT = {
   canChangeUntil: '2026-12-22T07:10:00.000Z',
 };
 
+/** What they have agreed to: our news, and that one recording is published. */
+export const CONSENTS = [
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6e',
+    purpose: 'news',
+    text: 'Навърших 14 години и искам новини на този имейл.',
+    language: 'bg',
+    way: 'tap',
+    givenAt: '2026-05-24T10:00:00.000Z',
+  },
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6f',
+    purpose: 'recording',
+    text: 'My recording may be published.',
+    language: 'en',
+    way: 'spoken',
+    givenAt: '2026-12-20T10:00:00.000Z',
+  },
+];
+
 /** Goes to somebody whose mailbox is not at Google. */
 export const LETTER = { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6d', email: 'rada@example.com' };
 
 /**
  * The site as a visitor gets it, with these differences: the time stands still, somebody is signed
- * in on two devices or comes from Google, and nothing comes from other servers. A plain area of the same size takes the
- * place of each photograph.
+ * in on two devices or comes from Google, and nothing comes from other servers. A plain area of the
+ * same size takes the place of each photograph.
  */
 export const test = plain.extend({
   page: async ({ page, baseURL }, use) => {
@@ -92,6 +115,9 @@ export const test = plain.extend({
       route.fulfill({ json: { profile: null, sessions: DEVICES } }),
     );
     await page.route('/api/v1/account', (route) => route.fulfill({ json: ACCOUNT }));
+    await page.route('/api/v1/consents', (route) =>
+      route.fulfill({ json: { consents: CONSENTS } }),
+    );
     await page.route('/api/v1/provider-visits/confirmations', (route) =>
       route.fulfill({ json: { letter: LETTER } }),
     );

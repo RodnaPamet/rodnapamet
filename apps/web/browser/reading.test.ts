@@ -80,7 +80,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   // These ask our server about their reader once they are open, so here they have less to say.
-  const personal: readonly PageType[] = ['profile', 'ways', 'passkeys', 'arrival'];
+  const personal: readonly PageType[] = ['profile', 'ways', 'passkeys', 'consents', 'arrival'];
   for (const type of PAGE_TYPES.filter((type) => !personal.includes(type))) {
     test(`${type} says the same and leads to the same places`, async ({ page, browser }) => {
       const visitor = await browser.newPage({ javaScriptEnabled: true });
@@ -114,7 +114,16 @@ test.describe('without JavaScript', () => {
     await expect(page).toHaveURL(PAGES.creed.bg);
   });
 
-  const forms = ['contact', 'phone', 'reminder', 'confirm', 'new-password', 'stop'] as const;
+  const forms = [
+    'contact',
+    'phone',
+    'reminder',
+    'confirm',
+    'new-password',
+    'stop',
+    'confirm-news',
+    'slip',
+  ] as const;
   for (const type of [...forms, ...personal]) {
     test(`${type} says that it needs JavaScript, and where to write instead`, async ({ page }) => {
       await page.goto(PAGES[type].bg);

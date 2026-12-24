@@ -22,6 +22,7 @@ export default function Page() {
   const locale = useLocale();
   const contact = addressOf('/pishi-ni', locale);
   const profile = addressOf('/lichni-danni/profil', locale);
+  const slip = addressOf('/ottegli-saglasie', locale);
   return (
     <Shell here={HERE}>
       <Stripe tone="red" level={1}>
@@ -31,6 +32,7 @@ export default function Page() {
         <Lead strong>{t('only')}</Lead>
         <Lead>{t.rich('contact', { link: (text) => <a href={contact}>{text}</a> })}</Lead>
         <Lead>{t.rich('account', { link: (text) => <a href={profile}>{text}</a> })}</Lead>
+        <Lead>{t.rich('news', { link: (text) => <a href={slip}>{text}</a> })}</Lead>
         <Lead>{t('counting')}</Lead>
         <Lead>{t('cookies')}</Lead>
         <Lead>{t('network')}</Lead>

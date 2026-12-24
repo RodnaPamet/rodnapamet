@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { VISITOR, type Viewer } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DATA_HANDLING, takeBackConsent, type TakenBack } from '../src/index.ts';
 import { PLANTERS } from './planters.ts';
@@ -93,6 +94,29 @@ describe('the record of consents', () => {
     ['tapped for somebody else', { taken_by: randomUUID() }, 'consent_is_taken_by_somebody'],
   ])('refuses a consent %s', async (_, what, reason) => {
     await expect(agree(what)).rejects.toThrow(reason);
+  });
+
+  it('shows a member what was agreed to with their address, and nothing of others', async () => {
+    const [ana, boris] = [newMember(), newMember()];
+    await db.admin.query(
+      `INSERT INTO member (id, email, language)
+       VALUES ($1, 'ana@example.org', 'bg'), ($2, 'boris@example.org', 'bg')`,
+      [ana.id, boris.id],
+    );
+    const early = await agree({ slip_id: await slip() });
+    const later = await agree({ member_id: ana.id });
+    // Said aloud by somebody who left no address.
+    await agree({ slip_id: await slip() });
+    await reads(early, 'ana@example.org');
+    await reads(later);
+    const seen = async (viewer: Viewer) =>
+      db.withViewer(viewer, async (tx) => ({
+        consents: new Set((await tx.consent.findMany({ take: 9 })).map(({ id }) => id)),
+        readers: (await tx.newsReader.findMany({ take: 9 })).map(({ consentId }) => consentId),
+      }));
+    expect(await seen(ana)).toEqual({ consents: new Set([early, later]), readers: [early] });
+    expect(await seen(boris)).toEqual({ consents: new Set(), readers: [] });
+    expect(await seen(VISITOR)).toEqual({ consents: new Set(), readers: [] });
   });
 
   it('refuses a consent that somebody has taken from themselves', async () => {

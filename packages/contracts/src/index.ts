@@ -32,12 +32,16 @@ export {
 export { API } from './api.ts';
 export { createClient, type Client, type ClientOptions } from './client.ts';
 export {
+  askForNews,
   giveConsent,
+  joinNews,
   listConsents,
   openSlip,
   takeBackConsent,
   takeBackWithSlip,
   type NewConsent,
+  type NewsConsent,
+  type NewsWish,
   type OpenedSlip,
   type SlipWithdrawal,
   type StandingConsent,

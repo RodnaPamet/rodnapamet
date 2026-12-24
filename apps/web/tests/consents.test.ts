@@ -104,6 +104,25 @@ describe('somebody without an account', () => {
     });
   });
 
+  it('gets our news after confirming the address, and stops it with the code in the letter', async () => {
+    const { ask } = connect();
+    const [id, post] = [randomUUID(), memoryPost()];
+    const wish = { id, email: 'rada@example.org', language: 'bg' } as const;
+    expect(await ask(api.askForNews, { body: wish })).toEqual({ id });
+    await answerProof(id, { ...worker(), post });
+    const { text = '' } = post.letters[0] ?? {};
+    const token = /#(?<token>[\w-]{64})/u.exec(text)?.groups?.['token'] ?? '';
+    const code = /#(?<code>\d{12})\s/u.exec(text)?.groups?.['code'] ?? '';
+    const joining = () => ask(api.joinNews, { body: { token, textVersion: 1, language: 'bg' } });
+    expect(await joining()).toEqual({});
+    await expect(joining()).rejects.toMatchObject({ code: 'not_found', status: 404 });
+
+    const { consents } = await ask(api.openSlip, { body: { code } });
+    expect(consents).toMatchObject([{ purpose: 'news', way: 'tap' }]);
+    await ask(api.takeBackWithSlip, { body: { code, consent: consents[0]?.id ?? '' } });
+    expect((await ask(api.openSlip, { body: { code } })).consents).toEqual([]);
+  });
+
   it('does not find the slip of somebody else by trying', { timeout: 20_000 }, async () => {
     const guess = (place: number, n: number) =>
       connect({ 'x-forwarded-for': `192.0.2.${place}` }).ask(api.openSlip, {
