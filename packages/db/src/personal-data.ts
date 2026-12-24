@@ -165,6 +165,22 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'Who asked for a lost account, and who of the team decided what. Gone after a year.',
   },
+  profile: {
+    personal: true,
+    member: 'member_id',
+    exported: true,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: "The name, and until they are 18 the day on which that is. We keep nobody's date of birth.",
+  },
+  role_grant: {
+    personal: true,
+    member: 'member_id',
+    exported: true,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'What our team lets the member do. The copy leaves out who gave it. Gone a year after its end.',
+  },
   recovery_notice: {
     personal: true,
     member: 'recovery_id',

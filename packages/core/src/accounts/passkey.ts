@@ -51,7 +51,7 @@ export async function signInWithPasskey(
       data: { askedAt, counter, usedAt: now },
     });
     if (!member || count === 0) throw new Refusal('bad_request');
-    const session = await beginSession(tx, memberId, device, now);
+    const session = await beginSession(tx, memberId, device, now, { bothSteps: true });
     const contacts = [member.email, member.phone].filter((contact) => contact !== null);
     return { session, contacts };
   });

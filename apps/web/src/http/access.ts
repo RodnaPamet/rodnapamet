@@ -1,4 +1,11 @@
-import type { Member, Viewer } from '@rodnapamet/domain';
+import {
+  may,
+  type Action,
+  type LocalAction,
+  type Member,
+  type Standing,
+  type Viewer,
+} from '@rodnapamet/domain';
 
 /** Who may use an address at all. What they then see is decided row by row in the database. */
 export interface Access<V extends Viewer = Viewer> {
@@ -6,7 +13,8 @@ export interface Access<V extends Viewer = Viewer> {
   readonly who: string;
   /** Answers also without the password of a site that is not for everyone. */
   readonly isOutsideTheWall?: true;
-  readonly admits: (viewer: Viewer) => viewer is V;
+  /** Whoever has not signed in has no standing. */
+  readonly admits: (viewer: Viewer, standing: Standing | undefined) => viewer is V;
 }
 
 export const EVERYONE: Access = {
@@ -25,3 +33,12 @@ export const MEMBERS: Access<Member> = {
   who: 'Everyone who has signed in',
   admits: (viewer) => viewer.kind === 'member',
 };
+
+/**
+ * For what only some members may do: docs/access.md. If it also matters which settlement something is
+ * about, the use case has to ask, because only it knows. Such an address is for all members.
+ */
+export const whoMay = (action: Exclude<Action, LocalAction>): Access<Member> => ({
+  who: `Whoever may "${action}", see docs/access.md`,
+  admits: (viewer, standing): viewer is Member => viewer.kind === 'member' && may(standing, action),
+});

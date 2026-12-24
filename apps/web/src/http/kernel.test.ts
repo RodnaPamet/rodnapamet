@@ -7,20 +7,24 @@ import {
   TASK_ANSWER,
   type ErrorBody,
 } from '@rodnapamet/contracts';
-import type { NewSession, SignedIn } from '@rodnapamet/core/accounts';
+import type { NewSession, Recognised } from '@rodnapamet/core/accounts';
 import type { LogRecord } from '@rodnapamet/core/log';
 import { VISITOR, type Member, type Viewer } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { EVERYONE, MEMBERS, WATCHERS } from './access.ts';
+import { EVERYONE, MEMBERS, WATCHERS, whoMay } from './access.ts';
 import { createKernel, type Browser, type Ledger } from './kernel.ts';
 import { perDay, perHour, perMinute } from './rate-limit.ts';
 
 const ANA: Member = { kind: 'member', id: '0193f3a5-0000-7000-8000-000000000001' };
-const HER_SESSION: SignedIn = { member: ANA, session: '0193f3a5-0000-7000-8000-000000000002' };
+const HER_SESSION: Recognised = {
+  member: ANA,
+  session: '0193f3a5-0000-7000-8000-000000000002',
+  standing: { age: 'grown', roles: [], stewardOf: [] },
+};
 const NEW_SESSION: NewSession = { token: 'T'.repeat(43), endsAt: new Date('2027-03-01T08:00Z') };
 
-let signedIn: SignedIn | undefined;
+let signedIn: Recognised | undefined;
 let records: LogRecord[];
 let ledger: { [K in keyof Ledger]: ReturnType<typeof vi.fn<Ledger[K]>> };
 
@@ -396,15 +400,22 @@ describe('who may ask', () => {
     });
   });
 
-  it('tells a member that the account is not enough', async () => {
-    signedIn = HER_SESSION;
+  it('tells a member that the account is not enough, unless a role allows it', async () => {
     const staff = defineRoute({
       contract: renameVillage,
-      access: { who: 'Nobody', admits: (viewer): viewer is never => !viewer },
+      access: whoMay('see_audit'),
       rateLimit: perMinute(5),
-      handler,
+      handler: ({ standing }) => ({ id: 1, name: standing.roles.join(' ') }),
     });
-    expect(refusalOf(await send(staff, { body: { name: 'Бов' } })).code).toBe('forbidden');
+    const code = async () => refusalOf(await send(staff, { body: { name: 'Бов' } })).code;
+    expect(await code()).toBe('unauthenticated');
+    signedIn = HER_SESSION;
+    expect(await code()).toBe('forbidden');
+    signedIn = { ...HER_SESSION, standing: { ...HER_SESSION.standing, roles: ['moderator'] } };
+    expect((await send(staff, { body: { name: 'Бов' } })).body).toEqual({
+      id: 1,
+      name: 'moderator',
+    });
   });
 });
 

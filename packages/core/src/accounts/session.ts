@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Refusal } from '@rodnapamet/contracts';
-import type { Database, SignedIn, SystemTransaction } from '@rodnapamet/db';
+import type { Database, Recognised, SignedIn, SystemTransaction } from '@rodnapamet/db';
 import { MOST_SESSIONS, SESSION_DAYS, type Member, type SessionKind } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
 import { hashOfToken, newSessionToken } from './tokens.ts';
@@ -23,12 +23,16 @@ export interface NewSession {
   readonly endsAt: Date;
 }
 
-/** Starts a session. Whoever calls it has made sure who the member is, in the same transaction. */
+/**
+ * Starts a session. Whoever calls it has made sure who the member is, in the same transaction, and says
+ * whether by both steps: roles of our team count only then.
+ */
 export async function beginSession(
   tx: SystemTransaction,
   memberId: string,
   { kind, name, session }: Device,
   now: Date,
+  { bothSteps = false } = {},
 ): Promise<NewSession> {
   const token = newSessionToken();
   const { idle, longest } = SESSION_DAYS[kind];
@@ -54,6 +58,7 @@ export async function beginSession(
       idleSeconds: idle * DAY_SECONDS,
       expiresAt: after(idle),
       endsAt: after(longest),
+      bothSteps,
     },
   });
   return { token, endsAt: after(longest) };
@@ -68,7 +73,7 @@ export interface SessionTools {
 export const recognise = (
   token: string,
   { database, clock }: SessionTools,
-): Promise<SignedIn | undefined> => database.sessions.use(hashOfToken(token), clock.now());
+): Promise<Recognised | undefined> => database.sessions.use(hashOfToken(token), clock.now());
 
 /** The devices on which a member is signed in, the one used last at the top. */
 export const sessionsOf = (member: Member, { database, clock }: SessionTools) =>

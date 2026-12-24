@@ -29,7 +29,7 @@ export {
   type NewSession,
   type SessionTools,
 } from './session.ts';
-export type { SignedIn } from '@rodnapamet/db';
+export type { Recognised, SignedIn } from '@rodnapamet/db';
 export { signIn } from './sign-in.ts';
 export { openAccount, wishForAccount } from './sign-up.ts';
 export {

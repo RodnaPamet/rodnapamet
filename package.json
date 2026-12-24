@@ -29,6 +29,7 @@
     "images:try": "deploy/try.sh",
     "coverage:gate": "node tooling/coverage-gate/src/cli.ts",
     "ratchets": "node tooling/ratchets/src/cli.ts",
+    "access-table": "pnpm --filter @rodnapamet/domain access-table",
     "openapi": "pnpm --filter @rodnapamet/contracts openapi && prettier --write packages/contracts/openapi.json",
     "speed": "tooling/nightly/speed.sh",
     "phone-line": "NEXT_PUBLIC_MEDIA_URL=http://media.localhost/images/ pnpm --filter @rodnapamet/web phone-line",

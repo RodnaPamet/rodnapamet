@@ -25,6 +25,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 2H   | Hardening               | #13             |
 | 3.1  | Sign-in (part)          | #14 to #18      |
 | 3.2  | Safer sign-in           | #20, #24 to #29 |
+| 3.3  | Roles and rights (part) | #30             |
 
 What the steps marked "part" still need:
 
@@ -39,12 +40,17 @@ What the steps marked "part" still need:
 - 2H: VoiceOver, TalkBack and the keyboard, each tried by a person: [2H.md](../hardening/2H.md).
 - 3.1: the buttons for Google and Apple, once there are keys for both (`docs/settings.md`). The old form also
   asked for a name: it comes back with the profile itself, in 3.3, because nothing shows a name before that.
+- 3.3: the profile with name and age, what a member may have without paying, and the question for the name when
+  an old number opens an account.
 - 2.7: the proof on staging follows with 1.10.
 
 What later steps must not forget:
 
 - Before the first real member: a company that sends the codes by text message, chosen by Ivaylo and named on
   the page "Лични данни" (ADR 0012).
+- 3.7: the console asks `may()` for every action in [access.md](../access.md). A member who gets or loses a
+  role hears nothing of it until then.
+- 4.1: the settlement of a steward (`role_grant.settlement`) points at nothing until there is a catalogue.
 - 1.10: the page "Лични данни" has to say how long the server's log is kept, once there is a server.
 - Every step that keeps something new about a person changes that page in the same pull request. The rules for
   taking part come with the accounts.

@@ -1,4 +1,4 @@
-import type { Broken } from '@rodnapamet/domain';
+import { dayInBulgaria, type Broken } from '@rodnapamet/domain';
 import type { EventData, EventName } from './events.ts';
 import type { PrismaClient } from './generated/client.ts';
 
@@ -70,6 +70,8 @@ const MESSAGE_DAYS = 30;
 const PROOF_DAYS = 1;
 /** How long it can be found out who of the team gave an account to whom. */
 const RECOVERY_RECORD_DAYS = 365;
+/** The same for a role that somebody had. */
+const ROLE_RECORD_DAYS = 365;
 
 export function openDeliveries(system: PrismaClient): Deliveries {
   /** Says when it may be taken again, by the clock of the database, which all workers share. */
@@ -178,6 +180,12 @@ export function openDeliveries(system: PrismaClient): Deliveries {
       await system.recoveryNotice.deleteMany({ where: oldNotice });
       await system.accountRecovery.deleteMany({
         where: { openedAt: { lt: before(RECOVERY_RECORD_DAYS) } },
+      });
+      await system.roleGrant.deleteMany({ where: { endedAt: { lt: before(ROLE_RECORD_DAYS) } } });
+      // We need the day only until it has come.
+      await system.profile.updateMany({
+        where: { grownUpOn: { lte: new Date(dayInBulgaria(now)) } },
+        data: { grownUpOn: null },
       });
       // A day longer than somebody can use it, because the letter about it may still be on its way.
       await system.formerContact.deleteMany({ where: { until: { lt: before(PROOF_DAYS) } } });

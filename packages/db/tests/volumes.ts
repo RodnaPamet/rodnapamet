@@ -131,6 +131,24 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
         LATERAL (SELECT now() - interval '1 year' * (1 - n / $1::float) AS at) AS moment,
         LATERAL (SELECT gen_random_uuid() AS one, gen_random_uuid() AS other) AS team`,
   },
+  profile: {
+    rows: 100_000,
+    why: 'Each member has told us their name. One in twenty is not grown up.',
+    sql: `INSERT INTO profile (member_id, name, grown_up_on)
+      SELECT pg_temp.member(n), 'Член ' || n,
+        CASE WHEN n % 20 = 0 THEN current_date + (n % 1400)::integer + 1 END
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  role_grant: {
+    rows: 10_000,
+    why: 'Mostly contributors who may publish without review, and a steward for each fourth place.',
+    sql: `INSERT INTO role_grant (id, member_id, role, settlement, granted_at, granted_by)
+      SELECT pg_temp.new_id(n), pg_temp.member(n), kind::role,
+        CASE WHEN kind = 'steward' THEN 'place-' || n END, now() - interval '1 day', gen_random_uuid()
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT CASE WHEN n <= 5 THEN 'admin' WHEN n <= 50 THEN 'moderator'
+          WHEN n <= 1400 THEN 'steward' ELSE 'trusted' END AS kind) AS role`,
+  },
   recovery_notice: {
     rows: 1000,
     why: 'Only a week of letters and text messages about recoveries.',
