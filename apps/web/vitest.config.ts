@@ -15,8 +15,6 @@ const pictures: Plugin = {
 };
 
 const shared = sharedTest({
-  // Many tests sign somebody up first, and a password is slow to hash on purpose.
-  testTimeout: 20_000,
   setupFiles: ['tests/setup.ts'],
   // Makes the databases that tests of the API run on.
   globalSetup: [fileURLToPath(import.meta.resolve('@rodnapamet/db/testing/server'))],

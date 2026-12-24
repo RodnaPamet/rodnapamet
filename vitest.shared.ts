@@ -11,6 +11,9 @@ export function sharedTest(overrides: TestOptions = {}): TestOptions {
   return {
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
     environment: 'node',
+    // Some tests start another program, or hash a password, which is slow on purpose. All packages are
+    // tested side by side, and on a busy computer such a test has needed more than the usual 5 seconds.
+    testTimeout: 20_000,
     restoreMocks: true,
     unstubEnvs: true,
     unstubGlobals: true,
