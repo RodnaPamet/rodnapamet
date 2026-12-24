@@ -18,6 +18,7 @@ describe('finding an account', () => {
       since: '2027-03-01T08:00:00.000Z',
       roles: [],
       leavesAt: null,
+      isSuspended: false,
     };
     expect(await find(iva, { by: 'email', email: BOYAN })).toEqual(found);
     expect(await find(iva, { by: 'phone', phone: NUMBER })).toEqual(found);
@@ -79,6 +80,7 @@ describe('opening an account', () => {
       roles: [],
       leavesAt: null,
       isDeathReported: false,
+      suspension: null,
     });
   });
 

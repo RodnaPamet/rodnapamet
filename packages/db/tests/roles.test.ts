@@ -63,7 +63,10 @@ const whatAnaMay = async () => (await db.sessions.use(TOKEN, NOON))?.standing;
 describe('a request', () => {
   it('knows nothing about a member who has said nothing', async () => {
     await signIn(false);
-    expect(await whatAnaMay()).toEqual({ age: 'unknown', roles: [], stewardOf: [] });
+    expect(await whatAnaMay()).toEqual({
+      ...{ age: 'unknown', suspended: false },
+      ...{ roles: [], stewardOf: [] },
+    });
   });
 
   it.each([

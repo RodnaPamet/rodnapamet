@@ -53,6 +53,16 @@ async function people() {
 
 const wish = { by: 'email', email: BOYAN } as const;
 
+/** Asks the way somebody would who writes their own requests: our own caller refuses such a body. */
+const send = (who: ReturnType<typeof connect>, method: string, path: string, body?: object) =>
+  bring(
+    new Request(`https://example.test/api/v1/staff/${path}`, {
+      method,
+      headers: { cookie: who.cookies(), 'content-type': 'application/json' },
+      ...(body && { body: JSON.stringify(body) }),
+    }),
+  );
+
 it('the team finds an account, opens it with a reason, and everybody who may sees that', async () => {
   const { ana } = await people();
   const { member } = await ana.ask(api.findMember, { body: wish });
@@ -69,24 +79,92 @@ it('the team finds an account, opens it with a reason, and everybody who may see
   ]);
 });
 
+const LAW = {
+  ground: 'law',
+  cause: 'report',
+  explanation: 'Качи снимки от чужда книга, без авторът ѝ да е съгласен (ЗАПСП, чл. 18).',
+} as const;
+
+describe('an account is suspended', () => {
+  it('until the team opens it again, and its member reads why', async () => {
+    const { ana, boyan } = await people();
+    const { member } = await ana.ask(api.findMember, { body: wish });
+    const params = { id: member?.id ?? '' };
+    await ana.ask(api.suspendMember, { params, body: { ...LAW, days: 1 } });
+
+    const { suspension } = await boyan.ask(api.getProfile);
+    expect(suspension).toMatchObject(LAW);
+    const { since, until } = suspension ?? { since: '', until: '' };
+    expect(Date.parse(until ?? '') - Date.parse(since)).toBe(24 * 60 * 60_000);
+
+    await ana.ask(api.liftSuspension, { params });
+    expect(await boyan.ask(api.getProfile)).toMatchObject({ suspension: null });
+    await expect(ana.ask(api.liftSuspension, { params })).rejects.toMatchObject({
+      code: 'not_found',
+    });
+  });
+
+  it('only with an explanation, and for a number of days that makes sense', async () => {
+    const { ana, boyan } = await people();
+    const { member } = await ana.ask(api.findMember, { body: wish });
+    for (const body of [
+      {},
+      { ...LAW },
+      { ...LAW, days: 0 },
+      { ...LAW, days: 366 },
+      { ...LAW, days: 1.5 },
+      { ...LAW, days: 1, explanation: 'Защото така.' },
+      { ...LAW, days: 1, explanation: `${LAW.explanation} 7523169263` },
+      { ...LAW, days: 1, ground: 'taste' },
+    ]) {
+      const path = `members/${member?.id ?? ''}/suspension`;
+      expect((await send(ana, 'POST', path, body)).status).toBe(400);
+    }
+    expect(await boyan.ask(api.getProfile)).toMatchObject({ suspension: null });
+  });
+});
+
+describe('a role', () => {
+  it('is given and taken, once each', async () => {
+    const { ana } = await people();
+    const { member } = await ana.ask(api.findMember, { body: wish });
+    const params = { id: member?.id ?? '', role: 'trusted' } as const;
+    const roles = async () => {
+      const found = await ana.ask(api.findMember, { body: wish });
+      return found.member?.roles.map(({ role }) => role);
+    };
+    await ana.ask(api.giveRole, { params });
+    await ana.ask(api.giveRole, { params });
+    expect(await roles()).toEqual(['trusted']);
+    await ana.ask(api.takeRole, { params });
+    expect(await roles()).toEqual([]);
+    // Boyan has no authenticator app, and the team works only with one.
+    const inTheTeam = ana.ask(api.giveRole, { params: { ...params, role: 'moderator' } });
+    await expect(inTheTeam).rejects.toMatchObject({ code: 'conflict' });
+  });
+
+  it('that needs a settlement, or that nobody knows, is not given here', async () => {
+    const { ana } = await people();
+    const { member } = await ana.ask(api.findMember, { body: wish });
+    for (const role of ['steward', 'owner']) {
+      const path = `members/${member?.id ?? ''}/roles/${role}`;
+      expect((await send(ana, 'PUT', path)).status).toBe(400);
+      expect((await send(ana, 'DELETE', path)).status).toBe(400);
+    }
+  });
+});
+
 describe('nothing is opened', () => {
   it('without a reason', async () => {
     const { ana } = await people();
     const { member } = await ana.ask(api.findMember, { body: wish });
-    const address = `https://example.test/api/v1/staff/members/${member?.id ?? ''}/openings`;
-    const cookie = ana.cookies();
     for (const body of [
       {},
       { purpose: 'help' },
       { reason: OPENING.reason },
       { ...OPENING, reason: 'x' },
     ]) {
-      const request = new Request(address, {
-        method: 'POST',
-        headers: { cookie, 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const answer = await bring(request);
+      const answer = await send(ana, 'POST', `members/${member?.id ?? ''}/openings`, body);
       expect(answer.status).toBe(400);
       expect(await answer.text()).not.toContain(BOYAN);
     }
@@ -106,6 +184,12 @@ describe('nothing is opened', () => {
         code,
       });
       await expect(who.ask(api.listActs, { query: {} })).rejects.toMatchObject({ code });
+      const closed = who.ask(api.suspendMember, { params, body: { ...LAW, days: 1 } });
+      await expect(closed).rejects.toMatchObject({ code });
+      await expect(who.ask(api.liftSuspension, { params })).rejects.toMatchObject({ code });
+      const role = { params: { ...params, role: 'trusted' } } as const;
+      await expect(who.ask(api.giveRole, role)).rejects.toMatchObject({ code });
+      await expect(who.ask(api.takeRole, role)).rejects.toMatchObject({ code });
     }
   });
 });
@@ -126,5 +210,7 @@ it('no answer to the team signs anybody in as somebody else', async () => {
     '/api/v1/staff/acts',
     '/api/v1/staff/member-searches',
     '/api/v1/staff/members/{id}/openings',
+    '/api/v1/staff/members/{id}/roles/{role}',
+    '/api/v1/staff/members/{id}/suspension',
   ]);
 });

@@ -7,9 +7,10 @@ import type { Locale } from '../i18n/routing.ts';
 import { AboutForm, type AboutTexts } from './AboutForm.tsx';
 import { Devices } from './Devices.tsx';
 import { Greeting, type GreetingText } from './Greeting.tsx';
-import { withLeavingDay } from './leaving-day.ts';
+import { withDay } from './day.ts';
 import { NotThere, useOwn, type MissingText } from './own.tsx';
 import { rememberSignedIn } from './signed-in.ts';
+import { Suspended, type SuspensionText } from './Suspended.tsx';
 
 const focus = (place: HTMLElement | null) => place?.focus();
 
@@ -20,6 +21,7 @@ export function Profile({
   language,
   longest,
   texts,
+  suspended,
   form,
   birthday,
   devices,
@@ -31,6 +33,7 @@ export function Profile({
   /** How many characters a name may have. */
   readonly longest: number;
   readonly texts: Readonly<Record<MissingText | GreetingText | 'leaving' | 'tooYoung', string>>;
+  readonly suspended: Readonly<Record<SuspensionText, string>>;
   readonly form: AboutTexts;
   readonly birthday: NonNullable<ComponentProps<typeof AboutForm>['birthday']>;
   readonly devices: Pick<ComponentProps<typeof Devices>, 'paths' | 'texts' | 'children'>;
@@ -59,7 +62,7 @@ export function Profile({
     );
   }
 
-  const { profile, sessions, leavesAt } = own;
+  const { profile, sessions, leavesAt, suspension } = own;
   const change = (how: (now: OwnProfile) => OwnProfile) => {
     setOwn((now) => (typeof now === 'string' ? now : how(now)));
   };
@@ -70,7 +73,8 @@ export function Profile({
   const every = { longest, language, texts: form, onGone };
   return (
     <>
-      {leavesAt && <Alert>{withLeavingDay(texts.leaving, leavesAt, language)}</Alert>}
+      {suspension && <Suspended suspension={suspension} language={language} texts={suspended} />}
+      {leavesAt && <Alert>{withDay(texts.leaving, leavesAt, language)}</Alert>}
       {profile ? (
         <Greeting
           profile={profile}

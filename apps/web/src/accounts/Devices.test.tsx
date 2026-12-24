@@ -36,7 +36,8 @@ const answer = (status: number, body: object = {}) =>
 
 /** The page as a member sees it, once their devices are there. */
 async function open(...sessions: object[]) {
-  answer(200, { profile: { name: 'Ана', grownUpOn: null }, sessions, leavesAt: null });
+  const about = { name: 'Ана', grownUpOn: null };
+  answer(200, { profile: about, sessions, leavesAt: null, suspension: null });
   show(<profile.default />);
   await screen.findByText('Firefox, Windows');
 }

@@ -140,15 +140,19 @@ describe('the news of a change', () => {
   it('fits into two parts of a text message in both languages, and into three with a link', () => {
     const site = 'https://www.rodnapamet.bg';
     const longest = [
-      { ...bg.phone, stop: `${site}${LETTER_PAGES.bg.stop}`, day: '22 септември 2027 г.' },
-      { ...en.phone, stop: `${site}${LETTER_PAGES.en.stop}`, day: '22 September 2027' },
+      { texts: bg, stop: LETTER_PAGES.bg.stop, day: '22 септември 2027 г.' },
+      { texts: en, stop: LETTER_PAGES.en.stop, day: '22 September 2027' },
     ];
-    for (const { stop, day, ...texts } of longest) {
-      const link = `${stop}#${'x'.repeat(64)}`;
-      for (const text of Object.values(texts)) {
+    for (const { texts, stop, day } of longest) {
+      const { news, copy } = texts;
+      const roles = Object.values(copy.tables.role_grant.words.role).join(', ');
+      const link = `${site}${stop}#${'x'.repeat(64)}`;
+      for (const text of Object.values(texts.phone)) {
         const sent = text
           .replace('{team}', 'dom@rodnapamet.bg')
           .replace('{day}', day)
+          .replace('{until}', news.suspension.open)
+          .replace('{roles}', roles)
           .replace('{home}', `${site}/en`)
           .replace('{stop}', link);
         expect(sent.length).toBeLessThanOrEqual(sent.includes(link) ? 201 : 134);

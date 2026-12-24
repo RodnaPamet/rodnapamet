@@ -18,6 +18,15 @@ export {
   type Role,
   type Standing,
 } from './access/standing.ts';
+export {
+  EXPLANATION_LENGTH,
+  OBJECTION_MONTHS,
+  SUSPENSION_CAUSES,
+  SUSPENSION_DAYS,
+  SUSPENSION_GROUNDS,
+  type SuspensionCause,
+  type SuspensionGround,
+} from './access/suspension.ts';
 export { CODE_MINUTES, NUMBER_DAYS } from './accounts/code.ts';
 export { isGuessable, PASSWORD_LENGTH } from './accounts/password.ts';
 export { newRecoveryCode, RECOVERY_CODES, recoveryCodeIn } from './accounts/recovery-code.ts';

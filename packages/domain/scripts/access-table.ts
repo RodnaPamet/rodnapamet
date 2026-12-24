@@ -38,7 +38,10 @@ const COLUMNS: readonly (readonly [string, readonly Role[] | undefined])[] = [
 
 /** What a person would answer. It is found by asking the policy, and not by reading its rules. */
 function answer(action: Action, roles: readonly Role[] | undefined): string {
-  const who: Standing | undefined = roles && { age: 'grown', roles, stewardOf: ['home'] };
+  const who: Standing | undefined = roles && {
+    ...{ age: 'grown', suspended: false },
+    ...{ roles, stewardOf: ['home'] },
+  };
   const at = (home: string) => may(who, action as LocalAction, home);
   if (at('home')) return at('away') ? 'yes' : 'at home';
   return at('away') ? 'not at home' : '';

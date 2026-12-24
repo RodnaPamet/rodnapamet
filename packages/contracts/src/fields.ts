@@ -6,6 +6,8 @@ import {
   PASSWORD_LENGTH,
   readSlipCode,
   REASON_LENGTH,
+  SUSPENSION_CAUSES,
+  SUSPENSION_GROUNDS,
 } from '@rodnapamet/domain';
 import { z } from 'zod';
 
@@ -106,6 +108,19 @@ export function visitOf(state: string) {
 
 /** When the account goes, and everything in it. Null if its member has not asked for that. */
 export const leavesAt = () => z.iso.datetime().nullable();
+
+/** Why an account is closed for some time, for its member to read. Null if it is not. */
+export const suspension = () =>
+  z
+    .object({
+      since: z.iso.datetime(),
+      /** Null if it lasts until our team ends it. */
+      until: z.iso.datetime().nullable(),
+      ground: z.enum(SUSPENSION_GROUNDS),
+      cause: z.enum(SUSPENSION_CAUSES),
+      explanation: z.string(),
+    })
+    .nullable();
 
 /** The devices on which a member is signed in, the one used last first. */
 export const openSessions = () =>

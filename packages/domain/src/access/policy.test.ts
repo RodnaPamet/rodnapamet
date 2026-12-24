@@ -8,6 +8,7 @@ const NEXT_VILLAGE = 'medven';
 
 const standing = (age: Age, ...roles: readonly Role[]): Standing => ({
   age,
+  suspended: false,
   roles,
   stewardOf: roles.includes('steward') ? [HOME] : [],
 });
@@ -68,6 +69,16 @@ describe('who may do what', () => {
     });
     const expected = PEOPLE.map(([name], index) => [name, EXPECTED[action][index]]);
     expect(found).toEqual(expected);
+  });
+
+  it('is only what a visitor may, while an account is suspended', () => {
+    for (const action of Object.keys(POLICY) as LocalAction[]) {
+      const suspended = { ...standing('grown', 'steward', 'admin'), suspended: true };
+      expect([action, may(suspended, action, HOME)]).toEqual([
+        action,
+        may(undefined, action, HOME),
+      ]);
+    }
   });
 
   it('counts what is about no settlement as not at home', () => {

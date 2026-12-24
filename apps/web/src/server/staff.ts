@@ -1,6 +1,7 @@
-import type { ActsWish, MemberWish, Opening } from '@rodnapamet/contracts';
+import type { ActsWish, MemberWish, Opening, SuspensionWish } from '@rodnapamet/contracts';
 import { systemClock } from '@rodnapamet/core/clock';
 import * as team from '@rodnapamet/core/console';
+import { appoint, dismiss, type RoleOfMember } from '@rodnapamet/core/staff';
 import type { SignedIn } from '@rodnapamet/db';
 import { openedDatabase } from './database.ts';
 
@@ -14,3 +15,13 @@ export const openMember = (staff: SignedIn, id: string, opening: Opening) =>
   team.openMember(staff, id, opening, tools());
 
 export const listActs = (staff: SignedIn, wish: ActsWish) => team.listActs(staff, wish, tools());
+
+export const suspendMember = (staff: SignedIn, id: string, wish: SuspensionWish) =>
+  team.suspend(staff, id, wish, tools());
+
+export const liftSuspension = (staff: SignedIn, id: string) =>
+  team.liftSuspension(staff, id, tools());
+
+export const giveRole = (staff: SignedIn, wanted: RoleOfMember) => appoint(staff, wanted, tools());
+
+export const takeRole = (staff: SignedIn, wanted: RoleOfMember) => dismiss(staff, wanted, tools());

@@ -307,6 +307,24 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'What our team lets the member do. The copy leaves out who gave it. Gone a year after its end.',
   },
+  suspension: {
+    personal: true,
+    member: 'member_id',
+    exported: {
+      columns: {
+        began_at: 'moment',
+        ground: 'word',
+        cause: 'word',
+        explanation: 'text',
+        until: 'moment',
+        ended_at: 'moment',
+      },
+      withheldFromHeirs: 'It is between the member and our team.',
+    },
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'Why an account was closed for some time. The copy leaves out who decided it. Gone a year after its end.',
+  },
   recovery_notice: {
     personal: true,
     member: 'recovery_id',

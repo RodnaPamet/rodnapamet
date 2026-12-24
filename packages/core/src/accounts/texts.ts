@@ -92,7 +92,7 @@ export async function textOfNotice(
       select: { kind: true, memberId: true, member: { select: { phone: true, language: true } } },
     });
     if (!notice?.member.phone) return undefined;
-    const words = await wordsOf(tx, notice);
+    const words = await wordsOf(tx, notice, clock.now());
     const { kind, member } = notice;
     return words && { kind, to: notice.member.phone, language: member.language, words };
   });

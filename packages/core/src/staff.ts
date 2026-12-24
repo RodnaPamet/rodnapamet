@@ -2,11 +2,13 @@ import { randomUUID } from 'node:crypto';
 import { emailAddress, Refusal } from '@rodnapamet/contracts';
 import { holdMember, type Database, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
 import { may, STAFF, type Role } from '@rodnapamet/domain';
+import { notify } from './accounts/notices.ts';
+import { note, writeDown } from './audit.ts';
 import type { Clock } from './clock.ts';
-import { mustBeAllowed } from './policies/allowed.ts';
+import { holdOther } from './policies/allowed.ts';
 
 export interface StaffTools {
-  readonly database: Pick<Database, 'withSystem'>;
+  readonly database: Pick<Database, 'withSystem' | 'withViewer'>;
   readonly clock: Clock;
 }
 
@@ -27,11 +29,13 @@ export const appoint = (
 ): Promise<void> =>
   database.withSystem('Give a role', async (tx) => {
     const now = clock.now();
-    await holdBoth(tx, admin, wanted.memberId, now);
+    await holdOther(tx, admin, wanted.memberId, now, (who) => may(who, 'appoint'));
     if (STAFF.includes(wanted.role) && !(await hasApp(tx, wanted.memberId))) {
       throw new Refusal('conflict');
     }
     await give(tx, wanted, admin.member.id, now);
+    const { memberId, role } = wanted;
+    await writeDown(database, admin.member, { action: 'role_given', to: memberId, reason: role });
   });
 
 /** Takes a role away. It counts no more from the next request on. */
@@ -42,12 +46,14 @@ export const dismiss = (
 ): Promise<void> =>
   database.withSystem('Take a role away', async (tx) => {
     const now = clock.now();
-    await holdBoth(tx, admin, memberId, now);
+    await holdOther(tx, admin, memberId, now, (who) => may(who, 'appoint'));
     const { count } = await tx.roleGrant.updateMany({
       where: { memberId, role, settlement, endedAt: null },
       data: { endedAt: now, endedBy: admin.member.id },
     });
     if (count === 0) throw new Refusal('not_found');
+    await notify(tx, memberId, 'roles_changed', now);
+    await writeDown(database, admin.member, { action: 'role_taken', to: memberId, reason: role });
   });
 
 /** For whoever has the server in their hands. Without this there could never be a first admin. */
@@ -61,23 +67,9 @@ export const makeAdmin = (
     if (!member) return 'nobody';
     if (!(await hasApp(tx, member.id))) return 'no_app';
     await give(tx, { memberId: member.id, role: 'admin', settlement: null }, null, clock.now());
+    await note(tx, 'roles_changed', member.id);
     return 'done';
   });
-
-/**
- * Makes sure that an admin asks, about somebody else. Two admins who take the role from each other at
- * the same moment wait here for one another, so there is always one left.
- */
-async function holdBoth(tx: SystemTransaction, admin: SignedIn, memberId: string, now: Date) {
-  const { id } = admin.member;
-  let isThere = false;
-  for (const either of [id, memberId].toSorted()) {
-    const held = await holdMember(tx, { id: either });
-    if (held?.id === memberId) isThere = true;
-  }
-  await mustBeAllowed(tx, admin, now, (who) => memberId !== id && may(who, 'appoint'));
-  if (!isThere) throw new Refusal('not_found');
-}
 
 const hasApp = async (tx: SystemTransaction, memberId: string) =>
   (await tx.authenticator.count({ where: { memberId, confirmedAt: { not: null } } })) > 0;
@@ -95,4 +87,5 @@ async function give(
   await tx.roleGrant.createMany({
     data: { id: randomUUID(), memberId, role, settlement, grantedAt: now, grantedBy: by },
   });
+  await notify(tx, memberId, 'roles_changed', now);
 }

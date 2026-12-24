@@ -184,6 +184,14 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [randomUUID(), member.id],
     );
   },
+  suspension: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO suspension (id, member_id, ground, cause, explanation, began_at, began_by)
+       VALUES ($1, $2, 'rules', 'report', 'What this member did, in a sentence.', now(), $3)`,
+      [randomUUID(), member.id, randomUUID()],
+    );
+  },
   recovery_notice: async (db, member) => {
     await PLANTERS['account_recovery']?.(db, member);
     await db.admin.query(

@@ -42,6 +42,10 @@ from it with `pnpm access-table`, and a test fails when the two differ.
   only with the app that they had when they got the role. Whoever takes over an account and puts an app of
   their own into it gets no power with it. After a change of the app somebody gives the role again.
 
+- **Whoever is suspended** has the rights of a visitor, whatever their role. What is their own stays open to
+  them: signing in, the copy of their data, taking a consent back and leaving
+  ([ADR 0022](adr/0022-suspension.md)).
+
 ## What this table does not say
 
 - Whether something is somebody's own. The policies of the tables in the database decide that, row by row.
@@ -55,4 +59,5 @@ from it with `pnpm access-table`, and a test fails when the two differ.
 - A use case that gives power or opens personal data asks `may()` once more, inside its transaction.
 - An action whose answer depends on the settlement does not compile without one.
 
-How roles are given and taken away: [procedures/roles.md](procedures/roles.md).
+How roles are given and taken away: [procedures/roles.md](procedures/roles.md). How an account is suspended:
+[procedures/suspension.md](procedures/suspension.md).

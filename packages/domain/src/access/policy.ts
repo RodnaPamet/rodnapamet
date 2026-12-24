@@ -59,7 +59,8 @@ export type LocalAction = {
 }[Action];
 
 /**
- * Whether somebody may do this. A visitor has no standing. For some actions it matters which settlement
+ * Whether somebody may do this. A visitor has no standing. Whoever is suspended may do what a visitor may,
+ * and no more. For some actions it matters which settlement
  * they are about, so nobody can leave it out: it is null if the thing is about none.
  */
 export function may(who: Standing | undefined, action: Exclude<Action, LocalAction>): boolean;
@@ -67,7 +68,7 @@ export function may(who: Standing | undefined, action: LocalAction, home: string
 export function may(who: Standing | undefined, action: Action, home: string | null = null) {
   const rule: Rule = POLICY[action];
   if (rule.visitor) return true;
-  if (!who || !isOldEnough(who, rule)) return false;
+  if (!who || who.suspended || !isOldEnough(who, rule)) return false;
   const here: Reach = who.stewardOf.some((own) => own === home) ? 'at_home' : 'elsewhere';
   return (['member', ...who.roles] as const).some(
     (role) => rule[role] === 'anywhere' || rule[role] === here,
