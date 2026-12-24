@@ -1,4 +1,5 @@
 export { takeBackConsent, type TakenBack } from './consents.ts';
+export { copyOf, type CopiedField, type CopiedTable } from './copy.ts';
 export {
   openDatabase,
   type Database,
@@ -10,5 +11,5 @@ export type { DeliveredEvent, Deliveries, Delivery, Failure } from './deliveries
 export { emit, type EventData, type EventName, type NewEvent } from './events.ts';
 export { eraseMember, holdMember, type Contact, type HeldMember } from './members.ts';
 export type { Count, Earlier, RequestLedger } from './requests.ts';
-export { DATA_HANDLING, type DataHandling } from './personal-data.ts';
+export { DATA_HANDLING, type CopiedAs, type DataHandling } from './personal-data.ts';
 export { standingNow, type Recognised, type Sessions, type SignedIn } from './sessions.ts';

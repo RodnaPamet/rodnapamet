@@ -1,0 +1,25 @@
+.facts {
+  margin: 1.33em 0 2em;
+  text-align: left;
+}
+
+.facts > div {
+  padding-block: 8px;
+  border-bottom: 1px solid var(--rp-colour-ink-soft);
+}
+
+.facts dt {
+  color: var(--rp-colour-ink-soft);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.fold summary {
+  padding-block: 12px;
+  font-size: 1.125rem;
+  cursor: pointer;
+}

@@ -232,6 +232,11 @@
       "takenBack": "You can take it back at any time. Within one hour at most we delete everything that we keep only because of it. What stays is the record that you agreed and when you took it back, so that we can prove it. After {years} years we delete that too.",
       "basis": "The legal basis is your consent (Article 6(1)(a) of the Regulation), and for the record it is our duty to prove it (Article 7(1))."
     },
+    "copy": {
+      "title": "A copy",
+      "how": "You can make a copy of everything listed here in \"<link>My data</link>\".",
+      "record": "We record when it was made, so that you can see it if somebody else asked for it, and so that we can prove that we gave it to you (Article 5(2) of the Regulation). The record stays after we delete your profile, but only with the profile's number."
+    },
     "leaving": {
       "title": "Deletion",
       "how": "You can delete your profile from \"<link>My data</link>\". We wait {days} days, in case you change your mind or somebody else asked for it, and then delete everything listed here.",
@@ -538,8 +543,17 @@
     "about": "What we keep about you is in \"<link>The data in your profile</link>\".",
     "loading": "Opening your profile…",
     "notLoaded": "We could not open your profile.",
+    "signInAgainHow": "For a copy of your data or to delete your profile, sign in again first. After that you have {minutes} minutes.",
+    "copyTitle": "A copy of your data",
+    "copyAbout": "See everything that we keep about you, and save it as a file that other programs can read too.",
+    "copy": "Make a copy",
+    "copying": "Collecting your data…",
+    "copied": "Done. This is what we keep about you.",
+    "copyMore": "These are the latest {count}. Write to us about the others.",
+    "copyWithout": "Messages sent to us without signing in are not here, because we cannot be sure who wrote them. For a copy of them, write to {email} from the same address.",
+    "save": "Save as a file",
     "leaveTitle": "Deleting your profile",
-    "leaveAbout": "You can delete your profile whenever you like. We wait {days} days, in case you change your mind, and then delete everything that we know about you. Only the records of your consents stay, without your name.",
+    "leaveAbout": "You can delete your profile whenever you like. We wait {days} days, in case you change your mind, and then delete everything that we know about you. Only the records of your consents and of the copies you made stay, without your name.",
     "leave": "Delete my profile",
     "leaveHow": "We will delete your profile and everything in it in {days} days. Until then you sign in as before and can change your mind. After that nobody can bring it back.",
     "leaving": "On {day} we will delete your profile and everything in it.",

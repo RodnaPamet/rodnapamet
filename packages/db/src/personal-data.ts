@@ -8,14 +8,24 @@ export type DataHandling =
       readonly personal: true;
       /** Column that says whose data it is. */
       readonly member: string;
-      /** Whether the member's copy contains these rows. */
-      readonly exported: boolean;
+      /** What the member's copy contains of these rows. */
+      readonly exported: false | Copied;
       /** "delete" removes the rows; "keep" leaves them, for the reason given. */
       readonly erased: 'delete' | 'keep';
       /** Rows with a consent go with it: this is the column that names it. */
       readonly withdrawn: 'keep' | { readonly consent: string };
       readonly why: string;
     };
+
+/** How to read the values of a column. A "word" is one of a few that stand in our own code. */
+export type CopiedAs = 'text' | 'number' | 'moment' | 'day' | 'word' | 'yesOrNo';
+
+/** Columns with ids and hashes tell a member nothing, and are left out without a word. */
+interface Copied {
+  readonly columns: Readonly<Record<string, CopiedAs>>;
+  /** Which others the copy lacks, and why. */
+  readonly leftOut?: Readonly<Record<string, string>>;
+}
 
 export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   outbox: {
@@ -33,7 +43,13 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   audit_log: {
     personal: true,
     member: 'member_id',
-    exported: true,
+    exported: {
+      columns: { created_at: 'moment', action: 'word' },
+      leftOut: {
+        reason: 'May speak of somebody else.',
+        subject_type: 'Follows from the action.',
+      },
+    },
     erased: 'keep',
     withdrawn: 'keep',
     why: 'Shows who did what. After an erasure the id no longer leads to a person.',
@@ -49,7 +65,17 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   contact_message: {
     personal: true,
     member: 'member_id',
-    exported: true,
+    exported: {
+      columns: {
+        created_at: 'moment',
+        name: 'text',
+        email: 'text',
+        text: 'text',
+        language: 'word',
+        handed_over_at: 'moment',
+        acknowledged_at: 'moment',
+      },
+    },
     erased: 'delete',
     withdrawn: 'keep',
     why: 'What somebody wrote to us. It is removed after 30 days in any case.',
@@ -57,7 +83,16 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   member: {
     personal: true,
     member: 'id',
-    exported: true,
+    exported: {
+      columns: {
+        created_at: 'moment',
+        email: 'text',
+        phone: 'text',
+        phone_proved_at: 'moment',
+        wrong_names: 'number',
+        language: 'word',
+      },
+    },
     erased: 'delete',
     withdrawn: 'keep',
     why: 'The account itself: how to reach the member, and when the telephone last answered.',
@@ -73,7 +108,18 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   session: {
     personal: true,
     member: 'member_id',
-    exported: true,
+    exported: {
+      columns: {
+        created_at: 'moment',
+        kind: 'word',
+        device: 'text',
+        both_steps: 'yesOrNo',
+        last_used_at: 'moment',
+        expires_at: 'moment',
+        ends_at: 'moment',
+      },
+      leftOut: { idle_seconds: 'Is what makes the end above move.' },
+    },
     erased: 'delete',
     withdrawn: 'keep',
     why: 'Says on which devices the member is signed in. It is removed when it ends.',
@@ -81,7 +127,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   outside_identity: {
     personal: true,
     member: 'member_id',
-    exported: true,
+    exported: { columns: { created_at: 'moment', provider: 'word', subject: 'text' } },
     erased: 'delete',
     withdrawn: 'keep',
     why: 'With which profile at Google or Apple the member signs in.',
@@ -113,7 +159,17 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   former_contact: {
     personal: true,
     member: 'member_id',
-    exported: true,
+    exported: {
+      columns: {
+        created_at: 'moment',
+        changed: 'word',
+        email: 'text',
+        phone: 'text',
+        until: 'moment',
+        written_at: 'moment',
+        texted_at: 'moment',
+      },
+    },
     erased: 'delete',
     withdrawn: 'keep',
     why: 'The address and the telephone before a change, so that a stolen account can be taken back. Gone after eight days.',
@@ -145,7 +201,14 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   passkey: {
     personal: true,
     member: 'member_id',
-    exported: true,
+    exported: {
+      columns: { created_at: 'moment', device: 'text', used_at: 'moment' },
+      leftOut: {
+        credential: 'Names the key for the device that holds it.',
+        counter: 'Is a number that the device sends.',
+        asked_at: 'Is a moment before the last use.',
+      },
+    },
     erased: 'delete',
     withdrawn: 'keep',
     why: 'Says on which devices the member has a key for signing in. The key itself never leaves them.',
@@ -161,7 +224,21 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   account_recovery: {
     personal: true,
     member: 'member_id',
-    exported: true,
+    exported: {
+      columns: {
+        opened_at: 'moment',
+        opened_check: 'word',
+        objected_at: 'moment',
+        approved_at: 'moment',
+        approved_check: 'word',
+        finished_at: 'moment',
+        dropped_at: 'moment',
+      },
+      leftOut: {
+        email: 'May belong to somebody else, who only said that the account is theirs.',
+        phone: 'May belong to somebody else as well.',
+      },
+    },
     erased: 'delete',
     withdrawn: 'keep',
     why: 'Who asked for a lost account, and who of the team decided what. Gone after a year.',
@@ -169,7 +246,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   profile: {
     personal: true,
     member: 'member_id',
-    exported: true,
+    exported: { columns: { name: 'text', grown_up_on: 'day' } },
     erased: 'delete',
     withdrawn: 'keep',
     why: "The name, and until they are 18 the day on which that is. We keep nobody's date of birth.",
@@ -177,7 +254,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   departure: {
     personal: true,
     member: 'member_id',
-    exported: true,
+    exported: { columns: { due_at: 'moment' } },
     erased: 'delete',
     withdrawn: 'keep',
     why: 'That the member has asked to be deleted, and on which day it happens.',
@@ -185,7 +262,9 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   extra_allowance: {
     personal: true,
     member: 'member_id',
-    exported: true,
+    exported: {
+      columns: { granted_at: 'moment', kind: 'word', amount: 'number', until: 'moment' },
+    },
     erased: 'delete',
     withdrawn: 'keep',
     why: 'Of what a member may have more than others, such as space for a large collection.',
@@ -193,7 +272,9 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   role_grant: {
     personal: true,
     member: 'member_id',
-    exported: true,
+    exported: {
+      columns: { granted_at: 'moment', role: 'word', settlement: 'text', ended_at: 'moment' },
+    },
     erased: 'delete',
     withdrawn: 'keep',
     why: 'What our team lets the member do. The copy leaves out who gave it. Gone a year after its end.',
@@ -229,7 +310,15 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   consent: {
     personal: true,
     member: 'member_id',
-    exported: true,
+    exported: {
+      columns: {
+        given_at: 'moment',
+        purpose: 'word',
+        text_version: 'number',
+        language: 'word',
+        way: 'word',
+      },
+    },
     erased: 'keep',
     withdrawn: 'keep',
     why: 'Proof of what somebody has agreed to, until five years after its end. After an erasure the id no longer leads to a person.',
@@ -237,7 +326,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   consent_withdrawal: {
     personal: true,
     member: 'consent_id',
-    exported: true,
+    exported: { columns: { withdrawn_at: 'moment', way: 'word' } },
     erased: 'keep',
     withdrawn: 'keep',
     why: 'Proof that somebody has taken a consent back, and when. The consent says whose it was.',
@@ -245,7 +334,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   news_reader: {
     personal: true,
     member: 'consent_id',
-    exported: true,
+    exported: { columns: { email: 'text' } },
     erased: 'delete',
     withdrawn: { consent: 'consent_id' },
     why: 'To whom we may write when there is something new. The consent says who agreed to it.',

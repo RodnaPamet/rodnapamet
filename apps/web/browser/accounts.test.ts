@@ -1,3 +1,4 @@
+import { text } from 'node:stream/consumers';
 import { expect, type Page } from '@playwright/test';
 import { ACCOUNT, DEVICES, LETTER, open, PAGES, test } from './site.ts';
 import { answer, obstacles } from './tools.ts';
@@ -311,6 +312,37 @@ test('nothing can be changed long after the sign-in, before a new one', async ({
   await page.getByRole('button', { name: 'Sign in again' }).click();
   await expect(form(page, 'Sign in')).toBeInViewport();
   expect(ended).toHaveLength(1);
+});
+
+test('a member sees everything that we keep, and takes it along as a file', async ({ page }) => {
+  const copy = {
+    madeAt: '2026-12-22T22:30:00.000Z',
+    sections: [
+      {
+        name: 'member',
+        title: 'Profile',
+        more: false,
+        entries: [
+          [{ name: 'member.email', title: 'E-mail', value: ACCOUNT.email, text: ACCOUNT.email }],
+        ],
+      },
+    ],
+  };
+  const asked = await answer(page, 'POST', '/account/copy', 200, copy);
+  await open(page, PAGES['own-data'].en);
+  await page.getByRole('button', { name: 'Make a copy' }).click();
+  await expect(page.locator(':focus')).toContainText('This is what we keep about you');
+  expect(asked[0]?.postDataJSON()).toEqual({ language: 'en' });
+  await expect(page.getByText(ACCOUNT.email)).toBeHidden();
+  await page.getByText('Profile (1)').click();
+  await expect(page.getByText(ACCOUNT.email)).toBeVisible();
+  expect(await obstacles(page)).toEqual([]);
+
+  const coming = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Save as a file' }).click();
+  const file = await coming;
+  expect(file.suggestedFilename()).toBe('rodnapamet-2026-12-23.json');
+  expect(JSON.parse(await text(await file.createReadStream()))).toEqual(copy);
 });
 
 test('somebody asks to be deleted, reads what it means, and thinks again', async ({ page }) => {

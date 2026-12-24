@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Member } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DATA_HANDLING, eraseMember, holdMember } from '../src/index.ts';
-import { emailOf, nameOf, phoneOf, PLANTERS } from './planters.ts';
+import { emailOf, nameOf, phoneOf, plantEverywhere, PLANTERS } from './planters.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
 
 let db: TestDatabase;
@@ -11,14 +11,6 @@ beforeEach(async () => {
 });
 
 const TABLES = Object.keys(DATA_HANDLING);
-
-/** Something of this member in every table. What needs another table comes first and brings it along. */
-async function plantEverywhere(member: Member): Promise<void> {
-  for (const table of TABLES.toSorted((a, b) => positionOf(b) - positionOf(a))) {
-    await PLANTERS[table]?.(db, member);
-  }
-}
-const positionOf = (table: string) => Object.keys(PLANTERS).indexOf(table);
 
 const erase = ({ id }: Member) =>
   db.withSystem('Test', async (tx) => {
@@ -43,7 +35,7 @@ async function everything(): Promise<{ table: string; row: string }[]> {
 describe('R18: erasing a member', () => {
   it('leaves nothing of them in any table, except ids that lead to nobody', async () => {
     const ana = newMember();
-    await plantEverywhere(ana);
+    await plantEverywhere(db, ana);
     const before = await everything();
     expect(new Set(before.map(({ table }) => table))).toEqual(new Set(TABLES));
 
@@ -65,9 +57,9 @@ describe('R18: erasing a member', () => {
 
   it('touches nothing of anybody else', async () => {
     const [ana, boris] = [newMember(), newMember()];
-    await plantEverywhere(boris);
+    await plantEverywhere(db, boris);
     const before = await everything();
-    await plantEverywhere(ana);
+    await plantEverywhere(db, ana);
 
     await erase(ana);
 
