@@ -70,7 +70,7 @@ async function family(asked = request()) {
     hears: async () => (await all.notices()).letters.filter(({ to }) => to === STOYAN),
     acts: async () => {
       const { rows } = await database.admin.query<Record<string, unknown>>(
-        `SELECT member_id AS by, action, reason, subject_type AS kind, subject_id AS whom
+        `SELECT member_id AS by, action, request_id AS request, subject_type AS kind, subject_id AS whom
          FROM audit_log WHERE member_id IS NOT NULL ORDER BY created_at`,
       );
       return rows;
@@ -93,10 +93,11 @@ describe('the account of somebody who has died', () => {
     await close();
     expect(await round()).toBe(false);
     const by = (await staff()).member.id;
-    const act = { by, reason: id, kind: 'member', whom: memberId };
+    const act = { by, request: id, kind: 'member', whom: memberId };
     expect(await acts()).toEqual([
       { ...act, action: 'death_reported' },
       { ...act, action: 'copy_for_heirs' },
+      { ...act, action: 'request_answered', kind: null, whom: null },
     ]);
   });
 
@@ -179,10 +180,11 @@ describe('the account of somebody who has died', () => {
 describe('a second request about the same member', () => {
   it('does not begin the two weeks anew, and gets its copy as well', async () => {
     const { report, copy, another, clock, hears } = await family();
-    await report();
+    const leavesAt = await report();
+    expect(leavesAt).toEqual(new Date(clock.now().getTime() + 14 * DAY));
     const second = await another();
     clock.advance(13 * DAY);
-    await report(second);
+    expect(await report(second)).toEqual(leavesAt);
     expect(await hears()).toHaveLength(1);
     clock.advance(DAY);
     expect(wordsIn(await copy(second))).toBe(wordsIn(await copy()));
@@ -239,7 +241,7 @@ describe('a death', () => {
     await close();
     await expect(report()).rejects.toMatchObject(NOT_NOW);
     await expect(copy()).rejects.toMatchObject(NOT_NOW);
-    expect(await acts()).toEqual([]);
+    expect(await acts()).toMatchObject([{ action: 'request_answered' }]);
   });
 
   it('is not reported of somebody whom we do not have', async () => {

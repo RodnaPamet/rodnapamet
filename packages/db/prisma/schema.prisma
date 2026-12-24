@@ -71,6 +71,8 @@ model AuditEntry {
   reason      String?
   subjectType String?         @map("subject_type")
   subjectId   String?         @map("subject_id") @db.Uuid
+  /// The request about personal data for which they did it.
+  requestId   String?         @map("request_id") @db.Uuid
 
   @@index([subjectType, subjectId])
   @@index([memberId])

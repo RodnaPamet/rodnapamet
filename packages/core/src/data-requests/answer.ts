@@ -1,19 +1,14 @@
-import { Refusal } from '@rodnapamet/contracts';
+import { Refusal, type RequestAnswer } from '@rodnapamet/contracts';
 import { emit, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
 import { answerBy, dayInBulgaria, may } from '@rodnapamet/domain';
 import { keep } from '../accounts/departure.ts';
 import { hold } from '../accounts/own-account.ts';
+import { writeDown } from '../audit.ts';
 import { mustBeAllowed } from '../policies/allowed.ts';
 import type { StaffTools } from '../staff.ts';
 
 /** Hardly anybody has two accounts. */
 const MOST_ACCOUNTS = 100;
-
-/** What the team has decided. The words are those of the letter. */
-export interface RequestAnswer {
-  readonly outcome: 'done' | 'refused';
-  readonly text: string;
-}
 
 /**
  * Takes two more months for a difficult request. Whoever asks has to hear of it, and why, within the first
@@ -46,6 +41,7 @@ export const extendRequest = (
     });
     if (count === 0) throw new Refusal('conflict');
     await emit(tx, { name: 'data_request.extended', about: id });
+    await writeDown(database, staff.member, { action: 'request_extended', request: id });
   });
 
 /**
@@ -69,6 +65,7 @@ export const closeRequest = (
     });
     if (count === 0) throw new Refusal('conflict');
     await emit(tx, { name: 'data_request.closed', about: id });
+    await writeDown(database, staff.member, { action: 'request_answered', request: id });
   });
 
 async function believeInLife(tx: SystemTransaction, requestId: string, now: Date): Promise<void> {

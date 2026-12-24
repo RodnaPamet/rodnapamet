@@ -1,17 +1,15 @@
 'use client';
 
 import type { Acts as SomeActs } from '@rodnapamet/contracts';
-import { Alert, Loading, TextButton } from '@rodnapamet/ui';
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { Alert } from '@rodnapamet/ui';
+import type { ComponentProps, ReactNode } from 'react';
 import css from '../accounts/Devices.module.css';
-import { ask } from '../forms/ask.ts';
 import { useBehindHash } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { OnlyTeam } from './OnlyTeam.tsx';
+import { Rest, usePages } from './Pages.tsx';
 import { filled, type RecordWords, type TeamTexts } from './texts.ts';
 import { isAccountNumber } from './wish.ts';
-
-type Act = SomeActs['acts'][number];
 
 /** Which part of the record the address asks for: what was done to an account, or what it did. */
 interface Part {
@@ -34,7 +32,7 @@ export function Acts({
   missing,
   ...about
 }: {
-  readonly paths: Readonly<Record<'profile' | 'acts' | 'team', string>>;
+  readonly paths: Readonly<Record<'profile' | 'acts' | 'team' | 'requests', string>>;
   readonly home: string;
   readonly language: Locale;
   readonly texts: TeamTexts['record'];
@@ -54,10 +52,10 @@ export function Acts({
               <a href="#">{texts.all}</a>
             </Alert>
           )}
-          <Pages
+          <List
             key={behindHash}
             path={part ? `${paths.acts}?${part.how}=${part.id}` : `${paths.acts}?`}
-            team={paths.team}
+            paths={paths}
             again={missing.again}
             onStale={onStale}
             {...about}
@@ -68,9 +66,9 @@ export function Acts({
   );
 }
 
-function Pages({
+function List({
   path,
-  team,
+  paths,
   again,
   language,
   texts,
@@ -78,46 +76,17 @@ function Pages({
   onStale,
 }: {
   readonly path: string;
-  readonly team: string;
+  readonly paths: Readonly<Record<'team' | 'requests', string>>;
   readonly again: string;
   readonly language: Locale;
   readonly texts: TeamTexts['record'];
   readonly words: RecordWords;
   readonly onStale: () => void;
 }) {
-  const [acts, setActs] = useState<readonly Act[]>([]);
-  /** From where the record goes on: undefined at its beginning, null at its end. */
-  const [next, setNext] = useState<string | null>();
-  const [state, setState] = useState<'loading' | 'resting' | 'failed'>('loading');
-  /** Counted, so that one can ask for the same part again. */
-  const [asked, setAsked] = useState({ time: 1, after: undefined as string | undefined });
-
-  useEffect(() => {
-    let isGone = false;
-    const { after } = asked;
-    void ask('GET', after === undefined ? path : `${path}&after=${after}`).then((answer) => {
-      if (isGone) return;
-      if (answer.outcome === 'done') {
-        const more = answer.body as SomeActs;
-        setActs((all) => [...all, ...more.acts]);
-        setNext(more.next);
-        setState('resting');
-      } else {
-        setState('failed');
-        if (answer.outcome === 'notYou') onStale();
-      }
-    });
-    return () => {
-      isGone = true;
-    };
-  }, [path, asked, onStale]);
-
+  const pages = usePages<SomeActs>(path, onStale);
+  const acts = pages.parts.flatMap((part) => part.acts);
   /** An older page may not know the newest of them. */
   const actions: Readonly<Record<string, string>> = words.actions;
-  const goOn = () => {
-    setState('loading');
-    setAsked(({ time }) => ({ time: time + 1, after: next ?? undefined }));
-  };
   const moment = new Intl.DateTimeFormat(language, {
     dateStyle: 'long',
     timeStyle: 'short',
@@ -125,7 +94,7 @@ function Pages({
   });
   return (
     <>
-      {state === 'resting' && acts.length === 0 && <p>{texts.none}</p>}
+      {pages.state === 'resting' && acts.length === 0 && <p>{texts.none}</p>}
       {acts.length > 0 && (
         <ul className={css['devices']}>
           {acts.map((act) => (
@@ -142,8 +111,13 @@ function Pages({
                 </Line>
                 {act.to !== null && (
                   <Line name={texts.to}>
-                    <a href={`${team}#${act.to}`}>{act.to}</a>{' '}
+                    <a href={`${paths.team}#${act.to}`}>{act.to}</a>{' '}
                     <a href={`#to-${act.to}`}>{texts.allTo}</a>
+                  </Line>
+                )}
+                {act.request !== null && (
+                  <Line name={texts.request}>
+                    <a href={`${paths.requests}#${act.request.id}`}>{act.request.number}</a>
                   </Line>
                 )}
                 {act.purpose !== null && (
@@ -156,16 +130,7 @@ function Pages({
           ))}
         </ul>
       )}
-      {state === 'loading' && <Loading label={texts.loading} />}
-      {state === 'failed' && (
-        <>
-          <Alert tone="error">{texts.notLoaded}</Alert>
-          <TextButton onClick={goOn}>{again}</TextButton>
-        </>
-      )}
-      {state === 'resting' && typeof next === 'string' && (
-        <TextButton onClick={goOn}>{texts.more}</TextButton>
-      )}
+      <Rest of={pages} texts={texts} again={again} />
     </>
   );
 }

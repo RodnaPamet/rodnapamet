@@ -196,6 +196,19 @@ describe('the audit log', () => {
     await open(opening);
     await expect(open({ ...opening, ...missing })).rejects.toThrow('an_opening_has_a_reason');
   });
+
+  it('refuses an opened request that is not named', async () => {
+    const db = await testDatabase();
+    const open = (by: string | null, request: string | null) =>
+      db.admin.query(
+        `INSERT INTO audit_log (id, action, member_id, request_id)
+         VALUES (gen_random_uuid(), 'request_opened', $1, $2)`,
+        [by, request],
+      );
+    await open(randomUUID(), randomUUID());
+    await expect(open(randomUUID(), null)).rejects.toThrow('an_opened_request_is_named');
+    await expect(open(null, randomUUID())).rejects.toThrow('an_opened_request_is_named');
+  });
 });
 
 describe('expired idempotency keys', () => {

@@ -1,18 +1,12 @@
 // @vitest-environment jsdom
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
-import { fireEvent, screen } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/react';
+import { beforeEach, expect, it } from 'vitest';
 import * as page from '../../app/[locale]/ekip/zapis/page.tsx';
+import { addresses, answer, answers, press, startAfresh } from '../../tests/answers.ts';
 import { show } from '../../tests/show.tsx';
 
-const answers = vi.fn<typeof fetch>();
-
-beforeEach(() => {
-  localStorage.clear();
-  location.hash = '';
-  answers.mockReset();
-  vi.stubGlobal('fetch', answers);
-});
+beforeEach(startAfresh);
 
 const id = (last: number) =>
   `0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b${last.toString().padStart(2, '0')}`;
@@ -23,26 +17,25 @@ const OPENED = {
   action: 'member_opened',
   by: { id: RADA, name: 'Рада' },
   to: BOYAN,
+  request: null,
   purpose: 'recovery',
   reason: 'Искане 3F2A-91BC, нов телефон',
 };
 const BY_ITSELF = {
   ...{ id: id(4), at: '2026-12-21T03:00:00.000Z', action: 'roles_changed' },
-  ...{ by: null, to: RADA, purpose: null, reason: null },
+  ...{ by: null, to: RADA, request: null, purpose: null, reason: null },
 };
 const UNKNOWN = {
   ...BY_ITSELF,
   ...{ id: id(5), action: 'something_new', by: { id: RADA, name: null } },
 };
+const ANSWERED = {
+  ...{ id: id(6), at: '2026-12-20T09:00:00.000Z', action: 'request_answered' },
+  ...{ by: { id: RADA, name: 'Рада' }, to: null, purpose: null, reason: null },
+  request: { id: '3f2a91bc-5b6d-4e8f-9a0b-1c2d3e4f5b05', number: '3F2A-91BC' },
+};
 const REASON = 'Защо: връщане на изгубен профил. Искане 3F2A-91BC, нов телефон';
 const OLDER = `/api/v1/staff/acts?&after=${OPENED.id}`;
-
-const answer = (status: number, body: object = {}) =>
-  answers.mockResolvedValueOnce(Response.json(body, { status }));
-const press = (name: string) => {
-  fireEvent.click(screen.getByRole('button', { name }));
-};
-const addresses = () => answers.mock.calls.map(([to]) => to as string);
 
 /** The page for somebody of our team, with what the record answers first. */
 function enter(acts: readonly object[], next: string | null = null) {
@@ -61,6 +54,12 @@ it('shows who did what, to whom and why', async () => {
   expect(screen.getByText('Направил: сайтът сам')).toBeDefined();
   expect(screen.getByText('Something_new')).toBeDefined();
   expect(await accessibilityProblems(document.body)).toEqual([]);
+});
+
+it('names the request that it was about, and leads to it', async () => {
+  enter([ANSWERED]);
+  const link = await screen.findByRole('link', { name: '3F2A-91BC' });
+  expect(link.getAttribute('href')).toBe(`/ekip/iskaniya#${ANSWERED.request.id}`);
 });
 
 it.each([

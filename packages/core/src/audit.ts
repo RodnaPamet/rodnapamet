@@ -7,6 +7,9 @@ export type ActName =
   | 'copy'
   | 'death_reported'
   | 'copy_for_heirs'
+  | 'request_opened'
+  | 'request_extended'
+  | 'request_answered'
   | 'member_sought'
   | 'member_opened'
   | 'suspended'
@@ -22,6 +25,8 @@ export interface Act {
   readonly action: ActName;
   /** The member to whom it was done, if somebody of our team did it. */
   readonly to?: string;
+  /** The request about personal data for which they did it. */
+  readonly request?: string;
   /** For what they did it, and what they say about it. */
   readonly purpose?: OpeningPurpose;
   readonly reason?: string;
@@ -35,7 +40,7 @@ export interface Act {
 export const writeDown = (
   database: Pick<Database, 'withViewer'>,
   member: Member,
-  { action, to, purpose, reason }: Act,
+  { action, to, request, purpose, reason }: Act,
 ) =>
   database.withViewer(member, (tx) =>
     // "create" would read the entry back, which members may not do.
@@ -44,6 +49,7 @@ export const writeDown = (
         memberId: member.id,
         action,
         ...(to !== undefined && { subjectType: 'member', subjectId: to }),
+        ...(request !== undefined && { requestId: request }),
         ...(purpose !== undefined && { purpose }),
         ...(reason !== undefined && { reason }),
       },

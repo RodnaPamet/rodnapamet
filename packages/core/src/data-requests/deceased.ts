@@ -16,27 +16,30 @@ export interface HeirsTools {
  * Somebody of our team has seen proof that a member has died. The member hears of it and has two weeks to
  * say that it is not so, because a proof can be false. If nobody objects, the account goes once the request
  * is answered. Reporting it again, also with the request of another heir, does not begin the time anew.
+ * Answers until when the member can object.
  */
 export async function reportDeath(
   staff: SignedIn,
   requestId: string,
   memberId: string,
   { database, clock }: HeirsTools,
-): Promise<void> {
+): Promise<Date> {
   const now = clock.now();
-  await database.withSystem('Note that a member has died', async (tx) => {
+  return database.withSystem('Note that a member has died', async (tx) => {
     await mustAnswer(tx, staff, now);
     await hold(tx, memberId);
     mustBeAboutDeceased(await openRequest(tx, requestId));
     // They wanted to go themselves. Now the family has to have time for its copy.
     await tx.departure.deleteMany({ where: { memberId, requestId: null } });
     await begin(tx, { memberId, requestId }, now);
+    const { dueAt } = await tx.departure.findUniqueOrThrow({ where: { memberId } });
     // Last, and before the rest is kept: what cannot be written down does not happen.
     await writeDown(database, staff.member, {
       action: 'death_reported',
       to: memberId,
-      reason: requestId,
+      request: requestId,
     });
+    return dueAt;
   });
 }
 
@@ -67,7 +70,7 @@ export async function copyForHeirs(
   await writeDown(database, staff.member, {
     action: 'copy_for_heirs',
     to: memberId,
-    reason: requestId,
+    request: requestId,
   });
   return { madeAt: now.toISOString(), sections: sectionsOf(tables, language) };
 }

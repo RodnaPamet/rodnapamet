@@ -1,56 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import * as api from '@rodnapamet/contracts';
-import { answerProof } from '@rodnapamet/core/accounts/letters';
-import { makeAdmin } from '@rodnapamet/core/staff';
-import { memoryPost, shownByApp } from '@rodnapamet/core/testing';
-import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { bring, connect, ROUTES, useDatabase } from './connect.ts';
+import { describe, expect, it } from 'vitest';
+import { connect, ROUTES } from './connect.ts';
+import { BOYAN, people, send } from './people.ts';
 
-const LINK_SECRET = 'only for this test, and long enough for it';
-const [ANA, BOYAN] = ['ana@example.org', 'boyan@example.org'];
-const PASSWORD = 'три синджира роби';
 const OPENING = { purpose: 'help', reason: 'Не може да влезе, писа ни (3F2A-91BC)' } as const;
-
-const clock = { now: () => new Date() };
-let database: TestDatabase;
-
-beforeEach(async () => {
-  vi.resetModules();
-  vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-  vi.stubEnv('RATE_LIMIT_SECRET', 'also only for this test, and long enough');
-  vi.stubEnv('LINK_SECRET', LINK_SECRET);
-  vi.stubEnv(
-    'SECOND_STEP_KEYS',
-    'for apps, and only for this test, and long enough'.replaceAll(' ', '-'),
-  );
-  database = await testDatabase();
-  useDatabase(database);
-});
-
-async function join(email: string) {
-  const caller = connect();
-  const id = randomUUID();
-  await caller.ask(api.signUp, { body: { id, email, password: PASSWORD, language: 'bg' } });
-  const post = memoryPost();
-  const siteUrl = 'https://example.test';
-  const teamMailbox = 'team@example.org';
-  await answerProof(id, { database, clock, linkSecret: LINK_SECRET, siteUrl, teamMailbox, post });
-  const token = /#(?<token>[\w-]{64})/u.exec(post.letters[0]?.text ?? '')?.groups?.['token'] ?? '';
-  await caller.ask(api.confirmSignUp, { body: { token, password: PASSWORD } });
-  return caller;
-}
-
-/** Ana, who is an admin, and Boyan, who has an ordinary account. */
-async function people() {
-  const [ana, boyan] = [await join(ANA), await join(BOYAN)];
-  await ana.ask(api.fillInProfile, { body: { name: 'Ана Примерова', bornOn: '1980-05-24' } });
-  const { key } = await ana.ask(api.addAuthenticator);
-  await ana.ask(api.confirmAuthenticator, { body: { code: shownByApp(key, new Date()) } });
-  await makeAdmin(ANA, { database, clock });
-  return { ana, boyan };
-}
-
 const wish = { by: 'email', email: BOYAN } as const;
 
 it('tells members which rights they have here and now', async () => {
@@ -59,16 +13,6 @@ it('tells members which rights they have here and now', async () => {
   expect(await rolesOf(ana)).toEqual(['admin']);
   expect(await rolesOf(boyan)).toEqual([]);
 });
-
-/** Asks the way somebody would who writes their own requests: our own caller refuses such a body. */
-const send = (who: ReturnType<typeof connect>, method: string, path: string, body?: object) =>
-  bring(
-    new Request(`https://example.test/api/v1/staff/${path}`, {
-      method,
-      headers: { cookie: who.cookies(), 'content-type': 'application/json' },
-      ...(body && { body: JSON.stringify(body) }),
-    }),
-  );
 
 it('the team finds an account, opens it with a reason, and everybody who may sees that', async () => {
   const { ana } = await people();
@@ -215,6 +159,12 @@ it('no answer to the team signs anybody in as somebody else', async () => {
     ROUTES.map(({ address }) => address).filter((address) => address.includes('/staff/')),
   ).toEqual([
     '/api/v1/staff/acts',
+    '/api/v1/staff/data-requests/{id}/answer',
+    '/api/v1/staff/data-requests/{id}/copies',
+    '/api/v1/staff/data-requests/{id}/deaths',
+    '/api/v1/staff/data-requests/{id}/extension',
+    '/api/v1/staff/data-requests/{id}/openings',
+    '/api/v1/staff/data-requests',
     '/api/v1/staff/member-searches',
     '/api/v1/staff/members/{id}/openings',
     '/api/v1/staff/members/{id}/roles/{role}',

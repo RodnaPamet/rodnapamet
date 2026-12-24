@@ -43,7 +43,9 @@ forbids us to collect without need (ЗЗЛД, чл. 25г).
 
 ## Consequences
 
-- People have to answer each request. If there are many, the console of step 3.7 has to make that quick.
+- People have to answer each request, one by one. The console shows what is still open, the most urgent first.
+- Whoever opens one in the console types no reason, unlike for a profile: the request is the reason. It is
+  written into the record before anything is shown, with the number of the request.
 - Whoever has no e-mail address needs another way: by post or in person. Our postal address has to be on the
   page for that, and Ivaylo decides which.
 - What heirs get, and how the account of somebody who has died is closed, is in

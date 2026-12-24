@@ -73,6 +73,16 @@ export const lines = (longest: number) =>
 /** Many entries of the record come in one answer, but not all. */
 export const ACTS_AT_ONCE = 50;
 
+/** Of what our team reads and writes about requests for personal data. */
+export const REQUEST_LIMITS = {
+  atOnce: 50,
+  because: 1000,
+  answer: 4000,
+  /** A name in a request can fit several people, but not many. */
+  accounts: 100,
+  others: 100,
+} as const;
+
 const NUMBER = /\+?\d(?:[\s\-/.()]*\d){8,}/gu;
 
 /** Whether a text says how to write to somebody or call them. */

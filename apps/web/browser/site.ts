@@ -31,6 +31,7 @@ export const PAGES = {
   'own-data': { bg: '/moyat-profil/danni', en: '/en/my-profile/my-data' },
   team: { bg: '/ekip', en: '/en/team' },
   record: { bg: '/ekip/zapis', en: '/en/team/record' },
+  requests: { bg: '/ekip/iskaniya', en: '/en/team/requests' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
@@ -91,6 +92,34 @@ export const CONSENTS = [
   },
 ];
 
+/** Who has asked about their data: somebody for whom we have time, and a family that has waited too long. */
+export const REQUESTS = [
+  {
+    id: '3f2a91bc-5b6d-4e8f-9a0b-1c2d3e4f5b05',
+    number: '3F2A-91BC',
+    askedAt: '2026-12-14T08:10:00.000Z',
+    language: 'bg',
+    subject: 'self',
+    wish: 'copy',
+    answerBy: '2027-01-14',
+    isExtended: false,
+    closedAt: null,
+    outcome: null,
+  },
+  {
+    id: '7c04d2e1-5b6d-4e8f-9a0b-1c2d3e4f5b06',
+    number: '7C04-D2E1',
+    askedAt: '2026-09-20T17:45:00.000Z',
+    language: 'en',
+    subject: 'deceased',
+    wish: 'deletion',
+    answerBy: '2026-12-20',
+    isExtended: true,
+    closedAt: null,
+    outcome: null,
+  },
+];
+
 /** What stands in the record: a colleague opened an account, and somebody got a role on the server. */
 export const ACTS = [
   {
@@ -99,6 +128,7 @@ export const ACTS = [
     action: 'member_opened',
     by: { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b02', name: 'Рада' },
     to: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b03',
+    request: null,
     purpose: 'recovery',
     reason: 'Искане 3F2A-91BC, нов телефон',
   },
@@ -108,13 +138,16 @@ export const ACTS = [
     action: 'roles_changed',
     by: null,
     to: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b02',
+    request: null,
     purpose: null,
     reason: null,
   },
 ];
 
 /** The pages that only our team sees. Whoever opens them here belongs to it. */
-const TEAM_PAGES: readonly string[] = [PAGES.team, PAGES.record].flatMap(({ bg, en }) => [bg, en]);
+const TEAM_PAGES: readonly string[] = [PAGES.team, PAGES.record, PAGES.requests].flatMap(
+  ({ bg, en }) => [bg, en],
+);
 
 /** Goes to somebody whose mailbox is not at Google. */
 export const LETTER = { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6d', email: 'rada@example.com' };
@@ -159,6 +192,9 @@ export const test = plain.extend({
     );
     await page.route('/api/v1/staff/acts*', (route) =>
       route.fulfill({ json: { acts: ACTS, next: null } }),
+    );
+    await page.route('/api/v1/staff/data-requests*', (route) =>
+      route.fulfill({ json: { requests: REQUESTS, next: null } }),
     );
     await page.route('/api/v1/provider-visits/confirmations', (route) =>
       route.fulfill({ json: { letter: LETTER } }),

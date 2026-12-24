@@ -78,6 +78,14 @@
     "image": 255,
     "fetch": 2
   },
+  "requests": {
+    "document": 8,
+    "stylesheet": 7,
+    "script": 170,
+    "font": 195,
+    "image": 255,
+    "fetch": 2
+  },
   "region": { "document": 6, "stylesheet": 6, "script": 170, "font": 120, "image": 200 },
   "not-found": { "document": 6, "stylesheet": 6, "script": 170, "font": 120, "image": 200 }
 }

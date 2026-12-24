@@ -38,7 +38,12 @@ export default function Page() {
         </noscript>
         <Lead>{t('record.about')}</Lead>
         <Acts
-          paths={{ profile: getProfile.path, acts: listActs.path, team }}
+          paths={{
+            profile: getProfile.path,
+            acts: listActs.path,
+            team,
+            requests: addressOf('/ekip/iskaniya', language),
+          }}
           home={addressOf('/', language)}
           language={language}
           texts={MESSAGES[language].team.record}

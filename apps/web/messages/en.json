@@ -623,6 +623,7 @@
     "changed": "Something about this account has changed in the meantime. Look for it again.",
     "tooMany": "Those were many tries at once. Wait a little and try again.",
     "close": "Close",
+    "requests": "Requests about data",
     "find": {
       "title": "Find an account",
       "who": "E-mail, telephone or number of an account",
@@ -734,7 +735,122 @@
       "site": "the site itself",
       "to": "To the account:",
       "allTo": "everything about it",
+      "request": "To the request:",
       "reason": "Why:"
+    }
+  },
+  "requestDesk": {
+    "title": "Requests about data",
+    "about": "Here we answer people who have asked us about their personal data, or about the data of somebody who has died. Whoever opens a request is written down in <record>the record</record>.",
+    "notAdmin": "Only administrators answer requests about personal data.",
+    "loading": "Reading the requests…",
+    "notLoaded": "We could not read the requests.",
+    "none": "Nobody is waiting for an answer.",
+    "noneAnswered": "No request has an answer yet.",
+    "more": "Show more",
+    "showAnswered": "Show those with an answer",
+    "showWaiting": "Show those that wait",
+    "all": "To all requests",
+    "open": "Open",
+    "openOne": "Open request {number}",
+    "opening": "Opening…",
+    "failed": "That did not work. Try again. If it still does not, load the page again: your rights may have changed.",
+    "gone": "This request is no longer there.",
+    "tooMany": "Those were many tries at once. Wait a little and try again.",
+    "changed": "Something about the request or the account has changed in the meantime. Open the request again.",
+    "close": "Close",
+    "subjects": {
+      "self": "about themselves",
+      "deceased": "about somebody who has died",
+      "represented": "about somebody for whom they act"
+    },
+    "wishes": {
+      "copy": "To see the data",
+      "correction": "A correction",
+      "deletion": "A deletion",
+      "stop": "That we do not use the data"
+    },
+    "states": {
+      "due": "answer by {day}",
+      "late": "the time was over on {day}",
+      "extended": "with more time",
+      "done": "done on {day}",
+      "refused": "refused on {day}"
+    },
+    "opened": {
+      "title": "Request {number}",
+      "from": "Name",
+      "email": "E-mail",
+      "language": "Language",
+      "languages": {
+        "bg": "Bulgarian",
+        "en": "English"
+      },
+      "about": "About whom",
+      "wish": "What they want",
+      "askedAt": "Received",
+      "state": "Time",
+      "details": "Details",
+      "because": "Why we need more time",
+      "answer": "Our answer"
+    },
+    "others": "Others wait for an answer about the same person. Make their copies too before you say that any of the requests is done: the account is deleted after that.",
+    "deceased": {
+      "title": "Accounts of the person who has died:",
+      "objects": "can object until {day}",
+      "ready": "the 14 days are over, make the copy",
+      "over": "the 14 days are over",
+      "copied": "the copy was made on {day}",
+      "stays": "nothing is waiting: the account stays, or is deleted already"
+    },
+    "report": {
+      "title": "Report a death",
+      "how": "Find the account of the person who has died. The name, the date of birth and the place have to fit, not only the name.",
+      "number": "Account",
+      "since": "Made",
+      "isYou": "This is your own account.",
+      "isReported": "The death is reported already with this request.",
+      "compare": "Open it in a new tab and compare",
+      "submit": "Report the death",
+      "sure": "We will write to this account and wait {days} days for an objection. After that you can make a copy for the family, and when you say that the request is done, the account is deleted.",
+      "done": "Written down. We have written to the account."
+    },
+    "copy": {
+      "copy": "Make a copy for the family",
+      "copying": "Collecting the data…",
+      "copied": "Done. Read it before you send it: there must be nothing in it about other living people.",
+      "copyMore": "These are the latest {count}.",
+      "copyWithout": "Messages, devices and ways to sign in are not here. We give those to nobody.",
+      "save": "Save as a file"
+    },
+    "extend": {
+      "title": "Ask for more time",
+      "because": "Why we need more time",
+      "hint": "Up to {count} characters. The person reads exactly this. It gives two more months, and only once.",
+      "submit": "Take more time",
+      "sending": "Saving…",
+      "taken": "The request has more time already, it has an answer, or its first month is over.",
+      "wrong": "Check the explanation. No ЕГН, please.",
+      "done": "The request has more time. We have written to the person why."
+    },
+    "answer": {
+      "title": "Answer",
+      "how": "The answer ends the request, and the letter leaves at once.",
+      "noCopy": "The copy for the family is not made yet. If you say now that the request is done, the account is deleted, and there can be no copy any more.",
+      "refusing": "If you say that the request is done, the account is deleted. If you refuse it, the account stays.",
+      "outcome": "What we decided",
+      "choose": "Choose a decision",
+      "outcomes": {
+        "done": "We do what they ask",
+        "refused": "We refuse"
+      },
+      "text": "Our answer",
+      "hint": "Up to {count} characters, in the language of the request. Send a file with data separately, and only to {email}. If you refuse, write why, but not whether we have anything.",
+      "submit": "Send the answer",
+      "sending": "Sending…",
+      "taken": "This request has an answer already.",
+      "wrong": "Check the answer. No ЕГН, please.",
+      "done": "Done. The answer is on its way. Delete the letters of this request from the team's mailbox."
     }
   },
   "notFound": {

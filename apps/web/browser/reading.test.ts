@@ -88,6 +88,7 @@ test.describe('without JavaScript', () => {
     'own-data',
     'team',
     'record',
+    'requests',
     'arrival',
   ];
   for (const type of PAGE_TYPES.filter((type) => !personal.includes(type))) {

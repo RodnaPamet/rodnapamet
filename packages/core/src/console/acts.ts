@@ -1,6 +1,6 @@
 import { ACTS_AT_ONCE, type Acts, type ActsWish } from '@rodnapamet/contracts';
 import type { SignedIn, SystemTransaction } from '@rodnapamet/db';
-import { may, STAFF } from '@rodnapamet/domain';
+import { may, requestNumber, STAFF } from '@rodnapamet/domain';
 import { mustBeAllowed } from '../policies/allowed.ts';
 import type { ConsoleTools } from './open.ts';
 
@@ -32,15 +32,18 @@ export const listActs = (
       shown.flatMap(({ memberId }) => memberId ?? []),
     );
     return {
-      acts: shown.map(({ id, createdAt, action, memberId, subjectId, purpose, reason }) => ({
-        id,
-        at: createdAt.toISOString(),
-        action,
-        by: memberId === null ? null : { id: memberId, name: names.get(memberId) ?? null },
-        to: subjectId,
-        purpose,
-        reason,
-      })),
+      acts: shown.map(
+        ({ id, createdAt, action, memberId, subjectId, requestId, purpose, reason }) => ({
+          id,
+          at: createdAt.toISOString(),
+          action,
+          by: memberId === null ? null : { id: memberId, name: names.get(memberId) ?? null },
+          to: subjectId,
+          request: requestId === null ? null : { id: requestId, number: requestNumber(requestId) },
+          purpose,
+          reason,
+        }),
+      ),
       next: found.length > shown.length ? (shown.at(-1)?.id ?? null) : null,
     };
   });
