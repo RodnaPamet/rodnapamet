@@ -75,7 +75,12 @@ We would have switched off or replaced most of it, and then followed the repairs
     whoever has just proved the number sees the question.
   - "No" opens a new account. The number leaves the old one, whose owner hears of it by e-mail.
   - "Yes" is not believed if the account has an address as well: then only a sign-in with that address opens
-    it. An account with nothing but the number opens, because there is no other way to its owner.
+    it. If it has no address, the page asks for the name in the profile (step 3.3). Capitals, the order of
+    the words and Latin letters do not matter, but every word has to be there. The page never says the name.
+  - Five wrong names close this way for good, however many codes they came with. Then only our team can help,
+    or a passkey of the account. Whoever guesses has the telephone in hand, so no stranger can close it.
+  - An account without a profile opens at once. Without a profile a member can do no more than a visitor, so
+    there is nothing in it to protect.
   - Nobody can take the number from an account that has nothing else, because its owner would be locked out for
     good. Whoever answers "no" there signs up by e-mail, and gets the number once its old account has moved.
   - Every code proves the number again, so whoever signs in this way every few months never sees the question.
@@ -199,7 +204,8 @@ We would have switched off or replaced most of it, and then followed the repairs
 - The 90 days are our assumption. We found no rule or promise that says how long an operator in Bulgaria waits
   before it gives a number away. If one waits less, the next owner gets in without a question.
 - The next owner of a number can lie and say that the old account is theirs, if it has nothing but the number.
-  Once a profile has a name (step 3.3), the page can ask for it instead.
+  Then five guesses at the name are left, or fewer if somebody guessed before. In a profile with only a common
+  first name, one of them may be right.
 - A stranger can use up the five codes of somebody else's telephone for a few seconds of work. A member then
   waits until the next day, unless this browser is known. Nobody's telephone rings more than five times for
   strangers.

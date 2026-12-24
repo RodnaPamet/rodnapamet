@@ -134,6 +134,8 @@ model Member {
   phone         String?  @unique
   /// When a code last arrived there. Says nothing about members without a telephone.
   phoneProvedAt DateTime @default(now()) @map("phone_proved_at") @db.Timestamptz(3)
+  /// How often somebody with an old number gave another name than the one in the profile.
+  wrongNames    Int      @default(0) @map("wrong_names")
   /// Of our letters.
   language      Language
 

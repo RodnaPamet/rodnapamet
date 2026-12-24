@@ -90,7 +90,11 @@ describe('a way back into a lost account', () => {
     const id = await all.open();
     await all.approve(id);
     all.clock.advance(WEEK);
+    await all.database.admin.query('UPDATE member SET wrong_names = 6');
     await all.finish(id);
+    // Whoever guessed at the name had the old number.
+    const { rows } = await all.database.admin.query('SELECT wrong_names FROM member');
+    expect(rows).toEqual([{ wrong_names: 0 }]);
 
     const session = await all.enterByPhone(NEW_NUMBER);
     expect((await all.signedIn(session)).member.id).toBe(all.memberId);

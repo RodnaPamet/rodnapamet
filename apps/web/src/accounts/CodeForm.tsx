@@ -11,8 +11,14 @@ import { SecondStep, type SecondStepProps } from './SecondStep.tsx';
 import { rememberSignedIn } from './signed-in.ts';
 import { WhoseNumber, type WhoseNumberTexts } from './WhoseNumber.tsx';
 
-const FIELDS = ['contact', 'code'] as const;
+const FIELDS = ['contact', 'code', 'name'] as const;
 type Field = (typeof FIELDS)[number];
+
+/** What our server may ask about an old number: whose profile it opens, and then the name in it. */
+const QUESTIONS = ['isMine', 'name'] as const;
+type Question = (typeof QUESTIONS)[number];
+
+const takeFocus = (field: HTMLInputElement | null) => field?.focus();
 
 /** Where a code can go. */
 type Kind = 'email' | 'phone';
@@ -35,7 +41,7 @@ export interface CodeTexts {
   readonly sending: string;
   readonly done: ReactNode;
   readonly refused: Readonly<Record<Refused, ReactNode>>;
-  readonly wrong: Readonly<Record<Field, string>> & {
+  readonly wrong: Readonly<Record<'contact' | 'code', string>> & {
     /** For an address with somebody's ЕГН in it. */
     readonly egn?: string;
   };
@@ -88,23 +94,43 @@ export function CodeForm({
   const [call, setCall] = useState<Call>();
   const [half, setHalf] = useState<string>();
   const [state, setState] = useState<'writing' | 'sending' | 'done' | Refused>('writing');
-  /** What they last said to the question whose number it is. It is there once our server has asked. */
-  const [whose, setWhose] = useState<{ readonly isMine: boolean | undefined }>();
+  /** The question of our server, and what they last said to whether the profile is theirs. */
+  const [asked, setAsked] = useState<{
+    readonly question: Question;
+    readonly isMine: boolean | undefined;
+  }>();
   const [wrong, setWrong] = useState<Partial<Record<Field, string>>>({});
   const form = useFirstMistake(FIELDS, wrong);
   const idOf = useSameId();
 
+  const beAsked = (question: Question, { otherName }: WhoseNumberTexts) => {
+    // Asked for once more, the name was not the right one.
+    if (question === 'name' && asked?.question === 'name') setWrong({ name: otherName });
+    setAsked((before) =>
+      before?.question === question ? before : { question, isMine: before?.isMine },
+    );
+    setState('writing');
+  };
+
   /** Tells what came of a request, and whether the page can go on. */
-  const send = async (method: 'POST' | 'PUT', path: string, words: object, field: Field) => {
+  const send = async (
+    method: 'POST' | 'PUT',
+    path: string,
+    words: object,
+    field: 'contact' | 'code',
+  ) => {
     setState('sending');
     setWrong({});
     const answer = await ask(method, path, words);
     if (answer.outcome === 'wrong') {
-      const isAsked = texts.whose !== undefined && answer.fields.includes('isMine');
+      const question = QUESTIONS.find((each) => answer.fields.includes(each));
       const isKnown = answer.fields.includes(field === 'contact' ? kind : field);
-      if (isAsked) setWhose((said) => said ?? { isMine: undefined });
-      else if (isKnown) setWrong({ [field]: texts.wrong[field] });
-      setState(isAsked || isKnown ? 'writing' : 'failed');
+      if (question && texts.whose) {
+        beAsked(question, texts.whose);
+      } else {
+        if (isKnown) setWrong({ [field]: texts.wrong[field] });
+        setState(isKnown ? 'writing' : 'failed');
+      }
     } else if (answer.outcome === 'notYou' && answer.half) {
       setHalf(answer.half);
     } else if (answer.outcome !== 'done') {
@@ -119,7 +145,7 @@ export function CodeForm({
     flushSync(() => {
       setWrong({});
       setState('writing');
-      setWhose(undefined);
+      setAsked(undefined);
       setHalf(undefined);
       setCall(stage);
     });
@@ -146,10 +172,10 @@ export function CodeForm({
   };
 
   const enter = async ({ id }: Call, isMine?: boolean) => {
-    const code = form.current?.querySelector('input')?.value;
+    const typed = form.current ? Object.fromEntries(new FormData(form.current)) : {};
     const { method, path } = to.enter;
-    setWhose((said) => said && { isMine });
-    if (!(await send(method, path, { id, code, isMine }, 'code'))) return;
+    setAsked((before) => before && { ...before, isMine });
+    if (!(await send(method, path, { id, ...typed, isMine }, 'code'))) return;
     setState('done');
     onEnd?.('done');
     if (!next) return;
@@ -179,7 +205,8 @@ export function CodeForm({
         disabled={!works}
         onSubmit={(event) => {
           event.preventDefault();
-          goOn();
+          // Pressing the same key again does not answer whose profile it is.
+          goOn(asked?.question === 'name' ? true : undefined);
         }}
       >
         {call ? (
@@ -209,23 +236,35 @@ export function CodeForm({
             error={wrong.contact}
           />
         )}
-        {whose && texts.whose && (
+        {asked?.question === 'isMine' && texts.whose && (
           <WhoseNumber
             texts={texts.whose}
-            sending={state === 'sending' ? { ...whose, label: texts.sending } : undefined}
+            sending={
+              state === 'sending' ? { isMine: asked.isMine, label: texts.sending } : undefined
+            }
             onAnswer={goOn}
           />
         )}
-        {state === 'writing' && whose?.isMine === false && !wrong.code && (
+        {asked?.question === 'name' && texts.whose && (
+          <TextField
+            label={texts.whose.name}
+            ref={takeFocus}
+            name="name"
+            autoComplete="name"
+            required
+            error={wrong.name}
+          />
+        )}
+        {state === 'writing' && asked?.isMine === false && !wrong.code && (
           <Alert tone="error">{texts.whose?.stuck}</Alert>
         )}
         {state !== 'writing' && state !== 'sending' && (
           <Alert tone="error">{texts.refused[state]}</Alert>
         )}
-        {state === 'writing' && call && call.time > 1 && !wrong.code && !whose && (
+        {state === 'writing' && call && call.time > 1 && !wrong.code && !asked && (
           <Alert tone="success">{texts.sentAgain}</Alert>
         )}
-        {!whose && (
+        {asked?.question !== 'isMine' && (
           <RibbonButton type="submit">
             {state === 'sending' ? texts.sending : texts.submit}
           </RibbonButton>

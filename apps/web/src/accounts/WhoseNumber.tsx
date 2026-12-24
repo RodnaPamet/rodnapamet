@@ -7,6 +7,9 @@ export interface WhoseNumberTexts {
   readonly other: string;
   /** For whoever says that the profile is not theirs, if our server can not go on alone. */
   readonly stuck: ReactNode;
+  /** Of the field for the name in the profile, for whoever says that it is theirs. */
+  readonly name: string;
+  readonly otherName: string;
 }
 
 const focus = (place: HTMLElement | null) => place?.focus();

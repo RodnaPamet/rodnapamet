@@ -92,6 +92,17 @@ describe('a code', () => {
       signInWithCodeInApp.body.safeParse({ ...answer, device: 'Телефонът на Ана' }).success,
     ).toBe(isRight);
   });
+
+  it.each([
+    [undefined, true],
+    ['Ана Петрова', true],
+    ['', false],
+    ['я'.repeat(101), false],
+    ['Ана 7523169263', false],
+  ])('may come with the name in the profile: %s', (name, isRight) => {
+    const answer = { id: WISH.id, code: '012345', isMine: true, name };
+    expect(signInWithCode.body.safeParse(answer).success).toBe(isRight);
+  });
 });
 
 describe('a telephone', () => {

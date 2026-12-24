@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Refusal } from '@rodnapamet/contracts';
 import { emit, type Contact, type HeldMember, type SystemTransaction } from '@rodnapamet/db';
 import { RECOVERY_DAYS, RECOVERY_OPEN_DAYS } from '@rodnapamet/domain';
-import { refuseReserved } from './former-contact.ts';
+import { provedNumber, refuseReserved } from './former-contact.ts';
 import type { AccountTools } from './links.ts';
 import type { RECOVERY_NEWS } from './notices.ts';
 import { hold } from './own-account.ts';
@@ -148,7 +148,7 @@ export const finishRecovery = ({ id, by }: Act, { database, clock }: AccountTool
     await refuseTaken(tx, contact, memberId);
     await tx.member.update({
       where: { id: memberId },
-      data: { email, phone, ...(phone !== null && { phoneProvedAt: now }) },
+      data: { email, phone, ...(phone !== null && provedNumber(now)) },
     });
     await refuseReserved(tx, contact, memberId, now);
     const theirs = { where: { memberId } };
