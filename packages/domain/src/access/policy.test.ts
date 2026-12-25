@@ -57,6 +57,7 @@ const EXPECTED: Readonly<Record<Action, string>> = {
   recover_account: '.........xxxx',
   see_audit: '.........xxxx',
   appoint_steward: '.........xxxx',
+  add_place: '.........xxxx',
   answer_request: '...........xx',
   appoint: '...........xx',
 };

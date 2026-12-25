@@ -58,6 +58,7 @@ describe('the copy of what we keep about a member', () => {
       'correction',
       'extra_allowance',
       'member',
+      'missing_place',
       'news_reader',
       'old_account',
       'profile',

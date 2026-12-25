@@ -101,6 +101,15 @@ export {
   type PlaceHistory,
 } from './places/corrections.ts';
 export {
+  FARTHEST_NEIGHBOUR,
+  FIRST_OF_MEMBERS,
+  isOfMembers,
+  MISSING_STATUSES,
+  MOST_WAITING_MISSING,
+  wrongOfMissing,
+  type MissingPlace,
+} from './places/missing.ts';
+export {
   APPLICATION_STATES,
   MOST_WAITING_APPLICATIONS,
   SHOWN_NAME_LENGTH,

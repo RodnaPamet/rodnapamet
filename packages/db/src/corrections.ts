@@ -1,6 +1,8 @@
 import {
   asPlaceName,
   COUNTRIES_ABROAD,
+  FIRST_OF_MEMBERS,
+  isOfMembers,
   OTHER_NAME_KINDS,
   PLACE_NAME_KINDS,
   toLatin,
@@ -61,10 +63,11 @@ export async function pageOf(
   const { name, status, version, latitude, longitude, history, historySource } = settlement;
   const country = settlement.area?.country ?? 'BG';
   const language = COUNTRIES_ABROAD[country as CountryAbroad] as NameLanguage | undefined;
+  const isNamedByUs = language !== undefined || isOfMembers(Number(id));
   return {
-    ...{ name, status, version, ...(language && { language }) },
+    ...{ name, status, version, isNamedByUs, ...(language && { language }) },
     facts: {
-      ours: language ? name : null,
+      ours: isNamedByUs ? name : null,
       point: latitude === null || longitude === null ? null : { latitude, longitude },
       // The query asks for no other languages and kinds than these.
       names: settlement.names as NameFact[],
@@ -78,7 +81,8 @@ export async function pageOf(
 
 /**
  * Makes a page tell something else, and keeps what it told before. The first version is kept only when
- * there is a second one, because most pages will never have it. The caller has locked the page.
+ * there is a second one, because most pages will never have it. Only places that members told us of have
+ * it from the beginning. The caller has locked the page.
  */
 export async function rewritePage(
   tx: SystemTransaction,
@@ -97,7 +101,7 @@ export async function rewritePage(
 ): Promise<number> {
   const keep = async (number: number, content: PlaceFacts, why: Partial<ReasonOfVersion>) => {
     const version = { settlement, number, content: { ...content } as object, madeAt: now, ...why };
-    await tx.settlementVersion.createMany({ data: version });
+    await tx.settlementVersion.createMany({ data: version, skipDuplicates: number === 1 });
   };
   if (from.version === 1) await keep(1, from.facts, {});
 
@@ -213,10 +217,11 @@ async function namesFor(tx: SystemTransaction, settlement: string, to: PlaceFact
     where: { settlement_number: { settlement, number: 1 } },
   });
   const { ours } = first?.content as unknown as PlaceFacts;
+  const source = isOfMembers(Number(settlement)) ? ('members' as const) : ('wikidata' as const);
   const listed = names.map((name) => {
     const isOurs = ours !== null && name.kind === 'present' && name.language === 'bg';
-    const row = isOurs ? { ...name, name: ours, source: 'wikidata' as const } : name;
-    // Our lists have no other languages, and the names of places abroad from Wikidata.
+    const row = isOurs ? { ...name, name: ours, source } : name;
+    // Our lists have no other languages. We took the names of places abroad from Wikidata.
     return asPlaceName(Number(settlement), { ...row, language: row.language as NameLanguage });
   });
   return correctedNames(listed, Number(settlement), to);
@@ -224,7 +229,8 @@ async function namesFor(tx: SystemTransaction, settlement: string, to: PlaceFact
 
 /**
  * Leaves exactly these names in the database, and what a search finds them by. Says how many are new.
- * With the id of a settlement it touches the names of that one alone.
+ * With the id of a settlement it touches the names of that one alone, and without one those of all
+ * settlements in our lists: places that members told us of are not in these.
  */
 export async function writeNames(
   raw: RawSql,
@@ -235,7 +241,9 @@ export async function writeNames(
   const nameRows = JSON.stringify(names);
   const entryRows = JSON.stringify(searchRows(names, obscurities));
   const only =
-    settlement === undefined ? Prisma.empty : Prisma.sql`WHERE settlement = ${settlement}`;
+    settlement === undefined
+      ? Prisma.sql`WHERE settlement::integer < ${FIRST_OF_MEMBERS}`
+      : Prisma.sql`WHERE settlement = ${settlement}`;
   await raw.$executeRaw`
     DELETE FROM settlement_name WHERE (settlement, language, name) IN (
       SELECT settlement, language, name FROM (

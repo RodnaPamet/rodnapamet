@@ -47,6 +47,7 @@ export const POLICY = {
   recover_account: TEAM,
   see_audit: TEAM,
   appoint_steward: TEAM,
+  add_place: TEAM,
 
   answer_request: { age: GROWN_UP, admin: 'anywhere' },
   appoint: { age: GROWN_UP, admin: 'anywhere' },

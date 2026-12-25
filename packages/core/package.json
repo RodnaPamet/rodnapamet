@@ -24,6 +24,7 @@
     "./log": "./src/log.ts",
     "./mail": "./src/mail.ts",
     "./mail/smtp": "./src/mail-smtp.ts",
+    "./missing-places": "./src/missing-places/index.ts",
     "./old-accounts": "./src/old-accounts/index.ts",
     "./places": "./src/places.ts",
     "./program": "./src/program.ts",

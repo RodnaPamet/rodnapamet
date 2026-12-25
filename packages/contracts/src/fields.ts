@@ -83,6 +83,9 @@ export const VERSIONS_AT_ONCE = 20;
 /** How many of those who want to become a steward come in one answer. */
 export const APPLICATIONS_AT_ONCE = 20;
 
+/** How many of the places that members miss come in one answer. */
+export const MISSING_AT_ONCE = 20;
+
 /** How many lost accounts our team reads about at once. */
 export const RECOVERIES_AT_ONCE = 50;
 

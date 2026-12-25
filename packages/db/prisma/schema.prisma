@@ -271,6 +271,7 @@ model Member {
   suspensions    Suspension[]
   corrections    Correction[]
   applications   StewardApplication[]
+  missingPlaces  MissingPlace[]
   extras         ExtraAllowance[]
   departure      Departure?
   oldAccounts    OldAccount[]
@@ -921,6 +922,8 @@ model Settlement {
   versions     SettlementVersion[]
   corrections  Correction[]
   applications StewardApplication[]
+  missing      MissingPlace[]       @relation("NearMissing")
+  wasMissing   MissingPlace[]       @relation("BecameSettlement")
 
   @@index([municipality])
   @@index([mergedInto])
@@ -928,13 +931,13 @@ model Settlement {
 }
 
 /// What members can correct on the page of a settlement, as it was after each change. The first is what our
-/// lists said, and is written when the second one comes.
+/// lists said, and is written when the second one comes, or what a member said of a place that we had not.
 model SettlementVersion {
   settlement String
   number     Int
   /// PlaceFacts in packages/domain.
   content    Json
-  /// From where the member knew it whose correction made this version.
+  /// From where the member knew it whose correction or missing place made this version.
   source     String?
   /// Or the number of the version that somebody brought back.
   restored   Int?
@@ -1026,6 +1029,40 @@ enum PlaceNameKind {
   spelling
 
   @@map("place_name_kind")
+}
+
+/// Members tell us of a place that our list does not have, and our team adds it or says why not.
+model MissingPlace {
+  id        String           @id @db.Uuid
+  memberId  String           @map("member_id") @db.Uuid
+  name      String
+  kind      SettlementKind
+  status    SettlementStatus
+  /// The nearest place that our list has. The municipality of that one becomes its own.
+  near      String
+  latitude  Float?
+  longitude Float?
+  history   String?
+  /// From where the member knows it.
+  source    String
+  sentAt    DateTime         @map("sent_at") @db.Timestamptz(3)
+  state     CorrectionState  @default(waiting)
+  decidedAt DateTime?        @map("decided_at") @db.Timestamptz(3)
+  /// This id stays when somebody leaves us.
+  decidedBy String?          @map("decided_by") @db.Uuid
+  /// Why it was declined, as the member reads it.
+  reason    String?
+  /// The settlement that it is since it was accepted.
+  became    String?
+
+  member     Member      @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  neighbour  Settlement  @relation("NearMissing", fields: [near], references: [id], onDelete: Restrict)
+  settlement Settlement? @relation("BecameSettlement", fields: [became], references: [id], onDelete: Restrict)
+
+  @@index([memberId, sentAt])
+  @@index([near])
+  @@index([became])
+  @@map("missing_place")
 }
 
 /// Members ask to be the steward of a settlement, and our team decides.

@@ -27,7 +27,9 @@ export type ActName =
   | 'steward_left'
   | 'correction_accepted'
   | 'correction_declined'
-  | 'page_restored';
+  | 'page_restored'
+  | 'place_added'
+  | 'place_declined';
 
 /** What happens to an account that has to be written down, whoever did it. */
 export type EventNoted =
@@ -40,7 +42,10 @@ export interface Act {
   readonly to?: string;
   /** The request about personal data for which they did it. */
   readonly request?: string;
-  /** The settlement whose page they changed or left as it was, or whose steward this is about. */
+  /**
+   * The settlement whose page they changed or left as it was, or whose steward this is about. For a place
+   * that they added it is the new one, and for one that they declined its neighbour.
+   */
   readonly settlement?: string;
   /** For what they did it, and what they say about it. */
   readonly purpose?: OpeningPurpose;

@@ -25,6 +25,7 @@ const WORDS: Readonly<Record<Action, string>> = {
   recover_account: 'Give a lost account back, together with another of the team',
   see_audit: 'See who of the team has done what',
   appoint_steward: 'Make somebody who applies the steward of a settlement, and end that',
+  add_place: 'Add a place that members miss, or decline it',
   answer_request: 'See what people ask about their personal data, and answer it',
   appoint: 'Give a role of another kind and take it away',
 };

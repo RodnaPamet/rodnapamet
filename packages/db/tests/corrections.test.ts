@@ -63,7 +63,7 @@ describe('the page of a settlement', () => {
   it('tells what our lists say until somebody corrects it', async () => {
     const { page, versions } = await world();
     expect(await page('1')).toEqual({
-      ...{ name: 'Поморие', status: 'existing', version: 1 },
+      ...{ name: 'Поморие', status: 'existing', version: 1, isNamedByUs: false },
       facts: {
         ours: null,
         point: { latitude: 42.5, longitude: 27.6 },

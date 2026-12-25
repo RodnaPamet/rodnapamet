@@ -474,6 +474,46 @@
           }
         }
       },
+      "missing_place": {
+        "title": "Missing places that you told us of",
+        "columns": {
+          "sent_at": "Sent on",
+          "name": "Name",
+          "kind": "Kind",
+          "status": "What became of it",
+          "near": "Number of the nearest place",
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "history": "History",
+          "source": "Source",
+          "state": "Decision",
+          "decided_at": "Decided on",
+          "reason": "Explanation from our team",
+          "became": "Number of the place on our site"
+        },
+        "words": {
+          "kind": {
+            "town": "town",
+            "village": "village",
+            "monastery": "monastery",
+            "hamlet": "hamlet",
+            "huts": "huts",
+            "resort": "resort",
+            "quarter": "quarter"
+          },
+          "status": {
+            "existing": "exists",
+            "merged": "part of another place",
+            "abandoned": "abandoned",
+            "flooded": "under water"
+          },
+          "state": {
+            "waiting": "still waiting",
+            "accepted": "added",
+            "declined": "not added"
+          }
+        }
+      },
       "steward_application": {
         "title": "Applications to be the steward of a settlement",
         "columns": {
@@ -590,7 +630,9 @@
             "signed_out": "signed out on every device, from the server",
             "correction_accepted": "a correction accepted",
             "correction_declined": "a correction declined",
-            "page_restored": "an older page brought back"
+            "page_restored": "an older page brought back",
+            "place_added": "a missing place added",
+            "place_declined": "a missing place declined, near this one"
           },
           "purpose": {
             "help": "to help the member",

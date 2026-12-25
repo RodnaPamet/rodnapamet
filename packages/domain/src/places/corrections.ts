@@ -27,7 +27,7 @@ export interface PlaceHistory {
 
 /** Everything on the page of a settlement that members can correct. */
 export interface PlaceFacts {
-  /** What we call a place abroad. Null in Bulgaria, where the state gives the name. */
+  /** What we call a place, or null where the state gives the name, as it does in Bulgaria. */
   readonly ours: string | null;
   readonly point: Point | null;
   readonly names: readonly NameFact[];
@@ -154,18 +154,19 @@ export interface CorrectedPlace {
   /** The language in which its state writes, if that is not Bulgarian. */
   readonly language?: NameLanguage;
   readonly status: SettlementStatus;
+  /** Whether no official register says what Bulgarians call it, so that we say it. */
+  readonly isNamedByUs: boolean;
 }
 
 /** The parts of a page that cannot be right, as far as a machine can tell. */
 export function wrongParts(
   { ours, point, names, history }: PlaceFacts,
-  { name, language, status }: CorrectedPlace,
+  { name, language, status, isNamedByUs }: CorrectedPlace,
   year: number,
 ): (keyof PlaceFacts)[] {
-  const isAbroad = language !== undefined;
-  const place = { name: ours ?? name, ...(isAbroad && { language }) };
+  const place = { name: ours ?? name, ...(language !== undefined && { language }) };
   const isRight: Readonly<Record<keyof PlaceFacts, boolean>> = {
-    ours: isAbroad ? ours !== null && isBulgarianName(ours) : ours === null,
+    ours: isNamedByUs ? ours !== null && isBulgarianName(ours) : ours === null,
     // Nobody finds an existing place that has no point.
     point: point === null ? status !== 'existing' : isAround(point),
     names:
