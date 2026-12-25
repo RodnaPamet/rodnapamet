@@ -184,8 +184,13 @@ The page of a place also says who looks after its archive, or that it could be t
 `/pazitel#1847`, where a member applies and later sees what became of it. There a steward also takes their name off
 the page, or steps down. The team decides on `/ekip/paziteli`.
 
-[ADR 0032](adr/0032-corrections-and-versions.md) says why it works as it does, and
-[ADR 0033](adr/0033-stewards.md) how somebody becomes a steward.
+A place that is missing altogether can be told of as well: a quarter, huts, a village that was left. The team decides,
+and an accepted place gets a number from 30,000 on, the municipality of the place beside it, and a page of its
+own. So far only the API can do it (`/api/v1/missing-places`); the page for it is the next part of step 4.6.
+
+[ADR 0032](adr/0032-corrections-and-versions.md) says why it works as it does,
+[ADR 0033](adr/0033-stewards.md) how somebody becomes a steward, and [ADR 0034](adr/0034-missing-places.md) how a missing
+place gets a page.
 
 | Table                 | Holds                                                                             |
 | --------------------- | --------------------------------------------------------------------------------- |
@@ -193,6 +198,7 @@ the page, or steps down. The team decides on `/ekip/paziteli`.
 | `settlement_version`  | The whole page as it was, for every page that has changed at least once           |
 | `settlement_name`     | The names that count now. Those that members gave have the source `members`       |
 | `settlement`          | The number of the version that counts now, the point, the history with its source |
+| `missing_place`       | What a member told us of a place that is missing, and which place it became       |
 | `role_grant`          | Who is a steward of which place, and the name that they show on its page          |
 | `steward_application` | Who wants to become one, why, and what became of it                               |
 

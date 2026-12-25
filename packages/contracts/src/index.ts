@@ -93,11 +93,24 @@ export {
   CORRECTIONS_AT_ONCE,
   emailAddress,
   memberName,
+  MISSING_AT_ONCE,
   RECOVERIES_AT_ONCE,
   REQUEST_LIMITS,
   VERSIONS_AT_ONCE,
   visitOf,
 } from './fields.ts';
+export {
+  decideMissingPlace,
+  listMissingPlaces,
+  listOwnMissingPlaces,
+  tellOfMissingPlace,
+  type DecidedMissingPlace,
+  type MissingPlaceDecision,
+  type MissingPlaces,
+  type MissingPlacesWish,
+  type MissingPlaceWish,
+  type OwnMissingPlaces,
+} from './missing-places.ts';
 export { getHealth, getReadiness } from './health.ts';
 export { describeApi } from './openapi.ts';
 export {

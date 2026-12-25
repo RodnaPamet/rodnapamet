@@ -257,6 +257,23 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
             ELSE 'accepted' END AS kind,
           now() - interval '1 year' * (1 - n / $1::float) AS at) AS part`,
   },
+  missing_place: {
+    rows: 3000,
+    why: 'Quarters, huts and vanished villages. Each second one that members sent becomes a place.',
+    sql: `INSERT INTO missing_place (id, member_id, name, kind, status, near, latitude, longitude,
+        history, source, sent_at, state, decided_at, decided_by, reason, became)
+      SELECT pg_temp.new_id(n), pg_temp.member(n), 'Quarter ' || n, 'quarter', 'existing',
+        100001 + (n - 1) / 15, 42.5, 25.5, repeat('Shepherds built it. ', 10),
+        'My grandmother was born there', at, kind::correction_state,
+        CASE WHEN kind <> 'waiting' THEN at + interval '2 days' END,
+        CASE WHEN kind <> 'waiting' THEN gen_random_uuid() END,
+        CASE WHEN kind = 'declined' THEN 'It is a part of the village.' END,
+        CASE WHEN kind = 'accepted' THEN 100001 + (n - 1) / 15 END
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT CASE WHEN n % 100 = 0 THEN 'waiting' WHEN n % 2 = 0 THEN 'declined'
+            ELSE 'accepted' END AS kind,
+          now() - interval '1 year' * (1 - n / $1::float) AS at) AS part`,
+  },
   role_grant: {
     rows: 10_000,
     why: 'Mostly contributors who may publish without review, and a steward for each fourth place.',

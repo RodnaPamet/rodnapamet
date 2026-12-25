@@ -47,6 +47,13 @@ const read = (entries: Record<string, string>, rows: Row[], of = page()) => {
 };
 
 describe('what the form of a correction sends', () => {
+  test('a village that members added has a name that members can correct', () => {
+    const lost = page({ facts: { ...page().facts, ours: 'Долна махла', names: [] } });
+    expect(read({ 'facts.ours': 'Долна махала' }, [], lost)).toMatchObject({
+      facts: { ours: 'Долна махала' },
+    });
+  });
+
   test('a point and names that nobody touched stay exactly as they were', () => {
     expect(read({}, kept(FORMER, TURKISH))).toEqual({
       version: 3,

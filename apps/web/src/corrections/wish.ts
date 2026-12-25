@@ -73,8 +73,9 @@ export function readWish(
   };
   const wrong: string[] = [];
 
-  const { language } = page;
-  const ours = language === null ? null : read(FIELDS.ours);
+  const { language, facts } = page;
+  // Only of some places is it ours to say what they are called.
+  const ours = facts.ours === null ? null : read(FIELDS.ours);
   const place = { name: ours ?? page.place.name, ...(language !== null && { language }) };
 
   const names = stay(rows).map((row): Name => {

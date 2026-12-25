@@ -155,8 +155,13 @@ describe('the source of a name', () => {
 });
 
 describe('what a machine can tell of a correction', () => {
-  const VILLAGE: CorrectedPlace = { name: 'Белица', status: 'existing' };
-  const TOWN: CorrectedPlace = { name: 'Охрид', language: 'mk', status: 'existing' };
+  const VILLAGE: CorrectedPlace = { name: 'Белица', status: 'existing', isNamedByUs: false };
+  const TOWN: CorrectedPlace = {
+    name: 'Охрид',
+    language: 'mk',
+    status: 'existing',
+    isNamedByUs: true,
+  };
   const wrong = (changed: Partial<PlaceFacts>, place = VILLAGE) =>
     wrongParts({ ...BELITSA, ...(place === TOWN && { ours: 'Охрид' }), ...changed }, place, 2026);
   const named = (changed: Partial<NameFact>) => ({ names: [{ ...FORMER, ...changed }] });
@@ -169,8 +174,10 @@ describe('what a machine can tell of a correction', () => {
     ).toEqual([]);
   });
 
-  it('is that only places abroad are called what we say', () => {
+  it('is that no place with an official name is called what we say', () => {
     expect(wrong({ ours: 'Белици' })).toEqual(['ours']);
+    expect(wrong({ ours: 'Белици' }, { ...VILLAGE, isNamedByUs: true })).toEqual([]);
+    expect(wrong({ ours: null }, { ...VILLAGE, isNamedByUs: true })).toEqual(['ours']);
     expect(wrong({ ours: null }, TOWN)).toEqual(['ours']);
     expect(wrong({ ours: 'Ohrid' }, TOWN)).toEqual(['ours']);
   });

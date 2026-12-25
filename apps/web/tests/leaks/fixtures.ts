@@ -20,6 +20,7 @@ import {
   copyForHeirs,
   correctAge,
   decideCorrection,
+  decideMissingPlace,
   decideStewardApplication,
   dismissSteward,
   dropRecovery,
@@ -47,7 +48,9 @@ import {
   listConsents,
   listCorrections,
   listDataRequests,
+  listMissingPlaces,
   listOwnCorrections,
+  listOwnMissingPlaces,
   listOwnStewardships,
   listPlacePoints,
   listRecoveries,
@@ -88,6 +91,7 @@ import {
   takeBackForCaller,
   takeBackWithSlip,
   takeRole,
+  tellOfMissingPlace,
   type Contract,
   type Question,
 } from '@rodnapamet/contracts';
@@ -175,6 +179,8 @@ const UNDECIDED = `UPDATE correction SET state = 'waiting', decided_at = NULL, d
 
 const ASKED = `UPDATE steward_application SET state = 'waiting', decided_at = NULL,
   decided_by = NULL, reason = NULL, shown_as = 'Ана' WHERE member_id = $1`;
+const MISSED = `UPDATE missing_place SET state = 'waiting', decided_at = NULL, decided_by = NULL,
+  reason = NULL WHERE member_id = $1`;
 const LOOKS_AFTER_PLACE = `UPDATE role_grant SET role = 'steward', settlement = '${PLACE}',
   shown_as = 'Ана' WHERE member_id = $1`;
 
@@ -195,6 +201,7 @@ export const FIXTURES: readonly Fixture[] = [
   target(listConsents, { shows: 'owner' }),
   target(listOwnCorrections, { shows: 'owner' }, () => ({ query: {} })),
   target(listOwnStewardships, { shows: 'owner' }),
+  target(listOwnMissingPlaces, { shows: 'owner' }),
   target(copyAccount, { shows: 'owner' }, () => ({ body: { language: 'bg' } })),
   target(beginPasskey, { shows: 'owner' }),
   target(addAuthenticator, {
@@ -309,6 +316,11 @@ export const FIXTURES: readonly Fixture[] = [
     params: { id: row(about, 'correction') },
     body: { decision: 'decline', reason: REASON },
   })),
+  target(listMissingPlaces, { shows: 'add_place', given: [MISSED] }, () => ({ query: {} })),
+  target(decideMissingPlace, { does: 'add_place', given: [MISSED] }, (about) => ({
+    params: { id: row(about, 'missing_place') },
+    body: { decision: 'accept' },
+  })),
   target(listStewardApplications, { shows: 'appoint_steward', given: [ASKED] }, () => ({
     query: {},
   })),
@@ -390,6 +402,12 @@ export const FIXTURES: readonly Fixture[] = [
       version: 2,
       facts: { ours: null, point: null, names: [], history: { text: REASON, source: REASON } },
       source: REASON,
+    },
+  })),
+  target(tellOfMissingPlace, { nobody: 'says only that it has come' }, () => ({
+    body: {
+      ...{ name: 'Долна махала', kind: 'quarter', status: 'abandoned', near: PLACE },
+      ...{ point: null, history: null, source: REASON },
     },
   })),
   target(applyForStewardship, { nobody: 'says only that it has come' }, () => ({

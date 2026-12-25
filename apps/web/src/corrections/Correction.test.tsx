@@ -250,7 +250,7 @@ describe('the names', () => {
 });
 
 describe('sending', () => {
-  test('the Bulgarian name stands there only for places abroad', async () => {
+  test('the Bulgarian name of a place abroad can be corrected', async () => {
     await open(OHRID);
     fill('Името на български', 'Охрида');
     answer(200);
@@ -264,6 +264,11 @@ describe('sending', () => {
   test('in Bulgaria the name comes from the register', async () => {
     await open();
     expect(screen.queryByLabelText('Името на български')).toBeNull();
+  });
+
+  test('a place that members added has its name from them', async () => {
+    await open({ ...TRYAVNA, facts: { ...TRYAVNA.facts, ours: 'Долна махала' } });
+    expect(screen.getByLabelText('Името на български')).toHaveProperty('value', 'Долна махала');
   });
 
   test('a mistake is shown at its field, and nothing is sent', async () => {

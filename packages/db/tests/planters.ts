@@ -295,6 +295,17 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [randomUUID(), member.id, randomUUID()],
     );
   },
+  missing_place: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await plantSettlements(db, '1');
+    await db.admin.query(
+      `INSERT INTO missing_place (id, member_id, name, kind, status, near, history, source, sent_at,
+         state, decided_at, decided_by, reason)
+       VALUES ($1, $2, 'Долна махала', 'quarter', 'abandoned', '1', 'Изселили са се до един.',
+         'Баба ми', now(), 'declined', now(), $3, 'Това е част от селото.')`,
+      [randomUUID(), member.id, randomUUID()],
+    );
+  },
   role_grant: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(

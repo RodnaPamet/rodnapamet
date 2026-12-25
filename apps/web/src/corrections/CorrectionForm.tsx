@@ -66,11 +66,11 @@ export function CorrectionForm({
     >
       {(wrong) => (
         <>
-          {language !== null && (
+          {facts.ours !== null && (
             <TextField
               label={texts.ours}
               name={FIELDS.ours}
-              defaultValue={facts.ours ?? ''}
+              defaultValue={facts.ours}
               maxLength={100}
               autoComplete="off"
               error={wrong[FIELDS.ours]}
