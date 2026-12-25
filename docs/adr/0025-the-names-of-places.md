@@ -34,8 +34,8 @@ also bind our own list.
   name that does not follow them is left out.
 - **What only one unsure source says must fit something else.** Wikidata lists under a village also the Turkish
   names of its district and of villages with the same name. For a village a Turkish name counts if it is marked
-  as that of the village itself or resembles a former name. For 68 towns a person chose it, and
-  `tooling/places/src/names/ours.ts` holds the choice.
+  as that of the village itself or resembles a former name. For 68 towns the session chose the right one, and
+  `tooling/places/src/names/ours.ts` holds the choice. Somebody who knows Turkish has yet to read it.
 - **No years before 1878.** The sources give the year in which a village is first mentioned as the beginning of
   its name.
 - **A search goes by sound.** Each name is kept with its sound in plain Latin letters, and what somebody writes is
