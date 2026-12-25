@@ -82,11 +82,14 @@ const openMap = async (status = 200) => {
   });
 };
 const last = () => drawn.mock.lastCall?.[0] as Large;
-const pick = async (id: string | undefined) => {
-  last().onPick(id);
-  await vi.waitFor(() => {
+/** React draws the choice a moment after it is made. */
+const isPicked = (id: string | undefined) =>
+  vi.waitFor(() => {
     expect(last().picked).toBe(id);
   });
+const pick = async (id: string | undefined) => {
+  last().onPick(id);
+  await isPicked(id);
 };
 
 beforeAll(teachDialogs);
@@ -123,7 +126,7 @@ it('begins with the settlement whose page it is on, and says what that is', asyn
   expect(first.map(({ id }) => id)).toEqual(['13']);
   // The others are there as well.
   expect(places).toHaveLength(3);
-  expect(last().picked).toBe('13');
+  await isPicked('13');
   expect(dialog().getByRole('link', { name: 'Пустото' }).getAttribute('href')).toBe('/selo/13');
 });
 
