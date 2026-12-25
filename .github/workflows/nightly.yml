@@ -38,6 +38,19 @@ jobs:
           path: tooling/nightly/speed-history.json
           key: speed-history-${{ github.run_id }}-${{ github.run_attempt }}
 
+  every-page:
+    name: Every page, 50 a second
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install
+      - run: pnpm db:start
+      - run: pnpm build
+      - run: pnpm crawl
+
   phone-line:
     name: First sight on a slow phone line
     runs-on: ubuntu-24.04

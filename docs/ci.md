@@ -28,6 +28,10 @@ make pull requests red by accident, so `.github/workflows/nightly.yml` looks aft
   turns red when the same page was too slow two nights in a row. One bad night can be the fault of a
   busy computer. GitHub also gives us a different computer every night, so the limits leave room. The
   timing on fixed hardware comes with the staging server.
+- **Every page, 50 a second.** `pnpm crawl` reads the list of pages that the site gives to search engines,
+  more than 20,000, and visits each. A page must be there and name its own address, and the site must keep
+  up. That takes about seven minutes, and needs `pnpm db:start` and `pnpm build`. To visit the test site instead:
+  `SITE=<its address> STAGING_PASSWORD=<its password> node tooling/nightly/src/crawl-cli.ts`.
 - **First sight on a slow phone line.** `pnpm phone-line` builds the site and visits each type of page three
   times as a phone would on slow 4G. The largest part of the page must be there within 2.5 seconds. A film
   and photographs that weigh as much as ours come from this computer, because the real ones are on a
@@ -40,7 +44,7 @@ make pull requests red by accident, so `.github/workflows/nightly.yml` looks aft
   an advisory does not concern us, add it to `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml` with the
   reason.
 
-Each also gets a planted fault: a site that answers a little too slowly, a home page whose first picture
+Each also gets a planted fault: a site that answers a little too slowly, a page that is not there, a home page whose first picture
 is missing, and a package with known holes. The run fails if that goes unnoticed. To see it at any time, start "Nightly" under
 [Actions](https://github.com/RodnaPamet/rodnapamet/actions). GitHub stops nightly runs after 60 days
 without a commit.

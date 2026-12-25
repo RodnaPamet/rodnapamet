@@ -8,6 +8,7 @@ import { OUR_EMAIL } from '../../../src/contact/our-email.ts';
 import { MESSAGES } from '../../../src/i18n/messages.ts';
 import { Missing } from '../../../src/missing-places/Missing.tsx';
 import { pickerWords } from '../../../src/places/picker-words.ts';
+import { SOURCES } from '../../../src/places/sources.tsx';
 import { addressesFor, addressOf } from '../../../src/shell/places.ts';
 import { allSettled } from '../../../src/shell/site-map.ts';
 
@@ -27,6 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function Page() {
   const t = useTranslations('missingPlace');
   const profile = useTranslations('profile');
+  const places = useTranslations('places');
   const locale = useLocale();
   const { form, told } = MESSAGES[locale].missingPlace;
   return (
@@ -67,6 +69,9 @@ export default function Page() {
           }}
           locale={locale}
         />
+        <p>
+          <small>{places.rich('sources', SOURCES)}</small>
+        </p>
       </Parchment>
       <Stripe tone="red" />
     </MemberShell>

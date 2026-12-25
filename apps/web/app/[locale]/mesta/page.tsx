@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { FindPlace } from '../../../src/places/FindPlace.tsx';
 import { pickerWords } from '../../../src/places/picker-words.ts';
+import { SOURCES } from '../../../src/places/sources.tsx';
 import { addressesFor, addressOf } from '../../../src/shell/places.ts';
 import { useLandLinks, useRegionLinks } from '../../../src/shell/region-links.ts';
 import { Shell } from '../../../src/shell/Shell.tsx';
@@ -48,6 +49,9 @@ export default function Page() {
           {t.rich('missing', {
             tell: (words) => <a href={addressOf('/lipsva-myasto', locale)}>{words}</a>,
           })}
+        </p>
+        <p>
+          <small>{t.rich('sources', SOURCES)}</small>
         </p>
       </Parchment>
       <Stripe tone="red">{map('list')}</Stripe>

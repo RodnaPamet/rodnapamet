@@ -39,6 +39,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 4.4  | Settlement pages        | #57             |
 | 4.5  | Finding a place         | #62             |
 | 4.6  | Corrections             | #63 to #69      |
+| 4H   | Hardening               | #70             |
 
 What the steps marked "part" still need:
 
@@ -52,6 +53,8 @@ What the steps marked "part" still need:
 - 3.1: the buttons for Google and Apple, once there are keys for both (`docs/settings.md`). The old form also
   asked for a name: that is now the first question of the page "Моят профил".
 - 2.7: the proof on staging follows with 1.10.
+- 4H: a hundred places checked by a person, and the visit to every page of the test site:
+  [4H.md](../hardening/4H.md).
 - 4.5: the box in the app. It comes with the app itself (phase 7) and asks the same endpoint.
 - 4.2: districts of former times (околия, окръг), which only the register of the statistics institute has; its
   terms allow no list made from it. A record keeps a place as somebody wrote it from 5.1 on. Places in Приднестровие and Таврия, the rest of Albania, and the villages taken from the

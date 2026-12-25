@@ -125,7 +125,8 @@
     "title": "Find your village or town",
     "invitation": "Write its name as you know it: today's or an old one, in Bulgarian or in Latin letters.",
     "noScript": "The search works only with JavaScript. All places are also in the lists below.",
-    "missing": "Is it not in the list? <tell>Tell us about it</tell>."
+    "missing": "Is it not in the list? <tell>Tell us about it</tell>.",
+    "sources": "Places and names: <nsi>National Statistical Institute</nsi>, <geonames>GeoNames</geonames> (<licence>CC BY 4.0</licence>), <wikidata>Wikidata</wikidata> and members of this site, changed by us."
   },
   "placeMap": {
     "label": "Map: {title} and the places there",
