@@ -23,10 +23,15 @@ export interface Database {
     viewer: Viewer,
     work: (tx: ViewerTransaction) => Promise<T>,
   ) => Promise<T>;
-  /** Runs the work as the system. The reason goes to the audit log first, also if the work fails. */
+  /**
+   * Runs the work as the system. The reason goes to the audit log first, also if the work fails.
+   * After five seconds everything is undone, so that nobody waits for long. Work that nobody waits
+   * for may ask for more.
+   */
   readonly withSystem: <T>(
     reason: string,
     work: (tx: SystemTransaction) => Promise<T>,
+    limit?: { readonly milliseconds: number },
   ) => Promise<T>;
   /** What the API needs to know about requests, before and after it answers them. */
   readonly requests: RequestLedger;
@@ -66,10 +71,10 @@ export function openDatabase({ appUrl, systemUrl, maxConnections }: DatabaseOpti
     requests: openLedger(app, withViewer),
     sessions: openSessions(app),
     deliveries: openDeliveries(system),
-    withSystem: async (reason, work) => {
+    withSystem: async (reason, work, { milliseconds } = { milliseconds: 5000 }) => {
       if (reason.trim() === '') throw new Error('Work by the system needs a reason.');
       await system.auditEntry.create({ data: { action: 'system.work', reason } });
-      return system.$transaction(work);
+      return system.$transaction(work, { timeout: milliseconds });
     },
     close: async () => {
       await Promise.all([app.$disconnect(), system.$disconnect()]);

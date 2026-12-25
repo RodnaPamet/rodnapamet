@@ -1,5 +1,5 @@
-import type { MunicipalityOnMap } from '@rodnapamet/contracts';
-import type { Database } from '@rodnapamet/db';
+import type { FoundPlaces, MunicipalityOnMap } from '@rodnapamet/contracts';
+import { findPlaces, type Database, type FoundPlace } from '@rodnapamet/db';
 import {
   type CountryAbroad,
   inAddress,
@@ -193,3 +193,23 @@ export async function placesOnMap(
 
 /** To about ten metres, which is less than a dot on the map covers. */
 const onMap = (degrees: number) => Math.round(degrees * 10_000) / 10_000;
+
+/** As many as fit on a telephone above its keyboard, and some more to scroll to. */
+const MOST_FOUND = 10;
+
+/** The places that somebody may mean who typed this, the most likely first. */
+export async function searchPlaces(database: Reader, typed: string): Promise<FoundPlaces> {
+  const { places, hasMore } = await database.withViewer(
+    VISITOR,
+    async (tx) => await findPlaces(tx, typed, MOST_FOUND),
+  );
+  return { places: places.map((place) => ({ ...place, foundBy: nameThatFits(place) })), hasMore };
+}
+
+/** Why a place is in the list, when its name of today does not say so. */
+function nameThatFits({ name, because }: FoundPlace): FoundPlaces['places'][number]['foundBy'] {
+  // Another way to write a name helps to find it, and would only surprise whoever reads it.
+  if (because.name === name || because.kind === 'spelling') return null;
+  // Beyond the border the present name is the one in the language of that state.
+  return { name: because.name, kind: because.kind === 'present' ? 'foreign' : because.kind };
+}

@@ -115,6 +115,9 @@ export {
 } from './passkeys.ts';
 export {
   listPlacePoints,
+  searchPlaces,
+  type FoundPlace,
+  type FoundPlaces,
   type MunicipalityOnMap,
   type PlaceOnMap,
   type PlacesOnMap,

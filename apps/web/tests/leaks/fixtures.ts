@@ -42,6 +42,7 @@ import {
   listConsents,
   listDataRequests,
   listPlacePoints,
+  searchPlaces,
   listRecoveries,
   listSessions,
   objectToRecovery,
@@ -325,6 +326,9 @@ export const FIXTURES: readonly Fixture[] = [
     { nobody: 'the map of all places, which says nothing about people' },
     () => ({ query: { language: 'bg' } }),
   ),
+  target(searchPlaces, { nobody: 'the names of places, which say nothing about people' }, () => ({
+    query: { typed: 'Трявна' },
+  })),
   target(getHealth, { nobody: 'says only that the site works' }),
   target(getReadiness, { nobody: 'says only what the site can reach' }),
   target(sendContactMessage, { nobody: 'takes a letter to us' }, (_about, { name, email }) => ({

@@ -45,6 +45,25 @@ export async function plantAreas({ admin }: Pick<TestDatabase, 'admin'>): Promis
       ('10001', 'Загоричани', 'Zagorichani', 'village', 'abandoned', 'Q1', 40.6, 21.4, NULL)`);
 }
 
+/** The present names of the settlements of `plantAreas`, and one of former times, for the search. */
+export async function plantNames({ admin }: Pick<TestDatabase, 'admin'>): Promise<void> {
+  await admin.query(`
+    INSERT INTO settlement_name (settlement, language, name, kind, source) VALUES
+      ('11', 'bg', 'Трявна', 'present', 'register'),
+      ('12', 'bg', 'Белица', 'present', 'register'),
+      ('12', 'bg', 'Тревненци', 'former', 'wikidata'),
+      ('10000', 'bg', 'Охрид', 'present', 'geonames'),
+      ('10000', 'tr', 'Ohri', 'foreign', 'geonames')`);
+  await admin.query(`
+    INSERT INTO settlement_search
+      (settlement, language, name, sound, before, bones, nearly, obscurity) VALUES
+      ('11', 'bg', 'Трявна', 'triavna', '', 'trfn', '{triavna,travna,trivna}', 10),
+      ('12', 'bg', 'Белица', 'belitsa', '', 'plts', '{belitsa}', 30),
+      ('12', 'bg', 'Тревненци', 'trevnentsi', '', 'trfnnts', '{trevnentsi}', 30),
+      ('10000', 'bg', 'Охрид', 'ohrid', '', 'ahrt', '{ohrid,ohri}', 25),
+      ('10000', 'tr', 'Ohri', 'ohri', '', 'ahr', '{ohri}', 25)`);
+}
+
 /**
  * Puts a row that belongs to this member into each table. The same rows can be there already, because
  * some tables need another one first. Rule R5 tries to reach these rows as
@@ -234,6 +253,15 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
     await db.admin.query(
       `INSERT INTO settlement_name (settlement, language, name, kind, source, sound)
        VALUES ('1', 'bg', 'Старо име', 'former', 'wikidata', 'staroime') ON CONFLICT DO NOTHING`,
+    );
+  },
+  settlement_search: async (db, member) => {
+    await PLANTERS['settlement_name']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO settlement_search (settlement, sound, before, language, name, bones, nearly,
+         obscurity)
+       VALUES ('1', 'staroime', '', 'bg', 'Старо име', 'starm', '{staroime}', 30)
+       ON CONFLICT DO NOTHING`,
     );
   },
   role_grant: async (db, member) => {

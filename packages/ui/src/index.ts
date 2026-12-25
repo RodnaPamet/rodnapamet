@@ -30,6 +30,7 @@ export {
   Alert,
 } from './components/Form.tsx';
 export { Header } from './components/Header.tsx';
+export { Invitation } from './components/Invitation.tsx';
 export { Facts, Fold } from './components/Facts.tsx';
 export { Rows, Table, Pager, type Row } from './components/Lists.tsx';
 export { Parchment, Lead } from './components/Parchment.tsx';
@@ -41,9 +42,10 @@ export type { MapPlace } from './map/style.ts';
 export { Names, type NameInList } from './components/Names.tsx';
 export { PlaceMap } from './components/PlaceMap.tsx';
 export { RegionMap, type RegionLink } from './components/RegionMap.tsx';
+export { SearchField, type FoundOption } from './components/SearchField.tsx';
 export { ScrollMore } from './components/ScrollMore.tsx';
 export { Slip, type MenuLink } from './components/Slip.tsx';
-export { Loading, Invitation, Notice } from './components/States.tsx';
+export { Loading, Notice } from './components/States.tsx';
 export { Stripe } from './components/Stripe.tsx';
 export { TextButton } from './components/TextButton.tsx';
 export { VideoFrame } from './components/VideoFrame.tsx';

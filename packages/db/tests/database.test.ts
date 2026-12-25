@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { VISITOR, type Member, type Viewer } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
-import type { ViewerTransaction } from '../src/index.ts';
+import type { SystemTransaction, ViewerTransaction } from '../src/index.ts';
 import { newMember, testDatabase } from './setup/database.ts';
 
 const TOMORROW = new Date(Date.now() + 86_400_000);
@@ -89,6 +89,18 @@ describe('withSystem', () => {
   it('refuses work without a reason', async () => {
     const db = await testDatabase();
     await expect(db.withSystem(' ', () => Promise.resolve())).rejects.toThrow('needs a reason');
+  });
+
+  it('undoes work that takes longer than it may', async () => {
+    const db = await testDatabase();
+    const slow = async (tx: SystemTransaction) => {
+      await tx.auditEntry.create({ data: { action: 'test.slow', reason: 'A test' } });
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    };
+    await expect(db.withSystem('Too slow', slow, { milliseconds: 50 })).rejects.toThrow('expired');
+    await db.withSystem('In time', slow);
+    const kept = db.admin.query("SELECT FROM audit_log WHERE action = 'test.slow'");
+    expect((await kept).rowCount).toBe(1);
   });
 
   it('sees events of all members, delivers them, and cannot change what they say', async () => {

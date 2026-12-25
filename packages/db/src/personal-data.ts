@@ -361,6 +361,10 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     personal: false,
     why: 'What towns and villages are and were called, which everybody may read.',
   },
+  settlement_search: {
+    personal: false,
+    why: 'The names of towns and villages once more, as a search needs them.',
+  },
   rate_limit: {
     personal: false,
     why: 'Holds counters under a keyed hash, which leads to nobody, and is emptied within hours.',

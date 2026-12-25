@@ -12,6 +12,7 @@ export const PAGES = {
   creed: { bg: '/veruyu', en: '/en/creed' },
   contact: { bg: '/pishi-ni', en: '/en/write-to-us' },
   supporters: { bg: '/saratnitsi', en: '/en/companions' },
+  places: { bg: '/mesta', en: '/en/places' },
   privacy: { bg: '/lichni-danni', en: '/en/privacy' },
   'profile-data': { bg: '/lichni-danni/profil', en: '/en/privacy/profile' },
   'data-request': { bg: '/lichni-danni/iskane', en: '/en/privacy/request' },

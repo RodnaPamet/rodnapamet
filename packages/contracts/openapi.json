@@ -2129,6 +2129,164 @@
         }
       }
     },
+    "/api/v1/places": {
+      "get": {
+        "summary": "The places that somebody may mean who typed this, by any name in any letters",
+        "parameters": [
+          {
+            "name": "typed",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "pattern": "^[^\\p{Cc}\\p{Zl}\\p{Zp}]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "places": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "nameLatin": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "town",
+                              "village",
+                              "monastery",
+                              "hamlet",
+                              "huts",
+                              "resort",
+                              "quarter"
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": ["existing", "merged", "abandoned", "flooded"]
+                          },
+                          "municipality": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "nameLatin": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["name", "nameLatin"]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "region": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "nameLatin": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["name", "nameLatin"]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "country": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": ["BG", "AL", "GR", "MD", "MK", "RO", "RS", "TR", "UA"]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "foundBy": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["former", "local", "foreign"]
+                                  }
+                                },
+                                "required": ["name", "kind"]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "nameLatin",
+                          "kind",
+                          "status",
+                          "municipality",
+                          "region",
+                          "country",
+                          "foundBy"
+                        ]
+                      }
+                    },
+                    "hasMore": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["places", "hasMore"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profile": {
       "post": {
         "summary": "Tells us your name and how old you are",

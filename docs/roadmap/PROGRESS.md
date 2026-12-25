@@ -37,6 +37,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 4.2  | Names through time      | #51, #52        |
 | 4.3  | Map                     | #53, #54, #55   |
 | 4.4  | Settlement pages        | #57             |
+| 4.5  | Finding a place         | #62             |
 
 What the steps marked "part" still need:
 
@@ -51,9 +52,9 @@ What the steps marked "part" still need:
 - 3.1: the buttons for Google and Apple, once there are keys for both (`docs/settings.md`). The old form also
   asked for a name: that is now the first question of the page "Моят профил".
 - 2.7: the proof on staging follows with 1.10.
+- 4.5: the box in the app. It comes with the app itself (phase 7) and asks the same endpoint.
 - 4.2: districts of former times (околия, окръг), which only the register of the statistics institute has; its
-  terms allow no list made from it. A record keeps a place as somebody wrote it from 5.1 on. The box to type into
-  comes with 4.5. Places in Приднестровие and Таврия, the rest of Albania, and the villages taken from the
+  terms allow no list made from it. A record keeps a place as somebody wrote it from 5.1 on. Places in Приднестровие and Таврия, the rest of Albania, and the villages taken from the
   districts of Трън and Кула in 1919 are not in the list: [ADR 0026](../adr/0026-places-abroad.md).
 
 What later steps must not forget:

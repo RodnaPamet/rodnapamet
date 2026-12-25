@@ -26,7 +26,7 @@ async function tablesOf(db: TestDatabase): Promise<{ name: string; forced: boole
 }
 
 /** What everybody may read, signed in or not. Nobody changes it through the site. */
-const OPEN_TO_ALL = new Set(['area', 'settlement', 'settlement_name']);
+const OPEN_TO_ALL = new Set(['area', 'settlement', 'settlement_name', 'settlement_search']);
 
 /** How many rows the statement reached. Being refused outright counts as none. */
 async function reach(db: TestDatabase, role: Role, setting: string | undefined, sql: string) {

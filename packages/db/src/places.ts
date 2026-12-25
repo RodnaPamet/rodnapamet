@@ -6,19 +6,15 @@ import {
   faultsOfNames,
   IDS_ABROAD,
   namedAbroad,
+  obscurityOf,
   regionOf,
-  soundOf,
-  soundsOf,
   type Catalogue,
   type CatalogueAbroad,
-  type NameLanguage,
   type PlaceName,
-  type PlaceNameKind,
-  type SettlementKind,
-  type SettlementStatus,
 } from '@rodnapamet/domain';
-import type { Database, ViewerTransaction } from './database.ts';
+import type { Database, SystemTransaction } from './database.ts';
 import type { PrismaClient } from './generated/client.ts';
+import { searchRows } from './place-search.ts';
 
 type RawSql = Pick<PrismaClient, '$queryRaw' | '$executeRaw'>;
 
@@ -111,7 +107,27 @@ function namesOf({ places, names, abroad, namesAbroad }: ListsOfPlaces) {
       return { settlement: id, name, ...present, source: 'wikidata' };
     }),
     ...namesAbroad,
-  ].map((name) => ({ ...name, sound: soundOf(name.name, name.language) }));
+  ];
+}
+
+/** By the id of each settlement, how far down a list of equals it belongs. */
+function obscuritiesOf({ places, abroad }: ListsOfPlaces): ReadonlyMap<number, number> {
+  const names = new Map(
+    [...places.regions, ...places.municipalities].map(({ code, name }) => [code, name]),
+  );
+  const areas = new Map(abroad.areas.map(({ id, name }) => [id, name]));
+  return new Map([
+    ...places.settlements.map((place) => {
+      const municipality = names.get(place.municipality);
+      const region = names.get(regionOf(place.municipality));
+      return [place.id, obscurityOf({ ...place, municipality, region, isAbroad: false })] as const;
+    }),
+    ...abroad.settlements.map((place) => {
+      const municipality = areas.get(place.area);
+      const region = undefined;
+      return [place.id, obscurityOf({ ...place, municipality, region, isAbroad: true })] as const;
+    }),
+  ]);
 }
 
 /**
@@ -126,12 +142,15 @@ export async function bringPlaces(
   const faults = faultsOfPlaces(lists);
   if (faults.length > 0) throw new Error(`The list of places has faults:\n${faults.join('\n')}`);
 
-  return await withSystem('bring the list of places', async (tx) => {
+  const areaRows = JSON.stringify(areasOf(lists));
+  const settlementRows = JSON.stringify(settlementsOf(lists));
+  const names = namesOf(lists);
+  const nameRows = JSON.stringify(names);
+  const entryRows = JSON.stringify(searchRows(names, obscuritiesOf(lists)));
+
+  const bring = async (tx: SystemTransaction) => {
     // Prisma knows no "only if something differs", and one statement for each place takes a minute.
     const raw = tx as unknown as RawSql;
-    const areaRows = JSON.stringify(areasOf(lists));
-    const settlementRows = JSON.stringify(settlementsOf(lists));
-    const nameRows = JSON.stringify(namesOf(lists));
 
     const lost = await raw.$queryRaw<{ id: string; name: string }[]>`
       SELECT id, name FROM settlement AS here
@@ -173,81 +192,40 @@ export async function bringPlaces(
     await raw.$executeRaw`
       DELETE FROM settlement_name WHERE (settlement, language, name) IN (
         SELECT settlement, language, name FROM (
-          SELECT settlement, language, name, kind, since, until, source, sound FROM settlement_name
+          SELECT settlement, language, name, kind, since, until, source FROM settlement_name
           EXCEPT
           SELECT * FROM jsonb_to_recordset(${nameRows}::jsonb)
             AS list(settlement text, language text, name text, kind place_name_kind,
-              since integer, until integer, source place_name_source, sound text)
+              since integer, until integer, source place_name_source)
         ) AS gone
       )`;
     const newNames = await raw.$executeRaw`
-      INSERT INTO settlement_name (settlement, language, name, kind, since, until, source, sound)
+      INSERT INTO settlement_name (settlement, language, name, kind, since, until, source)
       SELECT * FROM jsonb_to_recordset(${nameRows}::jsonb)
         AS list(settlement text, language text, name text, kind place_name_kind,
-          since integer, until integer, source place_name_source, sound text)
+          since integer, until integer, source place_name_source)
+      ON CONFLICT DO NOTHING`;
+
+    await raw.$executeRaw`
+      DELETE FROM settlement_search WHERE (settlement, sound, before) IN (
+        SELECT settlement, sound, before FROM (
+          SELECT settlement, sound, before, language, name, bones, nearly, obscurity
+          FROM settlement_search
+          EXCEPT
+          SELECT * FROM jsonb_to_recordset(${entryRows}::jsonb)
+            AS list(settlement text, sound text, before text, language text, name text,
+              bones text, nearly text[], obscurity smallint)
+        ) AS gone
+      )`;
+    await raw.$executeRaw`
+      INSERT INTO settlement_search
+        (settlement, sound, before, language, name, bones, nearly, obscurity)
+      SELECT * FROM jsonb_to_recordset(${entryRows}::jsonb)
+        AS list(settlement text, sound text, before text, language text, name text,
+          bones text, nearly text[], obscurity smallint)
       ON CONFLICT DO NOTHING`;
     return { areas, settlements: places, names: newNames };
-  });
-}
-
-/** A settlement that a search has found. */
-export interface FoundPlace {
-  readonly id: string;
-  /** What Bulgarians call it today. */
-  readonly name: string;
-  /** What it is called in its own country, if that is not Bulgaria. */
-  readonly nameThere: string | null;
-  readonly kind: SettlementKind;
-  readonly status: SettlementStatus;
-  readonly municipality: string | null;
-  /** Abroad this is a land, such as Македония or Бесарабия. */
-  readonly region: string | null;
-  /** Two letters, such as BG. */
-  readonly country: string | null;
-  /** The name by which it was found, which may be one that nobody uses any more. */
-  readonly because: {
-    readonly name: string;
-    readonly language: NameLanguage;
-    readonly kind: PlaceNameKind;
-    readonly since: number | null;
-    readonly until: number | null;
   };
-}
-
-type FoundRow = Omit<FoundPlace, 'because' | 'nameThere'> & {
-  readonly name_there: string | null;
-  readonly written: string;
-  readonly language: NameLanguage;
-  readonly name_kind: PlaceNameKind;
-  readonly since: number | null;
-  readonly until: number | null;
-};
-
-/**
- * The settlements that are or were called like that, each of them once. Those of today come before
- * those of the past, and towns before villages.
- */
-export async function findPlaces(
-  tx: ViewerTransaction,
-  written: string,
-  most: number,
-): Promise<FoundPlace[]> {
-  const rows = await (tx as unknown as RawSql).$queryRaw<FoundRow[]>`
-    SELECT here.id, here.name, there.name AS name_there, here.kind, here.status,
-      municipality.name AS municipality, region.name AS region, municipality.country,
-      hit.name AS written, hit.language, hit.kind AS name_kind, hit.since, hit.until
-    FROM (
-      SELECT DISTINCT ON (settlement) * FROM settlement_name
-      WHERE sound = ANY(${soundsOf(written)}) ORDER BY settlement, kind, language, name
-    ) AS hit
-      JOIN settlement AS here ON here.id = hit.settlement
-      LEFT JOIN area AS municipality ON municipality.id = here.municipality
-      LEFT JOIN area AS region ON region.id = municipality.part_of
-      LEFT JOIN settlement_name AS there
-        ON there.settlement = here.id AND there.kind = 'present' AND there.language <> 'bg'
-    ORDER BY hit.kind, here.kind, here.id::integer LIMIT ${most}`;
-  return rows.map(({ written, language, name_kind: kind, since, until, ...row }) => {
-    const { name_there: nameThere, ...place } = row;
-    return { ...place, nameThere, because: { name: written, language, kind, since, until } };
-  });
+  // About three seconds on a fast computer, more on a busy one. Until then visitors see the list from before.
+  return await withSystem('bring the list of places', bring, { milliseconds: 60_000 });
 }

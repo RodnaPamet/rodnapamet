@@ -1,0 +1,26 @@
+.invitation {
+  display: grid;
+  justify-items: center;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 24px 20px 28px;
+  border: 2px dashed var(--rp-colour-ink-soft);
+}
+
+.invitation p {
+  margin: 0 0 18px;
+  text-wrap: pretty;
+}
+
+.invitation .title {
+  margin-block: 14px 6px;
+  font-size: var(--rp-text-lead);
+  font-weight: 700;
+}
+
+.star {
+  width: 92px;
+  height: 92px;
+  background: var(--rp-colour-red-cloth);
+  mask: url('../../assets/textures/stitch-star.svg') center / contain;
+}
