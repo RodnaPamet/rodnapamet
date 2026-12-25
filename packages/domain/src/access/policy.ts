@@ -33,6 +33,7 @@ export const POLICY = {
   publish_living: { age: GROWN_UP, member: 'anywhere' },
   be_found: { age: GROWN_UP, member: 'anywhere' },
   be_contacted: { age: GROWN_UP, member: 'anywhere' },
+  become_steward: { age: GROWN_UP, member: 'anywhere' },
 
   decide_correction: { ...TEAM, steward: 'at_home' },
   review_item: TEAM_ELSEWHERE,
@@ -45,6 +46,7 @@ export const POLICY = {
   correct_age: TEAM,
   recover_account: TEAM,
   see_audit: TEAM,
+  appoint_steward: TEAM,
 
   answer_request: { age: GROWN_UP, admin: 'anywhere' },
   appoint: { age: GROWN_UP, admin: 'anywhere' },

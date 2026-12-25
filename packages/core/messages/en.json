@@ -474,12 +474,32 @@
           }
         }
       },
+      "steward_application": {
+        "title": "Applications to be the steward of a settlement",
+        "columns": {
+          "sent_at": "Sent on",
+          "settlement": "Number of the place",
+          "why": "Why",
+          "shown_as": "Name for the page",
+          "state": "Decision",
+          "decided_at": "Decided on",
+          "reason": "Explanation from our team"
+        },
+        "words": {
+          "state": {
+            "waiting": "still waiting",
+            "accepted": "accepted",
+            "declined": "not accepted"
+          }
+        }
+      },
       "role_grant": {
         "title": "Roles",
         "columns": {
           "granted_at": "Given on",
           "role": "Role",
           "settlement": "For which settlement",
+          "shown_as": "Name on the page of the place",
           "ended_at": "Ended on"
         },
         "words": {
@@ -564,6 +584,8 @@
             "recovery_dropped": "a lost account not given back",
             "role_given": "role given",
             "role_taken": "role taken away",
+            "steward_declined": "a wish to be a steward declined",
+            "steward_left": "stopped being a steward",
             "roles_changed": "role given from the server",
             "signed_out": "signed out on every device, from the server",
             "correction_accepted": "a correction accepted",

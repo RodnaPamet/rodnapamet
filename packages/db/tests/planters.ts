@@ -285,6 +285,16 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [randomUUID(), member.id, { history: { before: null, after: history } }, randomUUID()],
     );
   },
+  steward_application: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await plantSettlements(db, '1');
+    await db.admin.query(
+      `INSERT INTO steward_application (id, member_id, settlement, why, sent_at, state,
+         decided_at, decided_by, reason)
+       VALUES ($1, $2, '1', 'Родът ми е оттам и ходя всяко лято.', now(), 'declined', now(), $3, 'Мястото си има пазител.')`,
+      [randomUUID(), member.id, randomUUID()],
+    );
+  },
   role_grant: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(

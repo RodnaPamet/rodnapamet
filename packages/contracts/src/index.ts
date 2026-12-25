@@ -89,6 +89,7 @@ export { ERROR_CODES, errorBody, Refusal, type ErrorBody, type ErrorCode } from 
 export {
   ACCOUNT_LIMITS,
   ACTS_AT_ONCE,
+  APPLICATIONS_AT_ONCE,
   CORRECTIONS_AT_ONCE,
   emailAddress,
   memberName,
@@ -196,4 +197,18 @@ export {
   type Opening,
   type SuspensionWish,
 } from './staff.ts';
+export {
+  applyForStewardship,
+  decideStewardApplication,
+  dismissSteward,
+  hideStewardName,
+  listOwnStewardships,
+  listStewardApplications,
+  stepDown,
+  type ApplicationDecision,
+  type ApplicationsWish,
+  type OwnStewardships,
+  type StewardApplications,
+  type StewardWish,
+} from './stewards.ts';
 export { isSolved, solveTask, TASK_ANSWER, type Task } from './task.ts';

@@ -10,8 +10,8 @@ import {
   restoreVersion,
   suggestCorrection,
 } from '../../src/corrections/index.ts';
-import { appoint } from '../../src/staff.ts';
 import { team } from '../console/tools.ts';
+import { makeSteward } from '../stewards/tools.ts';
 
 const [TRYAVNA, BELITSA, OHRID] = ['11', '12', '10000'];
 const SOURCE = 'Разказа ми го баба Донка, родена там.';
@@ -29,8 +29,7 @@ async function village() {
   await plantAreas(database);
   await plantNames(database);
   await addApp(boyan.session);
-  const steward = { memberId: boyan.id, role: 'steward', settlement: BELITSA } as const;
-  await appoint(await ana.now(), steward, tools);
+  await makeSteward(await ana.now(), (await boyan.now()).member, BELITSA, tools);
   const session = await join('daria@example.org');
   const { member } = await signedIn(session);
   const daria = { session, id: member.id, now: () => signedIn(session) };

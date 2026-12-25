@@ -16,6 +16,7 @@ from it with `pnpm access-table`, and a test fails when the two differ.
 | Publish something about a living person, once it is reviewed            | 18       |         | yes    | yes     | yes     | yes         | yes         |
 | Be found by relatives who look for them                                 | 18       |         | yes    | yes     | yes     | yes         | yes         |
 | Get messages from people they do not know                               | 18       |         | yes    | yes     | yes     | yes         | yes         |
+| Apply to be the steward of a settlement                                 | 18       |         | yes    | yes     | yes     | yes         | yes         |
 | Accept or decline a correction                                          | 18       |         |        |         | at home | yes         | yes         |
 | See what waits for a review, and decide about it                        | 18       |         |        |         |         | not at home | not at home |
 | See reports, and who sent them                                          | 18       |         |        |         |         | not at home | not at home |
@@ -27,8 +28,9 @@ from it with `pnpm access-table`, and a test fails when the two differ.
 | Correct an age that a member has typed wrong                            | 18       |         |        |         |         | yes         | yes         |
 | Give a lost account back, together with another of the team             | 18       |         |        |         |         | yes         | yes         |
 | See who of the team has done what                                       | 18       |         |        |         |         | yes         | yes         |
+| Make somebody who applies the steward of a settlement, and end that     | 18       |         |        |         |         | yes         | yes         |
 | See what people ask about their personal data, and answer it            | 18       |         |        |         |         |             | yes         |
-| Give a role and take it away                                            | 18       |         |        |         |         |             | yes         |
+| Give a role of another kind and take it away                            | 18       |         |        |         |         |             | yes         |
 
 <!-- end -->
 

@@ -80,6 +80,9 @@ export const ACTS_AT_ONCE = 50;
 export const CORRECTIONS_AT_ONCE = 20;
 export const VERSIONS_AT_ONCE = 20;
 
+/** How many of those who want to become a steward come in one answer. */
+export const APPLICATIONS_AT_ONCE = 20;
+
 /** How many lost accounts our team reads about at once. */
 export const RECOVERIES_AT_ONCE = 50;
 

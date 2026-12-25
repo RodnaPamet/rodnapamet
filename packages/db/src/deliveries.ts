@@ -79,7 +79,7 @@ const MESSAGE_DAYS = 30;
 const PROOF_DAYS = 1;
 /** How long it can be found out who of the team gave an account to whom. */
 const RECOVERY_RECORD_DAYS = 365;
-/** The same for a role that somebody had. */
+/** The same for a role that somebody had, and for a decision about somebody who applied for one. */
 const ROLE_RECORD_DAYS = 365;
 /** The same for how long an account was suspended, so that a second time is not taken for the first. */
 const SUSPENSION_RECORD_DAYS = 365;
@@ -192,7 +192,9 @@ export function openDeliveries(system: PrismaClient): Deliveries {
       await system.accountRecovery.deleteMany({
         where: { openedAt: { lt: before(RECOVERY_RECORD_DAYS) } },
       });
-      await system.roleGrant.deleteMany({ where: { endedAt: { lt: before(ROLE_RECORD_DAYS) } } });
+      const oldRole = { lt: before(ROLE_RECORD_DAYS) };
+      await system.roleGrant.deleteMany({ where: { endedAt: oldRole } });
+      await system.stewardApplication.deleteMany({ where: { decidedAt: oldRole } });
       const longOver = { lt: before(SUSPENSION_RECORD_DAYS) };
       await system.suspension.deleteMany({
         where: { OR: [{ endedAt: longOver }, { until: longOver }] },

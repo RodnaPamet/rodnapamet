@@ -1,10 +1,10 @@
-import { randomUUID } from 'node:crypto';
 import { emailAddress, Refusal } from '@rodnapamet/contracts';
 import { holdMember, type Database, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
 import { bulgarianMobile, may, STAFF, type Role } from '@rodnapamet/domain';
 import { notify } from './accounts/notices.ts';
 import { note, writeDown } from './audit.ts';
 import type { Clock } from './clock.ts';
+import { end, give } from './grants.ts';
 import { holdOther } from './policies/allowed.ts';
 
 export interface StaffTools {
@@ -12,11 +12,12 @@ export interface StaffTools {
   readonly clock: Clock;
 }
 
-/** A role and whose it is. A steward has it for one settlement, everybody else for none. */
-export type RoleOfMember = { readonly memberId: string } & (
-  | { readonly role: 'steward'; readonly settlement: string }
-  | { readonly role: Exclude<Role, 'steward'>; readonly settlement: null }
-);
+/** A role and whose it is. Stewards ask for theirs themselves, so nobody is given that one here. */
+export interface RoleOfMember {
+  readonly memberId: string;
+  readonly role: Exclude<Role, 'steward'>;
+  readonly settlement: null;
+}
 
 /**
  * Gives a role. If the member has it already, it begins anew: that is how somebody of our team gets
@@ -41,17 +42,14 @@ export const appoint = (
 /** Takes a role away. It counts no more from the next request on. */
 export const dismiss = (
   admin: SignedIn,
-  { memberId, role, settlement }: RoleOfMember,
+  taken: RoleOfMember,
   { database, clock }: StaffTools,
 ): Promise<void> =>
   database.withSystem('Take a role away', async (tx) => {
     const now = clock.now();
+    const { memberId, role } = taken;
     await holdOther(tx, admin, memberId, now, (who) => may(who, 'appoint'));
-    const { count } = await tx.roleGrant.updateMany({
-      where: { memberId, role, settlement, endedAt: null },
-      data: { endedAt: now, endedBy: admin.member.id },
-    });
-    if (count === 0) throw new Refusal('not_found');
+    if (!(await end(tx, taken, admin.member.id, now))) throw new Refusal('not_found');
     await notify(tx, memberId, 'roles_changed', now);
     await writeDown(database, admin.member, { action: 'role_taken', to: memberId, reason: role });
   });
@@ -101,19 +99,3 @@ export const signEverybodyOut = ({ database }: Pick<StaffTools, 'database'>): Pr
 
 const hasApp = async (tx: SystemTransaction, memberId: string) =>
   (await tx.authenticator.count({ where: { memberId, confirmedAt: { not: null } } })) > 0;
-
-async function give(
-  tx: SystemTransaction,
-  { memberId, role, settlement }: RoleOfMember,
-  by: string | null,
-  now: Date,
-) {
-  await tx.roleGrant.updateMany({
-    where: { memberId, role, settlement, endedAt: null },
-    data: { endedAt: now, endedBy: by },
-  });
-  await tx.roleGrant.createMany({
-    data: { id: randomUUID(), memberId, role, settlement, grantedAt: now, grantedBy: by },
-  });
-  await notify(tx, memberId, 'roles_changed', now);
-}
