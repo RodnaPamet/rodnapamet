@@ -1,4 +1,11 @@
 import type { Age, Day } from '../access/age.ts';
+import {
+  isGone,
+  type Declared,
+  type Mention,
+  type MentionRole,
+  type Position,
+} from '../archive/mention.ts';
 import type { Sex } from '../names/forms.ts';
 import type { Viewer } from '../privacy/viewer.ts';
 import { withEvidence } from './evidence.ts';
@@ -50,6 +57,18 @@ export interface ShownTree {
   readonly parents: readonly ShownParentLink[];
   readonly partnerships: readonly ShownPartnership[];
 }
+
+/** Somebody in an item of the archive. */
+export type ShownMention = Shown<{
+  readonly id: string;
+  readonly role: MentionRole;
+  readonly name: string;
+  readonly bornIn?: number;
+  readonly diedIn?: number;
+  readonly position?: Position;
+  /** What the contributor has said. Only the contributor reads it. */
+  readonly declared?: Declared;
+}>;
 
 export interface Looking {
   readonly age: Age;
@@ -149,6 +168,32 @@ function mayReadName(sight: Sight, { kind, enteredBy }: OtherName): boolean {
   if (kind !== 'former' || enteredBy === sight.member) return sight.mayRead(enteredBy);
   if (sight.isYou) return sight.isGrownYou;
   return sight.member !== undefined && sight.mayRead(enteredBy);
+}
+
+/**
+ * The people in an item whom this viewer may read about. The contributor reads what they have written
+ * themselves. Everybody else reads only about the dead, and nothing tells that somebody is left out.
+ */
+export function redactMentions(
+  viewer: Viewer,
+  item: { readonly contributor: string; readonly when: Period },
+  mentions: readonly Mention[],
+  today: Day,
+): readonly ShownMention[] {
+  const isTheirs = viewer.kind === 'member' && viewer.id === item.contributor;
+  return mentions
+    .filter((mention) => isTheirs || isGone(mention, item.when, today))
+    .map(({ id, role, name, bornIn, diedIn, position, declared }) =>
+      shown({
+        id,
+        role,
+        name,
+        ...(bornIn !== null && { bornIn }),
+        ...(diedIn !== null && { diedIn }),
+        ...(position && { position }),
+        ...(isTheirs && { declared }),
+      }),
+    );
 }
 
 const nameIn = ({ given, patronymic, family }: Name): Name => ({

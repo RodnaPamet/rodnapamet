@@ -40,6 +40,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 4.5  | Finding a place         | #62             |
 | 4.6  | Corrections             | #63 to #69      |
 | 4H   | Hardening               | #70             |
+| 5.1  | Items, rights, people   | #71             |
 
 What the steps marked "part" still need:
 
