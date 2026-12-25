@@ -4,6 +4,7 @@ import {
   type CountryAbroad,
   inAddress,
   type NameLanguage,
+  type PlaceHistory,
   type PlaceNameKind,
   type SettlementKind,
   type SettlementStatus,
@@ -59,6 +60,13 @@ export interface NameOfSettlement {
   /** The years in which the state gave it the name and took it away, where the source knows them. */
   readonly since: number | null;
   readonly until: number | null;
+}
+
+/** What the page of a settlement tells about the past. Members correct it. */
+export interface PastOfSettlement {
+  /** The oldest first where we know the years. */
+  readonly names: readonly NameOfSettlement[];
+  readonly history: PlaceHistory | null;
 }
 
 /** Far more than there are, so that a mistake in the list cannot fill the memory. */
@@ -142,9 +150,13 @@ export function listSettlements(database: Reader): Promise<SettlementInCatalogue
   );
 }
 
-/** The names of one settlement, the oldest first where we know the years. */
-export function namesOf(database: Reader, settlement: string): Promise<NameOfSettlement[]> {
+/** How one settlement is and was called, and what members have written about its past. */
+export function pastOf(database: Reader, settlement: string): Promise<PastOfSettlement> {
   return database.withViewer(VISITOR, async (tx) => {
+    const page = await tx.settlement.findUnique({
+      where: { id: settlement },
+      select: { history: true, historySource: true },
+    });
     const names = await tx.settlementName.findMany({
       // Spellings only help whoever searches.
       where: { settlement, kind: { not: 'spelling' } },
@@ -152,7 +164,13 @@ export function namesOf(database: Reader, settlement: string): Promise<NameOfSet
       orderBy: [{ until: 'asc' }, { since: 'asc' }, { language: 'asc' }, { name: 'asc' }],
       take: MOST_NAMES,
     });
-    return names.map((each) => ({ ...each, language: each.language as NameLanguage }));
+    return {
+      names: names.map((each) => ({ ...each, language: each.language as NameLanguage })),
+      history:
+        page?.history && page.historySource
+          ? { text: page.history, source: page.historySource }
+          : null,
+    };
   });
 }
 

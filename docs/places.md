@@ -140,8 +140,8 @@ The large map opens from the picture and gets its places from `GET /api/v1/place
 ## Where visitors see it
 
 Every region (`/oblast/gabrovo`), every land (`/zemya/makedoniya`) and every municipality in them has a page
-that lists its places. A new version of the list is seen after an hour at the latest:
-[ADR 0027](adr/0027-pages-that-list-the-places.md). A municipality's address is its Latin name, so a new name
+that lists its places. A new version of the list is seen after about an hour at the latest:
+[ADR 0032](adr/0032-corrections-and-versions.md). A municipality's address is its Latin name, so a new name
 in the list also moves its page.
 
 Every place has a page of its own, `/grad/pomorie-3667` for a town and `/selo/kovachevitsa-2332` for all others.
@@ -176,7 +176,7 @@ the rules in `packages/domain/src/search`, so a better rule needs nothing but a 
 ## What members correct
 
 Members suggest corrections of the page of a place: its other names, its point, its history, and our Bulgarian name
-of a place abroad. The steward of the place or somebody of the team decides.
+of a place abroad. They do so on `/popravka#1847`, and the page of every place links there. The steward of the place or somebody of the team decides.
 [ADR 0032](adr/0032-corrections-and-versions.md) says why it works as it does.
 
 | Table                | Holds                                                                             |

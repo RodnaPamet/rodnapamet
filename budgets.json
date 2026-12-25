@@ -72,6 +72,14 @@
     "image": 255,
     "fetch": 1
   },
+  "correction": {
+    "document": 7,
+    "stylesheet": 7,
+    "script": 170,
+    "font": 195,
+    "image": 255,
+    "fetch": 3
+  },
   "record": {
     "document": 6,
     "stylesheet": 7,

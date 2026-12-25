@@ -22,6 +22,7 @@ export function TeamForm({
   path,
   fields,
   read,
+  meant = (name) => name,
   wrongs,
   texts,
   onDone,
@@ -33,6 +34,8 @@ export function TeamForm({
   readonly fields: readonly string[];
   /** What to send, or the names of the fields with a mistake. */
   readonly read: (entries: FormData) => object | readonly string[];
+  /** The field that the server means, if it calls it something else. */
+  readonly meant?: (name: string) => string;
   /** What to say about each field. */
   readonly wrongs: Readonly<Record<string, string>>;
   readonly texts: TeamFormTexts;
@@ -69,7 +72,7 @@ export function TeamForm({
         onDone(answer.body);
         break;
       case 'wrong':
-        mark(answer.fields);
+        mark(answer.fields.map(meant));
         break;
       case 'notYou':
         onStale();

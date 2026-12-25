@@ -24,6 +24,7 @@
   "consents": { "address": "/moyat-profil/saglasiya", "perSecond": 1, "limit": 100 },
   "team": { "address": "/ekip", "perSecond": 1, "limit": 100 },
   "record": { "address": "/ekip/zapis", "perSecond": 1, "limit": 100 },
+  "correction": { "address": "/popravka", "perSecond": 1, "limit": 100 },
   "requests": { "address": "/ekip/iskaniya", "perSecond": 1, "limit": 100 },
   "recoveries": { "address": "/ekip/izgubeni-profili", "perSecond": 1, "limit": 100 },
   "callers": { "address": "/ekip/saglasiya", "perSecond": 1, "limit": 100 },

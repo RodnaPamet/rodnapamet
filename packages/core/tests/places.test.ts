@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import {
   listSettlements,
   listWholes,
-  namesOf,
+  pastOf,
   placesOnMap,
   searchPlaces,
   settlementsOf,
@@ -173,13 +173,29 @@ it('tells the names of a settlement, the oldest first, without mere spellings', 
       ('10000', 'bg', 'Лихнидос', 'former', 1880, 1890, 'wikidata', 'x'),
       ('11', 'bg', 'Тревна', 'former', NULL, NULL, 'geonames', 'x')`);
 
-  expect(await namesOf(database, '10000')).toEqual([
-    { name: 'Лихнидос', language: 'bg', kind: 'former', since: 1880, until: 1890 },
-    { name: 'Лихнида', language: 'bg', kind: 'former', since: null, until: 1900 },
-    { name: 'Охрид', language: 'mk', kind: 'present', since: null, until: null },
-    { name: 'Ohri', language: 'tr', kind: 'foreign', since: null, until: null },
-  ]);
-  expect(await namesOf(database, '12')).toEqual([]);
+  expect(await pastOf(database, '10000')).toEqual({
+    names: [
+      { name: 'Лихнидос', language: 'bg', kind: 'former', since: 1880, until: 1890 },
+      { name: 'Лихнида', language: 'bg', kind: 'former', since: null, until: 1900 },
+      { name: 'Охрид', language: 'mk', kind: 'present', since: null, until: null },
+      { name: 'Ohri', language: 'tr', kind: 'foreign', since: null, until: null },
+    ],
+    history: null,
+  });
+  expect(await pastOf(database, '12')).toEqual({ names: [], history: null });
+});
+
+it('tells what members have written about the past of a settlement, and from where they know it', async () => {
+  const database = await atlas();
+  const history = { text: 'Селото е на два рида.\nЧешмата е от 1882.', source: 'Летописна книга' };
+  await database.admin.query(
+    `UPDATE settlement SET history = $1, history_source = $2 WHERE id = '12'`,
+    [history.text, history.source],
+  );
+
+  expect(await pastOf(database, '12')).toMatchObject({ history });
+  expect(await pastOf(database, '11')).toMatchObject({ history: null });
+  expect(await pastOf(database, '999999')).toEqual({ names: [], history: null });
 });
 
 it('finds a place by what somebody types, and says so when that was another name', async () => {

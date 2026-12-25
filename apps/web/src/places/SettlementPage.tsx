@@ -1,5 +1,5 @@
-import type { NameOfSettlement, PartOfWhole, SettlementInCatalogue } from '@rodnapamet/core/places';
-import { namesThroughTime, type NamesOfTime, type Neighbour, toLatin } from '@rodnapamet/domain';
+import type { PartOfWhole, PastOfSettlement, SettlementInCatalogue } from '@rodnapamet/core/places';
+import type { Neighbour } from '@rodnapamet/domain';
 import {
   Invitation,
   Lead,
@@ -9,7 +9,6 @@ import {
   Rows,
   Slip,
   Stripe,
-  Table,
 } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
@@ -21,12 +20,12 @@ import { MEDIA } from '../media.ts';
 import { addressesFor, addressOf } from '../shell/places.ts';
 import { Shell } from '../shell/Shell.tsx';
 import { municipalityPage, settlementPage, type Whole, wholePage } from '../shell/site-map.ts';
+import { History } from './History.tsx';
 import { MapOfWhole } from './MapOfWhole.tsx';
 import bg from './messages/bg.json' with { type: 'json' };
 import en from './messages/en.json' with { type: 'json' };
 import { nameIn, nameOfWhole, type Texts } from './names.ts';
 import css from './SettlementPage.module.css';
-import { SOURCES } from './sources.tsx';
 
 interface Shown {
   readonly settlement: SettlementInCatalogue;
@@ -63,19 +62,17 @@ export async function describeSettlement(shown: Shown): Promise<Metadata> {
 /** The page of a village or a town: its archive, its names, and what lies around it. */
 export function SettlementPage({
   names,
+  history,
   neighbours,
   ...shown
-}: Shown & {
-  readonly names: readonly NameOfSettlement[];
-  readonly neighbours: readonly Neighbour<SettlementInCatalogue>[];
-}) {
+}: Shown &
+  PastOfSettlement & { readonly neighbours: readonly Neighbour<SettlementInCatalogue>[] }) {
   const t = useTranslations();
   const locale = useLocale();
   const { settlement, whole, municipality } = shown;
   const { id, kind, status, latitude, longitude } = settlement;
   const name = nameIn(locale, settlement);
   const at = latitude === null || longitude === null ? undefined : { latitude, longitude };
-  const times = namesThroughTime(names);
   const had = names.some((each) => each.kind === 'former') ? 'aboutNamed' : 'about';
   const linkTo = (address: string) => (words: ReactNode) => <a href={address}>{words}</a>;
   const contact = addressOf('/pishi-ni', locale);
@@ -115,9 +112,11 @@ export function SettlementPage({
           })}
         </Lead>
         {municipality.country !== 'BG' && <Lead>{t(`land.today.${municipality.country}`)}</Lead>}
-        <Lead>
-          {status === 'existing' ? t(`settlement.${had}`, { kind }) : t('settlement.gone')}
-        </Lead>
+        {status === 'existing' ? (
+          history === null && <Lead>{t(`settlement.${had}`, { kind })}</Lead>
+        ) : (
+          <Lead>{t('settlement.gone')}</Lead>
+        )}
         <p className={css['steward']}>{t('settlement.steward')}</p>
       </Parchment>
 
@@ -137,28 +136,7 @@ export function SettlementPage({
         {t('settlement.history')}
       </Stripe>
       <Parchment>
-        {times.length > 1 ? (
-          <>
-            <Table
-              caption={t('settlement.names')}
-              head={[t('settlement.time'), t('settlement.name')]}
-              rows={times.map((time) => [
-                timeOf(t, time),
-                time.names.map((each) => spelled(locale, settlement, time, each)).join(', '),
-              ])}
-            />
-            <p>
-              <small>{t.rich('settlement.sources', SOURCES)}</small>
-            </p>
-          </>
-        ) : (
-          <Invitation
-            title={t('settlement.historyEmpty.title')}
-            action={<RibbonLink href={contact}>{t('settlement.historyEmpty.action')}</RibbonLink>}
-          >
-            {t('settlement.historyEmpty.text')}
-          </Invitation>
-        )}
+        <History settlement={settlement} names={names} history={history} />
       </Parchment>
 
       <Stripe tone="green" id="around">
@@ -183,26 +161,4 @@ export function SettlementPage({
       </Parchment>
     </Shell>
   );
-}
-
-/** "1880–1890", "Днес" or "На турски": the years where we know them, and the language if not ours. */
-function timeOf(t: Texts, { kind, language, since, until }: NamesOfTime): string {
-  const years =
-    since === undefined && until === undefined
-      ? kind !== 'foreign' && t(`settlement.times.${kind}`)
-      : t('settlement.years', { first: `${since ?? 'none'}`, last: `${until ?? 'none'}` });
-  const words = [years, language !== 'bg' && t(`settlement.languages.${language}`)];
-  const text = words.filter((word) => word !== false).join(', ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-/** English readers get Bulgarian names in letters that they can read as well. */
-function spelled(
-  locale: Locale,
-  { name, nameLatin }: SettlementInCatalogue,
-  { language }: NamesOfTime,
-  each: string,
-): string {
-  if (locale === 'bg' || language !== 'bg') return each;
-  return `${each === name ? nameLatin : toLatin(each)} (${each})`;
 }

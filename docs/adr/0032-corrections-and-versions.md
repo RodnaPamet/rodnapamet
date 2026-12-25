@@ -36,6 +36,12 @@ to suggest it with.
   corrected, the four parts above come from the page, and the rest from the list. So a village that the state
   renames has its new name at once, also if somebody has corrected its history.
 - **Only those who decide see old versions.** Something may have been corrected because it should never have been there.
+- **Members suggest on one page for all places**, `/popravka#1847`. It shows what the page of that place says now, and
+  they change it there. The number stands behind the `#`, so this is one ready page for everybody, like the other
+  pages of members. Below the form are their own corrections of that place, with our answers.
+- **An accepted correction is seen after about an hour at the latest.** Ten minutes after a page was made, the next
+  visitor still gets it at once while it is made anew. A page that is older than an hour goes to nobody
+  (`expireTime` in `next.config.ts`), and what the server keeps of the lists is at most twenty minutes old.
 
 At most 20 corrections of one member wait at a time.
 
@@ -47,6 +53,8 @@ At most 20 corrections of one member wait at a time.
   together from its beginning, and one faulty difference spoils all that follow. A page takes a few hundred bytes.
 - _Accept a correction only if the page is still at the version that the member saw._ Simpler, but a village with an
   eager steward would send people away again and again.
+- _Tell Next.js to make the page anew when a correction is accepted._ It tells only the one server that got the
+  decision. The others would go on showing the old page, so there has to be a time limit anyway.
 - _Show the member's name beside their correction._ It would thank them, and tell everybody who lives where. Whoever wants
   to be named gets a way with the archive (phase 5).
 
@@ -56,6 +64,8 @@ At most 20 corrections of one member wait at a time.
   suggest it.
 - A name that members gave, and that is the same as a spelling in our lists, replaces that spelling. If the
   correction is taken back, the spelling returns with the next deployment.
+- If the database is away, the first visitor of a page that is older than an hour is told that something broke.
+  Everybody after them gets the old page for another hour.
 - A version cannot be deleted. When the law demands that something goes for good, the step about removals (phase 5)
   has to do it, with a record of its own.
 - What a member suggested is theirs: it is in the copy of their data and goes with their profile. What was accepted

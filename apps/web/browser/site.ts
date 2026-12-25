@@ -1,4 +1,5 @@
 import { expect, test as plain, type Page } from '@playwright/test';
+import type { OpenedPlacePage, OwnCorrections } from '@rodnapamet/contracts';
 import { MEDIA } from '../src/media.ts';
 
 /** Opens a page as a letter does. No server here knows this link, but the page can not tell. */
@@ -16,6 +17,7 @@ export const PAGES = {
   privacy: { bg: '/lichni-danni', en: '/en/privacy' },
   'profile-data': { bg: '/lichni-danni/profil', en: '/en/privacy/profile' },
   'contribution-data': { bg: '/lichni-danni/prinos', en: '/en/privacy/contributions' },
+  correction: { bg: '/popravka#1847', en: '/en/correction#1847' },
   'data-request': { bg: '/lichni-danni/iskane', en: '/en/privacy/request' },
   phone: { bg: '/vhod-s-telefon', en: '/en/sign-in-by-phone' },
   reminder: { bg: '/zabravena-tayna-duma', en: '/en/forgotten-password' },
@@ -195,6 +197,62 @@ export const ACTS = [
   },
 ];
 
+/** What members may correct on the page of a village, and what somebody has suggested there. */
+const PLACE = { id: '1847', name: 'Жеравна', kind: 'village', municipality: 'Котел' } as const;
+const FORMER = {
+  language: 'bg',
+  name: 'Руси Чорбаджи',
+  kind: 'former',
+  since: null,
+  until: 1877,
+} as const;
+const PLACE_PAGE: OpenedPlacePage = {
+  place: PLACE,
+  language: null,
+  version: 1,
+  facts: {
+    ours: null,
+    point: { latitude: 42.8347, longitude: 26.4539 },
+    names: [
+      { ...FORMER, name: 'Башкьой', until: 1890, source: 'geonames' },
+      {
+        ...FORMER,
+        language: 'tr',
+        name: 'Başköy',
+        kind: 'foreign',
+        until: null,
+        source: 'wikidata',
+      },
+    ],
+    history: null,
+  },
+  canDecide: false,
+};
+const CORRECTIONS: OwnCorrections['corrections'] = [
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5c02',
+    place: PLACE,
+    sentAt: '2026-12-20T09:30:00+02:00',
+    changes: {
+      point: { before: PLACE_PAGE.facts.point, after: { latitude: 42.836, longitude: 26.46 } },
+    },
+    source: 'Живея там.',
+    state: 'waiting',
+    decidedAt: null,
+    reason: null,
+  },
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5c01',
+    place: PLACE,
+    sentAt: '2026-12-02T18:05:00+02:00',
+    changes: { names: [{ before: null, after: { ...FORMER, source: 'members' } }] },
+    source: 'Чух го от дядо си.',
+    state: 'declined',
+    decidedAt: '2026-12-05T10:00:00+02:00',
+    reason: 'Пратиха ни две различни обяснения за това име. Намери ли го в книга, пиши ни пак.',
+  },
+];
+
 /** The pages that only our team sees. Whoever opens them here belongs to it. */
 const TEAM_PAGES: readonly string[] = [
   PAGES.team,
@@ -245,6 +303,12 @@ export const test = plain.extend({
     await page.route('/api/v1/account', (route) => route.fulfill({ json: ACCOUNT }));
     await page.route('/api/v1/consents', (route) =>
       route.fulfill({ json: { consents: CONSENTS } }),
+    );
+    await page.route('/api/v1/settlements/1847/content', (route) =>
+      route.fulfill({ json: PLACE_PAGE }),
+    );
+    await page.route('/api/v1/account/corrections?*', (route) =>
+      route.fulfill({ json: { corrections: CORRECTIONS, next: null } }),
     );
     await page.route('/api/v1/staff/acts*', (route) =>
       route.fulfill({ json: { acts: ACTS, next: null } }),

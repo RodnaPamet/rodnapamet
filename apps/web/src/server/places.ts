@@ -1,7 +1,7 @@
 import {
   listSettlements,
   listWholes,
-  namesOf,
+  pastOf,
   type PartOfWhole,
   placesOnMap,
   searchPlaces,
@@ -23,6 +23,7 @@ import { kept } from './kept.ts';
 
 const KEEPING = {
   milliseconds: 10 * 60_000,
+  longest: 20 * 60_000,
   onProblem: (problem: unknown) => {
     writeLog({ task: 'places', broken: whereItBroke(problem) });
   },
@@ -117,5 +118,5 @@ export async function neighboursOf(settlement: SettlementInCatalogue) {
 /** The places that somebody may mean who typed this. */
 export const placesLike = (typed: string) => searchPlaces(openedDatabase(), typed);
 
-/** How a settlement is and was called, by its number. */
-export const namesOfSettlement = (id: string) => namesOf(openedDatabase(), id);
+/** How a settlement was called and what members have written about its past, by its number. */
+export const pastOfSettlement = (id: string) => pastOf(openedDatabase(), id);

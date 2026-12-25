@@ -61,6 +61,11 @@ automatic checks make.
 Add it to `PAGES` in `apps/web/browser/site.ts` and to `budgets.json`. Everything else follows. A test
 fails while a page of the site is missing there.
 
+When a page gets too heavy, look first at what it shares with the others. Code that two pages use lands in
+one file, and both load all of it. `"sideEffects": false` in `packages/domain/package.json` tells the build
+that it may leave out whatever nobody uses. That holds as long as no file there does anything when it is
+only loaded.
+
 ## What is different from a real visit
 
 - Nothing is fetched from other servers. A plain area stands in for each photograph, and films are

@@ -6,7 +6,7 @@ import type { Whole } from '../../../../src/shell/site-map.ts';
 
 /** Made when somebody first asks for it, because the images of the site are built without a database. */
 export const generateStaticParams = () => [];
-export const revalidate = 3600;
+export const revalidate = 1800;
 
 type Props = PageProps<'/[locale]/zemya/[slug]'>;
 

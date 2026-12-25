@@ -13,6 +13,9 @@ const config: NextConfig = {
   output: 'standalone',
   cacheHandler: path.join(import.meta.dirname, 'cache-handler.ts'),
   headers: siteHeaders,
+  // A page that is older than its `revalidate` still goes to whoever asks first, while it is made
+  // again for the next one. After an hour nobody gets the old one any more, however few ask.
+  expireTime: 60 * 60,
   outputFileTracingRoot: path.join(import.meta.dirname, '../..'),
   // These are TypeScript sources, not built packages.
   transpilePackages: [

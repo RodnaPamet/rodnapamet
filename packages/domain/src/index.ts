@@ -114,6 +114,7 @@ export {
 } from './places/names.ts';
 export { kilometresBetween, nearest, type Neighbour, type Point } from './places/near.ts';
 export { namesThroughTime, type NamesOfTime } from './places/through-time.ts';
+export { kindsOfNames, readPoint, writePoint } from './places/written.ts';
 export { whereItBroke, type Broken } from './privacy/broken.ts';
 export {
   answerBy,
