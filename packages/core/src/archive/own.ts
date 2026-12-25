@@ -1,0 +1,217 @@
+import { randomUUID } from 'node:crypto';
+import { Refusal } from '@rodnapamet/contracts';
+import type { Database } from '@rodnapamet/db';
+import {
+  dayInBulgaria,
+  MOST_MENTIONS,
+  MOST_SETTLEMENTS,
+  redactMentions,
+  wrongOfDate,
+  wrongOfItem,
+  wrongOfYears,
+  type Day,
+  type ItemFacts,
+  type ItemKind,
+  type Member,
+  type Mention,
+  type ShownMention,
+} from '@rodnapamet/domain';
+import type { Clock } from '../clock.ts';
+import {
+  columnsOf,
+  columnsOfPosition,
+  contentOf,
+  mentionsOf,
+  type ItemContent,
+} from './content.ts';
+import { moveItem, whyNot, type ItemTables } from './move.ts';
+
+export interface ArchiveTools {
+  readonly database: Pick<Database, 'withViewer'>;
+  readonly clock: Clock;
+}
+
+type Told = 'bornIn' | 'declared' | 'diedIn' | 'name';
+
+/** Somebody whom the contributor names. Without a number it is somebody new. */
+export interface MentionWish extends Pick<Mention, Told | 'position' | 'role'> {
+  readonly id?: string;
+}
+
+/** All that the contributor tells of an item. What is missing here is deleted. */
+export interface ItemDraft extends ItemFacts {
+  readonly mentions: readonly MentionWish[];
+}
+
+export interface OwnItem extends Omit<ItemContent, 'mentions' | 'when'> {
+  readonly mentions: readonly ShownMention[];
+}
+
+/** Begins an item with nothing but its kind. Answers with its number. */
+export const beginItem = (
+  member: Member,
+  kind: ItemKind,
+  { database, clock }: ArchiveTools,
+): Promise<string> =>
+  database.withViewer(member, async (tx) => {
+    const [id, now] = [randomUUID(), clock.now()];
+    await tx.archiveItem.createMany({
+      data: { id, memberId: member.id, kind, begunAt: now, changedAt: now },
+    });
+    return id;
+  });
+
+/** What a member has told of an item of theirs. */
+export const openOwnItem = (
+  member: Member,
+  id: string,
+  { database, clock }: ArchiveTools,
+): Promise<OwnItem> =>
+  database.withViewer(member, async (tx) => {
+    const item = await contentOf(tx, { id, memberId: member.id });
+    if (!item) throw new Refusal('not_found');
+    const { when, mentions, ...rest } = item;
+    const today = dayInBulgaria(clock.now());
+    return {
+      ...rest,
+      mentions: redactMentions(member, { contributor: member.id, when }, mentions, today),
+    };
+  });
+
+/**
+ * Keeps what the contributor has told so far. Much may still be missing, but what is there has to make
+ * sense. Only a draft can be changed: whoever wants to change more takes the item back first.
+ */
+export const keepDraft = (
+  member: Member,
+  id: string,
+  { mentions, ...facts }: ItemDraft,
+  { database, clock }: ArchiveTools,
+): Promise<void> =>
+  database.withViewer(member, async (tx) => {
+    const now = clock.now();
+    const today = dayInBulgaria(now);
+    const wrong = [
+      ...(facts.date && wrongOfDate(facts.date, today) ? ['date'] : []),
+      ...((await areThere(tx, facts.settlements)) ? [] : ['settlements']),
+      ...wrongMentions(mentions, today),
+    ];
+    if (wrong.length > 0) throw refusal(wrong);
+    // This also makes everybody else wait who changes the same item, until we have finished.
+    const { count } = await tx.archiveItem.updateMany({
+      where: { id, state: 'draft' },
+      data: { ...columnsOf(facts), changedAt: now },
+    });
+    if (count === 0) throw await whyNot(tx, id);
+    await keepSettlements(tx, member, id, facts.settlements);
+    await keepMentions(tx, member, id, mentions);
+  });
+
+/** Hands an item to our programs, if nothing is missing any more. */
+export const sendItem = (
+  member: Member,
+  id: string,
+  { database, clock }: ArchiveTools,
+): Promise<void> =>
+  database.withViewer(member, async (tx) => {
+    const now = clock.now();
+    // After this nobody changes it, so what we read below is what has been sent.
+    const { count } = await tx.archiveItem.updateMany({
+      where: { id, state: 'draft' },
+      data: { changedAt: now },
+    });
+    const item = count === 0 ? undefined : await contentOf(tx, { id });
+    if (!item) throw await whyNot(tx, id);
+    const wrong = wrongOfItem(item.facts, dayInBulgaria(now));
+    if (wrong.length > 0) throw refusal(wrong);
+    await moveItem(tx, 'contributor', { id, to: 'uploaded', now });
+  });
+
+/** Makes a draft again of an item that has been sent or published. Nobody else sees it any more. */
+export const takeItemBack = (member: Member, id: string, tools: ArchiveTools): Promise<void> =>
+  move(member, id, 'draft', tools);
+
+/** Removes an item for good, with all that has been told of it. */
+export const removeOwnItem = (member: Member, id: string, tools: ArchiveTools): Promise<void> =>
+  move(member, id, 'removed', tools);
+
+const move = (
+  member: Member,
+  id: string,
+  to: 'draft' | 'removed',
+  { database, clock }: ArchiveTools,
+): Promise<void> =>
+  database.withViewer(member, (tx) => moveItem(tx, 'contributor', { id, to, now: clock.now() }));
+
+const refusal = (parts: readonly string[]) =>
+  new Refusal('bad_request', { fields: parts.map((part) => `body.${part}`) });
+
+/** Whether each of them is on the site and named once. One that has become a part of another is not there. */
+async function areThere(
+  tx: Pick<Parameters<Parameters<Database['withViewer']>[1]>[0], 'settlement'>,
+  settlements: readonly string[],
+): Promise<boolean> {
+  if (settlements.length > MOST_SETTLEMENTS) return false;
+  const there = await tx.settlement.count({
+    where: { id: { in: [...settlements] }, status: { not: 'merged' } },
+  });
+  return there === settlements.length;
+}
+
+function wrongMentions(mentions: readonly MentionWish[], today: Day): string[] {
+  if (mentions.length > MOST_MENTIONS) return ['mentions'];
+  return mentions.flatMap((mention, place) =>
+    wrongOfYears(mention, today).map((part) => `mentions.${String(place)}.${part}`),
+  );
+}
+
+async function keepSettlements(
+  tx: ItemTables,
+  { id: memberId }: Member,
+  itemId: string,
+  settlements: readonly string[],
+): Promise<void> {
+  await tx.itemSettlement.deleteMany({
+    where: { itemId, settlement: { notIn: [...settlements] } },
+  });
+  await tx.itemSettlement.createMany({
+    data: settlements.map((settlement) => ({ itemId, memberId, settlement })),
+    skipDuplicates: true,
+  });
+}
+
+const TOLD = ['name', 'declared', 'bornIn', 'diedIn'] as const;
+
+/**
+ * Somebody of whom nothing else is told than before stays, with whatever others have confirmed. Everybody
+ * else is written anew, because nobody has confirmed what they have not read.
+ */
+async function keepMentions(
+  tx: ItemTables,
+  { id: memberId }: Member,
+  itemId: string,
+  wishes: readonly MentionWish[],
+): Promise<void> {
+  const kept = new Map((await mentionsOf(tx, itemId)).map((mention) => [mention.id, mention]));
+  const [stay, begin] = [new Map<string, MentionWish>(), [] as MentionWish[]];
+  for (const wish of wishes) {
+    const before = kept.get(wish.id ?? '');
+    const isSame =
+      before && !stay.has(before.id) && TOLD.every((part) => before[part] === wish[part]);
+    if (isSame) stay.set(before.id, wish);
+    else begin.push(wish);
+  }
+  await tx.personMention.deleteMany({ where: { itemId, id: { notIn: [...stay.keys()] } } });
+  for (const [id, { role, position }] of stay) {
+    await tx.personMention.updateMany({
+      where: { id },
+      data: { role, ...columnsOfPosition(position) },
+    });
+  }
+  await tx.personMention.createMany({
+    data: begin.map(({ role, name, declared, bornIn, diedIn, position }) => ({
+      ...{ id: randomUUID(), itemId, memberId, declaredBy: memberId },
+      ...{ role, name, declared, bornIn, diedIn, ...columnsOfPosition(position) },
+    })),
+  });
+}

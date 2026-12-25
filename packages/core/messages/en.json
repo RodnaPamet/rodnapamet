@@ -514,6 +514,98 @@
           }
         }
       },
+      "archive_item": {
+        "title": "What you brought to the archive",
+        "columns": {
+          "begun_at": "Begun on",
+          "kind": "Kind",
+          "state": "State",
+          "title": "Name",
+          "description": "Description",
+          "dated": "When it is from",
+          "calendar": "Calendar of the date",
+          "holder": "Who has the original",
+          "institution": "Institution",
+          "source": "Where it comes from",
+          "rights": "Rights",
+          "rights_note": "About the rights",
+          "language": "Language",
+          "shows_living": "Living people in it",
+          "watched": "Our team always reviews it",
+          "changed_at": "Last change",
+          "sent_at": "Sent on",
+          "published_at": "Published on"
+        },
+        "words": {
+          "kind": {
+            "photo": "photograph",
+            "album": "album",
+            "document": "document",
+            "book": "book",
+            "audio": "sound recording",
+            "map": "map"
+          },
+          "state": {
+            "draft": "draft",
+            "uploaded": "sent",
+            "processing": "being prepared",
+            "in_review": "being reviewed",
+            "published": "published",
+            "hidden": "hidden",
+            "removed": "removed"
+          },
+          "calendar": {
+            "gregorian": "new style",
+            "julian": "old style",
+            "unknown": "not known"
+          },
+          "holder": {
+            "contributor": "you",
+            "relative": "a relative",
+            "institution": "an institution",
+            "unknown": "not known"
+          },
+          "rights": {
+            "own_work": "your own work",
+            "expired": "the copyright has expired",
+            "author_unknown": "the author is not known",
+            "permission": "with the permission of the author"
+          }
+        }
+      },
+      "archive_item_settlement": {
+        "title": "Places that it is about",
+        "columns": {
+          "settlement": "Number of the place"
+        },
+        "words": {}
+      },
+      "person_mention": {
+        "title": "People you named in the archive",
+        "columns": {
+          "role": "Where they are",
+          "name": "Name",
+          "declared": "Whether they live, as you told us",
+          "born_in": "Year of birth",
+          "died_in": "Year of death",
+          "x": "Place in the picture, from left to right",
+          "y": "Place in the picture, from top to bottom",
+          "second": "Second in the recording"
+        },
+        "words": {
+          "role": {
+            "shown": "in the picture",
+            "named": "in the text",
+            "speaks": "speaks in the recording",
+            "made": "author"
+          },
+          "declared": {
+            "living": "living",
+            "deceased": "deceased",
+            "unknown": "not known"
+          }
+        }
+      },
       "steward_application": {
         "title": "Applications to be the steward of a settlement",
         "columns": {
