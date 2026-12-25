@@ -49,7 +49,8 @@ although nothing is wrong. Its answer counts only in the automatic checks.
 ## When a page is meant to look different
 
 1. Push the change. The job "Look, accessibility and size in real browsers" fails and offers new
-   pictures for download, under the name "golden-1" or "golden-2" at the bottom of its page. Each has all of them.
+   pictures for download, under a name from "golden-1" to "golden-4" at the bottom of its page. Each has all of
+   them.
 2. Look at them. If they are right, put them in `apps/web/browser/golden` and push again.
 3. The change of a limit then waits for Ivaylo's approval (rule G15).
 
