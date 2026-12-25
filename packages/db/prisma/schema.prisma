@@ -1130,6 +1130,7 @@ model ArchiveItem {
   member      Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
   settlements ItemSettlement[]
   mentions    PersonMention[]
+  files       ArchiveFile[]
 
   @@unique([id, memberId])
   @@index([memberId, changedAt])
@@ -1150,6 +1151,35 @@ model ItemSettlement {
   @@index([memberId])
   @@index([settlement])
   @@map("archive_item_settlement")
+}
+
+/// A file of an item: announced, on its way, arrived. The file itself lies in a storage. ADR 0037.
+model ArchiveFile {
+  id          String    @id @db.Uuid
+  itemId      String    @map("item_id") @db.Uuid
+  /// The contributor, as in the item.
+  memberId    String    @map("member_id") @db.Uuid
+  /// Which one it is in the item: the first page, the second.
+  position    Int       @db.SmallInt
+  /// What the contributor's browser says that it is, one of FILE_TYPES.
+  type        String
+  size        Int
+  /// See fingerprintOf().
+  fingerprint Bytes
+  /// The policies of the table allow only the changes that canFileMove() allows.
+  state       FileState @default(awaited)
+  /// Under which number the storage waits for the parts.
+  upload      String?
+  begunAt     DateTime  @map("begun_at") @db.Timestamptz(3)
+  touchedAt   DateTime  @map("touched_at") @db.Timestamptz(3)
+  arrivedAt   DateTime? @map("arrived_at") @db.Timestamptz(3)
+  checkedAt   DateTime? @map("checked_at") @db.Timestamptz(3)
+
+  item ArchiveItem @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+
+  @@unique([itemId, fingerprint])
+  @@index([memberId])
+  @@map("archive_file")
 }
 
 /// Somebody who can be seen on an item, is named in it, speaks in it or made it.
@@ -1190,6 +1220,15 @@ enum ItemKind {
   map
 
   @@map("item_kind")
+}
+
+enum FileState {
+  awaited
+  arrived
+  ready
+  refused
+
+  @@map("file_state")
 }
 
 enum ItemState {

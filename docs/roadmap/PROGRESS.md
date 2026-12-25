@@ -41,6 +41,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 4.6  | Corrections             | #63 to #69      |
 | 4H   | Hardening               | #70             |
 | 5.1  | Items, rights, people   | #71, #72        |
+| 5.2  | Uploads (part)          | #73             |
 
 What the steps marked "part" still need:
 
@@ -56,6 +57,8 @@ What the steps marked "part" still need:
 - 2.7: the proof on staging follows with 1.10.
 - 4H: a hundred places checked by a person, and the visit to every page of the test site:
   [4H.md](../hardening/4H.md).
+- 5.2: the endpoints and the program in the browser that sends the parts, which is the next pull request. On
+  staging two questions for the storage at Google: [ADR 0037](../adr/0037-how-files-are-sent.md#consequences).
 - 4.5: the box in the app. It comes with the app itself (phase 7) and asks the same endpoint.
 - 4.2: districts of former times (околия, окръг), which only the register of the statistics institute has; its
   terms allow no list made from it. A record keeps a place as somebody wrote it from 5.1 on. Places in Приднестровие and Таврия, the rest of Albania, and the villages taken from the
@@ -65,7 +68,7 @@ What later steps must not forget:
 
 - Before the first real member: a company that sends the codes by text message, chosen by Ivaylo and named on
   the page "Лични данни" (ADR 0012).
-- 5.1 and 8.1: an admin gives one member more space or more trees (`extra_allowance`) once there is something to
+- 5.10 and 8.1: an admin gives one member more space or more trees (`extra_allowance`) once there is something to
   measure. That needs an action in [access.md](../access.md), an act in the record of our team with who gave
   it, and a sentence on "Данни в профила ти".
 - Before the first real member: the terms, with the rules of the site. Until then our team can suspend an

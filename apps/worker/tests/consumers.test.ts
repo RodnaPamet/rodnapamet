@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { Readable } from 'node:stream';
 import {
   goToProvider,
   openAccount,
@@ -10,11 +11,24 @@ import {
   wishForCode,
   wishForPassword,
 } from '@rodnapamet/core/accounts';
+import {
+  addressesOf,
+  beginFile,
+  beginItem,
+  finishFile,
+  fingerprintOf,
+} from '@rodnapamet/core/archive';
 import { recordConsents } from '@rodnapamet/core/consent';
 import { receiveContactMessage } from '@rodnapamet/core/contact';
 import { confirmRequest, receiveRequest } from '@rodnapamet/core/data-requests';
 import { openProviders } from '@rodnapamet/core/providers';
-import { memoryPost, memorySms, testProviders } from '@rodnapamet/core/testing';
+import {
+  memoryPost,
+  memoryQuarantine,
+  memorySms,
+  testClock,
+  testProviders,
+} from '@rodnapamet/core/testing';
 import {
   emit,
   takeBackConsent,
@@ -74,6 +88,7 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'send-consent-slip': async (db) => example(await consentSlip(db)),
   'note-erased-member': () => Promise.resolve(example(randomUUID())),
   'note-ended-consent': async (db) => example(await endedConsent(db)),
+  'check-file': async (db) => example((await arrivedFile(db)).id),
   'ask-to-confirm-data-request': async (db) => example(await dataRequest(db)),
   'hand-over-data-request': async (db) => example(await dataRequest(db, CONFIRMED)),
   'acknowledge-data-request': async (db) => example(await dataRequest(db, CONFIRMED)),
@@ -126,6 +141,31 @@ async function endedConsent(database: TestDatabase) {
   );
   return consentId;
 }
+
+const PHOTO = Buffer.from('a made-up photograph');
+
+/** A photograph that a member has sent as the site does it, and the storage in which it lies. */
+async function arrivedFile(database: TestDatabase) {
+  const clock = testClock();
+  const quarantine = memoryQuarantine(clock);
+  const tools = { ...testTools(clock), quarantine, database };
+  const ana = { kind: 'member', id: await member(database) } as const;
+  const item = await beginItem(ana, 'photo', tools);
+  const read = await fingerprintOf(Readable.from([PHOTO]));
+  const fingerprint = read.fingerprint.toString('hex');
+  const photo = { item, type: 'image/jpeg', size: PHOTO.length, fingerprint } as const;
+  const { id } = await beginFile(ana, photo, tools);
+  const [part] = await addressesOf(ana, { file: id, parts: [1] }, tools);
+  await quarantine.receive(part?.address ?? '', PHOTO);
+  await finishFile(ana, id, tools);
+  return { id, tools };
+}
+
+const stateOf = (database: TestDatabase, id: string) =>
+  database.withSystem('Look at a file', async (tx) => {
+    const file = await tx.archiveFile.findUnique({ where: { id }, select: { state: true } });
+    return file?.state;
+  });
 
 async function recoveryNotice(db: TestDatabase, contact: Contact) {
   const memberId = await member(db, contact);
@@ -259,6 +299,48 @@ describe('a message to us', () => {
     });
     expect(post.letters.map(({ to }) => to)).toEqual(['team@example.org', 'ana@example.org']);
     expect(post.letters.map((letter) => letter.id)).toEqual([`${id}.team`, `${id}.sender`]);
+  });
+});
+
+describe('a file', () => {
+  it('is compared with what its owner has announced, after it has arrived', async () => {
+    const database = await testDatabase();
+    const { id, tools } = await arrivedFile(database);
+    const log = () => undefined;
+    const worker = startWorker({ database, tools, consumers: CONSUMERS, log, pauseMs: 10 });
+    onTestFinished(() => worker.stop(0));
+
+    await vi.waitFor(async () => {
+      expect(await stateOf(database, id)).toBe('ready');
+    });
+  });
+
+  it('waits for somebody to repair a worker that knows no storage', async () => {
+    const database = await testDatabase();
+    const { id, tools } = await arrivedFile(database);
+    const { signal } = new AbortController();
+    const check = CONSUMERS.find(({ name }) => name === 'check-file');
+
+    await expect(
+      check?.handle(example(id), { ...tools, database, signal, quarantine: undefined }),
+    ).rejects.toThrow('no storage');
+
+    expect(await stateOf(database, id)).toBe('arrived');
+  });
+
+  it('is given up within the hour when nobody has gone on with it for two weeks', async () => {
+    const database = await testDatabase();
+    const { id, tools } = await arrivedFile(database);
+    await database.admin.query(
+      `UPDATE archive_file SET state = 'awaited', arrived_at = NULL,
+         begun_at = touched_at - interval '20 days', touched_at = touched_at - interval '15 days'`,
+    );
+    const worker = startWorker({ database, tools, consumers: [], log: () => undefined });
+    onTestFinished(() => worker.stop(0));
+
+    await vi.waitFor(async () => {
+      expect(await stateOf(database, id)).toBeUndefined();
+    });
   });
 });
 

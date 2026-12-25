@@ -1,6 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { canMove, ITEM_STATES, MOVERS, type ItemState, type Member } from '@rodnapamet/domain';
-import { describe, expect, it } from 'vitest';
+import {
+  canFileMove,
+  canMove,
+  FILE_STATES,
+  ITEM_STATES,
+  MOVERS,
+  type FileState,
+  type ItemState,
+  type Member,
+} from '@rodnapamet/domain';
+import { describe, expect, it, vi } from 'vitest';
+import { holdStorage } from '../src/index.ts';
 import { PLANTERS, plantSettlements } from './planters.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
 
@@ -8,6 +18,8 @@ const WHOLE = `title = 'Жътва', holder = 'contributor', rights = 'own_work'
   sent_at = now()`;
 const COLUMNS = `id, member_id, kind, state, title, holder, rights, shows_living, begun_at, changed_at,
   sent_at, published_at`;
+
+const FILE_COLUMNS = 'id, item_id, member_id, position, type, size, fingerprint';
 
 /** An item in any state, written past all rules. */
 async function itemOf(db: TestDatabase, member: Member, state: ItemState): Promise<string> {
@@ -288,5 +300,186 @@ describe('what an item can hold', () => {
 
     await expect(confirm(member.id)).rejects.toThrow('person_mention_is_confirmed_by_another');
     expect((await confirm(randomUUID())).rowCount).toBe(1);
+  });
+});
+
+describe('a file of an item', () => {
+  /** A file in any state, written past all rules. */
+  async function withFile(state: FileState = 'awaited', of: ItemState = 'draft') {
+    const all = await world(of);
+    const plant = async (its: FileState, item = all.id) => {
+      const id = randomUUID();
+      const arrived = its === 'awaited' ? 'NULL' : 'now()';
+      const checked = canFileMove('arrived', its) ? 'now()' : 'NULL';
+      await all.db.admin.query(
+        `INSERT INTO archive_file (${FILE_COLUMNS}, state, begun_at, touched_at, arrived_at, checked_at)
+         VALUES ($1, $2, $3, 1, 'image/jpeg', 1000, sha256(uuid_send($1)), $4, now(),
+           now(), ${arrived}, ${checked})`,
+        [id, item, all.member.id, its],
+      );
+      return id;
+    };
+    const stateOf = async (id: string) =>
+      (
+        await all.db.admin.query<{ state: FileState }>(
+          `SELECT state FROM archive_file WHERE id = $1`,
+          [id],
+        )
+      ).rows[0]?.state;
+    return { ...all, plant, stateOf, file: await plant(state) };
+  }
+
+  /** What the member's browser announces. */
+  const add = (item: string, member: string, { state = 'awaited', digit = 'a' } = {}) =>
+    `INSERT INTO archive_file (${FILE_COLUMNS}, state, begun_at, touched_at)
+     VALUES ('${randomUUID()}', '${item}', '${member}', 1, 'image/jpeg', 1000,
+       decode(repeat('${digit}', 64), 'hex'), '${state}', now(), now())`;
+
+  it('changes its state exactly as canFileMove() says, and each of us only their part', async () => {
+    const { asMember, asSystem, plant, stateOf } = await withFile();
+    const roles = [
+      { run: asMember, isTheirs: (from: FileState) => from === 'awaited' },
+      { run: asSystem, isTheirs: (from: FileState) => from !== 'awaited' },
+    ];
+    for (const { run, isTheirs } of roles) {
+      for (const from of FILE_STATES) {
+        for (const to of FILE_STATES.filter((state) => state !== from)) {
+          const id = await plant(from);
+          const times =
+            run === asMember ? `arrived_at = now()` : `checked_at = coalesce(checked_at, now())`;
+          // What a role cannot see it does not change, and what it may not write is an error.
+          await run(`UPDATE archive_file SET state = '${to}', ${times} WHERE id = '${id}'`).catch(
+            () => undefined,
+          );
+          const expected = canFileMove(from, to) && isTheirs(from) ? to : from;
+          expect(await stateOf(id), `${from} to ${to}`).toBe(expected);
+        }
+      }
+    }
+  });
+
+  it('is added only to a draft of the same member, and before it has arrived', async () => {
+    const { db, id, member, asMember } = await withFile();
+    const other = newMember();
+    await PLANTERS['member']?.(db, other);
+    const sent = await itemOf(db, member, 'in_review');
+
+    await asMember(add(id, member.id));
+
+    for (const [refused, who] of [
+      [add(id, member.id, { state: 'arrived', digit: 'b' }), member],
+      [add(sent, member.id), member],
+      [add(id, member.id, { digit: 'c' }), other],
+      [add(id, other.id), other],
+    ] as const) {
+      await expect(asMember(refused, who.id)).rejects.toMatchObject({ code: '42501' });
+    }
+  });
+
+  it('is in an item only once, but can be in two items', async () => {
+    const { db, id, member, asMember } = await withFile();
+    const second = await itemOf(db, member, 'draft');
+
+    await asMember(add(id, member.id));
+    await asMember(add(second, member.id));
+
+    await expect(asMember(add(id, member.id))).rejects.toMatchObject({ code: '23505' });
+  });
+
+  it.each(ITEM_STATES)(
+    'is taken out by the member as long as nobody looks at it: %s',
+    async (state) => {
+      const { file, asMember, stateOf } = await withFile('arrived', state);
+
+      await asMember(`DELETE FROM archive_file WHERE id = '${file}'`);
+
+      const isGone = ['draft', 'removed'].includes(state);
+      expect(await stateOf(file)).toBe(isGone ? undefined : 'arrived');
+    },
+  );
+
+  it('is seen and touched by nobody but the member', async () => {
+    const { file, asMember, stateOf } = await withFile();
+    const other = newMember().id;
+
+    expect((await asMember('SELECT id FROM archive_file')).rowCount).toBe(1);
+    expect((await asMember('SELECT id FROM archive_file', other)).rowCount).toBe(0);
+    for (const act of ['UPDATE archive_file SET touched_at = now()', 'DELETE FROM archive_file']) {
+      expect((await asMember(act, other)).rowCount).toBe(0);
+    }
+    expect(await stateOf(file)).toBe('awaited');
+  });
+
+  it('never becomes another one', async () => {
+    const { asMember, asSystem } = await withFile();
+    for (const change of [`size = 5`, `type = 'image/png'`, `fingerprint = sha256('')`]) {
+      for (const run of [asMember, asSystem]) {
+        await expect(run(`UPDATE archive_file SET ${change}`)).rejects.toMatchObject({
+          code: '42501',
+        });
+      }
+    }
+  });
+
+  it('goes with its item and its member', async () => {
+    const { db, id, file, member, plant, stateOf } = await withFile();
+    const second = await plant('ready', await itemOf(db, member, 'published'));
+
+    await db.admin.query(`DELETE FROM archive_item WHERE id = $1`, [id]);
+    expect([await stateOf(file), await stateOf(second)]).toEqual([undefined, 'ready']);
+
+    await db.admin.query(`DELETE FROM member WHERE id = $1`, [member.id]);
+    expect(await stateOf(second)).toBeUndefined();
+  });
+});
+
+describe('the storage of a member', () => {
+  it('is counted without what we have refused, and one after the other', async () => {
+    const { db, id, member, asMember } = await world();
+    for (const digit of ['1', '2', '3']) {
+      await asMember(
+        `INSERT INTO archive_file (id, item_id, member_id, position, type, size, fingerprint, state,
+           begun_at, touched_at)
+         VALUES ('${randomUUID()}', '${id}', '${member.id}', 1, 'application/pdf', 524288000,
+           decode(repeat('${digit}', 64), 'hex'), 'awaited', now(), now())`,
+      );
+    }
+    const other = newMember();
+    const both = await Promise.all([
+      db.withViewer(member, (tx) => holdStorage(tx, member.id)),
+      db.withViewer(other, (tx) => holdStorage(tx, other.id)),
+    ]);
+    expect(both).toEqual([3 * 524_288_000, 0]);
+
+    await db.admin.query(
+      `UPDATE archive_file SET state = 'refused', arrived_at = now(), checked_at = now()
+       WHERE fingerprint = decode(repeat('1', 64), 'hex')`,
+    );
+    const holder = Promise.withResolvers<undefined>();
+    const holds = Promise.withResolvers<undefined>();
+    const steps: string[] = [];
+    const first = db.withViewer(member, async (tx) => {
+      await holdStorage(tx, member.id);
+      holds.resolve(undefined);
+      await holder.promise;
+      steps.push('first');
+    });
+    await holds.promise;
+    const second = db.withViewer(member, async (tx) => {
+      const bytes = await holdStorage(tx, member.id);
+      steps.push('second');
+      return bytes;
+    });
+    await vi.waitFor(async () => {
+      const { rowCount } = await db.admin.query(
+        `SELECT FROM pg_locks WHERE locktype = 'advisory' AND NOT granted`,
+      );
+      expect(rowCount).toBeGreaterThan(0);
+    });
+    holder.resolve(undefined);
+
+    await first;
+    expect(await second).toBe(2 * 524_288_000);
+    expect(steps).toEqual(['first', 'second']);
   });
 });

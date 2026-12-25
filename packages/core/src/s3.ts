@@ -1,0 +1,47 @@
+import { S3Client, S3ServiceException } from '@aws-sdk/client-s3';
+
+export interface S3Options {
+  readonly endpoint: string;
+  readonly region: string;
+  readonly bucket: string;
+  readonly accessKeyId: string;
+  readonly secretAccessKey: string;
+  /** How long one attempt may take. There are three. */
+  readonly milliseconds?: number;
+}
+
+/** Speaks to any storage that understands the language of Amazon S3. */
+export const s3Client = ({ milliseconds = 30_000, ...options }: S3Options) =>
+  new S3Client({
+    endpoint: options.endpoint,
+    region: options.region,
+    credentials: { accessKeyId: options.accessKeyId, secretAccessKey: options.secretAccessKey },
+    forcePathStyle: true,
+    maxAttempts: 3,
+    requestHandler: {
+      connectionTimeout: 5000,
+      requestTimeout: milliseconds,
+      // Without this it only writes a warning and goes on waiting.
+      throwOnRequestTimeout: true,
+      socketTimeout: milliseconds,
+    },
+    // We send a checksum of our own. The one that Amazon added later is unknown to other storages.
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
+  });
+
+export const statusOf = (error: unknown): number | undefined =>
+  error instanceof S3ServiceException ? error.$metadata.httpStatusCode : undefined;
+
+/** These say that a thing is not there. A bucket that is not there has another name, and is a mistake of ours. */
+const GONE: readonly string[] = ['NoSuchKey', 'NoSuchUpload', 'NotFound'];
+
+/** The answer of the storage, or nothing if what we ask about is not there. */
+export async function unlessGone<T>(ask: () => Promise<T>): Promise<T | undefined> {
+  try {
+    return await ask();
+  } catch (error) {
+    if (error instanceof S3ServiceException && GONE.includes(error.name)) return undefined;
+    throw error;
+  }
+}

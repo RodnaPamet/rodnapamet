@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { MOST_MENTIONS, MOST_SETTLEMENTS } from '@rodnapamet/domain';
+import { MOST_DRAFTS, MOST_MENTIONS, MOST_SETTLEMENTS } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import {
   beginItem,
@@ -195,6 +195,21 @@ describe('the people in an item', () => {
   });
 });
 
+it('keeps a hundred drafts for a member, and no more', async () => {
+  const { ana, boyan, tools, database } = await archive();
+  await database.admin.query(
+    `INSERT INTO archive_item (id, member_id, kind, begun_at, changed_at)
+       SELECT gen_random_uuid(), $1, 'photo', now(), now() FROM generate_series(2, $2)`,
+    [ana.id, MOST_DRAFTS],
+  );
+  const last = await beginItem(ana, 'photo', tools);
+
+  await expect(beginItem(ana, 'photo', tools)).rejects.toMatchObject({ code: 'rate_limited' });
+  await beginItem(boyan, 'photo', tools);
+  await removeOwnItem(ana, last, tools);
+  await beginItem(ana, 'photo', tools);
+});
+
 describe('sending', () => {
   it('hands a whole item over, and nobody can change it then', async () => {
     const { ana, clock, tools, begin, keep, open, row } = await archive();
@@ -219,6 +234,24 @@ describe('sending', () => {
     });
 
     expect((await open(id)).state).toBe('draft');
+  });
+
+  it('waits for all files to arrive', async () => {
+    const { ana, tools, keep, open, plantFile, database } = await archive();
+    const id = await beginItem(ana, 'photo', tools);
+    await keep(id);
+    const missing = { code: 'bad_request', details: { fields: ['body.files'] } };
+    await expect(sendItem(ana, id, tools)).rejects.toMatchObject(missing);
+
+    const file = await plantFile(id, 'awaited');
+    await expect(sendItem(ana, id, tools)).rejects.toMatchObject(missing);
+    await database.admin.query(
+      "UPDATE archive_file SET state = 'arrived', arrived_at = now() WHERE id = $1",
+      [file],
+    );
+    await sendItem(ana, id, tools);
+
+    expect((await open(id)).state).toBe('uploaded');
   });
 
   it('is undone by taking the item back', async () => {

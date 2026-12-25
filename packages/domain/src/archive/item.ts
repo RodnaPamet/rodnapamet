@@ -46,6 +46,12 @@ export const MOST_SETTLEMENTS = 10;
 /** A school photograph can have a hundred children. */
 export const MOST_MENTIONS = 150;
 
+/** Nobody works on so many things at once, and no program can fill our tables with empty ones. */
+export const MOST_DRAFTS = 100;
+
+/** What nobody has sent and nobody has touched for so long is given up. */
+export const DRAFT_DAYS = 365;
+
 /** What somebody has told us about an item. Until it is sent anything may still be missing. */
 export interface ItemFacts {
   readonly kind: ItemKind;

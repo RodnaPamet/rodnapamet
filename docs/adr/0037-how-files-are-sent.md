@@ -1,0 +1,66 @@
+# 0037. How files are sent
+
+- **Date:** 25 December 2026
+- **Decided by:** session, step 5.2
+- **Status:** accepted
+
+## Situation
+
+People will send photographs, scanned books and recordings from a phone in a village where the connection breaks. A
+file can have 500 MB. Our servers have little memory and end when a new version comes, so a file must not pass
+through them. And what arrives comes from strangers: until somebody has looked at it, it must not lie beside what
+we show.
+
+## Decision
+
+- **A file goes straight to the storage, in parts of 8 MB.** The site only signs an address for each part. An
+  address works for one part of one upload, for exactly the announced number of bytes, and for an hour. Whoever
+  sends asks for at most ten at a time.
+- **Files arrive in a bucket of their own** (`UPLOADS` in [settings.md](../settings.md)), with a key that opens
+  nothing else. Nothing is ever shown from there. Step 5.3 moves what is in order to the originals.
+- **To go on is to begin again.** A browser that comes back days later announces the same file for the same item.
+  The site finds the upload by its fingerprint, asks the storage which parts are there, and answers with the
+  numbers of the missing ones. The browser has nothing to remember, and another browser can finish what the first
+  one began. The storage is the only one who says what has arrived: neither the browser nor our database is asked.
+- **A fingerprint is announced before the first byte and checked after the last.** It is the SHA-256 of the SHA-256
+  of each part, because a browser can compute it part by part while it reads, and one over the whole file only with
+  the whole file in its memory. Step 5.3 computes the ordinary SHA-256 of the whole file as well.
+- **The worker reads every file once and compares.** Nothing we were told counts: not the size and not the
+  fingerprint. A file that differs is `refused` and leaves the storage at once; the same file can then be sent
+  anew. If the worker has to end in the middle, the file stays `arrived` and the next worker begins with it.
+- **What may be sent** is in `packages/domain/src/archive/file.ts`: which types, how large (a picture 50 MB, a PDF
+  or a recording 500 MB), and how many for each kind of item. A film is recognised as one, so that people hear why
+  we do not take it (D14 in the [roadmap](../roadmap/ROADMAP.md)). MB here is 1024 × 1024 bytes, and GB 1024 of
+  those.
+- **The name of a file stays with whoever sends it.** Names of files hold names of people, and we have no use for
+  them.
+- **What is announced counts at once** against the 20 GB of a member ([ADR 0014](0014-age-and-allowances.md)).
+  Files of the same member are counted one after another, so two browsers cannot both get the last free place.
+- **A member keeps at most 100 drafts.** The clean-up of the worker runs every hour. An upload to which nobody has
+  come back for 14 days is given up, and so is a draft that nobody has touched for a year. It also removes from the
+  storage whatever has no row in the database any more. So deleting a row is enough to delete a file, also when a
+  whole profile goes, and the file is gone within two hours.
+
+## Rejected
+
+- **Files through our own server**: it would be busy for as long as the slowest phone, and each new version would
+  break every upload that is on its way.
+- **The protocol tus**, as a library or as a server beside ours: one more program to keep running, and in the end
+  it does the same with the same storage.
+- **Uploads of Google's own kind** (one address for a whole file): the storage could then not move to another
+  company, and nobody could try it on their own computer.
+- **A list of arrived parts in our database**: it can only be wrong. The storage knows.
+
+## Consequences
+
+- The endpoints and the program in the browser that sends the parts are the second half of this step.
+- Until step 5.3 a sent item with a refused file stays `uploaded`, and `ready` means only that the file is the one
+  that was announced. What it really holds is looked at in 5.3, before `ready`.
+- A member hears before an old draft is given up once there are notices (5.9). There are no drafts before 5.4.
+- **Not tried yet with the real storage at Google**, because there is none ([ADR 0009](0009-hosting.md)). Its
+  documentation says that uploads in parts work as with Amazon. Two things have to be tried on staging before the
+  first member sends something: whether an address there also refuses another number of bytes than the signed one,
+  and whether a key that exists can be overwritten. If the first fails, the worker still finds the wrong size; only
+  the space is used until then.
+- The bucket needs a rule that lets the pages of the site send to it (CORS). It comes with the set-up of the
+  bucket.

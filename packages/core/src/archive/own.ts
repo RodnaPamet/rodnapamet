@@ -2,7 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { Refusal } from '@rodnapamet/contracts';
 import type { Database } from '@rodnapamet/db';
 import {
+  areFilesOf,
   dayInBulgaria,
+  FILES_OF,
+  MOST_DRAFTS,
   MOST_MENTIONS,
   MOST_SETTLEMENTS,
   redactMentions,
@@ -55,6 +58,8 @@ export const beginItem = (
 ): Promise<string> =>
   database.withViewer(member, async (tx) => {
     const [id, now] = [randomUUID(), clock.now()];
+    const begun = await tx.archiveItem.count({ where: { memberId: member.id, state: 'draft' } });
+    if (begun >= MOST_DRAFTS) throw new Refusal('rate_limited');
     await tx.archiveItem.createMany({
       data: { id, memberId: member.id, kind, begunAt: now, changedAt: now },
     });
@@ -107,7 +112,7 @@ export const keepDraft = (
     await keepMentions(tx, member, id, mentions);
   });
 
-/** Hands an item to our programs, if nothing is missing any more. */
+/** Hands an item to our programs, if nothing is missing any more and all its files have arrived. */
 export const sendItem = (
   member: Member,
   id: string,
@@ -122,7 +127,15 @@ export const sendItem = (
     });
     const item = count === 0 ? undefined : await contentOf(tx, { id });
     if (!item) throw await whyNot(tx, id);
-    const wrong = wrongOfItem(item.facts, dayInBulgaria(now));
+    const files = await tx.archiveFile.findMany({
+      where: { itemId: id },
+      select: { type: true, size: true, state: true },
+      take: FILES_OF[item.facts.kind].most + 1,
+    });
+    const wrong = [
+      ...wrongOfItem(item.facts, dayInBulgaria(now)),
+      ...(areFilesOf(item.facts.kind, files) ? [] : ['files']),
+    ];
     if (wrong.length > 0) throw refusal(wrong);
     await moveItem(tx, 'contributor', { id, to: 'uploaded', now });
   });

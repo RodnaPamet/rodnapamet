@@ -22,6 +22,7 @@ export const DEVELOPMENT = {
   FILES_BUCKET: 'development',
   FILES_ACCESS_KEY_ID: 'development',
   FILES_SECRET_ACCESS_KEY: 'devonly',
+  UPLOADS: 'http://127.0.0.1:54330 development quarantine development devonly',
   SMTP_URL: 'smtp://127.0.0.1:1025',
   MAIL_FROM: 'RodnaPamet <letters@example.com>',
   TEAM_MAILBOX: 'team@example.com',
@@ -122,6 +123,21 @@ const optional = {
       return z.NEVER;
     })
     .optional(),
+  /** Apart from the storage of what has been checked, with a key that opens nothing else. */
+  UPLOADS: words(5, 'is not like "address region bucket key-id secret"')
+    .transform(
+      (
+        [endpoint = '', region = '', bucket = '', accessKeyId = '', secretAccessKey = ''],
+        { issues },
+      ): S3Options => {
+        if (/^https?:$/u.test(URL.parse(endpoint)?.protocol ?? '')) {
+          return { endpoint, region, bucket, accessKeyId, secretAccessKey };
+        }
+        issues.push({ code: 'custom', message: 'does not begin with an address', input: '' });
+        return z.NEVER;
+      },
+    )
+    .optional(),
 };
 
 const secret = required.min(32, { error: 'is shorter than 32 characters' });
@@ -134,7 +150,7 @@ const keys = required.transform((text, { issues }): AppKeys => {
   return z.NEVER;
 });
 
-const { STAGING_SMS_MAILBOX, ...optionalForSite } = optional;
+const { STAGING_SMS_MAILBOX, UPLOADS, ...optionalForSite } = optional;
 
 const site = z.object({
   ...databases,
@@ -154,6 +170,7 @@ const worker = z.object({
   FILES_BUCKET: required,
   FILES_ACCESS_KEY_ID: required,
   FILES_SECRET_ACCESS_KEY: required,
+  UPLOADS,
   // More after the host could switch off checks of the mail library, so it is refused.
   SMTP_URL: address('smtps:', 'smtp:').refine(
     ({ pathname, search }) => /^\/?$/u.test(pathname + search),
@@ -176,14 +193,16 @@ const isThisComputer = ({ hostname }: URL) =>
 
 /** What is wrong with a value that has the right form but does not belong on a server. */
 function problemOnServer(name: Name, value: string): string | undefined {
-  const url = URL.parse(value);
+  const [first = ''] = value.split(' ');
+  const url = URL.parse(first);
   if (value === DEFAULTS[name]) return 'has the value for development';
   if (/change.?me|placeholder|example\.(?:com|net|org)|<your|development/iu.test(value)) {
     return 'has a value that somebody forgot to fill in';
   }
   if (url && isThisComputer(url)) return 'leads to the server itself';
   if (name.endsWith('_DATABASE_URL') && !url?.password) return 'has no password';
-  if ((name === 'FILES_URL' || name === 'SITE_URL') && url?.protocol !== 'https:') {
+  const isAddress = name === 'FILES_URL' || name === 'SITE_URL' || name === 'UPLOADS';
+  if (isAddress && url?.protocol !== 'https:') {
     return 'is not encrypted';
   }
   return undefined;
@@ -247,6 +266,8 @@ export function siteSettings(environment: Environment): SiteSettings {
 export interface WorkerSettings {
   readonly database: { readonly appUrl: string; readonly systemUrl: string };
   readonly files: S3Options;
+  /** Where files arrive. Without it nobody can send any. */
+  readonly uploads: S3Options | undefined;
   readonly mail: SmtpOptions;
   /** Where the team reads what visitors write. */
   readonly teamMailbox: string;
@@ -271,6 +292,7 @@ export function workerSettings(environment: Environment): WorkerSettings {
       accessKeyId: values.FILES_ACCESS_KEY_ID,
       secretAccessKey: values.FILES_SECRET_ACCESS_KEY,
     },
+    uploads: values.UPLOADS,
     mail: {
       host: hostname,
       port: Number(port) || (isEncryptedFromTheStart ? 465 : 587),
