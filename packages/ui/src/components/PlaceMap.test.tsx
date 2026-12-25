@@ -41,6 +41,14 @@ it('is a button that waits until it can open the large map', () => {
   expect(onOpen).toHaveBeenCalledOnce();
 });
 
+it('puts a mark where it is told to', () => {
+  const { container } = render(map({ mark: { x: 0.25, y: 0.5 } }));
+  expect(container.querySelector('button span')?.getAttribute('style')).toBe(
+    '--x: 0.25; --y: 0.5;',
+  );
+  expect(screen.getByRole('button', { name: 'Карта на Видин Отвори картата' })).toBeTruthy();
+});
+
 it('says what went wrong', () => {
   render(map({ problem: 'Картата не се отвори.' }));
   expect(screen.getByRole('alert').textContent).toBe('Картата не се отвори.');

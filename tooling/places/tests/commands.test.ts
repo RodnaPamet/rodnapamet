@@ -267,7 +267,7 @@ describe('the command that draws the map', () => {
   it('says how large the files are, and writes them only if it is told to', async () => {
     const folder = await drawn();
     const shown = await run('map-cli', folder);
-    expect(shown.out).toMatch(/^186 files with \d+ kB together\.\nNothing is written\./u);
+    expect(shown.out).toMatch(/^187 files with \d+ kB together\.\nNothing is written\./u);
     expect(existsSync(inSite())).toBe(false);
 
     mkdirSync(inSite('still'), { recursive: true });

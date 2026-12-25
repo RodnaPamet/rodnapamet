@@ -13,6 +13,8 @@ import {
   isPattern,
   municipalityAt,
   municipalityPage,
+  settlementAt,
+  settlementPage,
   wholePage,
 } from './site-map.ts';
 
@@ -20,6 +22,8 @@ const VIDIN = wholePage({ kind: 'region', slug: 'vidin' });
 const VRATSA = municipalityPage({ whole: { kind: 'region', slug: 'vratsa' }, slug: 'vratsa' });
 const MACEDONIA = { kind: 'land', slug: 'makedoniya' } as const;
 const KUKUSH = municipalityPage({ whole: MACEDONIA, slug: 'kukush' });
+const TRYAVNA = settlementPage({ id: '11', kind: 'town', nameLatin: 'Tryavna' });
+const RILA = settlementPage({ id: '3991', kind: 'monastery', nameLatin: 'Rilski manastir' });
 
 describe('addresses', () => {
   it.each([
@@ -29,6 +33,11 @@ describe('addresses', () => {
     [VIDIN, 'en', '/en/region/vidin'],
     [KUKUSH, 'bg', '/zemya/makedoniya/kukush'],
     [KUKUSH, 'en', '/en/land/makedoniya/kukush'],
+    [TRYAVNA, 'bg', '/grad/tryavna-11'],
+    [TRYAVNA, 'en', '/en/town/tryavna-11'],
+    // Whatever is not a town lies here, so that nobody has to know what a place is officially.
+    [RILA, 'bg', '/selo/rilski-manastir-3991'],
+    [RILA, 'en', '/en/village/rilski-manastir-3991'],
     [allOf('region'), 'bg', '/oblast'],
     [allOf('land'), 'en', '/en/land'],
   ] as const)('%j in %s is %s', (place, locale, address) => {
@@ -44,7 +53,7 @@ describe('addresses', () => {
 
 describe('the lists of pages', () => {
   const listed = new Set(
-    [...PLACES, VRATSA, KUKUSH, ...PATTERNS].map((place) =>
+    [...PLACES, VRATSA, KUKUSH, TRYAVNA, RILA, ...PATTERNS].map((place) =>
       typeof place === 'string' ? place : place.pathname,
     ),
   );
@@ -83,6 +92,29 @@ describe('the page of a municipality', () => {
     '/bg/veruyu',
   ])('does not lie in %s', (folder) => {
     expect(municipalityAt(folder)).toBeUndefined();
+  });
+});
+
+describe('the page of a settlement', () => {
+  it.each([
+    ['/bg/selo/belitsa-12', '12'],
+    ['/en/grad/tryavna-11', '11'],
+    // Only the number counts, because names change.
+    ['/bg/selo/kak-se-kazvashe-10001', '10001'],
+    ['/bg/selo/-12', '12'],
+    ['/bg/selo/12', '12'],
+  ])('in %s has the number %s', (folder, id) => {
+    expect(settlementAt(folder)).toBe(id);
+  });
+
+  it.each([
+    '/bg/selo/belitsa',
+    '/bg/selo/belitsa-12/arhiv',
+    '/bg/selo',
+    '/bg/oblast/belitsa-12',
+    '/bg/selo/belitsa-12a',
+  ])('does not lie in %s', (folder) => {
+    expect(settlementAt(folder)).toBeUndefined();
   });
 });
 

@@ -56,16 +56,16 @@ const PLACES: PlacesOnMap = {
   ],
 };
 
-const FOLDERS = { region: '/oblast', land: '/zemya' };
+const FOLDERS = { region: '/oblast', land: '/zemya', town: '/grad', village: '/selo' };
 
-const show = (municipality?: string, locale: 'bg' | 'en' = 'bg') =>
+const show = (municipality?: string, locale: 'bg' | 'en' = 'bg', settlement?: string) =>
   render(
     <OpenMap
       still="/map/still/region/gabrovo.svg"
       address="/api/v1/place-points?language=bg"
       folders={FOLDERS}
       locale={locale}
-      view={{ whole: GABROVO, municipality }}
+      view={{ whole: GABROVO, municipality, settlement }}
       title="Област Габрово"
       label="Карта на Габрово"
       credits="Граници: Институт"
@@ -116,7 +116,18 @@ it('begins with the municipality whose page it is on', async () => {
   expect((await last().content).chosen).toEqual(['GAB35']);
 });
 
-it('says of a place what it is, and leads to its municipality', async () => {
+it('begins with the settlement whose page it is on, and says what that is', async () => {
+  show('tryavna', 'bg', '13');
+  await openMap();
+  const { places, first } = await last().content;
+  expect(first.map(({ id }) => id)).toEqual(['13']);
+  // The others are there as well.
+  expect(places).toHaveLength(3);
+  expect(last().picked).toBe('13');
+  expect(dialog().getByRole('link', { name: 'Пустото' }).getAttribute('href')).toBe('/selo/13');
+});
+
+it('says of a place what it is, and leads to its page and its municipality', async () => {
   show();
   await openMap();
   await pick('11');
@@ -125,7 +136,11 @@ it('says of a place what it is, and leads to its municipality', async () => {
       .getAllByRole('paragraph')
       .map(({ textContent }) => textContent),
   ).toEqual(['Трявна', 'Град', 'Община Трявна']);
-  expect(dialog().getByRole('link').getAttribute('href')).toBe('/oblast/gabrovo/tryavna');
+  const links = dialog().getAllByRole('link');
+  expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    '/grad/11',
+    '/oblast/gabrovo/tryavna',
+  ]);
 
   await pick('13');
   expect(dialog().getByText('Някогашно селище')).toBeTruthy();

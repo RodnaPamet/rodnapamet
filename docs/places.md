@@ -115,7 +115,8 @@ What Wikidata has wrong goes into `tooling/places/src/abroad/ours.ts`, with the 
 ## The map
 
 `apps/web/public/map` has the files of the map: tiles with land, borders, rivers and lakes, and a still picture for
-every region and land. Why it is made like this: [ADR 0028](adr/0028-our-own-map-files.md). To make them again,
+every region and land. `still/parts.json` says which part of the country each picture shows, so that a page can
+mark a place on it. Why it is made like this: [ADR 0028](adr/0028-our-own-map-files.md). To make them again,
 after the list or the borders have changed:
 
 1. Prepare the folder with the files of the institute as in [Bringing it up to date](#bringing-it-up-to-date).
@@ -142,6 +143,10 @@ Every region (`/oblast/gabrovo`), every land (`/zemya/makedoniya`) and every mun
 that lists its places. A new version of the list is seen after an hour at the latest:
 [ADR 0027](adr/0027-pages-that-list-the-places.md). A municipality's address is its Latin name, so a new name
 in the list also moves its page.
+
+Every place has a page of its own, `/grad/pomorie-3667` for a town and `/selo/kovachevitsa-2332` for all others.
+The number finds it, so a corrected name does not lose anybody: the old address leads to the new one.
+[ADR 0030](adr/0030-a-page-for-every-settlement.md) says why.
 
 ## Compared with the list of the old app
 

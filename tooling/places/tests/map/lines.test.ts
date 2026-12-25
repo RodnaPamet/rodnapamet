@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { toDegrees, toMetres } from '../../src/borders.ts';
-import { onMap } from '../../src/map/flat.ts';
 import { simplify } from '../../src/map/simplify.ts';
 
 describe('from metres back to degrees', () => {
@@ -14,20 +13,6 @@ describe('from metres back to degrees', () => {
     // A ten millionth of a degree is about a centimetre.
     expect(Math.abs(again.latitude - latitude)).toBeLessThan(1e-7);
     expect(Math.abs(again.longitude - longitude)).toBeLessThan(1e-7);
-  });
-});
-
-describe('the flat map', () => {
-  it('has the corner of the world in the north-west', () => {
-    expect(onMap({ latitude: 0, longitude: 0 })).toEqual([0.5, 0.5]);
-    const [x, y] = onMap({ latitude: 85.0511287798, longitude: -180 });
-    expect(x).toBe(0);
-    expect(y).toBeCloseTo(0, 9);
-  });
-
-  it('puts Sofia on the tile where every map has it', () => {
-    const [x, y] = onMap({ latitude: 42.6977, longitude: 23.3219 });
-    expect([Math.floor(x * 2 ** 8), Math.floor(y * 2 ** 8)]).toEqual([144, 94]);
   });
 });
 

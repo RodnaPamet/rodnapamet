@@ -104,7 +104,9 @@
   },
   "region": { "document": 6, "stylesheet": 6, "script": 170, "font": 120, "image": 200 },
   "land": { "document": 11, "stylesheet": 6, "script": 170, "font": 120, "image": 200 },
-  "municipality": { "document": 8, "stylesheet": 6, "script": 170, "font": 120, "image": 200 },
+  "municipality": { "document": 11, "stylesheet": 6, "script": 170, "font": 120, "image": 200 },
+  "settlement": { "document": 8, "stylesheet": 7, "script": 170, "font": 195, "image": 300 },
+  "town": { "document": 8, "stylesheet": 7, "script": 170, "font": 195, "image": 300 },
   "not-found": { "document": 6, "stylesheet": 6, "script": 170, "font": 120, "image": 200 },
   "large-map": { "stylesheet": 2, "script": 310, "worker": 150, "fetch": 480, "drawings": 120 }
 }

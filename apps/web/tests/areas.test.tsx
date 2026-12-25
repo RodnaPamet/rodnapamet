@@ -7,6 +7,7 @@ import { isHTTPAccessFallbackError } from 'next/dist/client/components/http-acce
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LAND_SLUGS } from '../src/regions.ts';
+import { at, linkOf, pages, written } from './area-pages.ts';
 import { useDatabase } from './connect.ts';
 import { show } from './show.tsx';
 
@@ -19,32 +20,6 @@ beforeEach(async () => {
   await plantAreas(database);
   useDatabase(database);
 });
-
-const pages = {
-  region: () => import('../app/[locale]/oblast/[slug]/page.tsx'),
-  land: () => import('../app/[locale]/zemya/[slug]/page.tsx'),
-  regionPart: () => import('../app/[locale]/oblast/[slug]/[municipality]/page.tsx'),
-  landPart: () => import('../app/[locale]/zemya/[slug]/[municipality]/page.tsx'),
-};
-
-/** The parts of an address, as Next passes them on. */
-const at = async (locale: string, ...parts: readonly string[]) => {
-  const { visit } = await import('./root-params.ts');
-  visit(locale);
-  const [slug = '', municipality = ''] = parts;
-  return {
-    params: Promise.resolve({ locale, slug, municipality }),
-    searchParams: Promise.resolve({}),
-  };
-};
-
-/** Everything that is written below the menu, line by line. */
-const written = () =>
-  [...document.querySelectorAll('main h1, main h2, main p, main li')].map(
-    (each) => each.textContent,
-  );
-
-const linkOf = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
 
 describe('the page of a region', () => {
   it('lists its municipalities with the number of their places', async () => {
@@ -106,6 +81,8 @@ describe('the page of a municipality', () => {
       'Пустото',
     ]);
     expect(linkOf('Област Габрово')).toBe('/oblast/gabrovo');
+    expect(linkOf('Белица')).toBe('/selo/belitsa-12');
+    expect(linkOf('Трявна')).toBe('/grad/tryavna-11');
   });
 
   it('says in its title where it is, because some names repeat', async () => {
@@ -165,6 +142,8 @@ describe('without obstacles for a visitor who can not see it', () => {
     ['land', 'makedoniya'],
     ['regionPart', 'gabrovo', 'tryavna'],
     ['landPart', 'makedoniya', 'ohrid'],
+    ['town', 'tryavna-11'],
+    ['village', 'zagorichani-10001'],
   ] as const)('%s', async (kind, ...parts) => {
     const page = await pages[kind]();
     show(await page.default(await at('bg', ...parts)));
@@ -183,6 +162,13 @@ it.each([
   ['regionPart', 'gabrovo', 'kostur'],
   ['landPart', 'gabrovo', 'tryavna'],
   ['landPart', 'makedoniya', 'tryavna'],
+  ['village', 'atlantis'],
+  ['village', 'atlantis-9'],
+  ['village', 'belitsa-11'],
+  // A town, and one that belongs to it now.
+  ['village', 'tryavna-11'],
+  ['village', 'gorno-tryavna-15'],
+  ['town', 'belitsa-12'],
 ] as const)('there is no page of the kind "%s" for "%s"', async (kind, ...parts) => {
   const page = await pages[kind]();
   const props = await at('bg', ...parts);
@@ -199,24 +185,45 @@ it('no page is made while the site is built, because there is no database then',
 });
 
 describe('an address', () => {
-  async function shown(path: string) {
+  async function answerTo(path: string) {
     const { default: proxy } = await import('../proxy.ts');
-    const answer = await proxy(new NextRequest(`https://example.test${path}`));
-    return answer.headers.get('x-middleware-rewrite')?.replace('https://example.test', '');
+    return proxy(new NextRequest(`https://example.test${path}`));
   }
+  const shown = async (path: string) =>
+    (await answerTo(path)).headers.get('x-middleware-rewrite')?.replace('https://example.test', '');
 
   it.each([
     ['/oblast/gabrovo/tryavna', '/bg/oblast/gabrovo/tryavna'],
     ['/en/land/makedoniya/ohrid', '/en/zemya/makedoniya/ohrid'],
+    ['/selo/belitsa-12', '/bg/selo/belitsa-12'],
+    ['/en/town/ohrid-10000', '/en/grad/ohrid-10000'],
     ['/oblast/gabrovo/kostur', '/bg/missing'],
+    ['/selo/belitsa', '/bg/missing'],
+    ['/en/town/atlantis-9', '/en/missing'],
     ['/en/land/makedoniya/tryavna', '/en/missing'],
   ])('%s shows %s', async (path, page) => {
     expect(await shown(path)).toBe(page);
   });
 
+  it.each([
+    ['/selo/tryavna-11', '/grad/tryavna-11'],
+    ['/en/village/an-old-name-12?from=book', '/en/village/belitsa-12?from=book'],
+    // The large map does not know the name in Latin letters.
+    ['/selo/10001', '/selo/zagorichani-10001'],
+    // It belongs to the town now.
+    ['/selo/gorno-tryavna-15', '/grad/tryavna-11'],
+  ])('%s leads to %s, because the number says which place it is', async (path, right) => {
+    const answer = await answerTo(path);
+    expect(answer.status).toBe(308);
+    expect(answer.headers.get('location')).toBe(`https://example.test${right}`);
+    // The name can be put back one day.
+    expect(answer.headers.get('cache-control')).toBe('no-cache');
+  });
+
   it('is left to the page itself while the database does not answer', async () => {
     vi.stubEnv('APP_DATABASE_URL', 'postgresql://rodnapamet_app@127.0.0.1:1/nobody');
     expect(await shown('/oblast/gabrovo/tryavna')).toBe('/bg/oblast/gabrovo/tryavna');
+    expect(await shown('/selo/belitsa-12')).toBe('/bg/selo/belitsa-12');
   });
 });
 
@@ -231,8 +238,9 @@ describe('the list for search engines', () => {
   it('has every page once in each language', async () => {
     const addresses = (await listed()).map(({ url }) => url);
     // The home page, eight pages of text, the one for a telephone, 28 regions with two
-    // municipalities here and seven lands with two others.
-    expect(addresses).toHaveLength((1 + 8 + 1 + 28 + 2 + LAND_SLUGS.length + 2) * 2);
+    // municipalities here and seven lands with two others. Then six settlements, without the one
+    // that belongs to another now.
+    expect(addresses).toHaveLength((1 + 8 + 1 + 28 + 2 + LAND_SLUGS.length + 2 + 6) * 2);
     expect(new Set(addresses).size).toBe(addresses.length);
     for (const address of [
       '/',
@@ -246,6 +254,8 @@ describe('the list for search engines', () => {
       '/zemya/besarabiya',
       '/oblast/gabrovo/tryavna',
       '/en/land/makedoniya/ohrid',
+      '/selo/belitsa-12',
+      '/en/town/tryavna-11',
     ]) {
       expect(addresses).toContain(SITE + address);
     }
@@ -261,7 +271,9 @@ describe('the list for search engines', () => {
       { url: tryavna.bg, alternates: { languages: tryavna } },
       { url: tryavna.en, alternates: { languages: tryavna } },
     ]);
+    // The pages of settlements say it themselves. The list would be twice as long with it.
+    const areas = entries.filter(({ url }) => !/\/(?:grad|selo|town|village)\//u.test(url));
     const others = entries.flatMap(({ alternates }) => Object.values(alternates?.languages ?? {}));
-    expect(new Set(others)).toEqual(new Set(entries.map(({ url }) => url)));
+    expect(new Set(others)).toEqual(new Set(areas.map(({ url }) => url)));
   });
 });

@@ -5,14 +5,22 @@ import { API } from '@rodnapamet/contracts';
 import { siteHeaders } from '../src/http/site-headers.ts';
 import { routing } from '../src/i18n/routing.ts';
 import { MEDIA } from '../src/media.ts';
-import { municipalityPage, PATTERNS, type Place, PLACES } from '../src/shell/site-map.ts';
+import {
+  municipalityPage,
+  PATTERNS,
+  type Place,
+  PLACES,
+  settlementPage,
+} from '../src/shell/site-map.ts';
 import { SITE, TEST_SITE } from './servers.ts';
 import { test } from './site.ts';
 
-/** The database knows more municipalities. One of each kind stands for them. */
-const MUNICIPALITIES = [
+/** The database knows more places. One of each kind stands for them. */
+const FROM_THE_DATABASE = [
   municipalityPage({ whole: { kind: 'region', slug: 'gabrovo' }, slug: 'gabrovo' }),
   municipalityPage({ whole: { kind: 'land', slug: 'makedoniya' }, slug: 'kukush' }),
+  settlementPage({ id: '2332', kind: 'village', nameLatin: 'Kovachevitsa' }),
+  settlementPage({ id: '3667', kind: 'town', nameLatin: 'Pomorie' }),
 ];
 
 /** Addresses of the site in every language. A test beside the site map compares it with the pages. */
@@ -64,7 +72,7 @@ async function expectSafe(
 }
 
 test('every page has all headers', async ({ request }) => {
-  await expectSafe(request, addressesOf([...PLACES, ...MUNICIPALITIES]), 200);
+  await expectSafe(request, addressesOf([...PLACES, ...FROM_THE_DATABASE]), 200);
 });
 
 test('every page of the test site has them, and so has its closed door', async ({ playwright }) => {
@@ -72,7 +80,7 @@ test('every page of the test site has them, and so has its closed door', async (
     await playwright.request.newContext(TEST_SITE.visitor),
     await playwright.request.newContext({ baseURL: TEST_SITE.url }),
   ];
-  const pages = addressesOf([...PLACES, ...MUNICIPALITIES, ...PATTERNS]);
+  const pages = addressesOf([...PLACES, ...FROM_THE_DATABASE, ...PATTERNS]);
   await expectSafe(inside, pages, 200);
   await expectSafe(outside, [...pages, '/robots.txt', '/no-such-page'], 401);
   await Promise.all([inside.dispose(), outside.dispose()]);

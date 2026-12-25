@@ -37,6 +37,9 @@ export const PAGES = {
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   land: { bg: '/zemya/makedoniya', en: '/en/land/makedoniya' },
   municipality: { bg: '/oblast/gabrovo/gabrovo', en: '/en/region/gabrovo/gabrovo' },
+  // One of which nobody knows an older name, and one with many.
+  settlement: { bg: '/selo/kovachevitsa-2332', en: '/en/village/kovachevitsa-2332' },
+  town: { bg: '/grad/pomorie-3667', en: '/en/town/pomorie-3667' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
 

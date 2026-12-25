@@ -1,7 +1,7 @@
+import { onFlatMap } from '@rodnapamet/domain';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Shape } from './arcs.ts';
-import { onMap } from './flat.ts';
 
 /** What the files of Natural Earth say about the lands around Bulgaria. docs/places.md tells where they are. */
 export interface Nature {
@@ -90,4 +90,4 @@ function reaches(line: readonly Position[], [west, south, east, north]: Frame): 
 }
 
 const flat = (line: readonly Position[]) =>
-  Float64Array.from(line.flatMap(([longitude, latitude]) => onMap({ latitude, longitude })));
+  Float64Array.from(line.flatMap(([longitude, latitude]) => onFlatMap({ latitude, longitude })));

@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { addressesFor, addressOf } from '../shell/places.ts';
-import { municipalityPage, type Whole, wholePage } from '../shell/site-map.ts';
+import { municipalityPage, settlementPage, type Whole, wholePage } from '../shell/site-map.ts';
 import { Listing } from './Listing.tsx';
 import { inOrder, nameIn, titleOfWhole } from './names.ts';
 
@@ -42,7 +42,11 @@ export function MunicipalityPage({
     if (!members) return [];
     return {
       heading: t(`municipality.groups.${group}`, { count: members.length }),
-      names: members.map((place) => ({ id: place.id, name: nameIn(locale, place) })),
+      names: members.map((place) => ({
+        id: place.id,
+        name: nameIn(locale, place),
+        href: addressOf(settlementPage(place), locale),
+      })),
     };
   });
   return (

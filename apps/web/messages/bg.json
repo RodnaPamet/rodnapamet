@@ -106,9 +106,10 @@
   },
   "placeMap": {
     "label": "Карта: {title} и селищата там",
+    "marked": "Карта: {title}, с отбелязано място: {name}",
     "open": "Отвори картата",
     "opening": "Картата се отваря…",
-    "failed": "Картата не се отвори. Всички селища са и в списъците на тази страница.",
+    "failed": "Картата не се отвори. Всички селища са и в списъците на сайта.",
     "credits": "Селища и граници: <nsi>НСИ</nsi>, <geonames>GeoNames</geonames> (<licence>CC BY 4.0</licence>) и <wikidata>Уикиданни</wikidata>, с наши промени. Всичко друго: <earth>Natural Earth</earth>."
   },
   "region": {
@@ -143,6 +144,49 @@
       "quarter": "{count, plural, one {Квартал} other {Квартали}}",
       "former": "{count, plural, one {Някогашно селище} other {Някогашни селища}}"
     }
+  },
+  "settlement": {
+    "where": "{kind}{country, select, MD {, } UA {, } other { в }}<home>{country, select, MD {{name}} RO {окръг {name}} TR {околия {name}} UA {{name}} other {община {name}}}</home>, <all>{belongs, select, region {област {whole}} other {{whole}}}</all>",
+    "gone": "Днес това селище вече го няма. Остава онова, което помните вие.",
+    "about": "{kind, select, huts {Знаем къде са. Останалото знаете вие.} other {Знаем къде е. Останалото знаете вие.}}",
+    "aboutNamed": "{kind, select, huts {Знаем къде са и как са се казвали. Останалото знаете вие.} hamlet {Знаем къде е и как се е казвала. Останалото знаете вие.} village {Знаем къде е и как се е казвало. Останалото знаете вие.} other {Знаем къде е и как се е казвал. Останалото знаете вие.}}",
+    "steward": "Архивът още си няма пазител. Ако това място ви е скъпо, може да сте вие.",
+    "parts": "На тази страница",
+    "archive": "Архив",
+    "archiveEmpty": {
+      "title": "Тук още няма нито един спомен",
+      "text": "Една снимка от скрина или няколко думи на баба са достатъчни, за да започне този архив. Скоро ще можете да ги добавите тук. Дотогава ни пишете какво пазите.",
+      "action": "Пишете ни"
+    },
+    "history": "История",
+    "historyEmpty": {
+      "title": "Помните ли по-старо име?",
+      "text": "Напишете ни го заедно с това откъде го знаете.",
+      "action": "Пишете ни"
+    },
+    "names": "Имена през времето",
+    "time": "Време или език",
+    "name": "Име",
+    "times": {
+      "former": "Някога",
+      "local": "Сред местните",
+      "present": "Днес"
+    },
+    "years": "{first, select, none {до {last}} other {{last, select, none {от {first}} other {{first}–{last}}}}}",
+    "languages": {
+      "bg": "на български",
+      "el": "на гръцки",
+      "mk": "в Северна Македония",
+      "ro": "на румънски",
+      "sq": "на албански",
+      "sr": "на сръбски",
+      "tr": "на турски",
+      "uk": "на украински"
+    },
+    "sources": "Имената са от <geonames>GeoNames</geonames> (<licence>CC BY 4.0</licence>) и <wikidata>Уикиданни</wikidata>, с наши промени.",
+    "around": "Наоколо",
+    "nearest": "Най-близките селища",
+    "distance": "{kilometres, plural, =0 {под 1 км} other {# км}}"
   },
   "regions": {
     "blagoevgrad": "Благоевград",

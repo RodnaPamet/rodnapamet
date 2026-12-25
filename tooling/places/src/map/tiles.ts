@@ -1,6 +1,6 @@
 import { fromGeojsonVt } from '@maplibre/vt-pbf';
+import { onFlatMap } from '@rodnapamet/domain';
 import { cut } from './cut.ts';
-import { onMap } from './flat.ts';
 import { type Ground, layersOf } from './ground.ts';
 import type { Frame } from './nature.ts';
 
@@ -49,8 +49,8 @@ const numbers = (first: number, last: number) =>
 /** The columns and rows of all tiles that touch the frame. */
 function squaresIn([west, south, east, north]: Frame, zoom: number): [number, number][] {
   const [left, top, right, bottom] = [
-    ...onMap({ latitude: north, longitude: west }),
-    ...onMap({ latitude: south, longitude: east }),
+    ...onFlatMap({ latitude: north, longitude: west }),
+    ...onFlatMap({ latitude: south, longitude: east }),
   ].map((part) => Math.floor(part * 2 ** zoom)) as [number, number, number, number];
   return numbers(left, right).flatMap((column) =>
     numbers(top, bottom).map((row): [number, number] => [column, row]),

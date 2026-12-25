@@ -28,6 +28,8 @@
   "region": { "address": "/oblast/gabrovo", "perSecond": 17, "limit": 100 },
   "land": { "address": "/zemya/makedoniya", "perSecond": 1, "limit": 100 },
   "municipality": { "address": "/oblast/gabrovo/gabrovo", "perSecond": 5, "limit": 100 },
+  "settlement": { "address": "/selo/kovachevitsa-2332", "perSecond": 5, "limit": 100 },
+  "town": { "address": "/grad/pomorie-3667", "perSecond": 5, "limit": 100 },
   "not-found": {
     "address": "/nyama-takava-stranitsa",
     "status": 404,

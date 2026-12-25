@@ -1,6 +1,7 @@
+import { onFlatMap } from '@rodnapamet/domain';
 import { toDegrees, type Rings } from '../borders.ts';
 import { arcsOf, pairsOf, ringFrom, type Arc, type Outline, type Shape } from './arcs.ts';
-import { onMap, pointAt } from './flat.ts';
+import { pointAt } from './flat.ts';
 import type { Nature, River } from './nature.ts';
 import { simplify } from './simplify.ts';
 
@@ -10,7 +11,7 @@ interface Areas {
   readonly outlines: readonly Outline[];
 }
 
-/** Everything that the map shows below the places, each point as `onMap` gives it. */
+/** Everything that the map shows below the places, each point as `onFlatMap` gives it. */
 export interface Ground {
   readonly municipalities: Areas;
   /** The lands around Bulgaria, and what lies below it. */
@@ -23,7 +24,7 @@ export interface Ground {
 const BULGARIA = 'BGR';
 /** Finer than anybody can see, though not as fine as the file: about nine metres. */
 const FINEST = 3e-7;
-const MIDDLE_OF_BULGARIA = onMap({ latitude: 42.75, longitude: 25.5 });
+const MIDDLE_OF_BULGARIA = onFlatMap({ latitude: 42.75, longitude: 25.5 });
 
 /**
  * The institute draws Bulgaria much finer than Natural Earth draws its neighbours, so there would be
@@ -42,7 +43,7 @@ export function groundOf(
       arcs: ours.arcs.map(({ points, between }) => ({
         between,
         points: simplify(
-          Float64Array.from(pairsOf(points).flatMap((pair) => onMap(toDegrees(pair)))),
+          Float64Array.from(pairsOf(points).flatMap((pair) => onFlatMap(toDegrees(pair)))),
           FINEST,
         ),
       })),

@@ -1,7 +1,7 @@
 import { testDatabase } from '@rodnapamet/db/testing';
 import { plantAreas } from '@rodnapamet/db/testing/planters';
 import { expect, it } from 'vitest';
-import { listWholes, placesOnMap, settlementsOf } from '../src/places.ts';
+import { listSettlements, listWholes, namesOf, placesOnMap, settlementsOf } from '../src/places.ts';
 
 async function atlas() {
   const database = await testDatabase();
@@ -137,4 +137,40 @@ it('gives the points of all places for the map, in the language of the reader', 
     'Belitsa',
     'Sokolski manastir',
   ]);
+});
+
+it('lists every settlement, also one that is a part of another', async () => {
+  const settlements = await listSettlements(await atlas());
+  expect(settlements.map(({ id }) => id)).toEqual(['10000', '10001', '11', '12', '13', '14', '15']);
+  expect(settlements.at(-1)).toEqual({
+    id: '15',
+    name: 'Горно Трявна',
+    nameLatin: 'Gorno Tryavna',
+    kind: 'village',
+    status: 'merged',
+    municipality: 'GAB35',
+    latitude: 42.87,
+    longitude: 25.48,
+    mergedInto: '11',
+  });
+});
+
+it('tells the names of a settlement, the oldest first, without mere spellings', async () => {
+  const database = await atlas();
+  await database.admin.query(`
+    INSERT INTO settlement_name (settlement, language, name, kind, since, until, source, sound) VALUES
+      ('10000', 'mk', 'Охрид', 'present', NULL, NULL, 'geonames', 'x'),
+      ('10000', 'tr', 'Ohri', 'foreign', NULL, NULL, 'geonames', 'x'),
+      ('10000', 'bg', 'Охрида', 'spelling', NULL, NULL, 'geonames', 'x'),
+      ('10000', 'bg', 'Лихнида', 'former', NULL, 1900, 'wikidata', 'x'),
+      ('10000', 'bg', 'Лихнидос', 'former', 1880, 1890, 'wikidata', 'x'),
+      ('11', 'bg', 'Тревна', 'former', NULL, NULL, 'geonames', 'x')`);
+
+  expect(await namesOf(database, '10000')).toEqual([
+    { name: 'Лихнидос', language: 'bg', kind: 'former', since: 1880, until: 1890 },
+    { name: 'Лихнида', language: 'bg', kind: 'former', since: null, until: 1900 },
+    { name: 'Охрид', language: 'mk', kind: 'present', since: null, until: null },
+    { name: 'Ohri', language: 'tr', kind: 'foreign', since: null, until: null },
+  ]);
+  expect(await namesOf(database, '12')).toEqual([]);
 });

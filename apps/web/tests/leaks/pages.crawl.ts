@@ -16,6 +16,8 @@ const EXAMPLES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   '/oblast/[slug]/[municipality]': { slug: 'gabrovo', municipality: 'tryavna' },
   '/zemya/[slug]': { slug: 'makedoniya' },
   '/zemya/[slug]/[municipality]': { slug: 'makedoniya', municipality: 'kostur' },
+  '/grad/[settlement]': { settlement: 'tryavna-11' },
+  '/selo/[settlement]': { settlement: 'zagorichani-10001' },
 };
 /** Drawn for us, and only there on the test site. */
 const NOT_THERE = ['/missing', '/obraztsi'];

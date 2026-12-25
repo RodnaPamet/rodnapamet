@@ -1,7 +1,22 @@
-import { listWholes, placesOnMap, settlementsOf } from '@rodnapamet/core/places';
+import {
+  listSettlements,
+  listWholes,
+  namesOf,
+  type PartOfWhole,
+  placesOnMap,
+  type SettlementInCatalogue,
+  settlementsOf,
+} from '@rodnapamet/core/places';
 import { writeLog } from '@rodnapamet/core/log';
-import { whereItBroke } from '@rodnapamet/domain';
-import { isWhole, type Municipality, type Whole } from '../shell/site-map.ts';
+import { nearest, type Point, whereItBroke } from '@rodnapamet/domain';
+import {
+  isWhole,
+  type Municipality,
+  numberIn,
+  settlementPage,
+  type SettlementPlace,
+  type Whole,
+} from '../shell/site-map.ts';
 import { openedDatabase } from './database.ts';
 import { kept } from './kept.ts';
 
@@ -37,3 +52,66 @@ export async function findMunicipality({ whole, slug }: Municipality) {
 
 /** The places of a municipality, by its id. */
 export const placesOf = (id: string) => settlementsOf(openedDatabase(), id);
+
+/** A settlement, and where it belongs. */
+interface Settled {
+  readonly settlement: SettlementInCatalogue;
+  readonly whole: Whole;
+  readonly municipality: PartOfWhole;
+}
+
+/** Every settlement by its number: whichever page somebody asks for, its neighbours are needed too. */
+const allSettlements = kept(async (): Promise<ReadonlyMap<string, Settled>> => {
+  const [wholes, settlements] = [await allWholes(), await listSettlements(openedDatabase())];
+  const homes = new Map(
+    wholes.flatMap(({ kind, slug, parts }) => {
+      const whole = { kind, slug } as Whole;
+      return parts.map((municipality) => [municipality.id, { whole, municipality }] as const);
+    }),
+  );
+  return new Map(
+    settlements.flatMap((settlement) => {
+      const home = homes.get(settlement.municipality ?? '');
+      return home ? [[settlement.id, { settlement, ...home }] as const] : [];
+    }),
+  );
+}, KEEPING);
+
+/** One that has become a part of another has no page of its own, so the other is found for it. */
+export async function findSettlement(id: string): Promise<Settled | undefined> {
+  const all = await allSettlements();
+  const found = all.get(id);
+  return found?.settlement.mergedInto ? all.get(found.settlement.mergedInto) : found;
+}
+
+/** Those that have a page, which are all that did not become a part of another. */
+export async function settlementsWithPage(): Promise<SettlementInCatalogue[]> {
+  const all = await allSettlements();
+  return [...all.values()].flatMap(({ settlement }) =>
+    settlement.mergedInto === null ? settlement : [],
+  );
+}
+
+/** The settlement that a page is about, if that is exactly its address. The proxy leads there. */
+export async function settlementOn({ pathname, params }: SettlementPlace) {
+  const found = await findSettlement(numberIn(params.settlement) ?? '');
+  const right = found && settlementPage(found.settlement);
+  return right?.pathname === pathname && right.params.settlement === params.settlement
+    ? found
+    : undefined;
+}
+
+const isOnMap = (place: SettlementInCatalogue): place is SettlementInCatalogue & Point =>
+  place.latitude !== null && place.longitude !== null;
+
+const MOST_NEIGHBOURS = 6;
+
+/** The closest settlements, also those beyond a border. */
+export async function neighboursOf(settlement: SettlementInCatalogue) {
+  if (!isOnMap(settlement)) return [];
+  const others = (await settlementsWithPage()).filter(({ id }) => id !== settlement.id);
+  return nearest(others.filter(isOnMap), settlement, MOST_NEIGHBOURS);
+}
+
+/** How a settlement is and was called, by its number. */
+export const namesOfSettlement = (id: string) => namesOf(openedDatabase(), id);

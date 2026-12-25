@@ -1,6 +1,6 @@
+import { onFlatMap } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import { pairsOf } from '../../src/map/arcs.ts';
-import { onMap } from '../../src/map/flat.ts';
 import { type Drawn, layersOf } from '../../src/map/ground.ts';
 import { smallGround, smallNature } from './small.ts';
 
@@ -8,7 +8,7 @@ const FINE = 1e-7;
 
 /** Whether one of the lines goes through this point. */
 const goesThrough = (drawn: readonly Drawn[], latitude: number, longitude: number) => {
-  const [x, y] = onMap({ latitude, longitude });
+  const [x, y] = onFlatMap({ latitude, longitude });
   return drawn.some(({ lines }) =>
     lines.some((line) =>
       pairsOf(line).some(([atX, atY], n, all) => {

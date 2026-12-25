@@ -8,10 +8,12 @@ import type { MapDialog } from './MapDialog.tsx';
 /** The still map, and the large one once somebody wants to see it. */
 export function OpenMap({
   still,
+  mark,
   words,
   ...large
 }: Omit<ComponentProps<typeof MapDialog>, 'onClose'> & {
   readonly still: string;
+  readonly mark?: ComponentProps<typeof PlaceMap>['mark'];
   readonly words: {
     readonly open: string;
     readonly opening: string;
@@ -37,6 +39,7 @@ export function OpenMap({
     <>
       <PlaceMap
         still={still}
+        mark={mark}
         label={large.label}
         open={state === 'opening' ? words.opening : words.open}
         onOpen={works ? () => void open() : undefined}

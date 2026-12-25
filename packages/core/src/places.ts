@@ -3,6 +3,8 @@ import type { Database } from '@rodnapamet/db';
 import {
   type CountryAbroad,
   inAddress,
+  type NameLanguage,
+  type PlaceNameKind,
   type SettlementKind,
   type SettlementStatus,
   VISITOR,
@@ -40,10 +42,30 @@ export interface SettlementInList {
   readonly status: SettlementStatus;
 }
 
+/** A settlement with what tells where it is. */
+export interface SettlementInCatalogue extends SettlementInList {
+  readonly municipality: string | null;
+  readonly latitude: number | null;
+  readonly longitude: number | null;
+  /** The settlement that it is a part of today, for one that is merged. */
+  readonly mergedInto: string | null;
+}
+
+/** What a settlement was called, or is called in another language. */
+export interface NameOfSettlement {
+  readonly name: string;
+  readonly language: NameLanguage;
+  readonly kind: PlaceNameKind;
+  /** The years in which the state gave it the name and took it away, where the source knows them. */
+  readonly since: number | null;
+  readonly until: number | null;
+}
+
 /** Far more than there are, so that a mistake in the list cannot fill the memory. */
 const MOST_AREAS = 2_000;
 const MOST_SETTLEMENTS = 2_000;
 const MOST_PLACES = 30_000;
+const MOST_NAMES = 100;
 
 /** A merged settlement is a part of another one, which stands in the list itself. */
 const OF_ITS_OWN = { status: { not: 'merged' } } as const;
@@ -99,6 +121,41 @@ export function settlementsOf(database: Reader, municipality: string): Promise<S
   );
 }
 
+/** Every settlement, also those that are merged: old addresses may still lead to them. */
+export function listSettlements(database: Reader): Promise<SettlementInCatalogue[]> {
+  return database.withViewer(VISITOR, (tx) =>
+    tx.settlement.findMany({
+      select: {
+        id: true,
+        name: true,
+        nameLatin: true,
+        kind: true,
+        status: true,
+        municipality: true,
+        latitude: true,
+        longitude: true,
+        mergedInto: true,
+      },
+      orderBy: { id: 'asc' },
+      take: MOST_PLACES,
+    }),
+  );
+}
+
+/** The names of one settlement, the oldest first where we know the years. */
+export function namesOf(database: Reader, settlement: string): Promise<NameOfSettlement[]> {
+  return database.withViewer(VISITOR, async (tx) => {
+    const names = await tx.settlementName.findMany({
+      // Spellings only help whoever searches.
+      where: { settlement, kind: { not: 'spelling' } },
+      select: { name: true, language: true, kind: true, since: true, until: true },
+      orderBy: [{ until: 'asc' }, { since: 'asc' }, { language: 'asc' }, { name: 'asc' }],
+      take: MOST_NAMES,
+    });
+    return names.map((each) => ({ ...each, language: each.language as NameLanguage }));
+  });
+}
+
 /** Every municipality with those of its settlements whose point on the map we know. */
 export async function placesOnMap(
   database: Reader,
@@ -106,7 +163,10 @@ export async function placesOnMap(
 ): Promise<MunicipalityOnMap[]> {
   const nameOf = (it: { readonly name: string; readonly nameLatin: string }) =>
     language === 'bg' ? it.name : it.nameLatin;
-  const [wholes, settlements] = await Promise.all([listWholes(database), allPlaces(database)]);
+  const [wholes, settlements] = await Promise.all([
+    listWholes(database),
+    listSettlements(database),
+  ]);
   const inMunicipality = Map.groupBy(settlements, ({ municipality }) => municipality);
   return wholes.flatMap(({ kind, slug, parts }) =>
     parts.map((part) => ({
@@ -116,7 +176,7 @@ export async function placesOnMap(
       country: part.country,
       whole: { kind, slug },
       places: (inMunicipality.get(part.id) ?? []).flatMap((place) =>
-        place.latitude === null || place.longitude === null
+        place.status === 'merged' || place.latitude === null || place.longitude === null
           ? []
           : {
               id: place.id,
@@ -133,8 +193,3 @@ export async function placesOnMap(
 
 /** To about ten metres, which is less than a dot on the map covers. */
 const onMap = (degrees: number) => Math.round(degrees * 10_000) / 10_000;
-
-const allPlaces = (database: Reader) =>
-  database.withViewer(VISITOR, (tx) =>
-    tx.settlement.findMany({ where: OF_ITS_OWN, orderBy: { id: 'asc' }, take: MOST_PLACES }),
-  );

@@ -1,14 +1,21 @@
 import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 import { mayEnter } from './src/http/wall.ts';
-import { routing } from './src/i18n/routing.ts';
+import { type Locale, routing } from './src/i18n/routing.ts';
 import { MAP_FILES } from './src/map-files.ts';
 import { moveOf, readable } from './src/old-addresses.ts';
-import { findMunicipality } from './src/server/places.ts';
+import { findMunicipality, findSettlement } from './src/server/places.ts';
 import { settings } from './src/server/settings.ts';
 import { VERSION } from './src/server/version.ts';
 import { MISSING_PAGE } from './src/shell/missing.ts';
-import { isPage, isPattern, municipalityAt } from './src/shell/site-map.ts';
+import {
+  isPage,
+  isPattern,
+  municipalityAt,
+  settlementAt,
+  settlementPage,
+  type SettlementPlace,
+} from './src/shell/site-map.ts';
 import { VERSION_COOKIE } from './src/version-cookie.ts';
 
 const toItsLanguage = createMiddleware(routing);
@@ -32,7 +39,11 @@ async function leadOn(request: NextRequest, patterns: boolean): Promise<NextResp
   const folder = new URL(answer.headers.get('x-middleware-rewrite') ?? request.url).pathname;
   const isThere =
     isPage(folder) || (patterns && isPattern(folder)) || (await isMunicipality(folder));
-  return isThere ? answer : missing(request, folder.slice(0, '/bg'.length));
+  if (isThere) return answer;
+  const language = folder.slice(1, '/bg'.length) as Locale;
+  const right = await addressOfSettlement(folder, language, address);
+  if (right === undefined) return missing(request, `/${language}`);
+  return right === address ? answer : moved(request, right);
 }
 
 async function isMunicipality(folder: string): Promise<boolean> {
@@ -44,6 +55,34 @@ async function isMunicipality(folder: string): Promise<boolean> {
     // Without a database the page may still be at hand from an earlier visit.
     return true;
   }
+}
+
+/** The right address of the settlement whose number stands in the one that was asked for. */
+async function addressOfSettlement(folder: string, language: Locale, asked: string) {
+  const id = settlementAt(folder);
+  if (id === undefined) return undefined;
+  try {
+    const found = await findSettlement(id);
+    return found && addressIn(language, settlementPage(found.settlement));
+  } catch {
+    // As with municipalities, the page may still be at hand.
+    return asked;
+  }
+}
+
+/** By hand, because addressOf() of the pages needs a part of Next.js that is missing in this file. */
+function addressIn(language: Locale, { pathname, params }: SettlementPlace): string {
+  const start = language === routing.defaultLocale ? '' : `/${language}`;
+  return start + routing.pathnames[pathname][language].replace('[settlement]', params.settlement);
+}
+
+function moved(request: NextRequest, address: string): NextResponse {
+  const to = new URL(address, request.url);
+  to.search = request.nextUrl.search;
+  const answer = NextResponse.redirect(to, 308);
+  // If a name is ever put back, a browser that kept this would be led round in circles.
+  answer.headers.set('cache-control', 'no-cache');
+  return answer;
 }
 
 function missing(request: NextRequest, language: string): NextResponse {

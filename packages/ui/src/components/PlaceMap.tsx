@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import css from './PlaceMap.module.css';
 
 /**
@@ -7,6 +7,7 @@ import css from './PlaceMap.module.css';
  */
 export function PlaceMap({
   still,
+  mark,
   label,
   open,
   onOpen,
@@ -15,6 +16,8 @@ export function PlaceMap({
 }: {
   /** The address of the drawing, which tooling/places makes. */
   readonly still: string;
+  /** Where a mark stands, in parts of the width and the height. */
+  readonly mark?: { readonly x: number; readonly y: number } | undefined;
   readonly label: string;
   /** What the button says. */
   readonly open: string;
@@ -26,7 +29,11 @@ export function PlaceMap({
   return (
     <figure className={css['frame']}>
       <button type="button" className={css['still']} disabled={!onOpen} onClick={onOpen}>
-        <img src={still} alt={label} width={1200} height={800} /> <span>{open}</span>
+        <img src={still} alt={label} width={1200} height={800} />{' '}
+        {mark && (
+          <span className={css['mark']} style={{ '--x': mark.x, '--y': mark.y } as CSSProperties} />
+        )}
+        <span className={css['open']}>{open}</span>
       </button>
       {problem !== undefined && <p role="alert">{problem}</p>}
       <figcaption>{credits}</figcaption>
