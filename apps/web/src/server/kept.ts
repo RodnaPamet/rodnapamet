@@ -2,6 +2,8 @@
 interface Keeping {
   /** After so many milliseconds the next question asks for a new answer, but does not wait for it. */
   readonly milliseconds: number;
+  /** Whoever asks after so many milliseconds does wait for it, so that nobody gets a very old answer. */
+  readonly longest: number;
   readonly onProblem: (problem: unknown) => void;
 }
 
@@ -11,7 +13,7 @@ interface Keeping {
  */
 export function kept<Answer>(
   work: () => Promise<Answer>,
-  { milliseconds, onProblem }: Keeping,
+  { milliseconds, longest, onProblem }: Keeping,
 ): () => Promise<Answer> {
   let last: { readonly answer: Answer; readonly at: number } | undefined;
   let running: Promise<Answer> | undefined;
@@ -27,11 +29,13 @@ export function kept<Answer>(
   }
 
   return async () => {
-    if (last && Date.now() - last.at < milliseconds) return last.answer;
+    const age = last ? Date.now() - last.at : 0;
+    if (last && age < milliseconds) return last.answer;
     const first = running === undefined;
     running = running ?? ask();
     if (!last) return running;
     if (first) running.catch(onProblem);
-    return last.answer;
+    const { answer } = last;
+    return age < longest ? answer : running.catch(() => answer);
   };
 }

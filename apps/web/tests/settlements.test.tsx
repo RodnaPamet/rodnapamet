@@ -56,7 +56,7 @@ it('says of a village nobody has written about what there is, and asks for the r
     'Една снимка от скрина или няколко думи на баба са достатъчни, за да започне този архив. Скоро ще можете да ги добавите тук. Дотогава ни пишете какво пазите.',
     'История',
     'Помните ли по-старо име?',
-    'Напишете ни го заедно с това откъде го знаете.',
+    'Добавете го заедно с това откъде го знаете.',
     'Наоколо',
     'Трявна3 км',
     'Пустото8 км',
@@ -88,8 +88,34 @@ it('shows the names through time, and who they come from', async () => {
     ['До 1928, на гръцки', 'Ζαγορίτσανη'],
     ['На турски', 'Zagoriçani'],
   ]);
-  expect(written().at(-7)).toMatch(/^Имената са от GeoNames \(CC BY 4\.0\) и Уикиданни/u);
+  expect(written().at(-8)).toMatch(
+    /^Имената са от GeoNames \(CC BY 4\.0\), Уикиданни и от членове на сайта/u,
+  );
+  expect(written().at(-7)).toBe('Знаете нещо повече или виждате грешка? Предложете поправка.');
+  expect(linkOf('Предложете поправка')).toBe('/popravka#10001');
   expect(written()).toContain('Днес това селище вече го няма. Остава онова, което помните вие.');
+});
+
+it('shows the history that members have written, and where they know it from', async () => {
+  await database.admin.query(`
+    UPDATE settlement SET history = E'Белица е на склона.\n\nТук са живели строители.',
+      history_source = 'Разказ на Донка Примерова' WHERE id = '12'`);
+  await open('village', 'belitsa-12');
+  const all = written();
+  expect(all.slice(all.indexOf('История'), all.indexOf('Наоколо'))).toEqual([
+    'История',
+    'Белица е на склона.',
+    'Тук са живели строители.',
+    'Откъде го знаем: Разказ на Донка Примерова',
+    'Знаете нещо повече или виждате грешка? Предложете поправка.',
+  ]);
+  // It would no longer be true that everything else is known to the reader alone.
+  expect(all[2]).toMatch(/^Архивът още си няма пазител/u);
+});
+
+it('asks for a former name where nobody knows one', async () => {
+  await open('village', 'belitsa-12', 'en');
+  expect(linkOf('Suggest a correction')).toBe('/en/correction#12');
 });
 
 it('writes Bulgarian names in Latin letters as well for English readers', async () => {

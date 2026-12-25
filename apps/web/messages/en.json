@@ -183,9 +183,10 @@
     "history": "History",
     "historyEmpty": {
       "title": "Do you remember an older name?",
-      "text": "Send it to us, and tell us how you know it.",
-      "action": "Write to us"
+      "text": "Add it, and tell us how you know it.",
+      "action": "Suggest a correction"
     },
+    "historySource": "How we know it: {source}",
     "names": "Names through time",
     "time": "Time or language",
     "name": "Name",
@@ -205,10 +206,105 @@
       "tr": "in Turkish",
       "uk": "in Ukrainian"
     },
-    "sources": "The names are from <geonames>GeoNames</geonames> (<licence>CC BY 4.0</licence>) and <wikidata>Wikidata</wikidata>, changed by us.",
+    "sources": "The names are from <geonames>GeoNames</geonames> (<licence>CC BY 4.0</licence>), <wikidata>Wikidata</wikidata> and members of this site, changed by us.",
+    "correct": "Do you know more, or see a mistake? <link>Suggest a correction</link>.",
     "around": "Nearby",
     "nearest": "The closest places",
     "distance": "{kilometres, plural, =0 {less than 1 km} other {# km}}"
+  },
+  "correction": {
+    "title": "Suggest a correction",
+    "about": "Do you know an older name of a place, its history or where exactly it is on the map? Write it down, and tell us how you know it.",
+    "rules": "One of us looks at every correction. Once accepted, it is on the page within about an hour, without your name. Please write no names of living people. If something concerns a person, <contact>write to us</contact>. <privacy>What we keep about corrections</privacy>",
+    "choose": "First choose the place that you know something about.",
+    "toChoose": "Find the place",
+    "place": "The page of {name}",
+    "notYou": "Corrections come from people with a profile, and yours is not open in this browser.",
+    "notLoaded": "The page did not load. Corrections come from people who have filled in their profile and are 14 or older. If you have filled in yours, try again.",
+    "done": "Thank you! The correction waits for one of us to look at it. You will find the answer at the bottom of this page.",
+    "names": {
+      "kinds": {
+        "former": "Older name",
+        "local": "Local name",
+        "foreign": "Name"
+      },
+      "since": "from {year}",
+      "until": "until {year}"
+    },
+    "form": {
+      "title": "Correction",
+      "submit": "Send",
+      "sending": "Sending…",
+      "failed": "We could not send the correction. Please try again.",
+      "gone": "This place has no page any more.",
+      "taken": "Somebody changed the page while you were writing. Keep a copy of what you wrote, load the page again and try once more.",
+      "tooMany": "We have not yet looked at your other corrections. Send this one when we have answered one of them.",
+      "ours": "Its name in Bulgarian",
+      "names": {
+        "title": "Other names",
+        "none": "There are no other names yet.",
+        "add": "Add a name",
+        "change": "Change",
+        "remove": "Remove",
+        "removed": "Will be gone if we accept the correction",
+        "bringBack": "Bring back",
+        "cancel": "Cancel",
+        "name": "Name",
+        "what": "What kind of name is it?",
+        "since": "Since which year?",
+        "until": "Until which year?",
+        "yearHint": "Leave it empty if you do not know."
+      },
+      "history": {
+        "title": "History",
+        "text": "What is known about this place?",
+        "textHint": "Tell it in your own words, in Bulgarian if you can.",
+        "from": "Where does this history come from?",
+        "fromHint": "A book, a newspaper, a story. It stands on the page below the history."
+      },
+      "point": {
+        "title": "Place on the map",
+        "point": "Two numbers: latitude and longitude",
+        "hint": "For example 42.8667, 25.4833. In the map of your phone hold a finger on the place and copy them."
+      },
+      "source": {
+        "title": "How do you know?",
+        "source": "How do you know that it is so?",
+        "hint": "Only the people who look at the correction see this."
+      },
+      "wrong": {
+        "name": "Write the name in the letters of its language. It cannot be the same as another name on the page.",
+        "since": "Write a year from 1878 until today, or leave it empty.",
+        "until": "Write a year after the first one and no later than this one, or leave it empty.",
+        "ours": "Write the name in Cyrillic letters.",
+        "names": "Some of the names cannot stand together. Please look at them again.",
+        "text": "Write at least 20 characters, and no personal identification numbers.",
+        "from": "Say where the history comes from in at least 5 characters.",
+        "point": "Write two numbers such as 42.8667, 25.4833, for a place in or near Bulgaria.",
+        "all": "Nothing has been changed yet.",
+        "source": "Say how you know in at least 5 characters."
+      }
+    },
+    "changes": {
+      "ours": "Its name in Bulgarian",
+      "names": "Names",
+      "history": "History",
+      "point": "On the map"
+    },
+    "own": {
+      "title": "Your corrections for this place",
+      "sent": "Sent on {day}",
+      "states": {
+        "waiting": "Waiting for an answer",
+        "accepted": "Accepted on {day}",
+        "declined": "Declined on {day}"
+      },
+      "source": "You know it from: {source}",
+      "reason": "Our answer: {reason}",
+      "loading": "Loading your corrections…",
+      "notLoaded": "We could not load your corrections.",
+      "more": "Show older ones"
+    }
   },
   "regions": {
     "blagoevgrad": "Blagoevgrad",

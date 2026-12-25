@@ -2,7 +2,7 @@
 
 - **Date:** 25 December 2026
 - **Decided by:** session, step 4.3
-- **Status:** accepted
+- **Status:** accepted; how long a page is used was changed by [ADR 0032](0032-corrections-and-versions.md)
 
 ## Situation
 

@@ -1,0 +1,17 @@
+.changes {
+  margin: 0;
+}
+
+.changes dt {
+  margin-top: 8px;
+  color: var(--rp-colour-ink-soft);
+}
+
+.changes dd {
+  margin: 0;
+}
+
+.changes p {
+  margin: 0;
+  font-size: 1.125rem;
+}
