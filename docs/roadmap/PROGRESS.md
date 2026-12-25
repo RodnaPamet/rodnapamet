@@ -35,7 +35,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3H   | Hardening               | #47, #48        |
 | 4.1  | Gazetteer               | #50             |
 | 4.2  | Names through time      | #51, #52        |
-| 4.3  | Map (part)              | #53             |
+| 4.3  | Map (part)              | #53, #54        |
 
 What the steps marked "part" still need:
 
@@ -54,7 +54,8 @@ What the steps marked "part" still need:
   terms allow no list made from it. A record keeps a place as somebody wrote it from 5.1 on. The box to type into
   comes with 4.5. Places in Приднестровие and Таврия, the rest of Albania, and the villages taken from the
   districts of Трън and Кула in 1919 are not in the list: [ADR 0026](../adr/0026-places-abroad.md).
-- 4.3: the large map itself. Its lists are there: a page for every region, municipality and land.
+- 4.3: the large map that opens. There is a page with a list and a still picture for every region and land, and
+  the tiles are in the repository ([ADR 0028](../adr/0028-our-own-map-files.md)).
 
 What later steps must not forget:
 
@@ -66,8 +67,8 @@ What later steps must not forget:
 - Before the first real member: the terms, with the rules of the site. Until then our team can suspend an
   account only for breaking the law ([ADR 0022](../adr/0022-suspension.md)). Whoever comes from the old site
   accepts them where they fill in their profile ([ADR 0023](../adr/0023-old-accounts.md)).
-- 4.3: the borders of the municipalities come from the same official files as the list of places
-  ([places.md](../places.md)). Every page that shows places names the source, НСИ.
+- Every page that shows places or a map names the sources ([places.md](../places.md)), as `MapOfWhole.tsx` does.
+- 5.x: the large map gets its layers for photos, recordings, books and families when there are some.
 - 4.6: the page of our team gets a field to choose a settlement with, and offers the role of steward from then on.
 - 4.6: resorts, quarters and vanished villages come from members and stewards. The import leaves them alone.
 - 5.11: four pairs of villages have the same name, kind and municipality in the old app

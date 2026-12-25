@@ -53,13 +53,13 @@ describe('the page of a region', () => {
     expect(written()).toEqual([
       'Област Габрово',
       '4 селища в 2 общини. Всяко от тях ще има свой архив: разкази, снимки, книги и родословия.',
-      'Към картата',
+      'Към картата на областите',
       'Общини',
       'Севлиево (0)',
       'Трявна (4)',
     ]);
     expect(linkOf('Трявна')).toBe('/oblast/gabrovo/tryavna');
-    expect(linkOf('Към картата')).toBe('/#Video');
+    expect(linkOf('Към картата на областите')).toBe('/#Video');
   });
 
   it('has its name as title, in every language', async () => {
@@ -78,7 +78,7 @@ describe('the page of a land', () => {
     expect(written()).toEqual([
       'Macedonia',
       expect.stringMatching(/^2 places beyond today's border, by their Bulgarian names\. /u),
-      'Back to the map',
+      'Back to the map of the regions',
       'Today in Greece',
       'Kostur (1)',
       'Today in North Macedonia',
@@ -115,6 +115,47 @@ describe('the page of a municipality', () => {
       title: 'Община Костур, Македония',
       alternates: { canonical: '/zemya/makedoniya/kostur' },
     });
+  });
+});
+
+describe('the map', () => {
+  it.each([
+    ['region', '/map/still/region/gabrovo.svg', 'Карта: Област Габрово и селищата там', 'gabrovo'],
+    // A municipality lies on the map of its region or land.
+    [
+      'regionPart',
+      '/map/still/region/gabrovo.svg',
+      'Карта: Област Габрово и селищата там',
+      'gabrovo',
+      'tryavna',
+    ],
+    ['land', '/map/still/land/makedoniya.svg', 'Карта: Македония и селищата там', 'makedoniya'],
+    [
+      'landPart',
+      '/map/still/land/makedoniya.svg',
+      'Карта: Македония и селищата там',
+      'makedoniya',
+      'ohrid',
+    ],
+  ] as const)('of the page "%s" is %s', async (kind, address, label, ...parts) => {
+    const page = await pages[kind]();
+    show(await page.default(await at('bg', ...parts)));
+    expect(screen.getByRole('img', { name: label }).getAttribute('src')).toBe(address);
+  });
+
+  it('names everybody whose data it shows, with a link', async () => {
+    const page = await pages.region();
+    show(await page.default(await at('en', 'gabrovo')), 'en');
+    const credits = document.querySelector('figcaption');
+    expect(credits?.textContent).toMatch(/^Places and borders: .*, changed by us\. /u);
+    const links = [...(credits?.querySelectorAll('a') ?? [])];
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['National Statistical Institute', 'https://www.nsi.bg'],
+      ['GeoNames', 'https://www.geonames.org'],
+      ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
+      ['Wikidata', 'https://www.wikidata.org'],
+      ['Natural Earth', 'https://www.naturalearthdata.com'],
+    ]);
   });
 });
 

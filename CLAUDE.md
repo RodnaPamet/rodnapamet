@@ -32,6 +32,7 @@ pnpm access-table     writes the table in docs/access.md again after the rights 
 pnpm places <folder>  compares the list of places with new files of the statistics institute; docs/places.md
 pnpm place-names <folder>  the same for the former names of places
 pnpm places-abroad <folder>  the same for places beyond today's borders
+pnpm map-files <folder>  draws the files of the map again; docs/places.md
 pnpm build            the site as visitors get it
 ```
 

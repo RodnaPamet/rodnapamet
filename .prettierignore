@@ -5,3 +5,4 @@ coverage/
 **/generated/
 docs/roadmap/ROADMAP.md
 packages/db/data/
+apps/web/public/map/

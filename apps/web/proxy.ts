@@ -2,6 +2,7 @@ import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 import { mayEnter } from './src/http/wall.ts';
 import { routing } from './src/i18n/routing.ts';
+import { MAP_FILES } from './src/map-files.ts';
 import { moveOf, readable } from './src/old-addresses.ts';
 import { findMunicipality } from './src/server/places.ts';
 import { settings } from './src/server/settings.ts';
@@ -14,11 +15,12 @@ const toItsLanguage = createMiddleware(routing);
 
 /** The only files beside the pages. Any other address is a page, and most likely not found. */
 const FILES = new Set(['/robots.txt', '/sitemap.xml', '/icon.png', '/apple-icon.png']);
+const isFile = (pathname: string) => FILES.has(pathname) || pathname.startsWith(`${MAP_FILES}/`);
 
 /** "patterns" says whether the samples in /obraztsi may be seen. */
 async function leadOn(request: NextRequest, patterns: boolean): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
-  if (FILES.has(pathname)) return NextResponse.next();
+  if (isFile(pathname)) return NextResponse.next();
   const address = readable(pathname);
   if (address === undefined) return missing(request, `/${routing.defaultLocale}`);
   const move = moveOf(address);

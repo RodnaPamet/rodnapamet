@@ -1,3 +1,4 @@
+import { MAP_FILES } from '../map-files.ts';
 import { MEDIA_URL } from '../media.ts';
 
 /** The tools of "pnpm dev" make scripts from text and write styles into the page. */
@@ -46,6 +47,9 @@ const PAGES = policy({
 /** Answers of the API are data. If a browser shows one as a page, it may do nothing. */
 const API = policy({ 'default-src': "'none'", 'frame-ancestors': "'none'" });
 
+/** The files of the map change perhaps once in a year, and an old one beside a new one does no harm. */
+const WEEK = 7 * 24 * 3600;
+
 const listed = (headers: Record<string, string>) =>
   Object.entries(headers).map(([key, value]) => ({ key, value }));
 
@@ -55,4 +59,15 @@ export const siteHeaders = () =>
     { source: '/:path*', headers: listed(EVERYWHERE) },
     { source: '/((?!api/).*)', headers: listed(PAGES) },
     { source: '/api/:path*', headers: listed(API) },
+    {
+      source: `${MAP_FILES}/:path*`,
+      headers: listed({ 'cache-control': `public, max-age=${WEEK}` }),
+    },
+    {
+      source: `${MAP_FILES}/tiles/:path*`,
+      headers: listed({
+        'content-encoding': 'gzip',
+        'content-type': 'application/vnd.mapbox-vector-tile',
+      }),
+    },
   ]);

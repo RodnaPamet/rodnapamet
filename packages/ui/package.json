@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./tokens": "./src/tokens.ts",
+    "./map-look": "./src/map/look.ts",
     "./testing": "./src/testing/index.ts",
     "./styles.css": "./src/styles/index.css",
     "./assets/*": "./assets/*"

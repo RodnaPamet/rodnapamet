@@ -36,6 +36,7 @@ describe('every language has its own address', () => {
     ['/en/creed', '/en/veruyu'],
     ['/robots.txt', '/robots.txt'],
     ['/icon.png', '/icon.png'],
+    ['/map/still/region/vidin.svg', '/map/still/region/vidin.svg'],
   ])('%s shows %s', async (path, page) => {
     expect(await visit(path)).toEqual({ leads: page, moved: false, cookies: [] });
   });

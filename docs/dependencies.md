@@ -31,6 +31,8 @@ Our own tools use these. The site does not:
 | `istanbul-lib-coverage`              | `tooling/coverage-gate`                     | Puts the coverage reports of all packages together               |
 | `@formatjs/icu-messageformat-parser` | `tooling/ratchets`                          | Reads the texts in `messages/` the same way as next-intl         |
 | `yaml`                               | `tooling/ratchets`                          | Reads the workflows and the lock file                            |
+| `@maplibre/geojson-vt`               | `tooling/places`                            | Cuts borders and rivers into the squares of the map              |
+| `@maplibre/vt-pbf`                   | `tooling/places`                            | Writes these squares in the form that map programs read          |
 | `sharp`                              | `tooling/textures`                          | Writes the cloth and parchment that we draw as pictures          |
 
 What only runs tests or formats code is under `devDependencies` and needs no line here.

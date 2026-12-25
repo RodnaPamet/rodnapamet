@@ -36,6 +36,7 @@
     "places": "node tooling/places/src/cli.ts",
     "place-names": "node tooling/places/src/names-cli.ts",
     "places-abroad": "node tooling/places/src/abroad-cli.ts",
+    "map-files": "node tooling/places/src/map-cli.ts",
     "speed": "tooling/nightly/speed.sh",
     "phone-line": "NEXT_PUBLIC_MEDIA_URL=http://media.localhost/images/ pnpm --filter @rodnapamet/web phone-line",
     "watch-problems": "node tooling/nightly/src/watch-cli.ts",

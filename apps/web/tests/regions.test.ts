@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Catalogue, CatalogueAbroad } from '@rodnapamet/domain';
-import { expect, it } from 'vitest';
+import { MAP_COLOUR } from '@rodnapamet/ui/map-look';
+import { describe, expect, it } from 'vitest';
 import bg from '../messages/bg.json' with { type: 'json' };
 import en from '../messages/en.json' with { type: 'json' };
 
@@ -29,4 +30,18 @@ it('has a page for each land beyond the borders, with its name from the list', (
   const namesLatin = Object.fromEntries(lands.map(({ id, nameLatin }) => [id, nameLatin]));
   expect(bg.lands).toEqual(names);
   expect(en.lands).toEqual(namesLatin);
+});
+
+describe('the still map', () => {
+  const pictures = [
+    ...regions.map(({ slug }) => `region/${slug}`),
+    ...lands.map(({ id }) => `land/${id}`),
+  ];
+
+  it.each(pictures)('of %s is there, in the colours of the site', (name) => {
+    const file = new URL(`../public/map/still/${name}.svg`, import.meta.url);
+    const colours = readFileSync(file, 'utf8').match(/#[\da-f]{3,8}/giu) ?? [];
+    expect(colours).toContain(MAP_COLOUR.water);
+    expect(Object.values(MAP_COLOUR)).toEqual(expect.arrayContaining(colours));
+  });
 });

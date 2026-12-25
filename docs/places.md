@@ -112,6 +112,27 @@ To make a new one:
 
 What Wikidata has wrong goes into `tooling/places/src/abroad/ours.ts`, with the reason beside it.
 
+## The map
+
+`apps/web/public/map` has the files of the map: tiles with land, borders, rivers and lakes, and a still picture for
+every region and land. Why it is made like this: [ADR 0028](adr/0028-our-own-map-files.md). To make them again,
+after the list or the borders have changed:
+
+1. Prepare the folder with the files of the institute as in [Bringing it up to date](#bringing-it-up-to-date).
+2. Put five files of [Natural Earth](https://www.naturalearthdata.com) 5.1.2 into a folder `nature` in it. They
+   are in the public domain:
+
+       for name in admin_0_countries_deu lakes lakes_europe rivers_europe rivers_lake_centerlines; do
+         curl https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_$name.geojson \
+           --create-dirs -o <folder>/nature/ne_10m_$name.geojson
+       done
+
+3. Run `pnpm map-files <folder>`. It says how many files there will be, and how large. With `--write` it writes
+   them. Look at a few of the pictures before you open a pull request.
+
+Whoever shows the map names НСИ, GeoNames with a link and its licence, and says that we changed them. The site does
+so below each picture (`apps/web/src/places/MapOfWhole.tsx`).
+
 ## Where visitors see it
 
 Every region (`/oblast/gabrovo`), every land (`/zemya/makedoniya`) and every municipality in them has a page

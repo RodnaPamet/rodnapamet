@@ -4,6 +4,7 @@ import type { Catalogue, PlaceName } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as Areas from '../src/abroad/areas.ts';
 import type { NamesFile } from '../src/names/file.ts';
+import { writeNature } from './map/small.ts';
 import { folderOf, newFolder, smallWorld } from './world.ts';
 
 // What we chose is about towns that the small world does not have.
@@ -33,6 +34,7 @@ const COMMANDS = {
   'app-list-cli': () => import('../src/app-list-cli.ts'),
   'names-cli': () => import('../src/names-cli.ts'),
   'abroad-cli': () => import('../src/abroad-cli.ts'),
+  'map-cli': () => import('../src/map-cli.ts'),
 };
 
 async function run(command: keyof typeof COMMANDS, ...args: string[]) {
@@ -239,6 +241,56 @@ describe('the command that imports the places abroad', () => {
       expect(await run('abroad-cli', ...args)).toMatchObject({
         code: 2,
         err: 'Usage: pnpm places-abroad <folder with the answers of Wikidata> [--ask | --write]',
+      });
+    },
+  );
+});
+
+describe('the command that draws the map', () => {
+  const inSite = (...parts: string[]) => path.join(home, 'apps/web/public/map', ...parts);
+
+  async function drawn(): Promise<string> {
+    const folder = folderOf(smallWorld());
+    writeNature(folder);
+    await run('cli', folder, '--write');
+    const abroad = {
+      validOn: '2026-12-25',
+      lands: [{ id: 'makedoniya' }],
+      areas: [{ id: 'Q3556641', land: 'makedoniya' }],
+      settlements: [{ id: 10_000, area: 'Q3556641', latitude: 40.6, longitude: 21.4 }],
+    };
+    const list = path.join(home, 'packages/db/data/places-abroad.json');
+    writeFileSync(list, JSON.stringify(abroad));
+    return folder;
+  }
+
+  it('says how large the files are, and writes them only if it is told to', async () => {
+    const folder = await drawn();
+    const shown = await run('map-cli', folder);
+    expect(shown.out).toMatch(/^186 files with \d+ kB together\.\nNothing is written\./u);
+    expect(existsSync(inSite())).toBe(false);
+
+    mkdirSync(inSite('still'), { recursive: true });
+    writeFileSync(inSite('still/old.svg'), 'of a region that is gone');
+    expect((await run('map-cli', folder, '--write')).out).toContain(
+      'Written to apps/web/public/map.',
+    );
+    expect(existsSync(inSite('tiles/8/147/94.pbf'))).toBe(true);
+    expect(readFileSync(inSite('still/region/burgas.svg'), 'utf8')).toMatch(/^<svg /u);
+    expect(existsSync(inSite('still/land/makedoniya.svg'))).toBe(true);
+    expect(existsSync(inSite('still/old.svg'))).toBe(false);
+  });
+
+  it('needs the lists of places', async () => {
+    await expect(run('map-cli', folderOf(smallWorld()))).rejects.toThrow('docs/places.md');
+  });
+
+  it.each([[[]], [['one', 'two']], [['one', '--all']]])(
+    'says how to use it, if called with %j',
+    async (args) => {
+      expect(await run('map-cli', ...args)).toMatchObject({
+        code: 2,
+        err: 'Usage: pnpm map-files <folder with the files of the institute> [--write]',
       });
     },
   );

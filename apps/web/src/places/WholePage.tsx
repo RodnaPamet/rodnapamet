@@ -43,7 +43,12 @@ export function WholePage({
     }))
     .toSorted((a, b) => b.names.length - a.names.length);
   return (
-    <Listing here={wholePage(whole)} title={titleOfWhole(t, whole)} sections={sections}>
+    <Listing
+      here={wholePage(whole)}
+      whole={whole}
+      title={titleOfWhole(t, whole)}
+      sections={sections}
+    >
       <Lead>{t(`${whole.kind}.all`, counts)}</Lead>
       <Lead>
         <a href={`${addressOf('/', locale)}#Video`}>{t('region.back')}</a>
