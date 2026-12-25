@@ -41,6 +41,8 @@ export const listOwnStewardships = defineContract({
   path: '/api/v1/account/stewardships',
   summary: 'Lists the places that this member looks after, and what became of what they asked for',
   response: z.object({
+    /** Whether they may ask for a place: they need a profile and have to be grown up. */
+    mayApply: z.boolean(),
     stewardships: z.array(z.object({ id: z.uuid(), place, since: z.iso.datetime(), shownAs })),
     /** The latest first. */
     applications: z

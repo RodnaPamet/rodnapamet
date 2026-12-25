@@ -63,10 +63,15 @@ export async function describeSettlement(shown: Shown): Promise<Metadata> {
 export function SettlementPage({
   names,
   history,
+  stewards,
   neighbours,
   ...shown
 }: Shown &
-  PastOfSettlement & { readonly neighbours: readonly Neighbour<SettlementInCatalogue>[] }) {
+  PastOfSettlement & {
+    /** Those who look after the archive now: the names that they chose for this page, or null. */
+    readonly stewards: readonly (string | null)[];
+    readonly neighbours: readonly Neighbour<SettlementInCatalogue>[];
+  }) {
   const t = useTranslations();
   const locale = useLocale();
   const { settlement, whole, municipality } = shown;
@@ -76,6 +81,7 @@ export function SettlementPage({
   const had = names.some((each) => each.kind === 'former') ? 'aboutNamed' : 'about';
   const linkTo = (address: string) => (words: ReactNode) => <a href={address}>{words}</a>;
   const contact = addressOf('/pishi-ni', locale);
+  const named = stewards.filter((steward) => steward !== null);
 
   return (
     <Shell here={settlementPage(settlement)}>
@@ -117,7 +123,20 @@ export function SettlementPage({
         ) : (
           <Lead>{t('settlement.gone')}</Lead>
         )}
-        <p className={css['steward']}>{t('settlement.steward')}</p>
+        <p className={css['steward']}>
+          {t.rich(
+            named.length > 0
+              ? 'settlement.steward.named'
+              : stewards.length > 0
+                ? 'settlement.steward.unnamed'
+                : 'settlement.steward.none',
+            {
+              count: named.length,
+              names: new Intl.ListFormat(locale).format(named),
+              ask: linkTo(`${addressOf('/pazitel', locale)}#${id}`),
+            },
+          )}
+        </p>
       </Parchment>
 
       <Stripe tone="green" id="archive">

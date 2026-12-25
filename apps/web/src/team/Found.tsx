@@ -16,7 +16,7 @@ import { Suspend } from './Suspend.tsx';
 import { filled, type RecordWords, type TeamTexts } from './texts.ts';
 
 export type FoundPaths = Readonly<
-  Record<'open' | 'recover' | 'suspend' | 'age' | 'role' | 'record', string>
+  Record<'open' | 'recover' | 'suspend' | 'age' | 'role' | 'dismiss' | 'record' | 'village', string>
 >;
 
 /** Nobody makes a steward here. Whoever wants to be one applies for a place. */
@@ -92,8 +92,22 @@ export function Found({
         ...now,
         roles: isGiven
           ? others
-          : [{ role, settlement: null, since: new Date().toISOString() }, ...others],
+          : [
+              { role, settlement: null, settlementName: null, since: new Date().toISOString() },
+              ...others,
+            ],
       },
+    };
+  };
+  const dismissal = ({ settlement, settlementName }: (typeof roles)[number]): Step => {
+    const place = { place: settlementName ?? settlement ?? '' };
+    return {
+      method: 'DELETE',
+      path: own(paths.dismiss).replace('{settlement}', settlement ?? ''),
+      how: filled(texts.roles.dismissHow, place),
+      button: filled(texts.roles.dismiss, place),
+      said: texts.roles.done,
+      after: { ...now, roles: roles.filter((held) => held.settlement !== settlement) },
     };
   };
 
@@ -105,9 +119,23 @@ export function Found({
           { name: account.number, value: id },
           { name: account.since, value: withDay('{day}', now.since, language) },
           { name: account.state, value: stateOf(now, account, language) },
-          { name: account.roles, value: <Roles of={now} {...{ language, texts, words }} /> },
+          {
+            name: account.roles,
+            value: <Roles of={now} {...{ language, texts, words }} village={paths.village} />,
+          },
         ]}
       />
+      {!now.isYou &&
+        roles
+          .filter(({ settlement }) => settlement !== null)
+          .map((stewardship) => {
+            const change = dismissal(stewardship);
+            return (
+              <div key={stewardship.settlement}>
+                <TextButton onClick={begin(change)}>{change.button}</TextButton>
+              </div>
+            );
+          })}
       <p>
         <a href={`${paths.record}#to-${id}`}>{account.acts}</a>
       </p>

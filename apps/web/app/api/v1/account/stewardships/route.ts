@@ -8,5 +8,5 @@ export const GET = defineRoute({
   contract: listOwnStewardships,
   access: MEMBERS,
   rateLimit: perMinute(60),
-  handler: ({ viewer }) => stewards.listOwnStewardships(viewer),
+  handler: ({ viewer, standing }) => stewards.listOwnStewardships(viewer, standing),
 });

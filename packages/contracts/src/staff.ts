@@ -30,6 +30,7 @@ const roles = () =>
         role: z.enum(ROLES),
         /** Of a steward: the only place where the role counts. */
         settlement: z.string().nullable(),
+        settlementName: z.string().nullable(),
         since: z.iso.datetime(),
       }),
     )

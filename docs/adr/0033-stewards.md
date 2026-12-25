@@ -47,6 +47,7 @@ says that its archive has no steward yet and that it could be the reader. Then i
 - The page of a place is kept for up to an hour, so a name that was taken off can still be seen there that long.
 - A member who is declined reads it on the site. A letter about it comes with the letters of step 5.9. The letter about
   a changed role tells whoever was accepted.
+- Whoever wants to show another name steps down and applies again. Taking the name off needs nobody.
 - What became of an application is deleted a year after the decision, like a role that has ended.
 - Who decided is in the audit record and not in the copy of the member's data.
 - Reports about a person never go to a steward. The rule has been there since step 3.3, and the reports come with

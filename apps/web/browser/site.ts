@@ -2,7 +2,9 @@ import { expect, test as plain, type Page } from '@playwright/test';
 import type {
   OpenedPlacePage,
   OwnCorrections,
+  OwnStewardships,
   PlaceVersions,
+  StewardApplications,
   WaitingCorrections,
 } from '@rodnapamet/contracts';
 import { MEDIA } from '../src/media.ts';
@@ -24,6 +26,7 @@ export const PAGES = {
   'contribution-data': { bg: '/lichni-danni/prinos', en: '/en/privacy/contributions' },
   correction: { bg: '/popravka#1847', en: '/en/correction#1847' },
   corrections: { bg: '/popravki#1847', en: '/en/corrections#1847' },
+  stewardship: { bg: '/pazitel#1847', en: '/en/steward#1847' },
   'data-request': { bg: '/lichni-danni/iskane', en: '/en/privacy/request' },
   phone: { bg: '/vhod-s-telefon', en: '/en/sign-in-by-phone' },
   reminder: { bg: '/zabravena-tayna-duma', en: '/en/forgotten-password' },
@@ -44,6 +47,7 @@ export const PAGES = {
   requests: { bg: '/ekip/iskaniya', en: '/en/team/requests' },
   recoveries: { bg: '/ekip/izgubeni-profili', en: '/en/team/lost-accounts' },
   callers: { bg: '/ekip/saglasiya', en: '/en/team/consents' },
+  applications: { bg: '/ekip/paziteli', en: '/en/team/stewards' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   land: { bg: '/zemya/makedoniya', en: '/en/land/makedoniya' },
   municipality: { bg: '/oblast/gabrovo/gabrovo', en: '/en/region/gabrovo/gabrovo' },
@@ -309,6 +313,50 @@ const CORRECTIONS: OwnCorrections['corrections'] = [
   },
 ];
 
+const STEWARDSHIPS: OwnStewardships = {
+  mayApply: true,
+  stewardships: [
+    {
+      id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5e01',
+      place: { id: '3667', name: 'Поморие', kind: 'town', municipality: null },
+      since: '2026-12-11T10:00:00+02:00',
+      shownAs: 'Донка Примерова, учителка',
+    },
+  ],
+  applications: [
+    {
+      id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5e02',
+      place: { id: '2332', name: 'Ковачевица', kind: 'village', municipality: 'Гърмен' },
+      sentAt: '2026-12-02T18:05:00+02:00',
+      state: 'declined',
+      decidedAt: '2026-12-05T10:00:00+02:00',
+      reason: 'Напиши ни малко повече за това какво те свързва със селото.',
+    },
+  ],
+};
+const APPLICATIONS: StewardApplications['applications'] = [
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5e03',
+    place: PLACE,
+    member: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a01',
+    isYours: false,
+    why: 'Там е къщата на дядо ми.\nПазя снимки и писма от селото и познавам старите хора.',
+    shownAs: 'Донка Примерова, учителка',
+    sentAt: '2026-12-19T20:15:00+02:00',
+    stewards: 0,
+  },
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5e04',
+    place: { id: '3667', name: 'Поморие', kind: 'town', municipality: null },
+    member: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a02',
+    isYours: true,
+    why: 'Пиша книга за риболова в стария град.',
+    shownAs: null,
+    sentAt: '2026-12-20T09:30:00+02:00',
+    stewards: 2,
+  },
+];
+
 /** The pages that only our team sees. Whoever opens them here belongs to it. */
 const TEAM_PAGES: readonly string[] = [
   PAGES.team,
@@ -316,6 +364,7 @@ const TEAM_PAGES: readonly string[] = [
   PAGES.requests,
   PAGES.recoveries,
   PAGES.callers,
+  PAGES.applications,
 ].flatMap(({ bg, en }) => [bg, en]);
 
 /** Whether somebody opened the page where corrections are decided, and not the one where they are suggested. */
@@ -375,6 +424,12 @@ export const test = plain.extend({
     );
     await page.route('/api/v1/account/corrections?*', (route) =>
       route.fulfill({ json: { corrections: CORRECTIONS, next: null } }),
+    );
+    await page.route('/api/v1/account/stewardships', (route) =>
+      route.fulfill({ json: STEWARDSHIPS }),
+    );
+    await page.route('/api/v1/staff/steward-applications?*', (route) =>
+      route.fulfill({ json: { applications: APPLICATIONS, next: null } }),
     );
     await page.route('/api/v1/staff/acts*', (route) =>
       route.fulfill({ json: { acts: ACTS, next: null } }),
