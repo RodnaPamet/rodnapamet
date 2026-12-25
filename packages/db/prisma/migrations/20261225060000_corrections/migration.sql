@@ -77,11 +77,11 @@ CREATE POLICY owner_reads ON settlement_version FOR SELECT TO rodnapamet_owner U
 
 -- correction: members write their own and see what became of them, but not who decided it.
 GRANT SELECT (id, member_id, settlement, changes, source, sent_at, state, decided_at, reason),
-  INSERT (id, member_id, settlement, changes, source, sent_at)
+  INSERT (id, member_id, settlement, changes, source, sent_at, state)
   ON correction TO rodnapamet_app;
 CREATE POLICY member_sees ON correction FOR SELECT TO rodnapamet_app USING (member_id = viewer_id());
 CREATE POLICY member_suggests ON correction FOR INSERT TO rodnapamet_app
-  WITH CHECK (member_id = viewer_id());
+  WITH CHECK (member_id = viewer_id() AND state = 'waiting');
 GRANT SELECT, UPDATE (state, decided_at, decided_by, reason) ON correction TO rodnapamet_system;
 CREATE POLICY system_keeps ON correction FOR ALL TO rodnapamet_system USING (true);
 CREATE POLICY owner_reads ON correction FOR SELECT TO rodnapamet_owner USING (true);

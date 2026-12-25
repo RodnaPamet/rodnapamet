@@ -53,7 +53,7 @@ export interface Viewer {
 const HALF_WAY = 'an administrator without the second step';
 
 /** The settlement that our stewards look after. */
-const HOME = '1';
+export const HOME = '1';
 
 const grownUp = { age: 'grown', suspended: false, roles: [], stewardOf: [] } as const;
 

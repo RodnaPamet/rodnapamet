@@ -6,6 +6,7 @@
   "places": { "address": "/mesta", "perSecond": 2, "limit": 100 },
   "privacy": { "address": "/lichni-danni", "perSecond": 1, "limit": 100 },
   "profile-data": { "address": "/lichni-danni/profil", "perSecond": 1, "limit": 100 },
+  "contribution-data": { "address": "/lichni-danni/prinos", "perSecond": 1, "limit": 100 },
   "data-request": { "address": "/lichni-danni/iskane", "perSecond": 1, "limit": 100 },
   "phone": { "address": "/vhod-s-telefon", "perSecond": 1, "limit": 100 },
   "reminder": { "address": "/zabravena-tayna-duma", "perSecond": 1, "limit": 100 },

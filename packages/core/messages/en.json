@@ -566,8 +566,8 @@
             "role_taken": "role taken away",
             "roles_changed": "role given from the server",
             "signed_out": "signed out on every device, from the server",
-            "correction_accepted": "a correction to a page accepted",
-            "correction_declined": "a correction to a page declined",
+            "correction_accepted": "a correction accepted",
+            "correction_declined": "a correction declined",
             "page_restored": "an older page brought back"
           },
           "purpose": {

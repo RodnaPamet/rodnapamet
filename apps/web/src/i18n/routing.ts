@@ -13,6 +13,7 @@ export const routing = defineRouting({
     '/mesta': { bg: '/mesta', en: '/places' },
     '/lichni-danni': { bg: '/lichni-danni', en: '/privacy' },
     '/lichni-danni/profil': { bg: '/lichni-danni/profil', en: '/privacy/profile' },
+    '/lichni-danni/prinos': { bg: '/lichni-danni/prinos', en: '/privacy/contributions' },
     '/lichni-danni/iskane': { bg: '/lichni-danni/iskane', en: '/privacy/request' },
     '/potvardi-iskane': { bg: '/potvardi-iskane', en: '/confirm-request' },
     '/vhod-s-telefon': { bg: '/vhod-s-telefon', en: '/sign-in-by-phone' },

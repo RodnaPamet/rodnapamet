@@ -566,9 +566,9 @@
             "role_taken": "отнета роля",
             "roles_changed": "роля, дадена от сървъра",
             "signed_out": "изход от всички устройства, от сървъра",
-            "correction_accepted": "приета поправка в страница",
-            "correction_declined": "отказана поправка в страница",
-            "page_restored": "върната по-стара страница"
+            "correction_accepted": "приета поправка",
+            "correction_declined": "отказана поправка",
+            "page_restored": "върнат по-стар вид на страница"
           },
           "purpose": {
             "help": "помощ за човека с профила",

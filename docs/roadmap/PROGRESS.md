@@ -38,11 +38,11 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 4.3  | Map                     | #53, #54, #55   |
 | 4.4  | Settlement pages        | #57             |
 | 4.5  | Finding a place         | #62             |
+| 4.6  | Corrections (part)      | #63             |
 
 What the steps marked "part" still need:
 
-- 1H: That GitHub refuses a package with a known vulnerability still needs a pull request with such a package
-  ([1H.md](../hardening/1H.md#still-open)).
+- 1H: the settings that only an owner can make ([1H.md](../hardening/1H.md#still-open)).
 - 1.10: Ivaylo makes the test site with the command in [deploy.md](../deploy.md). After the letter company is
   chosen it gets a worker and storage for files.
 - 2.3: the cookie dialog comes with the first thing that needs consent. Step 2.5 brought none.
@@ -70,6 +70,8 @@ What later steps must not forget:
 - Every page that shows places or a map names the sources ([places.md](../places.md)), as `MapOfWhole.tsx` does.
 - 5.x: the large map gets its layers for photos, recordings, books and families when there are some
   ([ADR 0029](../adr/0029-the-large-map.md)).
+- 4.6: the pages to suggest and decide corrections with, and to compare versions. Then the stewards: whoever wants
+  to be one asks for it, and the team decides.
 - 4.6: the page of our team gets a field to choose a settlement with, and offers the role of steward from then on.
 - 4.6: resorts, quarters and vanished villages come from members and stewards. The import leaves them alone.
 - 5.11: four pairs of villages have the same name, kind and municipality in the old app

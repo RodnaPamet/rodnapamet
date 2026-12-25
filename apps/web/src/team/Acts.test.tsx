@@ -18,12 +18,13 @@ const OPENED = {
   by: { id: RADA, name: 'Рада' },
   to: BOYAN,
   request: null,
+  settlement: null,
   purpose: 'recovery',
   reason: 'Искане 3F2A-91BC, нов телефон',
 };
 const BY_ITSELF = {
   ...{ id: id(4), at: '2026-12-21T03:00:00.000Z', action: 'roles_changed' },
-  ...{ by: null, to: RADA, request: null, purpose: null, reason: null },
+  ...{ by: null, to: RADA, request: null, settlement: null, purpose: null, reason: null },
 };
 const UNKNOWN = {
   ...BY_ITSELF,
@@ -33,6 +34,12 @@ const ANSWERED = {
   ...{ id: id(6), at: '2026-12-20T09:00:00.000Z', action: 'request_answered' },
   ...{ by: { id: RADA, name: 'Рада' }, to: null, purpose: null, reason: null },
   request: { id: '3f2a91bc-5b6d-4e8f-9a0b-1c2d3e4f5b05', number: '3F2A-91BC' },
+  settlement: null,
+};
+const ACCEPTED = {
+  ...{ id: id(7), at: '2026-12-20T08:00:00.000Z', action: 'correction_accepted' },
+  ...{ by: { id: RADA, name: 'Рада' }, to: BOYAN, request: null, purpose: null, reason: null },
+  settlement: { id: '12', name: 'Белица' },
 };
 const REASON = 'Защо: връщане на изгубен профил. Искане 3F2A-91BC, нов телефон';
 const OLDER = `/api/v1/staff/acts?&after=${OPENED.id}`;
@@ -54,6 +61,13 @@ it('shows who did what, to whom and why', async () => {
   expect(screen.getByText('Направил: сайтът сам')).toBeDefined();
   expect(screen.getByText('Something_new')).toBeDefined();
   expect(await accessibilityProblems(document.body)).toEqual([]);
+});
+
+it('names the place whose page was corrected, and leads to it', async () => {
+  enter([ACCEPTED]);
+  const place = await screen.findByRole('link', { name: 'Белица' });
+  expect(place.getAttribute('href')).toBe('/selo/12');
+  expect(screen.getByText('Приета поправка')).toBeDefined();
 });
 
 it('names the request that it was about, and leads to it', async () => {

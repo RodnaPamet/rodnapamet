@@ -271,6 +271,8 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
        VALUES ('1', 1, '{"ours": null, "point": null, "names": [], "history": null}', now())
        ON CONFLICT DO NOTHING`,
     );
+    // The page is at least one version further, otherwise there would be no older one.
+    await db.admin.query(`UPDATE settlement SET version = 2 WHERE id = '1'`);
   },
   correction: async (db, member) => {
     await PLANTERS['member']?.(db, member);

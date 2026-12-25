@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import path from 'node:path';
-import { LEAVING_DAYS, SESSION_DAYS, TAKE_BACK_DAYS } from '@rodnapamet/domain';
+import {
+  CONSENT_RECORD_YEARS,
+  LEAVING_DAYS,
+  SESSION_DAYS,
+  TAKE_BACK_DAYS,
+} from '@rodnapamet/domain';
 import { TEXT_SIZE_KEY } from '@rodnapamet/ui';
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
 import { cleanup, screen, within } from '@testing-library/react';
@@ -16,6 +21,7 @@ import * as record from '../app/[locale]/ekip/zapis/page.tsx';
 import * as team from '../app/[locale]/ekip/page.tsx';
 import * as dataRequest from '../app/[locale]/lichni-danni/iskane/page.tsx';
 import * as privacy from '../app/[locale]/lichni-danni/page.tsx';
+import * as contributionData from '../app/[locale]/lichni-danni/prinos/page.tsx';
 import * as profileData from '../app/[locale]/lichni-danni/profil/page.tsx';
 import * as missing from '../app/[locale]/missing/page.tsx';
 import * as profile from '../app/[locale]/moyat-profil/page.tsx';
@@ -55,7 +61,17 @@ beforeEach(() => {
 
 describe('a visitor who can not see the page finds no obstacle', () => {
   const pages = {
-    ...{ home, creed, contact, supporters, places, privacy, profileData, missing },
+    ...{
+      home,
+      creed,
+      contact,
+      supporters,
+      places,
+      privacy,
+      profileData,
+      contributionData,
+      missing,
+    },
     ...{ reminder, confirm, newPassword, profile, ways, dataRequest, confirmRequest },
   };
   it.each(Object.entries(pages))('on %s', async (_, page) => {
@@ -143,6 +159,13 @@ describe('the other pages', () => {
       '/lichni-danni/profil',
       'The data in your profile',
       '/en/privacy/profile',
+    ],
+    [
+      contributionData,
+      'Съгласия и принос',
+      '/lichni-danni/prinos',
+      'Consent and contributions',
+      '/en/privacy/contributions',
     ],
     [phone, 'Вход с телефон', '/vhod-s-telefon', 'Sign in by phone', '/en/sign-in-by-phone'],
     [
@@ -281,12 +304,19 @@ describe('the other pages', () => {
     cleanup();
     show(<profileData.default />);
     expect(screen.getByText(`още ${TAKE_BACK_DAYS} дни`, { exact: false })).toBeDefined();
-    expect(screen.getByText(/Когато дадеш съгласие/u)).toBeDefined();
     expect(screen.getByText(/След смърт/u).textContent).toContain(`чакаме ${LEAVING_DAYS} дни`);
     const { idle, longest } = SESSION_DAYS.web;
     const devices = screen.getByText(/За всяко устройство/u).textContent;
     expect(devices).toContain(`след ${idle} дни`);
     expect(devices).toContain(`след ${longest} дни`);
+    expect(screen.getByText('Съгласия и принос').getAttribute('href')).toBe('/lichni-danni/prinos');
+    cleanup();
+    show(<contributionData.default />);
+    expect(screen.getByText(`още ${CONSENT_RECORD_YEARS} години`, { exact: false })).toBeDefined();
+    expect(screen.getByText(/Когато предложиш поправка/u)).toBeDefined();
+    expect(screen.getByText('Данни в профила ти').getAttribute('href')).toBe(
+      '/lichni-danni/profil',
+    );
   });
 
   it.each([confirm, confirmRequest, newPassword, profile, ways])(

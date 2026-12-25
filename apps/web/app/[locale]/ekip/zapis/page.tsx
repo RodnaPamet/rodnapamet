@@ -8,6 +8,7 @@ import { MemberShell } from '../../../../src/accounts/MemberShell.tsx';
 import { OUR_EMAIL } from '../../../../src/contact/our-email.ts';
 import { MESSAGES } from '../../../../src/i18n/messages.ts';
 import { addressesFor, addressOf } from '../../../../src/shell/places.ts';
+import { allSettled } from '../../../../src/shell/site-map.ts';
 import { Acts } from '../../../../src/team/Acts.tsx';
 
 const HERE = '/ekip/zapis';
@@ -27,6 +28,7 @@ export default function Page() {
   const profile = useTranslations('profile');
   const language = useLocale();
   const team = addressOf('/ekip', language);
+  const { actions, purposes } = wordsOfRecord(language);
   return (
     <MemberShell here={HERE}>
       <Stripe tone="red" level={1}>
@@ -43,11 +45,12 @@ export default function Page() {
             acts: listActs.path,
             team,
             requests: addressOf('/ekip/iskaniya', language),
+            village: addressOf(allSettled('village'), language),
           }}
           home={addressOf('/', language)}
           language={language}
           texts={MESSAGES[language].team.record}
-          words={wordsOfRecord(language)}
+          words={{ actions, purposes }}
           missing={{
             loading: t('loading'),
             notLoaded: t('notLoaded'),

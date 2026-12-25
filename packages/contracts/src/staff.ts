@@ -183,6 +183,8 @@ export const listActs = defineContract({
           to: z.uuid().nullable(),
           /** The request about personal data for which it was done. */
           request: z.object({ id: z.uuid(), number: z.string() }).nullable(),
+          /** The town or village whose page it was about. */
+          settlement: z.object({ id: z.string(), name: z.string() }).nullable(),
           purpose: z.enum(OPENING_PURPOSES).nullable(),
           reason: z.string().nullable(),
         }),

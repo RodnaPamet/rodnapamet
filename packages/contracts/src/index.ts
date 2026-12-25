@@ -61,6 +61,25 @@ export {
   type Result,
 } from './contract.ts';
 export {
+  decideCorrection,
+  listCorrections,
+  listOwnCorrections,
+  listVersions,
+  openPlacePage,
+  restoreVersion,
+  suggestCorrection,
+  type CorrectionDecision,
+  type CorrectionsWish,
+  type CorrectionWish,
+  type OpenedPlacePage,
+  type OwnCorrections,
+  type PlaceOfPage,
+  type PlaceVersions,
+  type RestorationWish,
+  type VersionsWish,
+  type WaitingCorrections,
+} from './corrections.ts';
+export {
   confirmDataRequest,
   sendDataRequest,
   type ConfirmedRequest,
@@ -70,10 +89,12 @@ export { ERROR_CODES, errorBody, Refusal, type ErrorBody, type ErrorCode } from 
 export {
   ACCOUNT_LIMITS,
   ACTS_AT_ONCE,
+  CORRECTIONS_AT_ONCE,
   emailAddress,
   memberName,
   RECOVERIES_AT_ONCE,
   REQUEST_LIMITS,
+  VERSIONS_AT_ONCE,
   visitOf,
 } from './fields.ts';
 export { getHealth, getReadiness } from './health.ts';

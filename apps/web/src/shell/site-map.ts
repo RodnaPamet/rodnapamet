@@ -104,6 +104,7 @@ export const PUBLIC_PLACES: readonly Place[] = [
   '/mesta',
   '/lichni-danni',
   '/lichni-danni/profil',
+  '/lichni-danni/prinos',
   '/lichni-danni/iskane',
   '/vhod-s-telefon',
   '/zabravena-tayna-duma',

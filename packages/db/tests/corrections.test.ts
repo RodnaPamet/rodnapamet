@@ -170,13 +170,13 @@ describe('newer lists', () => {
 });
 
 describe('what members suggest', () => {
-  const suggest = (db: TestDatabase, { id }: Member, by: string = id) =>
+  const suggest = (db: TestDatabase, { id }: Member, by: string = id, state = 'waiting') =>
     db.as(
       'rodnapamet_app',
       by,
-      `INSERT INTO correction (id, member_id, settlement, changes, source, sent_at)
+      `INSERT INTO correction (id, member_id, settlement, changes, source, sent_at, state)
        VALUES ('${randomUUID()}', '${id}', '1', '{"point": {"before": null, "after": null}}',
-         'A book', now())`,
+         'A book', now(), '${state}')`,
     );
 
   it('is seen by nobody else, and nobody suggests in the name of another member', async () => {
@@ -193,6 +193,7 @@ describe('what members suggest', () => {
     const { db } = await world();
     const ana = await joined(db);
     await suggest(db, ana);
+    await expect(suggest(db, ana, ana.id, 'accepted')).rejects.toThrow(/row-level security/u);
     for (const sql of ["UPDATE correction SET state = 'accepted'", 'DELETE FROM correction']) {
       await expect(db.as('rodnapamet_app', ana.id, sql), sql).rejects.toThrow(/permission denied/u);
     }

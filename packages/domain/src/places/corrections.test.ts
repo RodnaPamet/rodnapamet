@@ -2,6 +2,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   applied,
+  asPlaceName,
   differences,
   MOST_OTHER_NAMES,
   withSources,
@@ -93,6 +94,10 @@ describe('what differs between two versions of a page', () => {
     expect(differences(BELITSA, { ...BELITSA, names: [], point: null })).toEqual({
       point: { before: BELITSA.point, after: null },
       names: [{ before: FORMER, after: null }],
+    });
+    const local = { ...FORMER, kind: 'local' } as const;
+    expect(differences(BELITSA, { ...BELITSA, names: [local] })).toEqual({
+      names: [{ before: FORMER, after: local }],
     });
     const ohrid = { ...BELITSA, ours: 'Охрид' };
     expect(differences(ohrid, { ...ohrid, ours: 'Охри' })).toEqual({
@@ -203,5 +208,16 @@ describe('what a machine can tell of a correction', () => {
     const long = (length: number) => ({ history: { ...HISTORY, text: 'а'.repeat(length) } });
     expect([19, 20, 3000, 3001].map((length) => wrong(long(length)).length)).toEqual([1, 0, 0, 1]);
     expect(wrong({ history: { ...HISTORY, source: 'Знам' } })).toEqual(['history']);
+  });
+});
+
+describe('a name of a page', () => {
+  it('goes to our lists without the years that nobody knows', () => {
+    const written = { settlement: 12, language: 'bg', name: 'Белицата', kind: 'local' };
+    expect(asPlaceName(12, LOCAL)).toStrictEqual({ ...written, source: 'members' });
+    expect(asPlaceName(12, { ...LOCAL, since: 1900, until: 1950 })).toStrictEqual({
+      ...written,
+      ...{ since: 1900, until: 1950, source: 'members' },
+    });
   });
 });
