@@ -22,7 +22,8 @@
   "dependencies": {
     "@fontsource-variable/alegreya": "5.3.1",
     "@fontsource/ponomar": "5.3.1",
-    "@rodnapamet/domain": "workspace:*"
+    "@rodnapamet/domain": "workspace:*",
+    "maplibre-gl": "6.23.1"
   },
   "peerDependencies": {
     "react": "catalog:",

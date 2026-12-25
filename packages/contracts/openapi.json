@@ -2016,6 +2016,119 @@
         }
       }
     },
+    "/api/v1/place-points": {
+      "get": {
+        "summary": "Every town and village that has a point on the map, by municipality",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["bg", "en"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "municipalities": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "country": {
+                            "type": "string",
+                            "enum": ["BG", "AL", "GR", "MD", "MK", "RO", "RS", "TR", "UA"]
+                          },
+                          "whole": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["region", "land"]
+                              },
+                              "slug": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["kind", "slug"]
+                          },
+                          "places": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "town",
+                                    "village",
+                                    "monastery",
+                                    "hamlet",
+                                    "huts",
+                                    "resort",
+                                    "quarter"
+                                  ]
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": ["existing", "merged", "abandoned", "flooded"]
+                                },
+                                "latitude": {
+                                  "type": "number"
+                                },
+                                "longitude": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": ["id", "name", "kind", "status", "latitude", "longitude"]
+                            }
+                          }
+                        },
+                        "required": ["id", "name", "slug", "country", "whole", "places"]
+                      }
+                    }
+                  },
+                  "required": ["municipalities"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profile": {
       "post": {
         "summary": "Tells us your name and how old you are",

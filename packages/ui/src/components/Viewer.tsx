@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Dialog } from './Dialog.tsx';
+import { FullScreen } from './FullScreen.tsx';
 import css from './Viewer.module.css';
 
 export interface ViewerPicture {
@@ -52,8 +52,7 @@ export function Viewer({
           </button>
         ))}
       </div>
-      <Dialog
-        wide
+      <FullScreen
         title={shown?.title ?? labels.open}
         closeLabel={labels.close}
         open={shown !== undefined}
@@ -100,7 +99,7 @@ export function Viewer({
             {labels.on}
           </button>
         </div>
-      </Dialog>
+      </FullScreen>
     </>
   );
 }

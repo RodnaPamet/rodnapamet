@@ -1,0 +1,24 @@
+{
+  "opening": "The map is opening…",
+  "failed": "The map did not open. All places are also in the lists below it.",
+  "closer": "Closer",
+  "farther": "Farther",
+  "close": "Close the map",
+  "kinds": {
+    "town": "Town",
+    "village": "Village",
+    "monastery": "Monastery",
+    "hamlet": "Hamlet",
+    "huts": "Group of huts",
+    "resort": "Resort",
+    "quarter": "Quarter",
+    "former": "Former place"
+  },
+  "municipality": {
+    "MD": "{name}",
+    "RO": "{name} county",
+    "TR": "{name} district",
+    "UA": "{name}",
+    "other": "{name} municipality"
+  }
+}

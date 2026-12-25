@@ -45,6 +45,12 @@ export const wholePage = ({ kind, slug }: Whole): Place => ({
   params: { slug },
 });
 
+/** What stands before their names in the addresses of all regions, or of all lands. */
+export const allOf = (kind: Whole['kind']): Place => ({
+  pathname: `${FOLDERS[kind]}/[slug]`,
+  params: { slug: '' },
+});
+
 /** The page of a municipality, which lists its places. */
 export const municipalityPage = ({ whole, slug }: Municipality): Place => ({
   pathname: `${FOLDERS[whole.kind]}/[slug]/[municipality]`,

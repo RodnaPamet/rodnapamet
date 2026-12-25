@@ -7,6 +7,7 @@ import { getHealth, getReadiness } from './health.ts';
 import * as ownAccount from './own-account.ts';
 import * as ownProfile from './own-profile.ts';
 import * as passkeys from './passkeys.ts';
+import * as places from './places.ts';
 import * as recoveries from './recoveries.ts';
 import * as requestDesk from './request-desk.ts';
 import * as secondStep from './second-step.ts';
@@ -23,6 +24,7 @@ export const API: readonly Contract[] = [
   ...Object.values(ownAccount),
   ...Object.values(ownProfile),
   ...Object.values(passkeys),
+  ...Object.values(places),
   ...Object.values(recoveries),
   ...Object.values(requestDesk),
   ...Object.values(secondStep),

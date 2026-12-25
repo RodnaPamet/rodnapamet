@@ -1,0 +1,92 @@
+.stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  /* The fingers move the map and not the page. */
+  touch-action: none;
+}
+
+.map canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.map canvas:focus-visible {
+  outline: 3px solid var(--rp-colour-gold);
+  outline-offset: -3px;
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  max-width: 30rem;
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.card {
+  position: absolute;
+  inset: auto 10px 10px;
+  max-width: 24rem;
+  margin-inline: auto;
+  padding: 14px 20px;
+  border: 2px solid var(--rp-colour-gold);
+  background: var(--rp-colour-paper-light);
+  color: var(--rp-colour-ink);
+  text-align: center;
+}
+
+.card p {
+  margin: 0;
+}
+
+.card a {
+  color: var(--rp-colour-link-on-pill);
+}
+
+.below {
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.below p {
+  margin: 8px 0 0;
+  font-size: 1rem;
+}
+
+.below a {
+  color: var(--rp-colour-heading);
+}
+
+.tools {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tools button {
+  min-height: 48px;
+  padding-inline: 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--rp-colour-paper-light);
+  color: var(--rp-colour-link-on-pill);
+  font: inherit;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.tools button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

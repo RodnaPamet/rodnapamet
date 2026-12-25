@@ -1,3 +1,4 @@
+import type { MunicipalityOnMap } from '@rodnapamet/contracts';
 import type { Database } from '@rodnapamet/db';
 import {
   type CountryAbroad,
@@ -42,6 +43,7 @@ export interface SettlementInList {
 /** Far more than there are, so that a mistake in the list cannot fill the memory. */
 const MOST_AREAS = 2_000;
 const MOST_SETTLEMENTS = 2_000;
+const MOST_PLACES = 30_000;
 
 /** A merged settlement is a part of another one, which stands in the list itself. */
 const OF_ITS_OWN = { status: { not: 'merged' } } as const;
@@ -96,3 +98,43 @@ export function settlementsOf(database: Reader, municipality: string): Promise<S
     }),
   );
 }
+
+/** Every municipality with those of its settlements whose point on the map we know. */
+export async function placesOnMap(
+  database: Reader,
+  language: 'bg' | 'en',
+): Promise<MunicipalityOnMap[]> {
+  const nameOf = (it: { readonly name: string; readonly nameLatin: string }) =>
+    language === 'bg' ? it.name : it.nameLatin;
+  const [wholes, settlements] = await Promise.all([listWholes(database), allPlaces(database)]);
+  const inMunicipality = Map.groupBy(settlements, ({ municipality }) => municipality);
+  return wholes.flatMap(({ kind, slug, parts }) =>
+    parts.map((part) => ({
+      id: part.id,
+      name: nameOf(part),
+      slug: part.slug,
+      country: part.country,
+      whole: { kind, slug },
+      places: (inMunicipality.get(part.id) ?? []).flatMap((place) =>
+        place.latitude === null || place.longitude === null
+          ? []
+          : {
+              id: place.id,
+              name: nameOf(place),
+              kind: place.kind,
+              status: place.status,
+              latitude: onMap(place.latitude),
+              longitude: onMap(place.longitude),
+            },
+      ),
+    })),
+  );
+}
+
+/** To about ten metres, which is less than a dot on the map covers. */
+const onMap = (degrees: number) => Math.round(degrees * 10_000) / 10_000;
+
+const allPlaces = (database: Reader) =>
+  database.withViewer(VISITOR, (tx) =>
+    tx.settlement.findMany({ where: OF_ITS_OWN, orderBy: { id: 'asc' }, take: MOST_PLACES }),
+  );

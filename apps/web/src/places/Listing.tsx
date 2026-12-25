@@ -1,7 +1,8 @@
 import { type NameInList, Names, Parchment, Stripe } from '@rodnapamet/ui';
 import { Fragment, type ReactNode } from 'react';
 import { Shell } from '../shell/Shell.tsx';
-import type { Place, Whole } from '../shell/site-map.ts';
+import type { Place } from '../shell/site-map.ts';
+import type { MapView } from './MapDialog.tsx';
 import { MapOfWhole } from './MapOfWhole.tsx';
 
 interface Section {
@@ -12,14 +13,14 @@ interface Section {
 /** A page of names: what they have in common, where they are, and one list after the other. */
 export function Listing({
   here,
-  whole,
+  view,
   title,
   sections,
   children,
 }: {
   readonly here: Place;
   /** What the map shows. */
-  readonly whole: Whole;
+  readonly view: MapView;
   readonly title: string;
   readonly sections: readonly Section[];
   readonly children: ReactNode;
@@ -31,7 +32,7 @@ export function Listing({
       </Stripe>
       <Parchment>
         {children}
-        <MapOfWhole whole={whole} />
+        <MapOfWhole view={view} title={title} />
       </Parchment>
       {sections.map(({ heading, names }) => (
         <Fragment key={heading}>

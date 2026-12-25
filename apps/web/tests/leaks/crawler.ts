@@ -89,7 +89,9 @@ const shapeOf = ({ status, text }: Reply, question: string) => {
     .toSorted((one, other) => other.length - one.length)
     .reduce((rest, word) => rest.replaceAll(word, '#'), text)
     .replaceAll(/^(?:date|content-length|etag|server-timing|x-request-id):.*$/gmu, '')
-    .replaceAll(/[\w+/.:=-]{16,}/gu, '#')}`;
+    .replaceAll(/[\w+/.:=-]{16,}/gu, '#')
+    // "25 декември 2026 г. в 23:59" and "1 January 2027 at 10:00".
+    .replaceAll(/\d+ \p{L}+ \d{4}|\d+:\d{2}/gu, '#')}`;
 };
 
 const differences = (one: string, other: string) => {
