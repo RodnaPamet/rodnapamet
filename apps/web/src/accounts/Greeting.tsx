@@ -1,6 +1,6 @@
 import type { OwnProfile } from '@rodnapamet/contracts';
 import { Dialog, Lead, Notice, TextButton } from '@rodnapamet/ui';
-import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
 import { flushSync } from 'react-dom';
 import { AboutForm } from './AboutForm.tsx';
 
@@ -31,7 +31,7 @@ export function Greeting({
   const [isOpen, setIsOpen] = useState(false);
   const [news, setNews] = useState<string>();
   const place = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isNew) place.current?.focus();
   }, [isNew]);
 

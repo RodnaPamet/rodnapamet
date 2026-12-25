@@ -2,6 +2,7 @@
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { focusWhen } from '../../tests/answers.ts';
 import { show } from '../../tests/show.tsx';
 import { Account } from './Account.tsx';
 import { Arrival } from './Arrival.tsx';
@@ -102,7 +103,9 @@ describe.each([
 
 describe('the second step', () => {
   it('has no obstacles', async () => {
+    const focused = focusWhen(() => screen.queryByLabelText(APP));
     await byPassword();
+    expect(await focused).toBe(field(APP));
     expect(await accessibilityProblems(document.body)).toEqual([]);
   });
 

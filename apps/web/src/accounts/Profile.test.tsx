@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { ComponentProps } from 'react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as page from '../../app/[locale]/moyat-profil/page.tsx';
+import { focusWhen } from '../../tests/answers.ts';
 import { show } from '../../tests/show.tsx';
 import { Profile } from './Profile.tsx';
 
@@ -77,13 +78,13 @@ describe('whoever is new', () => {
 
     answer(201, { outcome: 'filled_in', leavesAt: null });
     answer(200, ANA);
+    const focused = focusWhen(() => screen.queryByText('Здравей, Ана!'));
     press('Запиши');
     expect(asked()).toEqual(['POST /api/v1/profile', { name: 'Ана', bornOn: '1961-05-04' }]);
     const greeting = await screen.findByText('Здравей, Ана!');
     expect(screen.queryByRole('form')).toBeNull();
     // Whoever hears the page goes on there, and not at its beginning.
-    expect(document.activeElement?.contains(greeting)).toBe(true);
-    expect(document.activeElement).not.toBe(document.body);
+    expect(await focused).toBe(greeting.closest('[tabindex]'));
   });
 
   it('can choose the month by its name', async () => {

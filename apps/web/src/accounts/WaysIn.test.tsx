@@ -3,6 +3,7 @@ import { TAKE_BACK_DAYS } from '@rodnapamet/domain';
 import { accessibilityProblems, teachDialogs } from '@rodnapamet/ui/testing';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { focusWhen } from '../../tests/answers.ts';
 import { show } from '../../tests/show.tsx';
 import { WaysIn } from './WaysIn.tsx';
 
@@ -362,16 +363,14 @@ describe('the second step', () => {
     expect(sheet().getByText(/открадне.*номера.*Google Authenticator/u)).toBeDefined();
     expect(sheet().getByText(/другите си устройства/u)).toBeDefined();
     answer(201, toAdd);
+    const focused = focusWhen(() => sheet().queryByRole('img'));
     yes('Напред');
     const picture = await sheet().findByRole('img');
     expect(picture.getAttribute('viewBox')).toBe('-4 -4 37 37');
     expect(picture.querySelector('path')?.getAttribute('d')).toBe(toAdd.picture.path);
     expect(sheet().getByRole('link').getAttribute('href')).toBe(toAdd.address);
     expect(sheet().getByText('ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567')).toBeDefined();
-    // The focus moves just after the picture is there.
-    await waitFor(() => {
-      expect(document.activeElement).toBe(picture.parentElement);
-    });
+    expect(await focused).toBe(picture.parentElement);
     expect(await accessibilityProblems(screen.getByRole('dialog'))).toEqual([]);
   });
 
