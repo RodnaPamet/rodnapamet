@@ -68,6 +68,15 @@ export {
   type SettlementKind,
   type SettlementStatus,
 } from './places/catalogue.ts';
+export {
+  faultsOfNames,
+  isNameIn,
+  PLACE_NAME_KINDS,
+  PLACE_NAME_SOURCES,
+  type PlaceName,
+  type PlaceNameKind,
+  type PlaceNameSource,
+} from './places/names.ts';
 export { whereItBroke, type Broken } from './privacy/broken.ts';
 export {
   answerBy,
@@ -90,6 +99,7 @@ export {
 export { VISITOR, type Member, type Viewer, type Visitor } from './privacy/viewer.ts';
 export { latinSpellings, toLatin } from './orthography/latin.ts';
 export { modernForms, toModernSpelling } from './orthography/modern.ts';
+export { NAME_LANGUAGES, soundOf, soundsOf, type NameLanguage } from './orthography/sound.ts';
 export { withEvidence, type PersonInTree } from './visibility/evidence.ts';
 export {
   livingStatus,

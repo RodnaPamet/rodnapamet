@@ -3,37 +3,38 @@
 One row per step that has a pull request. Status is not written here: read it from GitHub, for example
 `gh api repos/RodnaPamet/rodnapamet/pulls/<number> --jq .state`.
 
-| Step | Title                   | Pull request    |
-| ---- | ----------------------- | --------------- |
-| 1.1  | Monorepo and toolchain  | #1              |
-| 1.2  | Continuous integration  | #1              |
-| 1.3  | Coverage gate           | #1              |
-| 1.4  | Ratchets                | #1              |
-| 1.5  | Database                | #1              |
-| 1.6  | HTTP kernel, contracts  | #3              |
-| 1.7  | Jobs and outbox         | #4              |
-| 1.8  | Storage, mail, settings | #5              |
-| 1.9  | Test bench              | #6, #7          |
-| 1.10 | Staging (part)          | #8, #19         |
-| 1H   | Hardening (part)        | #49             |
-| 2.1  | Tokens, fonts, textures | #1              |
-| 2.2  | Languages and spelling  | #1, #2          |
-| 2.3  | Core components (part)  | #2              |
-| 2.4  | Home page               | #2, #35         |
-| 2.5  | Pages, old addresses    | #9              |
-| 2.6  | Patterns, new sections  | #10, #11        |
-| 2.7  | Supporters, contact     | #12             |
-| 2H   | Hardening               | #13             |
-| 3.1  | Sign-in (part)          | #14 to #18      |
-| 3.2  | Safer sign-in           | #20, #24 to #29 |
-| 3.3  | Roles and rights        | #30 to #32      |
-| 3.4  | Who is seen             | #33             |
-| 3.5  | Consent                 | #34, #35        |
-| 3.6  | Data requests           | #36 to #39      |
-| 3.7  | Team's console          | #40 to #45      |
-| 3.8  | Old accounts            | #46             |
-| 3H   | Hardening               | #47, #48        |
-| 4.1  | Gazetteer               | #50             |
+| Step | Title                     | Pull request    |
+| ---- | ------------------------- | --------------- |
+| 1.1  | Monorepo and toolchain    | #1              |
+| 1.2  | Continuous integration    | #1              |
+| 1.3  | Coverage gate             | #1              |
+| 1.4  | Ratchets                  | #1              |
+| 1.5  | Database                  | #1              |
+| 1.6  | HTTP kernel, contracts    | #3              |
+| 1.7  | Jobs and outbox           | #4              |
+| 1.8  | Storage, mail, settings   | #5              |
+| 1.9  | Test bench                | #6, #7          |
+| 1.10 | Staging (part)            | #8, #19         |
+| 1H   | Hardening (part)          | #49             |
+| 2.1  | Tokens, fonts, textures   | #1              |
+| 2.2  | Languages and spelling    | #1, #2          |
+| 2.3  | Core components (part)    | #2              |
+| 2.4  | Home page                 | #2, #35         |
+| 2.5  | Pages, old addresses      | #9              |
+| 2.6  | Patterns, new sections    | #10, #11        |
+| 2.7  | Supporters, contact       | #12             |
+| 2H   | Hardening                 | #13             |
+| 3.1  | Sign-in (part)            | #14 to #18      |
+| 3.2  | Safer sign-in             | #20, #24 to #29 |
+| 3.3  | Roles and rights          | #30 to #32      |
+| 3.4  | Who is seen               | #33             |
+| 3.5  | Consent                   | #34, #35        |
+| 3.6  | Data requests             | #36 to #39      |
+| 3.7  | Team's console            | #40 to #45      |
+| 3.8  | Old accounts              | #46             |
+| 3H   | Hardening                 | #47, #48        |
+| 4.1  | Gazetteer                 | #50             |
+| 4.2  | Names through time (part) | #51             |
 
 What the steps marked "part" still need:
 
@@ -48,6 +49,8 @@ What the steps marked "part" still need:
 - 3.1: the buttons for Google and Apple, once there are keys for both (`docs/settings.md`). The old form also
   asked for a name: that is now the first question of the page "Моят профил".
 - 2.7: the proof on staging follows with 1.10.
+- 4.2: places beyond today's borders, districts of former times, and a place as somebody wrote it. The box to
+  type into comes with 4.5.
 
 What later steps must not forget:
 

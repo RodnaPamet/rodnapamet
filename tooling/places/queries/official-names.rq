@@ -1,0 +1,10 @@
+# The names that a settlement of Bulgaria has or had officially, with the time if it is known.
+SELECT DISTINCT ?ekatte ?name (LANG(?name) AS ?language) ?since ?until WHERE {
+  ?settlement wdt:P3990 ?ekatte ; p:P1448 ?statement .
+  FILTER(REGEX(?ekatte, "^[0-9]{5}$"))
+  ?statement ps:P1448 ?name .
+  MINUS { ?statement wikibase:rank wikibase:DeprecatedRank }
+  OPTIONAL { ?statement pq:P580 ?since }
+  OPTIONAL { ?statement pq:P582 ?until }
+}
+ORDER BY ?ekatte ?name ?since ?until

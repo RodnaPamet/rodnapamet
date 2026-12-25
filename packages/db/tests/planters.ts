@@ -204,6 +204,13 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
        VALUES ('GAB', 'region', 'Габрово', 'Gabrovo', 'gabrovo') ON CONFLICT DO NOTHING`,
     ),
   settlement: (db) => plantSettlements(db, '1'),
+  settlement_name: async (db) => {
+    await plantSettlements(db, '1');
+    await db.admin.query(
+      `INSERT INTO settlement_name (settlement, language, name, kind, source, sound)
+       VALUES ('1', 'bg', 'Старо име', 'former', 'wikidata', 'staroime') ON CONFLICT DO NOTHING`,
+    );
+  },
   role_grant: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(

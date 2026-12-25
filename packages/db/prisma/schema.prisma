@@ -900,14 +900,54 @@ model Settlement {
   /// The settlement to which a merged one belongs now.
   mergedInto   String?          @map("merged_into")
 
-  area     Area?        @relation(fields: [municipality], references: [id], onDelete: Restrict)
-  whole    Settlement?  @relation("SettlementParts", fields: [mergedInto], references: [id], onDelete: Restrict)
-  parts    Settlement[] @relation("SettlementParts")
+  area     Area?            @relation(fields: [municipality], references: [id], onDelete: Restrict)
+  whole    Settlement?      @relation("SettlementParts", fields: [mergedInto], references: [id], onDelete: Restrict)
+  parts    Settlement[]     @relation("SettlementParts")
   stewards RoleGrant[]
+  names    SettlementName[]
 
   @@index([municipality])
   @@index([mergedInto])
   @@map("settlement")
+}
+
+/// A name that a settlement has or had. The present one is among them.
+model SettlementName {
+  settlement String
+  /// Two letters, such as bg.
+  language   String
+  name       String
+  kind       PlaceNameKind
+  /// The first and the last year, as far as they are known.
+  since      Int?
+  until      Int?
+  source     PlaceNameSource
+  /// How the name sounds, by which a search finds it: soundOf in packages/domain.
+  sound      String
+
+  place Settlement @relation(fields: [settlement], references: [id], onDelete: Restrict)
+
+  @@id([settlement, language, name])
+  @@index([sound])
+  @@map("settlement_name")
+}
+
+enum PlaceNameKind {
+  present
+  former
+  local
+  foreign
+  spelling
+
+  @@map("place_name_kind")
+}
+
+enum PlaceNameSource {
+  register
+  geonames
+  wikidata
+
+  @@map("place_name_source")
 }
 
 enum AreaKind {

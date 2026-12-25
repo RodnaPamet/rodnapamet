@@ -1,8 +1,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Catalogue } from '@rodnapamet/domain';
+import type { Catalogue, PlaceName } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { NamesFile } from '../src/names/file.ts';
 import { folderOf, newFolder, smallWorld } from './world.ts';
+
+// What we chose is about towns that the small world does not have.
+vi.mock('../src/names/ours.ts', () => ({ OURS: { turkish: {}, mistakes: {} } }));
 
 let home: string;
 let file: string;
@@ -18,14 +22,20 @@ beforeEach(() => {
   };
 });
 
-async function run(command: 'cli' | 'app-list-cli', ...args: string[]) {
+const COMMANDS = {
+  cli: () => import('../src/cli.ts'),
+  'app-list-cli': () => import('../src/app-list-cli.ts'),
+  'names-cli': () => import('../src/names-cli.ts'),
+};
+
+async function run(command: keyof typeof COMMANDS, ...args: string[]) {
   vi.resetModules();
   const argv = process.argv;
-  const log = vi.spyOn(console, 'log').mockReturnValue();
-  const error = vi.spyOn(console, 'error').mockReturnValue();
+  const log = vi.spyOn(console, 'log').mockClear().mockReturnValue();
+  const error = vi.spyOn(console, 'error').mockClear().mockReturnValue();
   process.argv = ['node', command, ...args];
   try {
-    await (command === 'cli' ? import('../src/cli.ts') : import('../src/app-list-cli.ts'));
+    await COMMANDS[command]();
   } finally {
     process.argv = argv;
   }
@@ -81,5 +91,71 @@ describe('the command that compares the list of the old app', () => {
     const { code, err } = await run('app-list-cli', ...args);
     expect(code).toBe(2);
     expect(err).toContain('<Mesta.json of the old app>');
+  });
+});
+
+describe('the command that imports the names', () => {
+  /** What GeoNames and Wikidata would say about the places of the small world. */
+  function namesOf({ since = '', until = '' } = {}): string {
+    const folder = newFolder();
+    const write = (file: string, ...lines: readonly (readonly (string | number)[])[]) => {
+      mkdirSync(path.dirname(path.join(folder, file)), { recursive: true });
+      const between = file.endsWith('.csv') ? ',' : '\t';
+      writeFileSync(path.join(folder, file), `${lines.map((l) => l.join(between)).join('\n')}\n`);
+    };
+    write('geonames/places.txt', [1, 'Banya', 'Banya', '', 42.7, 27.5, 'P', 'PPL']);
+    write('geonames/names.txt', [10, 1, '', 'Kuru Bana']);
+    write(
+      'wikidata/official-names.csv',
+      ['ekatte', 'name', 'language', 'since', 'until'],
+      ['00014', 'Сухата вода', 'bg', since, until],
+    );
+    write('wikidata/other-names.csv', ['ekatte', 'name', 'language']);
+    return folder;
+  }
+  const readNames = () =>
+    JSON.parse(
+      readFileSync(path.join(home, 'packages/db/data/place-names.json'), 'utf8'),
+    ) as NamesFile;
+
+  beforeEach(async () => {
+    await run('cli', folderOf(smallWorld()), '--write');
+  });
+
+  it('only shows how many are new, until it is told to write', async () => {
+    const folder = namesOf({ until: '1934-08-14T00:00:00Z' });
+    const shown = await run('names-cli', folder);
+    expect(shown.out).toMatch(/^Names: (\d+) of 1 settlements \(\1 new or changed, 0 gone/u);
+    expect(shown.out).toContain('Nothing is written. Add --write');
+    expect(readNames).toThrow('ENOENT');
+
+    const written = await run('names-cli', folder, '--write');
+    expect(written.out).toContain('Written to packages/db/data/place-names.json.');
+    const { sources, names } = readNames();
+    expect(sources.join()).toContain('GeoNames, www.geonames.org, CC BY 4.0');
+    expect(names).toContainEqual({
+      ...{ settlement: 1, name: 'Сухата вода', language: 'bg', kind: 'former' },
+      ...{ until: 1934, source: 'wikidata' },
+    } satisfies PlaceName);
+
+    const fewer = await run('names-cli', namesOf({ until: '1935-01-01T00:00:00Z' }));
+    expect(fewer.out).toContain('(1 new or changed, 1 gone or changed)');
+  });
+
+  it('stops, if there is a list that it cannot read', async () => {
+    writeFileSync(path.join(home, 'packages/db/data/place-names.json'), '{ "names": ');
+    await expect(run('names-cli', namesOf(), '--write')).rejects.toThrow(SyntaxError);
+  });
+
+  it('stops, if a name cannot be right', async () => {
+    const folder = namesOf({ since: '1950-01-01T00:00:00Z', until: '1934-08-14T00:00:00Z' });
+    await expect(run('names-cli', folder)).rejects.toThrow('The names are not right:\n');
+  });
+
+  it.each([[[]], [['one', 'two']]])('says how to use it, if called with %j', async (args) => {
+    expect(await run('names-cli', ...args)).toMatchObject({
+      code: 2,
+      err: 'Usage: pnpm place-names <folder with the lists of names> [--write]',
+    });
   });
 });

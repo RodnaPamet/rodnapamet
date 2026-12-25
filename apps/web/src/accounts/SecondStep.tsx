@@ -1,7 +1,7 @@
 'use client';
 
 import { Alert, FormColumn, Lead, RibbonButton, TextButton, TextField } from '@rodnapamet/ui';
-import { useEffect, useState, type ReactNode, type SyntheticEvent } from 'react';
+import { useLayoutEffect, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { ask, type Refused } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
 import { useFirstMistake } from '../forms/hooks.ts';
@@ -61,7 +61,7 @@ export function SecondStep({
   const { how, code: label, other } = texts[source];
 
   // What had the focus before is gone.
-  useEffect(() => {
+  useLayoutEffect(() => {
     form.current?.querySelector('input')?.focus();
   }, [form, source]);
 

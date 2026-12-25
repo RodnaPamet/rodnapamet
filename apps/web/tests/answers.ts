@@ -44,3 +44,14 @@ export const unfold = (title: string) => {
 export const alert = async () => (await screen.findByRole('alert')).textContent;
 
 export const dialog = () => within(screen.getByRole('dialog'));
+
+/** Where the focus is at the very moment at which something appears on the page. */
+export const focusWhen = (isThere: () => unknown) =>
+  new Promise<Element | null>((resolve) => {
+    const watcher = new MutationObserver(() => {
+      if (!isThere()) return;
+      watcher.disconnect();
+      resolve(document.activeElement);
+    });
+    watcher.observe(document.body, { childList: true, characterData: true, subtree: true });
+  });

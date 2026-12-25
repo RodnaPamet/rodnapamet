@@ -2,7 +2,7 @@
 
 import type { AppToAdd, RecoveryCodes } from '@rodnapamet/contracts';
 import { Alert, FormColumn, RibbonButton, TextField } from '@rodnapamet/ui';
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { ask } from '../forms/ask.ts';
 import { useFirstMistake } from '../forms/hooks.ts';
 import css from './AddApp.module.css';
@@ -50,7 +50,7 @@ export function AddApp({
   const steps = useRef<HTMLDivElement>(null);
 
   // The button that was pressed is gone, and what comes first is the picture and not the field.
-  useEffect(() => {
+  useLayoutEffect(() => {
     steps.current?.focus();
   }, [app]);
 

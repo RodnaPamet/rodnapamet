@@ -1,3 +1,5 @@
+import { about, repeated, type Check } from './faults.ts';
+
 /** What kind of place a settlement is. The first three are those that the state counts as settlements. */
 export const SETTLEMENT_KINDS = [
   'town',
@@ -115,12 +117,6 @@ export function faultsOf({ regions, municipalities, settlements }: Catalogue): s
   ];
 }
 
-type Check = readonly [isRight: boolean, fault: string];
-
-function about(what: string, checks: readonly Check[]): string[] {
-  return checks.flatMap(([isRight, fault]) => (isRight ? [] : [`${what} ${fault}.`]));
-}
-
 function namesOf(name: string, nameLatin: string): Check[] {
   return [
     [BULGARIAN_NAME.test(name), `has the name "${name}"`],
@@ -140,19 +136,4 @@ function belongs(
 ): boolean {
   if (status !== 'merged') return mergedInto === undefined;
   return statuses.get(mergedInto ?? 0) === 'existing';
-}
-
-function repeated<Item>(
-  what: string,
-  items: readonly Item[],
-  keyOf: (item: Item) => string | undefined,
-): string[] {
-  const seen = new Set<string>();
-  return items.flatMap((item) => {
-    const key = keyOf(item);
-    if (key === undefined) return [];
-    if (seen.has(key)) return [`${what} ${key} is there twice.`];
-    seen.add(key);
-    return [];
-  });
 }

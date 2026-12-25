@@ -357,6 +357,10 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     personal: false,
     why: 'Towns and villages, which everybody may read. Who lives there is not said.',
   },
+  settlement_name: {
+    personal: false,
+    why: 'What towns and villages are and were called, which everybody may read.',
+  },
   rate_limit: {
     personal: false,
     why: 'Holds counters under a keyed hash, which leads to nobody, and is emptied within hours.',

@@ -194,6 +194,15 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
         (SELECT id FROM area WHERE id = 'ZZA' || lpad((1 + n % 99)::text, 2, '0'))
       FROM generate_series(1, $1::integer) AS n`,
   },
+  settlement_name: {
+    rows: 10_000,
+    why: 'Beside the 12,000 that come with the site: two for each place that is not in the list.',
+    sql: `INSERT INTO settlement_name (settlement, language, name, kind, source, sound)
+      SELECT (100001 + (n - 1) / 2)::text, 'bg', 'Измислено' || repeat(' старо', n % 2),
+        (ARRAY['present', 'former'])[1 + n % 2]::place_name_kind, 'wikidata',
+        'izmisleno' || repeat('staro', n % 2)
+      FROM generate_series(1, $1::integer) AS n`,
+  },
   role_grant: {
     rows: 10_000,
     why: 'Mostly contributors who may publish without review, and a steward for each fourth place.',
