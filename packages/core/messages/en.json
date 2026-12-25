@@ -249,6 +249,23 @@
   "copy": {
     "yes": "yes",
     "no": "no",
+    "changes": {
+      "ours": "Name: {after} instead of {before}",
+      "point": "On the map: {after} instead of {before}",
+      "nowhere": "nowhere",
+      "added": "New name: {name}",
+      "removed": "Without the name {name}",
+      "renamed": "Name: {after} instead of {before}",
+      "kinds": {
+        "former": "former",
+        "local": "local",
+        "foreign": "foreign"
+      },
+      "since": "from {year}",
+      "until": "until {year}",
+      "history": "History: {text} (source: {source})",
+      "noHistory": "Without the history"
+    },
     "tables": {
       "member": {
         "title": "Profile",
@@ -438,6 +455,25 @@
           }
         }
       },
+      "correction": {
+        "title": "Corrections to pages of places",
+        "columns": {
+          "sent_at": "Sent on",
+          "settlement": "Number of the place",
+          "changes": "What should change",
+          "source": "Source",
+          "state": "Decision",
+          "decided_at": "Decided on",
+          "reason": "Explanation from our team"
+        },
+        "words": {
+          "state": {
+            "waiting": "still waiting",
+            "accepted": "accepted",
+            "declined": "not accepted"
+          }
+        }
+      },
       "role_grant": {
         "title": "Roles",
         "columns": {
@@ -493,7 +529,8 @@
         "columns": {
           "created_at": "When",
           "action": "What",
-          "purpose": "For what"
+          "purpose": "For what",
+          "settlement": "Number of the place"
         },
         "words": {
           "action": {
@@ -528,7 +565,10 @@
             "role_given": "role given",
             "role_taken": "role taken away",
             "roles_changed": "role given from the server",
-            "signed_out": "signed out on every device, from the server"
+            "signed_out": "signed out on every device, from the server",
+            "correction_accepted": "a correction accepted",
+            "correction_declined": "a correction declined",
+            "page_restored": "an older page brought back"
           },
           "purpose": {
             "help": "to help the member",

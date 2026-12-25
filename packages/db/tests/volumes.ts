@@ -215,6 +215,33 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT 'izmisleno' || repeat('staro', n % 2)) AS made(sound)`,
   },
+  settlement_version: {
+    rows: 20_000,
+    why: 'Ten versions of the pages of some two thousand places, which many people know well.',
+    sql: `INSERT INTO settlement_version (settlement, number, content, source, made_at)
+      SELECT 100001 + (n - 1) / 10, 1 + (n - 1) % 10,
+        jsonb_build_object('ours', NULL, 'point', NULL, 'names', '[]'::jsonb, 'history',
+          jsonb_build_object('text', repeat('What was here. ', 60), 'source', 'A book')),
+        CASE WHEN n % 10 <> 1 THEN 'A book' END, now() - interval '1 day'
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  correction: {
+    rows: 30_000,
+    why: 'Those behind the versions, and half as many that were declined or that still wait.',
+    sql: `INSERT INTO correction (id, member_id, settlement, changes, source, sent_at, state,
+        decided_at, decided_by, reason)
+      SELECT pg_temp.new_id(n), pg_temp.member(n), 100001 + (n - 1) / 15,
+        jsonb_build_object('history', jsonb_build_object('before', NULL, 'after',
+          jsonb_build_object('text', repeat('What was here. ', 60), 'source', 'A book'))),
+        'A book', at, kind::correction_state,
+        CASE WHEN kind <> 'waiting' THEN at + interval '2 days' END,
+        CASE WHEN kind <> 'waiting' THEN gen_random_uuid() END,
+        CASE WHEN kind = 'declined' THEN 'The book says something else.' END
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT CASE WHEN n % 100 = 0 THEN 'waiting' WHEN n % 3 = 0 THEN 'declined'
+            ELSE 'accepted' END AS kind,
+          now() - interval '2 years' * (1 - n / $1::float) AS at) AS part`,
+  },
   role_grant: {
     rows: 10_000,
     why: 'Mostly contributors who may publish without review, and a steward for each fourth place.',

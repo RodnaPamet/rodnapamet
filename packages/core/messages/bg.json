@@ -249,6 +249,23 @@
   "copy": {
     "yes": "да",
     "no": "не",
+    "changes": {
+      "ours": "Име: {after} вместо {before}",
+      "point": "На картата: {after} вместо {before}",
+      "nowhere": "никъде",
+      "added": "Ново име: {name}",
+      "removed": "Без името {name}",
+      "renamed": "Име: {after} вместо {before}",
+      "kinds": {
+        "former": "старо",
+        "local": "местно",
+        "foreign": "чуждо"
+      },
+      "since": "от {year}",
+      "until": "до {year}",
+      "history": "История: {text} (източник: {source})",
+      "noHistory": "Без историята"
+    },
     "tables": {
       "member": {
         "title": "Профил",
@@ -438,6 +455,25 @@
           }
         }
       },
+      "correction": {
+        "title": "Поправки в страници на населени места",
+        "columns": {
+          "sent_at": "Изпратена на",
+          "settlement": "Номер на мястото",
+          "changes": "Какво да се промени",
+          "source": "Източник",
+          "state": "Решение",
+          "decided_at": "Решено на",
+          "reason": "Обяснение от екипа ни"
+        },
+        "words": {
+          "state": {
+            "waiting": "още чака",
+            "accepted": "приета",
+            "declined": "не е приета"
+          }
+        }
+      },
       "role_grant": {
         "title": "Роли",
         "columns": {
@@ -493,7 +529,8 @@
         "columns": {
           "created_at": "Кога",
           "action": "Действие",
-          "purpose": "За какво"
+          "purpose": "За какво",
+          "settlement": "Номер на мястото"
         },
         "words": {
           "action": {
@@ -528,7 +565,10 @@
             "role_given": "дадена роля",
             "role_taken": "отнета роля",
             "roles_changed": "роля, дадена от сървъра",
-            "signed_out": "изход от всички устройства, от сървъра"
+            "signed_out": "изход от всички устройства, от сървъра",
+            "correction_accepted": "приета поправка",
+            "correction_declined": "отказана поправка",
+            "page_restored": "върнат по-стар вид на страница"
           },
           "purpose": {
             "help": "помощ за човека с профила",

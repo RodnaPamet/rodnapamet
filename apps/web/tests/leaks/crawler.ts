@@ -10,7 +10,7 @@ export interface Whose {
   readonly rows: Readonly<Record<string, string>>;
 }
 
-export type Allowed = 'owner' | Exclude<Action, LocalAction> | 'see_consent';
+export type Allowed = 'owner' | Exclude<Action, LocalAction> | 'see_consent' | 'decide_correction';
 
 /**
  * What a target owes to whom.

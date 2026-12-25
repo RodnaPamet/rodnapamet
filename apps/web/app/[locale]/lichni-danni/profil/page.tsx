@@ -1,9 +1,4 @@
-import {
-  ACT_RECORD_YEARS,
-  CONSENT_RECORD_YEARS,
-  LEAVING_DAYS,
-  TAKE_BACK_DAYS,
-} from '@rodnapamet/domain';
+import { ACT_RECORD_YEARS, LEAVING_DAYS, TAKE_BACK_DAYS } from '@rodnapamet/domain';
 import { Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
@@ -27,6 +22,7 @@ export default function Page() {
   const locale = useLocale();
   const privacy = addressOf('/lichni-danni', locale);
   const own = addressOf('/moyat-profil/danni', locale);
+  const contributions = addressOf('/lichni-danni/prinos', locale);
   return (
     <Shell here={HERE}>
       <Stripe tone="red" level={1}>
@@ -38,16 +34,13 @@ export default function Page() {
         <Lead>{t('change', { days: TAKE_BACK_DAYS })}</Lead>
         <Lead>{t('role')}</Lead>
         <Lead>{t('basis')}</Lead>
+        <Lead>
+          {t.rich('contributions', { link: (text) => <a href={contributions}>{text}</a> })}
+        </Lead>
       </Parchment>
       <Stripe tone="green">{t('devices.title')}</Stripe>
       <Parchment>
         <Lead>{t('devices.kept')}</Lead>
-      </Parchment>
-      <Stripe tone="green">{t('consents.title')}</Stripe>
-      <Parchment>
-        <Lead>{t('consents.given')}</Lead>
-        <Lead>{t('consents.takenBack', { years: CONSENT_RECORD_YEARS })}</Lead>
-        <Lead>{t('consents.basis')}</Lead>
       </Parchment>
       <Stripe tone="green">{t('copy.title')}</Stripe>
       <Parchment>

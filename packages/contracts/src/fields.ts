@@ -76,6 +76,10 @@ export const lines = (longest: number) =>
 /** Many entries of the record come in one answer, but not all. */
 export const ACTS_AT_ONCE = 50;
 
+/** How many corrections of pages come in one answer, and how many versions of one page. */
+export const CORRECTIONS_AT_ONCE = 20;
+export const VERSIONS_AT_ONCE = 20;
+
 /** How many lost accounts our team reads about at once. */
 export const RECOVERIES_AT_ONCE = 50;
 

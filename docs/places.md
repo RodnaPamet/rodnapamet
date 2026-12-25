@@ -173,6 +173,25 @@ today, and we know why:
 `settlement_search` is the index of all names. The import works it out again before every deployment, from
 the rules in `packages/domain/src/search`, so a better rule needs nothing but a deployment.
 
+## What members correct
+
+Members suggest corrections of the page of a place: its other names, its point, its history, and our Bulgarian name
+of a place abroad. The steward of the place or somebody of the team decides.
+[ADR 0032](adr/0032-corrections-and-versions.md) says why it works as it does.
+
+| Table                | Holds                                                                             |
+| -------------------- | --------------------------------------------------------------------------------- |
+| `correction`         | What a member suggested, with its source and what became of it                    |
+| `settlement_version` | The whole page as it was, for every page that has changed at least once           |
+| `settlement_name`    | The names that count now. Those that members gave have the source `members`       |
+| `settlement`         | The number of the version that counts now, the point, the history with its source |
+
+The rules are in `packages/domain/src/places/corrections.ts`: what differs between two pages, whether a correction
+still fits, and which parts of a page are wrong. `rewritePage()` in `packages/db/src/corrections.ts` is the only
+code that changes a page after the lists have been read.
+
+The lists are read again before every deployment. They leave alone what members have corrected.
+
 ## Compared with the list of the old app
 
 The app of 2021 has 5,257 entries. They are compared by name, kind and municipality, because the app gave some

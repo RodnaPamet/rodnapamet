@@ -73,6 +73,8 @@ model AuditEntry {
   subjectId   String?         @map("subject_id") @db.Uuid
   /// The request about personal data for which they did it.
   requestId   String?         @map("request_id") @db.Uuid
+  /// The settlement whose page they changed or left as it was.
+  settlement  String?
 
   @@index([subjectType, subjectId])
   @@index([memberId])
@@ -267,6 +269,7 @@ model Member {
   profile        Profile?
   roles          RoleGrant[]
   suspensions    Suspension[]
+  corrections    Correction[]
   extras         ExtraAllowance[]
   departure      Departure?
   oldAccounts    OldAccount[]
@@ -889,28 +892,79 @@ model Area {
 /// A town, a village or another place where people live or lived. docs/places.md tells where it comes from.
 model Settlement {
   /// Ours. It is in the address of a page, so it is never changed and never given again.
-  id           String           @id
+  id            String           @id
   /// The state's number. Not every place has one.
-  ekatte       String?          @unique
-  name         String
-  nameLatin    String           @map("name_latin")
-  kind         SettlementKind
-  status       SettlementStatus
-  municipality String?
-  latitude     Float?
-  longitude    Float?
+  ekatte        String?          @unique
+  name          String
+  nameLatin     String           @map("name_latin")
+  kind          SettlementKind
+  status        SettlementStatus
+  municipality  String?
+  latitude      Float?
+  longitude     Float?
   /// The settlement to which a merged one belongs now.
-  mergedInto   String?          @map("merged_into")
+  mergedInto    String?          @map("merged_into")
+  /// Grows with everything that members change on the page. With 1 it is as our lists have it.
+  version       Int              @default(1)
+  /// What the page tells of its past, and from where that is known.
+  history       String?
+  historySource String?          @map("history_source")
 
-  area     Area?            @relation(fields: [municipality], references: [id], onDelete: Restrict)
-  whole    Settlement?      @relation("SettlementParts", fields: [mergedInto], references: [id], onDelete: Restrict)
-  parts    Settlement[]     @relation("SettlementParts")
-  stewards RoleGrant[]
-  names    SettlementName[]
+  area        Area?               @relation(fields: [municipality], references: [id], onDelete: Restrict)
+  whole       Settlement?         @relation("SettlementParts", fields: [mergedInto], references: [id], onDelete: Restrict)
+  parts       Settlement[]        @relation("SettlementParts")
+  stewards    RoleGrant[]
+  names       SettlementName[]
+  versions    SettlementVersion[]
+  corrections Correction[]
 
   @@index([municipality])
   @@index([mergedInto])
   @@map("settlement")
+}
+
+/// What members can correct on the page of a settlement, as it was after each change. The first is what our
+/// lists said, and is written when the second one comes.
+model SettlementVersion {
+  settlement String
+  number     Int
+  /// PlaceFacts in packages/domain.
+  content    Json
+  /// From where the member knew it whose correction made this version.
+  source     String?
+  /// Or the number of the version that somebody brought back.
+  restored   Int?
+  madeAt     DateTime @map("made_at") @db.Timestamptz(3)
+
+  place Settlement @relation(fields: [settlement], references: [id], onDelete: Restrict)
+
+  @@id([settlement, number])
+  @@map("settlement_version")
+}
+
+/// What a member wants to change on the page of a settlement.
+model Correction {
+  id         String          @id @db.Uuid
+  memberId   String          @map("member_id") @db.Uuid
+  settlement String
+  /// PlaceChanges in packages/domain.
+  changes    Json
+  /// From where the member knows it.
+  source     String
+  sentAt     DateTime        @map("sent_at") @db.Timestamptz(3)
+  state      CorrectionState @default(waiting)
+  decidedAt  DateTime?       @map("decided_at") @db.Timestamptz(3)
+  /// This id stays when somebody leaves us.
+  decidedBy  String?         @map("decided_by") @db.Uuid
+  /// Why it was declined, as the member reads it.
+  reason     String?
+
+  member Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  place  Settlement @relation(fields: [settlement], references: [id], onDelete: Restrict)
+
+  @@index([memberId, sentAt])
+  @@index([settlement])
+  @@map("correction")
 }
 
 /// A name that a settlement has or had. The present one is among them.
@@ -970,10 +1024,19 @@ enum PlaceNameKind {
   @@map("place_name_kind")
 }
 
+enum CorrectionState {
+  waiting
+  accepted
+  declined
+
+  @@map("correction_state")
+}
+
 enum PlaceNameSource {
   register
   geonames
   wikidata
+  members
 
   @@map("place_name_source")
 }

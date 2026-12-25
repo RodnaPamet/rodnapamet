@@ -27,6 +27,9 @@ beforeEach(async () => {
   useDatabase(database);
 });
 
+/** The database that the site has in this test, to put something into it. */
+export const theDatabase = () => database;
+
 /** What the worker has: the same database, and a mailbox that keeps the letters. */
 export const worker = () => {
   const post = memoryPost();

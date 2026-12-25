@@ -24,9 +24,12 @@ export function repeated<Item>(
 const BULGARIAN_NAME = /^[А-Я][А-Яа-я]*(?:[ -]\(?[А-Яа-я]+\)?)*$/u;
 const LATIN_NAME = /^[A-Z][A-Za-z]*(?:[ -]\(?[A-Za-z]+\)?)*$/u;
 
+/** Whether a place could be called so on a Bulgarian map. */
+export const isBulgarianName = (name: string): boolean => BULGARIAN_NAME.test(name);
+
 export function inBothAlphabets(name: string, nameLatin: string): Check[] {
   return [
-    [BULGARIAN_NAME.test(name), `has the name "${name}"`],
+    [isBulgarianName(name), `has the name "${name}"`],
     [LATIN_NAME.test(nameLatin), `has the Latin name "${nameLatin}"`],
   ];
 }

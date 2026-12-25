@@ -22,7 +22,10 @@ export type ActName =
   | 'recovery_finished'
   | 'recovery_dropped'
   | 'role_given'
-  | 'role_taken';
+  | 'role_taken'
+  | 'correction_accepted'
+  | 'correction_declined'
+  | 'page_restored';
 
 /** What happens to an account that has to be written down, whoever did it. */
 export type EventNoted =
@@ -35,6 +38,8 @@ export interface Act {
   readonly to?: string;
   /** The request about personal data for which they did it. */
   readonly request?: string;
+  /** The settlement whose page they changed or left as it was. */
+  readonly settlement?: string;
   /** For what they did it, and what they say about it. */
   readonly purpose?: OpeningPurpose;
   readonly reason?: string;
@@ -48,7 +53,7 @@ export interface Act {
 export const writeDown = (
   database: Pick<Database, 'withViewer'>,
   member: Member,
-  { action, to, request, purpose, reason }: Act,
+  { action, to, request, settlement, purpose, reason }: Act,
 ) =>
   database.withViewer(member, (tx) =>
     // "create" would read the entry back, which members may not do.
@@ -58,6 +63,7 @@ export const writeDown = (
         action,
         ...(to !== undefined && { subjectType: 'member', subjectId: to }),
         ...(request !== undefined && { requestId: request }),
+        ...(settlement !== undefined && { settlement }),
         ...(purpose !== undefined && { purpose }),
         ...(reason !== undefined && { reason }),
       },

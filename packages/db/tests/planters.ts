@@ -264,6 +264,27 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
        ON CONFLICT DO NOTHING`,
     );
   },
+  settlement_version: async (db) => {
+    await plantSettlements(db, '1');
+    await db.admin.query(
+      `INSERT INTO settlement_version (settlement, number, content, made_at)
+       VALUES ('1', 1, '{"ours": null, "point": null, "names": [], "history": null}', now())
+       ON CONFLICT DO NOTHING`,
+    );
+    // The page is at least one version further, otherwise there would be no older one.
+    await db.admin.query(`UPDATE settlement SET version = 2 WHERE id = '1'`);
+  },
+  correction: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await plantSettlements(db, '1');
+    const history = { text: 'Селото е на пътя за пазара.', source: 'Баба ми' };
+    await db.admin.query(
+      `INSERT INTO correction (id, member_id, settlement, changes, source, sent_at, state,
+         decided_at, decided_by, reason)
+       VALUES ($1, $2, '1', $3, 'Баба ми', now(), 'declined', now(), $4, 'Пише го вече.')`,
+      [randomUUID(), member.id, { history: { before: null, after: history } }, randomUUID()],
+    );
+  },
   role_grant: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(

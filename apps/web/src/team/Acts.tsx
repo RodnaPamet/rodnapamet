@@ -32,11 +32,11 @@ export function Acts({
   missing,
   ...about
 }: {
-  readonly paths: Readonly<Record<'profile' | 'acts' | 'team' | 'requests', string>>;
+  readonly paths: Readonly<Record<'profile' | 'acts' | 'team' | 'requests' | 'village', string>>;
   readonly home: string;
   readonly language: Locale;
   readonly texts: TeamTexts['record'];
-  readonly words: RecordWords;
+  readonly words: Pick<RecordWords, 'actions' | 'purposes'>;
   readonly missing: ComponentProps<typeof OnlyTeam>['texts'];
 }) {
   const behindHash = useBehindHash();
@@ -76,11 +76,11 @@ function List({
   onStale,
 }: {
   readonly path: string;
-  readonly paths: Readonly<Record<'team' | 'requests', string>>;
+  readonly paths: Readonly<Record<'team' | 'requests' | 'village', string>>;
   readonly again: string;
   readonly language: Locale;
   readonly texts: TeamTexts['record'];
-  readonly words: RecordWords;
+  readonly words: Pick<RecordWords, 'actions' | 'purposes'>;
   readonly onStale: () => void;
 }) {
   const pages = usePages<SomeActs>(path, onStale);
@@ -116,8 +116,13 @@ function List({
                   </Line>
                 )}
                 {act.request !== null && (
-                  <Line name={texts.request}>
+                  <Line name={texts.subject}>
                     <a href={`${paths.requests}#${act.request.id}`}>{act.request.number}</a>
+                  </Line>
+                )}
+                {act.settlement !== null && (
+                  <Line name={texts.subject}>
+                    <a href={`${paths.village}/${act.settlement.id}`}>{act.settlement.name}</a>
                   </Line>
                 )}
                 {act.purpose !== null && (

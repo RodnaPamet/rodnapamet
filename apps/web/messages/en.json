@@ -378,12 +378,6 @@
       "title": "Devices",
       "kept": "For each device on which you are signed in, we keep when you signed in, when it was last used, and what its browser and system are called, for example \"Firefox, Windows\". So you can recognise them. We delete this when you sign out there, after 30 days without use, and after 180 days at the latest."
     },
-    "consents": {
-      "title": "Consent",
-      "given": "When you agree to something, for example that we send you news, we keep what it is for, which text you agreed to and in which language, and when and how you did it.",
-      "takenBack": "You can take it back at any time. Within one hour at most we delete everything that we keep only because of it. What stays is the record that you agreed and when you took it back, so that we can prove it. After {years} years we delete that too.",
-      "basis": "The legal basis is your consent (Article 6(1)(a) of the Regulation), and for the record it is our duty to prove it (Article 7(1))."
-    },
     "copy": {
       "title": "A copy",
       "how": "You can make a copy of everything listed here in \"<link>My data</link>\".",
@@ -395,7 +389,26 @@
       "heirs": "If somebody dies, their heirs and others with a legal interest can ask for a copy (Art. 25e of the Bulgarian Personal Data Protection Act). First we write to the address and the telephone in the profile and wait {days} days for an objection. The copy has no messages, devices or ways to sign in. After that we delete the profile.",
       "stays": "Without your name, the records of your consents stay, and the number of the profile with the day on which it was deleted. With that number we delete the profile again if it ever comes back from a backup or from the old site. This is how we meet our duty that what is deleted stays deleted (Article 17 of the Regulation)."
     },
-    "rights": "Your rights, and who is responsible for the site, are in \"<link>Personal data</link>\"."
+    "rights": "Your rights, and who is responsible for the site, are in \"<link>Personal data</link>\".",
+    "contributions": "What we keep about your consent and about corrections that you suggest is in \"<link>Consent and contributions</link>\"."
+  },
+  "contributionData": {
+    "title": "Consent and contributions",
+    "about": "This page says what we keep when you agree to something or help the site.",
+    "consents": {
+      "title": "Consent",
+      "given": "When you agree to something, for example that we send you news, we keep what it is for, which text you agreed to and in which language, and when and how you did it.",
+      "takenBack": "You can take it back at any time. Within one hour at most we delete everything that we keep only because of it. What stays is the record that you agreed and when you took it back, so that we can prove it. After {years} years we delete that too.",
+      "basis": "The legal basis is your consent (Article 6(1)(a) of the Regulation), and for the record it is our duty to prove it (Article 7(1))."
+    },
+    "corrections": {
+      "title": "Corrections about places",
+      "kept": "When you suggest a correction for the page of a town or village, we keep what you suggest, how you know it and when you sent it. We also keep our answer, when it was given and which of us gave it.",
+      "seenBy": "Your suggestion is seen by those who decide about it: the team, and whoever looks after the place. Beside it the team sees the number of your profile. Whoever looks after the place sees nothing about you.",
+      "stays": "We show an accepted correction on the page without your name. It stays there after you delete your profile too. Your suggestions are deleted together with the profile.",
+      "basis": "The legal basis is the contract between us about your profile (Article 6(1)(b) of the General Data Protection Regulation)."
+    },
+    "more": "What else we keep about you is in \"<link>The data in your profile</link>\"."
   },
   "account": {
     "email": "E-mail",
@@ -883,7 +896,7 @@
       "site": "the site itself",
       "to": "To the account:",
       "allTo": "everything about it",
-      "request": "To the request:",
+      "subject": "About:",
       "reason": "Why:"
     }
   },

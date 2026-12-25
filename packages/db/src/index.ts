@@ -1,6 +1,13 @@
 export { takeBackConsent, type TakenBack } from './consents.ts';
 export { copyOf, type CopiedField, type CopiedTable } from './copy.ts';
 export {
+  lockPage,
+  pageOf,
+  rewritePage,
+  type PageOfSettlement,
+  type ReasonOfVersion,
+} from './corrections.ts';
+export {
   openDatabase,
   type Database,
   type DatabaseOptions,

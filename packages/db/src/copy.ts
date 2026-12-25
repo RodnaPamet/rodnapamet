@@ -91,7 +91,7 @@ async function read(
   const order = latest ? Prisma.sql`ORDER BY ${table}.${name(latest.column)} DESC` : Prisma.empty;
   const raw = tx as unknown as Pick<PrismaClient, '$queryRaw'>;
   // As JSON, so that a day stays a day and does not become the midnight before it.
-  const rows = await raw.$queryRaw<{ readonly row: Readonly<Record<string, Value | null>> }[]>`
+  const rows = await raw.$queryRaw<{ readonly row: Readonly<Record<string, Kept>> }[]>`
     SELECT to_jsonb(part) AS row FROM (
       SELECT ${Prisma.join(pairs)} FROM ${Prisma.join([table, ...joins], ' ')}
       WHERE ${from.whose} ${order} LIMIT ${MOST + 1}
@@ -99,11 +99,13 @@ async function read(
   return rows.map(({ row }) =>
     from.columns.flatMap((column, place) => {
       const value = row[place] ?? null;
-      return value === null ? [] : [{ ...column, value }];
+      if (value === null) return [];
+      return [{ ...column, value: typeof value === 'object' ? JSON.stringify(value) : value }];
     }),
   );
 }
-type Value = CopiedField['value'];
+/** Only what somebody suggested for a page is kept as an object. */
+type Kept = CopiedField['value'] | object | null;
 
 /**
  * With the consents also those that the member gave with this address before they had an account,

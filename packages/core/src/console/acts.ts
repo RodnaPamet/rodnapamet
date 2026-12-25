@@ -1,5 +1,5 @@
 import { ACTS_AT_ONCE, type Acts, type ActsWish } from '@rodnapamet/contracts';
-import type { SignedIn } from '@rodnapamet/db';
+import type { SignedIn, SystemTransaction } from '@rodnapamet/db';
 import { may, requestNumber } from '@rodnapamet/domain';
 import { mustBeAllowed } from '../policies/allowed.ts';
 import { namesOfTeam } from './names.ts';
@@ -32,19 +32,41 @@ export const listActs = (
       tx,
       shown.flatMap(({ memberId }) => memberId ?? []),
     );
+    const places = await placesOf(
+      tx,
+      shown.flatMap(({ settlement }) => settlement ?? []),
+    );
     return {
       acts: shown.map(
-        ({ id, createdAt, action, memberId, subjectId, requestId, purpose, reason }) => ({
+        ({
+          id,
+          createdAt,
+          action,
+          memberId,
+          subjectId,
+          requestId,
+          settlement,
+          purpose,
+          reason,
+        }) => ({
           id,
           at: createdAt.toISOString(),
           action,
           by: memberId === null ? null : { id: memberId, name: names.get(memberId) ?? null },
           to: subjectId,
           request: requestId === null ? null : { id: requestId, number: requestNumber(requestId) },
+          settlement: places.find((place) => place.id === settlement) ?? null,
           purpose,
           reason,
         }),
       ),
       next: found.length > shown.length ? (shown.at(-1)?.id ?? null) : null,
     };
+  });
+
+const placesOf = (tx: SystemTransaction, ids: string[]) =>
+  tx.settlement.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, name: true },
+    take: ACTS_AT_ONCE,
   });

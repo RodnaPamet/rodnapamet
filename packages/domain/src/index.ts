@@ -80,8 +80,29 @@ export {
   type SettlementKind,
   type SettlementStatus,
 } from './places/catalogue.ts';
+export {
+  applied,
+  asPlaceName,
+  CORRECTION_STATES,
+  differences,
+  FACT_SOURCE_LENGTH,
+  HISTORY_LENGTH,
+  MOST_OTHER_NAMES,
+  MOST_WAITING_CORRECTIONS,
+  OTHER_NAME_KINDS,
+  withSources,
+  wrongParts,
+  type Change,
+  type CorrectedPlace,
+  type CorrectionState,
+  type NameFact,
+  type PlaceChanges,
+  type PlaceFacts,
+  type PlaceHistory,
+} from './places/corrections.ts';
 export { onFlatMap } from './places/flat.ts';
 export {
+  canBeNameOf,
   faultsOfNames,
   isNameIn,
   PLACE_NAME_KINDS,

@@ -12,7 +12,17 @@ import {
   type Whose,
 } from './crawler.ts';
 import { FIXTURES, type Fixture } from './fixtures.ts';
-import { empty, KINDS, owner, snapshot, startSite, stranger, viewer, type Viewer } from './site.ts';
+import {
+  empty,
+  HOME,
+  KINDS,
+  owner,
+  snapshot,
+  startSite,
+  stranger,
+  viewer,
+  type Viewer,
+} from './site.ts';
 
 const OWNER = 'the owner';
 
@@ -58,7 +68,9 @@ function isAllowed(rule: Rule, standing: Standing | undefined): boolean {
   if ('nobody' in rule) return false;
   const allowed = 'shows' in rule ? rule.shows : rule.does;
   if (allowed === 'owner') return false;
-  return allowed === 'see_consent' ? may(standing, allowed, null) : may(standing, allowed);
+  if (allowed === 'see_consent') return may(standing, allowed, null);
+  // The planted corrections are about the settlement of our stewards.
+  return allowed === 'decide_correction' ? may(standing, allowed, HOME) : may(standing, allowed);
 }
 
 /** Sites with a database of their own, so that several targets can be asked at the same time. */

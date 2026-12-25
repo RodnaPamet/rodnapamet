@@ -5,8 +5,8 @@ import {
   approveRecovery,
   askForCode,
   askForContactCode,
-  askForNews,
   askForNewPassword,
+  askForNews,
   askPasskey,
   beginPasskey,
   changeContact,
@@ -18,6 +18,7 @@ import {
   copyAccount,
   copyForHeirs,
   correctAge,
+  decideCorrection,
   dropRecovery,
   endOtherSessions,
   endSession,
@@ -40,14 +41,17 @@ import {
   liftSuspension,
   listActs,
   listConsents,
+  listCorrections,
   listDataRequests,
+  listOwnCorrections,
   listPlacePoints,
-  searchPlaces,
   listRecoveries,
   listSessions,
+  listVersions,
   objectToRecovery,
   openDataRequest,
   openMember,
+  openPlacePage,
   openRecovery,
   openSlip,
   removeAuthenticator,
@@ -55,7 +59,9 @@ import {
   removePasskey,
   renewRecoveryCodes,
   reportDeath,
+  restoreVersion,
   returnFromProvider,
+  searchPlaces,
   sendContactMessage,
   sendDataRequest,
   setNewPassword,
@@ -69,6 +75,7 @@ import {
   signOut,
   signUp,
   stay,
+  suggestCorrection,
   suspendMember,
   takeBackConsent,
   takeBackForCaller,
@@ -80,6 +87,7 @@ import {
 import { textToAsk } from '@rodnapamet/core/consent/texts';
 import { randomUUID } from 'node:crypto';
 import type { Rule, Target, Whose } from './crawler.ts';
+import { HOME } from './site.ts';
 
 /** What stands in the address and in the body of a question. */
 export interface Parts {
@@ -134,6 +142,8 @@ const PASSWORD = 'още един дълъг ред';
 const REASON = 'So that the crawler can see the answer.';
 const WRONG_CODE = '000000';
 const DEVICE = 'Телефон';
+/** The settlement of the planted corrections, which our stewards look after. */
+const PLACE = HOME;
 const STATE = `google.bg.${'a'.repeat(43)}`;
 const NEWS = {
   purpose: 'news',
@@ -153,6 +163,9 @@ const WAITS = `UPDATE data_request SET closed_at = NULL, closed_by = NULL, outco
   WHERE ${IS_THEIRS}`;
 const HAS_DIED = `UPDATE data_request SET subject = 'deceased', person_name = 'Ана' WHERE ${IS_THEIRS}`;
 
+const UNDECIDED = `UPDATE correction SET state = 'waiting', decided_at = NULL, decided_by = NULL,
+  reason = NULL WHERE member_id = $1`;
+
 /** Nobody gives the same consent twice, so the planted one is taken back. */
 const NO_CONSENT = `INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
   SELECT id, now(), 'account' FROM consent WHERE member_id = $1`;
@@ -168,6 +181,7 @@ export const FIXTURES: readonly Fixture[] = [
   target(getProfile, { shows: 'owner' }),
   target(listSessions, { shows: 'owner' }),
   target(listConsents, { shows: 'owner' }),
+  target(listOwnCorrections, { shows: 'owner' }, () => ({ query: {} })),
   target(copyAccount, { shows: 'owner' }, () => ({ body: { language: 'bg' } })),
   target(beginPasskey, { shows: 'owner' }),
   target(addAuthenticator, {
@@ -269,6 +283,13 @@ export const FIXTURES: readonly Fixture[] = [
   target(takeBackForCaller, { does: 'see_consent' }, (about) => ({
     params: { id: row(about, 'consent') },
   })),
+  target(listCorrections, { shows: 'decide_correction', given: [UNDECIDED] }, () => ({
+    query: {},
+  })),
+  target(decideCorrection, { does: 'decide_correction', given: [UNDECIDED] }, (about) => ({
+    params: { id: row(about, 'correction') },
+    body: { decision: 'decline', reason: REASON },
+  })),
   target(listRecoveries, { shows: 'recover_account' }, () => ({ query: {} })),
   target(openRecovery, { does: 'recover_account', given: NO_OPEN_RECOVERY }, ({ id, email }) => ({
     params: { id },
@@ -328,6 +349,28 @@ export const FIXTURES: readonly Fixture[] = [
   ),
   target(searchPlaces, { nobody: 'the names of places, which say nothing about people' }, () => ({
     query: { typed: 'Трявна' },
+  })),
+  target(
+    openPlacePage,
+    { nobody: 'what the page of a place says, which everybody can read' },
+    () => ({ params: { settlement: PLACE } }),
+  ),
+  target(suggestCorrection, { nobody: 'says only that it has come' }, () => ({
+    params: { settlement: PLACE },
+    body: {
+      version: 2,
+      facts: { ours: null, point: null, names: [], history: { text: REASON, source: REASON } },
+      source: REASON,
+    },
+  })),
+  target(listVersions, { nobody: 'a version does not say who has written it' }, () => ({
+    params: { settlement: PLACE },
+    query: {},
+  })),
+  // The page has changed since they saw it. Otherwise only the first who may would get it done.
+  target(restoreVersion, { nobody: 'changes the page of a place' }, () => ({
+    params: { settlement: PLACE },
+    body: { number: 1, version: 1 },
   })),
   target(getHealth, { nobody: 'says only that the site works' }),
   target(getReadiness, { nobody: 'says only what the site can reach' }),

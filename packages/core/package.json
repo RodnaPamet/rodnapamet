@@ -15,6 +15,7 @@
     "./console": "./src/console/index.ts",
     "./console/texts": "./src/console/texts.ts",
     "./contact": "./src/contact.ts",
+    "./corrections": "./src/corrections/index.ts",
     "./data-requests": "./src/data-requests/index.ts",
     "./data-requests/letters": "./src/data-requests/letters.ts",
     "./files": "./src/files.ts",
