@@ -1,0 +1,60 @@
+.search {
+  width: min(100%, 460px);
+  margin-inline: auto;
+  text-align: left;
+}
+
+.search label {
+  display: block;
+  color: var(--rp-colour-ink-soft);
+}
+
+.search input {
+  width: 100%;
+  min-height: var(--rp-space-target);
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 2px solid var(--rp-colour-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--rp-colour-ink);
+  font: inherit;
+  font-size: var(--rp-text-lead);
+}
+
+.search p {
+  margin: 4px 0 0;
+}
+
+/* Room for one line, so that the list does not jump when the number of answers appears. */
+.search [role='status'] {
+  min-height: 1.5em;
+}
+
+.search ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search li {
+  min-height: var(--rp-space-target);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rp-colour-ink-soft);
+  cursor: pointer;
+}
+
+.search li b {
+  display: block;
+  font-size: var(--rp-text-lead);
+}
+
+.search li:hover {
+  background: var(--rp-colour-paper-light);
+}
+
+.search li[aria-selected='true'] {
+  background: var(--rp-colour-paper-light);
+  outline: 2px solid var(--rp-colour-ink);
+  outline-offset: -2px;
+}

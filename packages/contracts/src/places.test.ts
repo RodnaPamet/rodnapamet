@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { listPlacePoints } from './places.ts';
+import { listPlacePoints, searchPlaces } from './places.ts';
 
 it('asks for the names in one of our languages', () => {
   expect(listPlacePoints.query.parse({ language: 'en' })).toEqual({ language: 'en' });
@@ -28,4 +28,12 @@ it('tells of a place no more than the map shows', () => {
       municipalities: [{ ...municipality, places: [{ ...place, ekatte: '73403' }] }],
     }),
   ).toEqual({ municipalities: [{ ...municipality, places: [place] }] });
+});
+
+it('searches for what is not empty, not endless and not the number of a person', () => {
+  const isSearched = (typed: string) => searchPlaces.query.safeParse({ typed }).success;
+  expect(searchPlaces.query.parse({ typed: ' с. Белица ' })).toEqual({ typed: 'с. Белица' });
+  expect(isSearched('  ')).toBe(false);
+  expect(isSearched('а'.repeat(101))).toBe(false);
+  expect(isSearched('7523169263')).toBe(false);
 });

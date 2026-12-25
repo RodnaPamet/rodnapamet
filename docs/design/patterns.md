@@ -8,6 +8,7 @@ golden frame, the ribbon and Bulgarian stitches. All of them are in `packages/ui
 | ------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | Things to choose from, with a picture | `Cards`, `Card`                                   | Without a picture a card is a piece of cloth with a star                                      |
 | Things to choose from, without one    | `Rows`                                            | A name, what tells it apart, and something short at the end                                   |
+| One of very many, by typing           | `SearchField`                                     | The list opens below it and pushes the page down. Every item says what tells it apart         |
 | Numbers side by side                  | `Table`                                           | Moves sideways on a phone                                                                     |
 | What is known about one thing         | `Facts`                                           |                                                                                               |
 | More than one page of anything        | `Pager`                                           | Links, so that a page can be kept and shared                                                  |

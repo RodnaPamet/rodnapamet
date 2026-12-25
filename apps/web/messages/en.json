@@ -33,6 +33,7 @@
       "what": "The true values of Bulgarian families;<break></break>Stories and legends that began in small towns and villages.",
       "how": "With your help we can keep the dearest memories of our forebears just as they were: modest but wise in the ways of life, with beautiful hands roughened by work, and a great heart beating for Bulgaria.",
       "map": "Discover the riches of Bulgaria's legacy:",
+      "find": "Find your village or town by its name",
       "remember": "Keep the memory of someone you love for future generations <link>here</link>."
     },
     "feast": {
@@ -103,6 +104,27 @@
     "label": "Map of the regions of Bulgaria",
     "list": "All regions",
     "beyond": "Beyond today's borders"
+  },
+  "picker": {
+    "label": "Village or town",
+    "hint": "Several with the same name? Add the municipality or the region: Izgrev, Blagoevgrad.",
+    "list": "Places found",
+    "searching": "Searching…",
+    "nothing": "We found no such place.",
+    "one": "One place.",
+    "some": "{count} places.",
+    "more": "The first {count} places. Finish the name or add the region.",
+    "failed": "The search did not answer. Please try again in a moment.",
+    "foundBy": {
+      "former": "formerly {name}",
+      "local": "called {name}",
+      "foreign": "foreign name {name}"
+    }
+  },
+  "places": {
+    "title": "Find your village or town",
+    "invitation": "Write its name as you know it: today's or an old one, in Bulgarian or in Latin letters.",
+    "noScript": "The search works only with JavaScript. All places are also in the lists below."
   },
   "placeMap": {
     "label": "Map: {title} and the places there",

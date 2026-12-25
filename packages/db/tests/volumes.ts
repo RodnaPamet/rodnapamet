@@ -203,6 +203,18 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
         'izmisleno' || repeat('staro', n % 2)
       FROM generate_series(1, $1::integer) AS n`,
   },
+  settlement_search: {
+    rows: 10_000,
+    why: 'Beside the 26,000 that come with the site: one for each name that is not in the list.',
+    sql: `INSERT INTO settlement_search (settlement, sound, before, language, name, bones, nearly,
+        obscurity)
+      SELECT (100001 + (n - 1) / 2)::text, sound, '', 'bg',
+        'Измислено' || repeat(' старо', n % 2), 'asmsln' || repeat('str', n % 2),
+        ARRAY(SELECT DISTINCT left(sound, i - 1) || substr(sound, i + 1)
+          FROM generate_series(1, length(sound) + 1) AS i), 30
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT 'izmisleno' || repeat('staro', n % 2)) AS made(sound)`,
+  },
   role_grant: {
     rows: 10_000,
     why: 'Mostly contributors who may publish without review, and a steward for each fourth place.',

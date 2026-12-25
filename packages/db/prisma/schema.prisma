@@ -924,14 +924,40 @@ model SettlementName {
   since      Int?
   until      Int?
   source     PlaceNameSource
-  /// How the name sounds, by which a search finds it: soundOf in packages/domain.
-  sound      String
+  /// Nobody reads or writes this any more. It can go one version after SettlementSearch came.
+  sound      String?
 
-  place Settlement @relation(fields: [settlement], references: [id], onDelete: Restrict)
+  place    Settlement         @relation(fields: [settlement], references: [id], onDelete: Restrict)
+  searches SettlementSearch[]
 
   @@id([settlement, language, name])
-  @@index([sound])
   @@map("settlement_name")
+}
+
+/// The index by which `findPlaces` finds a settlement while somebody types its name.
+model SettlementSearch {
+  settlement String
+  /// How the name sounds, or its end from one of its words on: soundOf in packages/domain.
+  sound      String
+  /// How the words before that end sound, empty for a whole name.
+  before     String
+  language   String
+  name       String
+  /// The sound without its vowels: bonesOf in packages/domain.
+  bones      String
+  /// The sound, and the sound without any one of its letters: withoutOne in packages/domain.
+  nearly     String[]
+  /// Of two places that fit as well, the one with less comes first.
+  obscurity  Int      @db.SmallInt
+
+  of SettlementName @relation(fields: [settlement, language, name], references: [settlement, language, name], onDelete: Cascade)
+
+  @@id([settlement, sound, before])
+  @@index([sound])
+  @@index([bones])
+  @@index([nearly], type: Gin)
+  @@index([settlement, language, name])
+  @@map("settlement_search")
 }
 
 enum PlaceNameKind {

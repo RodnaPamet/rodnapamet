@@ -10,6 +10,7 @@ export const routing = defineRouting({
     '/veruyu': { bg: '/veruyu', en: '/creed' },
     '/pishi-ni': { bg: '/pishi-ni', en: '/write-to-us' },
     '/saratnitsi': { bg: '/saratnitsi', en: '/companions' },
+    '/mesta': { bg: '/mesta', en: '/places' },
     '/lichni-danni': { bg: '/lichni-danni', en: '/privacy' },
     '/lichni-danni/profil': { bg: '/lichni-danni/profil', en: '/privacy/profile' },
     '/lichni-danni/iskane': { bg: '/lichni-danni/iskane', en: '/privacy/request' },

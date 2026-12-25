@@ -21,6 +21,7 @@ import * as missing from '../app/[locale]/missing/page.tsx';
 import * as profile from '../app/[locale]/moyat-profil/page.tsx';
 import * as ways from '../app/[locale]/moyat-profil/vhod/page.tsx';
 import * as newPassword from '../app/[locale]/nova-tayna-duma/page.tsx';
+import * as places from '../app/[locale]/mesta/page.tsx';
 import * as contact from '../app/[locale]/pishi-ni/page.tsx';
 import * as confirm from '../app/[locale]/potvardi-adresa/page.tsx';
 import * as ownData from '../app/[locale]/moyat-profil/danni/page.tsx';
@@ -54,7 +55,7 @@ beforeEach(() => {
 
 describe('a visitor who can not see the page finds no obstacle', () => {
   const pages = {
-    ...{ home, creed, contact, supporters, privacy, profileData, missing },
+    ...{ home, creed, contact, supporters, places, privacy, profileData, missing },
     ...{ reminder, confirm, newPassword, profile, ways, dataRequest, confirmRequest },
   };
   it.each(Object.entries(pages))('on %s', async (_, page) => {
@@ -134,6 +135,7 @@ describe('the other pages', () => {
     [creed, 'Верую', '/veruyu', 'Creed', '/en/creed'],
     [contact, 'Пиши ни', '/pishi-ni', 'Write to us', '/en/write-to-us'],
     [supporters, 'Съратници', '/saratnitsi', 'Companions', '/en/companions'],
+    [places, 'Намери своето село или град', '/mesta', 'Find your village or town', '/en/places'],
     [privacy, 'Лични данни', '/lichni-danni', 'Personal data', '/en/privacy'],
     [
       profileData,
@@ -249,6 +251,19 @@ describe('the other pages', () => {
     expect(screen.getByLabelText<HTMLTextAreaElement>('Message').maxLength).toBe(4000);
     const page = within(screen.getByRole('main'));
     expect(page.getByText('Personal data').getAttribute('href')).toBe('/en/privacy');
+  });
+
+  it('find a place by its name, and list all regions and lands', () => {
+    show(<places.default />, 'en');
+    expect(screen.getByRole('combobox', { name: 'Village or town' }).matches(':disabled')).toBe(
+      false,
+    );
+    expect(screen.getByRole('link', { name: 'Gabrovo' }).getAttribute('href')).toBe(
+      '/en/region/gabrovo',
+    );
+    expect(screen.getByRole('link', { name: 'Macedonia' }).getAttribute('href')).toBe(
+      '/en/land/makedoniya',
+    );
   });
 
   it('lead those who want to help to the form', () => {

@@ -4,6 +4,7 @@ import {
   namesOf,
   type PartOfWhole,
   placesOnMap,
+  searchPlaces,
   type SettlementInCatalogue,
   settlementsOf,
 } from '@rodnapamet/core/places';
@@ -112,6 +113,9 @@ export async function neighboursOf(settlement: SettlementInCatalogue) {
   const others = (await settlementsWithPage()).filter(({ id }) => id !== settlement.id);
   return nearest(others.filter(isOnMap), settlement, MOST_NEIGHBOURS);
 }
+
+/** The places that somebody may mean who typed this. */
+export const placesLike = (typed: string) => searchPlaces(openedDatabase(), typed);
 
 /** How a settlement is and was called, by its number. */
 export const namesOfSettlement = (id: string) => namesOf(openedDatabase(), id);

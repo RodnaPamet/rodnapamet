@@ -1,7 +1,14 @@
 import { testDatabase } from '@rodnapamet/db/testing';
-import { plantAreas } from '@rodnapamet/db/testing/planters';
+import { plantAreas, plantNames } from '@rodnapamet/db/testing/planters';
 import { expect, it } from 'vitest';
-import { listSettlements, listWholes, namesOf, placesOnMap, settlementsOf } from '../src/places.ts';
+import {
+  listSettlements,
+  listWholes,
+  namesOf,
+  placesOnMap,
+  searchPlaces,
+  settlementsOf,
+} from '../src/places.ts';
 
 async function atlas() {
   const database = await testDatabase();
@@ -173,4 +180,50 @@ it('tells the names of a settlement, the oldest first, without mere spellings', 
     { name: 'Ohri', language: 'tr', kind: 'foreign', since: null, until: null },
   ]);
   expect(await namesOf(database, '12')).toEqual([]);
+});
+
+it('finds a place by what somebody types, and says so when that was another name', async () => {
+  const database = await atlas();
+  await plantNames(database);
+  const found = async (typed: string) => (await searchPlaces(database, typed)).places;
+
+  const belitsa = {
+    ...{ id: '12', name: 'Белица', nameLatin: 'Belitsa', kind: 'village', status: 'existing' },
+    municipality: { name: 'Трявна', nameLatin: 'Tryavna' },
+    region: { name: 'Габрово', nameLatin: 'Gabrovo' },
+    country: 'BG',
+  };
+  expect(await searchPlaces(database, 'с. Белица')).toEqual({
+    places: [expect.objectContaining({ ...belitsa, foundBy: null })],
+    hasMore: false,
+  });
+  expect(await found('тревненци')).toMatchObject([
+    { ...belitsa, foundBy: { name: 'Тревненци', kind: 'former' } },
+  ]);
+  expect(await found('Охрид')).toMatchObject([{ id: '10000', country: 'MK', foundBy: null }]);
+  expect(await found('Ohri')).toMatchObject([
+    { id: '10000', name: 'Охрид', foundBy: { name: 'Ohri', kind: 'foreign' } },
+  ]);
+  expect(await found('Враца')).toEqual([]);
+});
+
+it('says nothing of a mere spelling, and calls the name in the language there a foreign one', async () => {
+  const database = await atlas();
+  await plantNames(database);
+  await database.admin.query(`
+    INSERT INTO settlement_name (settlement, language, name, kind, source) VALUES
+      ('10001', 'bg', 'Загоричане', 'spelling', 'geonames'),
+      ('10001', 'el', 'Βασιλειάδα', 'present', 'geonames')`);
+  await database.admin.query(`
+    INSERT INTO settlement_search
+      (settlement, language, name, sound, before, bones, nearly, obscurity) VALUES
+      ('10001', 'bg', 'Загоричане', 'zagorichane', '', 'skrxn', '{zagorichane}', 40),
+      ('10001', 'el', 'Βασιλειάδα', 'vasiliada', '', 'fslt', '{vasiliada}', 40)`);
+
+  const spelling = await searchPlaces(database, 'Загоричане');
+  expect(spelling.places).toMatchObject([{ id: '10001', foundBy: null }]);
+  const greek = await searchPlaces(database, 'Βασιλειάδα');
+  expect(greek.places).toMatchObject([
+    { id: '10001', foundBy: { name: 'Βασιλειάδα', kind: 'foreign' } },
+  ]);
 });

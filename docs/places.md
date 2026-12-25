@@ -148,6 +148,31 @@ Every place has a page of its own, `/grad/pomorie-3667` for a town and `/selo/ko
 The number finds it, so a corrected name does not lose anybody: the old address leads to the new one.
 [ADR 0030](adr/0030-a-page-for-every-settlement.md) says why.
 
+## Finding a place by its name
+
+Whoever types a name on `/mesta` gets at most ten places, the most likely first, each with its municipality and
+region. The box is `PlacePicker` in `apps/web/src/places`, and every form that asks for a place uses it. It asks
+`GET /api/v1/places?typed=…`, and so will the apps.
+
+It understands Cyrillic and Latin letters, the old spelling, former names, a mistake or two, `с.` and `гр.` in
+front, and a municipality, a region or a land behind the name: `Изгрев, Бургас`. How it does that:
+[ADR 0031](adr/0031-finding-a-place.md).
+
+`packages/db/tests/golden/place-queries.txt` holds 380 searches with the place that has to come first. At least
+95% of them must be right, otherwise `packages/db/tests/place-search.test.ts` fails and shows which are not.
+Whoever hears of a search that failed adds it there first, and changes the rules afterwards. These four fail
+today, and we know why:
+
+| Typed        | Meant      | What happens                                                                     |
+| ------------ | ---------- | -------------------------------------------------------------------------------- |
+| `Башкьой`    | Жеравна    | Third, after two villages in Macedonia and Dobruja that had no other name        |
+| `с. Жер`     | Жеравна    | Second, after Жернов, which is shorter                                           |
+| `Девен`      | Девин      | Third, after Девене and Девенци, whose beginning is exactly what was typed       |
+| `Сливинград` | Свиленград | Not found: with two pairs of letters changed it sounds like no name that we have |
+
+`settlement_search` is the index of all names. The import works it out again before every deployment, from
+the rules in `packages/domain/src/search`, so a better rule needs nothing but a deployment.
+
 ## Compared with the list of the old app
 
 The app of 2021 has 5,257 entries. They are compared by name, kind and municipality, because the app gave some

@@ -237,10 +237,10 @@ describe('the list for search engines', () => {
 
   it('has every page once in each language', async () => {
     const addresses = (await listed()).map(({ url }) => url);
-    // The home page, eight pages of text, the one for a telephone, 28 regions with two
+    // The home page, nine pages of text, the one for a telephone, 28 regions with two
     // municipalities here and seven lands with two others. Then six settlements, without the one
     // that belongs to another now.
-    expect(addresses).toHaveLength((1 + 8 + 1 + 28 + 2 + LAND_SLUGS.length + 2 + 6) * 2);
+    expect(addresses).toHaveLength((1 + 9 + 1 + 28 + 2 + LAND_SLUGS.length + 2 + 6) * 2);
     expect(new Set(addresses).size).toBe(addresses.length);
     for (const address of [
       '/',

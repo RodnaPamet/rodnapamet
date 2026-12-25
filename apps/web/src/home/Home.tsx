@@ -146,6 +146,9 @@ function Collection() {
         regions={useRegionLinks()}
         beyond={{ label: map('beyond'), names: useLandLinks() }}
       />
+      <p>
+        <a href={addressOf('/mesta', useLocale())}>{t('find')}</a>
+      </p>
       <Lead>{t.rich('remember', { link: linkTo('#App') })}</Lead>
     </Parchment>
   );

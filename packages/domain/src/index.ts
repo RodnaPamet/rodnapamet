@@ -116,6 +116,11 @@ export { VISITOR, type Member, type Viewer, type Visitor } from './privacy/viewe
 export { latinSpellings, toLatin } from './orthography/latin.ts';
 export { modernForms, toModernSpelling } from './orthography/modern.ts';
 export { NAME_LANGUAGES, soundOf, soundsOf, type NameLanguage } from './orthography/sound.ts';
+export { COUNTRY_NAMES } from './search/countries.ts';
+export { obscurityOf, searchEntries, type Known, type SearchEntry } from './search/entries.ts';
+export { bonesOf, FEWEST_BONES, withoutOne } from './search/likeness.ts';
+export { LONGEST_QUESTION, readQuestion, type Question, type Reading } from './search/question.ts';
+export { rank, type Candidate } from './search/rank.ts';
 export { withEvidence, type PersonInTree } from './visibility/evidence.ts';
 export {
   livingStatus,
