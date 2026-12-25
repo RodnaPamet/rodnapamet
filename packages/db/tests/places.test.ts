@@ -1,14 +1,21 @@
 import { randomUUID } from 'node:crypto';
 import {
-  faultsOf,
-  faultsOfNames,
   VISITOR,
   type Catalogue,
+  type CatalogueAbroad,
   type PlaceName,
   type Settlement,
+  type SettlementAbroad,
 } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
-import { bringPlaces, findPlaces, readPlaceNames, readPlaces } from '../src/places.ts';
+import {
+  bringPlaces,
+  faultsOfPlaces,
+  findPlaces,
+  readPlaces,
+  type ListsOfPlaces,
+} from '../src/places.ts';
+import { KNOWN_ABROAD } from './known-abroad.ts';
 import { RENAMED } from './renamed-places.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
 
@@ -33,6 +40,21 @@ const FORMER: PlaceName = {
   source: 'wikidata',
 };
 
+const OHRID: SettlementAbroad = {
+  id: 10_000,
+  wikidata: 'Q156982',
+  name: 'Охрид',
+  nameLatin: 'Ohrid',
+  kind: 'town',
+  area: 'Q2374389',
+  latitude: 41.12,
+  longitude: 20.8,
+  status: 'existing',
+};
+const OHRI: PlaceName = {
+  ...{ settlement: 10_000, name: 'Ohri', language: 'tr', kind: 'foreign', source: 'wikidata' },
+};
+
 /** The rest of a row of which only the first values matter. */
 const NOTHING = ', NULL, NULL, NULL, NULL';
 
@@ -43,25 +65,46 @@ const listOf = (...settlements: Settlement[]): Catalogue => ({
   settlements,
 });
 
-describe('the list that comes with the site', () => {
-  it('is sound and has every settlement of the official register', async () => {
-    const list = await readPlaces();
-    expect(faultsOf(list)).toEqual([]);
+const abroadOf = (...settlements: SettlementAbroad[]): CatalogueAbroad => ({
+  validOn: '2026-12-25',
+  lands: [{ id: 'makedoniya', name: 'Македония', nameLatin: 'Macedonia' }],
+  areas: [{ id: 'Q2374389', country: 'MK', land: 'makedoniya', name: 'Охрид', nameLatin: 'Ohrid' }],
+  settlements,
+});
+
+const NOWHERE: CatalogueAbroad = { validOn: '2026-12-25', lands: [], areas: [], settlements: [] };
+
+/** Lists with these places in Bulgaria and with what the test says beside them. */
+const listsOf = (places: Catalogue, more: Partial<ListsOfPlaces> = {}): ListsOfPlaces => ({
+  ...{ places, names: [], abroad: NOWHERE, namesAbroad: [] },
+  ...more,
+});
+
+describe('the lists that come with the site', () => {
+  it('are sound and have every settlement of the official register', async () => {
+    const lists = await readPlaces();
+    expect(faultsOfPlaces(lists)).toEqual([]);
+    const { places: list, abroad } = lists;
     expect(list.regions).toHaveLength(28);
     expect(list.municipalities).toHaveLength(265);
     const existing = list.settlements.filter(({ status }) => status === 'existing');
     expect(existing).toHaveLength(5256);
     expect(existing.every(({ ekatte }) => ekatte !== undefined)).toBe(true);
+    expect(abroad.lands.map(({ name }) => name)).toEqual(Object.keys(KNOWN_ABROAD));
   });
 
-  it('comes into the database once, and the next time changes nothing', async () => {
+  it('come into the database once, and the next time change nothing', async () => {
     const db = await testDatabase();
-    const [list, names] = [await readPlaces(), await readPlaceNames()];
-    expect(faultsOfNames(names, list)).toEqual([]);
-    const { length } = list.settlements;
-    const all = { areas: 293, settlements: length, names: length + names.length };
-    expect(await bringPlaces(db, list, names)).toEqual(all);
-    expect(await bringPlaces(db, list, names)).toEqual({ areas: 0, settlements: 0, names: 0 });
+    const lists = await readPlaces();
+    const { places, names, abroad, namesAbroad } = lists;
+    const settlements = places.settlements.length + abroad.settlements.length;
+    const all = {
+      areas: 293 + abroad.lands.length + abroad.areas.length,
+      settlements,
+      names: settlements + names.length + namesAbroad.length,
+    };
+    expect(await bringPlaces(db, lists)).toEqual(all);
+    expect(await bringPlaces(db, lists)).toEqual({ areas: 0, settlements: 0, names: 0 });
 
     // One region, one municipality and one place on the map for everyone, as a visitor sees them.
     const { rows } = await db.as(
@@ -77,12 +120,12 @@ describe('the list that comes with the site', () => {
   });
 });
 
-describe('a newer list', () => {
-  it('changes only what differs', async () => {
+describe('newer lists', () => {
+  it('change only what differs', async () => {
     const db = await testDatabase();
-    await bringPlaces(db, listOf(TOWN, VILLAGE), []);
+    await bringPlaces(db, listsOf(listOf(TOWN, VILLAGE)));
     const newer = listOf(TOWN, { ...VILLAGE, status: 'merged', mergedInto: 1 });
-    expect(await bringPlaces(db, newer, [])).toEqual({ areas: 0, settlements: 1, names: 0 });
+    expect(await bringPlaces(db, listsOf(newer))).toEqual({ areas: 0, settlements: 1, names: 0 });
     const { rows } = await db.admin.query(
       'SELECT id, status, merged_into FROM settlement ORDER BY id',
     );
@@ -92,38 +135,52 @@ describe('a newer list', () => {
     ]);
   });
 
-  it('leaves the settlements alone that only the database knows', async () => {
+  it('leave the settlements alone that only the database knows', async () => {
     const db = await testDatabase();
     await db.admin.query(
       `INSERT INTO settlement (id, name, name_latin, kind, status)
        VALUES ('9', 'Кривини', 'Krivini', 'hamlet', 'abandoned')`,
     );
-    expect(await bringPlaces(db, listOf(TOWN), [])).toEqual({ areas: 2, settlements: 1, names: 1 });
+    const brought = await bringPlaces(db, listsOf(listOf(TOWN)));
+    expect(brought).toEqual({ areas: 2, settlements: 1, names: 1 });
     expect((await db.admin.query('SELECT FROM settlement')).rowCount).toBe(2);
   });
 
   it.each([
-    ['has lost a settlement', listOf(TOWN)],
-    ['has given its id to another', listOf(TOWN, { ...VILLAGE, ekatte: '00014' })],
-  ])('is refused if it %s', async (_, list) => {
+    ['one has lost a settlement', listOf(TOWN)],
+    ['one has given an id to another', listOf(TOWN, { ...VILLAGE, ekatte: '00014' })],
+  ])('are refused if %s', async (_, list) => {
     const db = await testDatabase();
-    await bringPlaces(db, listOf(TOWN, VILLAGE), []);
-    await expect(bringPlaces(db, list, [])).rejects.toThrow('changed their id: 2 Каменар');
+    await bringPlaces(db, listsOf(listOf(TOWN, VILLAGE)));
+    await expect(bringPlaces(db, listsOf(list))).rejects.toThrow('changed their id: 2 Каменар');
   });
 
-  it('is refused with all its faults', async () => {
+  it('are refused if a place abroad is lost', async () => {
     const db = await testDatabase();
-    const list = listOf({ ...TOWN, name: 'Pomorie' }, { ...VILLAGE, latitude: 0 });
-    await expect(bringPlaces(db, list, [{ ...FORMER, settlement: 3 }])).rejects.toThrow(
-      /has the name "Pomorie"\.\nSettlement 2 lies outside Bulgaria\.\n.*"Анхиало" of settlement 3/su,
+    const kumanovo = { ...OHRID, id: 10_001, wikidata: 'Q157065', name: 'Куманово' };
+    await bringPlaces(db, listsOf(listOf(TOWN), { abroad: abroadOf(OHRID, kumanovo) }));
+    await expect(
+      bringPlaces(db, listsOf(listOf(TOWN), { abroad: abroadOf(OHRID) })),
+    ).rejects.toThrow('changed their id: 10001 Куманово');
+  });
+
+  it('are refused with all their faults', async () => {
+    const db = await testDatabase();
+    const lists = listsOf(listOf({ ...TOWN, name: 'Pomorie' }, { ...VILLAGE, latitude: 0 }), {
+      names: [{ ...FORMER, settlement: 3 }],
+      abroad: abroadOf({ ...OHRID, id: 3 }),
+      namesAbroad: [OHRI],
+    });
+    await expect(bringPlaces(db, lists)).rejects.toThrow(
+      /has the name "Pomorie"\.\nSettlement 2 lies outside Bulgaria\.\n.*"Анхиало" of settlement 3.*Settlement 3.*"Ohri" of settlement 10000/su,
     );
     expect((await db.admin.query('SELECT FROM settlement')).rowCount).toBe(0);
   });
 
-  it('brings names, changes them and lets them go', async () => {
+  it('bring names, change them and let them go', async () => {
     const db = await testDatabase();
     const bring = async (name: string, ...names: PlaceName[]) =>
-      (await bringPlaces(db, listOf({ ...TOWN, name }), names)).names;
+      (await bringPlaces(db, listsOf(listOf({ ...TOWN, name }), { names }))).names;
     const namesNow = async () => {
       const { rows } = await db.admin.query<{ name: string; kind: string; sound: string }>(
         'SELECT name, kind, until, sound FROM settlement_name ORDER BY kind, name',
@@ -152,7 +209,7 @@ describe('a search', () => {
 
   it('finds the present place of every well-known former name, and says why', async () => {
     const db = await testDatabase();
-    await bringPlaces(db, await readPlaces(), await readPlaceNames());
+    await bringPlaces(db, await readPlaces());
 
     const missed: string[] = [];
     for (const [region, places] of Object.entries(RENAMED)) {
@@ -162,6 +219,17 @@ describe('a search', () => {
           const place = found.find((one) => one.name === name && one.region === region);
           // A few come as another spelling of a former name, or as the Turkish one.
           if (place === undefined || place.because.kind === 'present') missed.push(former);
+        }
+      }
+    }
+    expect(missed).toEqual([]);
+
+    // Beyond the border a place has two names today, ours and the one of its state.
+    for (const [land, places] of Object.entries(KNOWN_ABROAD)) {
+      for (const [name, others] of Object.entries(places)) {
+        for (const other of [name, ...others]) {
+          const found = await find(db, other);
+          if (!found.some((one) => one.name === name && one.region === land)) missed.push(other);
         }
       }
     }
@@ -187,16 +255,36 @@ describe('a search', () => {
     const foreign: PlaceName = {
       ...{ settlement: 1, name: 'Anhialo', language: 'tr', kind: 'foreign', source: 'wikidata' },
     };
-    await bringPlaces(db, listOf(TOWN), [foreign, FORMER]);
+    await bringPlaces(db, listsOf(listOf(TOWN), { names: [foreign, FORMER] }));
     expect(await find(db, 'Анхиало')).toEqual([
       {
-        ...{ id: '1', name: 'Поморие', kind: 'town', status: 'existing' },
-        ...{ municipality: 'Поморие', region: 'Бургас' },
+        ...{ id: '1', name: 'Поморие', nameThere: null, kind: 'town', status: 'existing' },
+        ...{ municipality: 'Поморие', region: 'Бургас', country: 'BG' },
         because: { name: 'Анхиало', language: 'bg', kind: 'former', since: null, until: 1934 },
       },
     ]);
     expect(await find(db, 'Помория')).toEqual([]);
     expect(await find(db, ' - ')).toEqual([]);
+  });
+
+  it('tells of a place abroad what it is called there, and in which land and state it is', async () => {
+    const db = await testDatabase();
+    const there: PlaceName = { ...OHRI, name: 'Охрид', language: 'mk', kind: 'present' };
+    await bringPlaces(
+      db,
+      listsOf(listOf(TOWN), { abroad: abroadOf(OHRID), namesAbroad: [there, OHRI] }),
+    );
+    const ohrid = {
+      ...{ id: '10000', name: 'Охрид', nameThere: 'Охрид', kind: 'town', status: 'existing' },
+      ...{ municipality: 'Охрид', region: 'Македония', country: 'MK' },
+    };
+    const because = { since: null, until: null };
+    expect(await find(db, 'Охрид')).toEqual([
+      { ...ohrid, because: { ...because, name: 'Охрид', language: 'bg', kind: 'present' } },
+    ]);
+    expect(await find(db, 'Ohri')).toEqual([
+      { ...ohrid, because: { ...because, name: 'Ohri', language: 'tr', kind: 'foreign' } },
+    ]);
   });
 
   it('puts the places of today first, and towns before villages', async () => {
@@ -209,11 +297,8 @@ describe('a search', () => {
       ...[named(2, 'village', 'Горица'), named(3, 'town', 'Свети Влас')],
       ...[named(10, 'village', 'Баня'), named(9, 'village', 'Баня'), named(11, 'town', 'Баня')],
     );
-    await bringPlaces(
-      db,
-      list,
-      [2, 3].map((settlement) => ({ ...once, settlement })),
-    );
+    const names = [2, 3].map((settlement) => ({ ...once, settlement }));
+    await bringPlaces(db, listsOf(list, { names }));
     const ids = async (most?: number) => (await find(db, 'Баня', most)).map(({ id }) => id);
     expect(await ids()).toEqual(['11', '9', '10', '3', '2']);
     expect(await ids(2)).toEqual(['11', '9']);
@@ -226,6 +311,9 @@ describe('whatever our code does, the database refuses', () => {
        longitude, merged_into) VALUES (${values})`;
   const area = (values: string) =>
     `INSERT INTO area (id, kind, name, name_latin, slug, part_of) VALUES (${values})`;
+  const areaIn = (country: string, values: string) =>
+    `INSERT INTO area (country, id, kind, name, name_latin, slug, part_of)
+     VALUES (${country}, ${values})`;
   const name = (language: string, sound: string, years: string) =>
     `INSERT INTO settlement_name (settlement, language, name, kind, source, sound, since, until)
      VALUES ('1', '${language}', 'Анхиало', 'former', 'wikidata', '${sound}', ${years})`;
@@ -258,19 +346,38 @@ describe('whatever our code does, the database refuses', () => {
     ['a municipality of nowhere', area(`'VAR01', 'municipality', 'Варна', 'Varna', NULL, NULL`)],
     ['one in the wrong region', area(`'VAR01', 'municipality', 'Варна', 'Varna', NULL, 'BGS'`)],
     ['an address with capitals', area(`'VAR', 'region', 'Варна', 'Varna', 'Varna', NULL`)],
+    ['a land in a state', areaIn(`'RO'`, `'banat', 'land', 'Банат', 'Banat', 'banat', NULL`)],
+    ['a land with two addresses', areaIn('NULL', `'banat', 'land', 'Банат', 'Banat', 'b', NULL`)],
+    ['a region abroad', areaIn(`'RO'`, `'VAR', 'region', 'Варна', 'Varna', 'varna', NULL`)],
+    [
+      'a municipality of nobody',
+      areaIn('NULL', `'Q9', 'municipality', 'Дебър', 'Debar', NULL, 'makedoniya'`),
+    ],
+    [
+      'one abroad in a region of ours',
+      areaIn(`'MK'`, `'Q9', 'municipality', 'Дебър', 'Debar', NULL, 'BGS'`),
+    ],
+    [
+      'one of ours in a land',
+      areaIn(`'BG'`, `'VAR01', 'municipality', 'Варна', 'Varna', NULL, 'makedoniya'`),
+    ],
+    [
+      'a state with a long name',
+      areaIn(`'Macedonia'`, `'Q9', 'municipality', 'Дебър', 'Debar', NULL, 'makedoniya'`),
+    ],
     ['a name in no language', name('Bulgarian', 'anhialo', 'NULL, NULL')],
     ['a sound in Cyrillic', name('bg', 'анхиало', 'NULL, NULL')],
     ['a year before the state', name('bg', 'anhialo', '1396, NULL')],
     ['a name that ended before it began', name('bg', 'anhialo', '1934, 1906')],
   ])('%s', async (_, sql) => {
     const db = await testDatabase();
-    await bringPlaces(db, listOf(TOWN), []);
+    await bringPlaces(db, listsOf(listOf(TOWN), { abroad: abroadOf(OHRID) }));
     await expect(db.admin.query(sql)).rejects.toThrow('check constraint');
   });
 
   it('that a place goes while something points to it', async () => {
     const db = await testDatabase();
-    await bringPlaces(db, listOf(TOWN), []);
+    await bringPlaces(db, listsOf(listOf(TOWN), { abroad: abroadOf(OHRID) }));
     const { id } = newMember();
     await db.admin.query(
       `INSERT INTO member (id, email, language) VALUES ($1, 'a@example.org', 'bg')`,

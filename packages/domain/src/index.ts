@@ -57,6 +57,17 @@ export { familyNameFor, patronymicOf, type Sex } from './names/forms.ts';
 export { isSameName } from './names/same.ts';
 export { bulgarianMobile } from './phone/number.ts';
 export {
+  COUNTRIES_ABROAD,
+  faultsOfAbroad,
+  IDS_ABROAD,
+  namedAbroad,
+  type AreaAbroad,
+  type CatalogueAbroad,
+  type CountryAbroad,
+  type Land,
+  type SettlementAbroad,
+} from './places/abroad.ts';
+export {
   faultsOf,
   regionOf,
   SETTLEMENT_KINDS,
@@ -73,6 +84,7 @@ export {
   isNameIn,
   PLACE_NAME_KINDS,
   PLACE_NAME_SOURCES,
+  type Named,
   type PlaceName,
   type PlaceNameKind,
   type PlaceNameSource,

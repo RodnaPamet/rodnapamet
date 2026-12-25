@@ -1,12 +1,18 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Catalogue, PlaceName } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as Areas from '../src/abroad/areas.ts';
 import type { NamesFile } from '../src/names/file.ts';
 import { folderOf, newFolder, smallWorld } from './world.ts';
 
 // What we chose is about towns that the small world does not have.
 vi.mock('../src/names/ours.ts', () => ({ OURS: { turkish: {}, mistakes: {} } }));
+// Two areas instead of all 231, so that a test can answer all questions.
+vi.mock('../src/abroad/areas.ts', async (importOriginal) => {
+  const { LANDS, readAreas } = await importOriginal<typeof Areas>();
+  return { LANDS, AREAS: readAreas('GR makedoniya\nQ3556641 Костур\nQ210221 Лерин') };
+});
 
 let home: string;
 let file: string;
@@ -26,6 +32,7 @@ const COMMANDS = {
   cli: () => import('../src/cli.ts'),
   'app-list-cli': () => import('../src/app-list-cli.ts'),
   'names-cli': () => import('../src/names-cli.ts'),
+  'abroad-cli': () => import('../src/abroad-cli.ts'),
 };
 
 async function run(command: keyof typeof COMMANDS, ...args: string[]) {
@@ -147,6 +154,11 @@ describe('the command that imports the names', () => {
     await expect(run('names-cli', namesOf(), '--write')).rejects.toThrow(SyntaxError);
   });
 
+  it('stops, if there are no places yet', async () => {
+    rmSync(file);
+    await expect(run('names-cli', namesOf())).rejects.toThrow('There is no list of places yet.');
+  });
+
   it('stops, if a name cannot be right', async () => {
     const folder = namesOf({ since: '1950-01-01T00:00:00Z', until: '1934-08-14T00:00:00Z' });
     await expect(run('names-cli', folder)).rejects.toThrow('The names are not right:\n');
@@ -158,4 +170,76 @@ describe('the command that imports the names', () => {
       err: 'Usage: pnpm place-names <folder with the lists of names> [--write]',
     });
   });
+});
+
+describe('the command that imports the places abroad', () => {
+  const wd = (id: string) => `http://www.wikidata.org/entity/${id}`;
+  const readData = (name: string) =>
+    JSON.parse(readFileSync(path.join(home, 'packages/db/data', name), 'utf8')) as unknown;
+
+  /** A folder with the questions, and what Wikidata would say to them. */
+  async function answered({ latitude = 40.56 } = {}): Promise<string> {
+    const folder = newFolder();
+    mkdirSync(folder, { recursive: true });
+    expect((await run('abroad-cli', '--ask', folder)).out).toBe(
+      `2 questions are in ${folder}. docs/places.md says how to send them.`,
+    );
+    const write = (name: string, ...lines: readonly (readonly string[])[]) => {
+      const text = lines.map((cells) => `${cells.join(',')}\n`).join('');
+      writeFileSync(path.join(folder, `${name}.csv`), text);
+    };
+    write(
+      'places-GR-1',
+      ['place', 'unit', 'title', 'kind', 'point'],
+      [wd('Q1'), wd('Q3556641'), 'Загоричани', wd('Q532'), `Point(21.44 ${latitude})`],
+    );
+    write(
+      'names-GR-1',
+      ['place', 'name', 'language', 'from', 'since', 'until'],
+      [wd('Q1'), 'Βασιλειάδα', 'el', 'label', '', ''],
+    );
+    return folder;
+  }
+
+  it('asks, shows what is new, and writes both lists', async () => {
+    const folder = await answered();
+    const shown = await run('abroad-cli', folder);
+    expect(shown.out).toContain('Settlements: 1 (1 new, 0 changed, 0 gone)');
+    expect(shown.out).toContain('Nothing is written. Add --write');
+    expect(() => readData('places-abroad.json')).toThrow('ENOENT');
+
+    expect((await run('abroad-cli', folder, '--write')).out).toContain(
+      'Written to packages/db/data/places-abroad.json and packages/db/data/place-names-abroad.json.',
+    );
+    expect(readData('places-abroad.json')).toMatchObject({
+      areas: [{ id: 'Q3556641' }],
+      settlements: [{ id: 10_000, name: 'Загоричани' }],
+    });
+    expect(readData('place-names-abroad.json')).toMatchObject({
+      sources: [
+        'Wikidata, www.wikidata.org, CC0 1.0; chosen and compared by us',
+        'GeoNames, www.geonames.org, CC BY 4.0; for one name',
+      ],
+      names: [{ settlement: 10_000, name: 'Βασιλειάδα', language: 'el', kind: 'present' }],
+    });
+    expect((await run('abroad-cli', folder)).out).toContain('(0 new, 0 changed, 0 gone)\nBy land');
+  });
+
+  it('stops, if a place cannot be right', async () => {
+    const folder = await answered({ latitude: 60 });
+    await expect(run('abroad-cli', folder, '--write')).rejects.toThrow(
+      'The list is not right:\nSettlement 10000 lies too far away.',
+    );
+    expect(() => readData('places-abroad.json')).toThrow('ENOENT');
+  });
+
+  it.each([[[]], [['one', 'two']], [['one', '--ask', '--write']], [['one', '--all']]])(
+    'says how to use it, if called with %j',
+    async (args) => {
+      expect(await run('abroad-cli', ...args)).toMatchObject({
+        code: 2,
+        err: 'Usage: pnpm places-abroad <folder with the answers of Wikidata> [--ask | --write]',
+      });
+    },
+  );
 });

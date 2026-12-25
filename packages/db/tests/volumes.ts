@@ -177,7 +177,7 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
   },
   area: {
     rows: 1000,
-    why: 'Beside the 293 of today: ten regions with municipalities, as many as former times had.',
+    why: 'Beside the 531 that come with the site: ten regions with municipalities, as many as former times had.',
     sql: `INSERT INTO area (id, kind, name, name_latin, slug, part_of)
       SELECT code || number, CASE WHEN number = '' THEN 'region' ELSE 'municipality' END::area_kind,
         'Измислено', 'Izmisleno', CASE WHEN number = '' THEN 'izmisleno-' || lower(code) END,
@@ -188,7 +188,7 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
   },
   settlement: {
     rows: 5000,
-    why: 'Beside the 5,257 that come with the site: quarters, huts and places that are gone.',
+    why: 'Beside the 10,330 that come with the site: quarters, huts and places that are gone.',
     sql: `INSERT INTO settlement (id, name, name_latin, kind, status, municipality)
       SELECT 100000 + n, 'Измислено', 'Izmisleno', 'huts', 'abandoned',
         (SELECT id FROM area WHERE id = 'ZZA' || lpad((1 + n % 99)::text, 2, '0'))
@@ -196,7 +196,7 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
   },
   settlement_name: {
     rows: 10_000,
-    why: 'Beside the 12,000 that come with the site: two for each place that is not in the list.',
+    why: 'Beside the 26,000 that come with the site: two for each place that is not in the list.',
     sql: `INSERT INTO settlement_name (settlement, language, name, kind, source, sound)
       SELECT (100001 + (n - 1) / 2)::text, 'bg', 'Измислено' || repeat(' старо', n % 2),
         (ARRAY['present', 'former'])[1 + n % 2]::place_name_kind, 'wikidata',

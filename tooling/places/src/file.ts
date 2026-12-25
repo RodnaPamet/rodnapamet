@@ -1,15 +1,14 @@
 import type { Catalogue } from '@rodnapamet/domain';
+import { inLines } from './lists.ts';
 
-/** The text of the catalogue file: one place on each line, so that a change is a readable one. */
+/** The text of the file with the places of Bulgaria. */
 export function textOf({ validOn, regions, municipalities, settlements }: Catalogue): string {
-  const list = (name: string, items: readonly object[]) =>
-    `  ${JSON.stringify(name)}: [\n${items.map((item) => `    ${JSON.stringify(item)}`).join(',\n')}\n  ]`;
   return `{\n${[
     `  "source": ${JSON.stringify(SOURCE)}`,
     `  "validOn": ${JSON.stringify(validOn)}`,
-    list('regions', regions),
-    list('municipalities', municipalities),
-    list('settlements', settlements),
+    inLines('regions', regions),
+    inLines('municipalities', municipalities),
+    inLines('settlements', settlements),
   ].join(',\n')}\n}\n`;
 }
 

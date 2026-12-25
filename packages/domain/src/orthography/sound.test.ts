@@ -80,6 +80,34 @@ describe('soundOf', () => {
     expect(soundOf(romanian, 'ro')).toBe(soundOf(bulgarian, 'bg'));
   });
 
+  it.each([
+    ['mk', 'Битола', 'Битола'],
+    ['mk', 'Љубојно', 'Любойно'],
+    ['mk', 'Ѓавато', 'Гявато'],
+    ['mk', 'Џумајлија', 'Джумайлия'],
+    ['mk', 'Ќоселија', 'Кьоселия'],
+    ['mk', 'Ѕвегор', 'Дзвегор'],
+    ['mk', 'Њивица', 'Нивица'],
+    ['mk', '’Ржаничино', 'Ържаничино'],
+    ['mk', "С'лп", 'Сълп'],
+    ['sr', 'Димитровград', 'Димитровград'],
+    ['sr', 'Јелашница', 'Йелашница'],
+    ['sr', 'Ђурић', 'Джурич'],
+    ['uk', 'Болград', 'Болград'],
+    ['uk', 'Нові Трояни', 'Нови Трояни'],
+    ['uk', 'Їжаківка', 'Ижакивка'],
+    ['uk', 'Ґалєвоград', 'Галевоград'],
+    ['uk', 'Тополь', 'Топол'],
+    ['sq', 'Pustec', 'Пустец'],
+    ['sq', 'Çerjan', 'Черян'],
+    ['sq', 'Gjoricë', 'Гьориц'],
+    ['sq', 'Kukës', 'Кукъс'],
+    ['sq', 'Xhepë', 'Джеп'],
+    ['sq', 'Qytezë', 'Кютез'],
+  ] as const)('in the language "%s" %s sounds like %s', (language, name, bulgarian) => {
+    expect(soundOf(name, language)).toBe(soundOf(bulgarian, 'bg'));
+  });
+
   it('is the same for a Bulgarian name and for its official Latin spelling', async () => {
     const name = fc
       .array(fc.constantFrom(...'абвгдежзийклмнопрстуфхцчшщъьюя'), { minLength: 1, maxLength: 12 })
@@ -93,9 +121,15 @@ describe('soundOf', () => {
 });
 
 describe('soundsOf', () => {
-  it('reads Cyrillic and Greek letters in one way', () => {
+  it('reads Greek letters in one way, and most Cyrillic names as well', () => {
     expect(soundsOf('Ески Джумая')).toEqual(['eskidzhumaia']);
+    expect(soundsOf('Мъгленъ')).toEqual(['maglen']);
     expect(soundsOf('Στενήμαχος')).toEqual(['stenimahos']);
+  });
+
+  it('reads Cyrillic letters that Bulgarian does not have', () => {
+    expect(soundsOf('Љубојно')).toContain(soundOf('Любойно', 'bg'));
+    expect(soundsOf('Нові Трояни')).toContain(soundOf('Нови Трояни', 'bg'));
   });
 
   it('reads Latin letters in every language that has them', () => {

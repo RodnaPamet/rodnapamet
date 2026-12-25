@@ -865,16 +865,18 @@ enum Language {
   @@map("language")
 }
 
-/// A region or a municipality of today, by the code that the state gave it.
+/// A region or a municipality of today by the code of its state, or a land that borders divide.
 model Area {
   id        String   @id
   kind      AreaKind
   name      String
   nameLatin String   @map("name_latin")
-  /// Only a region has one: its name in the address of its page.
+  /// Only a region or a land has one: its name in the address of its page.
   slug      String?  @unique
-  /// The region of a municipality.
+  /// The region of a municipality, or the land of one abroad.
   partOf    String?  @map("part_of")
+  /// Two letters, such as BG. A land has none, because the borders of today can divide it.
+  country   String?  @default("BG")
 
   whole       Area?        @relation("AreaParts", fields: [partOf], references: [id], onDelete: Restrict)
   parts       Area[]       @relation("AreaParts")
@@ -953,6 +955,7 @@ enum PlaceNameSource {
 enum AreaKind {
   region
   municipality
+  land
 
   @@map("area_kind")
 }

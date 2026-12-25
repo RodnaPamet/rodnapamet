@@ -77,6 +77,12 @@ describe('faultsOfNames', () => {
     expect(faultsWith({ kind }, TURKISH)).toEqual(['"Yukarı Cuma" of settlement 7 is foreign.']);
   });
 
+  it('has the present name of a place in Bulgaria from the register', () => {
+    expect(faultsWith({ kind: 'present' })).toEqual([
+      '"Горна Джумая" of settlement 7 is not what the state writes.',
+    ]);
+  });
+
   it('allows the present name in the letters of another language', () => {
     expect(faultsWith({ name: 'Благоевград', language: 'el' })).not.toContain(
       '"Благоевград" of settlement 7 is the present name.',
@@ -102,6 +108,13 @@ describe('isNameIn', () => {
     ['tr', 'Çırpan'],
     ['el', 'Φιλιππούπολη'],
     ['ro', 'Șumla'],
+    ['mk', 'Ѓавато'],
+    ['mk', '’Рлевци'],
+    ['mk', 'Б’с'],
+    ['sr', 'Горња Невља'],
+    ['uk', 'Нові Трояни'],
+    ['uk', 'Дем’янівка'],
+    ['sq', 'Çerjan'],
   ] as const)('knows the letters of %s: %s', (language, name) => {
     expect(isNameIn(language, name)).toBe(true);
   });
@@ -118,6 +131,11 @@ describe('isNameIn', () => {
     ['tr', 'Șumla'],
     ['el', 'Plovdiv'],
     ['ro', 'Şumnu'],
+    ['mk', 'Гявато'],
+    ['mk', 'Звойница'],
+    ['sr', 'Ѓавато'],
+    ['uk', 'Кърнички'],
+    ['sq', 'Šar'],
     ['bg', ''],
   ] as const)('refuses in %s: "%s"', (language, name) => {
     expect(isNameIn(language, name)).toBe(false);

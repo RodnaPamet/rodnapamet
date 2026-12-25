@@ -351,7 +351,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   },
   area: {
     personal: false,
-    why: 'The regions and municipalities of the state, which everybody may read.',
+    why: 'Regions, municipalities and the lands abroad, which everybody may read.',
   },
   settlement: {
     personal: false,

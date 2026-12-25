@@ -30,8 +30,8 @@ under a reservoir.
   like a change of the code. `packages/db/scripts/set-up.ts` brings it into the database before each new version.
   It writes only what differs, and refuses a list that has lost a settlement or changed its number.
 - **Places that only we know live only in the database.** Quarters, huts and vanished villages will come from
-  members and stewards (step 4.6). They have no EKATTE code and get numbers from 10,000 on, which the file
-  may not use, so a new village of the state never takes the number of one of theirs.
+  members and stewards (step 4.6). They have no EKATTE code and get numbers from 30,000 on
+  (10,000 until [ADR 0026](0026-places-abroad.md)), which the file may not use, so a new village of the state never takes the number of one of theirs.
 - **Regions and municipalities keep the codes of the state** (`GAB`, `GAB05`), because those are stable and the
   region is part of the code of its municipality.
 - **Whoever visits the site may read the list.** It says nothing about people. The test that shuts every table

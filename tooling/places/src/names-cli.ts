@@ -1,14 +1,11 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { faultsOfNames } from '@rodnapamet/domain';
 import path from 'node:path';
-import { faultsOfNames, type Catalogue } from '@rodnapamet/domain';
-import { changesIn, textOfNames, type NamesFile } from './names/file.ts';
+import { keep, readList } from './lists.ts';
+import { changesIn, SOURCES, textOfNames } from './names/file.ts';
 import { readGeoNames } from './names/geonames.ts';
 import { makeNames } from './names/make.ts';
 import { OURS } from './names/ours.ts';
 import { readWikidata } from './names/wikidata.ts';
-
-const PLACES = 'packages/db/data/places.json';
-const FILE = 'packages/db/data/place-names.json';
 
 const args = process.argv.slice(2);
 const isWriting = args.includes('--write');
@@ -18,8 +15,8 @@ if (folder === undefined || others.length > 0) {
   console.error('Usage: pnpm place-names <folder with the lists of names> [--write]');
   process.exitCode = 2;
 } else {
-  const file = path.join(process.cwd(), FILE);
-  const catalogue = JSON.parse(readFileSync(path.join(process.cwd(), PLACES), 'utf8')) as Catalogue;
+  const catalogue = readList('places');
+  if (!catalogue) throw new Error('There is no list of places yet. Make it with "pnpm places".');
   const names = makeNames(catalogue, {
     geo: readGeoNames(path.join(folder, 'geonames')),
     ...readWikidata(path.join(folder, 'wikidata')),
@@ -27,21 +24,7 @@ if (folder === undefined || others.length > 0) {
   });
   const faults = faultsOfNames(names, catalogue);
   if (faults.length > 0) throw new Error(`The names are not right:\n${faults.join('\n')}`);
-  console.log(changesIn(readBefore(file), names));
-  if (isWriting) {
-    writeFileSync(file, textOfNames(names));
-    console.log(`\nWritten to ${FILE}.`);
-  } else {
-    console.log(`\nNothing is written. Add --write to change ${FILE}.`);
-  }
-}
-
-/** The first time there is no list. */
-function readBefore(file: string): NamesFile['names'] {
-  try {
-    return (JSON.parse(readFileSync(file, 'utf8')) as NamesFile).names;
-  } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return [];
-    throw error;
-  }
+  console.log(changesIn(readList('names')?.names ?? [], names));
+  const sources = [SOURCES.geonames, SOURCES.wikidata];
+  console.log(keep(isWriting, { names: textOfNames({ sources, names }) }));
 }

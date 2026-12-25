@@ -19,3 +19,14 @@ export function repeated<Item>(
     return [];
   });
 }
+
+// One alphabet each, because a Latin "o" in a Bulgarian name looks right and is never found.
+const BULGARIAN_NAME = /^[А-Я][А-Яа-я]*(?:[ -]\(?[А-Яа-я]+\)?)*$/u;
+const LATIN_NAME = /^[A-Z][A-Za-z]*(?:[ -]\(?[A-Za-z]+\)?)*$/u;
+
+export function inBothAlphabets(name: string, nameLatin: string): Check[] {
+  return [
+    [BULGARIAN_NAME.test(name), `has the name "${name}"`],
+    [LATIN_NAME.test(nameLatin), `has the Latin name "${nameLatin}"`],
+  ];
+}
