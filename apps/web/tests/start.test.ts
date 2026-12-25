@@ -1,5 +1,5 @@
 import { SERVER_SETTINGS } from '@rodnapamet/core/testing';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const onServer = { ...SERVER_SETTINGS, NEXT_RUNTIME: 'nodejs' };
 const { error, warn } = console;
@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 /** What Next.js does when a server starts. Answers what the server says before it ends, if it ends. */
-async function start(environment: Record<string, string>): Promise<string | undefined> {
+async function start(environment: Record<string, string | undefined>): Promise<string | undefined> {
   for (const [name, value] of Object.entries(environment)) vi.stubEnv(name, value);
   const said = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
   const exit = vi.spyOn(process, 'exit').mockImplementation(() => {
@@ -36,6 +36,28 @@ it.each([
   'SITE_URL',
 ])('does not start on a server without %s', async (name) => {
   expect(await start({ ...onServer, [name]: '' })).toContain(`  ${name} is missing.\n`);
+});
+
+describe('the place where files arrive', () => {
+  const UPLOADS = 'https://files.invalid eu arriving id secret';
+  const PLACE = 'https://files.invalid/arriving/';
+
+  it.each([
+    ['is the one that the pages were built with', { UPLOADS, NEXT_PUBLIC_UPLOADS_URL: PLACE }],
+    ['is known to the server alone', { UPLOADS }],
+    ['is known to the pages alone', { UPLOADS: undefined, NEXT_PUBLIC_UPLOADS_URL: PLACE }],
+  ])('may be one that %s', async (_, places) => {
+    expect(await start({ ...onServer, ...places })).toBeUndefined();
+  });
+
+  it.each(['https://files.invalid/', 'https://files.invalid/arriving', 'https://other.invalid/'])(
+    'is not another one than the pages know, like %s',
+    async (place) => {
+      expect(await start({ ...onServer, UPLOADS, NEXT_PUBLIC_UPLOADS_URL: place })).toContain(
+        '  UPLOADS is not the place in NEXT_PUBLIC_UPLOADS_URL.\n',
+      );
+    },
+  );
 });
 
 it('reads nothing where Next.js runs without Node', async () => {

@@ -100,6 +100,15 @@ export {
   visitOf,
 } from './fields.ts';
 export {
+  announceFile,
+  askForAddresses,
+  fileHasArrived,
+  removeFile,
+  type AnnouncedFile,
+  type FileOnItsWay,
+  type PartAddresses,
+} from './archive.ts';
+export {
   decideMissingPlace,
   listMissingPlaces,
   listOwnMissingPlaces,

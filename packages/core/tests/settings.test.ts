@@ -213,14 +213,16 @@ describe('a server', () => {
     const { UPLOADS, ...others } = ALL;
     const [endpoint = '', region, bucket, accessKeyId, secretAccessKey] = UPLOADS.split(' ');
 
-    expect(workerSettings(others).uploads).toBeUndefined();
-    expect(workerSettings(ALL).uploads).toEqual({
-      endpoint,
-      region,
-      bucket,
-      accessKeyId,
-      secretAccessKey,
-    });
+    for (const read of [siteSettings, workerSettings]) {
+      expect(read(others).uploads).toBeUndefined();
+      expect(read(ALL).uploads).toEqual({
+        endpoint,
+        region,
+        bucket,
+        accessKeyId,
+        secretAccessKey,
+      });
+    }
     for (const [bad, problem] of [
       ['', 'is not like "address region bucket key-id secret"'],
       [`${endpoint} eu bucket id`, 'is not like "address region bucket key-id secret"'],

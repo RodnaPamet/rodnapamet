@@ -1,9 +1,11 @@
 import {
   addAuthenticator,
   addPasskey,
+  announceFile,
   answerDataRequest,
   applyForStewardship,
   approveRecovery,
+  askForAddresses,
   askForCode,
   askForContactCode,
   askForNewPassword,
@@ -27,6 +29,7 @@ import {
   endOtherSessions,
   endSession,
   extendDataRequest,
+  fileHasArrived,
   fillInProfile,
   findConsents,
   findMember,
@@ -65,6 +68,7 @@ import {
   openSlip,
   removeAuthenticator,
   removeContact,
+  removeFile,
   removePasskey,
   renewRecoveryCodes,
   reportDeath,
@@ -96,7 +100,7 @@ import {
   type Question,
 } from '@rodnapamet/contracts';
 import { textToAsk } from '@rodnapamet/core/consent/texts';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { Rule, Target, Whose } from './crawler.ts';
 import { HOME } from './site.ts';
 
@@ -136,6 +140,8 @@ const target = <C extends Contract>(
 };
 
 /** The id of the row that was planted for them in this table. */
+const digest = (text: string) => createHash('sha256').update(text).digest('hex');
+
 const row = ({ rows }: Whose, table: string): string => {
   const id = rows[table];
   if (id === undefined) throw new Error(`Nothing with an id is planted in ${table}`);
@@ -187,6 +193,12 @@ const LOOKS_AFTER_PLACE = `UPDATE role_grant SET role = 'steward', settlement = 
 /** Nobody gives the same consent twice, so the planted one is taken back. */
 const NO_CONSENT = `INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
   SELECT id, now(), 'account' FROM consent WHERE member_id = $1`;
+
+/** The planted item, as it was before it was handed to our programs. */
+const UNFINISHED = "UPDATE archive_item SET state = 'draft' WHERE member_id = $1";
+/** Its file, before it was there. */
+const EXPECTED = `UPDATE archive_file SET state = 'awaited', arrived_at = NULL, checked_at = NULL
+  WHERE member_id = $1`;
 
 const LETTER = 'whoever asks gets the same answer, and the owner a letter or a message';
 const CHOSEN = 'the id is random, and only the browser that asked for the code has it';
@@ -260,6 +272,26 @@ export const FIXTURES: readonly Fixture[] = [
     }),
   ),
   target(removePasskey, { does: 'owner' }, (about) => ({ params: { id: row(about, 'passkey') } })),
+  // The very same file as the planted one, so nothing is asked of a storage, which there is not.
+  target(announceFile, { does: 'owner', given: [UNFINISHED] }, (about) => ({
+    params: { id: row(about, 'archive_item') },
+    body: { type: 'image/jpeg', size: 4_000_000, fingerprint: digest('a photograph') },
+  })),
+  target(askForAddresses, { does: 'owner', given: [UNFINISHED, EXPECTED] }, (about) => ({
+    params: { id: row(about, 'archive_file') },
+    body: { parts: [1] },
+  })),
+  target(
+    fileHasArrived,
+    {
+      nobody: 'the planted file is already there, so there is nothing to change',
+      knownBy: 'the id is random, and only the page that announced the file has it',
+    },
+    (about) => ({ params: { id: row(about, 'archive_file') } }),
+  ),
+  target(removeFile, { does: 'owner', given: [UNFINISHED] }, (about) => ({
+    params: { id: row(about, 'archive_file') },
+  })),
   target(
     confirmAuthenticator,
     { nobody: 'only the code of the app confirms it', refusedWith: 400 },

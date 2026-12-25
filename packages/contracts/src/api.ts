@@ -1,4 +1,5 @@
 import * as accounts from './accounts.ts';
+import * as archive from './archive.ts';
 import * as consents from './consents.ts';
 import { sendContactMessage } from './contact.ts';
 import type { Contract } from './contract.ts';
@@ -22,6 +23,7 @@ export const API: readonly Contract[] = [
   getReadiness,
   sendContactMessage,
   ...Object.values(accounts),
+  ...Object.values(archive),
   ...Object.values(consents),
   ...Object.values(dataRequests),
   ...Object.values(ownAccount),

@@ -16,8 +16,10 @@ const pictures: Plugin = {
 
 const shared = sharedTest({
   setupFiles: ['tests/setup.ts'],
-  // Makes the databases that tests of the API run on.
-  globalSetup: [fileURLToPath(import.meta.resolve('@rodnapamet/db/testing/server'))],
+  // Make the databases and the storage that tests of the API run on.
+  globalSetup: ['@rodnapamet/db/testing/server', '@rodnapamet/core/testing/storage'].map((name) =>
+    fileURLToPath(import.meta.resolve(name)),
+  ),
 });
 
 export default defineConfig({

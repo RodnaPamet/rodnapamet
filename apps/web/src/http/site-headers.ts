@@ -1,5 +1,6 @@
 import { MAP_FILES } from '../map-files.ts';
 import { MEDIA_URL } from '../media.ts';
+import { UPLOADS_URL } from '../uploads/address.ts';
 
 /** The tools of "pnpm dev" make scripts from text and write styles into the page. */
 const DEVELOPING = process.env.NODE_ENV === 'development';
@@ -36,7 +37,7 @@ const PAGES = policy({
   // Attributes only. They can not load or run anything.
   'style-src-attr': "'unsafe-inline'",
   'font-src': "'self'",
-  'connect-src': "'self'",
+  'connect-src': UPLOADS_URL ? `'self' ${UPLOADS_URL}` : "'self'",
   'img-src': `'self' ${new URL(MEDIA_URL).origin}`,
   'media-src': `'self' ${new URL(MEDIA_URL).origin}`,
   'base-uri': "'none'",
