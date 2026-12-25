@@ -106,6 +106,9 @@
   },
   "placeMap": {
     "label": "Карта: {title} и селищата там",
+    "open": "Отвори картата",
+    "opening": "Картата се отваря…",
+    "failed": "Картата не се отвори. Всички селища са и в списъците на тази страница.",
     "credits": "Селища и граници: <nsi>НСИ</nsi>, <geonames>GeoNames</geonames> (<licence>CC BY 4.0</licence>) и <wikidata>Уикиданни</wikidata>, с наши промени. Всичко друго: <earth>Natural Earth</earth>."
   },
   "region": {

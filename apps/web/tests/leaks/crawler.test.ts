@@ -149,6 +149,21 @@ describe('Every target', () => {
     expect(problemsOf(PROFILE, [byHer, { ...byAnother, ...one, aboutNobody: other }])).toEqual([]);
   });
 
+  it('may differ by a minute that passed in between, also if it is written in words', () => {
+    const answer = (moment: string) => ({
+      question: 'POST /copy',
+      reply: { status: 200, text: `\n\n{"madeAt":"${moment}"}` },
+    });
+    const pairs = [
+      ['25 декември 2026 г. в 23:59', '26 декември 2026 г. в 0:00'],
+      ['31 December 2026 at 09:59', '1 January 2027 at 10:00'],
+    ] as const;
+    for (const [one, other] of pairs) {
+      const asked = { ...byAnother, ...answer(one), aboutNobody: answer(other) };
+      expect(problemsOf(PROFILE, [byHer, asked])).toEqual([]);
+    }
+  });
+
   it('has to be asked both by those who may and by those who may not', () => {
     expect(problemsOf(PROFILE, [byAnother])).toEqual(['GET /profile: nobody who may was asked']);
     expect(problemsOf(PROFILE, [byHer])).toEqual(['GET /profile: no outsider was asked']);

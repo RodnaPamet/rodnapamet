@@ -1,0 +1,50 @@
+/* The heading and the cross repeat Dialog.module.css: shared rules would become a file of their own,
+   which every page with a small dialog would load as well. */
+.box {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: #14100a;
+  color: var(--rp-colour-white);
+}
+
+.inside {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+}
+
+.inside h2 {
+  margin: 0;
+  padding: 8px 60px;
+  font-family: var(--rp-font-heading);
+  font-size: var(--rp-text-menu);
+  font-weight: 700;
+  color: var(--rp-colour-heading);
+  text-align: center;
+  text-shadow: var(--rp-shadow-heading);
+}
+
+.close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: none;
+  color: var(--rp-colour-heading);
+  cursor: pointer;
+}
+
+.close svg {
+  width: 26px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 3;
+}

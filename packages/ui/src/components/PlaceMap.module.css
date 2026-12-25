@@ -3,13 +3,36 @@
 }
 
 .still {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 2px solid var(--rp-colour-gold);
+  background: none;
+  box-shadow: var(--rp-shadow-film);
+  font: inherit;
+}
+
+.still:enabled {
+  cursor: zoom-in;
+}
+
+.still img {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  border: 2px solid var(--rp-colour-gold);
-  box-shadow: var(--rp-shadow-film);
+}
+
+.still span {
+  position: absolute;
+  /* In the corner, because the button that scrolls the page stands in the middle. */
+  inset: auto 10px 10px auto;
+  padding: 10px 24px;
+  border-radius: 28px;
+  background: var(--rp-colour-paper-light);
+  color: var(--rp-colour-link-on-pill);
 }
 
 /* Not slanted like other captions: pages with a map have no other use for that font. */
@@ -19,7 +42,7 @@
 
 @media (width < 560px) {
   /* The sides are cut off. tooling/places keeps what matters away from them. */
-  .still {
+  .still img {
     aspect-ratio: 1;
   }
 }

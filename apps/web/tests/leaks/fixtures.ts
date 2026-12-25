@@ -41,6 +41,7 @@ import {
   listActs,
   listConsents,
   listDataRequests,
+  listPlacePoints,
   listRecoveries,
   listSessions,
   objectToRecovery,
@@ -319,6 +320,11 @@ export const FIXTURES: readonly Fixture[] = [
   ),
 
   // What anybody may ask without an account. It must not tell who has one.
+  target(
+    listPlacePoints,
+    { nobody: 'the map of all places, which says nothing about people' },
+    () => ({ query: { language: 'bg' } }),
+  ),
   target(getHealth, { nobody: 'says only that the site works' }),
   target(getReadiness, { nobody: 'says only what the site can reach' }),
   target(sendContactMessage, { nobody: 'takes a letter to us' }, (_about, { name, email }) => ({

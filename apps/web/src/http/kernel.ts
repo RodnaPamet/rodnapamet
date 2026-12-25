@@ -64,6 +64,11 @@ export interface Declaration<C extends Contract, V extends Viewer> {
    * Idempotency-Key, because that would write the secret down.
    */
   readonly isSecret?: true;
+  /**
+   * For so many seconds a browser need not ask again. Only for what is the same for everybody and
+   * may be a little old. Every other answer is kept nowhere.
+   */
+  readonly keepFor?: number;
   readonly handler: (question: Asked<C, V>) => Promise<Answer<C>> | Answer<C>;
   /** Largest body that is read. 100 KB if left out. Files do not come this way. */
   readonly maxBytes?: number;
@@ -139,10 +144,11 @@ export function createKernel(ports: Ports) {
         ...(broken !== undefined && { broken: whereItBroke(broken) }),
       });
       const wait = refusal?.details.retryAfter;
+      const keepFor = refusal ? undefined : declaration.keepFor;
       const response = Response.json(outcome.body, {
         status: outcome.status,
         headers: {
-          'cache-control': 'no-store',
+          'cache-control': keepFor ? `private, max-age=${keepFor}` : 'no-store',
           'server-timing': `total;dur=${milliseconds}`,
           'x-request-id': requestId,
           ...(wait !== undefined && { 'retry-after': `${wait}` }),

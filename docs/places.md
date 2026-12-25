@@ -131,7 +131,10 @@ after the list or the borders have changed:
    them. Look at a few of the pictures before you open a pull request.
 
 Whoever shows the map names НСИ, GeoNames with a link and its licence, and says that we changed them. The site does
-so below each picture (`apps/web/src/places/MapOfWhole.tsx`).
+so below each picture and below the large map (`apps/web/src/places/MapOfWhole.tsx`).
+
+The large map opens from the picture and gets its places from `GET /api/v1/place-points`:
+[ADR 0029](adr/0029-the-large-map.md). A browser may keep that answer for an hour more.
 
 ## Where visitors see it
 

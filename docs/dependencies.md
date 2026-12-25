@@ -4,24 +4,25 @@ Every package that we take from others is a door into our site, so each needs a 
 here why we do not do the work ourselves; `dependencies.test.ts` compares this list with every `package.json`.
 Which versions we use and when we move to newer ones is in [ADR 0002](adr/0002-pinned-versions.md).
 
-| Package                         | Where                                 | Why                                                                                               |
-| ------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `next`                          | `apps/web`                            | The site itself: addresses, pages that arrive ready to read, and the API                          |
-| `next-intl`                     | `apps/web`                            | Every page and address in Bulgarian and English, and plurals that are right in both               |
-| `react`                         | `apps/web`                            | Pages are built from its components, and the app will be too                                      |
-| `react-dom`                     | `apps/web`                            | Turns these components into HTML                                                                  |
-| `zod`                           | `packages/contracts`, `packages/core` | Checks everything that comes from outside, and gives the same shape to TypeScript and OpenAPI     |
-| `@aws-sdk/client-s3`            | `packages/core`                       | Stores pictures and sound. All companies we may move to understand this way of storing            |
-| `bcrypt`                        | `packages/core`                       | Checks passwords from the site before this one, which Node cannot do. New ones are Argon2id       |
-| `jose`                          | `packages/core`                       | Checks the signatures of Google and Apple when somebody signs in with them                        |
-| `nodemailer`                    | `packages/core`                       | Sends letters over SMTP, so that we can change the company that delivers them                     |
-| `uqr`                           | `packages/core`                       | Draws the QR code for the app that gives the second step. A stranger's server must never see it   |
-| `prisma`                        | `packages/db`                         | Brings the database to its newest shape, here and on the server                                   |
-| `@prisma/client`                | `packages/db`                         | Asks the database, and TypeScript knows the shape of each answer                                  |
-| `@prisma/adapter-pg`            | `packages/db`                         | Connects the two above and below                                                                  |
-| `pg`                            | `packages/db`                         | Speaks with PostgreSQL. Used alone where the roles of the database are made, before Prisma may in |
-| `@fontsource-variable/alegreya` | `packages/ui`                         | The font of the texts, from our own server, so that no other company learns who reads             |
-| `@fontsource/ponomar`           | `packages/ui`                         | The font of the old letters, for the same reason                                                  |
+| Package                         | Where                                 | Why                                                                                                    |
+| ------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `next`                          | `apps/web`                            | The site itself: addresses, pages that arrive ready to read, and the API                               |
+| `next-intl`                     | `apps/web`                            | Every page and address in Bulgarian and English, and plurals that are right in both                    |
+| `react`                         | `apps/web`                            | Pages are built from its components, and the app will be too                                           |
+| `react-dom`                     | `apps/web`                            | Turns these components into HTML                                                                       |
+| `zod`                           | `packages/contracts`, `packages/core` | Checks everything that comes from outside, and gives the same shape to TypeScript and OpenAPI          |
+| `@aws-sdk/client-s3`            | `packages/core`                       | Stores pictures and sound. All companies we may move to understand this way of storing                 |
+| `bcrypt`                        | `packages/core`                       | Checks passwords from the site before this one, which Node cannot do. New ones are Argon2id            |
+| `jose`                          | `packages/core`                       | Checks the signatures of Google and Apple when somebody signs in with them                             |
+| `nodemailer`                    | `packages/core`                       | Sends letters over SMTP, so that we can change the company that delivers them                          |
+| `uqr`                           | `packages/core`                       | Draws the QR code for the app that gives the second step. A stranger's server must never see it        |
+| `prisma`                        | `packages/db`                         | Brings the database to its newest shape, here and on the server                                        |
+| `@prisma/client`                | `packages/db`                         | Asks the database, and TypeScript knows the shape of each answer                                       |
+| `@prisma/adapter-pg`            | `packages/db`                         | Connects the two above and below                                                                       |
+| `pg`                            | `packages/db`                         | Speaks with PostgreSQL. Used alone where the roles of the database are made, before Prisma may in      |
+| `maplibre-gl`                   | `packages/ui`                         | Draws the large map from our own files, once somebody opens it ([ADR 0029](adr/0029-the-large-map.md)) |
+| `@fontsource-variable/alegreya` | `packages/ui`                         | The font of the texts, from our own server, so that no other company learns who reads                  |
+| `@fontsource/ponomar`           | `packages/ui`                         | The font of the old letters, for the same reason                                                       |
 
 Our own tools use these. The site does not:
 

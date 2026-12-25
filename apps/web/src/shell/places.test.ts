@@ -8,6 +8,7 @@ import { MISSING_PAGE } from './missing.ts';
 import {
   PATTERNS,
   PLACES,
+  allOf,
   isPage,
   isPattern,
   municipalityAt,
@@ -28,6 +29,8 @@ describe('addresses', () => {
     [VIDIN, 'en', '/en/region/vidin'],
     [KUKUSH, 'bg', '/zemya/makedoniya/kukush'],
     [KUKUSH, 'en', '/en/land/makedoniya/kukush'],
+    [allOf('region'), 'bg', '/oblast'],
+    [allOf('land'), 'en', '/en/land'],
   ] as const)('%j in %s is %s', (place, locale, address) => {
     expect(addressOf(place, locale)).toBe(address);
   });

@@ -22,6 +22,9 @@ pages as a whole:
   page with and without JavaScript.
 - `headers.test.ts` asks every page, every endpoint, and files, old addresses and mistakes of each kind for
   their security headers. It needs no window, so it runs once and not for every browser.
+- `map.test.ts` opens the large map of a page. It asks our own server alone, can be closed with the keyboard, tells
+  about the place that somebody touches, and says so when it does not open. Its budget (`large-map` in
+  `budgets.json`) also limits how often one picture asks the graphics card to draw something.
 - `contact.test.ts` writes to us, once well and once badly.
 - `accounts.test.ts` signs up, signs in and changes the ways to do so, with answers that the test gives in the
   place of the server.

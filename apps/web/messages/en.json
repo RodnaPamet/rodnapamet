@@ -106,6 +106,9 @@
   },
   "placeMap": {
     "label": "Map: {title} and the places there",
+    "open": "Open the map",
+    "opening": "The map is opening…",
+    "failed": "The map did not open. All places are also in the lists on this page.",
     "credits": "Places and borders: <nsi>National Statistical Institute</nsi>, <geonames>GeoNames</geonames> (<licence>CC BY 4.0</licence>) and <wikidata>Wikidata</wikidata>, changed by us. Everything else: <earth>Natural Earth</earth>."
   },
   "region": {

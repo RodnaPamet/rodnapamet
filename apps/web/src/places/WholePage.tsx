@@ -45,7 +45,7 @@ export function WholePage({
   return (
     <Listing
       here={wholePage(whole)}
-      whole={whole}
+      view={{ whole }}
       title={titleOfWhole(t, whole)}
       sections={sections}
     >

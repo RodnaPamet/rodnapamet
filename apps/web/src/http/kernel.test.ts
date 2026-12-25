@@ -122,6 +122,22 @@ describe('a request that is right', () => {
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
 
+  it('may be kept by the browser if the same goes for everybody, unless it is a refusal', async () => {
+    const route = defineRoute({
+      contract: renameVillage,
+      access: EVERYONE,
+      rateLimit: perHour(5),
+      keepFor: 600,
+      handler: ({ body }) => ({ id: 1, name: body.name }),
+    });
+    const kept = async (name: string) => {
+      const { response } = await send(route, { body: { name } });
+      return [response.status, response.headers.get('cache-control')];
+    };
+    expect(await kept('Бов')).toEqual([200, 'private, max-age=600']);
+    expect(await kept('')).toEqual([400, 'no-store']);
+  });
+
   it('gets only what the contract names, with its status', async () => {
     const route = defineRoute({
       contract: { ...renameVillage, status: 201 },

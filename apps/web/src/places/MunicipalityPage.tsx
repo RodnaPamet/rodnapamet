@@ -48,7 +48,7 @@ export function MunicipalityPage({
   return (
     <Listing
       here={municipalityPage({ whole, slug })}
-      whole={whole}
+      view={{ whole, municipality: slug }}
       title={t('municipality.title', { country, name: nameIn(locale, municipality) })}
       sections={sections}
     >

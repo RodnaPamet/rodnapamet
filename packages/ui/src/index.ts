@@ -16,6 +16,7 @@ export { Frame, Cards, Card } from './components/Cards.tsx';
 export { Choices } from './components/Choices.tsx';
 export { BirthdayField, birthdayIn } from './components/BirthdayField.tsx';
 export { Dialog } from './components/Dialog.tsx';
+export { FullScreen } from './components/FullScreen.tsx';
 export { FamilyTree } from './components/FamilyTree.tsx';
 export { Footer } from './components/Footer.tsx';
 export {
@@ -34,6 +35,9 @@ export { Rows, Table, Pager, type Row } from './components/Lists.tsx';
 export { Parchment, Lead } from './components/Parchment.tsx';
 export { PhotoSection } from './components/PhotoSection.tsx';
 export { LargeTextSwitch, ToolLink } from './components/ReadingTools.tsx';
+export { LargeMap, type LargeMapWords } from './components/LargeMap.tsx';
+export type { MapContent } from './map/draw.ts';
+export type { MapPlace } from './map/style.ts';
 export { Names, type NameInList } from './components/Names.tsx';
 export { PlaceMap } from './components/PlaceMap.tsx';
 export { RegionMap, type RegionLink } from './components/RegionMap.tsx';

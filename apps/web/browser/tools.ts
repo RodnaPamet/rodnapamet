@@ -1,7 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type ConsoleMessage, type Page, type Request } from '@playwright/test';
+import {
+  expect,
+  type ConsoleMessage,
+  type Locator,
+  type Page,
+  type Request,
+} from '@playwright/test';
 import budgets from '../../../budgets.json' with { type: 'json' };
-import { area, open, type PageType } from './site.ts';
+import { area, open } from './site.ts';
 
 const PLAIN = [
   [/\/red-[^/]+\.webp$/u, '#cf2411'],
@@ -77,16 +83,19 @@ type Sizes = Readonly<Record<string, number>>;
  */
 export function countDownloads(page: Page): () => Promise<Sizes> {
   const downloads: Promise<{ kind: string; size: number }>[] = [];
-  page.on('requestfinished', (request) => {
+  const count = (request: Request) => {
     if (request.url().includes('/_next/image?')) return;
     downloads.push(
       request
         .sizes()
         .then(({ responseBodySize: size }) => ({ kind: request.resourceType(), size })),
     );
-  });
+  };
+  page.on('requestfinished', count);
   return async () => {
     await page.waitForLoadState('networkidle');
+    // The size of a later one would still be asked for when the test closes the page, and fail it.
+    page.off('requestfinished', count);
     const total: Record<string, number> = {};
     for (const { kind, size } of await Promise.all(downloads)) {
       total[kind] = (total[kind] ?? 0) + size / 1000;
@@ -95,8 +104,35 @@ export function countDownloads(page: Page): () => Promise<Sizes> {
   };
 }
 
-/** Compares downloads with the budget of their type of page (rule R9). */
-export function overBudget(type: PageType, downloads: Sizes): string[] {
+/** The page with the most places, and so with the heaviest map. */
+export const FULLEST_MAP = '/zemya/makedoniya';
+
+/** Opens the large map of the page and waits until it is drawn. */
+export async function openMap(page: Page): Promise<Locator> {
+  await page.getByRole('button', { name: 'Отвори картата' }).click();
+  await expect(page.getByRole('button', { name: 'По-близо' })).toBeEnabled();
+  return page.getByRole('dialog');
+}
+
+/** Call the answer to wait until every request is answered and none follows. */
+export function atRest(page: Page): () => Promise<void> {
+  const waiting = new Set<Request>();
+  let since = Date.now();
+  const end = (request: Request) => {
+    waiting.delete(request);
+    since = Date.now();
+  };
+  page.on('request', (request) => waiting.add(request));
+  page.on('requestfinished', end);
+  page.on('requestfailed', end);
+  return () => expect.poll(() => waiting.size === 0 && Date.now() - since > 300).toBe(true);
+}
+
+/** How often one picture of the map asks the graphics card to draw something. */
+const DRAWINGS = 'drawings';
+
+/** Compares downloads with the budget of their type of page, or of the large map (rule R9). */
+export function overBudget(type: keyof typeof budgets, downloads: Sizes): string[] {
   const budget: Sizes = budgets[type];
   const kinds = new Set([...Object.keys(budget), ...Object.keys(downloads)]);
   return [...kinds].flatMap((kind) => {
@@ -104,7 +140,10 @@ export function overBudget(type: PageType, downloads: Sizes): string[] {
     // A page without styles or scripts has not been measured. It has failed to load.
     if (size === undefined) return [`${kind}: nothing was downloaded`];
     const most = budget[kind] ?? 0;
-    return size > most ? [`${kind}: ${size.toFixed(1)} kB, and ${most} kB is the most`] : [];
+    const unit = kind === DRAWINGS ? '' : ' kB';
+    return size > most
+      ? [`${kind}: ${size.toFixed(1)}${unit}, and ${most}${unit} is the most`]
+      : [];
   });
 }
 

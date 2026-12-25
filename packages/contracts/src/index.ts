@@ -113,6 +113,12 @@ export {
   type PasskeyQuestion,
   type PasskeyWish,
 } from './passkeys.ts';
+export {
+  listPlacePoints,
+  type MunicipalityOnMap,
+  type PlaceOnMap,
+  type PlacesOnMap,
+} from './places.ts';
 export { aboutPerson } from './person.ts';
 export {
   approveRecovery,
