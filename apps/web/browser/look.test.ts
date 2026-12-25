@@ -30,6 +30,10 @@ test('cloth and paper look as they were approved', async ({ page }) => {
   await open(page, PAGES.home.bg);
   const stripe = page.locator('#About');
   await stripe.evaluate((element) => {
+    // The stripe begins on a whole pixel, whatever stands above it. The browser draws the grain of
+    // the paper a little differently in between.
+    const top = element.getBoundingClientRect().top + window.scrollY;
+    document.body.style.paddingTop = `${Math.ceil(top) - top}px`;
     element.scrollIntoView({ block: 'center', behavior: 'instant' });
   });
   const middle = await stripe.boundingBox();
