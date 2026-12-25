@@ -70,6 +70,39 @@ export function toMetres({ latitude, longitude }: Point): [x: number, y: number]
   return [ZONE.east + ZONE.scale * nu * x, ZONE.scale * (M + nu * Math.tan(phi) * y)];
 }
 
+/** The opposite of `toMetres`, by the formulas on page 63. */
+export function toDegrees([x, y]: readonly [x: number, y: number]): Point {
+  const { a, f } = ELLIPSOID;
+  const e2 = f * (2 - f);
+  const second = e2 / (1 - e2);
+  const flat = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+  const mu = y / ZONE.scale / (a * (1 - e2 / 4 - (3 * e2 ** 2) / 64 - (5 * e2 ** 3) / 256));
+  const phi =
+    mu +
+    ((3 * flat) / 2 - (27 * flat ** 3) / 32) * Math.sin(2 * mu) +
+    ((21 * flat ** 2) / 16 - (55 * flat ** 4) / 32) * Math.sin(4 * mu) +
+    ((151 * flat ** 3) / 96) * Math.sin(6 * mu) +
+    ((1097 * flat ** 4) / 512) * Math.sin(8 * mu);
+  const C = second * Math.cos(phi) ** 2;
+  const T = Math.tan(phi) ** 2;
+  const bend = 1 - e2 * Math.sin(phi) ** 2;
+  const nu = a / Math.sqrt(bend);
+  const rho = (a * (1 - e2)) / bend ** 1.5;
+  const D = (x - ZONE.east) / (nu * ZONE.scale);
+  const north =
+    D ** 2 / 2 -
+    ((5 + 3 * T + 10 * C - 4 * C ** 2 - 9 * second) * D ** 4) / 24 +
+    ((61 + 90 * T + 298 * C + 45 * T ** 2 - 252 * second - 3 * C ** 2) * D ** 6) / 720;
+  const east =
+    D -
+    ((1 + 2 * T + C) * D ** 3) / 6 +
+    ((5 - 2 * C + 28 * T - 3 * C ** 2 + 8 * second + 24 * T ** 2) * D ** 5) / 120;
+  return {
+    latitude: ((phi - ((nu * Math.tan(phi)) / rho) * north) * 180) / Math.PI,
+    longitude: ZONE.middle + ((east / Math.cos(phi)) * 180) / Math.PI,
+  };
+}
+
 /** Whether a point lies in an area: from there a line to the east crosses the rings an odd number of times. */
 export function contains(rings: Rings, [x, y]: readonly [x: number, y: number]): boolean {
   let isInside = false;

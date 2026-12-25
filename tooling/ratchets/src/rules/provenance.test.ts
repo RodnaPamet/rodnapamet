@@ -25,6 +25,7 @@ describe('R15 provenance', () => {
   it.each([
     FONT,
     'apps/web/public/a.svg',
+    'apps/web/public/tiles/4/9/5.pbf',
     'packages/domain/data/places.json',
     'apps/web/browser/golden/photo.jpg',
     'apps/web/browser/golden/borrowed/a.png',
@@ -45,10 +46,23 @@ describe('R15 provenance', () => {
     ]);
   });
 
-  it('refuses an entry for a file that is gone', () => {
-    const files = { [REGISTER]: register('| `old.png` | Ours | Ours |') };
+  it.each(['old.png', 'old/'])('refuses an entry for %s, which is gone', (gone) => {
+    const files = { [REGISTER]: register(`| \`${gone}\` | Ours | Ours |`), 'older/a.png': '' };
     expect(findings(provenance, files)).toEqual([
-      { file: REGISTER, line: 5, excerpt: 'old.png: no such file' },
+      { file: 'older/a.png', line: 1, excerpt: `no entry in ${REGISTER}` },
+      { file: REGISTER, line: 5, excerpt: `${gone}: no such file` },
+    ]);
+  });
+
+  it('accepts one entry for a folder, but not for the folder beside it', () => {
+    const files = {
+      [REGISTER]: register('| `public/map/` | Natural Earth | Public domain |'),
+      'public/map/a.svg': '',
+      'public/map/tiles/1.pbf': '',
+      'public/maps/b.svg': '',
+    };
+    expect(findings(provenance, files)).toEqual([
+      { file: 'public/maps/b.svg', line: 1, excerpt: `no entry in ${REGISTER}` },
     ]);
   });
 });

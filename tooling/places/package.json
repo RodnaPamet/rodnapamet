@@ -8,11 +8,16 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@rodnapamet/domain": "workspace:*"
+    "@maplibre/geojson-vt": "7.1.1",
+    "@maplibre/vt-pbf": "4.3.5",
+    "@rodnapamet/domain": "workspace:*",
+    "@rodnapamet/ui": "workspace:*"
   },
   "devDependencies": {
+    "@mapbox/vector-tile": "3.0.0",
     "@types/node": "catalog:",
     "@vitest/coverage-istanbul": "catalog:",
+    "pbf": "5.2.1",
     "vite": "catalog:",
     "vitest": "catalog:"
   }

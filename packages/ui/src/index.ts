@@ -35,6 +35,7 @@ export { Parchment, Lead } from './components/Parchment.tsx';
 export { PhotoSection } from './components/PhotoSection.tsx';
 export { LargeTextSwitch, ToolLink } from './components/ReadingTools.tsx';
 export { Names, type NameInList } from './components/Names.tsx';
+export { PlaceMap } from './components/PlaceMap.tsx';
 export { RegionMap, type RegionLink } from './components/RegionMap.tsx';
 export { ScrollMore } from './components/ScrollMore.tsx';
 export { Slip, type MenuLink } from './components/Slip.tsx';

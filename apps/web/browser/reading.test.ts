@@ -104,7 +104,7 @@ test.describe('without JavaScript', () => {
   }
 
   test('a sentence that is missing without it is noticed', async ({ page, browser }) => {
-    const sentence = 'Към картата';
+    const sentence = 'Към картата на областите';
     const visitor = await browser.newPage({ javaScriptEnabled: true });
     const { lines } = await contentOf(visitor, PAGES.region.bg);
     await visitor.close();

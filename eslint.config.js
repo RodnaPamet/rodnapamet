@@ -25,7 +25,8 @@ export const LAYERS = {
   'tooling/repository': [],
   'tooling/coverage-gate': ['repository'],
   'tooling/ratchets': ['repository'],
-  'tooling/places': ['domain'],
+  // The still pictures of the map have the colours of the map.
+  'tooling/places': ['domain', 'ui'],
   'tooling/textures': [],
   'tooling/nightly': [],
 };

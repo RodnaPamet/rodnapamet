@@ -104,11 +104,15 @@
     "list": "All regions",
     "beyond": "Beyond today's borders"
   },
+  "placeMap": {
+    "label": "Map: {title} and the places there",
+    "credits": "Places and borders: <nsi>National Statistical Institute</nsi>, <geonames>GeoNames</geonames> (<licence>CC BY 4.0</licence>) and <wikidata>Wikidata</wikidata>, changed by us. Everything else: <earth>Natural Earth</earth>."
+  },
   "region": {
     "title": "{name} region",
     "all": "{settlements, plural, one {# place} other {# places}} in {parts, plural, one {# municipality} other {# municipalities}}. Each of them will have an archive of its own: stories, pictures, books and family histories.",
     "municipalities": "{parts, plural, one {Municipality} other {Municipalities}}",
-    "back": "Back to the map"
+    "back": "Back to the map of the regions"
   },
   "land": {
     "all": "{settlements, plural, one {# place} other {# places}} beyond today's border, by their Bulgarian names. Each of them will have an archive of its own: stories, pictures, books and family histories.",

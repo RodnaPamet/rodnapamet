@@ -42,6 +42,17 @@ describe('a page', () => {
   });
 });
 
+it('a file of the map is kept for a week, and a tile says how it is packed', async () => {
+  const still = await headersOf('/map/still/region/vidin.svg');
+  const tile = await headersOf('/map/tiles/8/144/93.pbf');
+  const kept = 'public, max-age=604800';
+  expect([still.get('cache-control'), tile.get('cache-control')]).toEqual([kept, kept]);
+  expect(still.get('content-encoding')).toBeNull();
+  expect(tile.get('content-encoding')).toBe('gzip');
+  expect(tile.get('content-type')).toBe('application/vnd.mapbox-vector-tile');
+  expect(tile.get('x-content-type-options')).toBe('nosniff');
+});
+
 it('an answer of the API can do nothing if a browser shows it', async () => {
   expect(await policyOf('/api/v1/health')).toBe("default-src 'none'; frame-ancestors 'none'");
 });

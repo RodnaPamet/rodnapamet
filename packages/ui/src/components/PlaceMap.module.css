@@ -1,0 +1,25 @@
+.frame {
+  margin: 0 auto;
+}
+
+.still {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 2px solid var(--rp-colour-gold);
+  box-shadow: var(--rp-shadow-film);
+}
+
+/* Not slanted like other captions: pages with a map have no other use for that font. */
+.frame figcaption {
+  margin-top: 12px;
+}
+
+@media (width < 560px) {
+  /* The sides are cut off. tooling/places keeps what matters away from them. */
+  .still {
+    aspect-ratio: 1;
+  }
+}

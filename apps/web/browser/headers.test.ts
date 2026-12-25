@@ -93,7 +93,15 @@ test('files, old addresses and mistakes have them', async ({ request }) => {
   const files = new Set(home.match(/\/_next\/static\/[^"\\?]+/gu));
   await expectSafe(
     request,
-    ['/robots.txt', '/sitemap.xml', '/icon.png', '/apple-icon.png', ...files],
+    [
+      '/robots.txt',
+      '/sitemap.xml',
+      '/icon.png',
+      '/apple-icon.png',
+      '/map/still/region/vidin.svg',
+      '/map/tiles/4/9/5.pbf',
+      ...files,
+    ],
     200,
   );
   await expectSafe(

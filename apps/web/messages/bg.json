@@ -104,11 +104,15 @@
     "list": "Всички области",
     "beyond": "Отвъд днешните граници"
   },
+  "placeMap": {
+    "label": "Карта: {title} и селищата там",
+    "credits": "Селища и граници: <nsi>НСИ</nsi>, <geonames>GeoNames</geonames> (<licence>CC BY 4.0</licence>) и <wikidata>Уикиданни</wikidata>, с наши промени. Всичко друго: <earth>Natural Earth</earth>."
+  },
   "region": {
     "title": "Област {name}",
     "all": "{settlements, plural, one {# селище} other {# селища}} в {parts, plural, one {# община} other {# общини}}. Всяко от тях ще има свой архив: разкази, снимки, книги и родословия.",
     "municipalities": "{parts, plural, one {Община} other {Общини}}",
-    "back": "Към картата"
+    "back": "Към картата на областите"
   },
   "land": {
     "all": "{settlements, plural, one {# селище} other {# селища}} отвъд днешната граница, под българските си имена. Всяко от тях ще има свой архив: разкази, снимки, книги и родословия.",
