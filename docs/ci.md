@@ -32,7 +32,8 @@ make pull requests red by accident, so `.github/workflows/nightly.yml` looks aft
   times as a phone would on slow 4G. The largest part of the page must be there within 2.5 seconds. A film
   and photographs that weigh as much as ours come from this computer, because the real ones are on a
   server that is not ours to burden. Afterwards, run `pnpm build` again: the site it leaves behind looks for
-  its photographs in the wrong place.
+  its photographs in the wrong place. The pages that list places need the database of `pnpm db:start`, and
+  a page that only says that something is broken counts as a fault, however soon it appears.
 - **Security holes and ended exceptions.** `pnpm watch-problems` asks which packages in the lock file have
   become known as insecure, and which exceptions from the ratchets have ended. Each gets an issue with 14
   days to fix it. After that the run is red until it is done, and then the issue closes by itself. If

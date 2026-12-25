@@ -101,7 +101,9 @@ async function visit(
   await line.send('Network.enable');
   await line.send('Network.emulateNetworkConditions', LINE);
   await line.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
-  await page.goto(address);
+  const answer = await page.goto(address);
+  // Otherwise the time would be that of the page which says that something is broken.
+  expect(answer?.status(), `the answer of ${address}`).toBeLessThan(500);
   // A film goes on loading after everything else, and may still turn out to be the largest part.
   await page.waitForTimeout(3000);
   return page.evaluate(

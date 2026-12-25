@@ -44,11 +44,24 @@ jobs:
     timeout-minutes: 20
     # The same browsers as in ci.yml.
     container: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+    # The pages of regions and municipalities come from it. The same server as in ci.yml.
+    services:
+      database:
+        image: postgres:18-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: --health-cmd "pg_isready --host=127.0.0.1" --health-interval 1s --health-retries 60
+    env:
+      ADMIN_DATABASE_URL: postgres://postgres@database/postgres
+      OWNER_DATABASE_URL: postgres://rodnapamet_owner@database/rodnapamet
+      APP_DATABASE_URL: postgres://rodnapamet_app@database/rodnapamet
+      SYSTEM_DATABASE_URL: postgres://rodnapamet_system@database/rodnapamet
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/install
+      - run: node packages/db/scripts/set-up.ts
       - run: pnpm phone-line
 
   watch:
