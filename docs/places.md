@@ -74,6 +74,44 @@ To make a new one:
 
 A name that is wrong goes into `MISTAKES` in `tooling/places/src/names/ours.ts`.
 
+## Places beyond today's borders
+
+`packages/db/data/places-abroad.json` has the places in seven lands where Bulgarian families come from, and
+`packages/db/data/place-names-abroad.json` their names. Why it is made like this:
+[ADR 0026](adr/0026-places-abroad.md).
+
+| Land               | Today in                                           | Places |
+| ------------------ | -------------------------------------------------- | ------ |
+| Македония          | Greece 2,062, North Macedonia 1,901 and Albania 58 | 4,021  |
+| Източна Тракия     | Turkey                                             | 436    |
+| Бесарабия          | Moldova 121 and Ukraine 104                        | 225    |
+| Беломорска Тракия  | Greece                                             | 158    |
+| Северна Добруджа   | Romania                                            | 123    |
+| Западни покрайнини | Serbia                                             | 78     |
+| Банат              | Romania 18 and Serbia 14                           | 32     |
+
+They come from [Wikidata](https://www.wikidata.org)
+([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)): every place in the areas of
+`tooling/places/src/abroad/areas.ts` that the Bulgarian Wikipedia writes about. Eight points and the name
+"Манастир" for Битоля come from GeoNames, which has to be named with them.
+
+To make a new one:
+
+1. Run `pnpm places-abroad <folder> --ask`. It writes the questions, 44 files that end in `.rq`.
+2. Send them. Each takes up to a minute, and Wikidata refuses more than a few at the same time:
+
+       for question in <folder>/*.rq; do
+         curl https://query.wikidata.org/sparql -H 'Accept: text/csv' \
+           --data-urlencode "query@$question" -o "${question%.rq}.csv"
+       done
+
+3. Run `pnpm places-abroad <folder>`. It checks everything and shows what comes, changes and goes. With
+   `--write` it writes both files.
+4. Read the difference, and open a pull request. A place that Wikidata no longer has stays in the list with its
+   number, and the tool names it.
+
+What Wikidata has wrong goes into `tooling/places/src/abroad/ours.ts`, with the reason beside it.
+
 ## Compared with the list of the old app
 
 The app of 2021 has 5,257 entries. They are compared by name, kind and municipality, because the app gave some

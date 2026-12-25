@@ -1,4 +1,4 @@
-import { regionOf, type Catalogue, type Settlement } from '@rodnapamet/domain';
+import { regionOf, type Catalogue } from '@rodnapamet/domain';
 
 /** Longer lists say how many more there are. */
 const LONGEST_LIST = 40;
@@ -26,7 +26,8 @@ interface Named {
   readonly name: string;
 }
 
-function compare<Item extends Named>(
+/** What came, changed and went, one line for each. */
+export function compare<Item extends Named>(
   what: string,
   before: readonly Item[],
   after: readonly Item[],
@@ -78,16 +79,17 @@ function totals({ regions, settlements }: Catalogue): string {
   ].join('\n');
 }
 
-const inWords = (counts: ReadonlyMap<string, number>) =>
+/** Like "town 257, village 4999". */
+export const inWords = (counts: ReadonlyMap<string, number>) =>
   [...counts].map(([kind, count]) => `${kind} ${count}`).join(', ');
 
-function countBy(
-  settlements: readonly Settlement[],
-  keyOf: (settlement: Settlement) => string,
+export function countBy<Item>(
+  items: readonly Item[],
+  keyOf: (item: Item) => string,
 ): Map<string, number> {
   const counts = new Map<string, number>();
-  for (const settlement of settlements) {
-    const key = keyOf(settlement);
+  for (const item of items) {
+    const key = keyOf(item);
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return counts;

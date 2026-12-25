@@ -1,5 +1,4 @@
 import { NAME_LANGUAGES, soundOf, type NameLanguage } from '../orthography/sound.ts';
-import type { Catalogue } from './catalogue.ts';
 import { about, repeated } from './faults.ts';
 
 /**
@@ -17,13 +16,13 @@ export type PlaceNameKind = (typeof PLACE_NAME_KINDS)[number];
 export const PLACE_NAME_SOURCES = ['register', 'geonames', 'wikidata'] as const;
 export type PlaceNameSource = (typeof PLACE_NAME_SOURCES)[number];
 
-/** A name of a settlement beside the present one. */
+/** A name of a settlement beside its present one in Bulgarian. */
 export interface PlaceName {
   /** The id of the settlement. */
   readonly settlement: number;
   readonly name: string;
   readonly language: NameLanguage;
-  readonly kind: Exclude<PlaceNameKind, 'present'>;
+  readonly kind: PlaceNameKind;
   /** The years in which the state gave it the name and took it away, where the source knows them. */
   readonly since?: number;
   readonly until?: number;
@@ -35,12 +34,16 @@ const LETTERS: Readonly<Record<NameLanguage, string>> = {
   tr: 'A-Za-zÂÇĞİÎÖŞÛÜâçğıîöşûü',
   el: '\\p{Script=Greek}',
   ro: 'A-Za-zĂÂÎȘȚăâîșț',
+  mk: 'А-ИК-Ша-ик-шЃЅЈЉЊЌЏѓѕјљњќџ’',
+  sr: 'А-ИК-Ша-ик-шЂЈЉЊЋЏђјљњћџ',
+  uk: 'А-ЩЬЮЯа-щьюяҐЄІЇґєії’',
+  sq: 'A-Za-zÇËçë',
 };
 
 const NAMES = new Map(
   NAME_LANGUAGES.map((language) => {
     const letters = `[${LETTERS[language]}]`;
-    return [language, new RegExp(`^(?=\\p{Lu})${letters}+(?:[ -]${letters}+)*$`, 'u')];
+    return [language, new RegExp(`^(?=’?\\p{Lu})${letters}+(?:[ -]${letters}+)*$`, 'u')];
   }),
 );
 
@@ -52,29 +55,45 @@ export function isNameIn(language: NameLanguage, name: string): boolean {
 /** Before 1878 no state wrote down when a village got its name. */
 const OLDEST = 1878;
 
+/** A settlement to which the names of a list belong. */
+export interface Named {
+  readonly id: number;
+  /** Its present name in Bulgarian. */
+  readonly name: string;
+  /** The language in which its state writes, if that is not Bulgarian. */
+  readonly language?: NameLanguage;
+}
+
 /** What is wrong with a list of names, one sentence for each fault. */
 export function faultsOfNames(
   names: readonly PlaceName[],
-  { validOn, settlements }: Catalogue,
+  { validOn, settlements }: { readonly validOn: string; readonly settlements: readonly Named[] },
 ): string[] {
-  const present = new Map(settlements.map(({ id, name }) => [id, name]));
+  const present = new Map(settlements.map((settlement) => [settlement.id, settlement]));
   const latest = Number(validOn.slice(0, 4));
   const isYear = (year: number) => Number.isInteger(year) && year >= OLDEST && year <= latest;
   return [
     ...repeated('Name', names, ({ settlement, language, name }) =>
       [settlement, language, name].join(' '),
     ),
-    ...names.flatMap(({ settlement, name, language, kind, since, until }) =>
-      about(`"${name}" of settlement ${settlement}`, [
-        [present.has(settlement), 'belongs to no settlement'],
+    ...repeated('Present name of settlement', names, ({ settlement, kind }) =>
+      kind === 'present' ? String(settlement) : undefined,
+    ),
+    ...names.flatMap(({ settlement, name, language, kind, since, until }) => {
+      const here = present.get(settlement);
+      const isOfTheState = language === (here?.language ?? 'bg');
+      const isOwn = isOfTheState || language === 'bg';
+      return about(`"${name}" of settlement ${settlement}`, [
+        [here !== undefined, 'belongs to no settlement'],
         [isNameIn(language, name), `is no name in the language "${language}"`],
         [soundOf(name, language) !== '', 'has no sound'],
-        [language !== 'bg' || name !== present.get(settlement), 'is the present name'],
-        [kind !== 'foreign' || language !== 'bg', 'is not foreign'],
-        [kind === 'foreign' || kind === 'spelling' || language === 'bg', 'is foreign'],
+        [language !== 'bg' || name !== here?.name, 'is the present name'],
+        [kind !== 'present' || (isOfTheState && language !== 'bg'), 'is not what the state writes'],
+        [kind !== 'foreign' || !isOwn, 'is not foreign'],
+        [(kind !== 'former' && kind !== 'local') || isOwn, 'is foreign'],
         [isYear(since ?? latest) && isYear(until ?? latest), 'has a year that cannot be'],
         [(since ?? OLDEST) <= (until ?? latest), 'ended before it began'],
-      ]),
-    ),
+      ]);
+    }),
   ];
 }

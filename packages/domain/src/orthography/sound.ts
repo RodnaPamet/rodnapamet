@@ -1,7 +1,7 @@
 import { toLatin } from './latin.ts';
 
 /** The languages whose letters can be read here. */
-export const NAME_LANGUAGES = ['bg', 'tr', 'el', 'ro'] as const;
+export const NAME_LANGUAGES = ['bg', 'tr', 'el', 'ro', 'mk', 'sr', 'uk', 'sq'] as const;
 export type NameLanguage = (typeof NAME_LANGUAGES)[number];
 
 /**
@@ -17,15 +17,15 @@ export function soundOf(name: string, language: NameLanguage): string {
 }
 
 /**
- * The sounds that a written name can stand for, when nobody says in which language it is. Plain Latin
- * letters are read in each language that uses them, because "Eski Cuma" is no Bulgarian spelling.
+ * The sounds that a written name can stand for, when nobody says in which language it is. It is read
+ * in each language that uses its letters, because "Eski Cuma" is no Bulgarian spelling.
  */
 export function soundsOf(written: string): string[] {
   const languages: NameLanguage[] = /\p{Script=Greek}/u.test(written)
     ? ['el']
     : /\p{Script=Cyrillic}/u.test(written)
-      ? ['bg']
-      : ['bg', 'tr', 'ro'];
+      ? ['bg', 'mk', 'uk']
+      : ['bg', 'tr', 'ro', 'sq'];
   const sounds = languages.map((language) => soundOf(written, language));
   return [...new Set(sounds)].filter((sound) => sound !== '');
 }
@@ -36,7 +36,15 @@ const LETTERS: Readonly<Record<NameLanguage, (name: string) => string>> = {
   tr: (name) => spelled(name.toLocaleLowerCase('tr'), TURKISH),
   el: (name) => spelled(withoutAccents(name.toLowerCase()), GREEK),
   ro: (name) => spelled(name.toLowerCase(), ROMANIAN),
+  mk: (name) => inBulgarianLetters(name, SOUTHERN),
+  sr: (name) => inBulgarianLetters(name, SOUTHERN),
+  uk: (name) => inBulgarianLetters(name, UKRAINIAN),
+  sq: (name) => spelled(name.toLowerCase(), ALBANIAN),
 };
+
+function inBulgarianLetters(name: string, letters: Letters): string {
+  return toLatin(spelled(name.toLowerCase(), letters));
+}
 
 type Letters = readonly (readonly [letters: string, sound: string])[];
 
@@ -87,6 +95,43 @@ const ROMANIAN: Letters = [
   ['[șş]', 'sh'],
   ['[țţ]', 'ts'],
   ['[ăâî]', 'a'],
+];
+
+/** The Macedonian and the Serbian alphabet differ, but no letter stands for two sounds. */
+const SOUTHERN: Letters = [
+  ["['’]", 'ъ'],
+  ['ј', 'й'],
+  ['љ', 'ль'],
+  ['њ', 'нь'],
+  ['ѓ', 'гь'],
+  ['ќ', 'кь'],
+  ['ѕ', 'дз'],
+  ['[џђ]', 'дж'],
+  ['ћ', 'ч'],
+  ['ьа', 'я'],
+  ['ьу', 'ю'],
+];
+
+const UKRAINIAN: Letters = [
+  ['[ії]', 'и'],
+  ['є', 'е'],
+  ['ґ', 'г'],
+  ['ь(?!о)', ''],
+];
+
+const ALBANIAN: Letters = [
+  ['c', 'ts'],
+  ['ç', 'ch'],
+  ['xh', 'dzh'],
+  ['x', 'dz'],
+  ['q', 'ki'],
+  ['gj', 'gi'],
+  ['ë(?!\\p{L})', ''],
+  ['ë', 'a'],
+  ['y', 'yu'],
+  ['j', 'y'],
+  ['dh', 'd'],
+  ['th', 't'],
 ];
 
 function spelled(name: string, letters: Letters): string {

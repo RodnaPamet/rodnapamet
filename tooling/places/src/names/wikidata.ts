@@ -42,7 +42,7 @@ function isOurs(language: string): language is NameLanguage {
  * Dates are written like 1934-08-14T00:00:00Z. Some statements say "unknown" with an address, and
  * those before 1878 are the years of old books: no state gave names to villages then.
  */
-function yearOf<Key extends string>(key: Key, date: string): Partial<Record<Key, number>> {
+export function yearOf<Key extends string>(key: Key, date: string): Partial<Record<Key, number>> {
   const year = Number(/^(\d{4})-/u.exec(date)?.[1] ?? 0);
   return year < 1878 ? {} : ({ [key]: year } as Record<Key, number>);
 }

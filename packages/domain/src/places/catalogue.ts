@@ -1,4 +1,4 @@
-import { about, repeated, type Check } from './faults.ts';
+import { about, inBothAlphabets, repeated } from './faults.ts';
 
 /** What kind of place a settlement is. The first three are those that the state counts as settlements. */
 export const SETTLEMENT_KINDS = [
@@ -64,17 +64,13 @@ export function regionOf(municipality: string): string {
 }
 
 /**
- * The list numbers its settlements up to here. Places that members add get higher numbers, so that a
- * new village of the state never takes the number of one of theirs.
+ * The list numbers its settlements up to here. Higher numbers belong to places abroad and to those
+ * that members add, so that a new village of the state never takes the number of another.
  */
 const LAST_LISTED = 9_999;
 
 /** A little wider than Bulgaria. Coordinates in the wrong order are far outside. */
 const BULGARIA = { south: 41.2, north: 44.3, west: 22.3, east: 28.7 };
-
-// One alphabet each, because a Latin "o" in a Bulgarian name looks right and is never found.
-const BULGARIAN_NAME = /^[А-Я][А-Яа-я]*(?:[ -]\(?[А-Яа-я]+\)?)*$/u;
-const LATIN_NAME = /^[A-Z][A-Za-z]*(?:[ -]\(?[A-Za-z]+\)?)*$/u;
 
 /** What is wrong with a catalogue, one sentence for each fault. */
 export function faultsOf({ regions, municipalities, settlements }: Catalogue): string[] {
@@ -91,14 +87,14 @@ export function faultsOf({ regions, municipalities, settlements }: Catalogue): s
       about(`Region ${code}`, [
         [/^[A-Z]{3}$/u.test(code), 'has a code that is not three letters'],
         [/^[a-z]+(?:-[a-z]+)*$/u.test(slug), `has the address "${slug}"`],
-        ...namesOf(name, nameLatin),
+        ...inBothAlphabets(name, nameLatin),
       ]),
     ),
     ...municipalities.flatMap(({ code, name, nameLatin }) =>
       about(`Municipality ${code}`, [
         [/^[A-Z]{3}\d{2}$/u.test(code), 'has a code that is not three letters and two digits'],
         [regionCodes.has(regionOf(code)), 'is in no region'],
-        ...namesOf(name, nameLatin),
+        ...inBothAlphabets(name, nameLatin),
       ]),
     ),
     ...settlements.flatMap((settlement) =>
@@ -111,16 +107,9 @@ export function faultsOf({ regions, municipalities, settlements }: Catalogue): s
         [municipalityCodes.has(settlement.municipality), 'is in no municipality'],
         [isInBulgaria(settlement), 'lies outside Bulgaria'],
         [belongs(settlement, statuses), 'does not say where it belongs now'],
-        ...namesOf(settlement.name, settlement.nameLatin),
+        ...inBothAlphabets(settlement.name, settlement.nameLatin),
       ]),
     ),
-  ];
-}
-
-function namesOf(name: string, nameLatin: string): Check[] {
-  return [
-    [BULGARIAN_NAME.test(name), `has the name "${name}"`],
-    [LATIN_NAME.test(nameLatin), `has the Latin name "${nameLatin}"`],
   ];
 }
 

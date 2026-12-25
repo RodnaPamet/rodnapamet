@@ -1,23 +1,22 @@
 import type { PlaceName } from '@rodnapamet/domain';
+import { inLines } from '../lists.ts';
 
-/** What packages/db/data/place-names.json holds. */
+/** What a file with names of places holds. */
 export interface NamesFile {
   readonly sources: readonly string[];
   readonly names: readonly PlaceName[];
 }
 
-/** The text of the file: one name on each line, so that a change is a readable one. */
-export function textOfNames(names: readonly PlaceName[]): string {
-  const lines = (items: readonly unknown[]) =>
-    `[\n${items.map((item) => `    ${JSON.stringify(item)}`).join(',\n')}\n  ]`;
-  return `{\n  "sources": ${lines(SOURCES)},\n  "names": ${lines(names)}\n}\n`;
+/** The text of the file with names of places. */
+export function textOfNames({ sources, names }: NamesFile): string {
+  return `{\n${inLines('sources', sources)},\n${inLines('names', names)}\n}\n`;
 }
 
-/** The licence of GeoNames asks for its name and for what we changed, wherever the names go. */
-const SOURCES = [
-  'GeoNames, www.geonames.org, CC BY 4.0; chosen, compared and written in Cyrillic by us',
-  'Wikidata, www.wikidata.org, CC0 1.0; chosen and compared by us',
-];
+/** How GeoNames and Wikidata are named, wherever the names go. The first one asks for what we changed. */
+export const SOURCES = {
+  geonames: 'GeoNames, www.geonames.org, CC BY 4.0; chosen, compared and written in Cyrillic by us',
+  wikidata: 'Wikidata, www.wikidata.org, CC0 1.0; chosen and compared by us',
+} as const;
 
 /** How many names came and went, for the person who renews the list. */
 export function changesIn(before: readonly PlaceName[], after: readonly PlaceName[]): string {
