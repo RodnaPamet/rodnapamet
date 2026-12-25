@@ -44,6 +44,11 @@ export default function Page() {
             village: addressOf(allSettled('village'), locale),
           }}
         />
+        <p>
+          {t.rich('missing', {
+            tell: (words) => <a href={addressOf('/lipsva-myasto', locale)}>{words}</a>,
+          })}
+        </p>
       </Parchment>
       <Stripe tone="red">{map('list')}</Stripe>
       <Parchment>

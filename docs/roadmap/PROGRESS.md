@@ -38,7 +38,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 4.3  | Map                     | #53, #54, #55   |
 | 4.4  | Settlement pages        | #57             |
 | 4.5  | Finding a place         | #62             |
-| 4.6  | Corrections (part)      | #63 to #68      |
+| 4.6  | Corrections             | #63 to #69      |
 
 What the steps marked "part" still need:
 
@@ -70,8 +70,8 @@ What later steps must not forget:
 - Every page that shows places or a map names the sources ([places.md](../places.md)), as `MapOfWhole.tsx` does.
 - 5.x: the large map gets its layers for photos, recordings, books and families when there are some
   ([ADR 0029](../adr/0029-the-large-map.md)).
-- 4.6: members can tell us of quarters, huts and vanished villages that are missing, and the team gives them a page
-  ([ADR 0034](../adr/0034-missing-places.md)). The API is there, and the pages for both are not yet.
+- When a place that members added turns out to be one that we had, only the import can join the two pages
+  ([ADR 0034](../adr/0034-missing-places.md)).
 - 5.11: four pairs of villages have the same name, kind and municipality in the old app
   ([places.md](../places.md)). A person decides which one a recording belongs to.
 - Every step that keeps something new about a person changes that page in the same pull request. The rules for

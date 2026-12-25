@@ -50,6 +50,22 @@ A steward who no longer wants to do it steps down by themselves. When the role h
 them first, except when they do harm on the page. Then open their profile on `/ekip`: a moderator can take this one
 role away too. Older versions of the page can be brought back on `/popravki`.
 
+## Places that are missing
+
+Members tell us of quarters, huts and vanished villages on `/lipsva-myasto`. A moderator or an admin accepts or
+declines on `/ekip/lipsvashti-mesta`, the oldest first. Why it works this way is in
+[ADR 0034](../adr/0034-missing-places.md).
+
+Before you accept, ask yourself:
+
+1. Do we have the place already? The page names places that are called alike. The same place under another name counts
+   too, so look at the map around the point.
+2. Does the member say how it is known? What people there tell each other counts, if they say so.
+3. Is it a place where people live or lived? A field, a peak or a street belongs in the history of the town or village.
+
+A place cannot be taken away again on the site. If you are not sure, decline and say what you would like to know. The
+member reads it and can tell us of the place again.
+
 ## When somebody of our team changes their app
 
 Their role stops at once, because the site cannot know whether they did it or somebody who has got into their

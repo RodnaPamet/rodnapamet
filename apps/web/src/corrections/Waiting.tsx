@@ -114,6 +114,7 @@ function One({
       )}
       <Decide
         path={filled(decide, { id })}
+        name={place.name}
         texts={texts}
         insteadOfYes={fits ? undefined : texts.outdated}
         onDone={(decision) => {

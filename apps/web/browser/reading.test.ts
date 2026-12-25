@@ -91,10 +91,12 @@ test.describe('without JavaScript', () => {
     'correction',
     'corrections',
     'stewardship',
+    'missing-place',
     'requests',
     'recoveries',
     'callers',
     'applications',
+    'missing-places',
     'arrival',
   ];
   for (const type of PAGE_TYPES.filter((type) => !personal.includes(type))) {

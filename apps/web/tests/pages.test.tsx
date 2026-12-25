@@ -18,6 +18,8 @@ import * as correction from '../app/[locale]/popravka/page.tsx';
 import * as applications from '../app/[locale]/ekip/paziteli/page.tsx';
 import * as corrections from '../app/[locale]/popravki/page.tsx';
 import * as steward from '../app/[locale]/pazitel/page.tsx';
+import * as missingPlace from '../app/[locale]/lipsva-myasto/page.tsx';
+import * as missingPlaces from '../app/[locale]/ekip/lipsvashti-mesta/page.tsx';
 import * as requests from '../app/[locale]/ekip/iskaniya/page.tsx';
 import * as recoveries from '../app/[locale]/ekip/izgubeni-profili/page.tsx';
 import * as callers from '../app/[locale]/ekip/saglasiya/page.tsx';
@@ -102,8 +104,8 @@ describe('every page of a member and of our team has a way out', () => {
     expect(screen.getAllByRole('button', { name: 'Изход' })).toHaveLength(3);
   });
 
-  it('and there are eleven of them', () => {
-    expect(places).toHaveLength(11);
+  it('and there are twelve of them', () => {
+    expect(places).toHaveLength(12);
   });
 });
 
@@ -221,6 +223,14 @@ describe('the other pages', () => {
       '/ekip/paziteli',
       'Who wants to be a steward',
       '/en/team/stewards',
+    ],
+    [missingPlace, 'Липсващо място', '/lipsva-myasto', 'A missing place', '/en/missing-place'],
+    [
+      missingPlaces,
+      'Липсващи места',
+      '/ekip/lipsvashti-mesta',
+      'Missing places',
+      '/en/team/missing-places',
     ],
     [record, 'Кой какво е направил', '/ekip/zapis', 'Who did what', '/en/team/record'],
     [requests, 'Искания за данни', '/ekip/iskaniya', 'Requests about data', '/en/team/requests'],

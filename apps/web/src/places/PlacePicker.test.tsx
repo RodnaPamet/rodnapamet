@@ -122,6 +122,17 @@ describe('choosing a place', () => {
     expect([said(), options()]).toEqual(['Търсим…', []]);
   });
 
+  it('takes the place back once its name is changed, and says so once', async () => {
+    showPicker();
+    found([MONTANA]);
+    write('мон');
+    await until('Едно място.');
+    fireEvent.keyDown(box(), { key: 'Enter' });
+    write('Монтан');
+    write('Монта');
+    expect(picked.mock.calls).toEqual([[MONTANA], [null]]);
+  });
+
   it('keeps the list while the next letters are looked up, but Enter waits for the answer', async () => {
     showPicker();
     found([IZGREV]);

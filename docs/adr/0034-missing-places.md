@@ -29,6 +29,8 @@ numbers from 30,000 on for them and promised that members would bring them.
 - **A place farther than 50 kilometres from the one beside it is refused at once**, because then one of the two is a
   mistake. So is a name that is not written in Bulgarian letters.
 - **A member has at most 20 missing places waiting.**
+- **The team is told that the page comes within half an hour**, and gets no link to it. The list of places and the pages
+  are kept for a while, so a link would lead to a page that is not there yet.
 - **The import leaves these places alone.** It reads its own numbers again and none from 30,000 on.
 
 ## Other options

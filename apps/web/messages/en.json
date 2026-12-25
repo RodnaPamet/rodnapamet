@@ -124,7 +124,8 @@
   "places": {
     "title": "Find your village or town",
     "invitation": "Write its name as you know it: today's or an old one, in Bulgarian or in Latin letters.",
-    "noScript": "The search works only with JavaScript. All places are also in the lists below."
+    "noScript": "The search works only with JavaScript. All places are also in the lists below.",
+    "missing": "Is it not in the list? <tell>Tell us about it</tell>."
   },
   "placeMap": {
     "label": "Map: {title} and the places there",
@@ -330,13 +331,13 @@
       "member": "The account that sent it",
       "outdated": "The page no longer says what the correction changes. So it can only be declined.",
       "accept": {
-        "title": "Accept the correction",
+        "title": "Accept the correction for {name}",
         "submit": "Accept",
         "done": "The correction for {name} is accepted. The page shows it within about an hour."
       },
       "decline": {
         "open": "Decline it",
-        "title": "Decline the correction",
+        "title": "Decline the correction for {name}",
         "submit": "Decline",
         "reason": "Why it can not be accepted",
         "reasonHint": "At least {count} characters. Whoever sent it reads this.",
@@ -446,18 +447,111 @@
       "yours": "This request is your own. Somebody else of the team answers it.",
       "member": "The account of this person",
       "accept": {
-        "title": "Accept the steward",
+        "title": "Accept the steward of {name}",
         "submit": "Accept",
         "done": "Done. {name} has a new steward."
       },
       "decline": {
         "open": "Decline",
-        "title": "Decline the steward",
+        "title": "Decline the steward of {name}",
         "submit": "Decline",
         "reason": "Why we decline",
         "reasonHint": "At least {count} characters. Whoever wants to be a steward reads this.",
         "wrongReason": "Write the reason, without a personal number.",
         "done": "Declined for {name}. The person sees the reason on the page about stewards."
+      }
+    }
+  },
+  "missingPlace": {
+    "title": "A missing place",
+    "about": "Is a hamlet, a quarter or a vanished village that you remember not in our list? Tell us about it. Once we accept it, it gets a page of its own.",
+    "rules": "<search>Search for it</search> first, by its old names too. One of us reads everything and answers here, on this page. <privacy>What we keep about suggestions</privacy>",
+    "loading": "Loading the page…",
+    "notLoaded": "We could not load the page.",
+    "notYou": "People with a profile tell us of missing places, and yours is not open in this browser.",
+    "form": {
+      "title": "Tell us about the place",
+      "submit": "Send",
+      "sending": "Sending…",
+      "failed": "We could not send it. Please try again.",
+      "gone": "This page no longer works like this. Load it again.",
+      "taken": "Something has changed meanwhile. Load the page again and try once more.",
+      "tooMany": "We have not yet answered about the other places you sent. Send this one after our answer.",
+      "done": "Thank you! One of us will read what you wrote. You will find the answer on this page.",
+      "choose": "Choose",
+      "name": "What is it called?",
+      "nameHint": "In Bulgarian and without digits, for example Горна махала.",
+      "kind": "What is it?",
+      "status": "Is it there today?",
+      "statuses": {
+        "existing": "Yes",
+        "abandoned": "No, it is abandoned",
+        "flooded": "No, it lies under a reservoir"
+      },
+      "near": "Which village or town is nearest?",
+      "nearHint": "Choose a place in the same municipality from the list.",
+      "point": "Where is it? Two numbers: latitude and longitude",
+      "pointHint": "For example 42.8667, 25.4833. In the map of your phone hold a finger on the place and copy them. For a place that is no longer there you may leave them out.",
+      "history": "What do you know about it?",
+      "historyHint": "You may skip this. Once we accept the place, your story stands on its page.",
+      "source": "How do you know about it?",
+      "sourceHint": "A book, a map, a story. It stands on the page below your story, if there is one.",
+      "wrong": {
+        "name": "Write the name in Cyrillic letters, with a capital and without digits.",
+        "near": "Write the name and choose the place from the list below it.",
+        "point": "Write two numbers such as 42.8667, 25.4833, for a point within 50 kilometres of the nearest place. You may leave them out only if the place is no longer there.",
+        "history": "Write at least 20 characters, without a personal number, or leave it empty.",
+        "source": "Say how you know in at least 5 characters, without a personal number."
+      }
+    },
+    "told": {
+      "title": "Places you told us of",
+      "states": {
+        "waiting": "Waiting for an answer",
+        "accepted": "Accepted on {day}",
+        "declined": "Declined on {day}"
+      },
+      "sent": "Sent on {day}",
+      "near": "Near {name}",
+      "reason": "Our answer: {reason}"
+    }
+  },
+  "missingDesk": {
+    "title": "Missing places",
+    "about": "Here are the places that people do not find in our list. What we accept gets a page of its own, in the municipality of the nearest place. Whoever answers is written down in <record>the record</record>.",
+    "waiting": {
+      "title": "Waiting for an answer",
+      "none": "No places are waiting.",
+      "loading": "Loading the places…",
+      "notLoaded": "We could not load the places.",
+      "more": "Show more",
+      "sent": "Sent on {day}",
+      "what": "{kind}, {status}",
+      "statuses": {
+        "existing": "still there",
+        "abandoned": "abandoned",
+        "flooded": "under a reservoir",
+        "merged": "merged into another place"
+      },
+      "near": "Near",
+      "map": "On the map: {point}",
+      "noPoint": "We do not know where exactly it is.",
+      "source": "How it is known: {source}",
+      "alike": "We already have places with a similar name:",
+      "member": "The account of this person",
+      "accept": {
+        "title": "Accept {name}",
+        "submit": "Accept",
+        "done": "Done. {name} is in the list. Its page appears within half an hour."
+      },
+      "decline": {
+        "open": "Decline",
+        "title": "Decline {name}",
+        "submit": "Decline",
+        "reason": "Why we decline",
+        "reasonHint": "At least {count} characters. Whoever told us of the place reads this.",
+        "wrongReason": "Write the reason, without a personal number.",
+        "done": "Declined {name}. The person sees the reason on the page from which they wrote to us."
       }
     }
   },
@@ -1161,7 +1255,8 @@
       "reason": "Why:"
     },
     "corrections": "Corrections for towns and villages",
-    "stewards": "Who wants to be a steward"
+    "stewards": "Who wants to be a steward",
+    "missing": "Missing places"
   },
   "requestDesk": {
     "title": "Requests about data",

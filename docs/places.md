@@ -184,9 +184,10 @@ The page of a place also says who looks after its archive, or that it could be t
 `/pazitel#1847`, where a member applies and later sees what became of it. There a steward also takes their name off
 the page, or steps down. The team decides on `/ekip/paziteli`.
 
-A place that is missing altogether can be told of as well: a quarter, huts, a village that was left. The team decides,
-and an accepted place gets a number from 30,000 on, the municipality of the place beside it, and a page of its
-own. So far only the API can do it (`/api/v1/missing-places`); the page for it is the next part of step 4.6.
+A place that is missing altogether can be told of as well: a quarter, huts, a village that was left. A member does so
+on `/lipsva-myasto`, where the search for a place leads, and later sees there what became of it. The team decides on
+`/ekip/lipsvashti-mesta`. An accepted place gets a number from 30,000 on, the municipality of the place beside it, and
+a page of its own, which appears within half an hour because the list of places is kept that long.
 
 [ADR 0032](adr/0032-corrections-and-versions.md) says why it works as it does,
 [ADR 0033](adr/0033-stewards.md) how somebody becomes a steward, and [ADR 0034](adr/0034-missing-places.md) how a missing
