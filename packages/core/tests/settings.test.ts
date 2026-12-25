@@ -30,7 +30,8 @@ const PROGRAMS: readonly [
     'the worker',
     workerSettings,
     (Object.keys(DEVELOPMENT) as (keyof typeof DEVELOPMENT)[]).filter(
-      (name) => !['RATE_LIMIT_SECRET', 'SECOND_STEP_KEYS', 'STAGING_SMS_MAILBOX'].includes(name),
+      (name) =>
+        !['RATE_LIMIT_SECRET', 'SECOND_STEP_KEYS', 'STAGING_SMS_MAILBOX', 'UPLOADS'].includes(name),
     ),
   ],
 ];
@@ -204,6 +205,33 @@ describe('a server', () => {
     ] as const) {
       expect(problemsOf(() => siteSettings({ ...ALL, [name]: bad }))).toEqual([
         `${name} ${problem}.`,
+      ]);
+    }
+  });
+
+  it('knows where files arrive only with all parts of the setting', () => {
+    const { UPLOADS, ...others } = ALL;
+    const [endpoint = '', region, bucket, accessKeyId, secretAccessKey] = UPLOADS.split(' ');
+
+    expect(workerSettings(others).uploads).toBeUndefined();
+    expect(workerSettings(ALL).uploads).toEqual({
+      endpoint,
+      region,
+      bucket,
+      accessKeyId,
+      secretAccessKey,
+    });
+    for (const [bad, problem] of [
+      ['', 'is not like "address region bucket key-id secret"'],
+      [`${endpoint} eu bucket id`, 'is not like "address region bucket key-id secret"'],
+      ['ftp://files.invalid eu bucket id secret', 'does not begin with an address'],
+      ['files.invalid eu bucket id secret', 'does not begin with an address'],
+      ['http://files.invalid eu bucket id secret', 'is not encrypted'],
+      ['https://127.0.0.1 eu bucket id secret', 'leads to the server itself'],
+      [DEVELOPMENT.UPLOADS, 'has the value for development'],
+    ] as const) {
+      expect(problemsOf(() => workerSettings({ ...ALL, UPLOADS: bad }))).toEqual([
+        `UPLOADS ${problem}.`,
       ]);
     }
   });

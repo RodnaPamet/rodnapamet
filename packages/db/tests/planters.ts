@@ -339,6 +339,16 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [await plantItem(db, member), member.id],
     );
   },
+  archive_file: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO archive_file (id, item_id, member_id, position, type, size, fingerprint, state, upload,
+         begun_at, touched_at, arrived_at, checked_at)
+       VALUES ($1, $2, $3, 1, 'image/jpeg', 4000000, sha256('a photograph'), 'ready', 'an upload', now(),
+         now(), now(), now())`,
+      [randomUUID(), await plantItem(db, member), member.id],
+    );
+  },
   person_mention: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(

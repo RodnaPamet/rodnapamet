@@ -14,6 +14,7 @@ import { asSettings, testProviderKeys } from './providers.ts';
 
 export { passkeySite, readMade, readShown } from '../accounts/passkey-proof.ts';
 export { sealedApp, shownByApp } from './authenticator.ts';
+export { memoryQuarantine, type MemoryQuarantine } from './quarantine.ts';
 export { oldHash, oldSiteExport, syntheticOldUsers, type OldUser } from './old-site.ts';
 export { testPasskey, type TestPasskey, type Told } from './passkey.ts';
 export { asSettings, testProviderKeys, testProviders, type Said } from './providers.ts';
@@ -125,6 +126,7 @@ export const SERVER_SETTINGS = {
   FILES_BUCKET: 'originals',
   FILES_ACCESS_KEY_ID: 'AK-7731',
   FILES_SECRET_ACCESS_KEY: PASSWORD,
+  UPLOADS: `https://files.invalid eu-central quarantine AK-7732 ${PASSWORD}`,
   SMTP_URL: `smtps://site%40mail.invalid:${PASSWORD}%2F@mail.invalid:4650`,
   MAIL_FROM: 'RodnaPamet <letters@site.invalid>',
   TEAM_MAILBOX: 'team@site.invalid',

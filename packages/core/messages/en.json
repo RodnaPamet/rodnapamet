@@ -573,6 +573,26 @@
           }
         }
       },
+      "archive_file": {
+        "title": "The files of what you brought",
+        "columns": {
+          "begun_at": "Begun on",
+          "position": "Which one it is",
+          "type": "Kind of file",
+          "size": "Size in bytes",
+          "state": "State",
+          "arrived_at": "Arrived on",
+          "checked_at": "Checked on"
+        },
+        "words": {
+          "state": {
+            "awaited": "on its way",
+            "arrived": "arrived",
+            "ready": "checked",
+            "refused": "did not arrive whole"
+          }
+        }
+      },
       "archive_item_settlement": {
         "title": "Places that it is about",
         "columns": {

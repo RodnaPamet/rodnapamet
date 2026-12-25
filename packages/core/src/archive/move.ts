@@ -5,7 +5,7 @@ import { canMove, ITEM_STATES, type ItemState, type Mover } from '@rodnapamet/do
 /** The tables of an item. Members, our programs and our team reach them with rights of their own. */
 export type ItemTables = Pick<
   ViewerTransaction,
-  'archiveItem' | 'itemSettlement' | 'personMention'
+  'archiveFile' | 'archiveItem' | 'itemSettlement' | 'personMention'
 >;
 
 /**
@@ -31,6 +31,8 @@ export async function moveItem(
   if (to === 'removed') {
     await tx.personMention.deleteMany({ where: { itemId: id } });
     await tx.itemSettlement.deleteMany({ where: { itemId: id } });
+    // The files themselves go with the next cleaning, see tidyArchive().
+    await tx.archiveFile.deleteMany({ where: { itemId: id } });
   }
 }
 

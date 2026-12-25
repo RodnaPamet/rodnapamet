@@ -53,6 +53,7 @@ describe('the copy of what we keep about a member', () => {
 
     const found = parts.flatMap(({ rows }) => rows.flat().map(({ table }) => table));
     expect([...new Set(found)].toSorted()).toEqual([
+      'archive_file',
       'archive_item',
       'archive_item_settlement',
       'consent',

@@ -19,6 +19,7 @@ never belong in this repository. `packages/core/src/settings.ts` has the rules.
 | `FILES_BUCKET`            |       | yes    | The bucket in it                                                                                                                                                                                                                                    |
 | `FILES_ACCESS_KEY_ID`     |       | yes    | The key to it: which one                                                                                                                                                                                                                            |
 | `FILES_SECRET_ACCESS_KEY` |       | yes    | The key to it: the secret                                                                                                                                                                                                                           |
+| `UPLOADS`                 |       | maybe  | Where files of members arrive before they are checked: `<address> <region> <bucket> <key id> <secret>`, with a space between                                                                                                                        |
 | `SMTP_URL`                |       | yes    | The mail server: `smtps://<user>:<password>@<host>`, or `smtp://` if it encrypts only after a greeting. Nothing behind                                                                                                                              |
 | `MAIL_FROM`               |       | yes    | Whose name letters carry, such as `Родна Памет <letters@…>`                                                                                                                                                                                         |
 | `TEAM_MAILBOX`            |       | yes    | The mailbox that the team reads. Messages from the contact form go there, and answers to our letters too                                                                                                                                            |
@@ -37,6 +38,9 @@ test site is never open by mistake. The site for everybody does not have this se
 
 Without `STAGING_SMS_MAILBOX` the codes for signing in with a telephone wait, and `pnpm worker failures` shows
 them. Whoever reads that mailbox can sign in with any number, so it is for a test site only.
+
+`UPLOADS` names a bucket for nothing else, with a key that opens nothing else: what lies in it comes from
+strangers and nobody has looked at it yet. Without the setting nobody can send files, and everything else works.
 
 Google and Apple send people back to `<SITE_URL>/api/v1/provider-visits/returns`. That address has to stand in
 the settings of our application there, letter by letter. Without `GOOGLE_SIGN_IN` or `APPLE_SIGN_IN` the site

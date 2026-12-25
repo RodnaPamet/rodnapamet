@@ -465,6 +465,29 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'The places that the items of a member are about.',
   },
+  archive_file: {
+    personal: true,
+    member: 'member_id',
+    exported: {
+      columns: {
+        begun_at: 'moment',
+        position: 'number',
+        type: 'text',
+        size: 'number',
+        state: 'word',
+        arrived_at: 'moment',
+        checked_at: 'moment',
+      },
+      leftOut: {
+        upload: 'Under which number our storage waits for the file.',
+        touched_at: 'When the last part was sent. It only tells when we stop waiting.',
+      },
+      withheldFromHeirs: false,
+    },
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'Which files belong to the items of a member. The files are removed from the storage within two hours after their row is gone.',
+  },
   person_mention: {
     personal: true,
     member: 'member_id',

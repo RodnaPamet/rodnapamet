@@ -15,6 +15,8 @@ is_running() {
 
 case ${1:-} in
 start)
+  # The folders inside "files" are the buckets of the site on this computer. Tests make their own.
+  mkdir -p "$folder/files/development" "$folder/files/quarantine" "$folder/about"
   if is_running; then
     echo "Already running on port $port."
     exit 0
@@ -25,8 +27,6 @@ start)
     # Go compares what it downloads with its public list of checksums.
     GOBIN=$programs go install "github.com/versity/versitygw/cmd/versitygw@$version"
   fi
-  # The folder inside "files" is the bucket of the site on this computer. Tests make their own.
-  mkdir -p "$folder/files/development" "$folder/about"
   # The same words as the development values in src/settings.ts. They open nothing else.
   nohup "$programs/versitygw" --port "127.0.0.1:$port" --region development \
     --access development --secret devonly --quiet \

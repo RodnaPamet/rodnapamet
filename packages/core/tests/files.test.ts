@@ -1,10 +1,9 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
-import { describe, expect, inject, it, onTestFinished } from 'vitest';
+import { describe, expect, inject, it } from 'vitest';
 import { s3Files } from '../src/files-s3.ts';
 import { FileExists, type FileStore } from '../src/files.ts';
 import { memoryFiles } from '../src/testing/index.ts';
+import { answering } from './storage.ts';
 
 const newKey = () => `originals/${randomUUID()}`;
 const bytesOf = (text: string) => new TextEncoder().encode(text);
@@ -167,6 +166,17 @@ describe('files in S3', () => {
     expect(await listed(files, 'gone')).toEqual(['gone/a', 'gone/b']);
   });
 
+  it('does not mind if a storage says that there was nothing to remove', async () => {
+    const endpoint = await answering((_request, response) => {
+      response.writeHead(404, { 'content-type': 'application/xml' });
+      response.end('<Error><Code>NoSuchKey</Code></Error>');
+    });
+
+    await expect(
+      s3Files({ ...inject('storage'), endpoint }).remove(newKey()),
+    ).resolves.toBeUndefined();
+  });
+
   it('gives up on a storage that does not answer', async () => {
     const endpoint = await answering(() => undefined);
     const files = s3Files({ ...inject('storage'), endpoint, milliseconds: 50 });
@@ -187,14 +197,3 @@ describe('files in S3', () => {
     expect(seen).toEqual(['krL6WAKJWDF+QIvYTs+nD17jWxIZkdvCMsSdFmNTcIs=']);
   });
 });
-
-/** A server that answers however a test needs it to. */
-async function answering(answer: Parameters<typeof createServer>[1]): Promise<string> {
-  const server = createServer(answer);
-  await new Promise<void>((listening) => server.listen(0, '127.0.0.1', listening));
-  onTestFinished(() => {
-    server.closeAllConnections();
-    server.close();
-  });
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-}

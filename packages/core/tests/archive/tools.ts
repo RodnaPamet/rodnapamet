@@ -1,8 +1,22 @@
+import { randomUUID } from 'node:crypto';
 import { newMember, testDatabase } from '@rodnapamet/db/testing';
 import { PLANTERS, plantAreas } from '@rodnapamet/db/testing/planters';
-import type { ItemFacts, ItemState, Mover } from '@rodnapamet/domain';
 import {
+  canFileMove,
+  PART_SIZE,
+  type FileState,
+  type FileType,
+  type ItemFacts,
+  type ItemKind,
+  type ItemState,
+  type Mover,
+} from '@rodnapamet/domain';
+import {
+  addressesOf,
+  beginFile,
   beginItem,
+  fingerprintOf,
+  finishFile,
   keepDraft,
   moveItem,
   openOwnItem,
@@ -10,7 +24,7 @@ import {
   type ItemDraft,
   type MentionWish,
 } from '../../src/archive/index.ts';
-import { testClock } from '../../src/testing/index.ts';
+import { memoryQuarantine, testClock } from '../../src/testing/index.ts';
 
 export const [TRYAVNA, BELITSA, MERGED] = ['11', '12', '15'];
 
@@ -41,9 +55,25 @@ export async function archive() {
   const open = (id: string, member = ana) => openOwnItem(member, id, tools);
   const keep = (id: string, changes: Partial<ItemDraft> = {}, member = ana) =>
     keepDraft(member, id, { ...PHOTO, ...changes }, tools);
+  /** A photograph that has come with an item, without having been sent. */
+  const plantFile = async (item: string, state: FileState = 'arrived') => {
+    const id = randomUUID();
+    const isChecked = canFileMove('arrived', state);
+    await database.admin.query(
+      `INSERT INTO archive_file (id, item_id, member_id, position, type, size, fingerprint, state,
+         begun_at, touched_at, arrived_at, checked_at)
+       SELECT $1, id, member_id, 1, 'image/jpeg', 1000, sha256(uuid_send($1)), $3, now(), now(),
+         CASE WHEN $4 THEN now() END, CASE WHEN $5 THEN now() END
+       FROM archive_item WHERE id = $2`,
+      [id, item, state, state !== 'awaited', isChecked],
+    );
+    return id;
+  };
+  /** A draft of Ana with one photograph. */
   const begin = async (changes: Partial<ItemDraft> = {}) => {
     const id = await beginItem(ana, 'photo', tools);
     await keep(id, changes);
+    await plantFile(id);
     return id;
   };
   /** Moves an item as our programs or our team do. */
@@ -75,5 +105,64 @@ export async function archive() {
           (SELECT count(*)::int FROM archive_item_settlement) AS places`,
       )
     ).rows[0];
-  return { ana, boyan, database, clock, tools, open, keep, begin, move, published, row, rest };
+  return {
+    ...{ ana, boyan, database, clock, tools },
+    ...{ open, keep, begin, plantFile, move, published, row, rest },
+  };
+}
+
+/** The archive with a storage in which files wait, and what a browser does to send one. */
+export async function fileArchive() {
+  const all = await archive();
+  const { ana, clock, database } = all;
+  const quarantine = memoryQuarantine(clock);
+  const tools = { ...all.tools, quarantine };
+
+  const draft = (kind: ItemKind = 'photo') => beginItem(ana, kind, tools);
+  /** Begins to send a file, or goes on with it. */
+  const announce = async (
+    item: string,
+    bytes: Uint8Array,
+    { type = 'image/jpeg', member = ana }: { type?: FileType; member?: typeof ana } = {},
+  ) => {
+    const { fingerprint } = await fingerprintOf(asStream(bytes));
+    const file = { item, type, size: bytes.length, fingerprint: fingerprint.toString('hex') };
+    return beginFile(member, file, tools);
+  };
+  /** Sends some parts, and answers what the storage has said to each. */
+  const deliver = async (file: string, bytes: Uint8Array, parts: readonly number[]) => {
+    const addresses = await addressesOf(ana, { file, parts }, tools);
+    return Promise.all(
+      addresses.map(({ number, address }) =>
+        quarantine.receive(address, bytes.subarray((number - 1) * PART_SIZE, number * PART_SIZE)),
+      ),
+    );
+  };
+  /** Sends a whole file as if nothing ever went wrong. */
+  const bring = async (item: string, bytes: Uint8Array) => {
+    const { id, missing } = await announce(item, bytes);
+    await deliver(id, bytes, missing);
+    await finishFile(ana, id, tools);
+    return id;
+  };
+  const fileRow = async (id: string) =>
+    (
+      await database.admin.query<Record<string, unknown>>(
+        'SELECT * FROM archive_file WHERE id = $1',
+        [id],
+      )
+    ).rows[0];
+  /** What lies in the storage under a key. */
+  const stored = async (key: string) => {
+    const pieces = await quarantine.read(key);
+    if (!pieces) return undefined;
+    const bytes: Uint8Array[] = [];
+    for await (const piece of pieces) bytes.push(piece);
+    return Buffer.concat(bytes);
+  };
+  return { ...all, quarantine, tools, draft, announce, deliver, bring, fileRow, stored };
+}
+
+export async function* asStream(...pieces: readonly Uint8Array[]): AsyncIterable<Uint8Array> {
+  for (const piece of pieces) yield await Promise.resolve(piece);
 }

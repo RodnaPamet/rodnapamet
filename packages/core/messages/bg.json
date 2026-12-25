@@ -573,6 +573,26 @@
           }
         }
       },
+      "archive_file": {
+        "title": "Файловете към това, което донесе",
+        "columns": {
+          "begun_at": "Започнато на",
+          "position": "Кой поред е",
+          "type": "Вид на файла",
+          "size": "Големина в байтове",
+          "state": "Състояние",
+          "arrived_at": "Пристигнал на",
+          "checked_at": "Проверен на"
+        },
+        "words": {
+          "state": {
+            "awaited": "чакаме го",
+            "arrived": "пристигнал",
+            "ready": "проверен",
+            "refused": "не пристигна цял"
+          }
+        }
+      },
       "archive_item_settlement": {
         "title": "За кои места е донесеното",
         "columns": {

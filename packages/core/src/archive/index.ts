@@ -1,4 +1,17 @@
 export { contentOf, type ItemContent } from './content.ts';
+export { checkFile } from './check.ts';
+export {
+  addressesOf,
+  beginFile,
+  finishFile,
+  keyOf,
+  removeFile,
+  type FileOnItsWay,
+  type FileTools,
+  type NewFile,
+  type PartAddress,
+} from './files.ts';
+export { fingerprintOf, type Fingerprint } from './fingerprint.ts';
 export { moveItem, type ItemTables } from './move.ts';
 export {
   beginItem,
@@ -12,3 +25,4 @@ export {
   type MentionWish,
   type OwnItem,
 } from './own.ts';
+export { tidyArchive } from './tidy.ts';

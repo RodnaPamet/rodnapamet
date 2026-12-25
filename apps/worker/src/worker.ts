@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { eraseDue } from '@rodnapamet/core/accounts';
+import { tidyArchive } from '@rodnapamet/core/archive';
 import { remindOfRequests } from '@rodnapamet/core/data-requests/letters';
 import type { Log } from '@rodnapamet/core/log';
 import type { Database, Delivery } from '@rodnapamet/db';
@@ -122,6 +123,7 @@ export function startWorker({
     repeat('spread', pauseMs, async () => (await deliveries.spread(wanted)) > 0),
     repeat('tidy', HOUR, () => deliveries.tidy().then(() => false)),
     repeat('erase', HOUR, () => eraseDue({ database, clock: tools.clock })),
+    repeat('clean', HOUR, () => tidyArchive({ ...tools, database })),
     repeat('remind', HOUR, () => remindOfRequests({ ...tools, database }).then(() => false)),
     ...Array.from({ length: hands }, () => repeat('take', pauseMs, takeOne)),
   ]);

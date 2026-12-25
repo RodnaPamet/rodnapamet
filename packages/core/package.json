@@ -30,6 +30,8 @@
     "./places": "./src/places.ts",
     "./program": "./src/program.ts",
     "./providers": "./src/providers.ts",
+    "./quarantine": "./src/quarantine.ts",
+    "./quarantine/s3": "./src/quarantine-s3.ts",
     "./settings": "./src/settings.ts",
     "./sms": "./src/sms.ts",
     "./staff": "./src/staff.ts",
@@ -42,6 +44,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1194.0",
+    "@aws-sdk/s3-request-presigner": "3.1194.0",
     "@rodnapamet/contracts": "workspace:*",
     "@rodnapamet/db": "workspace:*",
     "@rodnapamet/domain": "workspace:*",

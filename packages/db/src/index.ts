@@ -23,3 +23,4 @@ export { DATA_HANDLING, type CopiedAs, type DataHandling } from './personal-data
 export { findPlaces, type AreaOfPlace, type Found, type FoundPlace } from './place-search.ts';
 export { standingNow, type Recognised, type Sessions, type SignedIn } from './sessions.ts';
 export { stewardsOf } from './stewards.ts';
+export { holdStorage } from './storage.ts';

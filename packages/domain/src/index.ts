@@ -58,11 +58,31 @@ export {
   type DublinCoreField,
 } from './archive/dublin-core.ts';
 export {
+  areFilesOf,
+  canFileMove,
+  FILE_STATES,
+  FILE_TYPES,
+  fileKindOf,
+  isFileType,
+  FILES_OF,
+  fileTypeOf,
+  LARGEST_FILE,
+  MOST_FILES,
+  wrongOfFile,
+  type FileKind,
+  type ItemFile,
+  type FileState,
+  type FileType,
+  type WrongOfFile,
+} from './archive/file.ts';
+export {
   ITEM_KINDS,
   LONGEST_DATE,
   LONGEST_DESCRIPTION,
   LONGEST_HOLDER,
   LONGEST_NOTE,
+  DRAFT_DAYS,
+  MOST_DRAFTS,
   MOST_MENTIONS,
   MOST_SETTLEMENTS,
   ORIGINAL_HOLDERS,
@@ -87,6 +107,14 @@ export {
   type MentionRole,
   type Position,
 } from './archive/mention.ts';
+export {
+  missingParts,
+  MOST_PARTS_AT_ONCE,
+  PART_SIZE,
+  partsOf,
+  UPLOAD_DAYS,
+  type Part,
+} from './archive/parts.ts';
 export { REVIEW_REASONS, reviewReasons, type ReviewReason, type Sent } from './archive/review.ts';
 export {
   canMove,

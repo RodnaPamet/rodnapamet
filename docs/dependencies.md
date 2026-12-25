@@ -12,6 +12,7 @@ Which versions we use and when we move to newer ones is in [ADR 0002](adr/0002-p
 | `react-dom`                     | `apps/web`                            | Turns these components into HTML                                                                       |
 | `zod`                           | `packages/contracts`, `packages/core` | Checks everything that comes from outside, and gives the same shape to TypeScript and OpenAPI          |
 | `@aws-sdk/client-s3`            | `packages/core`                       | Stores pictures and sound. All companies we may move to understand this way of storing                 |
+| `@aws-sdk/s3-request-presigner` | `packages/core`                       | Signs the addresses to which browsers and phones send files. From the same makers as the one above     |
 | `bcrypt`                        | `packages/core`                       | Checks passwords from the site before this one, which Node cannot do. New ones are Argon2id            |
 | `jose`                          | `packages/core`                       | Checks the signatures of Google and Apple when somebody signs in with them                             |
 | `nodemailer`                    | `packages/core`                       | Sends letters over SMTP, so that we can change the company that delivers them                          |
