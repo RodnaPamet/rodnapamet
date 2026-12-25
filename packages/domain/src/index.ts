@@ -80,6 +80,7 @@ export {
   type SettlementKind,
   type SettlementStatus,
 } from './places/catalogue.ts';
+export { onFlatMap } from './places/flat.ts';
 export {
   faultsOfNames,
   isNameIn,
@@ -90,6 +91,8 @@ export {
   type PlaceNameKind,
   type PlaceNameSource,
 } from './places/names.ts';
+export { kilometresBetween, nearest, type Neighbour, type Point } from './places/near.ts';
+export { namesThroughTime, type NamesOfTime } from './places/through-time.ts';
 export { whereItBroke, type Broken } from './privacy/broken.ts';
 export {
   answerBy,
@@ -145,4 +148,5 @@ export {
   type ShownPerson,
   type ShownTree,
 } from './visibility/redact.ts';
+export { countedOn, publicTotal, type CountedTree } from './visibility/public-total.ts';
 export type { Shown } from './visibility/shown.ts';

@@ -1,3 +1,5 @@
+import type { SettlementInList } from '@rodnapamet/core/places';
+import { inAddress } from '@rodnapamet/domain';
 import { routing } from '../i18n/routing.ts';
 import {
   isLand,
@@ -28,7 +30,15 @@ export interface Municipality {
 const FOLDERS = { region: '/oblast', land: '/zemya' } as const;
 
 type FolderOfWhole = (typeof FOLDERS)[Whole['kind']];
-type WithParams = `${FolderOfWhole}/[slug]` | `${FolderOfWhole}/[slug]/[municipality]`;
+
+/** Everything that is not a town is a village in its address, also a monastery or a hamlet. */
+const SETTLED = { town: '/grad', village: '/selo' } as const;
+
+type FolderOfSettled = (typeof SETTLED)[keyof typeof SETTLED];
+type WithParams =
+  | `${FolderOfWhole}/[slug]`
+  | `${FolderOfWhole}/[slug]/[municipality]`
+  | `${FolderOfSettled}/[settlement]`;
 
 /** A page of the site, without its language. */
 export type Place =
@@ -37,7 +47,13 @@ export type Place =
   | {
       readonly pathname: `${FolderOfWhole}/[slug]/[municipality]`;
       readonly params: { readonly slug: string; readonly municipality: string };
-    };
+    }
+  | SettlementPlace;
+
+export interface SettlementPlace {
+  readonly pathname: `${FolderOfSettled}/[settlement]`;
+  readonly params: { readonly settlement: string };
+}
 
 /** The page of a region or a land, which lists its municipalities. */
 export const wholePage = ({ kind, slug }: Whole): Place => ({
@@ -57,10 +73,29 @@ export const municipalityPage = ({ whole, slug }: Municipality): Place => ({
   params: { slug: whole.slug, municipality: slug },
 });
 
+/** What stands before their names in the addresses of all towns, or of all villages. */
+export const allSettled = (kind: keyof typeof SETTLED): Place => ({
+  pathname: `${SETTLED[kind]}/[settlement]`,
+  params: { settlement: '' },
+});
+
+/**
+ * The page of a settlement, as in "/selo/belitsa-62". The number alone finds it, because many share a
+ * name and any of them may be corrected.
+ */
+export const settlementPage = ({
+  id,
+  kind,
+  nameLatin,
+}: Pick<SettlementInList, 'id' | 'kind' | 'nameLatin'>): SettlementPlace => ({
+  pathname: `${kind === 'town' ? SETTLED.town : SETTLED.village}/[settlement]`,
+  params: { settlement: `${inAddress(nameLatin)}-${id}` },
+});
+
 export const REGIONS: readonly Whole[] = REGION_SLUGS.map((slug) => ({ kind: 'region', slug }));
 export const LANDS: readonly Whole[] = LAND_SLUGS.map((slug) => ({ kind: 'land', slug }));
 
-/** Every page that anybody may look for. The municipalities stand in the database, not here. */
+/** Every page that anybody may look for. Municipalities and settlements stand in the database. */
 export const PUBLIC_PLACES: readonly Place[] = [
   '/',
   '/veruyu',
@@ -96,7 +131,7 @@ export const OWN_PLACES = [
   '/ekip/saglasiya',
 ] as const satisfies readonly Place[];
 
-/** Every page that visitors can open, except for the municipalities: see municipalityAt. */
+/** Every page that visitors can open, except for those that only the database knows: see below. */
 export const PLACES: readonly Place[] = [...PUBLIC_PLACES, ...OWN_PLACES];
 
 /** Samples for the people who build the site. Only a test site shows them: see proxy.ts. */
@@ -135,3 +170,13 @@ export function municipalityAt(folder: string): Municipality | undefined {
   );
   return whole && slug && more.length === 0 ? { whole, slug } : undefined;
 }
+
+/** The number of the settlement whose page would lie in a folder, whatever name stands before it. */
+export function settlementAt(folder: string): string | undefined {
+  const [, , start, name = '', ...more] = folder.split('/');
+  const isSettled = Object.values(SETTLED).some((each) => each === `/${start}`);
+  return isSettled && more.length === 0 ? numberIn(name) : undefined;
+}
+
+/** "62" of "belitsa-62". */
+export const numberIn = (name: string) => /(?:^|-)(\d+)$/u.exec(name)?.[1];

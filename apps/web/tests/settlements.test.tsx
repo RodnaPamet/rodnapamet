@@ -1,0 +1,136 @@
+// @vitest-environment jsdom
+import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
+import { plantAreas } from '@rodnapamet/db/testing/planters';
+import { cleanup, screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { at, linkOf, pages, written } from './area-pages.ts';
+import { useDatabase } from './connect.ts';
+import { show } from './show.tsx';
+
+let database: TestDatabase;
+
+beforeEach(async () => {
+  vi.resetModules();
+  database = await testDatabase();
+  await plantAreas(database);
+  await database.admin.query(`
+    INSERT INTO settlement_name
+      (settlement, language, name, kind, since, until, source, sound) VALUES
+      ('10001', 'bg', 'Загоричани', 'present', NULL, NULL, 'geonames', 'x'),
+      ('10001', 'el', 'Βασιλειάς', 'present', NULL, NULL, 'wikidata', 'x'),
+      ('10001', 'el', 'Ζαγορίτσανη', 'former', NULL, 1928, 'wikidata', 'x'),
+      ('10001', 'tr', 'Zagoriçani', 'foreign', NULL, NULL, 'wikidata', 'x'),
+      ('10000', 'bg', 'Лихнида', 'former', NULL, 1900, 'wikidata', 'x'),
+      ('10000', 'bg', 'Охрид', 'present', 1900, NULL, 'geonames', 'x'),
+      ('12', 'bg', 'Белица', 'present', NULL, NULL, 'register', 'x')`);
+  useDatabase(database);
+});
+
+/** Opens the page of a settlement in place of the one before. */
+async function open(kind: 'town' | 'village', settlement: string, locale: 'bg' | 'en' = 'bg') {
+  cleanup();
+  const page = await pages[kind]();
+  show(await page.default(await at(locale, settlement)), locale);
+}
+
+const titleOf = async (kind: 'town' | 'village', settlement: string, locale = 'bg') => {
+  const page = await pages[kind]();
+  return (await page.generateMetadata(await at(locale, settlement))).title;
+};
+
+const table = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => [...row.children].map(({ textContent }) => textContent));
+
+it('says of a village nobody has written about what there is, and asks for the rest', async () => {
+  await open('village', 'belitsa-12');
+  expect(written()).toEqual([
+    'Белица',
+    'Село в община Трявна, област Габрово',
+    'Знаем къде е. Останалото знаете вие.',
+    'Архивът още си няма пазител. Ако това място ви е скъпо, може да сте вие.',
+    'Архив',
+    'Тук още няма нито един спомен',
+    'Една снимка от скрина или няколко думи на баба са достатъчни, за да започне този архив. Скоро ще можете да ги добавите тук. Дотогава ни пишете какво пазите.',
+    'История',
+    'Помните ли по-старо име?',
+    'Напишете ни го заедно с това откъде го знаете.',
+    'Наоколо',
+    'Трявна3 км',
+    'Пустото8 км',
+    'Соколски манастир14 км',
+    'Загоричани425 км',
+    'Охрид436 км',
+  ]);
+});
+
+it('leads to its municipality, its region and the closest places', async () => {
+  await open('village', 'belitsa-12');
+  expect(linkOf('община Трявна')).toBe('/oblast/gabrovo/tryavna');
+  expect(linkOf('област Габрово')).toBe('/oblast/gabrovo');
+  const closest = within(screen.getByRole('list', { name: 'Най-близките селища' }));
+  expect(closest.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+    '/grad/tryavna-11',
+    '/selo/pustoto-13',
+    '/selo/sokolski-manastir-14',
+    '/selo/zagorichani-10001',
+    '/grad/ohrid-10000',
+  ]);
+});
+
+it('shows the names through time, and who they come from', async () => {
+  await open('village', 'zagorichani-10001');
+  expect(table()).toEqual([
+    ['Днес', 'Загоричани'],
+    ['Днес, на гръцки', 'Βασιλειάς'],
+    ['До 1928, на гръцки', 'Ζαγορίτσανη'],
+    ['На турски', 'Zagoriçani'],
+  ]);
+  expect(written().at(-7)).toMatch(/^Имената са от GeoNames \(CC BY 4\.0\) и Уикиданни/u);
+  expect(written()).toContain('Днес това селище вече го няма. Остава онова, което помните вие.');
+});
+
+it('writes Bulgarian names in Latin letters as well for English readers', async () => {
+  await open('town', 'ohrid-10000', 'en');
+  expect(table()).toEqual([
+    ['Until 1900', 'Lihnida (Лихнида)'],
+    ['Since 1900', 'Ohrid (Охрид)'],
+  ]);
+  expect(written()).toContain('Town in Ohrid municipality, Macedonia');
+  expect(written()).toContain('We know where it is and what it was called. You know the rest.');
+});
+
+it('marks the place on the map of its region or land', async () => {
+  await open('village', 'belitsa-12');
+  const map = screen.getByRole('img', { name: /с отбелязано място: Белица$/u });
+  expect(map.getAttribute('src')).toBe('/map/still/region/gabrovo.svg');
+});
+
+it('has neither a mark nor neighbours when nobody knows where a place was', async () => {
+  await database.admin.query(
+    `UPDATE settlement SET latitude = NULL, longitude = NULL WHERE id = '13'`,
+  );
+  await open('village', 'pustoto-13');
+  expect(screen.getByRole('img', { name: 'Карта: Област Габрово и селищата там' })).toBeTruthy();
+  expect(screen.queryByRole('list', { name: 'Най-близките селища' })).toBeNull();
+  await open('village', 'belitsa-12');
+  expect(screen.queryByRole('link', { name: 'Пустото' })).toBeNull();
+});
+
+describe('its title', () => {
+  it.each([
+    ['village', 'belitsa-12', 'bg', 'Белица, село в община Трявна, област Габрово'],
+    ['village', 'belitsa-12', 'en', 'Belitsa, village in Tryavna municipality, Gabrovo region'],
+    ['town', 'ohrid-10000', 'bg', 'Охрид, град в община Охрид, Македония'],
+    [
+      'village',
+      'zagorichani-10001',
+      'bg',
+      'Загоричани, някогашно селище в община Костур, Македония',
+    ],
+  ] as const)('of the %s %s in %s is "%s"', async (kind, settlement, locale, title) => {
+    expect(await titleOf(kind, settlement, locale)).toBe(title);
+  });
+});

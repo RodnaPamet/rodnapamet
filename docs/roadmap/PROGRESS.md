@@ -36,6 +36,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 4.1  | Gazetteer               | #50             |
 | 4.2  | Names through time      | #51, #52        |
 | 4.3  | Map                     | #53, #54, #55   |
+| 4.4  | Settlement pages        | #57             |
 
 What the steps marked "part" still need:
 
@@ -110,7 +111,10 @@ What later steps must not forget:
   (ADR 0010).
 - 3.x to 5.x: the parts for new sections are described in `docs/design/patterns.md`. A sample that has become
   a real page leaves `apps/web/src/patterns`.
-- 4.4: a municipality's page (`apps/web/src/places/MunicipalityPage.tsx`) links each place once it has a page.
+- 8.12: how often a family name is found in a place goes through `publicTotal()` and `countedOn()` in
+  `packages/domain`, and is counted again only once a quarter.
+- 5.x and later: a part of a settlement's page (`apps/web/src/places/SettlementPage.tsx`) that has content loses
+  its invitation. Crests and recordings are not there at all before somebody can send them.
 - Before the first letter with news: a way out in one click that mail programs know, and one letter for each
   address, also if a member has asked for the news twice ([ADR 0016](../adr/0016-consent.md)).
 - 5.x: old addresses of pictures and films (`/images`, `/uploads`, `/video`) get their new places when the

@@ -1,11 +1,11 @@
 import { VectorTile } from '@mapbox/vector-tile';
-import type { Catalogue, CatalogueAbroad } from '@rodnapamet/domain';
+import { type Catalogue, type CatalogueAbroad, onFlatMap } from '@rodnapamet/domain';
 import { MAP_COLOUR } from '@rodnapamet/ui/map-look';
 import { gunzipSync } from 'node:zlib';
 import { PbfReader } from 'pbf';
 import { describe, expect, it } from 'vitest';
 import { filesOf } from '../../src/map/files.ts';
-import { stillOf } from '../../src/map/still.ts';
+import { type Part, stillOf } from '../../src/map/still.ts';
 import { tilesOf } from '../../src/map/tiles.ts';
 import { FRAME, smallGround } from './small.ts';
 
@@ -67,7 +67,7 @@ describe('a still picture', () => {
   const dotsIn = (path = '') => path.split('h0').length - 1;
 
   it('shows the region in its own colour, with its places and the borders within it', () => {
-    const picture = stillOf(smallGround(), { region: 'BGS', places: inBurgas });
+    const { picture } = stillOf(smallGround(), { region: 'BGS', places: inBurgas });
     expect(picture).toMatch(/^<svg xmlns="[^"]+" viewBox="0 200 1200 800"/u);
     expect(partsWith(picture, MAP_COLOUR.chosen)).toHaveLength(1);
     expect(dotsIn(partsWith(picture, MAP_COLOUR.place)[0])).toBe(2);
@@ -77,7 +77,7 @@ describe('a still picture', () => {
   });
 
   it('shows a land without borders of its own, and its places like towns', () => {
-    const picture = stillOf(smallGround(), {
+    const { picture } = stillOf(smallGround(), {
       places: [
         { latitude: 43.5, longitude: 26.5 },
         { latitude: 44.5, longitude: 27.5 },
@@ -90,7 +90,7 @@ describe('a still picture', () => {
   });
 
   it('keeps the places within the part that a telephone shows', () => {
-    const picture = stillOf(smallGround(), {
+    const { picture } = stillOf(smallGround(), {
       places: [
         { latitude: 41, longitude: 24 },
         { latitude: 41, longitude: 30 },
@@ -100,8 +100,19 @@ describe('a still picture', () => {
     expect(path).toBe('m210 600h0m780 0h0');
   });
 
+  it('tells which part of the world it shows, so that a mark can be put on it', () => {
+    const places = [
+      { latitude: 41, longitude: 24 },
+      { latitude: 41, longitude: 30 },
+    ];
+    const { part } = stillOf(smallGround(), { places });
+    const [x, y] = onFlatMap({ latitude: 41, longitude: 24 });
+    expect((x - part.left) / part.width).toBeCloseTo(210 / 1200, 6);
+    expect((y - part.top) / part.height).toBeCloseTo(0.5, 6);
+  });
+
   it('shows one place with the land around it, and cannot show none', () => {
-    const picture = stillOf(smallGround(), { places: [{ latitude: 44, longitude: 24.4 }] });
+    const { picture } = stillOf(smallGround(), { places: [{ latitude: 44, longitude: 24.4 }] });
     expect(partsWith(picture, MAP_COLOUR.town)).toEqual(['m600 600h0']);
     expect(() => stillOf(smallGround(), { places: [] })).toThrow('nothing to show');
   });
@@ -147,6 +158,7 @@ describe('the files of the map', () => {
       'still/region/burgas.svg',
       'still/land/besarabiya.svg',
       'still/land/banat.svg',
+      'still/parts.json',
     ]);
     const tile = found.find(({ name }) => name === 'tiles/4/9/5.pbf');
     expect(read(gunzipSync(tile?.bytes ?? '')).layers).toHaveProperty('land');
@@ -154,8 +166,19 @@ describe('the files of the map', () => {
 
   it('show the places that are there today, each where it belongs', () => {
     const dots = files()
-      .filter(({ name }) => name.startsWith('still/'))
+      .filter(({ name }) => name.endsWith('.svg'))
       .map(({ bytes }) => Buffer.from(bytes).toString().split('h0').length - 1);
     expect(dots).toEqual([2, 2, 1]);
+  });
+
+  it('list the part of the map that each picture shows, on a line of its own', () => {
+    const list = Buffer.from(files().at(-1)?.bytes ?? '').toString();
+    expect(list.split('\n')).toHaveLength(6);
+    const parts = JSON.parse(list) as Record<string, Part>;
+    expect(Object.keys(parts)).toEqual(['region/burgas', 'land/besarabiya', 'land/banat']);
+    // One place alone, so it is in the middle of the smallest picture.
+    const banat = parts['land/banat'];
+    expect(banat).toMatchObject({ width: 0.001, height: 0.000666667 });
+    expect(banat?.left).toBeCloseTo(24.4 / 360 + 0.5 - 0.0005, 8);
   });
 });

@@ -106,9 +106,10 @@
   },
   "placeMap": {
     "label": "Map: {title} and the places there",
+    "marked": "Map: {title}, with {name} marked on it",
     "open": "Open the map",
     "opening": "The map is opening…",
-    "failed": "The map did not open. All places are also in the lists on this page.",
+    "failed": "The map did not open. All places are also in the lists on this site.",
     "credits": "Places and borders: <nsi>National Statistical Institute</nsi>, <geonames>GeoNames</geonames> (<licence>CC BY 4.0</licence>) and <wikidata>Wikidata</wikidata>, changed by us. Everything else: <earth>Natural Earth</earth>."
   },
   "region": {
@@ -143,6 +144,49 @@
       "quarter": "{count, plural, one {Quarter} other {Quarters}}",
       "former": "{count, plural, one {Former place} other {Former places}}"
     }
+  },
+  "settlement": {
+    "where": "{kind} in <home>{country, select, MD {{name}} RO {{name} county} TR {{name} district} UA {{name}} other {{name} municipality}}</home>, <all>{belongs, select, region {{whole} region} other {{whole}}}</all>",
+    "gone": "This place is no longer there. What is left is what you remember.",
+    "about": "{kind, select, huts {We know where they are. You know the rest.} other {We know where it is. You know the rest.}}",
+    "aboutNamed": "{kind, select, huts {We know where they are and what they were called. You know the rest.} other {We know where it is and what it was called. You know the rest.}}",
+    "steward": "Nobody looks after this archive yet. If this place is dear to you, it could be you.",
+    "parts": "On this page",
+    "archive": "Archive",
+    "archiveEmpty": {
+      "title": "There is not a single memory here yet",
+      "text": "One photo from the chest or a few words from your grandmother are enough to begin this archive. Soon you will be able to add them here. Until then, write to us about what you keep.",
+      "action": "Write to us"
+    },
+    "history": "History",
+    "historyEmpty": {
+      "title": "Do you remember an older name?",
+      "text": "Send it to us, and tell us how you know it.",
+      "action": "Write to us"
+    },
+    "names": "Names through time",
+    "time": "Time or language",
+    "name": "Name",
+    "times": {
+      "former": "Once",
+      "local": "Among the locals",
+      "present": "Today"
+    },
+    "years": "{first, select, none {until {last}} other {{last, select, none {since {first}} other {{first}–{last}}}}}",
+    "languages": {
+      "bg": "in Bulgarian",
+      "el": "in Greek",
+      "mk": "in North Macedonia",
+      "ro": "in Romanian",
+      "sq": "in Albanian",
+      "sr": "in Serbian",
+      "tr": "in Turkish",
+      "uk": "in Ukrainian"
+    },
+    "sources": "The names are from <geonames>GeoNames</geonames> (<licence>CC BY 4.0</licence>) and <wikidata>Wikidata</wikidata>, changed by us.",
+    "around": "Nearby",
+    "nearest": "The closest places",
+    "distance": "{kilometres, plural, =0 {less than 1 km} other {# km}}"
   },
   "regions": {
     "blagoevgrad": "Blagoevgrad",

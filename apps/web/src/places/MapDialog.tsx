@@ -2,7 +2,7 @@
 
 import type { MunicipalityOnMap, PlaceOnMap, PlacesOnMap } from '@rodnapamet/contracts';
 import { FullScreen, LargeMap, type MapContent } from '@rodnapamet/ui';
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { ask } from '../forms/ask.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { MAP_FILES } from '../map-files.ts';
@@ -13,17 +13,19 @@ import en from './messages/en.json' with { type: 'json' };
 /** Only who opens the map needs these words, so they are not among the others. */
 const TEXTS = { bg, en } satisfies Record<Locale, unknown>;
 
-/** What the map shows first: a region or a land, or one municipality of it. */
+/** What the map shows first: a region or a land, one municipality of it, or one settlement there. */
 export interface MapView {
   readonly whole: Whole;
   readonly municipality?: string | undefined;
+  /** Its number. */
+  readonly settlement?: string | undefined;
 }
 
 /**
- * What the addresses of all regions, and of all lands, begin with. To know it by itself this part
- * would need the list of all our addresses, which every other page would then load as well.
+ * What the addresses of all regions begin with, of all lands, and so on. To know it by itself this
+ * part would need the list of all our addresses, which every other page would then load as well.
  */
-type Folders = Readonly<Record<Whole['kind'], string>>;
+type Folders = Readonly<Record<Whole['kind'] | 'town' | 'village', string>>;
 
 type Found = readonly [PlaceOnMap, MunicipalityOnMap];
 
@@ -31,7 +33,10 @@ interface Loaded extends MapContent {
   readonly byId: ReadonlyMap<string, Found>;
 }
 
-async function load(address: string, { whole, municipality }: MapView): Promise<Loaded> {
+async function load(
+  address: string,
+  { whole, municipality, settlement }: MapView,
+): Promise<Loaded> {
   const answer = await ask('GET', address);
   if (answer.outcome !== 'done') throw new Error(answer.outcome);
   const { municipalities } = answer.body as PlacesOnMap;
@@ -47,7 +52,9 @@ async function load(address: string, { whole, municipality }: MapView): Promise<
   );
   return {
     places: found.map(([, [place]]) => drawn(place)),
-    first: chosen.flatMap(({ places }) => places.map(drawn)),
+    first: chosen.flatMap(({ places }) =>
+      places.filter(({ id }) => settlement === undefined || id === settlement).map(drawn),
+    ),
     chosen: chosen.map(({ id }) => id),
     byId: new Map(found),
   };
@@ -84,12 +91,17 @@ export function MapDialog({
   const [found, setFound] = useState<Found>();
   const pick = useCallback(
     (id: string | undefined) => {
-      void content.then(({ byId }) => {
+      const show = ({ byId }: Loaded) => {
         setFound(id === undefined ? undefined : byId.get(id));
-      });
+      };
+      // When the places do not come there is nothing to show, and the map says so.
+      void content.then(show, () => undefined);
     },
     [content],
   );
+  useEffect(() => {
+    pick(view.settlement);
+  }, [pick, view.settlement]);
   return (
     <FullScreen open title={title} closeLabel={t.close} onClose={onClose}>
       <LargeMap
@@ -120,7 +132,11 @@ function Card({
   return (
     <>
       <p>
-        <strong>{place.name}</strong>
+        <strong>
+          <a href={`${folders[place.kind === 'town' ? 'town' : 'village']}/${place.id}`}>
+            {place.name}
+          </a>
+        </strong>
       </p>
       <p>{kinds[place.status === 'existing' ? place.kind : 'former']}</p>
       <p>
