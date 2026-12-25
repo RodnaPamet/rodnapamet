@@ -26,6 +26,8 @@
   "recoveries": { "address": "/ekip/izgubeni-profili", "perSecond": 1, "limit": 100 },
   "callers": { "address": "/ekip/saglasiya", "perSecond": 1, "limit": 100 },
   "region": { "address": "/oblast/gabrovo", "perSecond": 17, "limit": 100 },
+  "land": { "address": "/zemya/makedoniya", "perSecond": 1, "limit": 100 },
+  "municipality": { "address": "/oblast/gabrovo/gabrovo", "perSecond": 5, "limit": 100 },
   "not-found": {
     "address": "/nyama-takava-stranitsa",
     "status": 404,

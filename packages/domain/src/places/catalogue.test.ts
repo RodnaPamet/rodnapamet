@@ -141,6 +141,7 @@ describe('faultsOf', () => {
       'Region BGS is there twice.',
       'Address burgas is there twice.',
       'Municipality BGS17 is there twice.',
+      'Address BGS/pomorie is there twice.',
       'Settlement 1 is there twice.',
       'EKATTE 57491 is there twice.',
     ]);
@@ -170,7 +171,9 @@ describe('faultsOf', () => {
     [{ nameLatin: 'Поморие' }, 'has the Latin name "Поморие"'],
   ])('refuses a municipality with %o', (changes, fault) => {
     const municipality = { ...MUNICIPALITY, ...changes };
-    const municipalities = [municipality, ...('code' in changes ? [MUNICIPALITY] : [])];
+    // That of the settlements, when the changed one has another code.
+    const other = { ...MUNICIPALITY, name: 'Несебър', nameLatin: 'Nesebar' };
+    const municipalities = [municipality, ...('code' in changes ? [other] : [])];
     expect(faultsOf(catalogue({ municipalities }))).toEqual([
       `Municipality ${municipality.code} ${fault}.`,
     ]);

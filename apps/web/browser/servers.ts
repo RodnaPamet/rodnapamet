@@ -1,4 +1,6 @@
 import { randomBytes } from 'node:crypto';
+import { DEVELOPMENT } from '@rodnapamet/core/settings';
+import { fromElsewhere, SERVER_SETTINGS } from '@rodnapamet/core/testing';
 
 const VISITORS_PORT = '3100';
 const BUILDERS_PORT = '3101';
@@ -6,6 +8,17 @@ const at = (port: string) => `http://127.0.0.1:${port}`;
 
 /** Playwright reads this file again in every process, and all of them need the same password. */
 const PASSWORD = (process.env['TEST_SITE_PASSWORD'] ??= randomBytes(18).toString('hex'));
+
+/** The database of "pnpm db:start", unless somebody names another one, as CI does. */
+const { APP_DATABASE_URL, SYSTEM_DATABASE_URL } = { ...DEVELOPMENT, ...process.env };
+
+/** What both servers are told. */
+export const SETTINGS = {
+  ...SERVER_SETTINGS,
+  APP_DATABASE_URL: fromElsewhere(APP_DATABASE_URL),
+  SYSTEM_DATABASE_URL: fromElsewhere(SYSTEM_DATABASE_URL),
+  HOSTNAME: '0.0.0.0', // Next would answer only under this name, and in a container that is its own.
+};
 
 /** The site as visitors get it. */
 export const SITE = { url: at(VISITORS_PORT), env: { PORT: VISITORS_PORT } };

@@ -21,6 +21,31 @@ export const plantSettlements = ({ admin }: Pick<TestDatabase, 'admin'>, ...ids:
   );
 
 /**
+ * A region with two municipalities, a land that two countries divide today, and seven settlements:
+ * one of each sort in Трявна, one that belongs to another now, and none in Севлиево.
+ */
+export async function plantAreas({ admin }: Pick<TestDatabase, 'admin'>): Promise<void> {
+  await admin.query(`
+    INSERT INTO area (id, kind, name, name_latin, slug, part_of, country) VALUES
+      ('GAB', 'region', 'Габрово', 'Gabrovo', 'gabrovo', NULL, 'BG'),
+      ('GAB29', 'municipality', 'Севлиево', 'Sevlievo', NULL, 'GAB', 'BG'),
+      ('GAB35', 'municipality', 'Трявна', 'Tryavna', NULL, 'GAB', 'BG'),
+      ('makedoniya', 'land', 'Македония', 'Macedonia', 'makedoniya', NULL, NULL),
+      ('Q1', 'municipality', 'Костур', 'Kostur', NULL, 'makedoniya', 'GR'),
+      ('Q2', 'municipality', 'Охрид', 'Ohrid', NULL, 'makedoniya', 'MK')`);
+  await admin.query(`
+    INSERT INTO settlement
+      (id, name, name_latin, kind, status, municipality, latitude, longitude, merged_into) VALUES
+      ('11', 'Трявна', 'Tryavna', 'town', 'existing', 'GAB35', 42.87, 25.49, NULL),
+      ('12', 'Белица', 'Belitsa', 'village', 'existing', 'GAB35', 42.9, 25.5, NULL),
+      ('13', 'Пустото', 'Pustoto', 'village', 'abandoned', 'GAB35', 42.9, 25.6, NULL),
+      ('14', 'Соколски манастир', 'Sokolski manastir', 'monastery', 'existing', 'GAB35', 42.8, 25.4, NULL),
+      ('15', 'Горно Трявна', 'Gorno Tryavna', 'village', 'merged', 'GAB35', 42.87, 25.48, '11'),
+      ('10000', 'Охрид', 'Ohrid', 'town', 'existing', 'Q2', 41.12, 20.8, NULL),
+      ('10001', 'Загоричани', 'Zagorichani', 'village', 'abandoned', 'Q1', 40.6, 21.4, NULL)`);
+}
+
+/**
  * Puts a row that belongs to this member into each table. The same rows can be there already, because
  * some tables need another one first. Rule R5 tries to reach these rows as
  * somebody else, so a new table needs a planter here before its tests can pass.

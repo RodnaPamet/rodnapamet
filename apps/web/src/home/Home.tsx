@@ -8,7 +8,7 @@ import { WhenSignedIn } from '../accounts/WhenSignedIn.tsx';
 import { MEDIA } from '../media.ts';
 import { Letters } from '../shell/Letters.tsx';
 import { addressOf } from '../shell/places.ts';
-import { useRegionLinks } from '../shell/region-links.ts';
+import { useLandLinks, useRegionLinks } from '../shell/region-links.ts';
 import css from './Home.module.css';
 import { Meadow } from './Meadow.tsx';
 
@@ -140,7 +140,12 @@ function Collection() {
       <Lead>{t.rich('what', { break: () => <br /> })}</Lead>
       <Lead>{t('how')}</Lead>
       <p>{t('map')}</p>
-      <RegionMap label={map('label')} listLabel={map('list')} regions={useRegionLinks()} />
+      <RegionMap
+        label={map('label')}
+        listLabel={map('list')}
+        regions={useRegionLinks()}
+        beyond={{ label: map('beyond'), names: useLandLinks() }}
+      />
       <Lead>{t.rich('remember', { link: linkTo('#App') })}</Lead>
     </Parchment>
   );

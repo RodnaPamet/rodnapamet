@@ -113,7 +113,8 @@ test.describe('without JavaScript', () => {
       await route.fulfill({ response, body: (await response.text()).replaceAll(sentence, '') });
     });
     const without = await contentOf(page, PAGES.region.bg);
-    expect([...without.lines, sentence]).toEqual(lines);
+    expect(lines).toContain(sentence);
+    expect(without.lines).toEqual(lines.filter((line) => line !== sentence));
   });
 
   test('the menu of a phone opens', async ({ page }) => {

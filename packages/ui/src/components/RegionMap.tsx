@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import map from '../../data/regions.json' with { type: 'json' };
+import { type NameInList, Names } from './Names.tsx';
 import css from './RegionMap.module.css';
 
 export interface RegionLink {
@@ -14,17 +15,19 @@ export interface RegionLink {
 
 /**
  * The 28 regions, each a link. The same links stand in a list below the map, because on a phone some
- * regions are smaller than a finger.
+ * regions are smaller than a finger. Under them stand the places beyond the edge of the map.
  */
 export function RegionMap({
   label,
   listLabel,
   regions,
+  beyond,
   mark,
 }: {
   readonly label: string;
   readonly listLabel: string;
   readonly regions: readonly RegionLink[];
+  readonly beyond?: { readonly label: string; readonly names: readonly NameInList[] };
   /** One village or town, where it lies on the drawing. */
   readonly mark?: { readonly name: string; readonly at: readonly [x: number, y: number] };
 }) {
@@ -91,14 +94,13 @@ export function RegionMap({
       </svg>
       <details className={css['list']}>
         <summary>{listLabel}</summary>
-        <ul>
-          {regions.map(({ slug, name, href, count }) => (
-            <li key={slug}>
-              <a href={href}>{name}</a>
-              {count !== undefined && ` (${count})`}
-            </li>
-          ))}
-        </ul>
+        <Names names={regions.map(({ slug, ...region }) => ({ id: slug, ...region }))} />
+        {beyond && (
+          <>
+            <p>{beyond.label}</p>
+            <Names names={beyond.names} />
+          </>
+        )}
       </details>
     </div>
   );

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { API } from '@rodnapamet/contracts';
 import { testDatabase } from '@rodnapamet/db/testing';
+import { plantAreas } from '@rodnapamet/db/testing/planters';
 import { expect, it } from 'vitest';
 import { routing } from '../../src/i18n/routing.ts';
 import { needlesOf, seenIn, unmatched } from './crawler.ts';
@@ -10,7 +11,12 @@ const PORT = 3105;
 const ROUTES = new URL('../../.next/app-path-routes-manifest.json', import.meta.url);
 
 /** For addresses with a changing part. A new one fails until it has an example here. */
-const EXAMPLES: Readonly<Record<string, string>> = { slug: 'smolyan' };
+const EXAMPLES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  '/oblast/[slug]': { slug: 'gabrovo' },
+  '/oblast/[slug]/[municipality]': { slug: 'gabrovo', municipality: 'tryavna' },
+  '/zemya/[slug]': { slug: 'makedoniya' },
+  '/zemya/[slug]/[municipality]': { slug: 'makedoniya', municipality: 'kostur' },
+};
 /** Drawn for us, and only there on the test site. */
 const NOT_THERE = ['/missing', '/obraztsi'];
 /** Next.js shows these in place of a page. They have no address. */
@@ -28,7 +34,9 @@ function addressesOf(folder: string): string[] {
   return routing.locales.map((locale) => {
     const path = typeof names === 'string' ? names : names[locale];
     const language = locale === routing.defaultLocale ? '' : `/${locale}`;
-    const address = path.replaceAll(/\[(\w+)\]/gu, (part, name: string) => EXAMPLES[name] ?? part);
+    const address = path.replaceAll(/\[(\w+)\]/gu, (part, name: string) => {
+      return EXAMPLES[page]?.[name] ?? part;
+    });
     return `${language}${address}`.replace(/(?<=.)\/$/u, '');
   });
 }
@@ -49,6 +57,7 @@ it('has a contract for every address of the API, and an address for every contra
 /** What is about somebody comes only from the API, so nothing in a page or a file may depend on who asks. */
 it('gives everybody the same pages and files, with nothing about anybody', async () => {
   const database = await testDatabase({ maxConnections: 10 });
+  await plantAreas(database);
   const site = await startSite(database, PORT);
   const her = await owner(database);
   const needles = needlesOf(her.whose);

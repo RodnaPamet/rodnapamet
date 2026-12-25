@@ -112,6 +112,13 @@ To make a new one:
 
 What Wikidata has wrong goes into `tooling/places/src/abroad/ours.ts`, with the reason beside it.
 
+## Where visitors see it
+
+Every region (`/oblast/gabrovo`), every land (`/zemya/makedoniya`) and every municipality in them has a page
+that lists its places. A new version of the list is seen after an hour at the latest:
+[ADR 0027](adr/0027-pages-that-list-the-places.md). A municipality's address is its Latin name, so a new name
+in the list also moves its page.
+
 ## Compared with the list of the old app
 
 The app of 2021 has 5,257 entries. They are compared by name, kind and municipality, because the app gave some

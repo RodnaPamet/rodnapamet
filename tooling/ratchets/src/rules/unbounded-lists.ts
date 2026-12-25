@@ -25,13 +25,16 @@ export const unboundedLists: Rule = {
       const found: Finding[] = [];
       walk(source, (node) => {
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
-          if (['findMany', 'groupBy'].includes(node.expression.name.text)) {
+          if (isListQuery(node.expression)) {
             inspected += 1;
             if (!hasLimit(node.arguments[0])) found.push(findingAt(source, node));
           }
         }
         // include: { children: ... } reads a whole list as well.
         if (ts.isPropertyAssignment(node) && ['include', 'select'].includes(nameOf(node))) {
+          // "_count: { select: { children: ... } }" reads one number.
+          const { parent } = node.parent;
+          if (ts.isPropertyAssignment(parent) && nameOf(parent) === '_count') return;
           for (const nested of propertiesOf(node.initializer)) {
             if (!relations.has(nameOf(nested))) continue;
             inspected += 1;
@@ -60,6 +63,13 @@ function listRelations(repository: Repository): ReadonlySet<string> {
       [...repository.read(file).matchAll(LIST_RELATION)].map(([, name = '']) => name),
     ),
   );
+}
+
+/** Map.groupBy() and Object.groupBy() of JavaScript put in order what is at hand already. */
+function isListQuery({ name, expression }: ts.PropertyAccessExpression): boolean {
+  if (name.text === 'findMany') return true;
+  const isOfJavaScript = ts.isIdentifier(expression) && ['Map', 'Object'].includes(expression.text);
+  return name.text === 'groupBy' && !isOfJavaScript;
 }
 
 /** Anything but a written "take" counts as missing: a limit nobody can see is no limit. */

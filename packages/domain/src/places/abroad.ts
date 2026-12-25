@@ -1,5 +1,6 @@
 import type { NameLanguage } from '../orthography/sound.ts';
 import type { SettlementKind, SettlementStatus } from './catalogue.ts';
+import { inAddress } from './address.ts';
 import { about, inBothAlphabets, repeated } from './faults.ts';
 
 /**
@@ -79,6 +80,7 @@ export function faultsOfAbroad({ lands, areas, settlements }: CatalogueAbroad): 
   return [
     ...repeated('Land', lands, ({ id }) => id),
     ...repeated('Area', areas, ({ id }) => id),
+    ...repeated('Address', areas, ({ land, nameLatin }) => `${land}/${inAddress(nameLatin)}`),
     ...repeated('Settlement', settlements, ({ id }) => String(id)),
     ...repeated('Wikidata', settlements, ({ wikidata }) => wikidata),
     ...lands.flatMap(({ id, name, nameLatin }) =>

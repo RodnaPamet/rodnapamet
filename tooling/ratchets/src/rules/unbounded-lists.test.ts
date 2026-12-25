@@ -26,6 +26,10 @@ describe('R12 unbounded lists', () => {
       'children: { select: { id: true } }',
     ],
     ['tx.person.findMany({ take: 9, include: { children } })', 'children'],
+    [
+      'tx.person.findUnique({ select: { _count: true, home: { select: { children: {} } } } })',
+      'children: {}',
+    ],
   ])('finds the nested list in %s', (text, excerpt) => {
     expect(check(text)).toEqual([excerpt]);
   });
@@ -37,6 +41,9 @@ describe('R12 unbounded lists', () => {
     'tx.$queryRaw`SELECT * FROM person LIMIT ${limit}`',
     'tx.$queryRaw`SELECT count(*) FROM person`',
     'tx.$executeRaw`DELETE FROM person`',
+    'Map.groupBy(people, ({ family }) => family)',
+    'Object.groupBy(people, ({ family }) => family)',
+    'tx.person.findUnique({ select: { _count: { select: { children: { where } } } } })',
   ])('accepts %s', (text) => {
     expect(check(text)).toEqual([]);
   });

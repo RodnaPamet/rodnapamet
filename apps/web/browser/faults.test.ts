@@ -19,6 +19,7 @@ test.describe('a planted fault is noticed', () => {
     await page
       .getByRole('main')
       .getByRole('link')
+      .first()
       .evaluate((link) => {
         link.style.color = 'black';
       });

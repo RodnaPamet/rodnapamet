@@ -33,6 +33,7 @@ pages as a whole:
 ## Running them
 
 ```
+pnpm db:start          the pages of regions, municipalities and lands come from it
 pnpm build
 pnpm --filter @rodnapamet/web exec playwright install chromium     once
 pnpm test:browser --project chromium-wide --project chromium-phone

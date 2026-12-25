@@ -1,49 +1,23 @@
-import { Lead, Parchment, Stripe } from '@rodnapamet/ui';
-import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { isRegion, REGION_SLUGS } from '../../../../src/regions.ts';
-import { addressesFor, addressOf } from '../../../../src/shell/places.ts';
-import { Shell } from '../../../../src/shell/Shell.tsx';
-import { regionPage } from '../../../../src/shell/site-map.ts';
+import { describeWhole, WholePage } from '../../../../src/places/WholePage.tsx';
+import { isRegion } from '../../../../src/regions.ts';
+import { municipalitiesOf } from '../../../../src/server/places.ts';
+import type { Whole } from '../../../../src/shell/site-map.ts';
 
-export const generateStaticParams = () => REGION_SLUGS.map((slug) => ({ slug }));
-
-/** The proxy turns away all other names. */
-export const dynamicParams = false;
+/** Made when somebody first asks for it, because the images of the site are built without a database. */
+export const generateStaticParams = () => [];
+export const revalidate = 3600;
 
 type Props = PageProps<'/[locale]/oblast/[slug]'>;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const slug = await read(params);
-  const t = await getTranslations();
-  return {
-    title: t('region.title', { name: t(`regions.${slug}`) }),
-    alternates: addressesFor(regionPage(slug), await getLocale()),
-  };
-}
+export const generateMetadata = async ({ params }: Props) => describeWhole(await read(params));
 
-/** The region pages get their towns and villages in phase 4. */
 export default async function Page({ params }: Props) {
-  const slug = await read(params);
-  const t = await getTranslations();
-  return (
-    <Shell here={regionPage(slug)}>
-      <Stripe tone="red" level={1}>
-        {t('region.title', { name: t(`regions.${slug}`) })}
-      </Stripe>
-      <Parchment tall>
-        <Lead>{t('region.soon')}</Lead>
-        <Lead>
-          <a href={`${addressOf('/', await getLocale())}#Video`}>{t('region.back')}</a>
-        </Lead>
-      </Parchment>
-    </Shell>
-  );
+  const whole = await read(params);
+  return <WholePage whole={whole} municipalities={await municipalitiesOf(whole)} />;
 }
 
-async function read(params: Props['params']) {
+async function read(params: Props['params']): Promise<Whole> {
   const { slug } = await params;
-  if (!isRegion(slug)) notFound();
-  return slug;
+  return isRegion(slug) ? { kind: 'region', slug } : notFound();
 }

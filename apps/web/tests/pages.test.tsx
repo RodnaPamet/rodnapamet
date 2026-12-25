@@ -29,7 +29,6 @@ import * as slip from '../app/[locale]/ottegli-saglasie/page.tsx';
 import * as confirmRequest from '../app/[locale]/potvardi-iskane/page.tsx';
 import * as confirmNews from '../app/[locale]/potvardi-novini/page.tsx';
 import * as stop from '../app/[locale]/spri-promyanata/page.tsx';
-import * as region from '../app/[locale]/oblast/[slug]/page.tsx';
 import * as home from '../app/[locale]/page.tsx';
 import * as creed from '../app/[locale]/veruyu/page.tsx';
 import * as supporters from '../app/[locale]/saratnitsi/page.tsx';
@@ -40,12 +39,6 @@ import { routing } from '../src/i18n/routing.ts';
 import { OWN_PLACES } from '../src/shell/site-map.ts';
 import { visit } from './root-params.ts';
 import { show } from './show.tsx';
-
-/** The address of a region, as Next passes it on. */
-const at = (locale: string, slug: string) => ({
-  params: Promise.resolve({ locale, slug }),
-  searchParams: Promise.resolve({}),
-});
 
 /** The frame does not look at these: it asks for the language another way. */
 const never = Promise.resolve({ locale: '' });
@@ -133,31 +126,6 @@ it('home has the title of the first site', async () => {
   expect(await home.generateMetadata()).toMatchObject({
     title: { absolute: 'РоднаПамет - добре дошли!' },
     alternates: { canonical: '/' },
-  });
-});
-
-describe('the page of a region', () => {
-  it('is made in advance for all 28', () => {
-    expect(region.generateStaticParams()).toHaveLength(28);
-  });
-
-  it('has its name as title and leads back to the map', async () => {
-    visit('en');
-    const vidin = at('en', 'vidin');
-    expect(await region.generateMetadata(vidin)).toMatchObject({
-      title: 'Vidin region',
-      alternates: { canonical: '/en/region/vidin' },
-    });
-    show(await region.default(vidin), 'en');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Vidin region');
-    expect(screen.getByText('Back to the map').getAttribute('href')).toBe('/en#Video');
-  });
-
-  it('does not exist for other names', async () => {
-    visit('bg');
-    const other = at('bg', 'atlantis');
-    await expect(region.default(other)).rejects.toSatisfy(noPage);
-    await expect(region.generateMetadata(other)).rejects.toSatisfy(noPage);
   });
 });
 

@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import type { Standing } from '@rodnapamet/domain';
-import { sealedApp, SERVER_SETTINGS } from '@rodnapamet/core/testing';
+import { fromElsewhere, sealedApp, SERVER_SETTINGS } from '@rodnapamet/core/testing';
 import type { TestDatabase } from '@rodnapamet/db/testing';
 import {
   emailOf,
@@ -16,15 +16,6 @@ import { onTestFinished } from 'vitest';
 import type { Whose } from './crawler.ts';
 
 const SERVER = fileURLToPath(new URL('../../.next/standalone/apps/web/server.js', import.meta.url));
-
-/** On a server the site refuses a database that is on the same computer or has no password. */
-function fromElsewhere(url: string): string {
-  const address = new URL(url);
-  address.searchParams.set('host', address.hostname);
-  address.hostname = 'db.invalid';
-  address.password = randomUUID();
-  return address.href;
-}
 
 /** Starts the site as visitors get it, on this database, until the test is over. */
 export async function startSite({ urls }: TestDatabase, port: number): Promise<string> {
