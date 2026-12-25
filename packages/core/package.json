@@ -36,7 +36,8 @@
     "./sms": "./src/sms.ts",
     "./staff": "./src/staff.ts",
     "./stewards": "./src/stewards/index.ts",
-    "./testing": "./src/testing/index.ts"
+    "./testing": "./src/testing/index.ts",
+    "./testing/storage": "./tests/setup/storage.ts"
   },
   "scripts": {
     "test": "vitest run && node ../../tooling/coverage-gate/src/cli.ts stamp",

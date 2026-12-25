@@ -150,7 +150,7 @@ const keys = required.transform((text, { issues }): AppKeys => {
   return z.NEVER;
 });
 
-const { STAGING_SMS_MAILBOX, UPLOADS, ...optionalForSite } = optional;
+const { STAGING_SMS_MAILBOX, ...optionalForSite } = optional;
 
 const site = z.object({
   ...databases,
@@ -170,7 +170,7 @@ const worker = z.object({
   FILES_BUCKET: required,
   FILES_ACCESS_KEY_ID: required,
   FILES_SECRET_ACCESS_KEY: required,
-  UPLOADS,
+  UPLOADS: optional.UPLOADS,
   // More after the host could switch off checks of the mail library, so it is refused.
   SMTP_URL: address('smtps:', 'smtp:').refine(
     ({ pathname, search }) => /^\/?$/u.test(pathname + search),
@@ -247,6 +247,8 @@ export interface SiteSettings {
   readonly providers: ProviderKeys;
   /** Only on a site that is not for everyone. */
   readonly stagingPassword: string | undefined;
+  /** Where files arrive. Without it nobody can send any. */
+  readonly uploads: S3Options | undefined;
 }
 
 /** What the site needs. It has no password for mail: the worker sends the letters. */
@@ -260,6 +262,7 @@ export function siteSettings(environment: Environment): SiteSettings {
     siteUrl: values.SITE_URL.origin,
     providers: { google: values.GOOGLE_SIGN_IN, apple: values.APPLE_SIGN_IN },
     stagingPassword: values.STAGING_PASSWORD,
+    uploads: values.UPLOADS,
   };
 }
 

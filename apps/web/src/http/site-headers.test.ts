@@ -34,6 +34,16 @@ describe('a page', () => {
     expect(policy).toContain("media-src 'self' https://www.rodnapamet.bg;");
   });
 
+  it('sends files to the storage that it was built with, or on this computer to our own', async () => {
+    const PLACE = 'https://files.invalid/arriving/';
+    vi.stubEnv('NEXT_PUBLIC_UPLOADS_URL', PLACE);
+    expect(await policyOf('/')).toContain(`connect-src 'self' ${PLACE};`);
+    vi.unstubAllEnvs();
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.resetModules();
+    expect(await policyOf('/')).toContain("connect-src 'self' http://127.0.0.1:54330/quarantine/;");
+  });
+
   it('makes no scripts from text, except while somebody develops it', async () => {
     expect(await policyOf('/')).not.toContain('unsafe-eval');
     vi.stubEnv('NODE_ENV', 'development');

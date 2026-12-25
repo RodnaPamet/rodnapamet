@@ -19,7 +19,7 @@ never belong in this repository. `packages/core/src/settings.ts` has the rules.
 | `FILES_BUCKET`            |       | yes    | The bucket in it                                                                                                                                                                                                                                    |
 | `FILES_ACCESS_KEY_ID`     |       | yes    | The key to it: which one                                                                                                                                                                                                                            |
 | `FILES_SECRET_ACCESS_KEY` |       | yes    | The key to it: the secret                                                                                                                                                                                                                           |
-| `UPLOADS`                 |       | maybe  | Where files of members arrive before they are checked: `<address> <region> <bucket> <key id> <secret>`, with a space between                                                                                                                        |
+| `UPLOADS`                 | maybe | maybe  | Where files of members arrive before they are checked: `<address> <region> <bucket> <key id> <secret>`, with a space between                                                                                                                        |
 | `SMTP_URL`                |       | yes    | The mail server: `smtps://<user>:<password>@<host>`, or `smtp://` if it encrypts only after a greeting. Nothing behind                                                                                                                              |
 | `MAIL_FROM`               |       | yes    | Whose name letters carry, such as `Родна Памет <letters@…>`                                                                                                                                                                                         |
 | `TEAM_MAILBOX`            |       | yes    | The mailbox that the team reads. Messages from the contact form go there, and answers to our letters too                                                                                                                                            |
@@ -40,7 +40,10 @@ Without `STAGING_SMS_MAILBOX` the codes for signing in with a telephone wait, an
 them. Whoever reads that mailbox can sign in with any number, so it is for a test site only.
 
 `UPLOADS` names a bucket for nothing else, with a key that opens nothing else: what lies in it comes from
-strangers and nobody has looked at it yet. Without the setting nobody can send files, and everything else works.
+strangers and nobody has looked at it yet. Browsers send straight to it, so the site has to be built with
+`NEXT_PUBLIC_UPLOADS_URL=<address>/<bucket>/`, and the bucket has to let the pages of the site write to it (CORS:
+`PUT` from `SITE_URL`). If the two addresses differ, the site does not start. Without the setting nobody can send
+files, and everything else works.
 
 Google and Apple send people back to `<SITE_URL>/api/v1/provider-visits/returns`. That address has to stand in
 the settings of our application there, letter by letter. Without `GOOGLE_SIGN_IN` or `APPLE_SIGN_IN` the site
@@ -49,6 +52,7 @@ works, and refuses whoever wants to sign in that way.
 `NEXT_PUBLIC_MEDIA_URL` and `SITE_URL` are public and also become part of the pages when the site is built. The
 first says where films and photographs lie, and pages may load them from there only. The second is for search
 engines and for links that people share. Without them the pages use the addresses of today's site.
+`NEXT_PUBLIC_UPLOADS_URL` is the only other address to which pages may send anything; without it there is none.
 
 The site can be built without any of these. The worker ends by itself after `SIGTERM`, once the work it has
 begun is done; give it 30 seconds.

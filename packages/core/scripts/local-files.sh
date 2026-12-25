@@ -27,9 +27,11 @@ start)
     # Go compares what it downloads with its public list of checksums.
     GOBIN=$programs go install "github.com/versity/versitygw/cmd/versitygw@$version"
   fi
-  # The same words as the development values in src/settings.ts. They open nothing else.
+  # The same words as the development values in src/settings.ts. They open nothing else. The pages of
+  # "pnpm dev" may send files here.
   nohup "$programs/versitygw" --port "127.0.0.1:$port" --region development \
     --access development --secret devonly --quiet \
+    --cors-allow-origin http://localhost:3000 \
     posix --sidecar "$folder/about" "$folder/files" >"$folder/log" 2>&1 &
   echo $! >"$folder/pid"
   for _ in {1..50}; do

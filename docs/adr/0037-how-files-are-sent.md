@@ -53,7 +53,14 @@ we show.
 
 ## Consequences
 
-- The endpoints and the program in the browser that sends the parts are the second half of this step.
+- The browser sends up to three parts at the same time, and only one after the connection broke once. If no part
+  arrives any more, it tries again eleven times within some four minutes, not counting the time in which the
+  browser itself says that there is no connection. Then the page says so, and sending the same file again goes on
+  where it ended.
+- A connection that never lasts for one whole part, 8 MB, gets nowhere. The storage does not take smaller parts
+  than 5 MB, so this would hardly be better with another size.
+- No page uses the program before step 5.4. That it works in real browsers, together with the rules of the storage
+  and of our own pages for other addresses, is proved there.
 - Until step 5.3 a sent item with a refused file stays `uploaded`, and `ready` means only that the file is the one
   that was announced. What it really holds is looked at in 5.3, before `ready`.
 - A member hears before an old draft is given up once there are notices (5.9). There are no drafts before 5.4.
@@ -62,5 +69,5 @@ we show.
   first member sends something: whether an address there also refuses another number of bytes than the signed one,
   and whether a key that exists can be overwritten. If the first fails, the worker still finds the wrong size; only
   the space is used until then.
-- The bucket needs a rule that lets the pages of the site send to it (CORS). It comes with the set-up of the
-  bucket.
+- The bucket needs a rule that lets the pages of the site send to it (CORS), and the site has to be built with its
+  address: [settings](../settings.md). Both come with the set-up of the bucket.
