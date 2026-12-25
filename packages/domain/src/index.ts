@@ -50,6 +50,60 @@ export {
   TAKE_BACK_DAYS,
   type SessionKind,
 } from './accounts/session.ts';
+export { CALENDARS, type Calendar } from './archive/calendar.ts';
+export {
+  dublinCoreOf,
+  type Described,
+  type DublinCore,
+  type DublinCoreField,
+} from './archive/dublin-core.ts';
+export {
+  ITEM_KINDS,
+  LONGEST_DATE,
+  LONGEST_DESCRIPTION,
+  LONGEST_HOLDER,
+  LONGEST_NOTE,
+  MOST_MENTIONS,
+  MOST_SETTLEMENTS,
+  ORIGINAL_HOLDERS,
+  PROTECTED_YEARS,
+  RIGHTS,
+  TITLE_LENGTH,
+  wrongOfItem,
+  type ItemFacts,
+  type ItemKind,
+  type OriginalHolder,
+  type PartOfItem,
+  type Rights,
+} from './archive/item.ts';
+export {
+  DECLARED,
+  MENTION_ROLES,
+  MENTIONED_NAME,
+  POSITIONS,
+  wrongOfYears,
+  type Declared,
+  type Mention,
+  type MentionRole,
+  type Position,
+} from './archive/mention.ts';
+export { REVIEW_REASONS, reviewReasons, type ReviewReason, type Sent } from './archive/review.ts';
+export {
+  canMove,
+  isMove,
+  isOpen,
+  ITEM_STATES,
+  MOVERS,
+  type ItemState,
+  type Mover,
+} from './archive/state.ts';
+export {
+  needsCalendar,
+  periodOf,
+  wrongOfDate,
+  type ItemDate,
+  type WrongOfDate,
+} from './archive/when.ts';
 export { CONSENT_RECORD_YEARS, isAboutThing, PURPOSES, type Purpose } from './consent/purposes.ts';
 export { readSlipCode, SLIP_DIGITS, writeSlipCode } from './consent/slip-code.ts';
 export { isEmailAddress } from './mail/address.ts';
@@ -183,9 +237,11 @@ export type {
 } from './visibility/person.ts';
 export {
   redact,
+  redactMentions,
   redactTree,
   type Context,
   type Looking,
+  type ShownMention,
   type ShownParentLink,
   type ShownPartnership,
   type ShownPerson,
