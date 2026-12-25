@@ -274,6 +274,40 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
             ELSE 'accepted' END AS kind,
           now() - interval '1 year' * (1 - n / $1::float) AS at) AS part`,
   },
+  archive_item: {
+    rows: 2_000_000,
+    why: 'The items of the plan. All but a few are published.',
+    sql: `INSERT INTO archive_item (id, member_id, kind, state, title, description, dated, date_edtf,
+        earliest, latest, holder, rights, language, shows_living, begun_at, changed_at, sent_at,
+        published_at)
+      SELECT pg_temp.new_id(n), pg_temp.member(1 + (n - 1) / 20),
+        CASE WHEN n % 50 = 0 THEN 'audio' WHEN n % 20 = 0 THEN 'document' ELSE 'photo' END::item_kind,
+        CASE WHEN n % 1000 = 0 THEN 'in_review' WHEN n % 100 = 1 THEN 'draft'
+          ELSE 'published' END::item_state,
+        'The family in front of the house ' || n, repeat('After the harvest. ', 10), year::text, year::text,
+        make_date(year, 1, 1), make_date(year, 12, 31), 'contributor', 'own_work',
+        CASE WHEN n % 50 = 0 THEN 'bg' END, n % 3 = 0, at, at, at, at
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT 1880 + n % 140 AS year,
+          now() - interval '3 years' * (1 - n / $1::float) AS at) AS part`,
+  },
+  archive_item_settlement: {
+    rows: 2_000_000,
+    why: 'Nearly every item is about one place.',
+    sql: `INSERT INTO archive_item_settlement (item_id, member_id, settlement)
+      SELECT pg_temp.new_id(n), pg_temp.member(1 + (n - 1) / 20), 100001 + (n - 1) / 400
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  person_mention: {
+    rows: 2_000_000,
+    why: 'Two people in each second item.',
+    sql: `INSERT INTO person_mention (id, item_id, member_id, role, name, declared, declared_by, born_in,
+        x, y)
+      SELECT pg_temp.new_id(n), pg_temp.new_id(item), pg_temp.member(1 + (item - 1) / 20),
+        'shown', 'Somebody ' || n, CASE WHEN n % 5 = 0 THEN 'living' ELSE 'deceased' END::declared_status,
+        pg_temp.member(1 + (item - 1) / 20), 1870 + n % 130, n % 1000, 400
+      FROM generate_series(1, $1::integer) AS n, LATERAL (SELECT n + n % 2 AS item) AS part`,
+  },
   role_grant: {
     rows: 10_000,
     why: 'Mostly contributors who may publish without review, and a steward for each fourth place.',

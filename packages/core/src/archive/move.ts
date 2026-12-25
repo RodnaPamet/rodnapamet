@@ -1,0 +1,41 @@
+import { Refusal } from '@rodnapamet/contracts';
+import type { ViewerTransaction } from '@rodnapamet/db';
+import { canMove, ITEM_STATES, type ItemState, type Mover } from '@rodnapamet/domain';
+
+/** The tables of an item. Members, our programs and our team reach them with rights of their own. */
+export type ItemTables = Pick<
+  ViewerTransaction,
+  'archiveItem' | 'itemSettlement' | 'personMention'
+>;
+
+/**
+ * The only place that changes the state of an item. It refuses what canMove() does not allow, and the
+ * database refuses it once more. Of a removed item nothing is left but its number.
+ */
+export async function moveItem(
+  tx: ItemTables,
+  mover: Mover,
+  { id, to, now }: { readonly id: string; readonly to: ItemState; readonly now: Date },
+): Promise<void> {
+  if (to === 'published') {
+    await tx.archiveItem.updateMany({
+      where: { id, publishedAt: null },
+      data: { publishedAt: now },
+    });
+  }
+  const { count } = await tx.archiveItem.updateMany({
+    where: { id, state: { in: ITEM_STATES.filter((from) => canMove(mover, from, to)) } },
+    data: { state: to, changedAt: now, ...(to === 'uploaded' && { sentAt: now }) },
+  });
+  if (count === 0) throw await whyNot(tx, id);
+  if (to === 'removed') {
+    await tx.personMention.deleteMany({ where: { itemId: id } });
+    await tx.itemSettlement.deleteMany({ where: { itemId: id } });
+  }
+}
+
+/** Whoever asks for an item of somebody else hears the same as for one that has never been there. */
+export async function whyNot(tx: ItemTables, id: string): Promise<Refusal> {
+  const there = await tx.archiveItem.count({ where: { id, state: { not: 'removed' } } });
+  return new Refusal(there === 0 ? 'not_found' : 'conflict');
+}

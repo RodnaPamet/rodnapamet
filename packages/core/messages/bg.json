@@ -514,6 +514,98 @@
           }
         }
       },
+      "archive_item": {
+        "title": "Какво донесе в архива",
+        "columns": {
+          "begun_at": "Започнато на",
+          "kind": "Вид",
+          "state": "Състояние",
+          "title": "Име",
+          "description": "Описание",
+          "dated": "От кога е",
+          "calendar": "Календар на датата",
+          "holder": "У кого е оригиналът",
+          "institution": "Институция",
+          "source": "Откъде е",
+          "rights": "Права",
+          "rights_note": "Обяснение за правата",
+          "language": "Език",
+          "shows_living": "Има ли живи хора",
+          "watched": "Екипът ни го преглежда винаги",
+          "changed_at": "Последна промяна",
+          "sent_at": "Изпратено на",
+          "published_at": "Публикувано на"
+        },
+        "words": {
+          "kind": {
+            "photo": "снимка",
+            "album": "албум",
+            "document": "документ",
+            "book": "книга",
+            "audio": "звукозапис",
+            "map": "карта"
+          },
+          "state": {
+            "draft": "чернова",
+            "uploaded": "изпратено",
+            "processing": "подготвя се",
+            "in_review": "преглежда се",
+            "published": "публикувано",
+            "hidden": "скрито",
+            "removed": "премахнато"
+          },
+          "calendar": {
+            "gregorian": "нов стил",
+            "julian": "стар стил",
+            "unknown": "не се знае"
+          },
+          "holder": {
+            "contributor": "у теб",
+            "relative": "у роднина",
+            "institution": "в институция",
+            "unknown": "не се знае"
+          },
+          "rights": {
+            "own_work": "твое собствено дело",
+            "expired": "срокът на авторското право е изтекъл",
+            "author_unknown": "авторът е неизвестен",
+            "permission": "с разрешение от автора"
+          }
+        }
+      },
+      "archive_item_settlement": {
+        "title": "За кои места е донесеното",
+        "columns": {
+          "settlement": "Номер на мястото"
+        },
+        "words": {}
+      },
+      "person_mention": {
+        "title": "Хора, които отбеляза в архива",
+        "columns": {
+          "role": "Къде са",
+          "name": "Име",
+          "declared": "Живи ли са според теб",
+          "born_in": "Година на раждане",
+          "died_in": "Година на смърт",
+          "x": "Място в снимката, отляво надясно",
+          "y": "Място в снимката, отгоре надолу",
+          "second": "Секунда в записа"
+        },
+        "words": {
+          "role": {
+            "shown": "на снимката",
+            "named": "в текста",
+            "speaks": "говори в записа",
+            "made": "автор"
+          },
+          "declared": {
+            "living": "жив човек",
+            "deceased": "починал човек",
+            "unknown": "не се знае"
+          }
+        }
+      },
       "steward_application": {
         "title": "Молби за пазител на населено място",
         "columns": {

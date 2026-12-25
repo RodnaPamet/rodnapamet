@@ -8,6 +8,7 @@
     "./accounts/letters": "./src/accounts/letters.ts",
     "./accounts/recovery-news": "./src/accounts/recovery-news.ts",
     "./accounts/texts": "./src/accounts/texts.ts",
+    "./archive": "./src/archive/index.ts",
     "./clock": "./src/clock.ts",
     "./consent": "./src/consent/index.ts",
     "./consent/slip-message": "./src/consent/slip-message.ts",

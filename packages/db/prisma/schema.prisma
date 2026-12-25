@@ -272,6 +272,7 @@ model Member {
   corrections    Correction[]
   applications   StewardApplication[]
   missingPlaces  MissingPlace[]
+  items          ArchiveItem[]
   extras         ExtraAllowance[]
   departure      Departure?
   oldAccounts    OldAccount[]
@@ -924,6 +925,7 @@ model Settlement {
   applications StewardApplication[]
   missing      MissingPlace[]       @relation("NearMissing")
   wasMissing   MissingPlace[]       @relation("BecameSettlement")
+  items        ItemSettlement[]
 
   @@index([municipality])
   @@index([mergedInto])
@@ -1088,6 +1090,161 @@ model StewardApplication {
   @@index([memberId, sentAt])
   @@index([settlement])
   @@map("steward_application")
+}
+
+/// Something that a member has put into the archive: a photo, a book, the recording of a talk. What each
+/// field may hold stands in packages/domain/src/archive. ADR 0035.
+model ArchiveItem {
+  id          String          @id @db.Uuid
+  memberId    String          @map("member_id") @db.Uuid
+  kind        ItemKind
+  /// A trigger of the database allows only the changes that canMove() allows.
+  state       ItemState       @default(draft)
+  /// One of us has sent it back or hidden it before, so it is always looked at.
+  watched     Boolean         @default(dbgenerated())
+  title       String?
+  description String?
+  /// The date as somebody has written or told it: "преди войната".
+  dated       String?
+  /// The same date as computers read it, and the first and the last day that it can mean.
+  dateEdtf    String?         @map("date_edtf")
+  earliest    DateTime?       @db.Date
+  latest      DateTime?       @db.Date
+  /// Never guessed from the year. Whoever decided it stands beside it.
+  calendar    Calendar?
+  calendarBy  String?         @map("calendar_by") @db.Uuid
+  /// Who has the original.
+  holder      OriginalHolder?
+  institution String?
+  source      String?
+  rights      ItemRights?
+  rightsNote  String?         @map("rights_note")
+  language    String?
+  /// Whether anybody living can be recognised or is named, as the contributor says.
+  showsLiving Boolean?        @map("shows_living")
+  begunAt     DateTime        @map("begun_at") @db.Timestamptz(3)
+  changedAt   DateTime        @map("changed_at") @db.Timestamptz(3)
+  sentAt      DateTime?       @map("sent_at") @db.Timestamptz(3)
+  publishedAt DateTime?       @map("published_at") @db.Timestamptz(3)
+
+  member      Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  settlements ItemSettlement[]
+  mentions    PersonMention[]
+
+  @@unique([id, memberId])
+  @@index([memberId, changedAt])
+  @@map("archive_item")
+}
+
+/// A settlement that an item is about.
+model ItemSettlement {
+  itemId     String @map("item_id") @db.Uuid
+  /// The contributor, as in the item.
+  memberId   String @map("member_id") @db.Uuid
+  settlement String
+
+  item  ArchiveItem @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+  place Settlement  @relation(fields: [settlement], references: [id], onDelete: Restrict)
+
+  @@id([itemId, settlement])
+  @@index([memberId])
+  @@index([settlement])
+  @@map("archive_item_settlement")
+}
+
+/// Somebody who can be seen on an item, is named in it, speaks in it or made it.
+model PersonMention {
+  id          String         @id @db.Uuid
+  itemId      String         @map("item_id") @db.Uuid
+  /// The contributor, as in the item.
+  memberId    String         @map("member_id") @db.Uuid
+  role        MentionRole
+  /// As it is written on the item, or as the family says it.
+  name        String
+  declared    DeclaredStatus
+  declaredBy  String         @map("declared_by") @db.Uuid
+  /// Somebody else who says that they have died.
+  confirmedBy String?        @map("confirmed_by") @db.Uuid
+  bornIn      Int?           @map("born_in") @db.SmallInt
+  diedIn      Int?           @map("died_in") @db.SmallInt
+  /// Where in the picture, in thousandths of its width and height, or when in the recording.
+  x           Int?           @db.SmallInt
+  y           Int?           @db.SmallInt
+  second      Int?
+  /// The person in a family tree. Nothing writes it before phase 8.
+  person      String?        @db.Uuid
+
+  item ArchiveItem @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+
+  @@index([itemId])
+  @@index([memberId])
+  @@map("person_mention")
+}
+
+enum ItemKind {
+  photo
+  album
+  document
+  book
+  audio
+  map
+
+  @@map("item_kind")
+}
+
+enum ItemState {
+  draft
+  uploaded
+  processing
+  in_review
+  published
+  hidden
+  removed
+
+  @@map("item_state")
+}
+
+enum Calendar {
+  gregorian
+  julian
+  unknown
+
+  @@map("calendar")
+}
+
+enum OriginalHolder {
+  contributor
+  relative
+  institution
+  unknown
+
+  @@map("original_holder")
+}
+
+enum ItemRights {
+  own_work
+  expired
+  author_unknown
+  permission
+
+  @@map("item_rights")
+}
+
+enum MentionRole {
+  shown
+  named
+  speaks
+  made
+
+  @@map("mention_role")
+}
+
+enum DeclaredStatus {
+  living
+  deceased
+  unknown
+
+  @@map("declared_status")
 }
 
 enum ApplicationState {

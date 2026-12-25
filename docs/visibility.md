@@ -64,7 +64,7 @@ site that does not exist yet.
 | Measure how long an answer takes                                        | Open. The limit of requests makes it slow work, and the time has to be measured                                             | 8.1, 10.8     |
 | Enter a living person in their own tree as deceased and share it        | Without a source or a second member the death counts for nobody outside. A report "this person is alive" hides them at once | `living`, 5.7 |
 | Confirm their own false death from a second account                     | Open. Two accounts of one person look like two people, so the report has to do it                                           | 5.7, 8.4      |
-| Find a living person in a photograph, a caption or a recording          | No function can see that. Whoever sends it declares it, and a person checks                                                 | 5.1, 5.7      |
+| Find a living person in a photograph, a caption or a recording          | No function can see that. Whoever sends it declares it, and a person checks. Names are told only of the dead                | 5.1, 5.7      |
 
 ### A member of the tree
 

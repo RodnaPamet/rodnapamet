@@ -64,6 +64,27 @@ export async function plantNames({ admin }: Pick<TestDatabase, 'admin'>): Promis
       ('10000', 'tr', 'Ohri', 'ohri', '', 'ahr', '{ohri}', 25)`);
 }
 
+/** One item for each member, however many rows need one. */
+async function plantItem({ admin }: TestDatabase, member: Member): Promise<string> {
+  const { rows } = await admin.query<{ id: string }>(
+    `SELECT id FROM archive_item WHERE member_id = $1`,
+    [member.id],
+  );
+  if (rows[0]) return rows[0].id;
+  const id = randomUUID();
+  await admin.query(
+    `INSERT INTO archive_item (id, member_id, kind, state, title, description, dated, date_edtf, earliest,
+       latest, calendar, calendar_by, holder, institution, source, rights, rights_note, language,
+       shows_living, begun_at, changed_at, sent_at)
+     VALUES ($1, $2, 'photo', 'in_review', 'Сватбата на баба Донка', 'Пред къщата в долната махала.',
+       '3 март 1921', '1921-03-03', '1921-03-03', '1921-03-16', 'unknown', $2, 'institution',
+       'Читалището в селото', 'От албума на леля', 'permission', 'Разрешено от читалището', 'bg', false,
+       now(), now(), now())`,
+    [id, member.id],
+  );
+  return id;
+}
+
 /**
  * Puts a row that belongs to this member into each table. The same rows can be there already, because
  * some tables need another one first. Rule R5 tries to reach these rows as
@@ -304,6 +325,26 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
        VALUES ($1, $2, 'Долна махала', 'quarter', 'abandoned', '1', 'Изселили са се до един.',
          'Баба ми', now(), 'declined', now(), $3, 'Това е част от селото.')`,
       [randomUUID(), member.id, randomUUID()],
+    );
+  },
+  archive_item: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await plantItem(db, member);
+  },
+  archive_item_settlement: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await plantSettlements(db, '1');
+    await db.admin.query(
+      `INSERT INTO archive_item_settlement (item_id, member_id, settlement) VALUES ($1, $2, '1')`,
+      [await plantItem(db, member), member.id],
+    );
+  },
+  person_mention: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO person_mention (id, item_id, member_id, role, name, declared, declared_by, born_in, x, y)
+       VALUES ($1, $2, $3, 'shown', 'баба Донка', 'deceased', $3, 1901, 420, 310)`,
+      [randomUUID(), await plantItem(db, member), member.id],
     );
   },
   role_grant: async (db, member) => {
