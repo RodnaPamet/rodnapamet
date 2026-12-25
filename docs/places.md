@@ -46,6 +46,34 @@ The tool stops if:
 - two settlements have the same number or code, or something else breaks a rule of
   `packages/domain/src/places/catalogue.ts`.
 
+## Former names
+
+`packages/db/data/place-names.json` has the names that places had, or have among neighbours. Why it is made like
+this: [ADR 0025](adr/0025-the-names-of-places.md).
+
+| Source                               | Terms                                                         | Names |
+| ------------------------------------ | ------------------------------------------------------------- | ----- |
+| [GeoNames](https://www.geonames.org) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)     | 5,603 |
+| [Wikidata](https://www.wikidata.org) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1,356 |
+
+Whoever shows these names also names GeoNames, with a link, and says that we changed them.
+
+To make a new one:
+
+1. Unpack `BG.txt` of <https://download.geonames.org/export/dump/BG.zip> as `<folder>/geonames/places.txt`, and
+   `BG.txt` of <https://download.geonames.org/export/dump/alternatenames/BG.zip> as
+   `<folder>/geonames/names.txt`.
+2. Ask Wikidata, for `official-names` and `other-names`:
+
+       curl -G https://query.wikidata.org/sparql -H 'Accept: text/csv' \
+         --data-urlencode query@tooling/places/queries/official-names.rq -o <folder>/wikidata/official-names.csv
+
+3. Run `pnpm place-names <folder>`. It shows how many names come and go. With `--write` it writes the file.
+4. Read the difference, and open a pull request. `packages/db/tests/places.test.ts` fails if a well-known
+   former name no longer leads to its place.
+
+A name that is wrong goes into `MISTAKES` in `tooling/places/src/names/ours.ts`.
+
 ## Compared with the list of the old app
 
 The app of 2021 has 5,257 entries. They are compared by name, kind and municipality, because the app gave some

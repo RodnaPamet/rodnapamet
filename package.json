@@ -34,6 +34,7 @@
     "access-table": "pnpm --filter @rodnapamet/domain access-table",
     "openapi": "pnpm --filter @rodnapamet/contracts openapi && prettier --write packages/contracts/openapi.json",
     "places": "node tooling/places/src/cli.ts",
+    "place-names": "node tooling/places/src/names-cli.ts",
     "speed": "tooling/nightly/speed.sh",
     "phone-line": "NEXT_PUBLIC_MEDIA_URL=http://media.localhost/images/ pnpm --filter @rodnapamet/web phone-line",
     "watch-problems": "node tooling/nightly/src/watch-cli.ts",

@@ -1,5 +1,5 @@
 import { openDatabase } from '../src/database.ts';
-import { bringPlaces, readPlaces } from '../src/places.ts';
+import { bringPlaces, readPlaceNames, readPlaces } from '../src/places.ts';
 import { addressesFrom, setUp } from '../src/set-up.ts';
 
 /**
@@ -11,9 +11,10 @@ try {
   await setUp(addresses);
   const database = openDatabase({ appUrl: addresses.app, systemUrl: addresses.system });
   try {
-    const { areas, settlements } = await bringPlaces(database, await readPlaces());
+    const brought = await bringPlaces(database, await readPlaces(), await readPlaceNames());
+    const { areas, settlements, names } = brought;
     console.log(
-      `List of places: ${areas} areas and ${settlements} settlements are new or changed.`,
+      `List of places: ${areas} areas, ${settlements} settlements and ${names} names are new or changed.`,
     );
   } finally {
     await database.close();

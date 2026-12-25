@@ -1,0 +1,8 @@
+# Under which other names a settlement of Bulgaria is found in Wikidata.
+SELECT DISTINCT ?ekatte ?name (LANG(?name) AS ?language) WHERE {
+  ?settlement wdt:P3990 ?ekatte .
+  FILTER(REGEX(?ekatte, "^[0-9]{5}$"))
+  { ?settlement skos:altLabel ?name } UNION { ?settlement rdfs:label ?name }
+  FILTER(LANG(?name) IN ("bg", "tr", "el", "ro"))
+}
+ORDER BY ?ekatte ?language ?name
