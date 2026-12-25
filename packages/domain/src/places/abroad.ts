@@ -2,6 +2,7 @@ import type { NameLanguage } from '../orthography/sound.ts';
 import type { SettlementKind, SettlementStatus } from './catalogue.ts';
 import { inAddress } from './address.ts';
 import { about, inBothAlphabets, repeated } from './faults.ts';
+import type { Point } from './near.ts';
 
 /**
  * The countries beyond the border where Bulgarian families come from, and the language in which each
@@ -112,7 +113,8 @@ export function faultsOfAbroad({ lands, areas, settlements }: CatalogueAbroad): 
   ];
 }
 
-function isAround({ latitude, longitude }: Pick<SettlementAbroad, 'latitude' | 'longitude'>) {
+/** Whether a point is where Bulgarians have lived, so that it can be a place of ours at all. */
+export function isAround({ latitude, longitude }: Point): boolean {
   const { south, north, west, east } = AROUND;
   return latitude > south && latitude < north && longitude > west && longitude < east;
 }

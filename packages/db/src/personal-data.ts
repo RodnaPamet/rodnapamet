@@ -17,8 +17,11 @@ export type DataHandling =
       readonly why: string;
     };
 
-/** How to read the values of a column. A "word" is one of a few that stand in our own code. */
-export type CopiedAs = 'text' | 'number' | 'moment' | 'day' | 'word' | 'yesOrNo';
+/**
+ * How to read the values of a column. A "word" is one of a few that stand in our own code, and
+ * "changes" are what somebody suggested for the page of a settlement.
+ */
+export type CopiedAs = 'text' | 'number' | 'moment' | 'day' | 'word' | 'yesOrNo' | 'changes';
 
 /** Columns with ids and hashes tell a member nothing, and are left out without a word. */
 interface Copied {
@@ -49,7 +52,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     personal: true,
     member: 'member_id',
     exported: {
-      columns: { created_at: 'moment', action: 'word', purpose: 'word' },
+      columns: { created_at: 'moment', action: 'word', purpose: 'word', settlement: 'text' },
       leftOut: {
         reason: 'May speak of somebody else.',
         subject_type: 'Follows from the action.',
@@ -364,6 +367,29 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   settlement_search: {
     personal: false,
     why: 'The names of towns and villages once more, as a search needs them.',
+  },
+  settlement_version: {
+    personal: false,
+    why: 'What the page of a town or village told and tells. Who suggested a change stands in "correction".',
+  },
+  correction: {
+    personal: true,
+    member: 'member_id',
+    exported: {
+      columns: {
+        sent_at: 'moment',
+        settlement: 'text',
+        changes: 'changes',
+        source: 'text',
+        state: 'word',
+        decided_at: 'moment',
+        reason: 'text',
+      },
+      withheldFromHeirs: false,
+    },
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'What a member suggested for a page. If accepted, the page keeps it without the name. The copy leaves out who decided it.',
   },
   rate_limit: {
     personal: false,

@@ -1,5 +1,5 @@
 import { NAME_LANGUAGES, soundOf, type NameLanguage } from '../orthography/sound.ts';
-import { about, repeated } from './faults.ts';
+import { about, repeated, type Check } from './faults.ts';
 
 /**
  * What a name is to its settlement:
@@ -13,7 +13,7 @@ export const PLACE_NAME_KINDS = ['present', 'former', 'local', 'foreign', 'spell
 export type PlaceNameKind = (typeof PLACE_NAME_KINDS)[number];
 
 /** Where we have a name from. docs/places.md says more about each. */
-export const PLACE_NAME_SOURCES = ['register', 'geonames', 'wikidata'] as const;
+export const PLACE_NAME_SOURCES = ['register', 'geonames', 'wikidata', 'members'] as const;
 export type PlaceNameSource = (typeof PLACE_NAME_SOURCES)[number];
 
 /** A name of a settlement beside its present one in Bulgarian. */
@@ -64,6 +64,35 @@ export interface Named {
   readonly language?: NameLanguage;
 }
 
+/** What a name has to be, whoever says it. Without a place it cannot be judged. */
+function checksOf(
+  { name, language, kind, since, until }: Omit<PlaceName, 'settlement' | 'source'>,
+  place: Omit<Named, 'id'> | undefined,
+  latest: number,
+): Check[] {
+  const isYear = (year: number) => Number.isInteger(year) && year >= OLDEST && year <= latest;
+  const isOfTheState = language === (place?.language ?? 'bg');
+  const isOwn = isOfTheState || language === 'bg';
+  return [
+    [place !== undefined, 'belongs to no settlement'],
+    [isNameIn(language, name), `is no name in the language "${language}"`],
+    [soundOf(name, language) !== '', 'has no sound'],
+    [language !== 'bg' || name !== place?.name, 'is the present name'],
+    [kind !== 'present' || (isOfTheState && language !== 'bg'), 'is not what the state writes'],
+    [kind !== 'foreign' || !isOwn, 'is not foreign'],
+    [(kind !== 'former' && kind !== 'local') || isOwn, 'is foreign'],
+    [isYear(since ?? latest) && isYear(until ?? latest), 'has a year that cannot be'],
+    [(since ?? OLDEST) <= (until ?? latest), 'ended before it began'],
+  ];
+}
+
+/** Whether a place can have had this name. Whether it had it, only people know. */
+export const canBeNameOf = (
+  place: Omit<Named, 'id'>,
+  name: Omit<PlaceName, 'settlement' | 'source'>,
+  year: number,
+): boolean => checksOf(name, place, year).every(([isRight]) => isRight);
+
 /** What is wrong with a list of names, one sentence for each fault. */
 export function faultsOfNames(
   names: readonly PlaceName[],
@@ -71,7 +100,6 @@ export function faultsOfNames(
 ): string[] {
   const present = new Map(settlements.map((settlement) => [settlement.id, settlement]));
   const latest = Number(validOn.slice(0, 4));
-  const isYear = (year: number) => Number.isInteger(year) && year >= OLDEST && year <= latest;
   return [
     ...repeated('Name', names, ({ settlement, language, name }) =>
       [settlement, language, name].join(' '),
@@ -79,21 +107,11 @@ export function faultsOfNames(
     ...repeated('Present name of settlement', names, ({ settlement, kind }) =>
       kind === 'present' ? String(settlement) : undefined,
     ),
-    ...names.flatMap(({ settlement, name, language, kind, since, until }) => {
-      const here = present.get(settlement);
-      const isOfTheState = language === (here?.language ?? 'bg');
-      const isOwn = isOfTheState || language === 'bg';
-      return about(`"${name}" of settlement ${settlement}`, [
-        [here !== undefined, 'belongs to no settlement'],
-        [isNameIn(language, name), `is no name in the language "${language}"`],
-        [soundOf(name, language) !== '', 'has no sound'],
-        [language !== 'bg' || name !== here?.name, 'is the present name'],
-        [kind !== 'present' || (isOfTheState && language !== 'bg'), 'is not what the state writes'],
-        [kind !== 'foreign' || !isOwn, 'is not foreign'],
-        [(kind !== 'former' && kind !== 'local') || isOwn, 'is foreign'],
-        [isYear(since ?? latest) && isYear(until ?? latest), 'has a year that cannot be'],
-        [(since ?? OLDEST) <= (until ?? latest), 'ended before it began'],
-      ]);
-    }),
+    ...names.flatMap(({ settlement, ...name }) =>
+      about(
+        `"${name.name}" of settlement ${settlement}`,
+        checksOf(name, present.get(settlement), latest),
+      ),
+    ),
   ];
 }

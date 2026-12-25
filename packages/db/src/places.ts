@@ -12,11 +12,15 @@ import {
   type CatalogueAbroad,
   type PlaceName,
 } from '@rodnapamet/domain';
+import {
+  correctedLists,
+  correctedPages,
+  correctedPlaces,
+  PAGES,
+  writeNames,
+  type RawSql,
+} from './corrections.ts';
 import type { Database, SystemTransaction } from './database.ts';
-import type { PrismaClient } from './generated/client.ts';
-import { searchRows } from './place-search.ts';
-
-type RawSql = Pick<PrismaClient, '$queryRaw' | '$executeRaw'>;
 
 /** All that comes with this version of the site. docs/places.md tells how to make new lists. */
 export interface ListsOfPlaces {
@@ -133,7 +137,7 @@ function obscuritiesOf({ places, abroad }: ListsOfPlaces): ReadonlyMap<number, n
 /**
  * Brings the areas and settlements of the lists into the database with all their names, and changes
  * only what differs. A name can go, but never a settlement: lists that have lost one, or that gave
- * the id of one to another, are refused as a whole.
+ * the id of one to another, are refused as a whole. Pages that members have corrected keep what they say.
  */
 export async function bringPlaces(
   { withSystem }: Pick<Database, 'withSystem'>,
@@ -143,14 +147,15 @@ export async function bringPlaces(
   if (faults.length > 0) throw new Error(`The list of places has faults:\n${faults.join('\n')}`);
 
   const areaRows = JSON.stringify(areasOf(lists));
-  const settlementRows = JSON.stringify(settlementsOf(lists));
-  const names = namesOf(lists);
-  const nameRows = JSON.stringify(names);
-  const entryRows = JSON.stringify(searchRows(names, obscuritiesOf(lists)));
 
   const bring = async (tx: SystemTransaction) => {
     // Prisma knows no "only if something differs", and one statement for each place takes a minute.
     const raw = tx as unknown as RawSql;
+    // Nobody changes a page meanwhile, so none of their changes is lost.
+    await raw.$executeRaw`SELECT pg_advisory_xact_lock(${PAGES})`;
+    const corrected = await correctedPages(tx);
+    const settlementRows = JSON.stringify(correctedPlaces(settlementsOf(lists), corrected));
+    const names = correctedLists(namesOf(lists), corrected);
 
     const lost = await raw.$queryRaw<{ id: string; name: string }[]>`
       SELECT id, name FROM settlement AS here
@@ -161,8 +166,8 @@ export async function bringPlaces(
         )
       ORDER BY id::integer LIMIT 20`;
     if (lost.length > 0) {
-      const names = lost.map(({ id, name }) => `${id} ${name}`).join(', ');
-      throw new Error(`The list has lost these settlements or changed their id: ${names}`);
+      const missing = lost.map(({ id, name }) => `${id} ${name}`).join(', ');
+      throw new Error(`The list has lost these settlements or changed their id: ${missing}`);
     }
 
     const areas = await raw.$executeRaw`
@@ -186,44 +191,13 @@ export async function bringPlaces(
       SET (ekatte, name, name_latin, kind, status, municipality, latitude, longitude, merged_into) =
         (excluded.ekatte, excluded.name, excluded.name_latin, excluded.kind, excluded.status,
           excluded.municipality, excluded.latitude, excluded.longitude, excluded.merged_into)
-      WHERE here IS DISTINCT FROM excluded`;
+      WHERE (here.ekatte, here.name, here.name_latin, here.kind, here.status, here.municipality,
+          here.latitude, here.longitude, here.merged_into)
+        IS DISTINCT FROM (excluded.ekatte, excluded.name, excluded.name_latin, excluded.kind,
+          excluded.status, excluded.municipality, excluded.latitude, excluded.longitude,
+          excluded.merged_into)`;
 
-    // A name that differs in anything goes and comes again.
-    await raw.$executeRaw`
-      DELETE FROM settlement_name WHERE (settlement, language, name) IN (
-        SELECT settlement, language, name FROM (
-          SELECT settlement, language, name, kind, since, until, source FROM settlement_name
-          EXCEPT
-          SELECT * FROM jsonb_to_recordset(${nameRows}::jsonb)
-            AS list(settlement text, language text, name text, kind place_name_kind,
-              since integer, until integer, source place_name_source)
-        ) AS gone
-      )`;
-    const newNames = await raw.$executeRaw`
-      INSERT INTO settlement_name (settlement, language, name, kind, since, until, source)
-      SELECT * FROM jsonb_to_recordset(${nameRows}::jsonb)
-        AS list(settlement text, language text, name text, kind place_name_kind,
-          since integer, until integer, source place_name_source)
-      ON CONFLICT DO NOTHING`;
-
-    await raw.$executeRaw`
-      DELETE FROM settlement_search WHERE (settlement, sound, before) IN (
-        SELECT settlement, sound, before FROM (
-          SELECT settlement, sound, before, language, name, bones, nearly, obscurity
-          FROM settlement_search
-          EXCEPT
-          SELECT * FROM jsonb_to_recordset(${entryRows}::jsonb)
-            AS list(settlement text, sound text, before text, language text, name text,
-              bones text, nearly text[], obscurity smallint)
-        ) AS gone
-      )`;
-    await raw.$executeRaw`
-      INSERT INTO settlement_search
-        (settlement, sound, before, language, name, bones, nearly, obscurity)
-      SELECT * FROM jsonb_to_recordset(${entryRows}::jsonb)
-        AS list(settlement text, sound text, before text, language text, name text,
-          bones text, nearly text[], obscurity smallint)
-      ON CONFLICT DO NOTHING`;
+    const newNames = await writeNames(raw, names, obscuritiesOf(lists));
     return { areas, settlements: places, names: newNames };
   };
   // About three seconds on a fast computer, more on a busy one. Until then visitors see the list from before.

@@ -55,6 +55,7 @@ describe('the copy of what we keep about a member', () => {
     expect([...new Set(found)].toSorted()).toEqual([
       'consent',
       'consent_withdrawal',
+      'correction',
       'extra_allowance',
       'member',
       'news_reader',
