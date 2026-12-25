@@ -6,7 +6,7 @@ import {
   type StewardWish,
 } from '@rodnapamet/contracts';
 import type { Database } from '@rodnapamet/db';
-import { MOST_WAITING_APPLICATIONS, type Member } from '@rodnapamet/domain';
+import { may, MOST_WAITING_APPLICATIONS, type Member, type Standing } from '@rodnapamet/domain';
 import { writeDown } from '../audit.ts';
 import type { Clock } from '../clock.ts';
 import { MOST_ROLES } from '../console/roles.ts';
@@ -58,6 +58,7 @@ export const applyForStewardship = (
 /** What a member looks after, and what became of what they asked for, the latest first. */
 export const listOwnStewardships = (
   member: Member,
+  standing: Standing,
   { database }: Pick<StewardTools, 'database'>,
 ): Promise<OwnStewardships> =>
   database.withViewer(member, async (tx) => {
@@ -76,6 +77,7 @@ export const listOwnStewardships = (
       take: APPLICATIONS_AT_ONCE,
     });
     return {
+      mayApply: may(standing, 'become_steward'),
       stewardships: grants.flatMap(({ id, grantedAt, shownAs, lookedAfter }) =>
         lookedAfter === null
           ? []

@@ -31,8 +31,9 @@ open "Смени ролите". The link to the page stands at the end of one's 
 
 ## Stewards
 
-Whoever wants to look after a town or village applies for it on the site and writes why. A moderator or an admin
-accepts or declines. Why it works this way is in [ADR 0033](../adr/0033-stewards.md).
+Whoever wants to look after a town or village applies for it on `/pazitel`, where the page of every place leads, and
+writes why. A moderator or an admin accepts or declines on `/ekip/paziteli`, the oldest first. Why it works this way
+is in [ADR 0033](../adr/0033-stewards.md).
 
 Before you accept, ask yourself:
 
@@ -46,7 +47,8 @@ When you decline, give a reason that you would like to read yourself. The member
 own application.
 
 A steward who no longer wants to do it steps down by themselves. When the role has to be taken from somebody, write to
-them first, except when they do harm on the page. Older versions of the page can be brought back.
+them first, except when they do harm on the page. Then open their profile on `/ekip`: a moderator can take this one
+role away too. Older versions of the page can be brought back on `/popravki`.
 
 ## When somebody of our team changes their app
 

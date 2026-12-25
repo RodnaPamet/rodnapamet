@@ -1,5 +1,5 @@
 import type { FoundPlaces, MunicipalityOnMap } from '@rodnapamet/contracts';
-import { findPlaces, type Database, type FoundPlace } from '@rodnapamet/db';
+import { findPlaces, stewardsOf, type Database, type FoundPlace } from '@rodnapamet/db';
 import {
   type CountryAbroad,
   inAddress,
@@ -173,6 +173,13 @@ export function pastOf(database: Reader, settlement: string): Promise<PastOfSett
     };
   });
 }
+
+/**
+ * Who looks after the archive of a settlement now, those who have done it for longest first. Each is
+ * the name that they chose for its page, or null for whoever gave none.
+ */
+export const whoLooksAfter = (database: Reader, settlement: string, now: Date) =>
+  database.withViewer(VISITOR, (tx) => stewardsOf(tx, settlement, now));
 
 /** Every municipality with those of its settlements whose point on the map we know. */
 export async function placesOnMap(

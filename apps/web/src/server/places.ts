@@ -5,6 +5,7 @@ import {
   type PartOfWhole,
   placesOnMap,
   searchPlaces,
+  whoLooksAfter,
   type SettlementInCatalogue,
   settlementsOf,
 } from '@rodnapamet/core/places';
@@ -120,3 +121,6 @@ export const placesLike = (typed: string) => searchPlaces(openedDatabase(), type
 
 /** How a settlement was called and what members have written about its past, by its number. */
 export const pastOfSettlement = (id: string) => pastOf(openedDatabase(), id);
+
+/** Those who look after its archive now: the names that they chose for the page, or null. */
+export const stewardsOfSettlement = (id: string) => whoLooksAfter(openedDatabase(), id, new Date());

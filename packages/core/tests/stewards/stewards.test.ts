@@ -17,6 +17,7 @@ import {
   listOwnStewardships,
   stepDown,
 } from '../../src/stewards/index.ts';
+import { whoLooksAfter } from '../../src/places.ts';
 import { team } from '../console/tools.ts';
 import { makeSteward, WISH } from './tools.ts';
 
@@ -34,7 +35,10 @@ async function village() {
 
   const waiting = async (who: Somebody, wish: Parameters<typeof listApplications>[1] = {}) =>
     listApplications(await who.now(), wish, tools);
-  const own = async (who: Somebody) => listOwnStewardships((await who.now()).member, tools);
+  const own = async (who: Somebody) => {
+    const { member, standing } = await who.now();
+    return listOwnStewardships(member, standing, tools);
+  };
   /** Asks for a settlement, and answers with the number of what was asked. */
   const apply = async (who: Somebody, settlement: string, wish: Partial<StewardWish> = {}) => {
     clock.advance(1);
@@ -63,18 +67,19 @@ async function village() {
 describe('a member', () => {
   it('asks to look after a village, and reads what became of it', async () => {
     const { boyan, iva, apply, own, decide, clock } = await village();
-    expect(await own(boyan)).toEqual({ stewardships: [], applications: [] });
+    expect(await own(boyan)).toEqual({ mayApply: true, stewardships: [], applications: [] });
     const id = await apply(boyan, BELITSA, { shownAs: DONKA });
     const place = { id: BELITSA, name: 'Белица', kind: 'village', municipality: 'Трявна' };
     const sentAt = clock.now().toISOString();
     const asked = { id, place, sentAt, state: 'waiting', decidedAt: null, reason: null };
-    expect(await own(boyan)).toEqual({ stewardships: [], applications: [asked] });
-    expect(await own(iva)).toEqual({ stewardships: [], applications: [] });
+    expect(await own(boyan)).toEqual({ mayApply: true, stewardships: [], applications: [asked] });
+    expect(await own(iva)).toEqual({ mayApply: true, stewardships: [], applications: [] });
 
     clock.advance(1000);
     await decide(iva, id);
     const since = clock.now().toISOString();
     expect(await own(boyan)).toEqual({
+      mayApply: true,
       stewardships: [{ id: expect.any(String) as string, place, since, shownAs: DONKA }],
       applications: [{ ...asked, state: 'accepted', decidedAt: since }],
     });
@@ -99,6 +104,33 @@ describe('a member', () => {
 
     await decide(iva, first, REASON);
     expect(await apply(boyan, BELITSA)).not.toBe(first);
+  });
+
+  it('sees who looks after a place only as far as the stewards want it', async () => {
+    const { database, ana, iva, boyan, apply, decide, clock } = await village();
+    const seen = async (settlement = BELITSA) => whoLooksAfter(database, settlement, clock.now());
+    const first = await apply(boyan, BELITSA, { shownAs: DONKA });
+    expect(await seen()).toEqual([]);
+    await decide(iva, first);
+    expect(await seen()).toEqual([DONKA]);
+    expect(await seen(TRYAVNA)).toEqual([]);
+    clock.advance(1000);
+    await decide(ana, await apply(iva, BELITSA));
+    expect(await seen()).toEqual([DONKA, null]);
+  });
+
+  it('may ask once they are grown up', async () => {
+    const { boyan, own, database } = await village();
+    const grownUpOn = async (day: string) => {
+      await database.admin.query('UPDATE profile SET grown_up_on = $1 WHERE member_id = $2', [
+        day,
+        boyan.id,
+      ]);
+    };
+    await grownUpOn('2099-01-01');
+    expect(await own(boyan)).toMatchObject({ mayApply: false });
+    await grownUpOn('1980-01-01');
+    expect(await own(boyan)).toMatchObject({ mayApply: true });
   });
 
   it('does not ask for what they look after already', async () => {
@@ -187,6 +219,17 @@ describe('our team', () => {
     expect((await own(boyan)).applications).toMatchObject([{ id, state: 'waiting' }]);
     await decide(iva, id, REASON);
     expect((await own(boyan)).applications).toMatchObject([{ id, state: 'declined' }]);
+  });
+
+  it('sees by name what a member looks after', async () => {
+    const { boyan, iva, find, tools } = await village();
+    await makeSteward(await iva.now(), (await boyan.now()).member, BELITSA, tools);
+    expect(await find(iva, { by: 'id', id: boyan.id })).toMatchObject({
+      roles: [{ role: 'steward', settlement: BELITSA, settlementName: 'Белица' }],
+    });
+    expect(await find(iva, { by: 'id', id: iva.id })).toMatchObject({
+      roles: [{ role: 'moderator', settlement: null, settlementName: null }],
+    });
   });
 
   it('takes a settlement from its steward, who hears of it', async () => {

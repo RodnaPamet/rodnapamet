@@ -1,16 +1,14 @@
 'use client';
 
 import type { CorrectionDecision, WaitingCorrections } from '@rodnapamet/contracts';
-import { Fold } from '@rodnapamet/ui';
 import { useState } from 'react';
 import css from '../accounts/Devices.module.css';
 import { withDay } from '../accounts/day.ts';
 import { Done } from '../forms/Done.tsx';
 import { filled } from '../forms/filled.ts';
 import type { Locale } from '../i18n/routing.ts';
+import { Decide, type DecideTexts } from '../team/Decide.tsx';
 import { Rest, usePages } from '../team/Pages.tsx';
-import { reasonIn, ReasonField } from '../team/ReasonField.tsx';
-import { TeamForm, type TeamFormTexts } from '../team/TeamForm.tsx';
 import { Changes, type ChangesTexts } from './Changes.tsx';
 import type { NameWords } from './words.ts';
 
@@ -25,9 +23,8 @@ export interface WaitingTexts {
   readonly yours: string;
   readonly member: string;
   readonly outdated: string;
-  readonly accept: TeamFormTexts & { readonly done: string };
-  readonly decline: TeamFormTexts &
-    Readonly<Record<'open' | 'reason' | 'reasonHint' | 'wrongReason' | 'done', string>>;
+  readonly accept: DecideTexts['accept'] & { readonly done: string };
+  readonly decline: DecideTexts['decline'] & { readonly done: string };
 }
 
 interface About {
@@ -42,9 +39,6 @@ interface About {
   readonly onAccepted?: () => void;
   readonly onStale: () => void;
 }
-
-const NOTHING: readonly string[] = [];
-const REASON = ['reason'];
 
 type OneWaiting = WaitingCorrections['corrections'][number];
 
@@ -95,7 +89,6 @@ function One({
 }: About & { readonly correction: OneWaiting; readonly ofOnePlace: boolean }) {
   const [answer, setAnswer] = useState<CorrectionDecision['decision']>();
   const sent = withDay(texts.sent, sentAt, language);
-  const path = filled(decide, { id });
   // The answer stands where the correction stood, so that the others keep their places.
   if (answer !== undefined) return <Done>{filled(texts[answer].done, { name: place.name })}</Done>;
   return (
@@ -119,44 +112,16 @@ function One({
           <a href={`${team}#${member}`}>{texts.member}</a>
         </p>
       )}
-      {fits ? (
-        <TeamForm
-          path={path}
-          fields={NOTHING}
-          read={() => ({ decision: 'accept' }) satisfies CorrectionDecision}
-          wrongs={{}}
-          texts={texts.accept}
-          onDone={() => {
-            setAnswer('accept');
-            onAccepted?.();
-          }}
-          onStale={onStale}
-        >
-          {() => null}
-        </TeamForm>
-      ) : (
-        <p>{texts.outdated}</p>
-      )}
-      <Fold title={texts.decline.open}>
-        <TeamForm
-          path={path}
-          fields={REASON}
-          read={(entries) => {
-            const reason = reasonIn(entries);
-            return reason === undefined
-              ? REASON
-              : ({ decision: 'decline', reason } satisfies CorrectionDecision);
-          }}
-          wrongs={{ reason: texts.decline.wrongReason }}
-          texts={texts.decline}
-          onDone={() => {
-            setAnswer('decline');
-          }}
-          onStale={onStale}
-        >
-          {(wrong) => <ReasonField texts={texts.decline} wrong={wrong['reason']} />}
-        </TeamForm>
-      </Fold>
+      <Decide
+        path={filled(decide, { id })}
+        texts={texts}
+        insteadOfYes={fits ? undefined : texts.outdated}
+        onDone={(decision) => {
+          setAnswer(decision);
+          if (decision === 'accept') onAccepted?.();
+        }}
+        onStale={onStale}
+      />
     </div>
   );
 }

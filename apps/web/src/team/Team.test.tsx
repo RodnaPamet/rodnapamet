@@ -35,7 +35,14 @@ const NEW: FoundMember = {
 };
 const MODERATOR: FoundMember = {
   ...NEW,
-  roles: [{ role: 'moderator', settlement: null, since: '2026-05-04T10:00:00.000Z' }],
+  roles: [
+    {
+      role: 'moderator',
+      settlement: null,
+      settlementName: null,
+      since: '2026-05-04T10:00:00.000Z',
+    },
+  ],
 };
 const OPENED: OpenedMember = {
   id: ID,
@@ -500,6 +507,39 @@ describe('the roles', () => {
     await screen.findByRole('button', { name: 'Дай ролята „модератор“' });
     expect(asked()).toEqual([`DELETE ${ACCOUNT}/roles/moderator`]);
     expect(screen.queryByText(/^модератор от /u)).toBeNull();
+  });
+
+  const STEWARD: FoundMember = {
+    ...NEW,
+    roles: [
+      {
+        role: 'steward',
+        since: '2026-12-05T10:00:00.000Z',
+        settlement: '12',
+        settlementName: 'Белица',
+      },
+      {
+        role: 'steward',
+        since: '2026-12-06T10:00:00.000Z',
+        settlement: '11',
+        settlementName: 'Трявна',
+      },
+    ],
+  };
+
+  it('of a steward name the place, which can be taken away by a moderator too', async () => {
+    await enter('moderator');
+    await find(STEWARD);
+    expect(screen.getByRole('link', { name: 'пазител на Белица' }).getAttribute('href')).toBe(
+      '/selo/12',
+    );
+    press('Отнеми мястото Белица');
+    answer(200);
+    press('Отнеми мястото Белица', dialog());
+    await screen.findByText('Готово. Писахме на човека кои са ролите му сега.');
+    expect(asked()).toEqual([`DELETE ${ACCOUNT}/stewardships/12`]);
+    expect(screen.queryByRole('link', { name: 'пазител на Белица' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'пазител на Трявна' })).toBeDefined();
   });
 
   it('are not for a moderator to change', async () => {

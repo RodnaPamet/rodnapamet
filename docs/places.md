@@ -179,6 +179,11 @@ Members suggest corrections of the page of a place: its other names, its point, 
 of a place abroad. They do so on `/popravka#1847`, and the page of every place links there. The steward of the
 place or somebody of the team decides on `/popravki`, where they also see the older versions of a page and can
 bring one back.
+
+The page of a place also says who looks after its archive, or that it could be the reader. The link leads to
+`/pazitel#1847`, where a member applies and later sees what became of it. There a steward also takes their name off
+the page, or steps down. The team decides on `/ekip/paziteli`.
+
 [ADR 0032](adr/0032-corrections-and-versions.md) says why it works as it does, and
 [ADR 0033](adr/0033-stewards.md) how somebody becomes a steward.
 

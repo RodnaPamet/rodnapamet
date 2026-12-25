@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
-import { plantAreas } from '@rodnapamet/db/testing/planters';
+import { newMember, testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
+import { PLANTERS, plantAreas } from '@rodnapamet/db/testing/planters';
 import { cleanup, screen, within } from '@testing-library/react';
+import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { at, linkOf, pages, written } from './area-pages.ts';
 import { useDatabase } from './connect.ts';
@@ -64,6 +65,55 @@ it('says of a village nobody has written about what there is, and asks for the r
     'Загоричани425 км',
     'Охрид436 км',
   ]);
+});
+
+describe('whoever looks after its archive', () => {
+  /** Makes somebody the steward of Белица, with this name on its page. */
+  const appoint = async (shownAs: string | null) => {
+    const member = newMember();
+    await PLANTERS['member']?.(database, member);
+    await database.admin.query(`INSERT INTO profile (member_id, name) VALUES ($1, 'Някой')`, [
+      member.id,
+    ]);
+    await database.admin.query(
+      `INSERT INTO role_grant (id, member_id, role, settlement, granted_at, shown_as)
+         VALUES ($1, $2, 'steward', '12', now() - interval '1 day', $3)`,
+      [randomUUID(), member.id, shownAs],
+    );
+  };
+  const about = () => document.querySelector('p[class*="steward"]')?.textContent;
+
+  it('is looked for as long as there is nobody', async () => {
+    await open('village', 'belitsa-12');
+    expect(linkOf('може да сте вие')).toBe('/pazitel#12');
+    await open('village', 'belitsa-12', 'en');
+    expect(about()).toBe(
+      'The archive has no steward yet. If this place is dear to you, it could be you.',
+    );
+    expect(linkOf('it could be you')).toBe('/en/steward#12');
+  });
+
+  it('is not named unless they want it', async () => {
+    await appoint(null);
+    await open('village', 'belitsa-12');
+    expect(about()).toBe('Архивът си има пазител. Може да помагате и вие.');
+    expect(linkOf('Може да помагате и вие')).toBe('/pazitel#12');
+  });
+
+  it('is named as they asked, the ones without a name aside', async () => {
+    await appoint('Донка Примерова, учителка');
+    await appoint(null);
+    await open('village', 'belitsa-12');
+    expect(about()).toBe('За архива се грижи Донка Примерова, учителка. Може да помагате и вие.');
+  });
+
+  it('can be several people', async () => {
+    await appoint('Донка Примерова');
+    await appoint('Ангел <b>Примеров</b>');
+    await open('village', 'belitsa-12');
+    expect(about()).toMatch(/^За архива се грижат .+ и .+\. Може/u);
+    expect(about()).toContain('Ангел <b>Примеров</b>');
+  });
 });
 
 it('leads to its municipality, its region and the closest places', async () => {

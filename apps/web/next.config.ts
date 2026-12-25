@@ -29,9 +29,10 @@ const config: NextConfig = {
     agentUpgrade: false,
     // After this many seconds visitors would get the original, which weighs up to 7 MB.
     imgOptTimeoutInSeconds: 60,
-    // Without this every page loads the styles of all others in one file. The higher the number, the
-    // fewer styles of large pages come along with small ones. "budget.test.ts" shows what it does.
-    cssChunking: { type: 'graph', requestCost: 100_000, weightDistribution: 11 },
+    // Without this every page loads the styles of all others in one file. The more a request may
+    // cost, the more styles that a page does not need come along with it. These numbers were found by
+    // trying, and a new kind of page can move the parts: "budget.test.ts" shows what they do.
+    cssChunking: { type: 'graph', requestCost: 50_000, weightDistribution: 11 },
   },
   images: {
     // The first is a fraction of the size of the second. Not every browser knows it.

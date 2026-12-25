@@ -1,6 +1,11 @@
 import { notFound } from 'next/navigation';
 import { describeSettlement, SettlementPage } from '../../../../src/places/SettlementPage.tsx';
-import { neighboursOf, pastOfSettlement, settlementOn } from '../../../../src/server/places.ts';
+import {
+  neighboursOf,
+  pastOfSettlement,
+  settlementOn,
+  stewardsOfSettlement,
+} from '../../../../src/server/places.ts';
 
 /** Made when somebody first asks for it, because the images of the site are built without a database. */
 export const generateStaticParams = () => [];
@@ -16,11 +21,13 @@ export const generateMetadata = async ({ params }: Props) => describeSettlement(
 
 export default async function Page({ params }: Props) {
   const shown = await read(params);
-  const [past, neighbours] = [
-    await pastOfSettlement(shown.settlement.id),
+  const { id } = shown.settlement;
+  const [past, stewards, neighbours] = [
+    await pastOfSettlement(id),
+    await stewardsOfSettlement(id),
     await neighboursOf(shown.settlement),
   ];
-  return <SettlementPage {...shown} {...past} neighbours={neighbours} />;
+  return <SettlementPage {...shown} {...past} stewards={stewards} neighbours={neighbours} />;
 }
 
 async function read(params: Props['params']) {

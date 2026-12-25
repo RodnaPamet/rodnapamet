@@ -172,7 +172,11 @@
     "gone": "This place is no longer there. What is left is what you remember.",
     "about": "{kind, select, huts {We know where they are. You know the rest.} other {We know where it is. You know the rest.}}",
     "aboutNamed": "{kind, select, huts {We know where they are and what they were called. You know the rest.} other {We know where it is and what it was called. You know the rest.}}",
-    "steward": "Nobody looks after this archive yet. If this place is dear to you, it could be you.",
+    "steward": {
+      "none": "The archive has no steward yet. If this place is dear to you, <ask>it could be you</ask>.",
+      "unnamed": "The archive has a steward. <ask>You can help too</ask>.",
+      "named": "{count, plural, one {{names} looks after the archive.} other {{names} look after the archive.}} <ask>You can help too</ask>."
+    },
     "parts": "On this page",
     "archive": "Archive",
     "archiveEmpty": {
@@ -365,6 +369,95 @@
         "title": "Bring back version {number}",
         "submit": "Bring it back",
         "done": "The page says again what version {number} said. It shows that within about an hour."
+      }
+    }
+  },
+  "stewardship": {
+    "title": "Stewards of the archive",
+    "about": "A steward looks after the archive of one village or town. They read the corrections that people suggest for the page, and accept or decline them.",
+    "rules": "One of us reads every request and answers here, on this page. You can step down at any time. <privacy>What we keep about stewards</privacy>",
+    "choose": "Choose the place whose archive you would like to look after.",
+    "toChoose": "Find the place",
+    "notNow": "Stewards are people who have filled in their profile, are 18 or older, and whose account is not suspended. For now you can not ask for a place.",
+    "loading": "Loading the page…",
+    "notLoaded": "We could not load the page.",
+    "notYou": "Stewards are people with a profile, and yours is not open in this browser.",
+    "wish": {
+      "heading": "I would like to be a steward of {name}",
+      "title": "Request to be a steward",
+      "why": "Why you would like to look after this place",
+      "whyHint": "How you know it, and what you would like to do for its archive. At least {count} characters.",
+      "wrongWhy": "Write at least {count} characters, without a personal number.",
+      "shownAs": "Name to show on the page",
+      "shownAsHint": "Everybody will be able to read it, for example “Donka Primerova, teacher”. If you want no name to be shown, leave this empty.",
+      "wrongShownAs": "Write at least {count} characters, without a personal number, or leave this empty.",
+      "submit": "Send",
+      "sending": "Sending…",
+      "failed": "We could not send your request. Please try again.",
+      "gone": "This place has no page any more.",
+      "taken": "You are a steward of this place already, or your request is waiting for an answer. Load the page again.",
+      "tooMany": "You have sent us many requests. Wait for our answer and try again.",
+      "done": "Thank you! One of us will read your request. You will find the answer on this page."
+    },
+    "yours": {
+      "title": "The places you look after",
+      "since": "Since {day}",
+      "shownAs": "The page says: {name}",
+      "notShown": "The page shows no name.",
+      "corrections": "Corrections that wait, and older versions",
+      "close": "Close",
+      "failed": "That did not work. Try again.",
+      "hide": {
+        "button": "Take my name off",
+        "how": "Your name goes from the page of {name} within about an hour, and you stay its steward.",
+        "done": "Done. Within about an hour the page of {name} no longer shows your name."
+      },
+      "leave": {
+        "button": "I no longer want to be a steward",
+        "how": "You stop looking after {name} at once. If the page shows a name, it goes within about an hour. You can ask for the place again later.",
+        "done": "Done. You no longer look after {name}. Thank you for your care!"
+      }
+    },
+    "asked": {
+      "title": "What you have asked for",
+      "states": {
+        "waiting": "Waiting for an answer",
+        "accepted": "Accepted on {day}",
+        "declined": "Declined on {day}"
+      },
+      "sent": "Sent on {day}",
+      "reason": "Our answer: {reason}"
+    }
+  },
+  "stewardDesk": {
+    "title": "Who wants to be a steward",
+    "about": "Here are the people who would like to look after the archive of a village or town. Once accepted, they can answer corrections for their own place at once, and for no other. Whoever answers is written down in <record>the record</record>.",
+    "waiting": {
+      "title": "Waiting for an answer",
+      "none": "No requests are waiting.",
+      "loading": "Loading the requests…",
+      "notLoaded": "We could not load the requests.",
+      "more": "Show more",
+      "sent": "Sent on {day}",
+      "shownAs": "Name for the page: {name}",
+      "notShown": "Wants no name on the page.",
+      "alone": "The place has no steward yet.",
+      "others": "Stewards now: {count}",
+      "yours": "This request is your own. Somebody else of the team answers it.",
+      "member": "The account of this person",
+      "accept": {
+        "title": "Accept the steward",
+        "submit": "Accept",
+        "done": "Done. {name} has a new steward."
+      },
+      "decline": {
+        "open": "Decline",
+        "title": "Decline the steward",
+        "submit": "Decline",
+        "reason": "Why we decline",
+        "reasonHint": "At least {count} characters. Whoever wants to be a steward reads this.",
+        "wrongReason": "Write the reason, without a personal number.",
+        "done": "Declined for {name}. The person sees the reason on the page about stewards."
       }
     }
   },
@@ -937,6 +1030,7 @@
       "roles": "Roles",
       "noRoles": "none",
       "roleSince": "{role} since {day}",
+      "stewardOf": "steward of {place}",
       "acts": "What has happened to this account",
       "isYou": "This is your own account. Only somebody else of our team can work on it.",
       "isTeam": "This is the account of somebody of our team. Only an administrator can suspend it or change its roles."
@@ -1045,7 +1139,9 @@
       "giveHow": "The member will hear of the new role from us.",
       "takeHow": "The role ends at once, and the member will hear of it from us.",
       "noApp": "First the member has to add an app for the second step in “My profile”.",
-      "done": "Done. We have written to the member which roles they have now."
+      "done": "Done. We have written to the member which roles they have now.",
+      "dismiss": "Take away {place}",
+      "dismissHow": "The member stops looking after {place} at once, and will hear of it from us. If the page shows a name, it goes within about an hour."
     },
     "record": {
       "title": "Who did what",
@@ -1064,7 +1160,8 @@
       "subject": "About:",
       "reason": "Why:"
     },
-    "corrections": "Corrections for towns and villages"
+    "corrections": "Corrections for towns and villages",
+    "stewards": "Who wants to be a steward"
   },
   "requestDesk": {
     "title": "Requests about data",

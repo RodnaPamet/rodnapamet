@@ -1,5 +1,6 @@
 import {
   correctAge,
+  dismissSteward,
   findMember,
   getProfile,
   giveRole,
@@ -16,6 +17,7 @@ import { MemberShell } from '../../../src/accounts/MemberShell.tsx';
 import { OUR_EMAIL } from '../../../src/contact/our-email.ts';
 import { MESSAGES } from '../../../src/i18n/messages.ts';
 import { addressesFor, addressOf } from '../../../src/shell/places.ts';
+import { allSettled } from '../../../src/shell/site-map.ts';
 import { Team } from '../../../src/team/Team.tsx';
 
 const HERE = '/ekip';
@@ -54,11 +56,14 @@ export default function Page() {
             suspend: suspendMember.path,
             age: correctAge.path,
             role: giveRole.path,
+            dismiss: dismissSteward.path,
+            village: addressOf(allSettled('village'), language),
             record,
             requests: addressOf('/ekip/iskaniya', language),
             recoveries: addressOf('/ekip/izgubeni-profili', language),
             consents: addressOf('/ekip/saglasiya', language),
             corrections: addressOf('/popravki', language),
+            stewards: addressOf('/ekip/paziteli', language),
           }}
           home={addressOf('/', language)}
           language={language}
