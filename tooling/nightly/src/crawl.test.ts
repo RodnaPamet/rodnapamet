@@ -24,7 +24,9 @@ async function serverWith(answer: RequestListener): Promise<string> {
   await new Promise<void>((ready) => server?.listen(0, '127.0.0.1', ready));
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 }
-const pageOf = (address = '') => `<link rel="canonical" href="${REAL}${address}"/>`;
+/** The page at this address says so itself, in the words of our list and not in those of the request. */
+const pageAt = (url?: string) =>
+  `<link rel="canonical" href="${REAL}${PLACES.find((place) => place === url) ?? ''}"/>`;
 
 async function visit(
   site: string,
@@ -40,7 +42,7 @@ it('is content when each page is there and is itself', async () => {
   const asked: string[] = [];
   const site = await siteWith(PLACES, ({ url = '' }, response) => {
     asked.push(url);
-    response.end(pageOf(url));
+    response.end(pageAt(url));
   });
   const { code, lines } = await visit(site);
   expect(code).toBe(0);
@@ -61,14 +63,14 @@ it.each<[string, RequestListener, string]>([
   ['has no address', (_, response) => response.end('<p>'), 'does not say which page it is'],
   [
     'is that of another place',
-    (_, response) => response.end(pageOf(PLACES[1])),
+    (_, response) => response.end(pageAt(PLACES[1])),
     'is the page /grad/tryavna-11',
   ],
   ['breaks off', ({ socket }) => socket.destroy(), 'TypeError: fetch failed'],
 ])('finds a page that %s', async (_, wrong, problem) => {
   const site = await siteWith(PLACES, (request, response) => {
     if (request.url === PLACES[0]) wrong(request, response);
-    else response.end(pageOf(request.url));
+    else response.end(pageAt(request.url));
   });
   const { code, lines } = await visit(site);
   expect(code).toBe(1);
@@ -82,7 +84,7 @@ it('finds a site that cannot keep up, and never asks for more at once than told'
     most = Math.max(most, ++open);
     setTimeout(() => {
       open -= 1;
-      response.end(pageOf(url));
+      response.end(pageAt(url));
     }, 100);
   });
   const { code, lines } = await visit(site, { atOnce: 2 });
@@ -103,7 +105,7 @@ it('gives the password to a site that asks for one, also for the list', async ()
   const wanted = `Basic ${Buffer.from('crawl:only for tests').toString('base64')}`;
   const site = await serverWith(({ url, headers }, response) => {
     if (headers.authorization !== wanted) response.writeHead(401).end();
-    else if (url !== '/sitemap.xml') response.end(pageOf(url));
+    else if (url !== '/sitemap.xml') response.end(pageAt(url));
     else response.end(PLACES.map((one) => `<loc>${REAL}${one}</loc>`).join(''));
   });
   expect(await visit(site, { password: 'only for tests' })).toMatchObject({ code: 0 });
