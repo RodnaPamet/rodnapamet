@@ -1,6 +1,7 @@
 'use client';
 
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
+import form from './Form.module.css';
 import css from './SearchField.module.css';
 
 export interface FoundOption {
@@ -18,6 +19,8 @@ export interface FoundOption {
 export function SearchField({
   label,
   hint,
+  error,
+  name,
   listLabel,
   disabled = false,
   isWaiting = false,
@@ -30,6 +33,10 @@ export function SearchField({
 }: {
   readonly label: string;
   readonly hint?: string | undefined;
+  /** What is wrong with what somebody chose, in a form. */
+  readonly error?: string | undefined;
+  /** A form finds the box by it. What it sends under this name is only what was typed. */
+  readonly name?: string | undefined;
   readonly listLabel: string;
   readonly disabled?: boolean;
   /** The options belong to what was typed before, so Enter takes only one that is marked. */
@@ -67,6 +74,7 @@ export function SearchField({
     mark(options.at(to % options.length)?.id ?? null);
   };
 
+  const describedBy = [hint && `${id}hint`, error && `${id}error`].filter(Boolean).join(' ');
   const KEYS: Readonly<Record<string, () => void>> = {
     ArrowDown: () => {
       walk(at + 1);
@@ -95,13 +103,15 @@ export function SearchField({
       <label htmlFor={`${id}box`}>{label}</label>
       <input
         id={`${id}box`}
+        name={name}
         type="text"
         role="combobox"
         aria-autocomplete="list"
         aria-expanded={isOpen}
         aria-controls={`${id}list`}
         aria-activedescendant={at === -1 ? undefined : `${id}${String(at)}`}
-        aria-describedby={hint && `${id}hint`}
+        aria-describedby={describedBy || undefined}
+        aria-invalid={error ? true : undefined}
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}
@@ -121,6 +131,11 @@ export function SearchField({
         }}
       />
       {hint && <p id={`${id}hint`}>{hint}</p>}
+      {error && (
+        <p id={`${id}error`} className={form['error']}>
+          {error}
+        </p>
+      )}
       <p role="status">{status}</p>
       <ul id={`${id}list`} role="listbox" aria-label={listLabel} hidden={!isOpen}>
         {options.map((option, index) => (

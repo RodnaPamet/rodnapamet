@@ -17,9 +17,11 @@ interface Given {
   options?: FoundOption[];
   disabled?: boolean;
   isWaiting?: boolean;
+  name?: string;
+  error?: string;
 }
 
-function Box({ options = FOUND, disabled, isWaiting = false }: Given) {
+function Box({ options = FOUND, disabled, isWaiting = false, name, error }: Given) {
   const [typed, type] = useState('');
   return (
     <SearchField
@@ -29,6 +31,8 @@ function Box({ options = FOUND, disabled, isWaiting = false }: Given) {
       disabled={disabled ?? false}
       isWaiting={isWaiting}
       maxLength={40}
+      name={name}
+      error={error}
       typed={typed}
       onType={type}
       options={typed === '' ? [] : options}
@@ -172,4 +176,19 @@ it('does not guess on Enter while the list still belongs to earlier letters', ()
   press('ArrowDown');
   press('Enter');
   expect(picked.mock.calls).toEqual([['8']]);
+});
+
+it('says what is wrong in a form, where it goes by its name', async () => {
+  const { container, rerender } = render(<Box name="near" />);
+  const described = () =>
+    (box().getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent);
+  expect(box().name).toBe('near');
+  expect(box().getAttribute('aria-invalid')).toBeNull();
+  expect(described()).toEqual(['Можеш и на латиница.']);
+  rerender(<Box name="near" error="Избери място от списъка." />);
+  expect(box().getAttribute('aria-invalid')).toBe('true');
+  expect(described()).toEqual(['Можеш и на латиница.', 'Избери място от списъка.']);
+  expect(await accessibilityProblems(container)).toEqual([]);
 });

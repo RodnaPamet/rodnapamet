@@ -87,6 +87,14 @@ describe('the list', () => {
     expect(await accessibilityProblems(container)).toEqual([]);
   });
 
+  test('tells the answers of two places apart', async () => {
+    const { container } = await enter(list([BELITSA, { ...TRYAVNA, isYours: false }]));
+    await applications();
+    expect(screen.getByRole('form', { name: 'Приемане на пазителя на Белица' })).toBeDefined();
+    expect(screen.getByRole('form', { name: 'Приемане на пазителя на Трявна' })).toBeDefined();
+    expect(await accessibilityProblems(container)).toEqual([]);
+  });
+
   test('leaves one’s own wish to others', async () => {
     await enter(list([TRYAVNA]));
     const [mine] = await applications();

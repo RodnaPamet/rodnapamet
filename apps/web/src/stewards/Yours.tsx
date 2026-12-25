@@ -23,7 +23,16 @@ export interface YoursTexts extends Readonly<
 /** The pages about a town and about a village, without the number of the place. */
 export type PlacePages = Readonly<Record<'town' | 'village', string>>;
 
-export function PlaceName({
+export function PlaceName(place: Parameters<typeof PlaceLink>[0]) {
+  return (
+    <b>
+      <PlaceLink {...place} />
+    </b>
+  );
+}
+
+/** The same in the middle of a sentence. */
+export function PlaceLink({
   of: { id, name, kind, municipality },
   pages,
 }: {
@@ -31,10 +40,10 @@ export function PlaceName({
   readonly pages: PlacePages;
 }) {
   return (
-    <b>
+    <>
       <a href={`${kind === 'town' ? pages.town : pages.village}/${id}`}>{name}</a>
       {municipality !== null && ` (${municipality})`}
-    </b>
+    </>
   );
 }
 

@@ -1,7 +1,9 @@
 import { expect, test as plain, type Page } from '@playwright/test';
 import type {
+  MissingPlaces,
   OpenedPlacePage,
   OwnCorrections,
+  OwnMissingPlaces,
   OwnStewardships,
   PlaceVersions,
   StewardApplications,
@@ -27,6 +29,7 @@ export const PAGES = {
   correction: { bg: '/popravka#1847', en: '/en/correction#1847' },
   corrections: { bg: '/popravki#1847', en: '/en/corrections#1847' },
   stewardship: { bg: '/pazitel#1847', en: '/en/steward#1847' },
+  'missing-place': { bg: '/lipsva-myasto', en: '/en/missing-place' },
   'data-request': { bg: '/lichni-danni/iskane', en: '/en/privacy/request' },
   phone: { bg: '/vhod-s-telefon', en: '/en/sign-in-by-phone' },
   reminder: { bg: '/zabravena-tayna-duma', en: '/en/forgotten-password' },
@@ -48,6 +51,7 @@ export const PAGES = {
   recoveries: { bg: '/ekip/izgubeni-profili', en: '/en/team/lost-accounts' },
   callers: { bg: '/ekip/saglasiya', en: '/en/team/consents' },
   applications: { bg: '/ekip/paziteli', en: '/en/team/stewards' },
+  'missing-places': { bg: '/ekip/lipsvashti-mesta', en: '/en/team/missing-places' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
   land: { bg: '/zemya/makedoniya', en: '/en/land/makedoniya' },
   municipality: { bg: '/oblast/gabrovo/gabrovo', en: '/en/region/gabrovo/gabrovo' },
@@ -357,6 +361,76 @@ const APPLICATIONS: StewardApplications['applications'] = [
   },
 ];
 
+const TOLD: OwnMissingPlaces['places'] = [
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f6001',
+    name: 'Примерна махала',
+    kind: 'quarter',
+    status: 'existing',
+    near: PLACE,
+    sentAt: '2026-12-20T18:05:00+02:00',
+    state: 'waiting',
+    decidedAt: null,
+    reason: null,
+    became: null,
+  },
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f6002',
+    name: 'Примерни колиби',
+    kind: 'huts',
+    status: 'abandoned',
+    near: PLACE,
+    sentAt: '2026-12-02T18:05:00+02:00',
+    state: 'accepted',
+    decidedAt: '2026-12-05T10:00:00+02:00',
+    reason: null,
+    became: { id: '30000', name: 'Примерни колиби', kind: 'huts', municipality: 'Котел' },
+  },
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f6003',
+    name: 'Горен край',
+    kind: 'quarter',
+    status: 'existing',
+    near: PLACE,
+    sentAt: '2026-12-01T18:05:00+02:00',
+    state: 'declined',
+    decidedAt: '2026-12-05T10:00:00+02:00',
+    reason: 'Така наричат няколко улици в селото. Напиши ни за тях в историята му.',
+    became: null,
+  },
+];
+const MISSING: MissingPlaces['places'] = [
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f6004',
+    name: 'Примерна махала',
+    kind: 'quarter',
+    status: 'existing',
+    near: PLACE,
+    sentAt: '2026-12-19T20:15:00+02:00',
+    member: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a01',
+    point: { latitude: 42.8367, longitude: 26.4551 },
+    history: 'Няколко къщи над реката.\nДо войната там е имало и воденица.',
+    source: 'Дядо ми е роден там.',
+    alike: [
+      { ...PLACE, id: '2332', name: 'Ковачевица', municipality: 'Гърмен', status: 'existing' },
+      { ...PLACE, id: '13', name: 'Пустото', kind: 'hamlet', status: 'abandoned' },
+    ],
+  },
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f6005',
+    name: 'Примерни колиби',
+    kind: 'huts',
+    status: 'flooded',
+    near: { id: '3667', name: 'Поморие', kind: 'town', municipality: null },
+    sentAt: '2026-12-20T09:30:00+02:00',
+    member: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a02',
+    point: null,
+    history: null,
+    source: 'Видях ги на стара карта.',
+    alike: [],
+  },
+];
+
 /** The pages that only our team sees. Whoever opens them here belongs to it. */
 const TEAM_PAGES: readonly string[] = [
   PAGES.team,
@@ -365,6 +439,7 @@ const TEAM_PAGES: readonly string[] = [
   PAGES.recoveries,
   PAGES.callers,
   PAGES.applications,
+  PAGES['missing-places'],
 ].flatMap(({ bg, en }) => [bg, en]);
 
 /** Whether somebody opened the page where corrections are decided, and not the one where they are suggested. */
@@ -427,6 +502,12 @@ export const test = plain.extend({
     );
     await page.route('/api/v1/account/stewardships', (route) =>
       route.fulfill({ json: STEWARDSHIPS }),
+    );
+    await page.route('/api/v1/account/missing-places', (route) =>
+      route.fulfill({ json: { places: TOLD } }),
+    );
+    await page.route('/api/v1/staff/missing-places?*', (route) =>
+      route.fulfill({ json: { places: MISSING, next: null } }),
     );
     await page.route('/api/v1/staff/steward-applications?*', (route) =>
       route.fulfill({ json: { applications: APPLICATIONS, next: null } }),

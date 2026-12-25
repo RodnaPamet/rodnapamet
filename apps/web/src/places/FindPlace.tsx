@@ -18,8 +18,9 @@ export function FindPlace({
   return (
     <PlacePicker
       {...picker}
-      onPick={({ id, kind }) => {
-        location.assign(`${kind === 'town' ? folders.town : folders.village}/${id}`);
+      onPick={(place) => {
+        if (place)
+          location.assign(`${folders[place.kind === 'town' ? 'town' : 'village']}/${place.id}`);
       }}
     />
   );

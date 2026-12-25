@@ -21,13 +21,19 @@ export function PlacePicker({
   from,
   locale,
   words,
+  name,
+  error,
   onPick,
 }: {
   /** The address that finds places. */
   readonly from: string;
   readonly locale: Locale;
   readonly words: PickerWords;
-  readonly onPick: (place: FoundPlace) => void;
+  /** Of the box and what is wrong with it, where it stands in a form. */
+  readonly name?: string | undefined;
+  readonly error?: string | undefined;
+  /** Null as soon as somebody changes the name of the place they had chosen. */
+  readonly onPick: (place: FoundPlace | null) => void;
 }) {
   const works = useWorks();
   const [typed, type] = useState('');
@@ -73,11 +79,14 @@ export function PlacePicker({
     <SearchField
       label={words.label}
       hint={words.hint}
+      name={name}
+      error={error}
       listLabel={words.list}
       disabled={!works}
       maxLength={LONGEST_QUESTION}
       typed={typed}
       onType={(text) => {
+        if (picked) onPick(null);
         setPicked(null);
         type(text);
         // One letter is no question, so nothing found before belongs to it.

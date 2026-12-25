@@ -120,6 +120,7 @@ function One({
           </p>
           <Decide
             path={filled(paths.decide, { id })}
+            name={place.name}
             texts={texts}
             onDone={setAnswer}
             onStale={onStale}

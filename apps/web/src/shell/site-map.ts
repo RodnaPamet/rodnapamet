@@ -129,10 +129,12 @@ export const OWN_PLACES = [
   '/popravka',
   '/popravki',
   '/pazitel',
+  '/lipsva-myasto',
   '/ekip',
   '/ekip/zapis',
   '/ekip/iskaniya',
   '/ekip/paziteli',
+  '/ekip/lipsvashti-mesta',
   '/ekip/izgubeni-profili',
   '/ekip/saglasiya',
 ] as const satisfies readonly Place[];

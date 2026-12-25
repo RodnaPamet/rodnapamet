@@ -1,6 +1,7 @@
 'use client';
 
 import { Fold } from '@rodnapamet/ui';
+import { filled } from '../forms/filled.ts';
 import { reasonIn, ReasonField } from './ReasonField.tsx';
 import { TeamForm, type TeamFormTexts } from './TeamForm.tsx';
 
@@ -18,6 +19,7 @@ const REASON = ['reason'];
 /** Yes, or no with a reason. */
 export function Decide({
   path,
+  name,
   texts,
   insteadOfYes,
   onDone,
@@ -25,12 +27,18 @@ export function Decide({
 }: {
   /** Of the API. It names what is decided. */
   readonly path: string;
+  /** Tells the forms of a page apart for people who hear it. */
+  readonly name: string;
   readonly texts: DecideTexts;
   /** Why it can only be declined. */
   readonly insteadOfYes?: string | undefined;
   readonly onDone: (decision: Decision) => void;
   readonly onStale: () => void;
 }) {
+  const named = <T extends TeamFormTexts>(form: T): T => ({
+    ...form,
+    title: filled(form.title, { name }),
+  });
   return (
     <>
       {insteadOfYes === undefined ? (
@@ -39,7 +47,7 @@ export function Decide({
           fields={NOTHING}
           read={() => ({ decision: 'accept' })}
           wrongs={{}}
-          texts={texts.accept}
+          texts={named(texts.accept)}
           onDone={() => {
             onDone('accept');
           }}
@@ -59,7 +67,7 @@ export function Decide({
             return reason === undefined ? REASON : { decision: 'decline', reason };
           }}
           wrongs={{ reason: texts.decline.wrongReason }}
-          texts={texts.decline}
+          texts={named(texts.decline)}
           onDone={() => {
             onDone('decline');
           }}

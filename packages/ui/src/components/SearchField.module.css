@@ -4,6 +4,11 @@
   text-align: left;
 }
 
+/* As wide as the other fields of a form. */
+fieldset > .search {
+  width: min(100%, 300px);
+}
+
 .search label {
   display: block;
   color: var(--rp-colour-ink-soft);
