@@ -24,6 +24,7 @@
     "./mail": "./src/mail.ts",
     "./mail/smtp": "./src/mail-smtp.ts",
     "./old-accounts": "./src/old-accounts/index.ts",
+    "./places": "./src/places.ts",
     "./program": "./src/program.ts",
     "./providers": "./src/providers.ts",
     "./settings": "./src/settings.ts",

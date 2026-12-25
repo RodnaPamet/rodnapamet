@@ -5,9 +5,20 @@ import { routing } from '../i18n/routing.ts';
 import { REGION_SLUGS, isRegion } from '../regions.ts';
 import { addressesFor, addressOf } from './places.ts';
 import { MISSING_PAGE } from './missing.ts';
-import { PATTERNS, PLACES, isPage, isPattern, regionPage } from './site-map.ts';
+import {
+  PATTERNS,
+  PLACES,
+  isPage,
+  isPattern,
+  municipalityAt,
+  municipalityPage,
+  wholePage,
+} from './site-map.ts';
 
-const VIDIN = regionPage('vidin');
+const VIDIN = wholePage({ kind: 'region', slug: 'vidin' });
+const VRATSA = municipalityPage({ whole: { kind: 'region', slug: 'vratsa' }, slug: 'vratsa' });
+const MACEDONIA = { kind: 'land', slug: 'makedoniya' } as const;
+const KUKUSH = municipalityPage({ whole: MACEDONIA, slug: 'kukush' });
 
 describe('addresses', () => {
   it.each([
@@ -15,6 +26,8 @@ describe('addresses', () => {
     ['/', 'en', '/en'],
     [VIDIN, 'bg', '/oblast/vidin'],
     [VIDIN, 'en', '/en/region/vidin'],
+    [KUKUSH, 'bg', '/zemya/makedoniya/kukush'],
+    [KUKUSH, 'en', '/en/land/makedoniya/kukush'],
   ] as const)('%j in %s is %s', (place, locale, address) => {
     expect(addressOf(place, locale)).toBe(address);
   });
@@ -28,7 +41,9 @@ describe('addresses', () => {
 
 describe('the lists of pages', () => {
   const listed = new Set(
-    [...PLACES, ...PATTERNS].map((place) => (typeof place === 'string' ? place : place.pathname)),
+    [...PLACES, VRATSA, KUKUSH, ...PATTERNS].map((place) =>
+      typeof place === 'string' ? place : place.pathname,
+    ),
   );
 
   it('have everything that has an address', () => {
@@ -42,6 +57,29 @@ describe('the lists of pages', () => {
     expect(pages.map((page) => page.replace('/.', '/')).toSorted()).toEqual(
       [...listed, MISSING_PAGE].toSorted(),
     );
+  });
+});
+
+describe('the page of a municipality', () => {
+  it('is recognised by its folder', () => {
+    expect(municipalityAt('/bg/zemya/makedoniya/kukush')).toEqual({
+      whole: MACEDONIA,
+      slug: 'kukush',
+    });
+    expect(municipalityAt('/en/oblast/vratsa/vratsa')?.whole).toEqual({
+      kind: 'region',
+      slug: 'vratsa',
+    });
+  });
+
+  it.each([
+    '/bg/oblast/makedoniya/kukush',
+    '/bg/zemya/atlantis/kukush',
+    '/bg/zemya/makedoniya',
+    '/bg/zemya/makedoniya/kukush/selo',
+    '/bg/veruyu',
+  ])('does not lie in %s', (folder) => {
+    expect(municipalityAt(folder)).toBeUndefined();
   });
 });
 

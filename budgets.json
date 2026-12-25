@@ -103,5 +103,7 @@
     "fetch": 2
   },
   "region": { "document": 6, "stylesheet": 6, "script": 170, "font": 120, "image": 200 },
+  "land": { "document": 11, "stylesheet": 6, "script": 170, "font": 120, "image": 200 },
+  "municipality": { "document": 8, "stylesheet": 6, "script": 170, "font": 120, "image": 200 },
   "not-found": { "document": 6, "stylesheet": 6, "script": 170, "font": 120, "image": 200 }
 }

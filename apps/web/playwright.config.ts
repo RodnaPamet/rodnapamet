@@ -1,6 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { SERVER_SETTINGS } from '@rodnapamet/core/testing';
-import { SITE, TEST_SITE } from './browser/servers.ts';
+import { SETTINGS, SITE, TEST_SITE } from './browser/servers.ts';
 
 /** What a page downloads and which headers it brings are the same in every browser. Asked once. */
 const BUDGET = 'budget.test.ts';
@@ -39,7 +38,6 @@ export default defineConfig({
   webServer: [SITE, TEST_SITE].map(({ url, env }) => ({
     command: 'pnpm start',
     url: `${url}/api/v1/health`,
-    // Next would answer only under this name, and in a container that is the container's own.
-    env: { ...SERVER_SETTINGS, HOSTNAME: '0.0.0.0', ...env },
+    env: { ...SETTINGS, ...env },
   })),
 });

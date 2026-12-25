@@ -64,6 +64,19 @@ it('shows with name and edge where the keyboard is', async () => {
   expect(outlines()).toBe(0);
 });
 
+it('names in the list what lies beyond the edge of the map', async () => {
+  const { container } = render(
+    <RegionMap
+      label="Карта"
+      listLabel="Всички"
+      regions={REGIONS}
+      beyond={{ label: 'Отвъд', names: [{ id: 'x', name: 'Банат', href: '/zemya/banat' }] }}
+    />,
+  );
+  expect(container.querySelector('details')?.textContent).toBe('ВсичкиВидин (3)ВрацаОтвъдБанат');
+  expect(await accessibilityProblems(container)).toEqual([]);
+});
+
 it('marks one village where it lies, and none when not asked', () => {
   const { container, rerender } = render(
     <RegionMap

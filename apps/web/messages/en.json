@@ -101,12 +101,41 @@
   },
   "map": {
     "label": "Map of the regions of Bulgaria",
-    "list": "All regions"
+    "list": "All regions",
+    "beyond": "Beyond today's borders"
   },
   "region": {
     "title": "{name} region",
-    "soon": "This will be the archive of every town and village in the region: stories, pictures, books and family histories.",
+    "all": "{settlements, plural, one {# place} other {# places}} in {parts, plural, one {# municipality} other {# municipalities}}. Each of them will have an archive of its own: stories, pictures, books and family histories.",
+    "municipalities": "{parts, plural, one {Municipality} other {Municipalities}}",
     "back": "Back to the map"
+  },
+  "land": {
+    "all": "{settlements, plural, one {# place} other {# places}} beyond today's border, by their Bulgarian names. Each of them will have an archive of its own: stories, pictures, books and family histories.",
+    "today": {
+      "AL": "Today in Albania",
+      "GR": "Today in Greece",
+      "MD": "Today in Moldova",
+      "MK": "Today in North Macedonia",
+      "RO": "Today in Romania",
+      "RS": "Today in Serbia",
+      "TR": "Today in Turkey",
+      "UA": "Today in Ukraine"
+    }
+  },
+  "municipality": {
+    "title": "{country, select, MD {{name}} RO {{name} county} TR {{name} district} UA {{name}} other {{name} municipality}}",
+    "all": "{settlements, plural, one {One place. It will have an archive of its own: stories, pictures, books and family histories.} other {# places. Each of them will have an archive of its own: stories, pictures, books and family histories.}}",
+    "groups": {
+      "town": "{count, plural, one {Town} other {Towns}}",
+      "village": "{count, plural, one {Village} other {Villages}}",
+      "monastery": "{count, plural, one {Monastery} other {Monasteries}}",
+      "hamlet": "{count, plural, one {Hamlet} other {Hamlets}}",
+      "huts": "Groups of huts",
+      "resort": "{count, plural, one {Resort} other {Resorts}}",
+      "quarter": "{count, plural, one {Quarter} other {Quarters}}",
+      "former": "{count, plural, one {Former place} other {Former places}}"
+    }
   },
   "regions": {
     "blagoevgrad": "Blagoevgrad",
@@ -137,6 +166,15 @@
     "haskovo": "Haskovo",
     "shumen": "Shumen",
     "yambol": "Yambol"
+  },
+  "lands": {
+    "makedoniya": "Macedonia",
+    "belomorska-trakiya": "Aegean Thrace",
+    "iztochna-trakiya": "Eastern Thrace",
+    "severna-dobrudzha": "Northern Dobruja",
+    "besarabiya": "Bessarabia",
+    "banat": "Banat",
+    "zapadni-pokraynini": "Western Outlands"
   },
   "footer": {
     "label": "More from this site",

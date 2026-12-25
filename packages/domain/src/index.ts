@@ -67,6 +67,7 @@ export {
   type Land,
   type SettlementAbroad,
 } from './places/abroad.ts';
+export { inAddress } from './places/address.ts';
 export {
   faultsOf,
   regionOf,

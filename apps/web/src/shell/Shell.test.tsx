@@ -5,13 +5,13 @@ import { show } from '../../tests/show.tsx';
 import { MemberShell } from '../accounts/MemberShell.tsx';
 import type { Locale } from '../i18n/routing.ts';
 import { Shell } from './Shell.tsx';
-import { type Place, regionPage } from './site-map.ts';
+import { type Place, wholePage } from './site-map.ts';
 
 afterEach(() => {
   vi.useRealTimers();
 });
 
-const frame = (locale: Locale, here: Place = regionPage('vidin')) =>
+const frame = (locale: Locale, here: Place = wholePage({ kind: 'region', slug: 'vidin' })) =>
   show(
     <Shell here={here}>
       <p>Страница</p>

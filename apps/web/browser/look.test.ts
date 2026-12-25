@@ -14,8 +14,13 @@ for (const type of PAGE_TYPES) {
 
 test('every type of page is looked at', () => {
   const known = Object.values(PAGES).map(({ bg }) =>
-    bg.replace('gabrovo', '[slug]').replace(/#.*/u, ''),
+    bg
+      .replace(/#.*/u, '')
+      .replace(/(?<=^\/(?:oblast|zemya)\/)[^/]+/u, '[slug]')
+      .replace(/(?<=\[slug\]\/).+/u, '[municipality]'),
   );
+  // The same page as that of a municipality in Bulgaria.
+  known.push('/zemya/[slug]/[municipality]');
   // patterns.test.ts looks at the samples, which visitors never see.
   expect([...known, ...PATTERNS]).toEqual(expect.arrayContaining(Object.keys(routing.pathnames)));
 });

@@ -35,6 +35,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 3H   | Hardening               | #47, #48        |
 | 4.1  | Gazetteer               | #50             |
 | 4.2  | Names through time      | #51, #52        |
+| 4.3  | Map (part)              | #53             |
 
 What the steps marked "part" still need:
 
@@ -53,6 +54,7 @@ What the steps marked "part" still need:
   terms allow no list made from it. A record keeps a place as somebody wrote it from 5.1 on. The box to type into
   comes with 4.5. Places in Приднестровие and Таврия, the rest of Albania, and the villages taken from the
   districts of Трън and Кула in 1919 are not in the list: [ADR 0026](../adr/0026-places-abroad.md).
+- 4.3: the large map itself. Its lists are there: a page for every region, municipality and land.
 
 What later steps must not forget:
 
@@ -108,7 +110,7 @@ What later steps must not forget:
   (ADR 0010).
 - 3.x to 5.x: the parts for new sections are described in `docs/design/patterns.md`. A sample that has become
   a real page leaves `apps/web/src/patterns`.
-- 4.4: the first visit to a page that is made on demand must have its hashes too (ADR 0010).
+- 4.4: a municipality's page (`apps/web/src/places/MunicipalityPage.tsx`) links each place once it has a page.
 - Before the first letter with news: a way out in one click that mail programs know, and one letter for each
   address, also if a member has asked for the news twice ([ADR 0016](../adr/0016-consent.md)).
 - 5.x: old addresses of pictures and films (`/images`, `/uploads`, `/video`) get their new places when the

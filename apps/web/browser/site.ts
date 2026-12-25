@@ -35,6 +35,8 @@ export const PAGES = {
   recoveries: { bg: '/ekip/izgubeni-profili', en: '/en/team/lost-accounts' },
   callers: { bg: '/ekip/saglasiya', en: '/en/team/consents' },
   region: { bg: '/oblast/gabrovo', en: '/en/region/gabrovo' },
+  land: { bg: '/zemya/makedoniya', en: '/en/land/makedoniya' },
+  municipality: { bg: '/oblast/gabrovo/gabrovo', en: '/en/region/gabrovo/gabrovo' },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
 
@@ -52,7 +54,7 @@ export const SAMPLES = {
 
 const PICTURES = [MEDIA.house, MEDIA.letters.wide, MEDIA.letters.tall];
 
-/** Where somebody is signed in who opens their profile. There is no database behind this site. */
+/** Where somebody is signed in who opens their profile. The database knows nobody. */
 export const DEVICES = [
   { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b', device: 'Firefox, Windows', isCurrent: true },
   { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6c', device: 'Safari, iPhone', isCurrent: false },

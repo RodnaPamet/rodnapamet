@@ -102,6 +102,15 @@ const promised = <T>(work: () => T): Promise<T> => Promise.resolve().then(work);
 
 const PASSWORD = randomBytes(9).toString('hex');
 
+/** On a server the site refuses a database that is on the same computer or has no password. */
+export function fromElsewhere(url: string): string {
+  const address = new URL(url);
+  address.searchParams.set('host', address.hostname);
+  address.hostname = 'db.invalid';
+  address.password = PASSWORD;
+  return address.href;
+}
+
 /** All settings of a server that does not exist. The passwords are new in every run. */
 export const SERVER_SETTINGS = {
   NODE_ENV: 'production',

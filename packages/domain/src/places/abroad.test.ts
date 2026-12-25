@@ -92,6 +92,7 @@ describe('faultsOfAbroad', () => {
     expect(faultsOfAbroad(twice)).toEqual([
       'Land makedoniya is there twice.',
       'Area Q3556641 is there twice.',
+      'Address makedoniya/kostur is there twice.',
       'Settlement 10000 is there twice.',
       'Wikidata Q6728474 is there twice.',
       'Wikidata Q6728474 is there twice.',

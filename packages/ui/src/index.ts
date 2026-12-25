@@ -34,6 +34,7 @@ export { Rows, Table, Pager, type Row } from './components/Lists.tsx';
 export { Parchment, Lead } from './components/Parchment.tsx';
 export { PhotoSection } from './components/PhotoSection.tsx';
 export { LargeTextSwitch, ToolLink } from './components/ReadingTools.tsx';
+export { Names, type NameInList } from './components/Names.tsx';
 export { RegionMap, type RegionLink } from './components/RegionMap.tsx';
 export { ScrollMore } from './components/ScrollMore.tsx';
 export { Slip, type MenuLink } from './components/Slip.tsx';

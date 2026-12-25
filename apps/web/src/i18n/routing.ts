@@ -33,6 +33,15 @@ export const routing = defineRouting({
     '/ekip/izgubeni-profili': { bg: '/ekip/izgubeni-profili', en: '/team/lost-accounts' },
     '/ekip/saglasiya': { bg: '/ekip/saglasiya', en: '/team/consents' },
     '/oblast/[slug]': { bg: '/oblast/[slug]', en: '/region/[slug]' },
+    '/oblast/[slug]/[municipality]': {
+      bg: '/oblast/[slug]/[municipality]',
+      en: '/region/[slug]/[municipality]',
+    },
+    '/zemya/[slug]': { bg: '/zemya/[slug]', en: '/land/[slug]' },
+    '/zemya/[slug]/[municipality]': {
+      bg: '/zemya/[slug]/[municipality]',
+      en: '/land/[slug]/[municipality]',
+    },
     '/obraztsi': { bg: '/obraztsi', en: '/patterns' },
     '/obraztsi/selo': { bg: '/obraztsi/selo', en: '/patterns/village' },
     '/obraztsi/prazno-selo': { bg: '/obraztsi/prazno-selo', en: '/patterns/empty-village' },

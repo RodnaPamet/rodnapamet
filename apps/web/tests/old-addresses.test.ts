@@ -7,8 +7,11 @@ import { REGION_SLUGS } from '../src/regions.ts';
 const SITE = 'https://example.test';
 
 /** Goes where a browser would go, until there is a page or a file. */
-function follow(address: string, before: readonly number[] = []) {
-  const answer = proxy(new NextRequest(new URL(address, SITE)));
+async function follow(
+  address: string,
+  before: readonly number[] = [],
+): Promise<{ shown: string; part: string; statuses: readonly number[] }> {
+  const answer = await proxy(new NextRequest(new URL(address, SITE)));
   const next = answer.headers.get('location');
   if (next !== null && before.length < 5) {
     return follow(next, [...before, answer.status]);
@@ -35,8 +38,8 @@ describe('an address of the first site leads to what took its place', () => {
     ['/register/remind', '/bg/zabravena-tayna-duma', ''],
     ['/zone', '/bg', '#Video'],
     ['/favicon.ico', '/icon.png', ''],
-  ])('%s, for good', (old, shown, part) => {
-    expect(follow(old)).toEqual({ shown, part, statuses: forGood });
+  ])('%s, for good', async (old, shown, part) => {
+    expect(await follow(old)).toEqual({ shown, part, statuses: forGood });
   });
 
   // Accounts will have pages of their own, so nobody may remember these.
@@ -59,16 +62,16 @@ describe('an address of the first site leads to what took its place', () => {
     ['/admin/approve/17', '#Login'],
     ['/cards/post', ''],
     ['/unsubscribe', ''],
-  ])('%s, until accounts exist', (old, part) => {
-    expect(follow(old)).toEqual({ shown: '/bg', part, statuses: forNow });
+  ])('%s, until accounts exist', async (old, part) => {
+    expect(await follow(old)).toEqual({ shown: '/bg', part, statuses: forNow });
   });
 
-  it('for every region by its Bulgarian name, as the old map wrote it', () => {
+  it('for every region by its Bulgarian name, as the old map wrote it', async () => {
     for (const slug of REGION_SLUGS) {
       const name = MESSAGES.bg.regions[slug].replace(' (столица)', '');
       const there = { shown: `/bg/oblast/${slug}`, part: '', statuses: forGood };
-      expect(follow(`/zone/${name}`)).toEqual(there);
-      expect(follow(`/zone/${slug}`)).toEqual(there);
+      expect(await follow(`/zone/${name}`)).toEqual(there);
+      expect(await follow(`/zone/${slug}`)).toEqual(there);
     }
   });
 
@@ -77,8 +80,8 @@ describe('an address of the first site leads to what took its place', () => {
     ['Pazardjik', 'pazardzhik'],
     ['smolian', 'smolyan'],
     ['sofijska', 'sofia-oblast'],
-  ])('for the region that it spelled "%s"', (old, slug) => {
-    expect(follow(`/zone/${old}`).shown).toBe(`/bg/oblast/${slug}`);
+  ])('for the region that it spelled "%s"', async (old, slug) => {
+    expect((await follow(`/zone/${old}`)).shown).toBe(`/bg/oblast/${slug}`);
   });
 });
 
@@ -90,8 +93,8 @@ it.each([
   '/video/17.mp4',
   '/uploads/17.jpg',
   '/en/beliefs',
-])('%s was no page of the first site, or has nothing to take its place yet', (address) => {
-  expect(follow(address)).toMatchObject({
+])('%s was no page of the first site, or has nothing to take its place yet', async (address) => {
+  expect(await follow(address)).toMatchObject({
     shown: address.startsWith('/en') ? '/en/missing' : '/bg/missing',
     statuses: [],
   });

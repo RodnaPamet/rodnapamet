@@ -1,16 +1,60 @@
 import { routing } from '../i18n/routing.ts';
-import { REGION_SLUGS, type RegionSlug } from '../regions.ts';
+import {
+  isLand,
+  isRegion,
+  LAND_SLUGS,
+  type LandSlug,
+  REGION_SLUGS,
+  type RegionSlug,
+} from '../regions.ts';
 
-const REGION = '/oblast/[slug]';
+/** A region of Bulgaria, or a land beyond its borders. */
+export type Whole =
+  | { readonly kind: 'region'; readonly slug: RegionSlug }
+  | { readonly kind: 'land'; readonly slug: LandSlug };
+
+/** Whether the site has a page for it: the names of regions and lands stand in the messages. */
+export const isWhole = <Some extends { readonly kind: Whole['kind']; readonly slug: string }>(
+  some: Some,
+): some is Some & Whole => (some.kind === 'region' ? isRegion(some.slug) : isLand(some.slug));
+
+export interface Municipality {
+  readonly whole: Whole;
+  /** Its name in addresses, which is its own only within the whole. */
+  readonly slug: string;
+}
+
+/** The folder of each kind, whose name is also a part of the Bulgarian address. */
+const FOLDERS = { region: '/oblast', land: '/zemya' } as const;
+
+type FolderOfWhole = (typeof FOLDERS)[Whole['kind']];
+type WithParams = `${FolderOfWhole}/[slug]` | `${FolderOfWhole}/[slug]/[municipality]`;
 
 /** A page of the site, without its language. */
 export type Place =
-  | Exclude<keyof typeof routing.pathnames, typeof REGION>
-  | { readonly pathname: typeof REGION; readonly params: { readonly slug: RegionSlug } };
+  | Exclude<keyof typeof routing.pathnames, WithParams>
+  | { readonly pathname: `${FolderOfWhole}/[slug]`; readonly params: { readonly slug: string } }
+  | {
+      readonly pathname: `${FolderOfWhole}/[slug]/[municipality]`;
+      readonly params: { readonly slug: string; readonly municipality: string };
+    };
 
-export const regionPage = (slug: RegionSlug): Place => ({ pathname: REGION, params: { slug } });
+/** The page of a region or a land, which lists its municipalities. */
+export const wholePage = ({ kind, slug }: Whole): Place => ({
+  pathname: `${FOLDERS[kind]}/[slug]`,
+  params: { slug },
+});
 
-/** Every page that anybody may look for. */
+/** The page of a municipality, which lists its places. */
+export const municipalityPage = ({ whole, slug }: Municipality): Place => ({
+  pathname: `${FOLDERS[whole.kind]}/[slug]/[municipality]`,
+  params: { slug: whole.slug, municipality: slug },
+});
+
+export const REGIONS: readonly Whole[] = REGION_SLUGS.map((slug) => ({ kind: 'region', slug }));
+export const LANDS: readonly Whole[] = LAND_SLUGS.map((slug) => ({ kind: 'land', slug }));
+
+/** Every page that anybody may look for. The municipalities stand in the database, not here. */
 export const PUBLIC_PLACES: readonly Place[] = [
   '/',
   '/veruyu',
@@ -22,7 +66,8 @@ export const PUBLIC_PLACES: readonly Place[] = [
   '/vhod-s-telefon',
   '/zabravena-tayna-duma',
   '/ottegli-saglasie',
-  ...REGION_SLUGS.map(regionPage),
+  ...REGIONS.map(wholePage),
+  ...LANDS.map(wholePage),
 ];
 
 /** They have something to say only to one person, so search engines do not need them. */
@@ -45,7 +90,7 @@ export const OWN_PLACES = [
   '/ekip/saglasiya',
 ] as const satisfies readonly Place[];
 
-/** Every page that visitors can open. Any other address is answered with "not found". */
+/** Every page that visitors can open, except for the municipalities: see municipalityAt. */
 export const PLACES: readonly Place[] = [...PUBLIC_PLACES, ...OWN_PLACES];
 
 /** Samples for the people who build the site. Only a test site shows them: see proxy.ts. */
@@ -61,7 +106,10 @@ export const PATTERNS = [
 function folderOf(place: Place, locale: string): string {
   if (place === '/') return `/${locale}`;
   if (typeof place === 'string') return `/${locale}${place}`;
-  return `/${locale}${place.pathname.replace('[slug]', place.params.slug)}`;
+  return Object.entries(place.params).reduce<string>(
+    (folder, [name, value]) => folder.replace(`[${name}]`, value),
+    `/${locale}${place.pathname}`,
+  );
 }
 
 const foldersOf = (places: readonly Place[]): ReadonlySet<string> =>
@@ -72,3 +120,12 @@ const PATTERN_FOLDERS = foldersOf(PATTERNS);
 
 export const isPage = (folder: string) => PAGE_FOLDERS.has(folder);
 export const isPattern = (folder: string) => PATTERN_FOLDERS.has(folder);
+
+/** The municipality whose page would lie in a folder. Only the database knows whether it is there. */
+export function municipalityAt(folder: string): Municipality | undefined {
+  const [, , start, wholeSlug, slug, ...more] = folder.split('/');
+  const whole = [...REGIONS, ...LANDS].find(
+    (each) => FOLDERS[each.kind] === `/${start}` && each.slug === wholeSlug,
+  );
+  return whole && slug && more.length === 0 ? { whole, slug } : undefined;
+}

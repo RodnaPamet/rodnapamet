@@ -54,6 +54,5 @@ visit would build it again. The public pages are the ones that most people read,
 - The address of the photographs becomes part of the rules when the site is built, not when it starts.
 - Our pages tell shared caches that they may keep them for a year. If a CDN ever stands in front of the site,
   every new version has to empty it.
-- The pages of phase 4, more than 5,000 of them, will be made on the first visit and then kept. The answer to
-  that first visit may not come from the store, and would then lack its hashes. Step 4.4 looks at this and
-  has a test for it.
+- The pages of places are made on the first visit and then kept. `cache-handler.ts` adds their hashes before the
+  first visitor gets them ([ADR 0027](0027-pages-that-list-the-places.md)).

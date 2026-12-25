@@ -1,3 +1,4 @@
+import { inAddress } from './address.ts';
 import { about, inBothAlphabets, repeated } from './faults.ts';
 
 /** What kind of place a settlement is. The first three are those that the state counts as settlements. */
@@ -81,6 +82,9 @@ export function faultsOf({ regions, municipalities, settlements }: Catalogue): s
     ...repeated('Region', regions, ({ code }) => code),
     ...repeated('Address', regions, ({ slug }) => slug),
     ...repeated('Municipality', municipalities, ({ code }) => code),
+    ...repeated('Address', municipalities, ({ code, nameLatin }) => {
+      return `${regionOf(code)}/${inAddress(nameLatin)}`;
+    }),
     ...repeated('Settlement', settlements, ({ id }) => String(id)),
     ...repeated('EKATTE', settlements, ({ ekatte }) => ekatte),
     ...regions.flatMap(({ code, name, nameLatin, slug }) =>

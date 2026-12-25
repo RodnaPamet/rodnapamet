@@ -70,14 +70,15 @@
   cursor: pointer;
 }
 
-.list ul {
+/* Also the lists of Names.tsx. Together they are large enough for the server to compress them. */
+.names {
   margin: 0;
   padding: 0;
   columns: 9em;
   list-style: none;
 }
 
-.list a {
+.names a {
   display: inline-grid;
   place-items: center;
   min-height: var(--rp-space-target);

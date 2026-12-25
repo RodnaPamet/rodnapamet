@@ -101,12 +101,41 @@
   },
   "map": {
     "label": "Карта на областите в България",
-    "list": "Всички области"
+    "list": "Всички области",
+    "beyond": "Отвъд днешните граници"
   },
   "region": {
     "title": "Област {name}",
-    "soon": "Тук ще бъде архивът на всички градове и села в областта: разкази, снимки, книги и родословия.",
+    "all": "{settlements, plural, one {# селище} other {# селища}} в {parts, plural, one {# община} other {# общини}}. Всяко от тях ще има свой архив: разкази, снимки, книги и родословия.",
+    "municipalities": "{parts, plural, one {Община} other {Общини}}",
     "back": "Към картата"
+  },
+  "land": {
+    "all": "{settlements, plural, one {# селище} other {# селища}} отвъд днешната граница, под българските си имена. Всяко от тях ще има свой архив: разкази, снимки, книги и родословия.",
+    "today": {
+      "AL": "Днес в Албания",
+      "GR": "Днес в Гърция",
+      "MD": "Днес в Молдова",
+      "MK": "Днес в Северна Македония",
+      "RO": "Днес в Румъния",
+      "RS": "Днес в Сърбия",
+      "TR": "Днес в Турция",
+      "UA": "Днес в Украйна"
+    }
+  },
+  "municipality": {
+    "title": "{country, select, MD {{name}} RO {Окръг {name}} TR {Околия {name}} UA {{name}} other {Община {name}}}",
+    "all": "{settlements, plural, one {Едно селище. То ще има свой архив: разкази, снимки, книги и родословия.} other {# селища. Всяко от тях ще има свой архив: разкази, снимки, книги и родословия.}}",
+    "groups": {
+      "town": "{count, plural, one {Град} other {Градове}}",
+      "village": "{count, plural, one {Село} other {Села}}",
+      "monastery": "{count, plural, one {Манастир} other {Манастири}}",
+      "hamlet": "{count, plural, one {Махала} other {Махали}}",
+      "huts": "Колиби",
+      "resort": "{count, plural, one {Курорт} other {Курорти}}",
+      "quarter": "{count, plural, one {Квартал} other {Квартали}}",
+      "former": "{count, plural, one {Някогашно селище} other {Някогашни селища}}"
+    }
   },
   "regions": {
     "blagoevgrad": "Благоевград",
@@ -137,6 +166,15 @@
     "haskovo": "Хасково",
     "shumen": "Шумен",
     "yambol": "Ямбол"
+  },
+  "lands": {
+    "makedoniya": "Македония",
+    "belomorska-trakiya": "Беломорска Тракия",
+    "iztochna-trakiya": "Източна Тракия",
+    "severna-dobrudzha": "Северна Добруджа",
+    "besarabiya": "Бесарабия",
+    "banat": "Банат",
+    "zapadni-pokraynini": "Западни покрайнини"
   },
   "footer": {
     "label": "Още от сайта",
