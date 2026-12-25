@@ -40,6 +40,13 @@ export default function Page() {
         <Lead>{t('corrections.seenBy')}</Lead>
         <Lead>{t('corrections.stays')}</Lead>
         <Lead>{t('corrections.basis')}</Lead>
+      </Parchment>
+      <Stripe tone="green">{t('stewards.title')}</Stripe>
+      <Parchment>
+        <Lead>{t('stewards.kept')}</Lead>
+        <Lead>{t('stewards.seenBy')}</Lead>
+        <Lead>{t('stewards.name')}</Lead>
+        <Lead>{t('stewards.basis')}</Lead>
         <Lead>{t.rich('more', { link: (text) => <a href={profile}>{text}</a> })}</Lead>
       </Parchment>
       <Stripe tone="red" />

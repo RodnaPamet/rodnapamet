@@ -311,7 +311,13 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     personal: true,
     member: 'member_id',
     exported: {
-      columns: { granted_at: 'moment', role: 'word', settlement: 'text', ended_at: 'moment' },
+      columns: {
+        granted_at: 'moment',
+        role: 'word',
+        settlement: 'text',
+        shown_as: 'text',
+        ended_at: 'moment',
+      },
       withheldFromHeirs: false,
     },
     erased: 'delete',
@@ -390,6 +396,25 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     erased: 'delete',
     withdrawn: 'keep',
     why: 'What a member suggested for a page. If accepted, the page keeps it without the name. The copy leaves out who decided it.',
+  },
+  steward_application: {
+    personal: true,
+    member: 'member_id',
+    exported: {
+      columns: {
+        sent_at: 'moment',
+        settlement: 'text',
+        why: 'text',
+        shown_as: 'text',
+        state: 'word',
+        decided_at: 'moment',
+        reason: 'text',
+      },
+      withheldFromHeirs: false,
+    },
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'Who wants to look after a place, and why. The copy leaves out who decided. Gone a year after the decision.',
   },
   rate_limit: {
     personal: false,

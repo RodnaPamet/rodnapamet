@@ -270,6 +270,7 @@ model Member {
   roles          RoleGrant[]
   suspensions    Suspension[]
   corrections    Correction[]
+  applications   StewardApplication[]
   extras         ExtraAllowance[]
   departure      Departure?
   oldAccounts    OldAccount[]
@@ -422,6 +423,8 @@ model RoleGrant {
   grantedBy  String?   @map("granted_by") @db.Uuid
   endedAt    DateTime? @map("ended_at") @db.Timestamptz(3)
   endedBy    String?   @map("ended_by") @db.Uuid
+  /// The name of a present steward on the page of the settlement, if they want one there.
+  shownAs    String?   @map("shown_as")
 
   member      Member      @relation(fields: [memberId], references: [id], onDelete: Cascade)
   lookedAfter Settlement? @relation(fields: [settlement], references: [id], onDelete: Restrict)
@@ -910,13 +913,14 @@ model Settlement {
   history       String?
   historySource String?          @map("history_source")
 
-  area        Area?               @relation(fields: [municipality], references: [id], onDelete: Restrict)
-  whole       Settlement?         @relation("SettlementParts", fields: [mergedInto], references: [id], onDelete: Restrict)
-  parts       Settlement[]        @relation("SettlementParts")
-  stewards    RoleGrant[]
-  names       SettlementName[]
-  versions    SettlementVersion[]
-  corrections Correction[]
+  area         Area?                @relation(fields: [municipality], references: [id], onDelete: Restrict)
+  whole        Settlement?          @relation("SettlementParts", fields: [mergedInto], references: [id], onDelete: Restrict)
+  parts        Settlement[]         @relation("SettlementParts")
+  stewards     RoleGrant[]
+  names        SettlementName[]
+  versions     SettlementVersion[]
+  corrections  Correction[]
+  applications StewardApplication[]
 
   @@index([municipality])
   @@index([mergedInto])
@@ -1022,6 +1026,39 @@ enum PlaceNameKind {
   spelling
 
   @@map("place_name_kind")
+}
+
+/// Members ask to be the steward of a settlement, and our team decides.
+model StewardApplication {
+  id         String           @id @db.Uuid
+  memberId   String           @map("member_id") @db.Uuid
+  settlement String
+  /// Why they want to look after it, in their own words.
+  why        String
+  /// The name for the page of the settlement, until the decision. Then the role has it.
+  shownAs    String?          @map("shown_as")
+  sentAt     DateTime         @map("sent_at") @db.Timestamptz(3)
+  state      ApplicationState @default(waiting)
+  decidedAt  DateTime?        @map("decided_at") @db.Timestamptz(3)
+  /// This id stays when somebody leaves us.
+  decidedBy  String?          @map("decided_by") @db.Uuid
+  /// Why it was declined, as the member reads it.
+  reason     String?
+
+  member Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  place  Settlement @relation(fields: [settlement], references: [id], onDelete: Restrict)
+
+  @@index([memberId, sentAt])
+  @@index([settlement])
+  @@map("steward_application")
+}
+
+enum ApplicationState {
+  waiting
+  accepted
+  declined
+
+  @@map("application_state")
 }
 
 enum CorrectionState {

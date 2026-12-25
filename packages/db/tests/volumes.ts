@@ -242,12 +242,28 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
             ELSE 'accepted' END AS kind,
           now() - interval '2 years' * (1 - n / $1::float) AS at) AS part`,
   },
+  steward_application: {
+    rows: 3000,
+    why: 'Those behind the stewards, and as many that were declined or that still wait.',
+    sql: `INSERT INTO steward_application (id, member_id, settlement, why, sent_at, state,
+        decided_at, decided_by, reason)
+      SELECT pg_temp.new_id(n), pg_temp.member(n), 100001 + (n - 1) / 15,
+        repeat('My family is from there. ', 8), at, kind::application_state,
+        CASE WHEN kind <> 'waiting' THEN at + interval '2 days' END,
+        CASE WHEN kind <> 'waiting' THEN gen_random_uuid() END,
+        CASE WHEN kind = 'declined' THEN 'This place has two stewards already.' END
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT CASE WHEN n % 100 = 0 THEN 'waiting' WHEN n % 2 = 0 THEN 'declined'
+            ELSE 'accepted' END AS kind,
+          now() - interval '1 year' * (1 - n / $1::float) AS at) AS part`,
+  },
   role_grant: {
     rows: 10_000,
     why: 'Mostly contributors who may publish without review, and a steward for each fourth place.',
-    sql: `INSERT INTO role_grant (id, member_id, role, settlement, granted_at, granted_by)
+    sql: `INSERT INTO role_grant (id, member_id, role, settlement, granted_at, granted_by, shown_as)
       SELECT pg_temp.new_id(n), pg_temp.member(n), kind::role,
-        CASE WHEN kind = 'steward' THEN 100000 + n END, now() - interval '1 day', gen_random_uuid()
+        CASE WHEN kind = 'steward' THEN 100000 + n END, now() - interval '1 day', gen_random_uuid(),
+        CASE WHEN kind = 'steward' AND n % 2 = 0 THEN 'Steward ' || n END
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT CASE WHEN n <= 5 THEN 'admin' WHEN n <= 50 THEN 'moderator'
           WHEN n <= 1400 THEN 'steward' ELSE 'trusted' END AS kind) AS role`,

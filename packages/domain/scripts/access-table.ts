@@ -12,6 +12,7 @@ const WORDS: Readonly<Record<Action, string>> = {
   publish_living: 'Publish something about a living person, once it is reviewed',
   be_found: 'Be found by relatives who look for them',
   be_contacted: 'Get messages from people they do not know',
+  become_steward: 'Apply to be the steward of a settlement',
   decide_correction: 'Accept or decline a correction',
   review_item: 'See what waits for a review, and decide about it',
   see_report: 'See reports, and who sent them',
@@ -23,8 +24,9 @@ const WORDS: Readonly<Record<Action, string>> = {
   correct_age: 'Correct an age that a member has typed wrong',
   recover_account: 'Give a lost account back, together with another of the team',
   see_audit: 'See who of the team has done what',
+  appoint_steward: 'Make somebody who applies the steward of a settlement, and end that',
   answer_request: 'See what people ask about their personal data, and answer it',
-  appoint: 'Give a role and take it away',
+  appoint: 'Give a role of another kind and take it away',
 };
 
 /** Every member has what is in the second column. A role adds to it. */

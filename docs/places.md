@@ -179,14 +179,17 @@ Members suggest corrections of the page of a place: its other names, its point, 
 of a place abroad. They do so on `/popravka#1847`, and the page of every place links there. The steward of the
 place or somebody of the team decides on `/popravki`, where they also see the older versions of a page and can
 bring one back.
-[ADR 0032](adr/0032-corrections-and-versions.md) says why it works as it does.
+[ADR 0032](adr/0032-corrections-and-versions.md) says why it works as it does, and
+[ADR 0033](adr/0033-stewards.md) how somebody becomes a steward.
 
-| Table                | Holds                                                                             |
-| -------------------- | --------------------------------------------------------------------------------- |
-| `correction`         | What a member suggested, with its source and what became of it                    |
-| `settlement_version` | The whole page as it was, for every page that has changed at least once           |
-| `settlement_name`    | The names that count now. Those that members gave have the source `members`       |
-| `settlement`         | The number of the version that counts now, the point, the history with its source |
+| Table                 | Holds                                                                             |
+| --------------------- | --------------------------------------------------------------------------------- |
+| `correction`          | What a member suggested, with its source and what became of it                    |
+| `settlement_version`  | The whole page as it was, for every page that has changed at least once           |
+| `settlement_name`     | The names that count now. Those that members gave have the source `members`       |
+| `settlement`          | The number of the version that counts now, the point, the history with its source |
+| `role_grant`          | Who is a steward of which place, and the name that they show on its page          |
+| `steward_application` | Who wants to become one, why, and what became of it                               |
 
 The rules are in `packages/domain/src/places/corrections.ts`: what differs between two pages, whether a correction
 still fits, and which parts of a page are wrong. `rewritePage()` in `packages/db/src/corrections.ts` is the only

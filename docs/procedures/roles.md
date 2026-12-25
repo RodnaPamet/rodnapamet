@@ -22,13 +22,31 @@ An admin gives and takes roles on the page "За екипа": find the account b
 open "Смени ролите". The link to the page stands at the end of one's own profile.
 
 - **Moderators and admins** need the app first, as above. Without it the role cannot be given.
-- **A steward** is a steward of one settlement. For two settlements they get the role twice. The page offers
-  this role from step 4.6 on, when there is a field to choose the settlement with.
+- **A steward** is a steward of one settlement, and is not made one like the others. See below.
 - Nobody changes their own roles. That is also why there is always one admin left: the last one has nobody who
   could take the role from them.
 - The member hears of it each time, by letter or by text message, with the roles that they have now. Whoever
   did not expect it should write to us: somebody else may have got into an account of our team.
 - A role that is taken away counts no more from the next request on. Nobody has to sign out for it.
+
+## Stewards
+
+Whoever wants to look after a town or village applies for it on the site and writes why. A moderator or an admin
+accepts or declines. Why it works this way is in [ADR 0033](../adr/0033-stewards.md).
+
+Before you accept, ask yourself:
+
+1. Does the member say what ties them to the place? They need not live there.
+2. How many stewards does the place have? Several are welcome if they want to work together.
+3. What name do they want to show on the page? It may be theirs, or something like "внучката на учителката". It may
+   not be the name of somebody else, an address, a telephone number or an advertisement. If only the name is wrong,
+   decline, say so, and they can apply again.
+
+When you decline, give a reason that you would like to read yourself. The member sees it. Nobody decides about their
+own application.
+
+A steward who no longer wants to do it steps down by themselves. When the role has to be taken from somebody, write to
+them first, except when they do harm on the page. Older versions of the page can be brought back.
 
 ## When somebody of our team changes their app
 

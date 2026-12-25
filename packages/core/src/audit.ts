@@ -23,6 +23,8 @@ export type ActName =
   | 'recovery_dropped'
   | 'role_given'
   | 'role_taken'
+  | 'steward_declined'
+  | 'steward_left'
   | 'correction_accepted'
   | 'correction_declined'
   | 'page_restored';
@@ -38,7 +40,7 @@ export interface Act {
   readonly to?: string;
   /** The request about personal data for which they did it. */
   readonly request?: string;
-  /** The settlement whose page they changed or left as it was. */
+  /** The settlement whose page they changed or left as it was, or whose steward this is about. */
   readonly settlement?: string;
   /** For what they did it, and what they say about it. */
   readonly purpose?: OpeningPurpose;

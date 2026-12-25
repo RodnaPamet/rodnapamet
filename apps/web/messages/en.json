@@ -566,6 +566,13 @@
       "stays": "We show an accepted correction on the page without your name. It stays there after you delete your profile too. Your suggestions are deleted together with the profile.",
       "basis": "The legal basis is the contract between us about your profile (Article 6(1)(b) of the General Data Protection Regulation)."
     },
+    "stewards": {
+      "title": "Stewards",
+      "kept": "When you ask to become the steward of a town or village, we keep why you want it, when you asked, what we decided and which of us decided it. We delete all that a year after the decision. We also keep which places you look after and since when.",
+      "seenBy": "All this is seen by the team, which decides, together with the number of your profile.",
+      "name": "The name that you write for the page of the place is seen by everybody. You may leave it empty, or take it off at any time. It is gone from the page within an hour.",
+      "basis": "The legal basis is the same as for corrections."
+    },
     "more": "What else we keep about you is in \"<link>The data in your profile</link>\"."
   },
   "account": {

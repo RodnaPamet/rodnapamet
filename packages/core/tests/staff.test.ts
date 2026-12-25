@@ -12,13 +12,14 @@ import {
   type RoleOfMember,
 } from '../src/staff.ts';
 import { removeApp } from '../src/accounts/index.ts';
+import { dismissSteward } from '../src/stewards/index.ts';
 import { accounts, EMAIL, halfOf, PASSWORD } from './accounts/tools.ts';
+import { makeSteward } from './stewards/tools.ts';
 
 const IVA = 'iva@example.org';
 const TRUSTED = { role: 'trusted', settlement: null } as const;
 const MODERATOR = { role: 'moderator', settlement: null } as const;
 const ADMIN = { role: 'admin', settlement: null } as const;
-const STEWARD = { role: 'steward', settlement: '1' } as const;
 
 /** Ana, who becomes the first admin, and Iva, who has an ordinary account. */
 async function team() {
@@ -101,37 +102,36 @@ describe('an admin', () => {
     const { ana, iva, member, tools, clock, grants } = await team();
     const { iva: memberId } = member;
     await appoint(await ana(), { memberId, ...TRUSTED }, tools);
-    await appoint(await ana(), { memberId, ...STEWARD }, tools);
-    expect((await iva()).standing.roles.toSorted()).toEqual(['steward', 'trusted']);
-    expect((await iva()).standing.stewardOf).toEqual(['1']);
+    expect((await iva()).standing.roles).toEqual(['trusted']);
 
     clock.advance(1);
-    await dismiss(await ana(), { memberId, ...STEWARD }, tools);
-    expect((await iva()).standing).toMatchObject({ roles: ['trusted'], stewardOf: [] });
-    expect((await grants(memberId)).every(({ by }) => by === member.ana)).toBe(true);
-    const again = dismiss(await ana(), { memberId, ...STEWARD }, tools);
+    await dismiss(await ana(), { memberId, ...TRUSTED }, tools);
+    expect((await iva()).standing.roles).toEqual([]);
+    expect(await grants(memberId)).toEqual([{ role: 'trusted', by: member.ana, ended: true }]);
+    const again = dismiss(await ana(), { memberId, ...TRUSTED }, tools);
     await expect(again).rejects.toMatchObject({ code: 'not_found' });
   });
 
   it('has the member hear of it, each time with the roles that they have now', async () => {
-    const { ana, member, tools, clock, notices, post } = await team();
+    const { ana, iva, member, tools, clock, notices, post } = await team();
     const { iva: memberId } = member;
+    const steward = (await iva()).member;
     await notices();
     const heard = async () => {
       const { letters } = await notices();
       expect(letters).toEqual([{ to: IVA, subject: bg.account.rolesChanged.subject }]);
       return /Роли сега: (.*)\./u.exec(post.letters.at(-1)?.text ?? '')?.[1];
     };
-    await appoint(await ana(), { memberId, ...STEWARD }, tools);
-    expect(await heard()).toBe('отговорник за населено място');
-    await appoint(await ana(), { memberId, ...STEWARD, settlement: '2' }, tools);
-    expect(await heard()).toBe('отговорник за населено място');
+    await makeSteward(await ana(), steward, '1', tools);
+    expect(await heard()).toBe('пазител на населено място');
+    await makeSteward(await ana(), steward, '2', tools);
+    expect(await heard()).toBe('пазител на населено място');
     await appoint(await ana(), { memberId, ...TRUSTED }, tools);
-    expect(await heard()).toBe('доверен сътрудник, отговорник за населено място');
+    expect(await heard()).toBe('доверен сътрудник, пазител на населено място');
 
     clock.advance(1);
     for (const settlement of ['1', '2']) {
-      await dismiss(await ana(), { memberId, role: 'steward', settlement }, tools);
+      await dismissSteward(await ana(), { memberId, settlement }, tools);
       await heard();
     }
     await dismiss(await ana(), { memberId, ...TRUSTED }, tools);

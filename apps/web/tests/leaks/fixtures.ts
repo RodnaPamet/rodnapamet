@@ -2,6 +2,7 @@ import {
   addAuthenticator,
   addPasskey,
   answerDataRequest,
+  applyForStewardship,
   approveRecovery,
   askForCode,
   askForContactCode,
@@ -19,6 +20,8 @@ import {
   copyForHeirs,
   correctAge,
   decideCorrection,
+  decideStewardApplication,
+  dismissSteward,
   dropRecovery,
   endOtherSessions,
   endSession,
@@ -36,6 +39,7 @@ import {
   giveConsent,
   giveRole,
   goToProvider,
+  hideStewardName,
   joinNews,
   leave,
   liftSuspension,
@@ -44,9 +48,11 @@ import {
   listCorrections,
   listDataRequests,
   listOwnCorrections,
+  listOwnStewardships,
   listPlacePoints,
   listRecoveries,
   listSessions,
+  listStewardApplications,
   listVersions,
   objectToRecovery,
   openDataRequest,
@@ -75,6 +81,7 @@ import {
   signOut,
   signUp,
   stay,
+  stepDown,
   suggestCorrection,
   suspendMember,
   takeBackConsent,
@@ -166,6 +173,11 @@ const HAS_DIED = `UPDATE data_request SET subject = 'deceased', person_name = '�
 const UNDECIDED = `UPDATE correction SET state = 'waiting', decided_at = NULL, decided_by = NULL,
   reason = NULL WHERE member_id = $1`;
 
+const ASKED = `UPDATE steward_application SET state = 'waiting', decided_at = NULL,
+  decided_by = NULL, reason = NULL, shown_as = 'Ана' WHERE member_id = $1`;
+const LOOKS_AFTER_PLACE = `UPDATE role_grant SET role = 'steward', settlement = '${PLACE}',
+  shown_as = 'Ана' WHERE member_id = $1`;
+
 /** Nobody gives the same consent twice, so the planted one is taken back. */
 const NO_CONSENT = `INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
   SELECT id, now(), 'account' FROM consent WHERE member_id = $1`;
@@ -182,6 +194,7 @@ export const FIXTURES: readonly Fixture[] = [
   target(listSessions, { shows: 'owner' }),
   target(listConsents, { shows: 'owner' }),
   target(listOwnCorrections, { shows: 'owner' }, () => ({ query: {} })),
+  target(listOwnStewardships, { shows: 'owner' }),
   target(copyAccount, { shows: 'owner' }, () => ({ body: { language: 'bg' } })),
   target(beginPasskey, { shows: 'owner' }),
   target(addAuthenticator, {
@@ -192,6 +205,12 @@ export const FIXTURES: readonly Fixture[] = [
   // What members do with their own account.
   target(endSession, { does: 'owner' }, (about) => ({ params: { id: row(about, 'session') } })),
   target(endOtherSessions, { does: 'owner' }),
+  target(hideStewardName, { does: 'owner', given: [LOOKS_AFTER_PLACE] }, (about) => ({
+    params: { id: row(about, 'role_grant') },
+  })),
+  target(stepDown, { does: 'owner', given: [LOOKS_AFTER_PLACE] }, (about) => ({
+    params: { id: row(about, 'role_grant') },
+  })),
   target(signOut, { does: 'owner' }),
   target(giveConsent, { does: 'owner', given: [NO_CONSENT] }, () => ({
     body: { id: newId(), ...NEWS },
@@ -290,6 +309,16 @@ export const FIXTURES: readonly Fixture[] = [
     params: { id: row(about, 'correction') },
     body: { decision: 'decline', reason: REASON },
   })),
+  target(listStewardApplications, { shows: 'appoint_steward', given: [ASKED] }, () => ({
+    query: {},
+  })),
+  target(decideStewardApplication, { does: 'appoint_steward', given: [ASKED] }, (about) => ({
+    params: { id: row(about, 'steward_application') },
+    body: { decision: 'accept' },
+  })),
+  target(dismissSteward, { does: 'appoint_steward', given: [LOOKS_AFTER_PLACE] }, ({ id }) => ({
+    params: { id, settlement: PLACE },
+  })),
   target(listRecoveries, { shows: 'recover_account' }, () => ({ query: {} })),
   target(openRecovery, { does: 'recover_account', given: NO_OPEN_RECOVERY }, ({ id, email }) => ({
     params: { id },
@@ -362,6 +391,10 @@ export const FIXTURES: readonly Fixture[] = [
       facts: { ours: null, point: null, names: [], history: { text: REASON, source: REASON } },
       source: REASON,
     },
+  })),
+  target(applyForStewardship, { nobody: 'says only that it has come' }, () => ({
+    params: { settlement: PLACE },
+    body: { why: REASON, shownAs: null },
   })),
   target(listVersions, { nobody: 'a version does not say who has written it' }, () => ({
     params: { settlement: PLACE },

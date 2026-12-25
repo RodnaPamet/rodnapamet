@@ -19,7 +19,7 @@ export type FoundPaths = Readonly<
   Record<'open' | 'recover' | 'suspend' | 'age' | 'role' | 'record', string>
 >;
 
-/** A steward also needs a settlement, and the field to choose one comes with step 4.6. */
+/** Nobody makes a steward here. Whoever wants to be one applies for a place. */
 const GIVEN = ['trusted', 'moderator', 'admin'] as const satisfies readonly Role[];
 
 interface Step extends Pick<

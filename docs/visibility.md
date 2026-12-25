@@ -43,6 +43,8 @@ The first line that fits decides. "Said to be deceased" is enough inside the fam
   once they are 18. Everybody else reads "parent", also where there is nothing to hide.
 - A steward, a moderator and an admin have no line of their own. For this function they are members like
   others. Our team opens more only with a reason that is written down ([ADR 0021](adr/0021-the-record.md)).
+- The name of a steward on the page of their village is not an answer about a person. It is what the steward wrote
+  for this page, and our team has read it. The profile is not asked ([ADR 0033](adr/0033-stewards.md)).
 
 ## What somebody may try
 
