@@ -1,12 +1,12 @@
 'use client';
 
 import { Alert, Loading, TextButton } from '@rodnapamet/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { ask } from '../forms/ask.ts';
 
 interface Part {
   /** From where the list goes on: null at its end. */
-  readonly next: string | null;
+  readonly next: string | number | null;
 }
 
 interface Pages<SomePart extends Part> {
@@ -19,16 +19,20 @@ interface Pages<SomePart extends Part> {
 export function usePages<SomePart extends Part>(
   path: string,
   onStale: () => void,
+  /** What the server calls the place from where the list goes on. */
+  from = 'after',
 ): Pages<SomePart> {
   const [parts, setParts] = useState<readonly SomePart[]>([]);
   const [state, setState] = useState<'loading' | 'resting' | 'failed'>('loading');
   /** Counted, so that one can ask for the same part again. */
-  const [asked, setAsked] = useState({ time: 1, after: undefined as string | undefined });
+  const [asked, setAsked] = useState({ time: 1, after: undefined as string | number | undefined });
+
+  const becameStale = useEffectEvent(onStale);
 
   useEffect(() => {
     let isGone = false;
     const { after } = asked;
-    void ask('GET', after === undefined ? path : `${path}&after=${after}`).then((answer) => {
+    void ask('GET', after === undefined ? path : `${path}&${from}=${after}`).then((answer) => {
       if (isGone) return;
       if (answer.outcome === 'done') {
         const more = answer.body as SomePart;
@@ -36,13 +40,13 @@ export function usePages<SomePart extends Part>(
         setState('resting');
       } else {
         setState('failed');
-        if (answer.outcome === 'notYou') onStale();
+        if (answer.outcome === 'notYou') becameStale();
       }
     });
     return () => {
       isGone = true;
     };
-  }, [path, asked, onStale]);
+  }, [path, from, asked]);
 
   const goOn = () => {
     setState('loading');

@@ -1,5 +1,10 @@
 import { expect, test as plain, type Page } from '@playwright/test';
-import type { OpenedPlacePage, OwnCorrections } from '@rodnapamet/contracts';
+import type {
+  OpenedPlacePage,
+  OwnCorrections,
+  PlaceVersions,
+  WaitingCorrections,
+} from '@rodnapamet/contracts';
 import { MEDIA } from '../src/media.ts';
 
 /** Opens a page as a letter does. No server here knows this link, but the page can not tell. */
@@ -18,6 +23,7 @@ export const PAGES = {
   'profile-data': { bg: '/lichni-danni/profil', en: '/en/privacy/profile' },
   'contribution-data': { bg: '/lichni-danni/prinos', en: '/en/privacy/contributions' },
   correction: { bg: '/popravka#1847', en: '/en/correction#1847' },
+  corrections: { bg: '/popravki#1847', en: '/en/corrections#1847' },
   'data-request': { bg: '/lichni-danni/iskane', en: '/en/privacy/request' },
   phone: { bg: '/vhod-s-telefon', en: '/en/sign-in-by-phone' },
   reminder: { bg: '/zabravena-tayna-duma', en: '/en/forgotten-password' },
@@ -228,6 +234,56 @@ const PLACE_PAGE: OpenedPlacePage = {
   },
   canDecide: false,
 };
+/** The same page for somebody who decides: one correction is on it already, and two wait. */
+const DECIDED_PAGE: OpenedPlacePage = {
+  ...PLACE_PAGE,
+  version: 2,
+  facts: {
+    ...PLACE_PAGE.facts,
+    names: [...PLACE_PAGE.facts.names, { ...FORMER, source: 'members' }],
+  },
+  canDecide: true,
+};
+const WAITING: WaitingCorrections['corrections'] = [
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5c03',
+    place: PLACE,
+    sentAt: '2026-12-19T20:15:00+02:00',
+    changes: {
+      point: { before: PLACE_PAGE.facts.point, after: { latitude: 42.836, longitude: 26.46 } },
+    },
+    source: 'Живея там.',
+    fits: true,
+    isYours: false,
+    member: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a01',
+  },
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5c04',
+    place: PLACE,
+    sentAt: '2026-12-20T09:30:00+02:00',
+    changes: { names: [{ before: null, after: { ...FORMER, until: 1880, source: 'members' } }] },
+    source: 'Стар нотариален акт.',
+    fits: false,
+    isYours: true,
+    member: null,
+  },
+];
+const VERSIONS: PlaceVersions['versions'] = [
+  {
+    number: 2,
+    madeAt: '2026-12-10T11:00:00+02:00',
+    facts: DECIDED_PAGE.facts,
+    source: 'Чух го от дядо си.',
+    restored: null,
+  },
+  {
+    number: 1,
+    madeAt: '2026-12-01T08:00:00+02:00',
+    facts: PLACE_PAGE.facts,
+    source: null,
+    restored: null,
+  },
+];
 const CORRECTIONS: OwnCorrections['corrections'] = [
   {
     id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5c02',
@@ -261,6 +317,10 @@ const TEAM_PAGES: readonly string[] = [
   PAGES.recoveries,
   PAGES.callers,
 ].flatMap(({ bg, en }) => [bg, en]);
+
+/** Whether somebody opened the page where corrections are decided, and not the one where they are suggested. */
+const isDesk = (url: string): boolean =>
+  Object.values(PAGES.corrections).some((address) => url.endsWith(address));
 
 /** Goes to somebody whose mailbox is not at Google. */
 export const LETTER = { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6d', email: 'rada@example.com' };
@@ -305,7 +365,13 @@ export const test = plain.extend({
       route.fulfill({ json: { consents: CONSENTS } }),
     );
     await page.route('/api/v1/settlements/1847/content', (route) =>
-      route.fulfill({ json: PLACE_PAGE }),
+      route.fulfill({ json: isDesk(page.url()) ? DECIDED_PAGE : PLACE_PAGE }),
+    );
+    await page.route('/api/v1/corrections?*', (route) =>
+      route.fulfill({ json: { corrections: WAITING, next: null } }),
+    );
+    await page.route('/api/v1/settlements/1847/versions?*', (route) =>
+      route.fulfill({ json: { versions: VERSIONS, next: null } }),
     );
     await page.route('/api/v1/account/corrections?*', (route) =>
       route.fulfill({ json: { corrections: CORRECTIONS, next: null } }),

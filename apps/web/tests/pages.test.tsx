@@ -15,6 +15,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as layout from '../app/[locale]/layout.tsx';
 import * as correction from '../app/[locale]/popravka/page.tsx';
+import * as corrections from '../app/[locale]/popravki/page.tsx';
 import * as requests from '../app/[locale]/ekip/iskaniya/page.tsx';
 import * as recoveries from '../app/[locale]/ekip/izgubeni-profili/page.tsx';
 import * as callers from '../app/[locale]/ekip/saglasiya/page.tsx';
@@ -210,6 +211,7 @@ describe('the other pages', () => {
     [ownData, 'Данните ми', '/moyat-profil/danni', 'My data', '/en/my-profile/my-data'],
     [team, 'За екипа', '/ekip', 'For our team', '/en/team'],
     [correction, 'Предложи поправка', '/popravka', 'Suggest a correction', '/en/correction'],
+    [corrections, 'Поправки и версии', '/popravki', 'Corrections and versions', '/en/corrections'],
     [record, 'Кой какво е направил', '/ekip/zapis', 'Who did what', '/en/team/record'],
     [requests, 'Искания за данни', '/ekip/iskaniya', 'Requests about data', '/en/team/requests'],
     [

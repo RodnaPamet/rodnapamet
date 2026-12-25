@@ -89,6 +89,7 @@ test.describe('without JavaScript', () => {
     'team',
     'record',
     'correction',
+    'corrections',
     'requests',
     'recoveries',
     'callers',

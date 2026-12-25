@@ -39,6 +39,9 @@ to suggest it with.
 - **Members suggest on one page for all places**, `/popravka#1847`. It shows what the page of that place says now, and
   they change it there. The number stands behind the `#`, so this is one ready page for everybody, like the other
   pages of members. Below the form are their own corrections of that place, with our answers.
+- **The deciding happens on one page too**, `/popravki`. Without a number it lists what waits everywhere (for a
+  steward: in their own places). With a number, `/popravki#1847`, it adds the versions of that page, newest first, each
+  with what it changed. Bringing one back shows first what would change, and then takes one button.
 - **An accepted correction is seen after about an hour at the latest.** Ten minutes after a page was made, the next
   visitor still gets it at once while it is made anew. A page that is older than an hour goes to nobody
   (`expireTime` in `next.config.ts`), and what the server keeps of the lists is at most twenty minutes old.

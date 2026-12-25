@@ -304,6 +304,68 @@
       "loading": "Loading your corrections…",
       "notLoaded": "We could not load your corrections.",
       "more": "Show older ones"
+    },
+    "decide": "Corrections that wait, and older versions"
+  },
+  "corrections": {
+    "title": "Corrections and versions",
+    "about": "Here our team and the stewards accept or decline what people suggest for the pages of towns and villages. What is accepted is on the page within about an hour.",
+    "notYours": "This page is for our team and for the stewards of places. If you are one of the team, sign in again with both steps.",
+    "notYou": "This page is for our team and for stewards, and your profile is not open in this browser.",
+    "loading": "Loading the page…",
+    "notLoaded": "The page did not load.",
+    "all": "All corrections that wait",
+    "waiting": {
+      "title": "Waiting for an answer",
+      "none": "No corrections are waiting.",
+      "loading": "Loading the corrections…",
+      "notLoaded": "We could not load the corrections.",
+      "more": "Show more",
+      "source": "How they know: {source}",
+      "yours": "This correction is your own.",
+      "member": "The account that sent it",
+      "outdated": "The page no longer says what the correction changes. So it can only be declined.",
+      "accept": {
+        "title": "Accept the correction",
+        "submit": "Accept",
+        "done": "The correction for {name} is accepted. The page shows it within about an hour."
+      },
+      "decline": {
+        "open": "Decline it",
+        "title": "Decline the correction",
+        "submit": "Decline",
+        "reason": "Why it can not be accepted",
+        "reasonHint": "At least {count} characters. Whoever sent it reads this.",
+        "wrongReason": "Write the reason, without a personal number.",
+        "done": "The correction for {name} is declined. Whoever sent it sees the reason in their profile."
+      }
+    },
+    "answers": {
+      "sending": "Sending…",
+      "failed": "That did not work. Try again. If it still does not, load the page again: your rights may have changed.",
+      "gone": "This is no longer there.",
+      "taken": "Somebody else has answered meanwhile, or the page has changed. Load it again.",
+      "tooMany": "Too many answers in a short time. Try again in a little while."
+    },
+    "versions": {
+      "title": "How the page has changed",
+      "none": "The page has not been changed yet.",
+      "loading": "Loading the versions…",
+      "notLoaded": "We could not load the versions.",
+      "more": "Show older ones",
+      "now": "Version {number}, on the page now",
+      "older": "Version {number}",
+      "made": "From {day}",
+      "source": "How we know: {source}",
+      "restored": "Version {number} was brought back.",
+      "first": "This is how it was before the first correction.",
+      "restore": {
+        "open": "Bring back version {number}",
+        "about": "This will change on the page:",
+        "title": "Bring back version {number}",
+        "submit": "Bring it back",
+        "done": "The page says again what version {number} said. It shows that within about an hour."
+      }
     }
   },
   "regions": {
@@ -994,7 +1056,8 @@
       "allTo": "everything about it",
       "subject": "About:",
       "reason": "Why:"
-    }
+    },
+    "corrections": "Corrections for towns and villages"
   },
   "requestDesk": {
     "title": "Requests about data",

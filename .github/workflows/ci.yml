@@ -51,12 +51,12 @@ jobs:
       - run: pnpm test:leaks
 
   browser:
-    name: Look, accessibility and size in real browsers (${{ matrix.half }} of 2)
+    name: Look, accessibility and size in real browsers (${{ matrix.quarter }} of 4)
     strategy:
       fail-fast: false
-      # On a slow computer all of it takes longer than a quarter of an hour.
+      # On a slow computer half of it takes longer than a quarter of an hour.
       matrix:
-        half: [1, 2]
+        quarter: [1, 2, 3, 4]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     # Brings browsers and system fonts that never change. Moves together with @playwright/test.
@@ -80,14 +80,14 @@ jobs:
       - uses: ./.github/actions/install
       - run: node packages/db/scripts/set-up.ts
       - run: pnpm build
-      - run: pnpm test:browser --shard=${{ matrix.half }}/2
+      - run: pnpm test:browser --shard=${{ matrix.quarter }}/4
       # docs/browser-tests.md says how these pictures become the approved ones.
       - if: failure()
         run: pnpm golden
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: golden-${{ matrix.half }}
+          name: golden-${{ matrix.quarter }}
           path: apps/web/browser/golden/
           retention-days: 7
 

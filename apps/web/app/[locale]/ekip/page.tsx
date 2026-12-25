@@ -58,6 +58,7 @@ export default function Page() {
             requests: addressOf('/ekip/iskaniya', language),
             recoveries: addressOf('/ekip/izgubeni-profili', language),
             consents: addressOf('/ekip/saglasiya', language),
+            corrections: addressOf('/popravki', language),
           }}
           home={addressOf('/', language)}
           language={language}

@@ -6,6 +6,9 @@ export type Name = CorrectionWish['facts']['names'][number];
 /** What such a name is, without the name itself. */
 export type What = Pick<Name, 'kind' | 'language'>;
 
+/** Whether what stands behind the "#" can be the number of a place. */
+export const isPlaceNumber = (text: string): boolean => /^[1-9]\d{0,8}$/u.test(text);
+
 export interface NameWords {
   /** "По-старо име", "Местно име", and "Име" before the language. */
   readonly kinds: Readonly<Record<Name['kind'], string>>;
