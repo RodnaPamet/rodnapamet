@@ -15,7 +15,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 1.8  | Storage, mail, settings | #5              |
 | 1.9  | Test bench              | #6, #7          |
 | 1.10 | Staging (part)          | #8, #19         |
-| 1H   | Hardening (part)        | #49             |
+| 1H   | Hardening               | #49             |
 | 2.1  | Tokens, fonts, textures | #1              |
 | 2.2  | Languages and spelling  | #1, #2          |
 | 2.3  | Core components (part)  | #2              |
