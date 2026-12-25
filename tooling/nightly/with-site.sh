@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Starts the built site on a full database, times its pages, and stops it again. It needs
-# "pnpm db:start", "pnpm db:fill" and "pnpm build" first.
+# Starts the built site on the named database, runs a program that asks it at SITE, and stops it again:
+# with-site.sh <database> <program> [<words for it>]. It needs "pnpm db:start" and "pnpm build" first.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-database=127.0.0.1:54329/rodnapamet_full
+database=127.0.0.1:54329/$1
+shift
 log=$(mktemp)
 # The site is as fast in "test" as on a server, but accepts a database on this computer.
 NODE_ENV=test \
@@ -20,4 +21,4 @@ if ! curl --silent --fail --output /dev/null \
   tail -n 20 "$log" >&2
   exit 1
 fi
-SITE=$site node src/speed-cli.ts
+SITE=$site "$@"

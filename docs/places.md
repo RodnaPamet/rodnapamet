@@ -56,7 +56,8 @@ this: [ADR 0025](adr/0025-the-names-of-places.md).
 | [GeoNames](https://www.geonames.org) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)     | 5,603 |
 | [Wikidata](https://www.wikidata.org) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1,356 |
 
-Whoever shows these names also names GeoNames, with a link, and says that we changed them.
+Whoever shows these names also names GeoNames, with a link, and says that we changed them. A page that shows
+places belongs in the list of `apps/web/tests/credits.test.tsx`, which looks for these words.
 
 To make a new one:
 

@@ -13,6 +13,7 @@ import {
   TOWN,
   VILLAGE,
 } from './lists-of-places.ts';
+import { COUNTED } from './places-by-region.ts';
 import { newMember, testDatabase } from './setup/database.ts';
 
 /** The rest of a row of which only the first values matter. */
@@ -29,6 +30,20 @@ describe('the lists that come with the site', () => {
     expect(existing).toHaveLength(5256);
     expect(existing.every(({ ekatte }) => ekatte !== undefined)).toBe(true);
     expect(abroad.lands.map(({ name }) => name)).toEqual(Object.keys(KNOWN_ABROAD));
+  });
+
+  it('have as many towns and villages in each region as the statistics office counted', async () => {
+    const { regions, municipalities, settlements } = (await readPlaces()).places;
+    const counts = regions.map(({ code, name }) => {
+      const here = (municipality?: string) => municipality?.startsWith(code);
+      const places = settlements.filter(
+        (one) => one.status === 'existing' && here(one.municipality),
+      );
+      const towns = places.filter(({ kind }) => kind === 'town').length;
+      const areas = municipalities.filter((one) => here(one.code)).length;
+      return [name, [areas, towns, places.length - towns]];
+    });
+    expect(Object.fromEntries(counts)).toEqual(COUNTED);
   });
 
   it('come into the database once, and the next time change nothing', async () => {

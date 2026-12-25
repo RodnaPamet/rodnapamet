@@ -26,6 +26,8 @@ resource "google_cloud_run_v2_service" "site" {
 
   template {
     service_account = google_service_account.program["site"].email
+    # More visitors at the same time only wait for each other, so a second one starts to help.
+    max_instance_request_concurrency = 40
 
     containers {
       # Google's own example, until the first deployment.

@@ -24,6 +24,7 @@ pnpm test:browser     look, accessibility and size of the built site in real bro
 pnpm test:leaks       asks the built site everything as every kind of visitor; docs/visibility.md
 pnpm test:mutation    plants small mistakes in packages/domain and counts those that no test notices
 pnpm speed            times the built site on the full database; docs/ci.md
+pnpm crawl            visits every page of the built site, 50 a second; docs/ci.md
 pnpm coverage:gate    compares the reports of the last test run with coverage-floors.json
 pnpm ratchets         the repository's own rules, one line each
 pnpm new-packages     refuses packages of a change that are too young or not from npm; docs/dependencies.md
