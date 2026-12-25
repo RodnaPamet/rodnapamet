@@ -11,12 +11,13 @@ import type { Locale } from '../i18n/routing.ts';
 import type { ChangesTexts } from './Changes.tsx';
 import { CorrectionForm, type CorrectionFormTexts } from './CorrectionForm.tsx';
 import { OwnSuggestions, type OwnSuggestionsTexts } from './OwnSuggestions.tsx';
-import type { NameWords } from './words.ts';
+import { isPlaceNumber, type NameWords } from './words.ts';
 
 export interface CorrectionTexts {
   readonly choose: string;
   readonly toChoose: string;
   readonly place: string;
+  readonly decide: string;
   readonly done: string;
   readonly form: CorrectionFormTexts;
   readonly changes: ChangesTexts;
@@ -26,8 +27,8 @@ export interface CorrectionTexts {
 interface About {
   /** Of the API. The first two name the settlement. */
   readonly paths: Readonly<Record<'open' | 'suggest' | 'own', string>>;
-  /** Other pages: where one signs in, chooses a place, and finds the pages of towns and villages. */
-  readonly pages: Readonly<Record<'home' | 'places' | 'town' | 'village', string>>;
+  /** Other pages: where one signs in, chooses a place, decides, and reads about a town or a village. */
+  readonly pages: Readonly<Record<'home' | 'places' | 'decide' | 'town' | 'village', string>>;
   readonly texts: CorrectionTexts;
   readonly words: NameWords;
   readonly missing: Readonly<Record<MissingText, string>>;
@@ -39,7 +40,7 @@ export function Correction(about: About) {
   const id = useBehindHash();
   const works = useWorks();
   if (!works) return null;
-  if (!/^[1-9]\d{0,8}$/u.test(id)) {
+  if (!isPlaceNumber(id)) {
     const { pages, texts } = about;
     return (
       <Notice action={<RibbonLink href={pages.places}>{texts.toChoose}</RibbonLink>}>
@@ -84,6 +85,11 @@ function OfPlace({
         </a>
         {municipality !== null && ` (${municipality})`}
       </p>
+      {page.canDecide && (
+        <p>
+          <a href={`${pages.decide}#${id}`}>{texts.decide}</a>
+        </p>
+      )}
       {sent > 0 && <Done key={`done-${sent}`}>{texts.done}</Done>}
       <CorrectionForm
         key={`form-${sent}`}

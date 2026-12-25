@@ -26,7 +26,7 @@ export default function Page() {
   const t = useTranslations('correction');
   const profile = useTranslations('profile');
   const language = useLocale();
-  const { form, changes, own, names, choose, toChoose, place, done } =
+  const { form, changes, own, names, choose, toChoose, place, decide, done } =
     MESSAGES[language].correction;
   return (
     <MemberShell here={HERE}>
@@ -53,10 +53,11 @@ export default function Page() {
           pages={{
             home: addressOf('/', language),
             places: addressOf('/mesta', language),
+            decide: addressOf('/popravki', language),
             town: addressOf(allSettled('town'), language),
             village: addressOf(allSettled('village'), language),
           }}
-          texts={{ choose, toChoose, place, done, form, changes, own }}
+          texts={{ choose, toChoose, place, decide, done, form, changes, own }}
           words={{ ...names, languages: MESSAGES[language].settlement.languages }}
           missing={{
             loading: profile('loading'),

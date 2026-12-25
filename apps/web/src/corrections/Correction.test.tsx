@@ -71,7 +71,7 @@ const SENT: Own = {
 const own = (corrections: Own[] = [], next: string | null = null) => ({ corrections, next });
 
 const correction = (language: Locale = 'bg') => {
-  const { form, changes, own, names, choose, toChoose, place, done } =
+  const { form, changes, own, names, choose, toChoose, place, decide, done } =
     MESSAGES[language].correction;
   return (
     <Correction
@@ -80,8 +80,8 @@ const correction = (language: Locale = 'bg') => {
         suggest: '/api/v1/settlements/{settlement}/corrections',
         own: '/api/v1/account/corrections',
       }}
-      pages={{ home: '/', places: '/mesta', town: '/grad', village: '/selo' }}
-      texts={{ choose, toChoose, place, done, form, changes, own }}
+      pages={{ home: '/', places: '/mesta', decide: '/popravki', town: '/grad', village: '/selo' }}
+      texts={{ choose, toChoose, place, decide, done, form, changes, own }}
       words={{ ...names, languages: MESSAGES[language].settlement.languages }}
       missing={{
         loading: 'Отваряме…',
@@ -118,6 +118,17 @@ const nameOf = (id: number) => document.querySelector<HTMLInputElement>(`[name="
 beforeEach(startAfresh);
 
 describe('which place it is about', () => {
+  test('whoever may decide there finds the way to the corrections that wait', async () => {
+    await open({ ...TRYAVNA, canDecide: true });
+    const link = screen.getByRole('link', { name: 'Поправките, които чакат, и по-старите версии' });
+    expect(link.getAttribute('href')).toBe('/popravki#11');
+  });
+
+  test('others are not shown that way', async () => {
+    await open();
+    expect(screen.queryByRole('link', { name: /които чакат/u })).toBeNull();
+  });
+
   test('without a place, people choose one first', () => {
     show(correction());
     expect(screen.getByRole('link').getAttribute('href')).toBe('/mesta');

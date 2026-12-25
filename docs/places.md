@@ -176,7 +176,9 @@ the rules in `packages/domain/src/search`, so a better rule needs nothing but a 
 ## What members correct
 
 Members suggest corrections of the page of a place: its other names, its point, its history, and our Bulgarian name
-of a place abroad. They do so on `/popravka#1847`, and the page of every place links there. The steward of the place or somebody of the team decides.
+of a place abroad. They do so on `/popravka#1847`, and the page of every place links there. The steward of the
+place or somebody of the team decides on `/popravki`, where they also see the older versions of a page and can
+bring one back.
 [ADR 0032](adr/0032-corrections-and-versions.md) says why it works as it does.
 
 | Table                | Holds                                                                             |

@@ -1,11 +1,11 @@
 import type { OwnCorrections } from '@rodnapamet/contracts';
-import { writePoint } from '@rodnapamet/domain';
+import { writePoint, type PlaceChanges } from '@rodnapamet/domain';
 import type { ReactNode } from 'react';
 import css from './Changes.module.css';
 import { nameInWords, type NameWords } from './words.ts';
 
 /** What a correction changes, each part as it was and as it would be. */
-export type SomeChanges = OwnCorrections['corrections'][number]['changes'];
+export type SomeChanges = OwnCorrections['corrections'][number]['changes'] | PlaceChanges;
 
 export interface ChangesTexts {
   readonly ours: string;
