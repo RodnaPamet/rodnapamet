@@ -44,8 +44,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1194.0",
-    "@aws-sdk/s3-request-presigner": "3.1194.0",
+    "@aws-sdk/client-s3": "3.1197.0",
+    "@aws-sdk/s3-request-presigner": "3.1197.0",
     "@rodnapamet/contracts": "workspace:*",
     "@rodnapamet/db": "workspace:*",
     "@rodnapamet/domain": "workspace:*",
@@ -60,8 +60,8 @@
     "@types/node": "catalog:",
     "@vitest/coverage-istanbul": "catalog:",
     "fast-check": "catalog:",
-    "postal-mime": "4.2.1",
-    "smtp-server": "3.22.1",
+    "postal-mime": "4.3.0",
+    "smtp-server": "3.23.2",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
