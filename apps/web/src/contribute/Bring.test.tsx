@@ -1,0 +1,136 @@
+// @vitest-environment jsdom
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import Page from '../../app/[locale]/prinos/page.tsx';
+import { answer, answers, press, startAfresh } from '../../tests/answers.ts';
+import { show } from '../../tests/show.tsx';
+import type { Sending, Sent } from '../uploads/send.ts';
+
+const here = vi.hoisted(() => ({
+  send: undefined as ((file: File, sending: Sending) => Promise<Sent>) | undefined,
+}));
+vi.mock('../uploads/send.ts', () => ({
+  sendFile: (file: File, sending: Sending) => here.send?.(file, sending),
+}));
+
+const photo = (name: string) => new File(['1234567890'], name, { type: 'image/jpeg' });
+const HARVEST = {
+  ...{ id: 'a', kind: 'photo', title: 'Жътва край реката', state: 'in_review' },
+  ...{ changedAt: '2026-12-20T10:00:00.000Z', first: null },
+};
+const list = (...items: object[]) => answer(200, { items, next: null });
+
+beforeEach(() => {
+  startAfresh();
+  here.send = () => Promise.resolve({ outcome: 'arrived', id: 'f' });
+});
+
+async function open() {
+  answer(200, { name: 'Боян' });
+  list(HARVEST);
+  show(<Page />);
+  await screen.findByText('Жътва край реката');
+}
+
+const choose = (...names: string[]) =>
+  userEvent.upload(screen.getByLabelText(/Снимки от телефона/u), names.map(photo));
+const lineOf = (name: string) =>
+  within(screen.getByText(name).closest('li') ?? expect.fail()).getByText(/.*/u, {
+    selector: 'span',
+  }).textContent;
+
+describe('what a member gives', () => {
+  it('stands in a list with how far it is', async () => {
+    await open();
+    expect(screen.getByText('Чака някой от нас да го види')).toBeTruthy();
+    expect(screen.getByText('Последно на 20 декември 2026 г.')).toBeTruthy();
+  });
+
+  it('is sent, and the list is read anew', async () => {
+    await open();
+    await choose('едно.jpg');
+    expect(screen.getByText('Избрани снимки: 1')).toBeTruthy();
+    expect(screen.queryByRole('radio')).toBeNull();
+    answer(201, { id: '1' });
+    list(HARVEST, { ...HARVEST, id: '1', title: null, state: 'draft' });
+
+    press('Изпрати снимките');
+
+    expect(await screen.findByText(/Снимките са при нас/u)).toBeTruthy();
+    expect(lineOf('едно.jpg')).toBe('Пристигна');
+    expect(await screen.findByText('Без заглавие')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Изпрати снимките' })).toBeNull();
+  });
+
+  it('may be an album, or two sides of one photograph', async () => {
+    await open();
+    await choose('лице.jpg', 'гръб.jpg');
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    await choose('1.jpg', '2.jpg', '3.jpg');
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+    await userEvent.click(screen.getByLabelText('Всички са от един албум'));
+    answer(201, { id: '1' });
+    list();
+
+    press('Изпрати снимките');
+
+    await screen.findByText(/Снимките са при нас/u);
+    const [, begun] = answers.mock.calls[2] ?? [];
+    expect(begun?.body).toBe('{"kind":"album"}');
+  });
+
+  it('shows its way, asks before somebody leaves in the middle, and can be stopped', async () => {
+    await open();
+    await choose('едно.jpg', 'две.jpg');
+    answer(201, { id: '1' });
+    here.send = (_, { onCourse, signal }) => {
+      onCourse({ now: 'sending', sent: 5 });
+      return new Promise((resolve) => {
+        signal.addEventListener('abort', () => {
+          resolve({ outcome: 'stopped' });
+        });
+      });
+    };
+    press('Изпрати снимките');
+
+    await vi.waitFor(() => {
+      expect(lineOf('едно.jpg')).toBe('Пътува: 50 %');
+    });
+    expect(lineOf('две.jpg')).toBe('Чака реда си');
+    expect(screen.getByRole<HTMLProgressElement>('progressbar').value).toBe(50);
+    const leave = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(leave);
+    expect(leave.defaultPrevented).toBe(true);
+
+    press('Спри');
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Нито една не пристигна');
+    expect(lineOf('две.jpg')).toContain('Спряна е');
+    const later = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(later);
+    expect(later.defaultPrevented).toBe(false);
+  });
+
+  it.each<[Sent, string]>([
+    [{ outcome: 'wrong', wrong: 'film' }, 'Това е филм.'],
+    [{ outcome: 'unreadable' }, 'Избери я пак.'],
+    [{ outcome: 'gone' }, 'вече го няма'],
+  ])('says beside each file why it did not arrive: %j', async (sent, words) => {
+    await open();
+    await choose('едно.jpg');
+    answer(201, { id: '1' });
+    answer(200, {});
+    here.send = () => Promise.resolve(sent);
+    press('Изпрати снимките');
+    await screen.findByRole('alert');
+    expect(lineOf('едно.jpg')).toContain(words);
+  });
+
+  it('is only for members', async () => {
+    answer(401, {});
+    show(<Page />);
+    expect(await screen.findByText(/профилът ти не е отворен/u)).toBeTruthy();
+    expect(screen.queryByLabelText(/Снимки от телефона/u)).toBeNull();
+  });
+});
