@@ -104,8 +104,15 @@ async function visit(
   const answer = await page.goto(address);
   // Otherwise the time would be that of the page which says that something is broken.
   expect(answer?.status(), `the answer of ${address}`).toBeLessThan(500);
-  // A film goes on loading after everything else, and may still turn out to be the largest part.
+  // A film begins after everything else, goes on loading, and may still turn out to be the largest part.
+  // How long that takes differs from night to night, so nobody can wait for a fixed time.
   await page.waitForTimeout(3000);
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll('video')).every(
+      ({ paused, readyState }) => paused || readyState >= HTMLMediaElement.HAVE_CURRENT_DATA,
+    ),
+  );
+  await page.waitForTimeout(1000);
   return page.evaluate(
     () =>
       new Promise<{ at: number; what: string }>((resolve) => {
