@@ -126,6 +126,7 @@ export const OWN_PLACES = [
   '/moyat-profil/klyuchove',
   '/moyat-profil/saglasiya',
   '/moyat-profil/danni',
+  '/prinos',
   '/popravka',
   '/popravki',
   '/pazitel',

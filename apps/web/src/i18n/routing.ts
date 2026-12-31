@@ -14,6 +14,7 @@ export const routing = defineRouting({
     '/popravka': { bg: '/popravka', en: '/correction' },
     '/popravki': { bg: '/popravki', en: '/corrections' },
     '/pazitel': { bg: '/pazitel', en: '/steward' },
+    '/prinos': { bg: '/prinos', en: '/contribute' },
     '/lipsva-myasto': { bg: '/lipsva-myasto', en: '/missing-place' },
     '/lichni-danni': { bg: '/lichni-danni', en: '/privacy' },
     '/lichni-danni/profil': { bg: '/lichni-danni/profil', en: '/privacy/profile' },

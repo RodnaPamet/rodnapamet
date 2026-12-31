@@ -112,6 +112,14 @@
     "image": 255,
     "fetch": 2
   },
+  "contribute": {
+    "document": 7,
+    "stylesheet": 7,
+    "script": 170,
+    "font": 195,
+    "image": 255,
+    "fetch": 2
+  },
   "missing-place": {
     "document": 7,
     "stylesheet": 7,

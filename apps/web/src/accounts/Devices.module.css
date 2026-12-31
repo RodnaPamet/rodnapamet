@@ -29,3 +29,8 @@
 .devices span {
   color: var(--rp-colour-ink-soft);
 }
+
+.devices progress {
+  width: 100%;
+  accent-color: var(--rp-colour-green-cloth);
+}

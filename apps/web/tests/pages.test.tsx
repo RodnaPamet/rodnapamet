@@ -19,6 +19,7 @@ import * as applications from '../app/[locale]/ekip/paziteli/page.tsx';
 import * as corrections from '../app/[locale]/popravki/page.tsx';
 import * as steward from '../app/[locale]/pazitel/page.tsx';
 import * as missingPlace from '../app/[locale]/lipsva-myasto/page.tsx';
+import * as contribute from '../app/[locale]/prinos/page.tsx';
 import * as missingPlaces from '../app/[locale]/ekip/lipsvashti-mesta/page.tsx';
 import * as requests from '../app/[locale]/ekip/iskaniya/page.tsx';
 import * as recoveries from '../app/[locale]/ekip/izgubeni-profili/page.tsx';
@@ -225,6 +226,7 @@ describe('the other pages', () => {
       '/en/team/stewards',
     ],
     [missingPlace, 'Липсващо място', '/lipsva-myasto', 'A missing place', '/en/missing-place'],
+    [contribute, 'Дай на архива', '/prinos', 'Give to the archive', '/en/contribute'],
     [
       missingPlaces,
       'Липсващи места',
