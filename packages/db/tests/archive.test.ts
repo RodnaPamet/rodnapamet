@@ -456,6 +456,58 @@ describe('a file of an item', () => {
     }
   });
 
+  it('is measured once, by our programs, and only if it stays', async () => {
+    const { asMember, asSystem, plant } = await withFile('arrived');
+    const write = (run: typeof asSystem, id: string, more: string) =>
+      run(`UPDATE archive_file SET checked_at = now(), ${more} WHERE id = '${id}'`);
+    const wave = `wave = '\\x00ff'`;
+
+    for (const good of ['width = 900, height = 600', `seconds = 0, ${wave}`, 'width = NULL'])
+      expect(
+        (await write(asSystem, await plant('arrived'), `state = 'ready', ${good}`)).rowCount,
+      ).toBe(1);
+    for (const bad of [
+      ...['width = 900', 'height = 600', 'width = 0, height = 5', 'width = 5, height = -5'],
+      ...['seconds = 5', wave, `seconds = -1, ${wave}`, `seconds = 5, wave = ''`],
+      ...[`width = 5, height = 5, seconds = 5, ${wave}`],
+    ]) {
+      const one = write(asSystem, await plant('arrived'), `state = 'ready', ${bad}`);
+      await expect(one, bad).rejects.toThrow('archive_file_measures_fit');
+    }
+    const refused = `state = 'refused', fault = 'broken', width = 5, height = 5`;
+    await expect(write(asSystem, await plant('arrived'), refused)).rejects.toThrow('when_ready');
+    await expect(
+      asMember(`UPDATE archive_file SET width = 5, height = 5`),
+      'the member',
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('is missed by the worker when it goes, whoever takes it out', async () => {
+    const { db, member, file, asMember, asSystem, plant } = await withFile('ready');
+    const missed = async () => {
+      const { rows } = await db.admin.query<{ aggregate_id: string; member_id: string | null }>(
+        `SELECT aggregate_id, member_id FROM outbox WHERE name = 'archive_file.gone' ORDER BY position`,
+      );
+      expect(rows.every((row) => row.member_id === null)).toBe(true);
+      return rows.map((row) => row.aggregate_id);
+    };
+    // Of one that never arrived there is nothing to take away.
+    const [waiting, arrived, refused] = [
+      ...[await plant('awaited'), await plant('arrived'), await plant('refused')],
+    ];
+    await asMember(`DELETE FROM archive_file WHERE id = '${waiting}'`);
+    expect(await missed()).toEqual([]);
+
+    await asMember(`DELETE FROM archive_file WHERE id = '${file}'`);
+    await asSystem(`DELETE FROM archive_file WHERE id = '${refused}'`);
+    expect(await missed()).toEqual([file, refused]);
+
+    await db.withSystem('A member leaves', (tx) =>
+      tx.member.deleteMany({ where: { id: member.id } }),
+    );
+    expect(await missed()).toEqual([file, refused, arrived]);
+  });
+
   it('is found once more only where everybody can see it', async () => {
     const { db, member, asMember, plant } = await withFile('ready', 'published');
     const print = async (id: string) =>

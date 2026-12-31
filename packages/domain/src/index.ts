@@ -59,6 +59,14 @@ export {
 } from './archive/dublin-core.ts';
 export { HEAD_SIZE, lookInside, typeOfContent } from './archive/content.ts';
 export {
+  copiesOf,
+  LONGEST_RECORDING,
+  MOST_POINTS,
+  type Extent,
+  type PictureCopy,
+} from './archive/copies.ts';
+export { WAVE_POINTS, waveOf, type Wave } from './archive/wave.ts';
+export {
   areFilesOf,
   canFileMove,
   FILE_FAULTS,

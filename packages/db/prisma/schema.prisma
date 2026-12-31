@@ -1170,6 +1170,13 @@ model ArchiveFile {
   state       FileState  @default(awaited)
   /// Why it was refused.
   fault       FileFault?
+  /// Of a picture as people see it, so after it has been turned the right way up.
+  width       Int?
+  height      Int?
+  /// Of a recording.
+  seconds     Int?
+  /// How loud a recording is from its beginning to its end: see waveOf().
+  wave        Bytes?
   /// Under which number the storage waits for the parts.
   upload      String?
   begunAt     DateTime   @map("begun_at") @db.Timestamptz(3)
