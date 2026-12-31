@@ -68,6 +68,7 @@ export {
   type PictureCopy,
 } from './archive/copies.ts';
 export { WAVE_POINTS, waveOf, type Wave } from './archive/wave.ts';
+export { readDate } from './archive/words.ts';
 export {
   areFilesOf,
   canFileMove,

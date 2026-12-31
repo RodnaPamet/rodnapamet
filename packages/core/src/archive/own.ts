@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Refusal } from '@rodnapamet/contracts';
+import { ITEMS_AT_ONCE, Refusal, type PlaceOfPage } from '@rodnapamet/contracts';
 import { emit, type Database } from '@rodnapamet/db';
 import {
   areFilesOf,
@@ -20,6 +20,7 @@ import {
   type ShownMention,
 } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
+import { firstOf, PLACE, placeOf } from '../corrections/page.ts';
 import {
   columnsOf,
   columnsOfPosition,
@@ -28,6 +29,7 @@ import {
   type ItemContent,
 } from './content.ts';
 import { moveItem, whyNot, type ItemTables } from './move.ts';
+import { firstFilesOf, ownFilesOf, type OwnFile } from './own-files.ts';
 
 export interface ArchiveTools {
   readonly database: Pick<Database, 'withViewer'>;
@@ -48,6 +50,18 @@ export interface ItemDraft extends ItemFacts {
 
 export interface OwnItem extends Omit<ItemContent, 'mentions' | 'when'> {
   readonly mentions: readonly ShownMention[];
+  /** The settlements of the facts, with what people call them. */
+  readonly places: readonly PlaceOfPage[];
+  readonly files: readonly OwnFile[];
+}
+
+/** One line of the list of a member's items. */
+export interface OwnItemLine extends Pick<ItemFacts, 'kind' | 'title'> {
+  readonly id: string;
+  readonly state: OwnItem['state'];
+  readonly changedAt: Date;
+  /** The file that stands for the item. */
+  readonly first: OwnFile | null;
 }
 
 /** Begins an item with nothing but its kind. Answers with its number. */
@@ -77,10 +91,42 @@ export const openOwnItem = (
     if (!item) throw new Refusal('not_found');
     const { when, mentions, ...rest } = item;
     const today = dayInBulgaria(clock.now());
+    const { kind, settlements } = item.facts;
+    const places = await tx.settlement.findMany({
+      where: { id: { in: [...settlements] } },
+      select: PLACE,
+      take: MOST_SETTLEMENTS,
+    });
     return {
       ...rest,
+      places: places.map(placeOf),
+      files: await ownFilesOf(tx, id, FILES_OF[kind].most),
       mentions: redactMentions(member, { contributor: member.id, when }, mentions, today),
     };
+  });
+
+/** The items of a member, the last one they have changed first. */
+export const listOwnItems = (
+  member: Member,
+  after: string | undefined,
+  { database }: Pick<ArchiveTools, 'database'>,
+): Promise<{ readonly items: readonly OwnItemLine[]; readonly next: string | null }> =>
+  database.withViewer(member, async (tx) => {
+    const found = await tx.archiveItem.findMany({
+      where: { memberId: member.id, state: { not: 'removed' } },
+      orderBy: [{ changedAt: 'desc' }, { id: 'desc' }],
+      select: { id: true, kind: true, title: true, state: true, changedAt: true },
+      take: ITEMS_AT_ONCE + 1,
+      ...(after !== undefined && { cursor: { id: after }, skip: 1 }),
+    });
+    const { shown, next } = firstOf(found, ITEMS_AT_ONCE);
+    const firsts = await firstFilesOf(
+      tx,
+      shown.map(({ id }) => id),
+    );
+    const items = shown.map((item) => ({ ...item, first: firsts.get(item.id) ?? null }));
+    // The rows were read without those that are removed.
+    return { items: items as readonly OwnItemLine[], next };
   });
 
 /**

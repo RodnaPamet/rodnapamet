@@ -17,6 +17,7 @@ export { moveItem, type ItemTables } from './move.ts';
 export {
   beginItem,
   keepDraft,
+  listOwnItems,
   openOwnItem,
   removeOwnItem,
   sendItem,
@@ -25,6 +26,7 @@ export {
   type ItemDraft,
   type MentionWish,
   type OwnItem,
+  type OwnItemLine,
 } from './own.ts';
 export { settleItem, type SettleTools } from './settle.ts';
 export { LINK_SECONDS, linkTo, type FileLink } from './show.ts';

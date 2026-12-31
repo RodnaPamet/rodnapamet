@@ -1,0 +1,200 @@
+import {
+  CALENDARS,
+  DECLARED,
+  FILE_FAULTS,
+  FILE_STATES,
+  ITEM_KINDS,
+  ITEM_STATES,
+  KEPT_NAMES,
+  LONGEST_DATE,
+  LONGEST_DESCRIPTION,
+  LONGEST_HOLDER,
+  LONGEST_NOTE,
+  MENTION_ROLES,
+  MENTIONED_NAME,
+  MOST_FILES,
+  MOST_MENTIONS,
+  MOST_SETTLEMENTS,
+  ORIGINAL_HOLDERS,
+  POSITIONS,
+  RIGHTS,
+  TITLE_LENGTH,
+} from '@rodnapamet/domain';
+import { z } from 'zod';
+import { defineContract } from './contract.ts';
+import { ITEMS_AT_ONCE, line, lines } from './fields.ts';
+import { aboutPerson } from './person.ts';
+
+/** Everything of an item may be missing while it is a draft. */
+const facts = {
+  kind: z.enum(ITEM_KINDS),
+  title: line(TITLE_LENGTH.max).min(1).nullable(),
+  description: lines(LONGEST_DESCRIPTION).min(1).nullable(),
+  /** When it is from, in the words of the family. "date" is what we have understood of it. */
+  dated: line(LONGEST_DATE).min(1).nullable(),
+  date: z.object({ edtf: z.string().max(30), calendar: z.enum(CALENDARS).nullable() }).nullable(),
+  settlements: z
+    .array(z.string().regex(/^[1-9]\d{0,8}$/u))
+    .max(MOST_SETTLEMENTS)
+    .readonly(),
+  holder: z.enum(ORIGINAL_HOLDERS).nullable(),
+  institution: line(LONGEST_HOLDER).min(1).nullable(),
+  source: line(LONGEST_NOTE).min(1).nullable(),
+  rights: z.enum(RIGHTS).nullable(),
+  rightsNote: lines(LONGEST_NOTE).min(1).nullable(),
+  /** ISO 639, as in "bg" or "cu". */
+  language: z
+    .string()
+    .regex(/^[a-z]{2,3}$/u)
+    .nullable(),
+  showsLiving: z.boolean().nullable(),
+};
+
+const year = () => z.int().min(1).max(9999);
+
+/** Where somebody is in a picture, in thousandths of its width and height, or when they speak. */
+const position = z.union([
+  z.object({
+    x: z.number().min(0).max(POSITIONS),
+    y: z.number().min(0).max(POSITIONS),
+  }),
+  z.object({ second: z.int().min(0) }),
+]);
+
+const wish = z.object({
+  /** Of somebody who was named before. */
+  id: z.uuid().optional(),
+  role: z.enum(MENTION_ROLES),
+  name: line(MENTIONED_NAME.max).min(MENTIONED_NAME.min),
+  declared: z.enum(DECLARED),
+  bornIn: year().nullable(),
+  diedIn: year().nullable(),
+  position: position.nullable(),
+});
+
+const mention = aboutPerson(
+  z.object({
+    id: z.uuid(),
+    role: z.enum(MENTION_ROLES),
+    name: z.string(),
+    declared: z.enum(DECLARED).optional(),
+    bornIn: z.int().optional(),
+    diedIn: z.int().optional(),
+    position: position.optional(),
+  }),
+);
+
+const file = z.object({
+  id: z.uuid(),
+  type: z.string(),
+  size: z.int(),
+  state: z.enum(FILE_STATES),
+  /** Why we could not take it. */
+  fault: z.enum(FILE_FAULTS).optional(),
+  /** Under which names showFile leads to it. */
+  views: z.array(z.enum(KEPT_NAMES)).max(KEPT_NAMES.length).readonly(),
+});
+
+const state = z.enum(ITEM_STATES).exclude(['removed']);
+
+const oneItem = z.object({ id: z.uuid() });
+
+export const beginItem = defineContract({
+  method: 'POST',
+  path: '/api/v1/archive/items',
+  summary: 'Begins a draft of something for the archive',
+  body: z.object({ kind: z.enum(ITEM_KINDS) }),
+  response: oneItem,
+  status: 201,
+});
+
+export const listOwnItems = defineContract({
+  method: 'GET',
+  path: '/api/v1/account/items',
+  summary: 'What the member has brought or begun to bring, the last change first',
+  query: z.object({ after: z.uuid().optional() }),
+  response: z.object({
+    items: z
+      .array(
+        z.object({
+          ...{ id: z.uuid(), kind: facts.kind, title: z.string().nullable(), state },
+          changedAt: z.iso.datetime(),
+          /** The file that stands for the item. */
+          first: file.nullable(),
+        }),
+      )
+      .max(ITEMS_AT_ONCE)
+      .readonly(),
+    next: z.uuid().nullable(),
+  }),
+});
+
+export const openOwnItem = defineContract({
+  method: 'GET',
+  path: '/api/v1/account/items/{id}',
+  summary: 'All that the member has told of an item of theirs, with its files',
+  params: oneItem,
+  response: z.object({
+    state,
+    changedAt: z.iso.datetime(),
+    facts: z.object({
+      ...facts,
+      title: z.string().nullable(),
+      description: z.string().nullable(),
+      dated: z.string().nullable(),
+      institution: z.string().nullable(),
+      source: z.string().nullable(),
+      rightsNote: z.string().nullable(),
+    }),
+    /** The settlements of the facts, with what people call them. */
+    places: z
+      .array(
+        z.object({
+          ...{ id: z.string(), name: z.string(), kind: z.string() },
+          municipality: z.string().nullable(),
+        }),
+      )
+      .max(MOST_SETTLEMENTS)
+      .readonly(),
+    mentions: z.array(mention).max(MOST_MENTIONS).readonly(),
+    files: z.array(file).max(MOST_FILES).readonly(),
+  }),
+});
+
+export const keepDraft = defineContract({
+  method: 'PUT',
+  path: '/api/v1/archive/items/{id}',
+  summary: 'Keeps what has been told of a draft so far. What is missing is deleted',
+  params: oneItem,
+  body: z.object({ ...facts, mentions: z.array(wish).max(MOST_MENTIONS).readonly() }),
+  response: z.object({}),
+});
+
+export const sendItem = defineContract({
+  method: 'POST',
+  path: '/api/v1/archive/items/{id}/sending',
+  summary: 'Hands a finished draft over, for the archive',
+  params: oneItem,
+  response: z.object({}),
+  status: 202,
+});
+
+export const takeItemBack = defineContract({
+  method: 'POST',
+  path: '/api/v1/archive/items/{id}/return',
+  summary: 'Makes a draft again of something that was sent or published',
+  params: oneItem,
+  response: z.object({}),
+});
+
+export const removeItem = defineContract({
+  method: 'DELETE',
+  path: '/api/v1/archive/items/{id}',
+  summary: 'Removes something from the archive for good',
+  params: oneItem,
+  response: z.object({}),
+});
+
+export type OwnItemPage = z.output<(typeof openOwnItem)['response']>;
+export type OwnItemsPage = z.output<(typeof listOwnItems)['response']>;
+export type DraftWish = z.input<(typeof keepDraft)['body']>;

@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
+import { ITEMS_AT_ONCE } from '@rodnapamet/contracts';
 import { MOST_DRAFTS, MOST_MENTIONS, MOST_SETTLEMENTS } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import {
   beginItem,
+  listOwnItems,
   removeOwnItem,
   sendItem,
   takeItemBack,
@@ -17,7 +19,7 @@ describe('a draft', () => {
     const id = await beginItem(ana, 'audio', tools);
 
     expect(await open(id)).toEqual({
-      ...{ state: 'draft', changedAt: clock.now(), mentions: [] },
+      ...{ state: 'draft', changedAt: clock.now(), mentions: [], places: [], files: [] },
       facts: {
         ...{ kind: 'audio', title: null, description: null, dated: null, date: null },
         ...{ settlements: [], holder: null, institution: null, source: null, rights: null },
@@ -36,7 +38,7 @@ describe('a draft', () => {
     const little = { title: null, date: null, dated: null, settlements: [], showsLiving: null };
     await keep(id, little);
 
-    expect(await open(id)).toEqual({
+    expect(await open(id)).toMatchObject({
       ...{ state: 'draft', changedAt: clock.now(), mentions: [] },
       facts: { ...FACTS, ...little },
     });
@@ -110,6 +112,51 @@ describe('a draft', () => {
     });
 
     expect((await open(id)).facts.title).toBe(PHOTO.title);
+  });
+});
+
+describe('what a member sees of their items', () => {
+  it('names the places, and tells of each file how far it is', async () => {
+    const { begin, open, plantFile, keep } = await archive();
+    const id = await begin({ kind: 'album' });
+    await keep(id, { kind: 'album', settlements: [BELITSA, TRYAVNA] });
+    const refused = await plantFile(id, 'refused', 2);
+
+    const item = await open(id);
+
+    expect(item.places.toSorted((one, other) => one.id.localeCompare(other.id))).toEqual([
+      { id: TRYAVNA, name: 'Трявна', kind: 'town', municipality: 'Трявна' },
+      { id: BELITSA, name: 'Белица', kind: 'village', municipality: 'Трявна' },
+    ]);
+    expect(item.files).toMatchObject([
+      { state: 'arrived', views: [] },
+      { id: refused, state: 'refused', fault: 'incomplete', views: [] },
+    ]);
+    expect(item.files[0]).not.toHaveProperty('fault');
+  });
+
+  it('lists them with the last change first, and page by page', async () => {
+    const { ana, boyan, tools, clock, begin, keep } = await archive();
+    const ids: string[] = [];
+    for (let count = 0; count < ITEMS_AT_ONCE + 2; count += 1) {
+      clock.advance(1000);
+      ids.unshift(await begin());
+    }
+    const removed = ids[3] ?? '';
+    await removeOwnItem(ana, removed, tools);
+    const left = ids.filter((id) => id !== removed);
+
+    const first = await listOwnItems(ana, undefined, tools);
+    expect(first.items.map(({ id }) => id)).toEqual(left.slice(0, ITEMS_AT_ONCE));
+    expect(first.items[0]).toMatchObject({ kind: 'photo', title: PHOTO.title, state: 'draft' });
+    expect(first.items[0]?.first).toMatchObject({ state: 'arrived', type: 'image/jpeg' });
+    const rest = await listOwnItems(ana, first.next ?? expect.fail(), tools);
+    expect(rest).toMatchObject({ items: [{ id: left.at(-1) }], next: null });
+
+    clock.advance(1000);
+    await keep(left.at(-1) ?? '');
+    expect((await listOwnItems(ana, undefined, tools)).items[0]?.id).toBe(left.at(-1));
+    expect((await listOwnItems(boyan, undefined, tools)).items).toEqual([]);
   });
 });
 
