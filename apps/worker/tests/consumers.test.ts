@@ -17,12 +17,16 @@ import {
   beginItem,
   finishFile,
   fingerprintOf,
+  keepDraft,
+  sendItem,
+  type ItemDraft,
 } from '@rodnapamet/core/archive';
 import { recordConsents } from '@rodnapamet/core/consent';
 import { receiveContactMessage } from '@rodnapamet/core/contact';
 import { confirmRequest, receiveRequest } from '@rodnapamet/core/data-requests';
 import { openProviders } from '@rodnapamet/core/providers';
 import {
+  madeUpPhoto,
   memoryPost,
   memoryQuarantine,
   memorySms,
@@ -89,6 +93,7 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'note-erased-member': () => Promise.resolve(example(randomUUID())),
   'note-ended-consent': async (db) => example(await endedConsent(db)),
   'check-file': async (db) => example((await arrivedFile(db)).id),
+  'settle-item': async (db) => example(await sentItem(db)),
   'ask-to-confirm-data-request': async (db) => example(await dataRequest(db)),
   'hand-over-data-request': async (db) => example(await dataRequest(db, CONFIRMED)),
   'acknowledge-data-request': async (db) => example(await dataRequest(db, CONFIRMED)),
@@ -142,7 +147,12 @@ async function endedConsent(database: TestDatabase) {
   return consentId;
 }
 
-const PHOTO = Buffer.from('a made-up photograph');
+const PHOTO = madeUpPhoto();
+const FACTS: ItemDraft = {
+  ...{ kind: 'photo', title: 'Жътва край реката', description: null, dated: null, date: null },
+  ...{ settlements: [], holder: 'contributor', institution: null, source: null },
+  ...{ rights: 'own_work', rightsNote: null, language: null, showsLiving: false, mentions: [] },
+};
 
 /** A photograph that a member has sent as the site does it, and the storage in which it lies. */
 async function arrivedFile(database: TestDatabase) {
@@ -158,7 +168,19 @@ async function arrivedFile(database: TestDatabase) {
   const [part] = await addressesOf(ana, { file: id, parts: [1] }, tools);
   await quarantine.receive(part?.address ?? '', PHOTO);
   await finishFile(ana, id, tools);
-  return { id, tools };
+  return { ...{ ana, item, id }, tools };
+}
+
+/** The item of such a photograph, which waits for a decision. */
+async function sentItem(database: TestDatabase) {
+  const { ana, item, id, tools } = await arrivedFile(database);
+  await keepDraft(ana, item, FACTS, tools);
+  await sendItem(ana, item, tools);
+  await database.admin.query(
+    `UPDATE archive_file SET state = 'ready', checked_at = now() WHERE id = $1`,
+    [id],
+  );
+  return item;
 }
 
 const stateOf = (database: TestDatabase, id: string) =>
@@ -315,15 +337,33 @@ describe('a file', () => {
     });
   });
 
-  it('waits for somebody to repair a worker that knows no storage', async () => {
+  it('has its item looked at by a person as soon as it is ready', async () => {
+    const database = await testDatabase();
+    const { ana, item, tools } = await arrivedFile(database);
+    await keepDraft(ana, item, FACTS, tools);
+    await sendItem(ana, item, tools);
+    const log = () => undefined;
+    const worker = startWorker({ database, tools, consumers: CONSUMERS, log, pauseMs: 10 });
+    onTestFinished(() => worker.stop(0));
+
+    await vi.waitFor(async () => {
+      const { rows } = await database.admin.query('SELECT state FROM archive_item');
+      expect(rows).toEqual([{ state: 'in_review' }]);
+    });
+  });
+
+  it.each([
+    ['no storage', { quarantine: undefined }],
+    ['no scanner', { scanner: undefined }],
+  ])('waits for somebody to repair a worker that knows %s', async (problem, missing) => {
     const database = await testDatabase();
     const { id, tools } = await arrivedFile(database);
     const { signal } = new AbortController();
     const check = CONSUMERS.find(({ name }) => name === 'check-file');
 
     await expect(
-      check?.handle(example(id), { ...tools, database, signal, quarantine: undefined }),
-    ).rejects.toThrow('no storage');
+      check?.handle(example(id), { ...tools, database, signal, ...missing }),
+    ).rejects.toThrow(problem);
 
     expect(await stateOf(database, id)).toBe('arrived');
   });

@@ -11,18 +11,24 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { LogRecord } from '@rodnapamet/core/log';
 import { oldHash, oldSiteExport, SERVER_SETTINGS } from '@rodnapamet/core/testing';
 import { run } from '../src/command.ts';
+import type { Tools } from '../src/consumer.ts';
 import { oldAccounts } from '../src/old-accounts.ts';
 import { testTools } from './tools.ts';
 
 async function command(database: TestDatabase, ...args: string[]) {
+  return commandWith(testTools(), database, ...args);
+}
+
+async function commandWith(tools: Tools, database: TestDatabase, ...args: string[]) {
   const lines: string[] = [];
   const print = (line: string) => lines.push(line);
   const code = await run(args, {
     database,
-    tools: testTools(),
+    tools,
     log: vi.fn(),
     print,
-    stop: AbortSignal.abort(),
+    // A worker ends at once. The scanner is asked before that.
+    stop: args[0] === 'scanner' ? new AbortController().signal : AbortSignal.abort(),
   });
   return { code, text: lines.join('\n') };
 }
@@ -140,6 +146,32 @@ it('deletes again who had left us, after a backup', async () => {
   const { code, text } = await command(db, 'forget-again');
   expect(code).toBe(0);
   expect(text).toBe('Ended 0 consents and deleted 0 members again.');
+});
+
+describe('the scanner', () => {
+  const ask = async (scanner: Tools['scanner']) =>
+    commandWith({ ...testTools(), scanner }, await testDatabase(), 'scanner');
+
+  it('is awake if it finds the file for trying scanners, and nothing else', async () => {
+    const { code, text } = await ask(testTools().scanner);
+    expect(text).toContain('lets a harmless one pass');
+    expect(code).toBe(0);
+  });
+
+  it.each([
+    ['lets everything pass', false],
+    ['stops everything', true],
+  ])('is not awake if it %s', async (_, isHarmful) => {
+    const { code, text } = await ask({ isHarmful: () => Promise.resolve(isHarmful) });
+    expect(text).toContain('does not tell a harmful file');
+    expect(code).toBe(1);
+  });
+
+  it('is missed where there is none', async () => {
+    const { code, text } = await ask(undefined);
+    expect(text).toContain('There is no scanner');
+    expect(code).toBe(1);
+  });
 });
 
 describe('the accounts of the old site', () => {
@@ -267,6 +299,7 @@ describe('the program', { timeout: 20_000 }, () => {
     'GOOGLE_SIGN_IN',
     'APPLE_SIGN_IN',
     'UPLOADS',
+    'SCANNER_URL',
   ];
 
   it.each(Object.keys(onServer).filter((name) => !mayBeMissing.includes(name)))(

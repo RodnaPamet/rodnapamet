@@ -4,6 +4,7 @@ import {
   memoryPost,
   memoryQuarantine,
   memorySms,
+  testScanner,
   testClock,
 } from '@rodnapamet/core/testing';
 import type { Tools } from '../src/consumer.ts';
@@ -16,6 +17,7 @@ export function testTools(clock = testClock()): Tools {
   return {
     files: memoryFiles(),
     quarantine: memoryQuarantine(clock),
+    scanner: testScanner,
     post: memoryPost(),
     sms: memorySms(),
     clock,

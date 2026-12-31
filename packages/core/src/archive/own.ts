@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Refusal } from '@rodnapamet/contracts';
-import type { Database } from '@rodnapamet/db';
+import { emit, type Database } from '@rodnapamet/db';
 import {
   areFilesOf,
   dayInBulgaria,
@@ -138,6 +138,7 @@ export const sendItem = (
     ];
     if (wrong.length > 0) throw refusal(wrong);
     await moveItem(tx, 'contributor', { id, to: 'uploaded', now });
+    await emit(tx, { name: 'archive_item.sent', about: id });
   });
 
 /** Makes a draft again of an item that has been sent or published. Nobody else sees it any more. */

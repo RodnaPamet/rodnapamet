@@ -1,5 +1,5 @@
 export { contentOf, type ItemContent } from './content.ts';
-export { checkFile } from './check.ts';
+export { checkFile, type CheckTools } from './check.ts';
 export {
   addressesOf,
   beginFile,
@@ -25,4 +25,5 @@ export {
   type MentionWish,
   type OwnItem,
 } from './own.ts';
+export { settleItem, type SettleTools } from './settle.ts';
 export { tidyArchive } from './tidy.ts';

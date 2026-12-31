@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { Refusal } from '@rodnapamet/contracts';
-import { emit, holdStorage, type ViewerTransaction } from '@rodnapamet/db';
+import { emit, holdStorage, publishedItemWith, type ViewerTransaction } from '@rodnapamet/db';
 import {
   FILES_OF,
   missingParts,
   partsOf,
   wrongOfFile,
+  type FileFault,
   type FileState,
   type FileType,
   type Member,
@@ -34,6 +35,8 @@ export interface FileOnItsWay {
   readonly state: FileState;
   /** The numbers of the parts that we still wait for. */
   readonly missing: readonly number[];
+  /** Why we could not take it. Only a refused file has one. */
+  readonly fault?: FileFault;
 }
 
 export interface PartAddress {
@@ -42,13 +45,16 @@ export interface PartAddress {
 }
 
 const GIBIBYTE = 1024 ** 3;
-const WAITING = { id: true, type: true, size: true, state: true, upload: true } as const;
+const WAITING = {
+  ...{ id: true, type: true, size: true, state: true, fault: true, upload: true },
+} as const;
 
 interface Waiting {
   readonly id: string;
   readonly type: string;
   readonly size: number;
   readonly state: FileState;
+  readonly fault: FileFault | null;
   readonly upload: string | null;
 }
 
@@ -58,6 +64,12 @@ export const keyOf = (id: string): string => `${INCOMING}/${id}`;
 const numbersOf = (parts: readonly Part[]) => parts.map(({ number }) => number);
 
 const refused = (field: string) => new Refusal('bad_request', { fields: [`body.${field}`] });
+
+/** What we tell of a file for which nobody waits any more. */
+const arrivedAs = ({ id, state, fault }: Waiting): FileOnItsWay => ({
+  ...{ id, state, missing: [] },
+  ...(fault && { fault }),
+});
 
 async function findFile(tx: ViewerTransaction, id: string): Promise<Waiting> {
   const file = await tx.archiveFile.findUnique({ where: { id }, select: WAITING });
@@ -79,7 +91,7 @@ async function lookFor(
 /** Tells what is missing of a file, and has the storage wait for it if it does not. */
 async function waitFor(member: Member, file: Waiting, tools: FileTools): Promise<FileOnItsWay> {
   const { id, state, size, type } = file;
-  if (state !== 'awaited') return { id, state, missing: [] };
+  if (state !== 'awaited') return arrivedAs(file);
   const found = await lookFor(file, tools.quarantine);
   if (found)
     return { id, state, missing: numbersOf(found === 'whole' ? [] : missingParts(size, found)) };
@@ -95,6 +107,22 @@ async function waitFor(member: Member, file: Waiting, tools: FileTools): Promise
   // Somebody was quicker, perhaps the same person in a second window. Then theirs counts.
   await tools.quarantine.giveUp({ key: keyOf(id), id: upload });
   return waitFor(member, await tools.database.withViewer(member, (tx) => findFile(tx, id)), tools);
+}
+
+/**
+ * The item that has this very file already: another one of the same member, or one that everybody can see. That
+ * somebody else has sent the same file, and that we have not published it, is nobody's business.
+ */
+async function findDouble(
+  tx: ViewerTransaction,
+  { id: memberId }: Member,
+  file: { readonly fingerprint: Uint8Array<ArrayBuffer>; readonly size: number },
+): Promise<string | undefined> {
+  const own = await tx.archiveFile.findFirst({
+    where: { ...file, memberId, state: { not: 'refused' } },
+    select: { itemId: true },
+  });
+  return own?.itemId ?? publishedItemWith(tx, file.fingerprint);
 }
 
 /**
@@ -136,8 +164,11 @@ export async function beginFile(
     });
     if (last._count >= FILES_OF[item.kind].most) throw refused('files');
     const { gigabytes } = await allowancesOf(tx, member.id, now);
-    if ((await holdStorage(tx, member.id)) + size > gigabytes * GIBIBYTE)
-      throw refused('allowance');
+    // From here on nobody else brings files for the same member.
+    const kept = await holdStorage(tx, member.id);
+    const duplicateOf = await findDouble(tx, member, { fingerprint, size });
+    if (duplicateOf) throw new Refusal('conflict', { duplicateOf });
+    if (kept + size > gigabytes * GIBIBYTE) throw refused('allowance');
     const id = randomUUID();
     const position = (last._max.position ?? 0) + 1;
     await tx.archiveFile.createMany({
@@ -146,7 +177,7 @@ export async function beginFile(
         ...{ begunAt: now, touchedAt: now },
       },
     });
-    return { id, type, size, state: 'awaited' as const, upload: null };
+    return { id, type, size, state: 'awaited' as const, fault: null, upload: null };
   });
   return waitFor(member, file, tools);
 }
@@ -187,8 +218,8 @@ export async function finishFile(
 ): Promise<FileOnItsWay> {
   const { database, clock, quarantine } = tools;
   const file = await database.withViewer(member, (tx) => findFile(tx, id));
-  const { missing, state } = await waitFor(member, file, tools);
-  if (state !== 'awaited' || missing.length > 0) return { id, state, missing };
+  const there = await waitFor(member, file, tools);
+  if (there.state !== 'awaited' || there.missing.length > 0) return there;
 
   const found = await lookFor(file, quarantine);
   // Somebody has begun it anew in this moment.
@@ -201,7 +232,7 @@ export async function finishFile(
       data: { state: 'arrived', touchedAt: now, arrivedAt: now },
     });
     if (count === 1) await emit(tx, { name: 'archive_file.arrived', about: id });
-    return { id, state: (await findFile(tx, id)).state, missing: [] };
+    return arrivedAs(await findFile(tx, id));
   });
 }
 

@@ -5,8 +5,11 @@ export type Answer =
   | { readonly outcome: 'done'; readonly body: unknown }
   /** With the names of the fields in which something is wrong. */
   | { readonly outcome: 'wrong'; readonly fields: readonly string[] }
-  /** With the id of a sign-in that still needs a code from an app, if that is all that is missing. */
-  | { readonly outcome: Refused; readonly half?: string };
+  /**
+   * "half": the id of a sign-in that still needs a code from an app, if that is all that is missing.
+   * "duplicateOf": the item that has the same file already.
+   */
+  | { readonly outcome: Refused; readonly half?: string; readonly duplicateOf?: string };
 
 export type Refused = 'notYou' | 'gone' | 'taken' | 'tooMany' | 'failed';
 
@@ -40,7 +43,11 @@ export async function ask(
     const { error } = (await response.json().catch(() => ({}))) as { error?: OurError };
     const outcome = REFUSED[response.status];
     if (!outcome) return wrongFields(error);
-    return { outcome, ...(error?.secondStep && { half: error.secondStep.id }) };
+    return {
+      outcome,
+      ...(error?.secondStep && { half: error.secondStep.id }),
+      ...(error?.duplicateOf && { duplicateOf: error.duplicateOf }),
+    };
   } catch {
     return { outcome: 'failed' };
   }
@@ -59,6 +66,7 @@ async function answerTo(response: Response) {
 interface OurError {
   readonly fields?: readonly string[];
   readonly secondStep?: { readonly id: string };
+  readonly duplicateOf?: string;
 }
 
 /** Reads them from an error of ours, which names a field as in "body.email". */

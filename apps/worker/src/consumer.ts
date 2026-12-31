@@ -13,7 +13,7 @@ import {
   textOfNewContact,
   textOfNotice,
 } from '@rodnapamet/core/accounts/texts';
-import { checkFile } from '@rodnapamet/core/archive';
+import { checkFile, settleItem } from '@rodnapamet/core/archive';
 import type { Clock } from '@rodnapamet/core/clock';
 import { sendSlip } from '@rodnapamet/core/consent/slip-message';
 import { acknowledge, handOver } from '@rodnapamet/core/contact';
@@ -28,6 +28,7 @@ import type { FileStore } from '@rodnapamet/core/files';
 import { noteErased, noteWithdrawn } from '@rodnapamet/core/gone';
 import type { Post } from '@rodnapamet/core/mail';
 import type { Quarantine } from '@rodnapamet/core/quarantine';
+import type { Scanner } from '@rodnapamet/core/scanner';
 import type { Sms } from '@rodnapamet/core/sms';
 import type { Database, DeliveredEvent, EventName } from '@rodnapamet/db';
 
@@ -47,6 +48,8 @@ export interface Tools {
   readonly files: FileStore;
   /** Where files of members arrive. Without it nobody can send any. */
   readonly quarantine: Quarantine | undefined;
+  /** Finds harmful files among them. The settings demand one as soon as files can arrive. */
+  readonly scanner: Scanner | undefined;
   readonly post: Post;
   readonly sms: Sms;
   readonly clock: Clock;
@@ -156,10 +159,16 @@ export const CONSUMERS: readonly Consumer[] = [
   {
     name: 'check-file',
     events: ['archive_file.arrived'],
-    handle: async ({ about }, { quarantine, ...context }) => {
+    handle: async ({ about }, { quarantine, scanner, ...context }) => {
       if (!quarantine) throw new Error('There is no storage in which a file could have arrived.');
-      await checkFile(about, { ...context, quarantine });
+      if (!scanner) throw new Error('There is no scanner that could look at a file.');
+      await checkFile(about, { ...context, quarantine, scanner });
     },
+  },
+  {
+    name: 'settle-item',
+    events: ['archive_item.sent', 'archive_item.file_checked'],
+    handle: ({ about }, context) => settleItem(about, context),
   },
   {
     name: 'ask-to-confirm-data-request',
