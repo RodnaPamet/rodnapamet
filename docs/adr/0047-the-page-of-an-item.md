@@ -27,8 +27,9 @@ from those who have read it. The table of an item also holds what its contributo
 - **A page has a number that counts through the whole item**, also when it holds more than one file. `#p12` leads to it
   and can be shared, and the way back closes the picture.
 - **The pictures come from our storage, each by a link of five minutes** (ADR 0040), made when somebody opens the page.
-- **The reader is our own** (`Reader` in `packages/ui`): one page or two, larger and smaller with fingers, wheel, keys or
-  buttons. A photograph stands on the page itself, and of a book its cover.
+- **The reader is our own** (`Reader` in `packages/ui`): one page or two, and closer in two steps with a button. A mouse
+  takes hold of a large picture, and two fingers enlarge it as the browser does everywhere. A photograph stands on the
+  page itself, and of a book its cover.
 - **What a program has read is shown only when somebody asks for it**, with a line that says where it comes from. It is
   not in the page, so search engines do not get it before a person has checked it ([ADR 0046](0046-the-text-of-a-page.md)).
 - **The page says what others may do with an item**, which depends on whose it is. What contributors or their family have
