@@ -1,13 +1,20 @@
 import { createServer, type RequestListener, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { crawl } from './crawl.ts';
 
 const REAL = 'https://www.site.invalid';
 const PLACES = ['/selo/Белица-12', '/grad/tryavna-11', '/en/town/tryavna-11'].map(encodeURI);
 
+/** How busy this computer is must not decide whether a site is fast enough. So each look at the clock takes 1 ms. */
+beforeEach(() => {
+  let now = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => ++now);
+});
+
 let server: Server | undefined;
 afterEach(() => {
+  vi.restoreAllMocks();
   server?.closeAllConnections();
   server?.close();
 });
@@ -78,6 +85,7 @@ it.each<[string, RequestListener, string]>([
 });
 
 it('finds a site that cannot keep up, and never asks for more at once than told', async () => {
+  vi.restoreAllMocks();
   let open = 0;
   let most = 0;
   const site = await siteWith([...PLACES, ...PLACES], ({ url }, response) => {
