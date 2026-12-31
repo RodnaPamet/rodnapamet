@@ -7,7 +7,7 @@ import { isTooOldToLive, type Mention } from './mention.ts';
  * Why one of us has to look at an item before everybody sees it (decision D4).
  *
  * - "new_contributor": we do not know the contributor's work yet.
- * - "watched": one of us has sent it back or hidden it before.
+ * - "watched": one of us has sent it back or hidden it before, or somebody on it has taken their consent back.
  * - "living": somebody who may be alive can be recognised or is named.
  * - "child": somebody was under 18 when it was made. For the dead this holds as well.
  * - "recording": somebody has to listen to it.

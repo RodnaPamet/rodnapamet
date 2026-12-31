@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { VISITOR, type Viewer } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DATA_HANDLING, takeBackConsent, type TakenBack } from '../src/index.ts';
+import { DATA_HANDLING, endConsentsOfGone, takeBackConsent, type TakenBack } from '../src/index.ts';
 import { PLANTERS } from './planters.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
 
@@ -216,6 +216,73 @@ describe('taking a consent back', () => {
 
   it('does nothing for a consent that does not exist', async () => {
     expect(await takeBack(randomUUID())).toBe(0);
+  });
+});
+
+describe('a photograph that is no longer there', () => {
+  /** A photograph of somebody, and the consent of a person on it who has no account. */
+  async function pictured(state = 'draft') {
+    const member = newMember();
+    await PLANTERS['archive_item']?.(db, member);
+    const { rows } = await db.admin.query<{ id: string }>(
+      'SELECT id FROM archive_item WHERE member_id = $1',
+      [member.id],
+    );
+    const item = rows[0]?.id ?? '';
+    await db.admin.query(`UPDATE archive_item SET state = 'removed' WHERE id = $1 AND $2`, [
+      item,
+      state === 'removed',
+    ]);
+    const consent = () =>
+      slip().then((slip_id) =>
+        agree({ slip_id, taken_by: member.id, purpose: 'photo', thing_id: item, way: 'spoken' }),
+      );
+    return { member, item, consent };
+  }
+  const endThose = (most = 100) =>
+    db.withSystem('test', (tx) => endConsentsOfGone(tx, { at: NOW, most }));
+
+  it('ends the consents to it, and no others', async () => {
+    const [here, removed] = [await pictured(), await pictured('removed')];
+    await here.consent();
+    const gone = [
+      await removed.consent(),
+      await agree({ purpose: 'photo', thing_id: randomUUID() }),
+    ];
+    // A recording may still be on its way to us.
+    await agree({ purpose: 'recording', thing_id: randomUUID() });
+    await agree();
+
+    expect(await endThose()).toBe(2);
+
+    expect(await ended()).toEqual(new Set(gone));
+    expect(await endThose()).toBe(0);
+    const { rows } = await db.admin.query('SELECT DISTINCT way FROM consent_withdrawal');
+    expect(rows).toEqual([{ way: 'gone' }]);
+    expect(
+      await db.admin.query(`SELECT FROM outbox WHERE name = 'consent.withdrawn'`),
+    ).toHaveProperty('rowCount', 2);
+  });
+
+  it('ends no more of them at once than asked for', async () => {
+    const { consent } = await pictured('removed');
+    for (let made = 0; made < 3; made += 1) await consent();
+    expect([await endThose(2), await endThose(2)]).toEqual([2, 1]);
+  });
+
+  it('shows whoever has asked these people what they have written down, and nobody else', async () => {
+    const { member, consent } = await pictured();
+    const id = await consent();
+    await takeBack(id);
+    const seenBy = async (viewer?: string) =>
+      Promise.all(
+        ['consent', 'consent_withdrawal'].map(
+          async (table) => (await db.as('rodnapamet_app', viewer, `SELECT FROM ${table}`)).rowCount,
+        ),
+      );
+    expect(await seenBy(member.id)).toEqual([1, 1]);
+    expect(await seenBy(newMember().id)).toEqual([0, 0]);
+    expect(await seenBy()).toEqual([0, 0]);
   });
 });
 

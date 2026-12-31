@@ -1,12 +1,7 @@
-import {
-  eraseMember,
-  holdMember,
-  takeBackConsent,
-  type Database,
-  type TakenBack,
-} from '@rodnapamet/db';
+import { eraseMember, holdMember, type Database, type TakenBack } from '@rodnapamet/db';
 import { z } from 'zod';
 import type { Clock } from './clock.ts';
+import { endConsent } from './consent/end.ts';
 import { FileExists, type FileStore } from './files.ts';
 
 /*
@@ -28,7 +23,7 @@ export interface GoneTools {
 
 const at = z.iso.datetime().transform((moment) => new Date(moment));
 const WITHDRAWN = z.discriminatedUnion('way', [
-  z.strictObject({ at, way: z.enum(['account', 'code', 'leaving']) }),
+  z.strictObject({ at, way: z.enum(['account', 'code', 'leaving', 'gone']) }),
   z.strictObject({ at, way: z.literal('telephone'), takenBy: z.uuid() }),
 ]);
 
@@ -88,7 +83,7 @@ async function endAgain({ database, files }: GoneTools): Promise<number> {
       const entry = WITHDRAWN.parse(await read(files, `${CONSENTS}/${consentId}`));
       const what: TakenBack = { consentId, ...entry };
       ended += await database.withSystem('End a consent that has come back', (tx) =>
-        takeBackConsent(tx, what),
+        endConsent(tx, what),
       );
     }
   }

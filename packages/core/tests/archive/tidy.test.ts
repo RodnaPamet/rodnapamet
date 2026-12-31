@@ -143,6 +143,23 @@ it('says when there are more old drafts than it gives up at once', async () => {
   expect(rows).toEqual([{ state: 'removed', count: 101 }]);
 });
 
+it('says when there are more consents to photographs that are gone', async () => {
+  const { ana, clock, database, tidy } = await tidied();
+  await database.admin.query(
+    `INSERT INTO consent (id, member_id, purpose, thing_id, text_version, language, way, given_at)
+       SELECT gen_random_uuid(), $1, 'photo', gen_random_uuid(), 1, 'bg', 'tap', $2
+       FROM generate_series(1, 101)`,
+    [ana.id, clock.now()],
+  );
+
+  expect([await tidy(), await tidy()]).toEqual([true, false]);
+
+  const { rowCount } = await database.admin.query(
+    `SELECT FROM consent_withdrawal WHERE way = 'gone'`,
+  );
+  expect(rowCount).toBe(101);
+});
+
 it('cleans the rows also where there is no storage for files', async () => {
   const { clock, tools, draft, announce, fileRow } = await tidied();
   const { id } = await announce(await draft(), PHOTO);

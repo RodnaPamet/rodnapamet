@@ -1,8 +1,9 @@
 import { Refusal, type SlipWithdrawal } from '@rodnapamet/contracts';
-import { takeBackConsent, type SystemTransaction } from '@rodnapamet/db';
+import type { SystemTransaction } from '@rodnapamet/db';
 import { readSlipCode, type Member } from '@rodnapamet/domain';
 import { hashSlipCode } from '../accounts/hash.ts';
 import { hold } from '../accounts/own-account.ts';
+import { endConsent } from './end.ts';
 import type { ConsentTools } from './slip.ts';
 
 /** A member takes a consent back. Doing it again changes nothing. */
@@ -14,7 +15,7 @@ export const takeBackOwn = (
   database.withSystem('Take back what a member has agreed to', async (tx) => {
     const { email } = await hold(tx, memberId);
     await mustExist(tx, { id: consentId, ...ofMember(memberId, email) });
-    await takeBackConsent(tx, { consentId, at: clock.now(), way: 'account' });
+    await endConsent(tx, { consentId, at: clock.now(), way: 'account' });
   });
 
 /** Somebody without an account takes a consent back with the code on their slip. */
@@ -25,7 +26,7 @@ export async function takeBackByCode(
   const codeHash = await hashOf(code);
   await database.withSystem('Take back what somebody has agreed to', async (tx) => {
     await mustExist(tx, { id: consentId, slip: { codeHash } });
-    await takeBackConsent(tx, { consentId, at: clock.now(), way: 'code' });
+    await endConsent(tx, { consentId, at: clock.now(), way: 'code' });
   });
 }
 

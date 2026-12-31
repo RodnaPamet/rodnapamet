@@ -94,6 +94,26 @@ it('is sent, taken back and removed', async () => {
   expect((await boyan.ask(api.listOwnItems, { query: {} })).items).toEqual([]);
 });
 
+it('writes down who agrees to be seen, by a tap or with a slip', async () => {
+  const { params } = await begin();
+  await boyan.ask(api.keepDraft, { params, body: { ...TOLD, showsLiving: true } });
+  const says = (way: 'spoken' | 'tap', member = boyan) => {
+    const body = { id: randomUUID(), way, textVersion: 1, language: 'bg' } as const;
+    return member.ask(api.agreeToPicture, { params, body });
+  };
+
+  expect(await says('tap')).toEqual({ code: null });
+  const { code } = await says('spoken');
+
+  const { consents } = await boyan.ask(api.openSlip, { body: { code: code ?? '' } });
+  expect(consents).toMatchObject([{ purpose: 'photo', way: 'spoken' }]);
+  expect((await boyan.ask(api.openOwnItem, { params })).consents).toMatchObject(
+    ['tap', 'spoken'].map((way) => ({ way, worth: 'stands' })),
+  );
+  const child = await join(ANA);
+  await expect(says('tap', child)).rejects.toMatchObject({ code: 'forbidden' });
+});
+
 it('can be begun only by those who have told us their age, and seen by nobody else', async () => {
   const { params } = await begin();
   const ana = await join(ANA);

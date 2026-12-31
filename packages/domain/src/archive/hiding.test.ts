@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import {
   discIn,
   HIDDEN_RADIUS,
-  needsHiding,
+  showsPeopleOfToday,
   numbersOf,
   placesFrom,
   type HiddenPlace,
@@ -26,7 +26,7 @@ test('the numbers of the same places are the same, in whatever order they were m
 test('something has to be hidden only on photographs of somebody who lives', () => {
   for (const showsLiving of [true, false, null])
     expect(
-      ITEM_KINDS.filter((kind) => needsHiding({ kind, showsLiving })),
+      ITEM_KINDS.filter((kind) => showsPeopleOfToday({ kind, showsLiving })),
       String(showsLiving),
     ).toEqual(showsLiving ? ['photo', 'album'] : []);
 });

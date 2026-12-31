@@ -143,7 +143,7 @@ export async function beginFile(
       data: { changedAt: now },
     });
     const item = await tx.archiveItem.findUnique({ where: { id: itemId }, select: { kind: true } });
-    if (count === 0 || !item) throw await whyNot(tx, itemId);
+    if (count === 0 || !item) throw await whyNot(tx, { id: itemId });
     const wrong = wrongOfFile(item.kind, { type, size });
     if (wrong) throw refused(wrong);
 

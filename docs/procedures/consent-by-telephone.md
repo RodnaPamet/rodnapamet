@@ -31,7 +31,11 @@ What a stranger could do in this way is small: they could end a consent that is 
 gives it again. What a stranger could learn is worse, so be generous in taking back and careful in speaking.
 
 A consent for a photograph or an interview of somebody without a profile is found only by its code for now.
-Looking for it by the photograph or the interview comes with the archive.
+Looking for it by the photograph or the interview comes with the public pages of the archive. Until then, whoever
+brought the photograph can take it back or remove it.
+
+When a consent to a photograph ends, the photograph is hidden at once, and with it everybody else on it. Tell the
+caller so. It does not matter whether it was on the site already.
 
 ## What we never say
 

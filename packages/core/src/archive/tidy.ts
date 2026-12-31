@@ -1,4 +1,4 @@
-import type { Database, SystemTransaction } from '@rodnapamet/db';
+import { endConsentsOfGone, type Database, type SystemTransaction } from '@rodnapamet/db';
 import { DRAFT_DAYS, UPLOAD_DAYS } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
 import { INCOMING, type Quarantine } from '../quarantine.ts';
@@ -16,21 +16,23 @@ const AT_ONCE = 100;
 const OURS = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/u;
 
 /**
- * Cleans up what nobody goes on with: files that did not arrive, drafts that nobody has touched for a
- * year, and everything in the storage that no longer belongs to anything. Answers whether there is more.
+ * Cleans up what nobody goes on with: files that did not arrive, drafts that nobody has touched for a year,
+ * consents to photographs that are gone, and everything in the storage that no longer belongs to anything. Answers
+ * whether there is more.
  */
 export async function tidyArchive({ database, clock, quarantine }: TidyTools): Promise<boolean> {
   const now = clock.now();
   const before = (days: number) => new Date(now.getTime() - days * 24 * HOUR);
-  const drafts = await database.withSystem('Gives up what nobody goes on with', async (tx) => {
+  const done = await database.withSystem('Gives up what nobody goes on with', async (tx) => {
     await tx.archiveFile.deleteMany({
       where: { state: 'awaited', touchedAt: { lt: before(UPLOAD_DAYS) } },
     });
-    return giveUpDrafts(tx, before(DRAFT_DAYS), now);
+    const drafts = await giveUpDrafts(tx, before(DRAFT_DAYS), now);
+    return [drafts, await endConsentsOfGone(tx, { at: now, most: AT_ONCE })];
   });
   if (quarantine)
     await tidyStorage({ database, quarantine, before: new Date(now.getTime() - HOUR) });
-  return drafts === AT_ONCE;
+  return done.includes(AT_ONCE);
 }
 
 async function giveUpDrafts(tx: SystemTransaction, before: Date, now: Date): Promise<number> {

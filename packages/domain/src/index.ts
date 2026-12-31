@@ -57,6 +57,7 @@ export {
   type DublinCore,
   type DublinCoreField,
 } from './archive/dublin-core.ts';
+export { MOST_CONSENTS, worthOf, WORTHS, type GivenConsent, type Worth } from './archive/agreed.ts';
 export { HEAD_SIZE, lookInside, typeOfContent } from './archive/content.ts';
 export {
   copiesOf,
@@ -71,9 +72,10 @@ export {
   discIn,
   HIDDEN_RADIUS,
   MOST_HIDDEN,
-  needsHiding,
   numbersOf,
+  PICTURED,
   placesFrom,
+  showsPeopleOfToday,
   type Disc,
   type HiddenPlace,
 } from './archive/hiding.ts';
@@ -159,7 +161,14 @@ export {
   type SaidDate,
   type WrongOfDate,
 } from './archive/when.ts';
-export { CONSENT_RECORD_YEARS, isAboutThing, PURPOSES, type Purpose } from './consent/purposes.ts';
+export {
+  CONSENT_RECORD_YEARS,
+  CONSENT_WAYS,
+  isAboutThing,
+  PURPOSES,
+  type ConsentGiven,
+  type Purpose,
+} from './consent/purposes.ts';
 export { readSlipCode, SLIP_DIGITS, writeSlipCode } from './consent/slip-code.ts';
 export { isEmailAddress } from './mail/address.ts';
 export { familyNameFor, patronymicOf, type Sex } from './names/forms.ts';
