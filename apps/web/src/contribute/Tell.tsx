@@ -8,8 +8,9 @@ import { Sure } from '../accounts/Sure.tsx';
 import { Done } from '../forms/Done.tsx';
 import { useBehindHash, useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
+import { Picture } from './Picture.tsx';
+import { spotOf } from './spot.ts';
 import { Questions, type QuestionTexts } from './Questions.tsx';
-import css from './Tell.module.css';
 
 export interface TellTexts extends QuestionTexts {
   /** What a photograph is called that has no title yet. */
@@ -69,22 +70,19 @@ function Item({
   }
   const of = (path: string) => path.replace('{id}', id);
   const seen = own.files.find(({ views }) => views.includes('small'));
+  const picture = seen && {
+    src: paths.view
+      .replace('{id}', seen.id)
+      .replace('{name}', seen.views.includes('medium') ? 'medium' : 'small'),
+    alt: own.facts.title ?? texts.photo,
+  };
   return (
     <>
-      {seen && (
-        // eslint-disable-next-line @next/next/no-img-element -- Our copies have the right size already, and only the browser of the member may ask for them.
-        <img
-          className={css['photo']}
-          src={paths.view
-            .replace('{id}', seen.id)
-            .replace('{name}', seen.views.includes('medium') ? 'medium' : 'small')}
-          alt={own.facts.title ?? texts.photo}
-        />
-      )}
       {own.state === 'draft' ? (
         <Questions
           key={own.changedAt}
           item={own}
+          picture={picture}
           paths={{
             ...{ keep: of(paths.keep), send: of(paths.send) },
             ...{ removeFile: paths.removeFile, search: paths.search },
@@ -93,9 +91,12 @@ function Item({
           onChanged={refresh}
         />
       ) : (
-        <Sent of={of} paths={paths} texts={texts.sent} onChanged={refresh}>
-          {whenSent}
-        </Sent>
+        <>
+          {picture && <Picture {...picture} marks={own.mentions.map(spotOf)} />}
+          <Sent of={of} paths={paths} texts={texts.sent} onChanged={refresh}>
+            {whenSent}
+          </Sent>
+        </>
       )}
       <Remove
         path={of(paths.remove)}

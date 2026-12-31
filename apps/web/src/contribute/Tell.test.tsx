@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { DraftWish, OwnItemPage } from '@rodnapamet/contracts';
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Page from '../../app/[locale]/prinos/zapis/page.tsx';
@@ -126,6 +126,49 @@ describe('the questions about a photograph', () => {
     expect(screen.getByText(/Не разбираме коя година/u)).toBeTruthy();
     await next('Къде е било?');
     expect(kept()).toMatchObject({ dated: 'когато баба беше малка', date: null });
+  });
+
+  it('let somebody be found in the picture, with a finger or with the keys', async () => {
+    await open(WHOLE, 'Готово ли е?');
+    press('Промени: Кой е на снимката?');
+    const picture = screen.getByRole('img');
+    const frame = picture.closest('div') ?? picture;
+    frame.getBoundingClientRect = () => new DOMRect(10, 20, 200, 100);
+    const markAt = () => {
+      const mark = frame.querySelector('circle');
+      return mark && [mark.getAttribute('cx'), mark.getAttribute('cy')];
+    };
+
+    fireEvent.click(picture, { clientX: 60, clientY: 70 });
+    expect(markAt()).toBeNull();
+
+    press('Покажи баба Гана на снимката');
+    expect(document.activeElement?.textContent).toBe('Докосни баба Гана на снимката.');
+    expect(screen.getByRole('img')).toBe(picture);
+    fireEvent.click(picture, { clientX: 60, clientY: 70 });
+    expect(markAt()).toEqual(['25%', '50%']);
+    fireEvent.change(screen.getByLabelText('Наляво или надясно'), {
+      target: { value: '300' },
+    });
+    fireEvent.change(screen.getByLabelText('Нагоре или надолу'), { target: { value: '410' } });
+    expect(markAt()).toEqual(['30%', '41%']);
+    expect(screen.getByText('1. баба Гана')).toBeTruthy();
+    fireEvent.click(picture, { clientX: 500, clientY: 0 });
+    expect(markAt()).toEqual(['100%', '0%']);
+
+    press('Готово');
+    expect(document.activeElement?.textContent).toBe('Покажи баба Гана на снимката');
+    fireEvent.click(picture, { clientX: 60, clientY: 70 });
+    expect(markAt()).toEqual(['100%', '0%']);
+    await next('Чия е снимката?');
+    expect(kept().mentions).toMatchObject([{ name: 'баба Гана', position: { x: 1000, y: 0 } }]);
+
+    press('Назад');
+    press('Покажи баба Гана на снимката');
+    press('Махни знака');
+    expect(markAt()).toBeNull();
+    press('Махни баба Гана');
+    expect(screen.queryByLabelText('Наляво или надясно')).toBeNull();
   });
 
   it('take a place from the list, and let go of it again', async () => {
