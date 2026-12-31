@@ -12,6 +12,7 @@ const PASSKEYS = 'passkeys.test.ts';
 export default defineConfig({
   testDir: 'browser',
   testMatch: '*.test.ts',
+  globalSetup: './browser/plant.ts',
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,

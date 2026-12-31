@@ -2,10 +2,12 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { expect, type APIRequestContext, type APIResponse } from '@playwright/test';
 import { API } from '@rodnapamet/contracts';
+import { EXAMPLES } from '@rodnapamet/db/testing/examples';
 import { siteHeaders } from '../src/http/site-headers.ts';
 import { routing } from '../src/i18n/routing.ts';
 import { MEDIA } from '../src/media.ts';
 import {
+  itemPage,
   municipalityPage,
   PATTERNS,
   type Place,
@@ -21,6 +23,7 @@ const FROM_THE_DATABASE = [
   municipalityPage({ whole: { kind: 'land', slug: 'makedoniya' }, slug: 'kukush' }),
   settlementPage({ id: '2332', kind: 'village', nameLatin: 'Kovachevitsa' }),
   settlementPage({ id: '3667', kind: 'town', nameLatin: 'Pomorie' }),
+  itemPage(EXAMPLES.photo),
 ];
 
 /** Addresses of the site in every language. A test beside the site map compares it with the pages. */

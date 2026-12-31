@@ -55,6 +55,7 @@ export function ArchiveItem() {
               />
             ),
             large: <Image {...file} alt={t.pictures[index]?.about ?? ''} sizes="100vw" />,
+            ratio: file.width / file.height,
           }))}
         />
         <p>{t.hint}</p>

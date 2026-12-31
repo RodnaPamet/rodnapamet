@@ -48,6 +48,17 @@ describe('what a member gives', () => {
     expect(screen.getByText('Последно на 20 декември 2026 г.')).toBeTruthy();
   });
 
+  it('leads to its page once it is on the site, and only then', async () => {
+    answer(200, { name: 'Боян' });
+    list(HARVEST, { ...HARVEST, id: 'b', title: 'Седянка', state: 'published' });
+    show(<Page />);
+    await screen.findByText('Седянка');
+
+    const ways = screen.getAllByRole('link', { name: 'Виж страницата' });
+
+    expect(ways.map((way) => way.getAttribute('href'))).toEqual(['/arhiv/b']);
+  });
+
   it('is sent, and the list is read anew', async () => {
     await open();
     await choose('едно.jpg');

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { API } from '@rodnapamet/contracts';
 import { testDatabase } from '@rodnapamet/db/testing';
+import { EXAMPLES as ITEMS, plantExamples } from '@rodnapamet/db/testing/examples';
 import { plantAreas } from '@rodnapamet/db/testing/planters';
 import { expect, it } from 'vitest';
 import { routing } from '../../src/i18n/routing.ts';
@@ -18,7 +19,26 @@ const EXAMPLES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   '/zemya/[slug]/[municipality]': { slug: 'makedoniya', municipality: 'kostur' },
   '/grad/[settlement]': { settlement: 'tryavna-11' },
   '/selo/[settlement]': { settlement: 'zagorichani-10001' },
+  '/arhiv/[item]': { item: ITEMS.photo },
 };
+/** What the browser asks for when somebody comes from another page, or is about to: no page, only its data. */
+const DATA: readonly Readonly<Record<string, string>>[] = [
+  { rsc: '1' },
+  { rsc: '1', 'next-router-prefetch': '1' },
+  { rsc: '1', 'next-router-prefetch': '1', 'next-router-segment-prefetch': '/_tree' },
+];
+/** The files in which Next.js keeps a page, in case somebody asks for one of them. */
+const FILES = ['.rsc', '.html', '.segments/_tree.segment.rsc', '.segments/_full.segment.rsc'];
+/** Every way to ask for one page: what stands after its address, and what comes with the question. */
+const FORMS: readonly (readonly [end: string, extra?: Readonly<Record<string, string>>])[] = [
+  [''],
+  ...DATA.map((extra) => ['', extra] as const),
+  ...FILES.map((end) => [end] as const),
+];
+/** Nobody has brought anything with this number. */
+const NEVER = '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5aff';
+/** What the page of the example says about it. */
+const OF_THE_ITEM = ['баба Донка', 'долната махала', 'леля Стана', '3 март 1911'];
 /** Drawn for us, and only there on the test site. */
 const NOT_THERE = ['/missing', '/obraztsi'];
 /** Next.js shows these in place of a page. They have no address. */
@@ -46,6 +66,9 @@ function addressesOf(folder: string): string[] {
 const isNotThere = (folder: string) =>
   NOT_THERE.some((page) => `${folder}/`.startsWith(`/[locale]${page}/`));
 
+const CONTRACTS = API.map(
+  ({ path }) => new RegExp(`^${path.replaceAll(/\{\w+\}/gu, '[^/]+')}$`, 'u'),
+);
 /** The addresses that stand in a page for its script. */
 const askedBy = (html: string) =>
   new Set([...html.matchAll(/\/api\/v\d+\/[\w/{}-]+/gu)].map(([address]) => address));
@@ -60,9 +83,10 @@ it('has a contract for every address of the API, and an address for every contra
 it('gives everybody the same pages and files, with nothing about anybody', async () => {
   const database = await testDatabase({ maxConnections: 10 });
   await plantAreas(database);
+  await plantExamples(database.admin, '11');
   const site = await startSite(database, PORT);
   const her = await owner(database);
-  const needles = needlesOf(her.whose);
+  let needles = needlesOf(her.whose);
   const viewers: [string, Viewer][] = [['the owner', her]];
   for (const kind of Object.keys(KINDS)) viewers.push([kind, await viewer(database, kind)]);
   viewers.push(['the owner, once more', her]); // Whoever asked before may have left something behind.
@@ -70,20 +94,25 @@ it('gives everybody the same pages and files, with nothing about anybody', async
 
   const look = async (
     address: string,
-    status: number,
+    status: number | 'any',
     extra?: Readonly<Record<string, string>>,
   ) => {
     let first: string | undefined;
     for (const [who, { headers }] of viewers) {
       const answer = await fetch(`${site}${address}`, {
         headers: { ...headers, ...extra },
-        redirect: 'manual',
+        // Next.js sends whoever asks for data to the same address with a number for these headers.
+        redirect: extra ? 'follow' : 'manual',
       });
-      const text = await answer.text();
+      const text = `${String(answer.status)} ${await answer.text()}`;
       first ??= text;
-      if (answer.status !== status) problems.push(`${address} answers ${String(answer.status)}`);
+      if (![answer.status, 'any'].includes(status)) {
+        problems.push(`${address} answers ${String(answer.status)}`);
+      }
       if (text !== first) problems.push(`${address} is different for ${who}`);
-      problems.push(...seenIn(text, needles, '').map((it) => `${address} shows ${who} "${it}"`));
+      problems.push(
+        ...seenIn(text, needles, address).map((it) => `${address} shows ${who} "${it}"`),
+      );
     }
     return first ?? '';
   };
@@ -95,12 +124,35 @@ it('gives everybody the same pages and files, with nothing about anybody', async
       continue;
     }
     for (const address of addressesOf(route)) {
-      const status = isNotThere(route) ? 404 : 200;
-      const html = await look(address, status);
-      // What the browser asks for when somebody comes from another page: the data of the server components.
-      await look(`${address}?_rsc`, status, { rsc: '1' });
-      const unknown = [...askedBy(html)].filter((path) => !API.some((one) => one.path === path));
+      const html = await look(address, isNotThere(route) ? 404 : 200);
+      // The outline of a page that is not there is still an answer: it says only that nothing is there.
+      for (const extra of DATA) await look(address, isNotThere(route) ? 'any' : 200, extra);
+      const unknown = [...askedBy(html)].filter((path) => !CONTRACTS.some((one) => one.test(path)));
       problems.push(...unknown.map((path) => `${address} asks ${path}, which has no contract`));
+    }
+  }
+
+  const [shown = ''] = addressesOf('/[locale]/arhiv/[item]');
+  expect(seenIn(await look(shown, 200), OF_THE_ITEM, '')).toEqual(OF_THE_ITEM);
+
+  // An item that only its owner may see answers like one that never was, also to the owner. So does
+  // one that is hidden after everybody has seen it, although its page still lies ready.
+  await database.admin.query(`UPDATE archive_item SET state = 'hidden' WHERE id = $1`, [
+    ITEMS.photo,
+  ]);
+  needles = [...needles, ...OF_THE_ITEM];
+  for (const address of addressesOf('/[locale]/arhiv/[item]')) {
+    await look(address, 404);
+    for (const [end, extra] of FORMS) {
+      const form = `${address}${end} ${JSON.stringify(extra ?? {})}`;
+      const answerFor = (item: string) =>
+        look(address.replace(ITEMS.photo, item) + end, 'any', extra);
+      const never = await answerFor(NEVER);
+      if ((await answerFor(ITEMS.photo)) !== never)
+        problems.push(`${form} shows that it was there`);
+      if ((await answerFor(her.whose.rows['archive_item'] ?? '')) !== never) {
+        problems.push(`${form} shows that something waits`);
+      }
     }
   }
   expect(problems).toEqual([]);

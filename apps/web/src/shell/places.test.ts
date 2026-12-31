@@ -11,6 +11,7 @@ import {
   allOf,
   isPage,
   isPattern,
+  itemPage,
   municipalityAt,
   municipalityPage,
   settlementAt,
@@ -23,6 +24,7 @@ const VRATSA = municipalityPage({ whole: { kind: 'region', slug: 'vratsa' }, slu
 const MACEDONIA = { kind: 'land', slug: 'makedoniya' } as const;
 const KUKUSH = municipalityPage({ whole: MACEDONIA, slug: 'kukush' });
 const TRYAVNA = settlementPage({ id: '11', kind: 'town', nameLatin: 'Tryavna' });
+const PHOTO = itemPage('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a80');
 const RILA = settlementPage({ id: '3991', kind: 'monastery', nameLatin: 'Rilski manastir' });
 
 describe('addresses', () => {
@@ -53,7 +55,7 @@ describe('addresses', () => {
 
 describe('the lists of pages', () => {
   const listed = new Set(
-    [...PLACES, VRATSA, KUKUSH, TRYAVNA, RILA, ...PATTERNS].map((place) =>
+    [...PLACES, VRATSA, KUKUSH, TRYAVNA, RILA, PHOTO, ...PATTERNS].map((place) =>
       typeof place === 'string' ? place : place.pathname,
     ),
   );

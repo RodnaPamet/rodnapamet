@@ -9,7 +9,10 @@ import { Rest, usePages } from '../team/Pages.tsx';
 type Item = OwnItemsPage['items'][number];
 
 export interface ItemsTexts extends Readonly<
-  Record<'title' | 'none' | 'untitled' | 'changed' | 'more' | 'loading' | 'notLoaded', string>
+  Record<
+    'title' | 'none' | 'untitled' | 'changed' | 'show' | 'more' | 'loading' | 'notLoaded',
+    string
+  >
 > {
   readonly states: Readonly<Record<Item['state'], string>>;
 }
@@ -18,6 +21,7 @@ export interface ItemsTexts extends Readonly<
 export function Items({
   path,
   page,
+  shown,
   texts,
   again,
   language,
@@ -26,6 +30,8 @@ export function Items({
   readonly path: string;
   /** On which somebody tells about one of them. */
   readonly page: string;
+  /** Under which everybody sees those that are on the site. */
+  readonly shown: string;
   readonly texts: ItemsTexts;
   readonly again: string;
   readonly language: Locale;
@@ -47,6 +53,7 @@ export function Items({
               <span>{texts.states[state]}</span>
               <small>{withDay(texts.changed, changedAt, language)}</small>
             </div>
+            {state === 'published' && <a href={`${shown}/${id}`}>{texts.show}</a>}
           </li>
         ))}
       </ul>

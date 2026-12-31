@@ -4,9 +4,11 @@ import { mayEnter } from './src/http/wall.ts';
 import { type Locale, routing } from './src/i18n/routing.ts';
 import { MAP_FILES } from './src/map-files.ts';
 import { moveOf, readable } from './src/old-addresses.ts';
+import { whetherPublic } from './src/server/archive.ts';
 import { findMunicipality, findSettlement } from './src/server/places.ts';
 import { settings } from './src/server/settings.ts';
 import { VERSION } from './src/server/version.ts';
+import { itemAt } from './src/shell/item-address.ts';
 import { MISSING_PAGE } from './src/shell/missing.ts';
 import {
   isPage,
@@ -41,9 +43,23 @@ async function leadOn(request: NextRequest, patterns: boolean): Promise<NextResp
     isPage(folder) || (patterns && isPattern(folder)) || (await isMunicipality(folder));
   if (isThere) return answer;
   const language = folder.slice(1, '/bg'.length) as Locale;
+  const item = itemAt(folder);
+  if (item !== undefined) return (await toItem(item, answer)) ?? missing(request, `/${language}`);
   const right = await addressOfSettlement(folder, language, address);
   if (right === undefined) return missing(request, `/${language}`);
   return right === address ? answer : moved(request, right);
+}
+
+/** What was hidden may not be seen a moment longer, so every visit asks anew, and no cache on the way keeps it. */
+async function toItem(item: string, page: NextResponse): Promise<NextResponse | undefined> {
+  try {
+    if (!(await whetherPublic(item))) return undefined;
+  } catch {
+    // The page may still be at hand. But nobody can say whether it may be seen.
+    return new NextResponse(null, { status: 503, headers: { 'retry-after': '60' } });
+  }
+  page.headers.set('cache-control', 'private, no-cache');
+  return page;
 }
 
 async function isMunicipality(folder: string): Promise<boolean> {

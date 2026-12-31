@@ -38,7 +38,8 @@ type FolderOfSettled = (typeof SETTLED)[keyof typeof SETTLED];
 type WithParams =
   | `${FolderOfWhole}/[slug]`
   | `${FolderOfWhole}/[slug]/[municipality]`
-  | `${FolderOfSettled}/[settlement]`;
+  | `${FolderOfSettled}/[settlement]`
+  | '/arhiv/[item]';
 
 /** A page of the site, without its language. */
 export type Place =
@@ -48,7 +49,8 @@ export type Place =
       readonly pathname: `${FolderOfWhole}/[slug]/[municipality]`;
       readonly params: { readonly slug: string; readonly municipality: string };
     }
-  | SettlementPlace;
+  | SettlementPlace
+  | { readonly pathname: '/arhiv/[item]'; readonly params: { readonly item: string } };
 
 export interface SettlementPlace {
   readonly pathname: `${FolderOfSettled}/[settlement]`;
@@ -91,6 +93,9 @@ export const settlementPage = ({
   pathname: `${kind === 'town' ? SETTLED.town : SETTLED.village}/[settlement]`,
   params: { settlement: `${inAddress(nameLatin)}-${id}` },
 });
+
+/** The page of something in the archive. Its number is all that the address says of it. */
+export const itemPage = (item: string): Place => ({ pathname: '/arhiv/[item]', params: { item } });
 
 export const REGIONS: readonly Whole[] = REGION_SLUGS.map((slug) => ({ kind: 'region', slug }));
 export const LANDS: readonly Whole[] = LAND_SLUGS.map((slug) => ({ kind: 'land', slug }));

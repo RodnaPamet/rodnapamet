@@ -1,4 +1,4 @@
-import type { PartOfWhole, PastOfSettlement, SettlementInCatalogue } from '@rodnapamet/core/places';
+import type { PastOfSettlement, SettlementInCatalogue } from '@rodnapamet/core/places';
 import type { Neighbour } from '@rodnapamet/domain';
 import {
   Invitation,
@@ -15,46 +15,22 @@ import { useLocale, useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
-import type { Locale } from '../i18n/routing.ts';
 import { MEDIA } from '../media.ts';
 import { addressesFor, addressOf } from '../shell/places.ts';
 import { Shell } from '../shell/Shell.tsx';
-import { municipalityPage, settlementPage, type Whole, wholePage } from '../shell/site-map.ts';
+import { municipalityPage, settlementPage, wholePage } from '../shell/site-map.ts';
 import { History } from './History.tsx';
 import { MapOfWhole } from './MapOfWhole.tsx';
-import bg from './messages/bg.json' with { type: 'json' };
-import en from './messages/en.json' with { type: 'json' };
-import { nameIn, nameOfWhole, type Texts } from './names.ts';
+import { nameIn } from './names.ts';
 import css from './SettlementPage.module.css';
+import { whereabouts, whereIs, withSmallStart, type Settled } from './whereabouts.ts';
 
-interface Shown {
-  readonly settlement: SettlementInCatalogue;
-  readonly whole: Whole;
-  readonly municipality: PartOfWhole;
-}
-
-const KINDS = { bg: bg.kinds, en: en.kinds };
-
-/** The words of "Село в община Трявна, област Габрово". */
-function whereabouts(t: Texts, locale: Locale, { settlement, whole, municipality }: Shown) {
-  const { kind, status } = settlement;
-  return {
-    kind: KINDS[locale][status === 'existing' ? kind : 'former'],
-    country: municipality.country,
-    name: nameIn(locale, municipality),
-    belongs: whole.kind,
-    whole: nameOfWhole(t, whole),
-  };
-}
-
-export async function describeSettlement(shown: Shown): Promise<Metadata> {
+export async function describeSettlement(shown: Settled): Promise<Metadata> {
   const [t, locale] = [await getTranslations(), await getLocale()];
   const { settlement } = shown;
-  const words = { home: (name: string) => name, all: (name: string) => name };
-  const where = t.markup('settlement.where', { ...whereabouts(t, locale, shown), ...words });
   return {
     // There are more than ten villages called Белица, so the name alone would not do.
-    title: `${nameIn(locale, settlement)}, ${where.charAt(0).toLowerCase()}${where.slice(1)}`,
+    title: `${nameIn(locale, settlement)}, ${withSmallStart(whereIs(t, locale, shown))}`,
     alternates: addressesFor(settlementPage(settlement), locale),
   };
 }
@@ -66,7 +42,7 @@ export function SettlementPage({
   stewards,
   neighbours,
   ...shown
-}: Shown &
+}: Settled &
   PastOfSettlement & {
     /** Those who look after the archive now: the names that they chose for this page, or null. */
     readonly stewards: readonly (string | null)[];

@@ -2,8 +2,8 @@
 
 import {
   LONGEST_DATE,
+  mayBeOldStyle,
   needsCalendar,
-  periodOf,
   type Calendar,
   type ItemDate,
 } from '@rodnapamet/domain';
@@ -25,13 +25,6 @@ export type WhenTexts = Readonly<
 
 const FIELDS = ['dated', 'date'];
 
-/** Since the first of April 1916 there is only one calendar in Bulgaria. */
-const ONE_CALENDAR = '1916-04-01';
-
-const mayBeOld = (edtf: string): boolean =>
-  needsCalendar(edtf) &&
-  !((periodOf({ edtf, calendar: 'gregorian' }).earliest ?? '') >= ONE_CALENDAR);
-
 /** The date that is meant by what stands in the fields. */
 function dateIn(entries: FormData, read: (words: string) => readonly string[]): ItemDate | null {
   const options = read(textIn(entries, 'dated') ?? '');
@@ -40,7 +33,7 @@ function dateIn(entries: FormData, read: (words: string) => readonly string[]): 
   if (edtf === undefined) return null;
   if (!needsCalendar(edtf)) return { edtf, calendar: null };
   const calendar = (textIn(entries, 'calendar') as Calendar | null) ?? 'unknown';
-  return { edtf, calendar: mayBeOld(edtf) ? calendar : 'gregorian' };
+  return { edtf, calendar: mayBeOldStyle(edtf) ? calendar : 'gregorian' };
 }
 
 /** When it was, in the words of the family. The page says how it has understood them. */
@@ -99,7 +92,7 @@ export function When({
               chosen={edtf === undefined ? [] : [edtf]}
             />
           )}
-          {edtf !== undefined && mayBeOld(edtf) && (
+          {edtf !== undefined && mayBeOldStyle(edtf) && (
             <Choices
               question={texts.calendar.question}
               name="calendar"

@@ -253,7 +253,8 @@
       "close": "Close",
       "back": "Previous",
       "on": "Next",
-      "closer": "Closer"
+      "closer": "Closer",
+      "farther": "Farther"
     },
     "pictures": [
       {

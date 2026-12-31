@@ -17,6 +17,7 @@ import { OUR_EMAIL } from '../../../src/contact/our-email.ts';
 import { Bring } from '../../../src/contribute/Bring.tsx';
 import { MESSAGES } from '../../../src/i18n/messages.ts';
 import { addressesFor, addressOf } from '../../../src/shell/places.ts';
+import { itemPage } from '../../../src/shell/site-map.ts';
 
 const HERE = '/prinos';
 
@@ -58,7 +59,11 @@ export default function Page() {
               arrival: fileHasArrived.path,
             },
           }}
-          pages={{ home: addressOf('/', language), tell: addressOf('/prinos/zapis', language) }}
+          pages={{
+            home: addressOf('/', language),
+            tell: addressOf('/prinos/zapis', language),
+            shown: addressOf(itemPage(''), language),
+          }}
           texts={{ choose, items, toPlace }}
           missing={{
             loading: t('loading'),

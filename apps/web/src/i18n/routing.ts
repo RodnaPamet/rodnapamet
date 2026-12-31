@@ -57,6 +57,7 @@ export const routing = defineRouting({
     },
     '/grad/[settlement]': { bg: '/grad/[settlement]', en: '/town/[settlement]' },
     '/selo/[settlement]': { bg: '/selo/[settlement]', en: '/village/[settlement]' },
+    '/arhiv/[item]': { bg: '/arhiv/[item]', en: '/archive/[item]' },
     '/obraztsi': { bg: '/obraztsi', en: '/patterns' },
     '/obraztsi/selo': { bg: '/obraztsi/selo', en: '/patterns/village' },
     '/obraztsi/prazno-selo': { bg: '/obraztsi/prazno-selo', en: '/patterns/empty-village' },

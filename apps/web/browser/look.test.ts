@@ -18,7 +18,8 @@ test('every type of page is looked at', () => {
       .replace(/#.*/u, '')
       .replace(/(?<=^\/(?:oblast|zemya)\/)[^/]+/u, '[slug]')
       .replace(/(?<=\[slug\]\/).+/u, '[municipality]')
-      .replace(/(?<=^\/(?:grad|selo)\/).+/u, '[settlement]'),
+      .replace(/(?<=^\/(?:grad|selo)\/).+/u, '[settlement]')
+      .replace(/(?<=^\/arhiv\/).+/u, '[item]'),
   );
   // The same page as that of a municipality in Bulgaria.
   known.push('/zemya/[slug]/[municipality]');
