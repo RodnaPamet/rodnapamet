@@ -1,5 +1,5 @@
 import { Refusal } from '@rodnapamet/contracts';
-import { fileToShow, type Database } from '@rodnapamet/db';
+import { fileToShow, type Database, type ShownFile } from '@rodnapamet/db';
 import type { KeptName, Viewer } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
 import type { Links } from '../links.ts';
@@ -43,6 +43,15 @@ export async function linkTo(
   },
 ): Promise<FileLink> {
   const file = await database.withViewer(viewer, (tx) => fileToShow(tx, id, page));
+  return linkFor(file, { id, name, page }, { links, clock });
+}
+
+/** The way to a part of a file that has been read, if there is such a part. */
+export async function linkFor(
+  file: ShownFile | undefined,
+  { id, name, page }: Required<ShownPart>,
+  { links, clock }: { readonly links: Links; readonly clock: Clock },
+): Promise<FileLink> {
   const isThere = name === 'original' ? file?.isOwn : file && viewsOf(file).includes(name);
   if (!isThere) throw new Refusal('not_found');
   const until = new Date(clock.now().getTime() + LINK_SECONDS * 1000);

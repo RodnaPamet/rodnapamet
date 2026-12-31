@@ -28,5 +28,15 @@ export {
   type Sessions,
   type SignedIn,
 } from './sessions.ts';
+export {
+  itemToShow,
+  mentionsToJudge,
+  picturesToShow,
+  pictureWithPage,
+  textToShow,
+  type MentionToJudge,
+  type PublishedFile,
+  type PublishedItem,
+} from './shown-items.ts';
 export { stewardsOf } from './stewards.ts';
 export { fileToShow, holdStorage, publishedItemWith, type ShownFile } from './storage.ts';

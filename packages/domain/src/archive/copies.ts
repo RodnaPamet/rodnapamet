@@ -14,10 +14,15 @@ const PICTURE_COPIES = [
 /** As large as this we draw what has no size in points of its own, for example a page of a book. */
 export const LARGEST_COPY = PICTURE_COPIES[2].longest;
 
-export type PictureCopy = Extent & { readonly name: (typeof PICTURE_COPIES)[number]['name'] };
+/** From the smallest to the largest. */
+export const PICTURE_NAMES = ['small', 'medium', 'large'] as const;
+
+export type PictureName = (typeof PICTURE_NAMES)[number];
+
+export type PictureCopy = Extent & { readonly name: PictureName };
 
 /** Under which names there is something of a file: as it was sent, and as the pages show it. */
-export const KEPT_NAMES = ['original', 'sound', 'small', 'medium', 'large'] as const;
+export const KEPT_NAMES = ['original', 'sound', ...PICTURE_NAMES] as const;
 
 export type KeptName = (typeof KEPT_NAMES)[number];
 

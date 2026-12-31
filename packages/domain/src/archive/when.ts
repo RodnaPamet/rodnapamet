@@ -99,6 +99,14 @@ function saidOf(text: string): SaidDate | undefined {
 export const needsCalendar = (edtf: string): boolean =>
   endsOf(edtf).some((end) => end !== undefined && namesMonth(end));
 
+/** From this day on there is only one calendar in Bulgaria. */
+const ONE_CALENDAR = '1916-04-01';
+
+/** Whether it can mean two different days, because it may have been written by the calendar of that time. */
+export const mayBeOldStyle = (edtf: string): boolean =>
+  needsCalendar(edtf) &&
+  !((periodOf({ edtf, calendar: 'gregorian' }).earliest ?? '') >= ONE_CALENDAR);
+
 const namesMonth = ({ precision }: Stretch): boolean =>
   precision === 'day' || precision === 'month';
 

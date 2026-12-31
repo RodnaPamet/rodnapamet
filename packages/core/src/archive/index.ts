@@ -31,6 +31,17 @@ export {
   type OwnItem,
   type OwnItemLine,
 } from './own.ts';
+export {
+  openPublicItem,
+  textOnPage,
+  whetherPublic,
+  wayToPage,
+  type PageOfItem,
+  type PublicItem,
+  type PublicKind,
+  type PublicPicture,
+  type TextOfPage,
+} from './published.ts';
 export { readFileText, type ReadTools } from './read.ts';
 export { settleItem, type SettleTools } from './settle.ts';
 export { LINK_SECONDS, linkTo, type FileLink, type ShownPart } from './show.ts';

@@ -2,7 +2,14 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { CALENDARS } from './calendar.ts';
-import { needsCalendar, periodOf, saidIn, wrongOfDate, type ItemDate } from './when.ts';
+import {
+  mayBeOldStyle,
+  needsCalendar,
+  periodOf,
+  saidIn,
+  wrongOfDate,
+  type ItemDate,
+} from './when.ts';
 
 const TODAY = '2026-12-25';
 
@@ -161,6 +168,16 @@ it('asks for a calendar as soon as a month is named', () => {
     true,
     true,
   ]);
+});
+
+it('can mean two days only before Bulgaria changed its calendar', () => {
+  expect(['1912-03-04', '1916-03', '../1935-06', '1912'].map(mayBeOldStyle)).toEqual([
+    true,
+    true,
+    true,
+    false,
+  ]);
+  expect(['1916-04-01', '1935-06', '1935-06/..'].map(mayBeOldStyle)).toEqual([false, false, false]);
 });
 
 describe('what a date says', () => {

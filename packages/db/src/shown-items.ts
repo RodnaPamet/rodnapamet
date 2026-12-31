@@ -1,0 +1,107 @@
+import type { Calendar, Declared, ItemKind, MentionRole, Rights } from '@rodnapamet/domain';
+import type { RawSql } from './corrections.ts';
+import type { ViewerTransaction } from './database.ts';
+
+/** What is kept of an item that everybody can see. The people in it are apart: see mentionsToJudge(). */
+export interface PublishedItem {
+  readonly kind: ItemKind;
+  readonly title: string;
+  readonly description: string | null;
+  readonly dated: string | null;
+  readonly edtf: string | null;
+  readonly calendar: Calendar | null;
+  /** Which institution has the original. That a family has it stays unsaid. */
+  readonly institution: string | null;
+  readonly source: string | null;
+  readonly rights: Rights;
+  readonly language: string | null;
+  readonly settlements: readonly string[];
+}
+
+/** Nothing if it is not published at this moment, whatever the reason. */
+export async function itemToShow(
+  tx: ViewerTransaction,
+  id: string,
+): Promise<PublishedItem | undefined> {
+  const [row] = await (tx as unknown as RawSql).$queryRaw<PublishedItem[]>`
+    SELECT kind, title, description, dated, date_edtf AS edtf, calendar, institution, source, rights, language,
+      settlements
+    FROM item_to_show(${id}::uuid) LIMIT 1`;
+  return row;
+}
+
+/** Somebody in a published item, as the database has them. */
+export interface MentionToJudge {
+  readonly id: string;
+  readonly role: MentionRole;
+  readonly name: string;
+  readonly declared: Declared;
+  readonly declaredBy: string;
+  readonly confirmedBy: string | null;
+  readonly bornIn: number | null;
+  readonly diedIn: number | null;
+  readonly x: number | null;
+  readonly y: number | null;
+  readonly second: number | null;
+}
+
+/**
+ * Everybody who is mentioned in a published item. They may be alive, so nothing of them goes any further than to
+ * redactMentions().
+ */
+export const mentionsToJudge = (
+  tx: ViewerTransaction,
+  item: string,
+  most: number,
+): Promise<readonly MentionToJudge[]> =>
+  (tx as unknown as RawSql).$queryRaw<MentionToJudge[]>`
+    SELECT id, role, name, declared, declared_by AS "declaredBy", confirmed_by AS "confirmedBy",
+      born_in AS "bornIn", died_in AS "diedIn", x, y, second
+    FROM mentions_to_judge(${item}::uuid) ORDER BY id LIMIT ${most}`;
+
+/** A picture of a published item, or a whole book. */
+export interface PublishedFile {
+  readonly file: string;
+  /** The number of its first page in the whole item. */
+  readonly first: number;
+  /** How many pages a book has. Then the measures are those of the first one. */
+  readonly pages: number | null;
+  readonly width: number;
+  readonly height: number;
+  /** Whether a program still reads what is written on it. Nothing if nobody has asked for that. */
+  readonly reading: 'asked' | 'done' | null;
+}
+
+/** The pictures of a published item, one after another. */
+export const picturesToShow = (
+  tx: ViewerTransaction,
+  item: string,
+  most: number,
+): Promise<readonly PublishedFile[]> =>
+  (tx as unknown as RawSql).$queryRaw<PublishedFile[]>`
+    SELECT file, first, pages, width, height, reading
+    FROM pictures_to_show(${item}::uuid) ORDER BY first LIMIT ${most}`;
+
+/** The one that has this page of the whole item. Nothing if it has not so many. */
+export async function pictureWithPage(
+  tx: ViewerTransaction,
+  item: string,
+  page: number,
+): Promise<PublishedFile | undefined> {
+  const [row] = await (tx as unknown as RawSql).$queryRaw<PublishedFile[]>`
+    SELECT file, first, pages, width, height, reading
+    FROM pictures_to_show(${item}::uuid)
+    WHERE ${page}::integer BETWEEN first AND first + coalesce(pages, 1) - 1 LIMIT 1`;
+  return row;
+}
+
+/** What a program has read on a page of a file. Nothing if there is nothing, or if nobody may see it. */
+export async function textToShow(
+  tx: ViewerTransaction,
+  file: string,
+  page: number,
+): Promise<string | undefined> {
+  const [row] = await (tx as unknown as RawSql).$queryRaw<{ readonly body: string | null }[]>`
+    SELECT text_to_show(${file}::uuid, ${page}::integer) AS body LIMIT 1`;
+  return row?.body ?? undefined;
+}

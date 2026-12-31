@@ -50,20 +50,28 @@ export async function removeKept(
   for await (const key of files.list(folderOf(id))) await files.remove(key);
 }
 
-/** Which copies there are of a file that is ready, by what we have measured of it. */
-export function viewsOf({
-  width,
-  height,
-  seconds,
-}: {
+interface Measured {
   readonly width: number | null;
   readonly height: number | null;
   readonly seconds: number | null;
-}): readonly KeptName[] {
+}
+
+/** Which copies there are of a file that is ready, by what we have measured of it, the smallest first. */
+export function viewsOf({ width, height, seconds }: Measured): readonly KeptName[] {
   return [
     ...(width !== null && height !== null ? copiesOf({ width, height }) : []).map(
       ({ name }) => name,
     ),
     ...(seconds !== null ? (['sound'] as const) : []),
   ];
+}
+
+/** The copy to show where one of this name is asked for: that one, or the largest that there is. */
+export function viewFor(file: Measured, wanted: KeptName): KeptName {
+  let nearest = wanted;
+  for (const name of viewsOf(file)) {
+    nearest = name;
+    if (name === wanted) break;
+  }
+  return nearest;
 }

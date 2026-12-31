@@ -4,7 +4,7 @@ import type { TestProject } from 'vitest/node';
 import { setUp } from '../../src/set-up.ts';
 
 /** The address that "pnpm db:start" serves. */
-const LOCAL = 'postgres://postgres@127.0.0.1:54329/postgres';
+export const LOCAL = 'postgres://postgres@127.0.0.1:54329/postgres';
 
 declare module 'vitest' {
   interface ProvidedContext {
