@@ -1,5 +1,5 @@
 import { endConsentsOfGone, type Database, type SystemTransaction } from '@rodnapamet/db';
-import { DRAFT_DAYS, UPLOAD_DAYS } from '@rodnapamet/domain';
+import { DRAFT_DAYS, GIVER_DAYS, UPLOAD_DAYS } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
 import { INCOMING, type Quarantine } from '../quarantine.ts';
 import { moveItem } from './move.ts';
@@ -17,7 +17,7 @@ const OURS = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/u;
 
 /**
  * Cleans up what nobody goes on with: files that did not arrive, drafts that nobody has touched for a year,
- * consents to photographs that are gone, and everything in the storage that no longer belongs to anything. Answers
+ * consents to what is gone or has never come, and everything in the storage that no longer belongs to anything. Answers
  * whether there is more.
  */
 export async function tidyArchive({ database, clock, quarantine }: TidyTools): Promise<boolean> {
@@ -28,7 +28,8 @@ export async function tidyArchive({ database, clock, quarantine }: TidyTools): P
       where: { state: 'awaited', touchedAt: { lt: before(UPLOAD_DAYS) } },
     });
     const drafts = await giveUpDrafts(tx, before(DRAFT_DAYS), now);
-    return [drafts, await endConsentsOfGone(tx, { at: now, most: AT_ONCE })];
+    const gone = { at: now, unused: before(GIVER_DAYS), most: AT_ONCE };
+    return [drafts, await endConsentsOfGone(tx, gone)];
   });
   if (quarantine)
     await tidyStorage({ database, quarantine, before: new Date(now.getTime() - HOUR) });

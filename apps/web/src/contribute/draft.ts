@@ -4,8 +4,9 @@ import { ask } from '../forms/ask.ts';
 import type { Keep } from './questions/Step.tsx';
 
 /** What the server tells of an item, in the form in which it wants to hear it again. */
-export const draftOf = ({ facts, mentions, files }: OwnItemPage): DraftWish => ({
+export const draftOf = ({ facts, giver, mentions, files }: OwnItemPage): DraftWish => ({
   ...facts,
+  giver,
   mentions: mentions.map(({ id, role, name, declared, bornIn, diedIn, position }) => ({
     ...{ id, role, name, declared: declared ?? 'unknown' },
     ...{ bornIn: bornIn ?? null, diedIn: diedIn ?? null, position: position ?? null },

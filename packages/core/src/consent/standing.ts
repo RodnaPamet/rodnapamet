@@ -1,6 +1,6 @@
 import { Refusal, type OpenedSlip, type StandingConsent } from '@rodnapamet/contracts';
 import type { SystemTransaction, ViewerTransaction } from '@rodnapamet/db';
-import type { Member } from '@rodnapamet/domain';
+import type { Member, Purpose } from '@rodnapamet/domain';
 import type { ConsentTools } from './slip.ts';
 import { hashOf, ofMember } from './take-back.ts';
 import { textOf } from './texts.ts';
@@ -27,6 +27,13 @@ export async function openSlip(code: string, { database }: Tools): Promise<Opene
     return { language: slip.language, consents: await standing(tx, { slip: { codeHash } }) };
   });
 }
+
+/**
+ * Apps that are older than a purpose know nothing of it. For what somebody else brings they hear "photo", and the text says
+ * the rest.
+ */
+const known = (purpose: Purpose): StandingConsent['purpose'] =>
+  purpose === 'lent' ? 'photo' : purpose;
 
 /** More than this nobody can read. The older ones appear once some of these are taken back. */
 const MOST = 100;
@@ -59,6 +66,7 @@ export async function standing(
     const text = textOf(consent.purpose, consent.language, textVersion);
     if (text === undefined)
       throw new Error(`Consent ${consent.id} has a text that we do not know.`);
-    return { ...consent, text, givenAt: givenAt.toISOString() };
+    const purpose = known(consent.purpose);
+    return { ...consent, purpose, text, givenAt: givenAt.toISOString() };
   });
 }

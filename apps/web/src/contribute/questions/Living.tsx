@@ -7,7 +7,8 @@ import css from '../../accounts/Devices.module.css';
 import { filled } from '../../forms/filled.ts';
 import type { Locale } from '../../i18n/routing.ts';
 import type { HidingTexts } from '../hiding.ts';
-import { Agreed, type Agreement, type AgreedTexts, type Asked, type Given } from './Agreed.tsx';
+import { Agreed, type AgreedTexts, type Asked, type Given } from './Agreed.tsx';
+import type { Agreement } from './Asking.tsx';
 import { Step, type Question } from './Step.tsx';
 import { textIn } from './text-in.ts';
 import { ToGive, type ToGiveTexts } from './ToGive.tsx';
@@ -21,13 +22,6 @@ export type LivingTexts = Readonly<Record<Words, string>> & {
   readonly slip: ToGiveTexts;
   readonly wrong: Readonly<Record<'showsLiving' | 'hidden', string>>;
 };
-
-/** People agree to a photograph in one way or another, and they can take it back on this page. */
-export interface Consents {
-  readonly agreement: Agreement;
-  /** Where whoever has no account takes it back. */
-  readonly page: string;
-}
 
 const FIELDS = ['showsLiving', 'hidden', 'agreed'];
 
@@ -55,21 +49,23 @@ export function Living({
   page,
   language,
   ...question
-}: Question &
-  Consents & {
-    readonly texts: LivingTexts;
-    /** What is hidden in the picture above. Nothing while there is no picture to see. */
-    readonly veils: readonly HiddenPlace[] | undefined;
-    /** The button that hides one more. */
-    readonly adder: RefObject<HTMLButtonElement | null>;
-    /** Hears the answer at once, because the picture can be touched after a yes. */
-    readonly onAnswer: (showsLiving: boolean | null) => void;
-    readonly onMove: (place: number, button: HTMLElement) => void;
-    readonly onAdd: (button: HTMLElement) => void;
-    readonly consents: readonly Given[];
-    readonly onConsent: (consent: Given) => void;
-    readonly language: Locale;
-  }) {
+}: Question & {
+  readonly texts: LivingTexts;
+  /** What is hidden in the picture above. Nothing while there is no picture to see. */
+  readonly veils: readonly HiddenPlace[] | undefined;
+  /** The button that hides one more. */
+  readonly adder: RefObject<HTMLButtonElement | null>;
+  /** Hears the answer at once, because the picture can be touched after a yes. */
+  readonly onAnswer: (showsLiving: boolean | null) => void;
+  readonly onMove: (place: number, button: HTMLElement) => void;
+  readonly onAdd: (button: HTMLElement) => void;
+  readonly consents: readonly Given[];
+  readonly onConsent: (consent: Given) => void;
+  readonly agreement: Agreement;
+  /** Where whoever has no account takes it back. */
+  readonly page: string;
+  readonly language: Locale;
+}) {
   const { draft } = question;
   const { showsLiving } = draft;
   const [asked, setAsked] = useState<Asked>();

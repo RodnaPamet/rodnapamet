@@ -140,8 +140,9 @@ describe('the question about living people', () => {
     fill(/с твои думи/u, '1890');
     await next('Къде е било?');
     expect(kept()).toMatchObject({ showsLiving: false, hidden: [] });
-    expect(screen.getByText('Въпрос 3 от 5')).toBeTruthy();
+    expect(screen.getByText('Въпрос 3 от 6')).toBeTruthy();
     await next('Кой е на снимката?');
+    await next('За кого изпращаш снимката?');
     await next('Чия е снимката?');
     await next('Готово ли е?');
     expect(screen.queryByText(LIVING)).toBeNull();
@@ -150,7 +151,7 @@ describe('the question about living people', () => {
     fill(/с твои думи/u, '1980');
     await next('Къде е било?');
     expect(kept()).toMatchObject({ showsLiving: null });
-    expect(screen.getByText('Въпрос 3 от 6')).toBeTruthy();
+    expect(screen.getByText('Въпрос 3 от 7')).toBeTruthy();
   });
 });
 

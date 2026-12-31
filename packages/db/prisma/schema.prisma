@@ -844,6 +844,8 @@ enum ConsentPurpose {
   photo
   news
   analytics
+  /// Giving photographs and documents to a member who brings them.
+  lent
 
   @@map("consent_purpose")
 }
@@ -1125,6 +1127,8 @@ model ArchiveItem {
   language    String?
   /// Whether anybody living can be recognised or is named, as the contributor says.
   showsLiving Boolean?        @map("shows_living")
+  /// The consent of whoever has given it to the contributor for this. Nothing if it is the contributor's own.
+  giver       String?         @db.Uuid
   begunAt     DateTime        @map("begun_at") @db.Timestamptz(3)
   changedAt   DateTime        @map("changed_at") @db.Timestamptz(3)
   sentAt      DateTime?       @map("sent_at") @db.Timestamptz(3)
@@ -1137,6 +1141,7 @@ model ArchiveItem {
 
   @@unique([id, memberId])
   @@index([memberId, changedAt])
+  @@index([giver])
   @@map("archive_item")
 }
 

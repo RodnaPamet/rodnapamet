@@ -15,6 +15,8 @@ import type { ItemTables } from './move.ts';
 export interface ItemContent {
   readonly state: Exclude<ItemState, 'removed'>;
   readonly changedAt: Date;
+  /** The consent of whoever has given it to the contributor. Nothing if it is the contributor's own. */
+  readonly giver: string | null;
   readonly facts: ItemFacts;
   readonly when: Period;
   readonly mentions: readonly Mention[];
@@ -39,7 +41,7 @@ export async function contentOf(
   const { id } = which;
   const item = await tx.archiveItem.findFirst({
     where: which,
-    select: { ...FACTS, state: true, changedAt: true },
+    select: { ...FACTS, state: true, changedAt: true, giver: true },
   });
   if (!item || item.state === 'removed') return undefined;
   const places = await tx.itemSettlement.findMany({
@@ -48,10 +50,11 @@ export async function contentOf(
     orderBy: { settlement: 'asc' },
     take: MOST_SETTLEMENTS,
   });
-  const { state, changedAt, dateEdtf, calendar, ...facts } = item;
+  const { state, changedAt, giver, dateEdtf, calendar, ...facts } = item;
   const date = dateEdtf === null ? null : { edtf: dateEdtf, calendar };
   return {
-    ...{ state, changedAt, when: date ? periodOf(date) : {}, mentions: await mentionsOf(tx, id) },
+    ...{ state, changedAt, giver, when: date ? periodOf(date) : {} },
+    mentions: await mentionsOf(tx, id),
     facts: { ...facts, date, settlements: places.map(({ settlement }) => settlement) },
   };
 }

@@ -82,7 +82,7 @@ export function seenIn(text: string, needles: readonly string[], question: strin
   return [...new Set(seen)];
 }
 
-/** An answer without what differs from one time to the next: times, ids, secrets and the length. */
+/** An answer without what differs from one time to the next: times, ids, secrets, codes and the length. */
 const shapeOf = ({ status, text }: Reply, question: string) => {
   const typed = [...question.matchAll(/"((?:[^"\\]|\\.){6,})"/gu)].map(([, word]) => word ?? '');
   return `${String(status)} ${typed
@@ -90,6 +90,8 @@ const shapeOf = ({ status, text }: Reply, question: string) => {
     .reduce((rest, word) => rest.replaceAll(word, '#'), text)
     .replaceAll(/^(?:date|content-length|etag|server-timing|x-request-id):.*$/gmu, '')
     .replaceAll(/[\w+/.:=-]{16,}/gu, '#')
+    // The code for a slip: every consent gets a new one.
+    .replaceAll(/\b\d{12}\b/gu, '#')
     // "25 декември 2026 г. в 23:59" and "1 January 2027 at 10:00".
     .replaceAll(/\d+ \p{L}+ \d{4}|\d+:\d{2}/gu, '#')}`;
 };

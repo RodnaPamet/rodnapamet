@@ -1,4 +1,5 @@
 import {
+  addGiver,
   agreeToPicture,
   keepDraft,
   openOwnItem,
@@ -33,7 +34,7 @@ export default function Page() {
   const t = useTranslations('tell');
   const profile = useTranslations('profile');
   const language = useLocale();
-  const { what, when, where, who, rights, living, send, sent, dates, pictures } =
+  const { what, when, where, who, whom, rights, living, send, sent, dates, pictures } =
     MESSAGES[language].tell;
   const list = (words: React.ReactNode) => <a href={addressOf('/prinos', language)}>{words}</a>;
   return (
@@ -49,13 +50,13 @@ export default function Page() {
         <Tell
           paths={{
             ...{ open: openOwnItem.path, keep: keepDraft.path, send: sendItem.path },
-            ...{ agree: agreeToPicture.path },
+            ...{ agree: agreeToPicture.path, give: addGiver.path },
             ...{ takeBack: takeItemBack.path, remove: removeItem.path },
             ...{ removeFile: removeFile.path, search: searchPlaces.path, view: showFile.path },
           }}
           home={addressOf('/', language)}
           texts={{
-            ...{ what, when, where, who, rights, living, send, sent, dates, pictures },
+            ...{ what, when, where, who, whom, rights, living, send, sent, dates, pictures },
             ...{ step: MESSAGES[language].tell.step, photo: t('photo') },
             ...{ next: t('next'), back: t('back'), saving: t('saving'), failed: t('failed') },
             ...{ tooMany: t('tooMany'), moved: t('moved') },
@@ -63,8 +64,9 @@ export default function Page() {
           toChoose={t.rich('choose', { list })}
           whenSent={t.rich('sent.about', { list })}
           words={{ ...pickerWords(language), label: where.near, hint: where.nearHint }}
-          consent={{
-            ...textToAsk('photo', language),
+          consents={{
+            photo: textToAsk('photo', language),
+            lent: textToAsk('lent', language),
             page: addressOf('/ottegli-saglasie', language),
           }}
           missing={{

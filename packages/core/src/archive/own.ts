@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { ITEMS_AT_ONCE, Refusal, type PlaceOfPage } from '@rodnapamet/contracts';
-import { emit, type Database } from '@rodnapamet/db';
+import { emit, holdGiver, type Database, type ViewerTransaction } from '@rodnapamet/db';
 import {
   areFilesOf,
   dayInBulgaria,
@@ -30,6 +30,7 @@ import {
   mentionsOf,
   type ItemContent,
 } from './content.ts';
+import { giversFor, hasGiven, isStoodBehind, type Giver } from './givers.ts';
 import { isTheSame, keepHidden, type HiddenInFile } from './hide.ts';
 import { moveItem, whyNot, type ItemTables } from './move.ts';
 import { firstFilesOf, ownFilesOf, type OwnFile } from './own-files.ts';
@@ -54,6 +55,8 @@ export interface ItemDraft extends ItemFacts {
    * not know of it shows nobody.
    */
   readonly hidden?: readonly HiddenInFile[] | undefined;
+  /** Whoever has given it to the contributor, see givers.ts. If this is missing, it stays as it is. */
+  readonly giver?: string | null | undefined;
 }
 
 export interface OwnItem extends Omit<ItemContent, 'mentions' | 'when'> {
@@ -63,6 +66,8 @@ export interface OwnItem extends Omit<ItemContent, 'mentions' | 'when'> {
   readonly files: readonly OwnFile[];
   /** Who has agreed to be seen, if it is a photograph. */
   readonly consents: readonly PictureConsent[];
+  /** Whom the contributor can name as the one who has given it. If its giver is not here, they agree no more. */
+  readonly givers: readonly Giver[];
 }
 
 /** One line of the list of a member's items. */
@@ -100,7 +105,7 @@ export const openOwnItem = (
     const item = await contentOf(tx, { id, memberId: member.id });
     if (!item) throw new Refusal('not_found');
     const { when, mentions, ...rest } = item;
-    const today = dayInBulgaria(clock.now());
+    const now = clock.now();
     const { kind, settlements } = item.facts;
     const places = await tx.settlement.findMany({
       where: { id: { in: [...settlements] } },
@@ -112,7 +117,13 @@ export const openOwnItem = (
       places: places.map(placeOf),
       files: await ownFilesOf(tx, id, FILES_OF[kind].most),
       consents: await consentsTo(tx, id),
-      mentions: redactMentions(member, { contributor: member.id, when }, mentions, today),
+      givers: await giversFor(tx, member, { giver: item.giver, now }),
+      mentions: redactMentions(
+        member,
+        { contributor: member.id, when },
+        mentions,
+        dayInBulgaria(now),
+      ),
     };
   });
 
@@ -147,13 +158,14 @@ export const listOwnItems = (
 export const keepDraft = (
   member: Member,
   id: string,
-  { mentions, hidden, ...facts }: ItemDraft,
+  { mentions, hidden, giver, ...facts }: ItemDraft,
   { database, clock }: ArchiveTools,
 ): Promise<void> =>
   database.withViewer(member, async (tx) => {
     const now = clock.now();
     const today = dayInBulgaria(now);
     const wrong = [
+      ...((await mayName(tx, member, id, { giver, now })) ? [] : ['giver']),
       ...(facts.date && wrongOfDate(facts.date, today) ? ['date'] : []),
       ...((await areThere(tx, facts.settlements)) ? [] : ['settlements']),
       ...wrongMentions(mentions, today),
@@ -162,7 +174,7 @@ export const keepDraft = (
     // This also makes everybody else wait who changes the same item, until we have finished.
     const { count } = await tx.archiveItem.updateMany({
       where: { id, state: 'draft' },
-      data: { ...columnsOf(facts), changedAt: now },
+      data: { ...columnsOf(facts), ...(giver !== undefined && { giver }), changedAt: now },
     });
     if (count === 0) throw await whyNot(tx, { id });
     await keepSettlements(tx, member, id, facts.settlements);
@@ -193,6 +205,7 @@ export const sendItem = (
     });
     const wrong = [
       ...wrongOfItem(item.facts, dayInBulgaria(now)),
+      ...((await isStoodBehind(tx, item.giver)) ? [] : ['giver']),
       ...(areFilesOf(item.facts.kind, files) ? [] : ['files']),
       ...(showsPeopleOfToday(item.facts) &&
       files.every(({ hidden }) => hidden.length === 0) &&
@@ -226,9 +239,25 @@ const move = (
 const refusal = (parts: readonly string[]) =>
   new Refusal('bad_request', { fields: parts.map((part) => `body.${part}`) });
 
+/**
+ * Whether the contributor can say that this person has given them the item. What was said before stays possible, so that
+ * they can go on with the rest of the draft while they ask again.
+ */
+async function mayName(
+  tx: ViewerTransaction,
+  member: Member,
+  id: string,
+  { giver, now }: { readonly giver: string | null | undefined; readonly now: Date },
+): Promise<boolean> {
+  if (giver === undefined || giver === null) return true;
+  if ((await tx.archiveItem.count({ where: { id, giver } })) > 0) return true;
+  await holdGiver(tx, giver);
+  return hasGiven(tx, member, { giver, now });
+}
+
 /** Whether each of them is on the site and named once. One that has become a part of another is not there. */
 async function areThere(
-  tx: Pick<Parameters<Parameters<Database['withViewer']>[1]>[0], 'settlement'>,
+  tx: Pick<ViewerTransaction, 'settlement'>,
   settlements: readonly string[],
 ): Promise<boolean> {
   if (settlements.length > MOST_SETTLEMENTS) return false;

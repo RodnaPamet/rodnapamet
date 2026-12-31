@@ -114,6 +114,27 @@ it('writes down who agrees to be seen, by a tap or with a slip', async () => {
   await expect(says('tap', child)).rejects.toMatchObject({ code: 'forbidden' });
 });
 
+it('can be brought for somebody who has no account, once they agree', async () => {
+  const { params } = await begin();
+  const add = (member = boyan, id: string = randomUUID()) =>
+    member.ask(api.addGiver, { body: { id, way: 'spoken', textVersion: 1, language: 'bg' } });
+
+  const giver = randomUUID();
+  const { code } = await add(boyan, giver);
+  await boyan.ask(api.keepDraft, { params, body: { ...TOLD, giver } });
+  expect(await boyan.ask(api.openOwnItem, { params })).toMatchObject({
+    ...{ giver, givers: [{ id: giver, way: 'spoken', givenAt: expect.any(String) as string }] },
+  });
+  const { consents } = await boyan.ask(api.openSlip, { body: { code } });
+  expect(consents).toMatchObject([{ way: 'spoken' }]);
+
+  const wrong = { params, body: { ...TOLD, giver: randomUUID() } };
+  await expect(boyan.ask(api.keepDraft, wrong)).rejects.toMatchObject({
+    ...{ code: 'bad_request', details: { fields: ['body.giver'] } },
+  });
+  await expect(add(await join(ANA))).rejects.toMatchObject({ code: 'forbidden' });
+});
+
 it('can be begun only by those who have told us their age, and seen by nobody else', async () => {
   const { params } = await begin();
   const ana = await join(ANA);

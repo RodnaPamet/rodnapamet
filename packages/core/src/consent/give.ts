@@ -1,6 +1,6 @@
 import { Refusal, type NewConsent } from '@rodnapamet/contracts';
 import { emit, type SystemTransaction } from '@rodnapamet/db';
-import type { Member } from '@rodnapamet/domain';
+import type { Member, Purpose } from '@rodnapamet/domain';
 import { hold } from '../accounts/own-account.ts';
 import { hashSlipCode } from '../accounts/hash.ts';
 import { slipCodeFor } from '../accounts/tokens.ts';
@@ -75,8 +75,15 @@ export async function recordConsents(
   return codeOf(slip, linkSecret);
 }
 
-interface NewSlip extends Omit<Heard, 'slipId'> {
+interface NewSlip extends Omit<Heard, 'consents' | 'slipId'> {
   readonly id: string;
+  readonly consents: readonly {
+    readonly id: string;
+    readonly purpose: Purpose;
+    /** Nothing if it is about more than one thing. */
+    readonly thingId: string | null;
+    readonly textVersion: number;
+  }[];
   readonly codeHash: Uint8Array<ArrayBuffer>;
   readonly takenBy: string;
   readonly now: Date;

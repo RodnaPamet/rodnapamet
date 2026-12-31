@@ -302,7 +302,7 @@ const VERSIONS: PlaceVersions['versions'] = [
 /** An album of which nothing has been told yet. */
 const ITEM: OwnItemPage = {
   ...{ state: 'draft', changedAt: '2026-12-19T10:00:00.000Z', places: [], mentions: [], files: [] },
-  consents: [],
+  ...{ consents: [], giver: null, givers: [] },
   facts: {
     ...{ kind: 'album', title: null, description: null, dated: null, date: null },
     ...{ settlements: [], holder: null, institution: null, source: null, rights: null },

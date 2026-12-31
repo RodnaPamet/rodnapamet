@@ -14,7 +14,8 @@ const textVersion = z.number().int().min(1).max(1000);
 
 const standing = z.object({
   id,
-  purpose: z.enum(PURPOSES),
+  /** What somebody has given to a member to bring it here is "photo" as well: older apps know no other word. */
+  purpose: z.enum(PURPOSES).exclude(['lent']),
   /** Word for word what they have agreed to. */
   text: z.string(),
   language: language(),
@@ -129,6 +130,22 @@ export const agreeToPicture = defineContract({
   }),
   /** The code is for the slip of whoever has agreed. With it they can take their consent back. */
   response: z.object({ code: z.string().nullable() }),
+  status: 201,
+});
+
+export const addGiver = defineContract({
+  method: 'POST',
+  path: '/api/v1/archive/givers',
+  summary: 'Writes down that somebody gives you their photographs and documents for the archive',
+  body: z.object({
+    // You choose it, so that the same request sent twice is one consent. Your drafts name the giver by it.
+    id,
+    way: z.enum(CONSENT_WAYS).exclude(['tap']),
+    textVersion,
+    language: language(),
+  }),
+  /** For the slip of whoever has agreed. With it they can take their consent back. */
+  response: z.object({ code: z.string() }),
   status: 201,
 });
 

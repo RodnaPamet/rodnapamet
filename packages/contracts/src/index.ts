@@ -32,6 +32,7 @@ export {
 export { API } from './api.ts';
 export { createClient, type Client, type ClientOptions } from './client.ts';
 export {
+  addGiver,
   agreeToPicture,
   askForNews,
   findConsents,

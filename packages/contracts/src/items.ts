@@ -4,6 +4,7 @@ import {
   DECLARED,
   FILE_FAULTS,
   FILE_STATES,
+  GIVERS_AT_ONCE,
   HIDDEN_RADIUS,
   ITEM_KINDS,
   ITEM_STATES,
@@ -188,6 +189,17 @@ export const openOwnItem = defineContract({
       )
       .max(MOST_CONSENTS)
       .readonly(),
+    /** The consent of whoever has given it to you. Nothing if it is your own. */
+    giver: z.uuid().nullable(),
+    /** Whom you can name as its giver, the last one first. A giver who is not here has taken their consent back. */
+    givers: z
+      .array(
+        z.object({
+          ...{ id: z.uuid(), way: z.enum(CONSENT_WAYS), givenAt: z.iso.datetime() },
+        }),
+      )
+      .max(GIVERS_AT_ONCE + 1)
+      .readonly(),
   }),
 });
 
@@ -208,6 +220,8 @@ export const keepDraft = defineContract({
       .max(MOST_FILES)
       .readonly()
       .optional(),
+    /** Whoever has given it to you, by the number of their consent. If this is missing, it stays as it is. */
+    giver: z.uuid().nullable().optional(),
   }),
   response: z.object({}),
 });

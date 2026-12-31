@@ -15,9 +15,11 @@ const AS_ASKED = [
   'bg news 1 89d99f1175a10710',
   'bg recording 1 5ec243ca40926f13',
   'bg photo 1 b52e4f8fd69c9f21',
+  'bg lent 1 ab5aa05d7065cbda',
   'en news 1 5eecdb4ab69db26c',
   'en recording 1 a8a0fab5a206da91',
   'en photo 1 7ff731726fe0175e',
+  'en lent 1 dd2f2995db2533ee',
 ];
 
 const printOf = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 16);

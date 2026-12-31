@@ -52,6 +52,12 @@ export const MOST_DRAFTS = 100;
 /** What nobody has sent and nobody has touched for so long is given up. */
 export const DRAFT_DAYS = 365;
 
+/** For so long after somebody has given their photographs away the contributor can add more of them. */
+export const GIVER_DAYS = 90;
+
+/** From among so many of those who have agreed last the contributor chooses whose photograph it is. */
+export const GIVERS_AT_ONCE = 5;
+
 /** What somebody has told us about an item. Until it is sent anything may still be missing. */
 export interface ItemFacts {
   readonly kind: ItemKind;

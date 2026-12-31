@@ -226,6 +226,37 @@ describe('the contributor', () => {
     await expect(asMember(theirs, other.id)).rejects.toThrow('row-level security');
   });
 
+  it('names only a giver who has agreed to them, and none for what is removed', async () => {
+    const { db, member, id, asMember, asSystem, kept } = await world();
+    const other = newMember();
+    await PLANTERS['member']?.(db, other);
+    const consent = async (purpose: string, takenBy: string) => {
+      const given = randomUUID();
+      await db.admin.query(
+        `INSERT INTO consent (id, member_id, taken_by, purpose, thing_id, text_version, language, way, given_at)
+         VALUES ($1, $2, $3, $4, $5, 1, 'bg', 'spoken', now())`,
+        [given, newMember().id, takenBy, purpose, purpose === 'photo' ? id : null],
+      );
+      return given;
+    };
+    const names = (giver: string) =>
+      asMember(`UPDATE archive_item SET giver = '${giver}' WHERE id = '${id}'`);
+    const own = await consent('lent', member.id);
+    const others = [
+      await consent('lent', other.id),
+      await consent('photo', member.id),
+      randomUUID(),
+    ];
+
+    await names(own);
+    for (const giver of others)
+      await expect(names(giver)).rejects.toThrow('Nobody has given this to the member');
+    expect(await kept()).toMatchObject({ giver: own });
+
+    await asSystem(`UPDATE archive_item SET state = 'removed' WHERE id = '${id}'`);
+    expect(await kept()).toMatchObject({ giver: null });
+  });
+
   it('has decided the calendar of a date only if it is their date', async () => {
     const { member, id, asMember, asSystem, kept } = await world();
     const set = (what: string) => asMember(`UPDATE archive_item SET ${what} WHERE id = '${id}'`);
