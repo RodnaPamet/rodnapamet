@@ -1,8 +1,7 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { access, readFile } from 'node:fs/promises';
 import { expect, it, vi } from 'vitest';
-import { copyKey } from '../../src/archive/copies.ts';
-import { checkFile, finishFile, keyOf, removeFile } from '../../src/archive/index.ts';
+import { checkFile, finishFile, keptKey, keyOf, removeFile } from '../../src/archive/index.ts';
 import { TEST_FILE } from '../../src/scanner.ts';
 import { madeUpPhoto, testScanner } from '../../src/testing/index.ts';
 import { asStream, fileArchive } from './tools.ts';
@@ -24,7 +23,7 @@ async function arrived(really: Uint8Array = PHOTO, announced: Uint8Array = PHOTO
 const arrivedAs = (bytes: Uint8Array) => arrived(bytes, bytes);
 
 it('says that a file is ready if every byte is the one that was announced', async () => {
-  const { id, clock, tools, fileRow, stored } = await arrived();
+  const { id, clock, tools, fileRow } = await arrived();
   clock.advance(5000);
 
   await checkFile(id, { ...tools, signal });
@@ -32,7 +31,19 @@ it('says that a file is ready if every byte is the one that was announced', asyn
   expect(await fileRow(id)).toMatchObject({
     ...{ state: 'ready', fault: null, type: 'image/jpeg', checked_at: clock.now() },
   });
-  expect(await stored(keyOf(id))).toEqual(PHOTO);
+});
+
+it('brings it to the originals as it was sent, with a sum that anybody can check', async () => {
+  const { id, tools, files, fileRow, stored } = await arrived();
+
+  await checkFile(id, { ...tools, signal });
+
+  const original = await files.read(keptKey(id, 'original'));
+  expect(original?.type).toBe('image/jpeg');
+  expect(Buffer.from(original?.bytes ?? [])).toEqual(PHOTO);
+  const checksum = createHash('sha256').update(PHOTO).digest();
+  expect(await fileRow(id)).toMatchObject({ checksum });
+  expect(await stored(keyOf(id))).toBeUndefined();
 });
 
 it('refuses a file of the same length with another byte, and takes it out of the storage', async () => {
@@ -114,17 +125,17 @@ it('takes no file for harmless when the scanner is asleep', async () => {
 });
 
 it('makes the copies that the pages show, and writes down how large the picture is', async () => {
-  const { id, tools, files, fileRow, copies } = await arrived();
+  const { id, tools, files, fileRow, kept } = await arrived();
 
   await checkFile(id, { ...tools, signal });
 
-  expect(await copies(id)).toEqual(['medium', 'small']);
-  expect(await files.read(copyKey(id, 'small'))).toMatchObject({ type: 'image/webp' });
+  expect(await kept(id)).toEqual(['medium', 'original', 'small']);
+  expect(await files.read(keptKey(id, 'small'))).toMatchObject({ type: 'image/webp' });
   expect(await fileRow(id)).toMatchObject({ width: 900, height: 600, seconds: null, wave: null });
 });
 
 it('makes one copy of a recording, and writes down how long and how loud it is', async () => {
-  const { ana, announce, deliver, draft, tools, fileRow, copies } = await fileArchive();
+  const { ana, announce, deliver, draft, tools, fileRow, kept } = await fileArchive();
   const sound = Buffer.from('ID3\u0004 a made-up song');
   const { id } = await announce(await draft('audio'), sound, { type: 'audio/mpeg' });
   await deliver(id, sound, [1]);
@@ -132,26 +143,26 @@ it('makes one copy of a recording, and writes down how long and how loud it is',
 
   await checkFile(id, { ...tools, signal });
 
-  expect(await copies(id)).toEqual(['sound']);
+  expect(await kept(id)).toEqual(['original', 'sound']);
   expect(await fileRow(id)).toMatchObject({ width: null, seconds: 60, wave: Buffer.alloc(400) });
 });
 
 it.each(['broken', 'film', 'too_large'] as const)(
   'refuses as "%s" what nobody can convert, and keeps nothing of it',
   async (fault) => {
-    const { id, tools, fileRow, stored, copies } = await arrived();
+    const { id, tools, fileRow, stored, kept } = await arrived();
     const converters = { ...tools.converters, convert: () => Promise.resolve({ fault }) };
 
     await checkFile(id, { ...tools, signal, converters });
 
     expect(await fileRow(id)).toMatchObject({ state: 'refused', fault, width: null });
     expect(await stored(keyOf(id))).toBeUndefined();
-    expect(await copies(id)).toEqual([]);
+    expect(await kept(id)).toEqual([]);
   },
 );
 
-it('takes the copies away if somebody has taken out the file in the meantime', async () => {
-  const { ana, id, tools, copies } = await arrived();
+it('takes everything away if somebody has taken out the file in the meantime', async () => {
+  const { ana, id, tools, kept } = await arrived();
   const put: typeof tools.files.put = async (key, file) => {
     await tools.files.put(key, file);
     if (key.endsWith('small')) await removeFile(ana, id, tools);
@@ -159,10 +170,10 @@ it('takes the copies away if somebody has taken out the file in the meantime', a
 
   await checkFile(id, { ...tools, signal, files: { ...tools.files, put } });
 
-  expect(await copies(id)).toEqual([]);
+  expect(await kept(id)).toEqual([]);
 });
 
-it('is not content with copies that the storage did not take', async () => {
+it('is not content with a file that the storage did not take', async () => {
   const { id, tools, fileRow } = await arrived();
   const put = () => Promise.reject(new Error('The storage is full.'));
 

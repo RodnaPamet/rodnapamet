@@ -1,5 +1,6 @@
 import { MAP_FILES } from '../map-files.ts';
 import { MEDIA_URL } from '../media.ts';
+import { DOWNLOADS_URL } from '../downloads/address.ts';
 import { UPLOADS_URL } from '../uploads/address.ts';
 
 /** The tools of "pnpm dev" make scripts from text and write styles into the page. */
@@ -25,6 +26,9 @@ const policy = (rules: Record<string, string>) => ({
     .join('; '),
 });
 
+/** Where pictures and sound come from: from us, from the place of our own films, and from the storage. */
+const SHOWN = ["'self'", new URL(MEDIA_URL).origin, DOWNLOADS_URL].filter(Boolean).join(' ');
+
 /**
  * What a page may load and do. The scripts that stand in the page itself are named by a second
  * policy, which cache-handler.ts gives to each page. A browser obeys both, so this one leaves them
@@ -38,8 +42,8 @@ const PAGES = policy({
   'style-src-attr': "'unsafe-inline'",
   'font-src': "'self'",
   'connect-src': UPLOADS_URL ? `'self' ${UPLOADS_URL}` : "'self'",
-  'img-src': `'self' ${new URL(MEDIA_URL).origin}`,
-  'media-src': `'self' ${new URL(MEDIA_URL).origin}`,
+  'img-src': SHOWN,
+  'media-src': SHOWN,
   'base-uri': "'none'",
   'form-action': "'self'",
   'frame-ancestors': "'none'",

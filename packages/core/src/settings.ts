@@ -23,6 +23,7 @@ export const DEVELOPMENT = {
   FILES_ACCESS_KEY_ID: 'development',
   FILES_SECRET_ACCESS_KEY: 'devonly',
   UPLOADS: 'http://127.0.0.1:54330 development quarantine development devonly',
+  DOWNLOADS: 'http://127.0.0.1:54330 development development development devonly',
   SCANNER_URL: 'tcp://127.0.0.1:3310',
   SMTP_URL: 'smtp://127.0.0.1:1025',
   MAIL_FROM: 'RodnaPamet <letters@example.com>',
@@ -105,6 +106,20 @@ function appleKey(text: string): KeyObject | undefined {
   }
 }
 
+/** A bucket with its key. */
+const storage = words(5, 'is not like "address region bucket key-id secret"').transform(
+  (
+    [endpoint = '', region = '', bucket = '', accessKeyId = '', secretAccessKey = ''],
+    { issues },
+  ): S3Options => {
+    if (/^https?:$/u.test(URL.parse(endpoint)?.protocol ?? '')) {
+      return { endpoint, region, bucket, accessKeyId, secretAccessKey };
+    }
+    issues.push({ code: 'custom', message: 'does not begin with an address', input: '' });
+    return z.NEVER;
+  },
+);
+
 const optional = {
   /** Browsers do not agree on how other letters travel, so only the plain ones are allowed. */
   STAGING_PASSWORD: z
@@ -125,20 +140,9 @@ const optional = {
     })
     .optional(),
   /** Apart from the storage of what has been checked, with a key that opens nothing else. */
-  UPLOADS: words(5, 'is not like "address region bucket key-id secret"')
-    .transform(
-      (
-        [endpoint = '', region = '', bucket = '', accessKeyId = '', secretAccessKey = ''],
-        { issues },
-      ): S3Options => {
-        if (/^https?:$/u.test(URL.parse(endpoint)?.protocol ?? '')) {
-          return { endpoint, region, bucket, accessKeyId, secretAccessKey };
-        }
-        issues.push({ code: 'custom', message: 'does not begin with an address', input: '' });
-        return z.NEVER;
-      },
-    )
-    .optional(),
+  UPLOADS: storage.optional(),
+  /** The storage of what has been checked, with a key that can only read. */
+  DOWNLOADS: storage.optional(),
   SCANNER_URL: address('tcp:')
     .refine(({ port }) => port !== '', { error: 'does not end with the number of a port' })
     .optional(),
@@ -207,7 +211,7 @@ function problemOnServer(name: Name, value: string): string | undefined {
   // The scanner may well live on the same server, and hears nothing that others may not hear.
   if (name !== 'SCANNER_URL' && url && isThisComputer(url)) return 'leads to the server itself';
   if (name.endsWith('_DATABASE_URL') && !url?.password) return 'has no password';
-  const isAddress = name === 'FILES_URL' || name === 'SITE_URL' || name === 'UPLOADS';
+  const isAddress = ['FILES_URL', 'SITE_URL', 'UPLOADS', 'DOWNLOADS'].includes(name);
   if (isAddress && url?.protocol !== 'https:') {
     return 'is not encrypted';
   }
@@ -255,6 +259,8 @@ export interface SiteSettings {
   readonly stagingPassword: string | undefined;
   /** Where files arrive. Without it nobody can send any. */
   readonly uploads: S3Options | undefined;
+  /** Where the files are that pages show. Without it they show none. */
+  readonly downloads: S3Options | undefined;
 }
 
 /** What the site needs. It has no password for mail: the worker sends the letters. */
@@ -269,6 +275,7 @@ export function siteSettings(environment: Environment): SiteSettings {
     providers: { google: values.GOOGLE_SIGN_IN, apple: values.APPLE_SIGN_IN },
     stagingPassword: values.STAGING_PASSWORD,
     uploads: values.UPLOADS,
+    downloads: values.DOWNLOADS,
   };
 }
 

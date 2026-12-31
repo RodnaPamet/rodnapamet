@@ -233,7 +233,7 @@ describe('a program that opens files of strangers', () => {
     const said: Buffer[] = [];
     const end = await run({
       ...{ program: process.execPath, args: ['-e', script], folder: await newFolder() },
-      ...{ seconds: 20, signal, onOutput: (piece) => said.push(piece) },
+      ...{ file: '/dev/null', seconds: 20, signal, onOutput: (piece) => said.push(piece) },
       ...more,
     });
     return { end, said: Buffer.concat(said).toString() };
@@ -261,7 +261,7 @@ describe('a program that opens files of strangers', () => {
   });
 
   it('is locked in on a server: no network, and one folder', () => {
-    const task = { ...{ program: 'ffmpeg', args: ['-i', 'a b'] }, ...{ folder: '/w', seconds: 5 } };
+    const task = { program: 'ffmpeg', args: ['-i', 'a b'], file: '/f', folder: '/w', seconds: 5 };
     const command = commandOf(task, '/w/filter').join(' ');
     expect(command).toMatch(/^prlimit --data=\d+ --fsize=\d+ --core=0 --cpu=20 -- setpriv /u);
     expect(command).toContain('--no-new-privs --landlock-access fs ');

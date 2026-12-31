@@ -64,6 +64,6 @@ scanner` tells whether it is awake: it has to find the file with which everybody
 - It looks into at most 2 GB of what is packed inside a file, and for four minutes. What lies beyond that passes.
   What the pages of the site show are copies that we make ourselves, and nothing of what is packed inside a file
   comes along.
-- `ready` means that a file may stay and that its copies are there ([ADR 0039](0039-copies-for-the-pages.md)). The
-  way of the original out of the bucket of arrivals comes with the last part of 5.3.
+- `ready` means that a file may stay and that its copies are there ([ADR 0039](0039-copies-for-the-pages.md)). It has
+  left the bucket of arrivals by then ([ADR 0040](0040-originals-and-links.md)).
 - The contributor learns of a refused file when they look at their item. A letter comes with the notices (5.9).

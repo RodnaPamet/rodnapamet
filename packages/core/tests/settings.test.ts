@@ -33,7 +33,7 @@ const PROGRAMS: readonly [
       (name) =>
         ![
           ...['RATE_LIMIT_SECRET', 'SECOND_STEP_KEYS', 'STAGING_SMS_MAILBOX'],
-          ...['UPLOADS', 'SCANNER_URL'],
+          ...['UPLOADS', 'DOWNLOADS', 'SCANNER_URL'],
         ].includes(name),
     ),
   ],

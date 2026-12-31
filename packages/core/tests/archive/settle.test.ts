@@ -221,7 +221,7 @@ describe('killing the worker loses nothing', () => {
     ['a harmful file', 'draft', [null, 'harmful']],
   ])('at any call that it makes about an item with %s', async (_, state, faults) => {
     const all = await world({ isTrusted: true });
-    const { sent, tools, stateOf, fileRow, stored, copies, clock } = all;
+    const { sent, tools, stateOf, fileRow, stored, kept, clock } = all;
     let deaths = 0;
     let isAlive = false;
     for (let call = 1; !isAlive; call += 1)
@@ -253,11 +253,11 @@ describe('killing the worker loses nothing', () => {
           expect(await fileRow(id), name).toMatchObject({
             ...{ state: fault ? 'refused' : 'ready', fault },
           });
-          expect((await stored(keyOf(id))) !== undefined, name).toBe(!fault);
-          expect(await copies(id), name).toEqual(fault ? [] : ['medium', 'small']);
+          expect(await stored(keyOf(id)), name).toBeUndefined();
+          expect(await kept(id), name).toEqual(fault ? [] : ['medium', 'original', 'small']);
         }
       }
-    // Two files, their copies, and what is written down about them and about the item.
+    // Two files, what is kept of them, and what is written down about them and about the item.
     expect(deaths).toBeGreaterThan(20);
   });
 });

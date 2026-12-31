@@ -1,9 +1,11 @@
 import { Refusal, type AnnouncedFile } from '@rodnapamet/contracts';
 import * as archive from '@rodnapamet/core/archive';
 import { systemClock } from '@rodnapamet/core/clock';
+import type { Links } from '@rodnapamet/core/links';
+import { s3Links } from '@rodnapamet/core/links/s3';
 import type { Quarantine } from '@rodnapamet/core/quarantine';
 import { s3Quarantine } from '@rodnapamet/core/quarantine/s3';
-import type { Member } from '@rodnapamet/domain';
+import type { KeptName, Member, Viewer } from '@rodnapamet/domain';
 import { openedDatabase } from './database.ts';
 import { once } from './once.ts';
 import { settings } from './settings.ts';
@@ -29,6 +31,19 @@ export const askForAddresses = (member: Member, file: string, parts: readonly nu
 
 export const fileHasArrived = (member: Member, id: string) =>
   archive.finishFile(member, id, tools());
+
+const links = once((): Links => {
+  const { downloads } = settings();
+  if (!downloads) throw new Refusal('unavailable');
+  return s3Links(downloads);
+});
+
+export const wayTo = (viewer: Viewer, id: string, name: KeptName) =>
+  archive.linkTo(
+    viewer,
+    { id, name },
+    { database: openedDatabase(), clock: systemClock, links: links() },
+  );
 
 /** Works without the storage too. */
 export const removeFile = (member: Member, id: string) =>

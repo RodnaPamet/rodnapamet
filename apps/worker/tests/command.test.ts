@@ -291,7 +291,7 @@ describe('the program', { timeout: 20_000 }, () => {
     const ended = Promise.all([text(program.stdout), text(program.stderr), once(program, 'exit')]);
     return { program, ended };
   };
-  const onlyForTheSite = ['RATE_LIMIT_SECRET', 'SECOND_STEP_KEYS'];
+  const onlyForTheSite = ['RATE_LIMIT_SECRET', 'SECOND_STEP_KEYS', 'DOWNLOADS'];
   const onServer = Object.fromEntries(
     Object.entries(SERVER_SETTINGS).filter(([name]) => !onlyForTheSite.includes(name)),
   );

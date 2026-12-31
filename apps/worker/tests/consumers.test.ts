@@ -95,7 +95,7 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'note-ended-consent': async (db) => example(await endedConsent(db)),
   'check-file': async (db) => example((await arrivedFile(db)).id),
   'settle-item': async (db) => example(await sentItem(db)),
-  'remove-copies': () => Promise.resolve(example()),
+  'remove-file': () => Promise.resolve(example()),
   'ask-to-confirm-data-request': async (db) => example(await dataRequest(db)),
   'hand-over-data-request': async (db) => example(await dataRequest(db, CONFIRMED)),
   'acknowledge-data-request': async (db) => example(await dataRequest(db, CONFIRMED)),

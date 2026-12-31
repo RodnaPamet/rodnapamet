@@ -16,6 +16,7 @@ import { asSettings, testProviderKeys } from './providers.ts';
 export { passkeySite, readMade, readShown } from '../accounts/passkey-proof.ts';
 export { sealedApp, shownByApp } from './authenticator.ts';
 export { memoryQuarantine, type MemoryQuarantine } from './quarantine.ts';
+export { testLinks } from './links.ts';
 export { scannerServer, testScanner } from './scanner.ts';
 export { madeUpPhoto } from './photo.ts';
 export { testConverters } from './converters.ts';
@@ -132,6 +133,7 @@ export const SERVER_SETTINGS = {
   FILES_ACCESS_KEY_ID: 'AK-7731',
   FILES_SECRET_ACCESS_KEY: PASSWORD,
   UPLOADS: `https://files.invalid eu-central quarantine AK-7732 ${PASSWORD}`,
+  DOWNLOADS: `https://files.invalid eu-central files AK-7733 ${PASSWORD}`,
   SCANNER_URL: 'tcp://scanner.invalid:3310',
   SMTP_URL: `smtps://site%40mail.invalid:${PASSWORD}%2F@mail.invalid:4650`,
   MAIL_FROM: 'RodnaPamet <letters@site.invalid>',

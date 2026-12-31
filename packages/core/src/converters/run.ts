@@ -6,6 +6,8 @@ import { filterFor, isProcessor } from './filter.ts';
 export interface Task {
   readonly program: string;
   readonly args: readonly string[];
+  /** The file that it opens. It may lie anywhere, and stays as it is. */
+  readonly file: string;
   /** The only folder in which it may write. */
   readonly folder: string;
   /** How long it may take. */
@@ -80,7 +82,7 @@ async function locked(task: Task): Promise<readonly string[]> {
 
 /** The program with its lock in front of it. "filter": the file with what it may not ask the kernel for. */
 export function commandOf(
-  { program, args, folder, seconds }: Pick<Task, 'program' | 'args' | 'folder' | 'seconds'>,
+  { program, args, file, folder, seconds }: Omit<Task, 'signal' | 'onOutput'>,
   filter: string,
 ): readonly string[] {
   const may = (what: string, where: string) => [
@@ -93,6 +95,7 @@ export function commandOf(
     ...[`--cpu=${seconds * 4}`, '--'],
     ...['setpriv', '--no-new-privs', '--landlock-access', 'fs'],
     ...['/usr', '/etc', CODE].flatMap((where) => may('execute,read-file,read-dir', where)),
+    ...may('read-file', file),
     ...may('read-file,read-dir,write-file,truncate,make-reg,remove-file', folder),
     ...may('read-file,write-file', '/dev/null'),
     ...may('read-file', '/dev/urandom'),

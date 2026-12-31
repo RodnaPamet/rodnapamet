@@ -2,7 +2,7 @@
 export async function register() {
   // Next.js also compiles this file for servers without Node. The condition keeps our code out there.
   if (process.env['NEXT_RUNTIME'] === 'nodejs') {
-    const { checkUploads } = await import('./src/server/settings.ts');
-    checkUploads();
+    const { checkStorage } = await import('./src/server/settings.ts');
+    checkStorage();
   }
 }

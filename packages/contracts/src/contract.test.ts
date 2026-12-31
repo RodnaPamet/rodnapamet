@@ -30,6 +30,8 @@ it('does not compile when a form of another site leads nowhere, or anything else
   defineContract({ method: 'POST', path, summary, response, isFromElsewhere, status: 303 });
   // @ts-expect-error -- Our own pages decide themselves what comes next.
   defineContract({ method: 'POST', path, summary, response: nextPage, status: 303 });
+  // @ts-expect-error -- It does not say where the file is.
+  defineContract({ method: 'GET', path, summary, response, status: 307 });
   expect(path).toBeTruthy();
 });
 

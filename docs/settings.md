@@ -20,6 +20,7 @@ never belong in this repository. `packages/core/src/settings.ts` has the rules.
 | `FILES_ACCESS_KEY_ID`     |       | yes    | The key to it: which one                                                                                                                                                                                                                            |
 | `FILES_SECRET_ACCESS_KEY` |       | yes    | The key to it: the secret                                                                                                                                                                                                                           |
 | `UPLOADS`                 | maybe | maybe  | Where files of members arrive before they are checked: `<address> <region> <bucket> <key id> <secret>`, with a space between                                                                                                                        |
+| `DOWNLOADS`               | maybe |        | Where the files are that pages show, in the same words as `UPLOADS`. It is the bucket behind `FILES_BUCKET`, with a key that can only read                                                                                                          |
 | `SCANNER_URL`             |       | maybe  | The virus scanner that looks at those files, ClamAV: `tcp://<host>:<port>`. The worker needs it as soon as it has `UPLOADS`                                                                                                                         |
 | `SMTP_URL`                |       | yes    | The mail server: `smtps://<user>:<password>@<host>`, or `smtp://` if it encrypts only after a greeting. Nothing behind                                                                                                                              |
 | `MAIL_FROM`               |       | yes    | Whose name letters carry, such as `Родна Памет <letters@…>`                                                                                                                                                                                         |
@@ -46,6 +47,12 @@ strangers and nobody has looked at it yet. Browsers send straight to it, so the 
 `PUT` from `SITE_URL`). If the two addresses differ, the site does not start. Without the setting nobody can send
 files, and everything else works.
 
+`DOWNLOADS` leads visitors to pictures and recordings. The site has to be built with
+`NEXT_PUBLIC_DOWNLOADS_URL=<address>/<bucket>/`, or no page can show one, and if the two addresses differ, the site
+does not start. That address must not be a part of our own site: what lies there comes from strangers. Without the
+setting pages show no files, and everything else works. The bucket keeps what was deleted from `originals/` for 30
+days, and nothing longer than 35: [ADR 0040](adr/0040-originals-and-links.md).
+
 The scanner has to have the limits of `deploy/scanner/clamd.conf`, because ClamAV passes a file above its limits as
 if it were harmless. It encrypts nothing, so it belongs on the same server as the worker or in a network of our
 own. `node apps/worker/src/main.ts scanner` tells whether it is awake, and `… converters` whether the programs that
@@ -59,7 +66,8 @@ works, and refuses whoever wants to sign in that way.
 `NEXT_PUBLIC_MEDIA_URL` and `SITE_URL` are public and also become part of the pages when the site is built. The
 first says where films and photographs lie, and pages may load them from there only. The second is for search
 engines and for links that people share. Without them the pages use the addresses of today's site.
-`NEXT_PUBLIC_UPLOADS_URL` is the only other address to which pages may send anything; without it there is none.
+`NEXT_PUBLIC_UPLOADS_URL` is the only other address to which pages may send anything, and
+`NEXT_PUBLIC_DOWNLOADS_URL` the only other one from which they may show anything; without them there is none.
 
 The site can be built without any of these. The worker ends by itself after `SIGTERM`, once the work it has
 begun is done; give it 30 seconds.

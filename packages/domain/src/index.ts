@@ -60,9 +60,11 @@ export {
 export { HEAD_SIZE, lookInside, typeOfContent } from './archive/content.ts';
 export {
   copiesOf,
+  KEPT_NAMES,
   LONGEST_RECORDING,
   MOST_POINTS,
   type Extent,
+  type KeptName,
   type PictureCopy,
 } from './archive/copies.ts';
 export { WAVE_POINTS, waveOf, type Wave } from './archive/wave.ts';

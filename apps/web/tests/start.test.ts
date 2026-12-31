@@ -38,14 +38,15 @@ it.each([
   expect(await start({ ...onServer, [name]: '' })).toContain(`  ${name} is missing.\n`);
 });
 
-describe('the place where files arrive', () => {
-  const UPLOADS = 'https://files.invalid eu arriving id secret';
+describe.each(['UPLOADS', 'DOWNLOADS'])('the storage behind %s', (name) => {
+  const GIVEN = { [name]: 'https://files.invalid eu arriving id secret' };
   const PLACE = 'https://files.invalid/arriving/';
+  const built = (place: string) => ({ [`NEXT_PUBLIC_${name}_URL`]: place });
 
   it.each([
-    ['is the one that the pages were built with', { UPLOADS, NEXT_PUBLIC_UPLOADS_URL: PLACE }],
-    ['is known to the server alone', { UPLOADS }],
-    ['is known to the pages alone', { UPLOADS: undefined, NEXT_PUBLIC_UPLOADS_URL: PLACE }],
+    ['is the one that the pages were built with', { ...GIVEN, ...built(PLACE) }],
+    ['is known to the server alone', GIVEN],
+    ['is known to the pages alone', { [name]: undefined, ...built(PLACE) }],
   ])('may be one that %s', async (_, places) => {
     expect(await start({ ...onServer, ...places })).toBeUndefined();
   });
@@ -53,8 +54,8 @@ describe('the place where files arrive', () => {
   it.each(['https://files.invalid/', 'https://files.invalid/arriving', 'https://other.invalid/'])(
     'is not another one than the pages know, like %s',
     async (place) => {
-      expect(await start({ ...onServer, UPLOADS, NEXT_PUBLIC_UPLOADS_URL: place })).toContain(
-        '  UPLOADS is not the place in NEXT_PUBLIC_UPLOADS_URL.\n',
+      expect(await start({ ...onServer, ...GIVEN, ...built(place) })).toContain(
+        `  ${name} is not the place in NEXT_PUBLIC_${name}_URL.\n`,
       );
     },
   );

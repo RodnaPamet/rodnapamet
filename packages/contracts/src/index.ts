@@ -53,6 +53,7 @@ export { CONTACT_LIMITS, sendContactMessage, type ContactMessage } from './conta
 export {
   defineContract,
   nextPage,
+  wayToFile,
   type Answer,
   type Contract,
   type Input,
@@ -104,6 +105,7 @@ export {
   askForAddresses,
   fileHasArrived,
   removeFile,
+  showFile,
   type AnnouncedFile,
   type FileOnItsWay,
   type PartAddresses,

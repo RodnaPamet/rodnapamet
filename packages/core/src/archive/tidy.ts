@@ -81,7 +81,7 @@ async function tidyStorage({
     const rows = await rowsOf(files.map(({ key }) => key));
     for (const { key } of files) {
       const state = rows.get(idIn(key))?.state;
-      if (state === undefined || state === 'refused') await quarantine.remove(key);
+      if (state !== 'awaited' && state !== 'arrived') await quarantine.remove(key);
     }
   }
 }

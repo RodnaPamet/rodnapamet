@@ -2,11 +2,12 @@ import {
   FILE_FAULTS,
   FILE_STATES,
   FILE_TYPES,
+  KEPT_NAMES,
   LARGEST_FILE,
   MOST_PARTS_AT_ONCE,
 } from '@rodnapamet/domain';
 import { z } from 'zod';
-import { defineContract } from './contract.ts';
+import { defineContract, wayToFile } from './contract.ts';
 
 const largest = Math.max(...Object.values(LARGEST_FILE));
 
@@ -71,6 +72,19 @@ export const fileHasArrived = defineContract({
   summary: 'Tells that all parts of a file were sent, and hears whether they arrived',
   params: z.object({ id: z.uuid() }),
   response: onItsWay,
+});
+
+/**
+ * Leads whoever may see a file at this moment to where it lies, for a few minutes. A page names this address, and
+ * the browser follows it to the storage. Only the member who has sent a file gets the original.
+ */
+export const showFile = defineContract({
+  method: 'GET',
+  path: '/api/v1/archive/files/{id}/views/{name}',
+  summary: 'Leads to a picture or a recording, or to the original',
+  params: z.object({ id: z.uuid(), name: z.enum(KEPT_NAMES) }),
+  response: wayToFile,
+  status: 307,
 });
 
 export const removeFile = defineContract({

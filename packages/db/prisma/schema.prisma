@@ -1177,6 +1177,8 @@ model ArchiveFile {
   seconds     Int?
   /// How loud a recording is from its beginning to its end: see waveOf().
   wave        Bytes?
+  /// The ordinary SHA-256 of the file as it was sent. The other fingerprint is made of those of its parts.
+  checksum    Bytes?
   /// Under which number the storage waits for the parts.
   upload      String?
   begunAt     DateTime   @map("begun_at") @db.Timestamptz(3)

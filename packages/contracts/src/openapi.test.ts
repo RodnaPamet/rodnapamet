@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { API } from './api.ts';
+import { showFile } from './archive.ts';
 import { defineContract, nextPage } from './contract.ts';
 import { describeApi } from './openapi.ts';
 
@@ -85,6 +86,13 @@ describe('describeApi', () => {
         },
       },
     });
+  });
+
+  it('says that whoever asks for a file is led to it', () => {
+    const { paths } = describeApi([showFile]);
+    expect(Object.values(paths as object)).toMatchObject([
+      { get: { responses: { 307: { headers: { location: { required: true } } } } } },
+    ]);
   });
 
   it('refuses two contracts for one address', () => {

@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import * as api from '@rodnapamet/contracts';
-import { beginItem, checkFile, keyOf } from '@rodnapamet/core/archive';
+import { beginItem, checkFile, keptKey } from '@rodnapamet/core/archive';
 import {
   memoryFiles,
   memoryQuarantine,
@@ -98,19 +98,17 @@ const put: Put = async (address, bytes, { onSent }) => {
 /** What has arrived, byte for byte, after the worker has looked at it. */
 async function arrived(sent: Sent) {
   if (sent.outcome !== 'arrived') return expect.fail(sent.outcome);
-  const [database, { signal }] = [theDatabase(), new AbortController()];
+  const [database, files, { signal }] = [theDatabase(), memoryFiles(), new AbortController()];
   await checkFile(sent.id, {
-    ...{ database, clock, quarantine, signal, files: memoryFiles() },
+    ...{ database, clock, quarantine, signal, files },
     ...{ scanner: testScanner, converters: testConverters },
   });
   const { rows } = await database.admin.query<{ state: string }>(
     'SELECT state FROM archive_file WHERE id = $1',
     [sent.id],
   );
-  const pieces: Uint8Array[] = [];
-  for await (const piece of (await quarantine.read(keyOf(sent.id))) ?? []) pieces.push(piece);
-  await quarantine.remove(keyOf(sent.id));
-  return { state: rows[0]?.state, bytes: Buffer.concat(pieces) };
+  const original = await files.read(keptKey(sent.id, 'original'));
+  return { state: rows[0]?.state, bytes: Buffer.from(original?.bytes ?? []) };
 }
 
 async function expectSame(sent: Sent, bytes: Uint8Array) {

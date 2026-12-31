@@ -42,7 +42,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 4H   | Hardening               | #70             |
 | 5.1  | Items, rights, people   | #71, #72        |
 | 5.2  | Uploads                 | #73, #74        |
-| 5.3  | Checking files (part)   | #80, #81        |
+| 5.3  | Checking files          | #80 to #82      |
 
 What the steps marked "part" still need:
 
@@ -60,9 +60,9 @@ What the steps marked "part" still need:
   [4H.md](../hardening/4H.md).
 - 5.2: a real browser that sends a file, which comes with the first page that does it (5.4). On staging two
   questions for the storage at Google: [ADR 0037](../adr/0037-how-files-are-sent.md#consequences).
-- 5.3: the way of the originals into a storage of their own, and the links to files, which are the next pull
-  request. On a server the virus scanner needs 3 GB of memory and new signatures every day:
-  [ADR 0038](../adr/0038-what-happens-to-a-sent-file.md#consequences).
+- 5.3: on a server the virus scanner needs 3 GB of memory and new signatures every day
+  ([ADR 0038](../adr/0038-what-happens-to-a-sent-file.md#consequences)), and the bucket of what stays needs the rule
+  that ends deleted originals after 30 days ([ADR 0040](../adr/0040-originals-and-links.md#consequences)).
 - 4.5: the box in the app. It comes with the app itself (phase 7) and asks the same endpoint.
 - 4.2: districts of former times (околия, окръг), which only the register of the statistics institute has; its
   terms allow no list made from it. A record keeps a place as somebody wrote it from 5.1 on. Places in Приднестровие and Таврия, the rest of Albania, and the villages taken from the
