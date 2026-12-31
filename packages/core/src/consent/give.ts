@@ -66,30 +66,56 @@ export async function recordConsents(
     ({ purpose, textVersion }) => textOf(purpose, language, textVersion) !== undefined,
   );
   if (!known) throw wrongText();
-  const codeHash = Buffer.from(await hashSlipCode(slipCodeFor(linkSecret, slipId)));
-  const slip = await database.withSystem('Write down what somebody agrees to', async (tx) => {
-    const now = clock.now();
-    const { count } = await tx.consentSlip.createMany({
-      data: { id: slipId, createdAt: now, codeHash, language, phone },
-      skipDuplicates: true,
-    });
-    if (count === 0) return slipOf(tx, slipId, takenBy);
-    const given = { slipId, language, way, takenBy, givenAt: now };
-    const written = await tx.consent.createMany({
-      data: consents.map((consent) => ({ ...given, ...consent })),
-      skipDuplicates: true,
-    });
-    if (written.count < consents.length) throw new Refusal('conflict');
-    if (phone !== null) await emit(tx, { name: 'consent_slip.made', about: slipId });
-    return { id: slipId, codeHash };
-  });
+  const codeHash = await hashFor(slipId, linkSecret);
+  const slip = await database.withSystem('Write down what somebody agrees to', (tx) =>
+    writeSlip(tx, {
+      ...{ id: slipId, codeHash, language, way, phone, takenBy, consents, now: clock.now() },
+    }),
+  );
   return codeOf(slip, linkSecret);
 }
 
-/** The slip that the same member has made before. Its code is for nobody else. */
-async function slipOf(tx: SystemTransaction, id: string, takenBy: string) {
+interface NewSlip extends Omit<Heard, 'slipId'> {
+  readonly id: string;
+  readonly codeHash: Uint8Array<ArrayBuffer>;
+  readonly takenBy: string;
+  readonly now: Date;
+}
+
+/** What we keep of the code that a slip will have. It takes a while, so it comes before the database is asked. */
+export const hashFor = async (slipId: string, linkSecret: string): Promise<Buffer<ArrayBuffer>> =>
+  Buffer.from(await hashSlipCode(slipCodeFor(linkSecret, slipId)));
+
+/** A slip with all that somebody agrees to. Answers with the one that is there if the same request has come before. */
+export async function writeSlip(
+  tx: SystemTransaction,
+  { id, codeHash, language, way, phone, takenBy, consents, now }: NewSlip,
+): Promise<{ readonly id: string; readonly codeHash: Uint8Array }> {
+  const { count } = await tx.consentSlip.createMany({
+    data: { id, createdAt: now, codeHash, language, phone },
+    skipDuplicates: true,
+  });
+  if (count === 0) return slipOf(tx, { id, takenBy, consents });
+  const given = { slipId: id, language, way, takenBy, givenAt: now };
+  const written = await tx.consent.createMany({
+    data: consents.map((consent) => ({ ...given, ...consent })),
+    skipDuplicates: true,
+  });
+  if (written.count < consents.length) throw new Refusal('conflict');
+  if (phone !== null) await emit(tx, { name: 'consent_slip.made', about: id });
+  return { id, codeHash };
+}
+
+/** The slip that the same member has made before for the same. Its code is for nobody else. */
+async function slipOf(
+  tx: SystemTransaction,
+  { id, takenBy, consents }: Pick<NewSlip, 'consents' | 'id' | 'takenBy'>,
+) {
+  const same = consents.map(({ purpose, thingId }) => ({
+    consents: { some: { takenBy, purpose, thingId } },
+  }));
   const slip = await tx.consentSlip.findUnique({
-    where: { id, consents: { some: { takenBy } } },
+    where: { id, AND: same },
     select: { id: true, codeHash: true },
   });
   if (!slip) throw new Refusal('conflict');

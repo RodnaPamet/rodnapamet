@@ -1,4 +1,4 @@
-import { PURPOSES } from '@rodnapamet/domain';
+import { CONSENT_WAYS, PURPOSES } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
 import { emailAddress, language, letterToken, mobileNumber, reason, slipCode } from './fields.ts';
@@ -18,8 +18,7 @@ const standing = z.object({
   /** Word for word what they have agreed to. */
   text: z.string(),
   language: language(),
-  /** By a tap on a page or in the app, aloud in a recording, or on paper. */
-  way: z.enum(['tap', 'spoken', 'signed']),
+  way: z.enum(CONSENT_WAYS),
   givenAt: z.iso.datetime(),
 });
 
@@ -113,6 +112,24 @@ export const takeBackForCaller = defineContract({
   summary: 'Takes a consent back for somebody who has called, for our team',
   params: z.object({ id }),
   response: z.object({}),
+});
+
+export const agreeToPicture = defineContract({
+  method: 'POST',
+  path: '/api/v1/archive/items/{id}/consents',
+  summary: 'Writes down that somebody agrees to be seen in a photograph that you are bringing',
+  params: z.object({ id }),
+  body: z.object({
+    // You choose it, so that the same request sent twice is one consent.
+    id,
+    /** "tap" is your own consent. Otherwise somebody has said it to you or has signed it. */
+    way: z.enum(CONSENT_WAYS),
+    textVersion,
+    language: language(),
+  }),
+  /** The code is for the slip of whoever has agreed. With it they can take their consent back. */
+  response: z.object({ code: z.string().nullable() }),
+  status: 201,
 });
 
 export type StandingConsent = z.output<typeof standing>;

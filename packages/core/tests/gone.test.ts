@@ -80,16 +80,19 @@ describe('after an older copy of the database has come back', () => {
     expect(await forgetAgain(tools)).toEqual({ consents: 0, members: 0 });
   });
 
-  it('a consent ends again as it had ended, and its member stays', async () => {
+  it.each([
+    { way: 'telephone', takenBy: randomUUID() },
+    { way: 'gone', takenBy: undefined },
+  ] as const)('a consent ends again as it had ended ($way), and its member stays', async (how) => {
     const { endsConsent, restore, tools, database, clock, howItEnded } = await ana();
-    const [at, takenBy] = [clock.now(), randomUUID()];
-    await endsConsent({ at, way: 'telephone', takenBy });
+    const at = clock.now();
+    await endsConsent(how.way === 'gone' ? { at, way: how.way } : { at, ...how });
     clock.advance(HOUR);
     await restore();
 
     expect(await forgetAgain(tools)).toEqual({ consents: 1, members: 0 });
 
-    expect(await howItEnded()).toEqual([{ at, way: 'telephone', taken_by: takenBy }]);
+    expect(await howItEnded()).toEqual([{ at, way: how.way, taken_by: how.takenBy ?? null }]);
     expect(await count(database, 'news_reader')).toBe(0);
     expect(await count(database, 'member')).toBe(1);
   });

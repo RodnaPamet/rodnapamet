@@ -1,10 +1,11 @@
 import type { ConsentsWish, StandingConsent } from '@rodnapamet/contracts';
-import { takeBackConsent, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
+import type { SignedIn, SystemTransaction } from '@rodnapamet/db';
 import { may } from '@rodnapamet/domain';
 import { writeDown } from '../audit.ts';
 import { whom } from '../console/find.ts';
 import { mustBeAllowed } from '../policies/allowed.ts';
 import type { StaffTools } from '../staff.ts';
+import { endConsent } from './end.ts';
 import { standing, type Whose } from './standing.ts';
 import { hashOf, mustExist, ofMember } from './take-back.ts';
 
@@ -69,7 +70,7 @@ export const takeBackByTelephone = (
     const at = clock.now();
     await mustBeAllowed(tx, staff, at, (who) => may(who, 'see_consent', null));
     const { memberId } = await mustExist(tx, { id: consentId });
-    const ended = await takeBackConsent(tx, {
+    const ended = await endConsent(tx, {
       consentId,
       at,
       way: 'telephone',

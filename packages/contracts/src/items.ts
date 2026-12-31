@@ -1,5 +1,6 @@
 import {
   CALENDARS,
+  CONSENT_WAYS,
   DECLARED,
   FILE_FAULTS,
   FILE_STATES,
@@ -13,6 +14,7 @@ import {
   LONGEST_NOTE,
   MENTION_ROLES,
   MENTIONED_NAME,
+  MOST_CONSENTS,
   MOST_FILES,
   MOST_HIDDEN,
   MOST_MENTIONS,
@@ -21,6 +23,7 @@ import {
   POSITIONS,
   RIGHTS,
   TITLE_LENGTH,
+  WORTHS,
 } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
@@ -174,6 +177,17 @@ export const openOwnItem = defineContract({
       .readonly(),
     mentions: z.array(mention).max(MOST_MENTIONS).readonly(),
     files: z.array(file).max(MOST_FILES).readonly(),
+    /** Who has agreed to be seen in the photograph, the first one first. Their names are not here. */
+    consents: z
+      .array(
+        z.object({
+          ...{ id: z.uuid(), way: z.enum(CONSENT_WAYS), givenAt: z.iso.datetime() },
+          /** Only one that stands counts. If it is overtaken, everybody has to be asked again. */
+          worth: z.enum(WORTHS),
+        }),
+      )
+      .max(MOST_CONSENTS)
+      .readonly(),
   }),
 });
 

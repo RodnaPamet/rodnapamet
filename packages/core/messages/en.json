@@ -412,7 +412,8 @@
             "account": "from the profile",
             "code": "with a code",
             "telephone": "by phone",
-            "leaving": "by deleting the profile"
+            "leaving": "by deleting the profile",
+            "gone": "by deleting the photograph"
           }
         }
       },

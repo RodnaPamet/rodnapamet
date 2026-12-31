@@ -8,8 +8,8 @@ import {
   MOST_DRAFTS,
   MOST_MENTIONS,
   MOST_SETTLEMENTS,
-  needsHiding,
   redactMentions,
+  showsPeopleOfToday,
   wrongOfDate,
   wrongOfItem,
   wrongOfYears,
@@ -22,6 +22,7 @@ import {
 } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
 import { firstOf, PLACE, placeOf } from '../corrections/page.ts';
+import { consentsTo, type PictureConsent } from './agreed.ts';
 import {
   columnsOf,
   columnsOfPosition,
@@ -60,6 +61,8 @@ export interface OwnItem extends Omit<ItemContent, 'mentions' | 'when'> {
   /** The settlements of the facts, with what people call them. */
   readonly places: readonly PlaceOfPage[];
   readonly files: readonly OwnFile[];
+  /** Who has agreed to be seen, if it is a photograph. */
+  readonly consents: readonly PictureConsent[];
 }
 
 /** One line of the list of a member's items. */
@@ -108,6 +111,7 @@ export const openOwnItem = (
       ...rest,
       places: places.map(placeOf),
       files: await ownFilesOf(tx, id, FILES_OF[kind].most),
+      consents: await consentsTo(tx, id),
       mentions: redactMentions(member, { contributor: member.id, when }, mentions, today),
     };
   });
@@ -160,7 +164,7 @@ export const keepDraft = (
       where: { id, state: 'draft' },
       data: { ...columnsOf(facts), changedAt: now },
     });
-    if (count === 0) throw await whyNot(tx, id);
+    if (count === 0) throw await whyNot(tx, { id });
     await keepSettlements(tx, member, id, facts.settlements);
     await keepMentions(tx, member, id, mentions);
     const most = FILES_OF[facts.kind].most;
@@ -181,7 +185,7 @@ export const sendItem = (
       data: { changedAt: now },
     });
     const item = count === 0 ? undefined : await contentOf(tx, { id });
-    if (!item) throw await whyNot(tx, id);
+    if (!item) throw await whyNot(tx, { id });
     const files = await tx.archiveFile.findMany({
       where: { itemId: id },
       select: { ...{ id: true, type: true, size: true, state: true }, hidden: true, veiled: true },
@@ -190,7 +194,9 @@ export const sendItem = (
     const wrong = [
       ...wrongOfItem(item.facts, dayInBulgaria(now)),
       ...(areFilesOf(item.facts.kind, files) ? [] : ['files']),
-      ...(needsHiding(item.facts) && files.every(({ hidden }) => hidden.length === 0)
+      ...(showsPeopleOfToday(item.facts) &&
+      files.every(({ hidden }) => hidden.length === 0) &&
+      !(await consentsTo(tx, id)).some(({ worth }) => worth === 'stands')
         ? ['hidden']
         : []),
     ];

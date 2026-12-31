@@ -69,11 +69,11 @@ export async function archive() {
     await database.admin.query(
       `INSERT INTO archive_file (id, item_id, member_id, position, type, size, fingerprint, state,
          begun_at, touched_at, arrived_at, checked_at, fault)
-       SELECT $1, id, member_id, $7, 'image/jpeg', 1000, sha256(uuid_send($1)), $3, now(), now(),
-         CASE WHEN $4 THEN now() END, CASE WHEN $5 THEN now() END,
+       SELECT $1, id, member_id, $7, 'image/jpeg', 1000, sha256(uuid_send($1)), $3, $8::timestamptz, $8::timestamptz,
+         CASE WHEN $4 THEN $8::timestamptz END, CASE WHEN $5 THEN $8::timestamptz END,
          CASE WHEN $6 THEN 'incomplete'::file_fault END
        FROM archive_item WHERE id = $2`,
-      [id, item, state, state !== 'awaited', isChecked, state === 'refused', position],
+      [id, item, state, state !== 'awaited', isChecked, state === 'refused', position, clock.now()],
     );
     return id;
   };

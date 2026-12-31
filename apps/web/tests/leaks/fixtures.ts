@@ -1,6 +1,7 @@
 import {
   addAuthenticator,
   addPasskey,
+  agreeToPicture,
   announceFile,
   answerDataRequest,
   applyForStewardship,
@@ -175,6 +176,7 @@ const NEWS = {
   textVersion: textToAsk('news', 'bg').version,
   language: 'bg',
 } as const;
+const PICTURE = { textVersion: textToAsk('photo', 'bg').version, language: 'bg' } as const;
 const newId = () => randomUUID();
 
 const NO_OPEN_RECOVERY = ['DELETE FROM account_recovery WHERE member_id = $1'];
@@ -298,6 +300,10 @@ export const FIXTURES: readonly Fixture[] = [
   })),
   target(sendItem, { does: 'owner', given: [UNFINISHED] }, (about) => ({
     params: { id: row(about, 'archive_item') },
+  })),
+  target(agreeToPicture, { does: 'owner', given: [UNFINISHED] }, (about) => ({
+    params: { id: row(about, 'archive_item') },
+    body: { id: newId(), way: 'spoken', ...PICTURE },
   })),
   target(takeItemBack, { does: 'owner' }, (about) => ({
     params: { id: row(about, 'archive_item') },

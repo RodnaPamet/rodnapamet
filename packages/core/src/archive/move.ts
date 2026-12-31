@@ -1,6 +1,12 @@
 import { Refusal } from '@rodnapamet/contracts';
 import type { ViewerTransaction } from '@rodnapamet/db';
-import { canMove, ITEM_STATES, type ItemState, type Mover } from '@rodnapamet/domain';
+import {
+  canMove,
+  ITEM_STATES,
+  type ItemKind,
+  type ItemState,
+  type Mover,
+} from '@rodnapamet/domain';
 
 /** The tables of an item. Members, our programs and our team reach them with rights of their own. */
 export type ItemTables = Pick<
@@ -27,7 +33,7 @@ export async function moveItem(
     where: { id, state: { in: ITEM_STATES.filter((from) => canMove(mover, from, to)) } },
     data: { state: to, changedAt: now, ...(to === 'uploaded' && { sentAt: now }) },
   });
-  if (count === 0) throw await whyNot(tx, id);
+  if (count === 0) throw await whyNot(tx, { id });
   if (to === 'removed') {
     await tx.personMention.deleteMany({ where: { itemId: id } });
     await tx.itemSettlement.deleteMany({ where: { itemId: id } });
@@ -37,7 +43,10 @@ export async function moveItem(
 }
 
 /** Whoever asks for an item of somebody else hears the same as for one that has never been there. */
-export async function whyNot(tx: ItemTables, id: string): Promise<Refusal> {
-  const there = await tx.archiveItem.count({ where: { id, state: { not: 'removed' } } });
+export async function whyNot(
+  tx: ItemTables,
+  which: { readonly id: string; readonly memberId?: string; readonly kind?: { in: ItemKind[] } },
+): Promise<Refusal> {
+  const there = await tx.archiveItem.count({ where: { ...which, state: { not: 'removed' } } });
   return new Refusal(there === 0 ? 'not_found' : 'conflict');
 }
