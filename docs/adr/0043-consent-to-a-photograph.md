@@ -50,7 +50,8 @@ happens when somebody changes their mind.
 
 ## What follows
 
-- The telephone number for taking a consent back stands on the slip. It has to exist before the first real one.
+- The slip names the page and our address for letters. A telephone number for taking a consent back joins them, and it
+  has to exist before the first real consent.
 - A lawyer reads the text and the rule about the consent aloud before the first member brings a photograph.
 - The contributor is told when a photograph has been hidden. The messages come with step 5.9.
 - Interviews follow the same way in step 5.6. They have a text of their own, and a consent can arrive there before

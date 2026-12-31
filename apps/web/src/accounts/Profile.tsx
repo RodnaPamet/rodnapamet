@@ -3,6 +3,7 @@
 import type { OwnProfile, ProfileOutcome } from '@rodnapamet/contracts';
 import { Alert } from '@rodnapamet/ui';
 import { useState, type ComponentProps, type ReactNode } from 'react';
+import { takeFocus } from '../forms/focus.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { isOfTeam } from '../team/OnlyTeam.tsx';
 import { AboutForm, type AboutTexts } from './AboutForm.tsx';
@@ -12,8 +13,6 @@ import { withDay } from './day.ts';
 import { NotThere, useOwn, type MissingText } from './own.tsx';
 import { rememberSignedIn } from './signed-in.ts';
 import { Suspended, type SuspensionText } from './Suspended.tsx';
-
-const focus = (place: HTMLElement | null) => place?.focus();
 
 /** What members have told us about themselves, and where their profile is open. */
 export function Profile({
@@ -55,7 +54,7 @@ export function Profile({
   // Whoever comes from the old site gets two weeks to put a wrong date right.
   if (told?.outcome === 'too_young') {
     return (
-      <div tabIndex={-1} ref={focus}>
+      <div tabIndex={-1} ref={takeFocus}>
         <Alert>{told.leavesAt ? texts.tooYoungToStay : texts.tooYoung}</Alert>
       </div>
     );

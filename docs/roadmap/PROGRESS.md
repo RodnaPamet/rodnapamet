@@ -43,7 +43,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.1  | Items, rights, people   | #71, #72        |
 | 5.2  | Uploads                 | #73, #74        |
 | 5.3  | Checking files          | #80 to #82      |
-| 5.4  | Bringing photographs    | #83-#88, part   |
+| 5.4  | Bringing photographs    | #83-#89, part   |
 
 What the steps marked "part" still need:
 
@@ -117,8 +117,11 @@ What later steps must not forget:
   ([consent-by-telephone.md](../procedures/consent-by-telephone.md)).
 - 5.7: lists for our team about people in trees and in the archive go through `redact()` too. What it opens
   beyond that needs a reason, as an account does ([ADR 0021](../adr/0021-the-record.md)).
-- 5.4, 5.6 and 7.3: the form for a photo or an interview shows or prints the slip of whoever agrees, and
-  "Лични данни" then says what we keep about people without an account.
+- 5.6 and 7.3: the form for an interview shows or prints the slip of whoever agrees, as the one for a photograph
+  does. "Лични данни" says what we keep about people without an account before the first of them.
+- 5.8: what somebody has agreed to, in their profile and behind the code of a slip, leads to the photograph. Today
+  it says only that there is one.
+- As soon as Ivaylo has named the number to call, the printed slip shows it too.
 - 8.1: the owner that the leak crawler asks about gets a family from `syntheticTree()`, and it also measures
   how long an answer about a hidden person takes.
 - Every new address of the API needs a fixture in `apps/web/tests/leaks/fixtures.ts`, or `pnpm test:leaks`

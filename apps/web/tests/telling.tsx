@@ -21,6 +21,7 @@ export const TOLD: OwnItemPage['facts'] = {
 export const DRAFT = {
   ...{ state: 'draft', changedAt: '2026-12-20T10:00:00.000Z', facts: EMPTY, places: [] },
   mentions: [],
+  consents: [],
   files: [
     {
       id: FILE,
@@ -56,4 +57,4 @@ export const next = async (heading: string) => {
   press('Напред');
   await screen.findByRole('heading', { name: heading });
 };
-export const choose = (name: string) => userEvent.click(screen.getByLabelText(name));
+export const choose = (name: string | RegExp) => userEvent.click(screen.getByLabelText(name));

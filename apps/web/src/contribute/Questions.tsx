@@ -10,7 +10,7 @@ import { Leaf, type LeafTexts } from './Leaf.tsx';
 import { Picture } from './Picture.tsx';
 import { middle, waysOf } from './placed.ts';
 import { spotOf, type Spot } from './spot.ts';
-import { Living, type LivingTexts } from './questions/Living.tsx';
+import { Living, type Consents, type LivingTexts } from './questions/Living.tsx';
 import { Placing } from './questions/Placing.tsx';
 import { Rights, type RightsTexts } from './questions/Rights.tsx';
 import { Send, type Answered, type SendTexts } from './questions/Send.tsx';
@@ -60,6 +60,7 @@ export function Questions({
   paths,
   texts,
   words,
+  agreed,
   language,
   onChanged,
 }: {
@@ -70,12 +71,14 @@ export function Questions({
   readonly paths: Readonly<Record<'keep' | 'send' | 'removeFile' | 'search', string>>;
   readonly texts: QuestionTexts;
   readonly words: ComponentProps<typeof Where>['words'];
+  readonly agreed: Consents;
   readonly language: Locale;
   /** The item is not what this page has read any more. */
   readonly onChanged: () => void;
 }) {
   const [draft, setDraft] = useState<DraftWish>(() => draftOf(item));
   const [places, setPlaces] = useState<ComponentProps<typeof Where>['places']>(item.places);
+  const [consents, setConsents] = useState(item.consents);
   /** Whoever comes back to an answered draft begins at its end. */
   const [step, setStep] = useState(item.facts.title === null ? 0 : QUESTIONS.length);
 
@@ -178,7 +181,10 @@ export function Questions({
     if (name === 'living') {
       return (
         <Living
-          {...{ ...question, ...hiding.asked, texts: texts.living }}
+          {...{ ...question, ...hiding.asked, ...agreed, texts: texts.living, consents, language }}
+          onConsent={(consent) => {
+            setConsents([...consents, consent]);
+          }}
           onAnswer={(showsLiving) => {
             setDraft({ ...draft, showsLiving });
             hiding.onLeave();

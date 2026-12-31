@@ -15,14 +15,12 @@
 }
 
 .marks {
-  pointer-events: none;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   fill: var(--rp-colour-white);
   stroke: var(--rp-colour-white);
-  stroke-width: 2;
 }
 
 .mark {
@@ -31,15 +29,11 @@
 
 .veil {
   fill: var(--rp-colour-ink);
-  fill-opacity: 0.6;
 }
 
-.veil[data-open] {
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.veil[data-chosen] {
-  fill-opacity: 0.3;
-  stroke-width: 4;
+/* On paper there is nothing but the slip. */
+@media print {
+  :has(.slip) > :not(:has(.slip), .slip) {
+    display: none;
+  }
 }

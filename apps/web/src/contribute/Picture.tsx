@@ -42,7 +42,7 @@ export function Picture({
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- Our copies have the right size already, and only the browser of the member may ask for them. */}
       <img className={css['photo']} src={src} alt={alt} />
-      <svg className={css['marks']} aria-hidden="true">
+      <svg className={css['marks']} strokeWidth="2" pointerEvents="none" aria-hidden="true">
         {veils.map(({ x, y, radius }, place) => (
           // In it the longer side of the picture is as long as all positions, which is how a radius is measured.
           <svg
@@ -53,8 +53,10 @@ export function Picture({
           >
             <circle
               className={css['veil']}
-              data-chosen={place === chosen ? 'yes' : undefined}
-              data-open={onVeil && 'yes'}
+              {...(place === chosen
+                ? { fillOpacity: '0.3', strokeWidth: '4' }
+                : { fillOpacity: '0.6' })}
+              {...(onVeil && { cursor: 'pointer', pointerEvents: 'auto' })}
               r={radius}
               vectorEffect="non-scaling-stroke"
               onClick={(event) => {

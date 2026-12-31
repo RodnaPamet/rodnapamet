@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { ask, type Refused } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
+import { takeFocus } from '../forms/focus.ts';
 import { useFirstMistake, useSameId, useWorks } from '../forms/hooks.ts';
 import { SecondStep, type SecondStepProps } from './SecondStep.tsx';
 import { rememberSignedIn } from './signed-in.ts';
@@ -17,8 +18,6 @@ type Field = (typeof FIELDS)[number];
 /** What our server may ask about an old number: whose profile it opens, and then the name in it. */
 const QUESTIONS = ['isMine', 'name'] as const;
 type Question = (typeof QUESTIONS)[number];
-
-const takeFocus = (field: HTMLInputElement | null) => field?.focus();
 
 /** Where a code can go. */
 type Kind = 'email' | 'phone';
