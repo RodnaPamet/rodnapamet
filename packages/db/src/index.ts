@@ -21,6 +21,12 @@ export { eraseMember, holdMember, type Contact, type HeldMember } from './member
 export type { Count, Earlier, RequestLedger } from './requests.ts';
 export { DATA_HANDLING, type CopiedAs, type DataHandling } from './personal-data.ts';
 export { findPlaces, type AreaOfPlace, type Found, type FoundPlace } from './place-search.ts';
-export { standingNow, type Recognised, type Sessions, type SignedIn } from './sessions.ts';
+export {
+  standingNow,
+  standingOfMember,
+  type Recognised,
+  type Sessions,
+  type SignedIn,
+} from './sessions.ts';
 export { stewardsOf } from './stewards.ts';
-export { holdStorage } from './storage.ts';
+export { holdStorage, publishedItemWith } from './storage.ts';

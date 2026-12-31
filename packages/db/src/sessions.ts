@@ -54,6 +54,36 @@ export async function standingNow(
   return row && standingIn(row, now);
 }
 
+/**
+ * What a member may do who is not here at the moment, for what our programs do in their name. Nobody has
+ * shown us two things now, so the roles of our team do not count.
+ */
+export async function standingOfMember(
+  tx: SystemTransaction,
+  member: string,
+  now: Date,
+): Promise<Standing | undefined> {
+  const [row] = await (tx as Prisma.TransactionClient).$queryRaw<StandingRow[]>`
+    SELECT
+      profile.member_id IS NOT NULL AS has_profile,
+      profile.grown_up_on::text,
+      false AS both_steps,
+      EXISTS (
+        SELECT FROM suspension
+        WHERE suspension.member_id = member.id AND ended_at IS NULL
+          AND (until IS NULL OR until > ${now})
+      ) AS suspended,
+      (
+        SELECT coalesce(jsonb_agg(jsonb_build_object(
+          'role', role, 'settlement', settlement, 'hadApp', false
+        )), '[]')
+        FROM role_grant WHERE role_grant.member_id = member.id AND ended_at IS NULL
+      ) AS grants
+    FROM member LEFT JOIN profile ON profile.member_id = member.id
+    WHERE member.id = ${member}::uuid LIMIT 1`;
+  return row && standingIn(row, now);
+}
+
 function standingIn(row: StandingRow, now: Date): Standing {
   const { has_profile, grown_up_on: grownUpOn, both_steps: bothSteps, suspended, grants } = row;
   const profile = has_profile ? { grownUpOn } : null;

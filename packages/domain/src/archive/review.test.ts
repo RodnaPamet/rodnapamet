@@ -13,6 +13,7 @@ const PHOTO: Sent = {
   showsLiving: false,
   mentions: [],
   isWatched: false,
+  isDouble: false,
   isTrusted: true,
 };
 
@@ -41,6 +42,10 @@ describe('one of us looks at an item first', () => {
   it('if we do not know the contributor, or have sent the item back before', () => {
     expect(reasons({ isTrusted: false })).toEqual(['new_contributor']);
     expect(reasons({ isWatched: true })).toEqual(['watched']);
+  });
+
+  it('if everybody can already see the same file elsewhere', () => {
+    expect(reasons({ isDouble: true })).toEqual(['double']);
   });
 
   it('if somebody who lives can be recognised, or nobody has said that nobody can', () => {
@@ -98,6 +103,7 @@ describe('one of us looks at an item first', () => {
       showsLiving: true,
       isTrusted: false,
       isWatched: true,
+      isDouble: true,
     } as const;
     expect(withSomebody({ bornIn: 1930 }, sent)).toEqual([
       'new_contributor',
@@ -106,6 +112,7 @@ describe('one of us looks at an item first', () => {
       'child',
       'recording',
       'rights',
+      'double',
     ]);
   });
 });

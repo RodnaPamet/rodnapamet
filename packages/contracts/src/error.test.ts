@@ -33,6 +33,12 @@ describe('Refusal', () => {
     const body = new Refusal('second_step', { secondStep }).toBody('r-1');
     expect(errorBody.parse(body).error.secondStep).toEqual(secondStep);
   });
+
+  it('names the item that has the same file', () => {
+    const duplicateOf = '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b';
+    const body = new Refusal('conflict', { duplicateOf }).toBody('r-1');
+    expect(errorBody.parse(body).error.duplicateOf).toBe(duplicateOf);
+  });
 });
 
 it('is not mistaken for something with internals in it', () => {

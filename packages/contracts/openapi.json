@@ -2029,6 +2029,18 @@
                       "type": "string",
                       "enum": ["awaited", "arrived", "ready", "refused"]
                     },
+                    "fault": {
+                      "type": "string",
+                      "enum": [
+                        "incomplete",
+                        "wrong_type",
+                        "film",
+                        "harmful",
+                        "broken",
+                        "locked",
+                        "too_large"
+                      ]
+                    },
                     "missing": {
                       "readOnly": true,
                       "maxItems": 100,
@@ -2131,6 +2143,18 @@
                     "state": {
                       "type": "string",
                       "enum": ["awaited", "arrived", "ready", "refused"]
+                    },
+                    "fault": {
+                      "type": "string",
+                      "enum": [
+                        "incomplete",
+                        "wrong_type",
+                        "film",
+                        "harmful",
+                        "broken",
+                        "locked",
+                        "too_large"
+                      ]
                     },
                     "missing": {
                       "readOnly": true,
@@ -8476,6 +8500,11 @@
                   }
                 },
                 "required": ["id"]
+              },
+              "duplicateOf": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               }
             },
             "required": ["code", "message", "requestId"]

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { VISITOR, type Member, type Role } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { standingNow } from '../src/index.ts';
+import { standingNow, standingOfMember } from '../src/index.ts';
 import { nameOf, PLANTERS, plantSettlements } from './planters.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
 
@@ -114,6 +114,20 @@ it('tells what somebody may do at this very moment, while the session lasts', as
   expect(await ask()).toMatchObject({ roles: ['trusted'] });
   await db.withSystem('Test', (tx) => tx.session.deleteMany({ where: { memberId: ana.id } }));
   expect(await ask()).toBeUndefined();
+});
+
+it('tells what a member may do who is away, without the power that needs both steps', async () => {
+  const ask = () => db.withSystem('Test', (tx) => standingOfMember(tx, ana.id, NOON));
+  expect(await ask()).toEqual({ age: 'unknown', suspended: false, roles: [], stewardOf: [] });
+  await PLANTERS['profile']?.(db, ana);
+  await addApp(later(-1));
+  await give('moderator');
+  await give('trusted');
+  expect(await ask()).toMatchObject({ age: 'young', roles: ['trusted'] });
+
+  const nobody = { ...ana, id: randomUUID() };
+  const gone = db.withSystem('Test', (tx) => standingOfMember(tx, nobody.id, NOON));
+  expect(await gone).toBeUndefined();
 });
 
 describe('a member', () => {

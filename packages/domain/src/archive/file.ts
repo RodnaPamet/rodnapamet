@@ -135,6 +135,29 @@ const NEXT: Readonly<Record<FileState, readonly FileState[]>> = {
 
 export const canFileMove = (from: FileState, to: FileState): boolean => NEXT[from].includes(to);
 
+/**
+ * Why we refuse a file that has arrived.
+ *
+ * - `incomplete`: it is not the one that was announced, to the last byte. It can be sent again.
+ * - `wrong_type`: it is no picture, sound or PDF, or another one of these than was announced.
+ * - `film`: we take no films for now.
+ * - `harmful`: the virus scanner has found something in it.
+ * - `broken`: it begins as it should, but no program can open it.
+ * - `locked`: it opens only with a password.
+ * - `too_large`: it is small enough as a file, but has more points or pages than our programs can hold.
+ */
+export const FILE_FAULTS = [
+  'incomplete',
+  'wrong_type',
+  'film',
+  'harmful',
+  'broken',
+  'locked',
+  'too_large',
+] as const;
+
+export type FileFault = (typeof FILE_FAULTS)[number];
+
 /** What an item has to know of its files before anybody can look at it. */
 export interface ItemFile {
   readonly type: string;
