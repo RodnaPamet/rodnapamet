@@ -30,7 +30,7 @@ export const press = (name: string, where: Pick<typeof screen, 'getByRole'> = sc
 };
 
 export const fill = (
-  label: string,
+  label: string | RegExp,
   value: string,
   where: Pick<typeof screen, 'getByLabelText'> = screen,
 ) => {

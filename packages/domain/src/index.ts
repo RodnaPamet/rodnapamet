@@ -142,8 +142,10 @@ export {
 export {
   needsCalendar,
   periodOf,
+  saidIn,
   wrongOfDate,
   type ItemDate,
+  type SaidDate,
   type WrongOfDate,
 } from './archive/when.ts';
 export { CONSENT_RECORD_YEARS, isAboutThing, PURPOSES, type Purpose } from './consent/purposes.ts';

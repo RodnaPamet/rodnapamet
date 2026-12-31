@@ -43,7 +43,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.1  | Items, rights, people   | #71, #72        |
 | 5.2  | Uploads                 | #73, #74        |
 | 5.3  | Checking files          | #80 to #82      |
-| 5.4  | Bringing photographs    | #83, #84, part  |
+| 5.4  | Bringing photographs    | #83-#85, part   |
 
 What the steps marked "part" still need:
 

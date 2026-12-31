@@ -11,13 +11,13 @@ import { Items, type ItemsTexts } from './Items.tsx';
 /** All of the page that belongs to one member: the form for new photographs, and what they have brought so far. */
 export function Bring({
   paths,
-  home,
+  pages,
   texts,
   missing,
   language,
 }: {
   readonly paths: Paths & { readonly profile: string; readonly list: string };
-  readonly home: string;
+  readonly pages: Readonly<Record<'home' | 'tell', string>>;
   readonly texts: { readonly choose: ChooseTexts; readonly items: ItemsTexts };
   readonly missing: Readonly<Record<MissingText, string>>;
   readonly language: Locale;
@@ -27,7 +27,7 @@ export function Bring({
   const [visit, setVisit] = useState(0);
   if (typeof own === 'string') {
     return (
-      <NotThere reason={own} home={home} onAgain={refresh} texts={missing}>
+      <NotThere reason={own} home={pages.home} onAgain={refresh} texts={missing}>
         {null}
       </NotThere>
     );
@@ -44,6 +44,7 @@ export function Bring({
       <Items
         key={visit}
         path={paths.list}
+        page={pages.tell}
         texts={texts.items}
         again={missing.again}
         language={language}

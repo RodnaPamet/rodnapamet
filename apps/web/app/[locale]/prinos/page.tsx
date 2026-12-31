@@ -57,7 +57,7 @@ export default function Page() {
               arrival: fileHasArrived.path,
             },
           }}
-          home={addressOf('/', language)}
+          pages={{ home: addressOf('/', language), tell: addressOf('/prinos/zapis', language) }}
           texts={{ choose, items }}
           missing={{
             loading: t('loading'),

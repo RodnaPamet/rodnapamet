@@ -17,12 +17,15 @@ export interface ItemsTexts extends Readonly<
 /** What a member has brought or begun to bring. */
 export function Items({
   path,
+  page,
   texts,
   again,
   language,
   onStale,
 }: {
   readonly path: string;
+  /** On which somebody tells about one of them. */
+  readonly page: string;
   readonly texts: ItemsTexts;
   readonly again: string;
   readonly language: Locale;
@@ -38,7 +41,9 @@ export function Items({
         {items.map(({ id, title, state, changedAt }) => (
           <li key={id}>
             <div>
-              <b>{title ?? texts.untitled}</b>
+              <b>
+                <a href={`${page}#${id}`}>{title ?? texts.untitled}</a>
+              </b>
               <span>{texts.states[state]}</span>
               <small>{withDay(texts.changed, changedAt, language)}</small>
             </div>
