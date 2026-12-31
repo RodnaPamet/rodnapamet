@@ -3,6 +3,7 @@ import type {
   MissingPlaces,
   OpenedPlacePage,
   OwnCorrections,
+  OwnItemPage,
   OwnItemsPage,
   OwnMissingPlaces,
   OwnStewardships,
@@ -31,6 +32,10 @@ export const PAGES = {
   corrections: { bg: '/popravki#1847', en: '/en/corrections#1847' },
   stewardship: { bg: '/pazitel#1847', en: '/en/steward#1847' },
   contribute: { bg: '/prinos', en: '/en/contribute' },
+  tell: {
+    bg: '/prinos/zapis#018f0000-0000-7000-8000-000000000402',
+    en: '/en/contribute/item#018f0000-0000-7000-8000-000000000402',
+  },
   'missing-place': { bg: '/lipsva-myasto', en: '/en/missing-place' },
   'data-request': { bg: '/lichni-danni/iskane', en: '/en/privacy/request' },
   phone: { bg: '/vhod-s-telefon', en: '/en/sign-in-by-phone' },
@@ -294,6 +299,16 @@ const VERSIONS: PlaceVersions['versions'] = [
     restored: null,
   },
 ];
+/** An album of which nothing has been told yet. */
+const ITEM: OwnItemPage = {
+  ...{ state: 'draft', changedAt: '2026-12-19T10:00:00.000Z', places: [], mentions: [], files: [] },
+  facts: {
+    ...{ kind: 'album', title: null, description: null, dated: null, date: null },
+    ...{ settlements: [], holder: null, institution: null, source: null, rights: null },
+    ...{ rightsNote: null, language: null, showsLiving: null },
+  },
+};
+
 const ITEMS: OwnItemsPage['items'] = [
   {
     ...{ id: '018f0000-0000-7000-8000-000000000401', kind: 'photo', title: 'Жътва край реката' },
@@ -516,6 +531,7 @@ export const test = plain.extend({
     await page.route('/api/v1/account/stewardships', (route) =>
       route.fulfill({ json: STEWARDSHIPS }),
     );
+    await page.route('/api/v1/account/items/*', (route) => route.fulfill({ json: ITEM }));
     await page.route('/api/v1/account/items?*', (route) =>
       route.fulfill({ json: { items: ITEMS, next: null } }),
     );
