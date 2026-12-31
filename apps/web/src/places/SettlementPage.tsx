@@ -145,9 +145,13 @@ export function SettlementPage({
       <Parchment>
         <Invitation
           title={t('settlement.archiveEmpty.title')}
-          action={<RibbonLink href={contact}>{t('settlement.archiveEmpty.action')}</RibbonLink>}
+          action={
+            <RibbonLink href={`${addressOf('/prinos', locale)}#${id}`}>
+              {t('settlement.archiveEmpty.action')}
+            </RibbonLink>
+          }
         >
-          {t('settlement.archiveEmpty.text')}
+          {t.rich('settlement.archiveEmpty.text', { write: linkTo(contact) })}
         </Invitation>
       </Parchment>
 

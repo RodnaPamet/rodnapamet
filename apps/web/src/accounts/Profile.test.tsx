@@ -159,6 +159,13 @@ describe('whoever is new', () => {
   });
 });
 
+it('leads whoever has a profile to what they gave to the archive', async () => {
+  answer(200, ANA);
+  show(<page.default />);
+  const way = await screen.findByRole('link', { name: 'Твоите снимки за архива' });
+  expect(way.getAttribute('href')).toBe('/prinos');
+});
+
 describe('whoever comes from the old site', () => {
   it('reads what we keep before they go on, and finds their name there', async () => {
     answer(200, OLD);

@@ -43,7 +43,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.1  | Items, rights, people   | #71, #72        |
 | 5.2  | Uploads                 | #73, #74        |
 | 5.3  | Checking files          | #80 to #82      |
-| 5.4  | Bringing photographs    | #83-#90, part   |
+| 5.4  | Bringing photographs    | #83-#91         |
 
 What the steps marked "part" still need:
 
@@ -59,9 +59,11 @@ What the steps marked "part" still need:
 - 2.7: the proof on staging follows with 1.10.
 - 4H: a hundred places checked by a person, and the visit to every page of the test site:
   [4H.md](../hardening/4H.md).
-- 5.4: links to the page from the menus and the villages, and the journey in a real browser.
-- 5.2: a real browser that sends a file, which comes with the first page that does it (5.4). On staging two
-  questions for the storage at Google: [ADR 0037](../adr/0037-how-files-are-sent.md#consequences).
+- 5.4: the main menu links to the page once there are public pages for what is given (5.8). On staging three old
+  photographs from a real phone.
+- 5.2: on staging two questions for the storage at Google:
+  [ADR 0037](../adr/0037-how-files-are-sent.md#consequences). The journey in our tests sends to a storage that is
+  only pretended.
 - 5.3: on a server the virus scanner needs 3 GB of memory and new signatures every day
   ([ADR 0038](../adr/0038-what-happens-to-a-sent-file.md#consequences)), and the bucket of what stays needs the rule
   that ends deleted originals after 30 days ([ADR 0040](../adr/0040-originals-and-links.md#consequences)).

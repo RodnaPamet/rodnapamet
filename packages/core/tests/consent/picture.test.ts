@@ -112,7 +112,7 @@ describe('whoever can be recognised in a photograph', () => {
       await says({ id, way, item: other });
 
       await expect(says({ id, way })).rejects.toMatchObject({ code: 'conflict' });
-      const own = await beginItem(boyan, 'photo', tools);
+      const own = await beginItem(boyan, { kind: 'photo' }, tools);
       await expect(says({ id, way, item: own }, boyan)).rejects.toMatchObject({ code: 'conflict' });
 
       expect(await worths()).toEqual([]);
@@ -131,7 +131,7 @@ describe('whoever can be recognised in a photograph', () => {
 
   it('is asked only for a draft of whoever asks, with pictures in it', async () => {
     const { ana, boyan, tools, says, send, later } = await world();
-    const recording = await beginItem(ana, 'audio', tools);
+    const recording = await beginItem(ana, { kind: 'audio' }, tools);
     for (const way of ['tap', 'spoken'] as const) {
       const none = { code: 'not_found' };
       await expect(says({ way }, boyan)).rejects.toMatchObject(none);

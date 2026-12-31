@@ -93,6 +93,18 @@ describe('afterwards', () => {
     expect(localStorage.length).toBe(1);
   });
 
+  it.each([
+    ['signed in', 'signIn', SIGN_IN, goTo.assign],
+    ['confirmed their address', 'confirm', { 'Тайна дума': WORDS }, goTo.replace],
+  ] as const)('whoever %s because of a page comes back to it', async (_, way, words, go) => {
+    sessionStorage.setItem('came-from', '/prinos#12');
+    answer(201);
+    send(way, words);
+    await waitFor(() => {
+      expect(go).toHaveBeenCalledWith('/prinos#12');
+    });
+  });
+
   it('whoever confirmed their address does too, and "back" does not show the used link', async () => {
     answer(201);
     send('confirm', { 'Тайна дума': WORDS });

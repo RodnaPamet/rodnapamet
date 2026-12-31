@@ -35,11 +35,14 @@ export async function bring(
   together: Together,
   {
     paths,
+    settlement,
     signal,
     onFate,
     send = sendFile,
   }: {
     readonly paths: Paths;
+    /** The place from whose page somebody comes. */
+    readonly settlement?: string | undefined;
     readonly signal: AbortSignal;
     readonly onFate: (place: number, fate: Fate) => void;
     readonly send?: typeof sendFile;
@@ -49,7 +52,9 @@ export async function bring(
   const reached = new Set<string>();
   let place = 0;
   for (const group of groupsOf(files, together)) {
-    const begun = signal.aborted ? { outcome: 'stopped' as const } : await begin(paths.begin, kind);
+    const begun = signal.aborted
+      ? { outcome: 'stopped' as const }
+      : await begin(paths.begin, { kind, settlement });
     let item = 'id' in begun ? begun.id : undefined;
     let isNeeded = false;
     for (const file of group) {
@@ -86,9 +91,9 @@ export async function bring(
 /** The number of a new draft, or why there is none. */
 async function begin(
   path: string,
-  kind: ItemKind,
+  start: { readonly kind: ItemKind; readonly settlement: string | undefined },
 ): Promise<{ readonly id: string } | { readonly outcome: 'notYou' | 'unfinished' }> {
-  const answer = await ask('POST', path, { kind });
+  const answer = await ask('POST', path, start);
   if (answer.outcome === 'done') return answer.body as { readonly id: string };
   return { outcome: answer.outcome === 'notYou' ? 'notYou' : 'unfinished' };
 }

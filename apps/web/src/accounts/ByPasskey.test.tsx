@@ -31,6 +31,17 @@ const press = () => {
 };
 
 describe('a sign-in with a passkey', () => {
+  it('leads back to the page that asked for it', async () => {
+    sessionStorage.setItem('came-from', '/prinos#12');
+    show(<ByPasskey />);
+    answer(201, QUESTION);
+    answer(201);
+    press();
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledWith('/prinos#12');
+    });
+  });
+
   it('opens the profile', async () => {
     show(<ByPasskey />);
     answer(201, QUESTION);

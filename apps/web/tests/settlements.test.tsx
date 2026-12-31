@@ -54,7 +54,7 @@ it('says of a village nobody has written about what there is, and asks for the r
     'Архивът още си няма пазител. Ако това място ви е скъпо, може да сте вие.',
     'Архив',
     'Тук още няма нито един спомен',
-    'Една снимка от скрина или няколко думи на баба са достатъчни, за да започне този архив. Скоро ще можете да ги добавите тук. Дотогава ни пишете какво пазите.',
+    'Една снимка от скрина е достатъчна, за да започне този архив. Ако пазите нещо друго или искате да попитате нещо, пишете ни.',
     'История',
     'Помните ли по-старо име?',
     'Добавете го заедно с това откъде го знаете.',
@@ -65,6 +65,14 @@ it('says of a village nobody has written about what there is, and asks for the r
     'Загоричани425 км',
     'Охрид436 км',
   ]);
+});
+
+it('leads from its empty archive to where photographs for it are given', async () => {
+  const wayOf = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
+  await open('village', 'belitsa-12');
+  expect(wayOf('Добавете снимка')).toBe('/prinos#12');
+  await open('village', 'belitsa-12', 'en');
+  expect(wayOf('Add a photo')).toBe('/en/contribute#12');
 });
 
 describe('whoever looks after its archive', () => {

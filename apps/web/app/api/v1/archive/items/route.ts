@@ -9,5 +9,5 @@ export const POST = defineRoute({
   access: whoMay('contribute'),
   // Somebody who brings the photographs of a whole house, one by one.
   rateLimit: perHour(200),
-  handler: ({ body, viewer }) => archive.beginItem(viewer, body.kind),
+  handler: ({ body, viewer }) => archive.beginItem(viewer, body),
 });

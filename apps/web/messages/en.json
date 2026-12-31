@@ -183,8 +183,8 @@
     "archive": "Archive",
     "archiveEmpty": {
       "title": "There is not a single memory here yet",
-      "text": "One photo from the chest or a few words from your grandmother are enough to begin this archive. Soon you will be able to add them here. Until then, write to us about what you keep.",
-      "action": "Write to us"
+      "text": "One photo from the chest is enough to begin this archive. If you keep something else, or want to ask something, <write>write to us</write>.",
+      "action": "Add a photo"
     },
     "history": "History",
     "historyEmpty": {
@@ -560,6 +560,8 @@
     "title": "Give to the archive",
     "about": "Choose your old photographs. Then we ask a little about each of them: what it shows, when it was, and who is in it.",
     "rules": "Until you send us a photograph, only you can see it. We never show where or with which telephone it was taken. <privacy>What we keep about what you give</privacy>",
+    "toPlace": "The photographs go to the archive of {name}. If one of them is from somewhere else, you can change that later.",
+    "yours": "Your photographs for the archive",
     "loading": "Loading the page…",
     "notLoaded": "We could not load the page.",
     "notYou": "People with a profile give to the archive, and yours is not open in this browser.",
@@ -1013,7 +1015,7 @@
     "news": "To send you news without a profile we keep your e-mail address and your consent: with which text, in which language and when it was given. An address that you do not confirm is deleted within two days. You can <link>take the consent back</link> at any time with the code from our letter. Of the code we keep only a fingerprint. Within one hour after that we delete the address, and only the record remains that the consent was given and when it was taken back. After {years} years we delete that too. The legal basis is your consent (Article 6(1)(a) of the Regulation), and for the record our duty to prove it (Article 7(1)).",
     "requests": "If you make a request about personal data, we keep your name, your e-mail address and the request in order to carry it out. A request that you do not confirm is deleted within ten days. We keep the others for {years} years after our answer, so that we can prove what we did. The legal basis is our duty by law (Article 6(1)(c) of the Regulation), and for those years our legitimate interest (point (f)).",
     "counting": "Because of abuse, we count the messages and the attempts to sign in from each network address, e-mail and telephone number. For two days at most we keep only a code that tells nothing without our key.",
-    "cookies": "The site does not track visitors. It sets two cookies, and only when you sign in. Without the first it could not recognise you. The second remembers for a year that somebody has signed in from here, so that a stranger who guesses your password does not get in your way. Whether you chose large text and whether you are signed in is also noted by your browser, only for itself.",
+    "cookies": "The site does not track visitors. It sets two cookies, and only when you sign in. Without the first it could not recognise you. The second remembers for a year that somebody has signed in from here, so that a stranger who guesses your password does not get in your way. Whether you chose large text, whether you are signed in and from which page you go to sign in is noted by your browser, only for itself.",
     "network": "The site is on a server of Google in Belgium. For 30 days it notes which network address opened what, so that we can find mistakes and abuse. The legal basis is our legitimate interest (point (f)).",
     "rights": {
       "title": "Your rights",

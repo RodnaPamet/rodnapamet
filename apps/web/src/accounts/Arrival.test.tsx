@@ -46,6 +46,15 @@ async function comeForCode() {
 }
 
 describe('whoever comes back from Google or Apple', () => {
+  it('is on the page again because of which they went to sign in', async () => {
+    sessionStorage.setItem('came-from', '/prinos#12');
+    answer(200, { letter: null });
+    show(<Arrival />);
+    await waitFor(() => {
+      expect(replace).toHaveBeenCalledWith('/prinos#12');
+    });
+  });
+
   it('waits a moment and is in their profile, and "back" does not lead here', async () => {
     answer(200, { letter: null });
     show(<Arrival />);

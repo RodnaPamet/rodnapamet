@@ -79,7 +79,7 @@ export async function archive() {
   };
   /** A draft of Ana with one photograph. */
   const begin = async (changes: Partial<ItemDraft> = {}) => {
-    const id = await beginItem(ana, 'photo', tools);
+    const id = await beginItem(ana, { kind: 'photo' }, tools);
     await keep(id, changes);
     await plantFile(id);
     return id;
@@ -128,7 +128,7 @@ export async function fileArchive() {
   const converters = { scanner: testScanner, converters: testConverters };
   const tools = { ...all.tools, ...converters, quarantine, files };
 
-  const draft = (kind: ItemKind = 'photo') => beginItem(ana, kind, tools);
+  const draft = (kind: ItemKind = 'photo') => beginItem(ana, { kind }, tools);
   /** Begins to send a file, or goes on with it. */
   const announce = async (
     item: string,

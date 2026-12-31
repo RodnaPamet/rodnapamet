@@ -2800,6 +2800,10 @@
                   "kind": {
                     "type": "string",
                     "enum": ["photo", "album", "document", "book", "audio", "map"]
+                  },
+                  "settlement": {
+                    "type": "string",
+                    "pattern": "^[1-9]\\d{0,8}$"
                   }
                 },
                 "required": ["kind"]

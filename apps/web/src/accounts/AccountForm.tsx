@@ -9,6 +9,7 @@ import { Done } from '../forms/Done.tsx';
 import { useFirstMistake, useLink, useSameId, useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { WAYS, type AccountWay, type Field, type Way } from './account-ways.ts';
+import { pageAfterSignIn } from './came-from.ts';
 import { SecondStep, type SecondStepProps } from './SecondStep.tsx';
 import { rememberSignedIn } from './signed-in.ts';
 
@@ -120,8 +121,8 @@ export function AccountForm({
     if (answer.outcome !== 'done' || signsIn === undefined) return;
     rememberSignedIn(signsIn);
     // Without the page that somebody came from, "back" would show a link that is used up.
-    if (signsIn && needsLink) location.replace(next);
-    else if (signsIn) location.assign(next);
+    if (signsIn && needsLink) location.replace(pageAfterSignIn(next));
+    else if (signsIn) location.assign(pageAfterSignIn(next));
   };
 
   const beginAgain = () => {

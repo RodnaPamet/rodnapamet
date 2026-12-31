@@ -5,6 +5,7 @@ import {
   fileHasArrived,
   getProfile,
   listOwnItems,
+  openPlacePage,
   removeItem,
 } from '@rodnapamet/contracts';
 import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
@@ -32,7 +33,7 @@ export default function Page() {
   const t = useTranslations('contribute');
   const profile = useTranslations('profile');
   const language = useLocale();
-  const { choose, items } = MESSAGES[language].contribute;
+  const { choose, items, toPlace } = MESSAGES[language].contribute;
   return (
     <MemberShell here={HERE}>
       <Stripe tone="red" level={1}>
@@ -50,7 +51,7 @@ export default function Page() {
         </p>
         <Bring
           paths={{
-            ...{ profile: getProfile.path, list: listOwnItems.path },
+            ...{ profile: getProfile.path, list: listOwnItems.path, place: openPlacePage.path },
             ...{ begin: beginItem.path, remove: removeItem.path },
             paths: {
               ...{ announce: announceFile.path, addresses: askForAddresses.path },
@@ -58,7 +59,7 @@ export default function Page() {
             },
           }}
           pages={{ home: addressOf('/', language), tell: addressOf('/prinos/zapis', language) }}
-          texts={{ choose, items }}
+          texts={{ choose, items, toPlace }}
           missing={{
             loading: t('loading'),
             notLoaded: t('notLoaded'),

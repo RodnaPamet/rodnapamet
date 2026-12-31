@@ -14,6 +14,7 @@ import { flushSync } from 'react-dom';
 import { ask, type Refused } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
 import { useFirstMistake } from '../forms/hooks.ts';
+import { pageAfterSignIn } from './came-from.ts';
 import { SecondStep, type SecondStepProps } from './SecondStep.tsx';
 import { rememberSignedIn } from './signed-in.ts';
 
@@ -67,7 +68,7 @@ export function ArrivalForm({
     setState('done');
     rememberSignedIn(true);
     // "Back" would lead to a page that has nothing left to do.
-    location.replace(next);
+    location.replace(pageAfterSignIn(next));
   };
 
   const arrive = useEffectEvent(async () => {

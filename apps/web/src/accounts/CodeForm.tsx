@@ -8,6 +8,7 @@ import { ask, type Refused } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
 import { takeFocus } from '../forms/focus.ts';
 import { useFirstMistake, useSameId, useWorks } from '../forms/hooks.ts';
+import { pageAfterSignIn } from './came-from.ts';
 import { SecondStep, type SecondStepProps } from './SecondStep.tsx';
 import { rememberSignedIn } from './signed-in.ts';
 import { WhoseNumber, type WhoseNumberTexts } from './WhoseNumber.tsx';
@@ -179,7 +180,7 @@ export function CodeForm({
     onEnd?.('done');
     if (!next) return;
     rememberSignedIn(true);
-    location.assign(next);
+    location.assign(pageAfterSignIn(next));
   };
 
   /** Goes on with what stands in the form, unless something is on its way already. */
