@@ -1,0 +1,36 @@
+/** In points, or in anything else as long as both are the same. */
+export interface Extent {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** How long the longer side of a copy is, in points: for lists, for a page, and to read what is written on it. */
+const PICTURE_COPIES = [
+  { name: 'small', longest: 480 },
+  { name: 'medium', longest: 1200 },
+  { name: 'large', longest: 2600 },
+] as const;
+
+export type PictureCopy = Extent & { readonly name: (typeof PICTURE_COPIES)[number]['name'] };
+
+/** More than any camera or scanner makes today, and less than what our programs could not hold. */
+export const MOST_POINTS = 400_000_000;
+
+/** What the longest recording may take. Whoever has more can cut it, and people find their way more easily. */
+export const LONGEST_RECORDING = 12 * 60 * 60;
+
+/**
+ * The copies that we make of a picture. None is larger than the picture, so a small one has fewer. The last one
+ * then is as large as the picture itself, because the site never shows an original.
+ */
+export function copiesOf({ width, height }: Extent): readonly PictureCopy[] {
+  const longer = Math.max(width, height);
+  return PICTURE_COPIES.filter((_, place) => {
+    const smaller = PICTURE_COPIES[place - 1];
+    return !smaller || longer > smaller.longest;
+  }).map(({ name, longest }) => {
+    const share = Math.min(1, longest / longer);
+    const scaled = (side: number) => Math.max(1, Math.round(side * share));
+    return { name, width: scaled(width), height: scaled(height) };
+  });
+}

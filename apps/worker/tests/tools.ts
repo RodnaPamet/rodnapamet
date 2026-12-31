@@ -4,6 +4,7 @@ import {
   memoryPost,
   memoryQuarantine,
   memorySms,
+  testConverters,
   testScanner,
   testClock,
 } from '@rodnapamet/core/testing';
@@ -18,6 +19,7 @@ export function testTools(clock = testClock()): Tools {
     files: memoryFiles(),
     quarantine: memoryQuarantine(clock),
     scanner: testScanner,
+    converters: testConverters,
     post: memoryPost(),
     sms: memorySms(),
     clock,

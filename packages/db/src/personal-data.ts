@@ -476,6 +476,9 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         size: 'number',
         state: 'word',
         fault: 'word',
+        width: 'number',
+        height: 'number',
+        seconds: 'number',
         arrived_at: 'moment',
         checked_at: 'moment',
       },
@@ -487,7 +490,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     },
     erased: 'delete',
     withdrawn: 'keep',
-    why: 'Which files belong to the items of a member. The files are removed from the storage within two hours after their row is gone.',
+    why: 'Which files belong to the items of a member. The files and their copies are removed from the storage within two hours after their row is gone.',
   },
   person_mention: {
     personal: true,

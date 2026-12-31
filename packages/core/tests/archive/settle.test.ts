@@ -172,7 +172,7 @@ function mortal(tools: CheckTools, deadly: { readonly call: number; readonly isA
     if (isDeadly) throw new Death();
     return answer;
   };
-  const { database, quarantine, scanner } = tools;
+  const { database, quarantine, scanner, converters, files } = tools;
   const withSystem: CheckTools['database']['withSystem'] = (...args) =>
     until(() => database.withSystem(...args));
   return {
@@ -186,6 +186,15 @@ function mortal(tools: CheckTools, deadly: { readonly call: number; readonly isA
     scanner: {
       isHarmful: (...args: Parameters<typeof scanner.isHarmful>) =>
         until(() => scanner.isHarmful(...args)),
+    },
+    converters: {
+      ...converters,
+      convert: (task: Parameters<typeof converters.convert>[0]) =>
+        until(() => converters.convert(task)),
+    },
+    files: {
+      ...files,
+      put: (...args: Parameters<typeof files.put>) => until(() => files.put(...args)),
     },
   };
 }
@@ -212,7 +221,7 @@ describe('killing the worker loses nothing', () => {
     ['a harmful file', 'draft', [null, 'harmful']],
   ])('at any call that it makes about an item with %s', async (_, state, faults) => {
     const all = await world({ isTrusted: true });
-    const { sent, tools, stateOf, fileRow, stored, clock } = all;
+    const { sent, tools, stateOf, fileRow, stored, copies, clock } = all;
     let deaths = 0;
     let isAlive = false;
     for (let call = 1; !isAlive; call += 1)
@@ -245,9 +254,10 @@ describe('killing the worker loses nothing', () => {
             ...{ state: fault ? 'refused' : 'ready', fault },
           });
           expect((await stored(keyOf(id))) !== undefined, name).toBe(!fault);
+          expect(await copies(id), name).toEqual(fault ? [] : ['medium', 'small']);
         }
       }
-    // Two files that are each read twice, and what is written down about them and about the item.
+    // Two files, their copies, and what is written down about them and about the item.
     expect(deaths).toBeGreaterThan(20);
   });
 });

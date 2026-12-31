@@ -10,15 +10,17 @@ What a new computer needs before `pnpm check` works, and how long that takes.
 | PostgreSQL 16    | `pnpm db:start`. Only its programs are used; a server that runs is left alone   |
 | Go 1.21 or newer | `pnpm files:start` builds the file storage with it, the first time              |
 | git, curl, jq    | The checks compare with `origin/main`, and the scripts of the pipeline use `jq` |
+| ffmpeg, libheif  | The worker converts recordings and pictures of iPhones with them                |
 | Docker           | Only for `pnpm images:try` and for new approved images                          |
 
 On Ubuntu:
 
 ```
-sudo apt-get install ca-certificates curl git jq xz-utils postgresql-16 golang-go
+sudo apt-get install ca-certificates curl git jq xz-utils postgresql-16 golang-go \
+  ffmpeg libheif-examples libheif-plugin-libde265
 ```
 
-On a Mac: `brew install git jq go postgresql@16`. Node comes from [nodejs.org](https://nodejs.org/en/download),
+On a Mac: `brew install git jq go postgresql@16 ffmpeg libheif`. Node comes from [nodejs.org](https://nodejs.org/en/download),
 or from any program that reads `.nvmrc`. Then once `corepack enable`.
 
 ## From a copy to a finished check

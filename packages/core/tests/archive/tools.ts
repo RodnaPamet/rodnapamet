@@ -24,7 +24,13 @@ import {
   type ItemDraft,
   type MentionWish,
 } from '../../src/archive/index.ts';
-import { memoryQuarantine, testClock, testScanner } from '../../src/testing/index.ts';
+import {
+  memoryFiles,
+  memoryQuarantine,
+  testClock,
+  testConverters,
+  testScanner,
+} from '../../src/testing/index.ts';
 
 export const [TRYAVNA, BELITSA, MERGED] = ['11', '12', '15'];
 
@@ -117,7 +123,9 @@ export async function fileArchive() {
   const all = await archive();
   const { ana, clock, database } = all;
   const quarantine = memoryQuarantine(clock);
-  const tools = { ...all.tools, quarantine, scanner: testScanner };
+  const files = memoryFiles();
+  const converters = { scanner: testScanner, converters: testConverters };
+  const tools = { ...all.tools, ...converters, quarantine, files };
 
   const draft = (kind: ItemKind = 'photo') => beginItem(ana, kind, tools);
   /** Begins to send a file, or goes on with it. */
@@ -161,7 +169,16 @@ export async function fileArchive() {
     for await (const piece of pieces) bytes.push(piece);
     return Buffer.concat(bytes);
   };
-  return { ...all, quarantine, tools, draft, announce, deliver, bring, fileRow, stored };
+  /** The names of the copies that the storage has of a file. */
+  const copies = async (id: string) => {
+    const names: string[] = [];
+    for await (const key of files.list(`copies/${id}`)) names.push(key.split('/').at(-1) ?? '');
+    return names.toSorted();
+  };
+  return {
+    ...{ ...all, quarantine, files, tools },
+    ...{ draft, announce, deliver, bring, fileRow, stored, copies },
+  };
 }
 
 export async function* asStream(...pieces: readonly Uint8Array[]): AsyncIterable<Uint8Array> {

@@ -29,7 +29,11 @@ export async function expectTwiceIsOnce(
   event: DeliveredEvent,
 ): Promise<void> {
   const context = { ...testTools(), database, signal: new AbortController().signal };
-  const everything = async () => [await contents(database), await lists(context.files)];
+  const { files } = context;
+  await files.put(`copies/${event.about}/small`, { bytes: Buffer.of(1), type: 'image/webp' });
+  const everything = async () => [
+    ...[await contents(database), await filesIn('gone', files), await filesIn('copies', files)],
+  ];
   const before = await everything();
   await handle(event, context);
   const once = await everything();
@@ -38,9 +42,9 @@ export async function expectTwiceIsOnce(
   expect(await everything()).toEqual(once);
 }
 
-/** What stands in the lists beside our files. */
-async function lists(files: FileStore) {
+/** The lists beside our files are in "gone", and what the pages show is in "copies". */
+async function filesIn(folder: string, files: FileStore) {
   const found = new Map<string, unknown>();
-  for await (const key of files.list('gone')) found.set(key, await files.read(key));
+  for await (const key of files.list(folder)) found.set(key, await files.read(key));
   return found;
 }

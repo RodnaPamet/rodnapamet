@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import { access, readFile } from 'node:fs/promises';
 import { expect, it, vi } from 'vitest';
-import { checkFile, finishFile, keyOf } from '../../src/archive/index.ts';
+import { copyKey } from '../../src/archive/copies.ts';
+import { checkFile, finishFile, keyOf, removeFile } from '../../src/archive/index.ts';
 import { TEST_FILE } from '../../src/scanner.ts';
 import { madeUpPhoto, testScanner } from '../../src/testing/index.ts';
 import { asStream, fileArchive } from './tools.ts';
@@ -111,16 +113,77 @@ it('takes no file for harmless when the scanner is asleep', async () => {
   expect(await stored(keyOf(id))).toEqual(PHOTO);
 });
 
-it('refuses a file that gets lost before the scanner can see it', async () => {
-  const { id, quarantine, tools, fileRow } = await arrived();
-  const read = vi
-    .fn<typeof quarantine.read>()
-    .mockResolvedValueOnce(asStream(PHOTO))
-    .mockResolvedValueOnce(undefined);
+it('makes the copies that the pages show, and writes down how large the picture is', async () => {
+  const { id, tools, files, fileRow, copies } = await arrived();
 
-  await checkFile(id, { ...tools, signal, quarantine: { ...quarantine, read } });
+  await checkFile(id, { ...tools, signal });
 
-  expect(await fileRow(id)).toMatchObject({ state: 'refused', fault: 'incomplete' });
+  expect(await copies(id)).toEqual(['medium', 'small']);
+  expect(await files.read(copyKey(id, 'small'))).toMatchObject({ type: 'image/webp' });
+  expect(await fileRow(id)).toMatchObject({ width: 900, height: 600, seconds: null, wave: null });
+});
+
+it('makes one copy of a recording, and writes down how long and how loud it is', async () => {
+  const { ana, announce, deliver, draft, tools, fileRow, copies } = await fileArchive();
+  const sound = Buffer.from('ID3\u0004 a made-up song');
+  const { id } = await announce(await draft('audio'), sound, { type: 'audio/mpeg' });
+  await deliver(id, sound, [1]);
+  await finishFile(ana, id, tools);
+
+  await checkFile(id, { ...tools, signal });
+
+  expect(await copies(id)).toEqual(['sound']);
+  expect(await fileRow(id)).toMatchObject({ width: null, seconds: 60, wave: Buffer.alloc(400) });
+});
+
+it.each(['broken', 'film', 'too_large'] as const)(
+  'refuses as "%s" what nobody can convert, and keeps nothing of it',
+  async (fault) => {
+    const { id, tools, fileRow, stored, copies } = await arrived();
+    const converters = { ...tools.converters, convert: () => Promise.resolve({ fault }) };
+
+    await checkFile(id, { ...tools, signal, converters });
+
+    expect(await fileRow(id)).toMatchObject({ state: 'refused', fault, width: null });
+    expect(await stored(keyOf(id))).toBeUndefined();
+    expect(await copies(id)).toEqual([]);
+  },
+);
+
+it('takes the copies away if somebody has taken out the file in the meantime', async () => {
+  const { ana, id, tools, copies } = await arrived();
+  const put: typeof tools.files.put = async (key, file) => {
+    await tools.files.put(key, file);
+    if (key.endsWith('small')) await removeFile(ana, id, tools);
+  };
+
+  await checkFile(id, { ...tools, signal, files: { ...tools.files, put } });
+
+  expect(await copies(id)).toEqual([]);
+});
+
+it('is not content with copies that the storage did not take', async () => {
+  const { id, tools, fileRow } = await arrived();
+  const put = () => Promise.reject(new Error('The storage is full.'));
+
+  const check = checkFile(id, { ...tools, signal, files: { ...tools.files, put } });
+
+  await expect(check).rejects.toThrow('is full');
+  expect(await fileRow(id)).toMatchObject({ state: 'arrived' });
+});
+
+it('leaves nothing behind on our own disk', async () => {
+  const { id, tools } = await arrived();
+  let place = '';
+  const convert: typeof tools.converters.convert = async (task) => {
+    place = task.folder;
+    expect(await readFile(task.path)).toEqual(PHOTO);
+    return tools.converters.convert(task);
+  };
+
+  await checkFile(id, { ...tools, signal, converters: { ...tools.converters, convert } });
+
+  await expect(access(place)).rejects.toThrow('ENOENT');
 });
 
 it('tells the item of its file, once', async () => {

@@ -1,3 +1,4 @@
+export { removeCopies } from './copies.ts';
 export { contentOf, type ItemContent } from './content.ts';
 export { checkFile, type CheckTools } from './check.ts';
 export {

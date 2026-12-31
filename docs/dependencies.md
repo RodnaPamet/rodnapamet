@@ -27,15 +27,15 @@ Which versions we use and when we move to newer ones is in [ADR 0002](adr/0002-p
 
 Our own tools use these. The site does not:
 
-| Package                              | Where                                       | Why                                                              |
-| ------------------------------------ | ------------------------------------------- | ---------------------------------------------------------------- |
-| `typescript`                         | `tooling/coverage-gate`, `tooling/ratchets` | Reads our code as code, where searching for words would be wrong |
-| `istanbul-lib-coverage`              | `tooling/coverage-gate`                     | Puts the coverage reports of all packages together               |
-| `@formatjs/icu-messageformat-parser` | `tooling/ratchets`                          | Reads the texts in `messages/` the same way as next-intl         |
-| `yaml`                               | `tooling/ratchets`                          | Reads the workflows and the lock file                            |
-| `@maplibre/geojson-vt`               | `tooling/places`                            | Cuts borders and rivers into the squares of the map              |
-| `@maplibre/vt-pbf`                   | `tooling/places`                            | Writes these squares in the form that map programs read          |
-| `sharp`                              | `tooling/textures`                          | Writes the cloth and parchment that we draw as pictures          |
+| Package                              | Where                                       | Why                                                                                                                                            |
+| ------------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `typescript`                         | `tooling/coverage-gate`, `tooling/ratchets` | Reads our code as code, where searching for words would be wrong                                                                               |
+| `istanbul-lib-coverage`              | `tooling/coverage-gate`                     | Puts the coverage reports of all packages together                                                                                             |
+| `@formatjs/icu-messageformat-parser` | `tooling/ratchets`                          | Reads the texts in `messages/` the same way as next-intl                                                                                       |
+| `yaml`                               | `tooling/ratchets`                          | Reads the workflows and the lock file                                                                                                          |
+| `@maplibre/geojson-vt`               | `tooling/places`                            | Cuts borders and rivers into the squares of the map                                                                                            |
+| `@maplibre/vt-pbf`                   | `tooling/places`                            | Writes these squares in the form that map programs read                                                                                        |
+| `sharp`                              | `packages/core`, `tooling/textures`         | Makes the copies of pictures that members send ([ADR 0039](adr/0039-copies-for-the-pages.md)), and writes the cloth and parchment that we draw |
 
 What only runs tests or formats code is under `devDependencies` and needs no line here.
 

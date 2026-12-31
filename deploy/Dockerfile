@@ -27,6 +27,10 @@ RUN pnpm install --offline --frozen-lockfile --prod --filter "@rodnapamet/worker
 RUN packages/db/node_modules/.bin/prisma version
 
 FROM base AS worker
+# They open what members send: pictures of iPhones, and sound. The worker locks them in: docs/adr/0039.
+RUN apt-get update \
+  && apt-get install --yes --no-install-recommends ffmpeg libheif-examples libheif-plugin-libde265 \
+  && rm -r /var/lib/apt/lists/*
 COPY --from=runnable /srv ./
 USER node
 ENV NODE_ENV=production

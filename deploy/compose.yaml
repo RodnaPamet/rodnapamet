@@ -71,6 +71,8 @@ services:
       TEAM_MAILBOX: team@mail.invalid
       SCANNER_URL: tcp://scanner:3310
       SITE_URL: https://site.invalid
+    # Files lie here while they are checked and converted.
+    tmpfs: /tmp
     depends_on:
       set-up: { condition: service_completed_successfully }
 

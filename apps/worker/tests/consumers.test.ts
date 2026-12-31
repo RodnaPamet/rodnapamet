@@ -18,6 +18,7 @@ import {
   finishFile,
   fingerprintOf,
   keepDraft,
+  removeFile,
   sendItem,
   type ItemDraft,
 } from '@rodnapamet/core/archive';
@@ -94,6 +95,7 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'note-ended-consent': async (db) => example(await endedConsent(db)),
   'check-file': async (db) => example((await arrivedFile(db)).id),
   'settle-item': async (db) => example(await sentItem(db)),
+  'remove-copies': () => Promise.resolve(example()),
   'ask-to-confirm-data-request': async (db) => example(await dataRequest(db)),
   'hand-over-data-request': async (db) => example(await dataRequest(db, CONFIRMED)),
   'acknowledge-data-request': async (db) => example(await dataRequest(db, CONFIRMED)),
@@ -334,6 +336,25 @@ describe('a file', () => {
 
     await vi.waitFor(async () => {
       expect(await stateOf(database, id)).toBe('ready');
+    });
+  });
+
+  it('gets copies for the pages, which go when it goes', async () => {
+    const database = await testDatabase();
+    const { ana, id, tools } = await arrivedFile(database);
+    const log = () => undefined;
+    const worker = startWorker({ database, tools, consumers: CONSUMERS, log, pauseMs: 10 });
+    onTestFinished(() => worker.stop(0));
+    const copy = () => tools.files.read(`copies/${id}/small`);
+    await vi.waitFor(async () => {
+      expect(await stateOf(database, id)).toBe('ready');
+    });
+    expect(await copy()).toMatchObject({ type: 'image/webp' });
+
+    await removeFile(ana, id, tools);
+
+    await vi.waitFor(async () => {
+      expect(await copy()).toBeUndefined();
     });
   });
 

@@ -48,7 +48,9 @@ files, and everything else works.
 
 The scanner has to have the limits of `deploy/scanner/clamd.conf`, because ClamAV passes a file above its limits as
 if it were harmless. It encrypts nothing, so it belongs on the same server as the worker or in a network of our
-own. `node apps/worker/src/main.ts scanner` tells whether it is awake.
+own. `node apps/worker/src/main.ts scanner` tells whether it is awake, and `… converters` whether the programs that
+make smaller pictures and sound work and are locked in. While the worker looks at a file, that file lies in the
+folder for temporary files, which needs 2 GB.
 
 Google and Apple send people back to `<SITE_URL>/api/v1/provider-visits/returns`. That address has to stand in
 the settings of our application there, letter by letter. Without `GOOGLE_SIGN_IN` or `APPLE_SIGN_IN` the site

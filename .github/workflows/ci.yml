@@ -43,6 +43,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/install
+      # The worker converts pictures of iPhones and recordings with them.
+      - run: |
+          sudo apt-get update --quiet=2
+          sudo apt-get install --yes --quiet=2 --no-install-recommends \
+            ffmpeg libheif-examples libheif-plugin-libde265
       - run: pnpm db:start
       - run: pnpm files:start
       - run: pnpm test
