@@ -4,18 +4,18 @@ import { canMove, isMove, isOpen, ITEM_STATES, MOVERS, type ItemState } from './
 
 const [C, S, T] = MOVERS;
 
-/** Every change of state that there is, with everybody who can make it. The other 337 are forbidden. */
+/** Every change of state that there is, with everybody who can make it. All others are forbidden. */
 const ALLOWED: readonly (readonly [ItemState, ItemState, readonly string[]])[] = [
   ['draft', 'uploaded', [C]],
   ['draft', 'removed', [C, S]],
-  ['uploaded', 'draft', [C]],
+  ['uploaded', 'draft', [C, S]],
   ['uploaded', 'processing', [S]],
   ['uploaded', 'removed', [C, S]],
   ['processing', 'draft', [S]],
   ['processing', 'in_review', [S]],
   ['processing', 'published', [S]],
   ['processing', 'removed', [C, S]],
-  ['in_review', 'draft', [C, T]],
+  ['in_review', 'draft', [C, S, T]],
   ['in_review', 'published', [T]],
   ['in_review', 'removed', [C, S, T]],
   ['published', 'draft', [C]],

@@ -361,7 +361,7 @@ model Consent {
   memberId    String?        @map("member_id") @db.Uuid
   slipId      String?        @map("slip_id") @db.Uuid
   purpose     ConsentPurpose
-  /// The recording or the photo.
+  /// The recording or the item of the archive with the photo.
   thingId     String?        @map("thing_id") @db.Uuid
   /// Which text they have read or heard.
   textVersion Int            @map("text_version")
@@ -377,6 +377,7 @@ model Consent {
 
   @@index([memberId, givenAt])
   @@index([slipId])
+  @@index([thingId])
   @@map("consent")
 }
 
@@ -862,6 +863,8 @@ enum WithdrawalWay {
   telephone
   /// Their account has been deleted.
   leaving
+  /// What they had agreed to has been deleted.
+  gone
 
   @@map("withdrawal_way")
 }
@@ -1100,7 +1103,7 @@ model ArchiveItem {
   kind        ItemKind
   /// A trigger of the database allows only the changes that canMove() allows.
   state       ItemState       @default(draft)
-  /// One of us has sent it back or hidden it before, so it is always looked at.
+  /// One of us has sent it back or hidden it before, or somebody in it has changed their mind. So it is always looked at.
   watched     Boolean         @default(dbgenerated())
   title       String?
   description String?

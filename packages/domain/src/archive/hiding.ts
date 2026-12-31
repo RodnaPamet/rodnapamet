@@ -1,5 +1,5 @@
 import type { Extent } from './copies.ts';
-import type { ItemFacts } from './item.ts';
+import type { ItemFacts, ItemKind } from './item.ts';
 import { POSITIONS } from './mention.ts';
 
 /**
@@ -12,15 +12,15 @@ export interface HiddenPlace {
   readonly radius: number;
 }
 
-/**
- * Whether something of an item has to be hidden before we take it: a living person can be recognised on a photograph.
- * In a document they are named rather than seen, and a recording needs their consent.
- */
-export const needsHiding = ({
+/** On what people are seen. In a document they are named, and in a recording they are heard. */
+export const PICTURED: readonly ItemKind[] = ['photo', 'album'];
+
+/** Whether a living person can be recognised on a photograph, so that we need their consent or have to hide them. */
+export const showsPeopleOfToday = ({
   kind,
   showsLiving,
 }: Pick<ItemFacts, 'kind' | 'showsLiving'>): boolean =>
-  showsLiving === true && (kind === 'photo' || kind === 'album');
+  showsLiving === true && PICTURED.includes(kind);
 
 /** From a face in a school photograph to one that fills the whole picture. */
 export const HIDDEN_RADIUS = { min: 5, max: POSITIONS / 2 } as const;

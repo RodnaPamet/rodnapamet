@@ -6,7 +6,7 @@ import { DATA_HANDLING } from './personal-data.ts';
 
 /** How a consent has ended, and who of the team has heard it on the telephone. */
 export type TakenBack = { readonly consentId: string; readonly at: Date } & (
-  | { readonly way: 'account' | 'code' | 'leaving' }
+  | { readonly way: 'account' | 'code' | 'leaving' | 'gone' }
   | { readonly way: 'telephone'; readonly takenBy: string }
 );
 
@@ -72,6 +72,29 @@ export async function takeBackEverything(
     ON CONFLICT DO NOTHING
     RETURNING consent_id AS id`;
   await forget(tx, ended);
+}
+
+/**
+ * Ends the consents to photographs that have been deleted, so that their proof goes some years later as well. At most as
+ * many as asked for. A photograph is always here before anybody agrees to it, so none of them is only late.
+ */
+export async function endConsentsOfGone(
+  tx: SystemTransaction,
+  { at, most }: { readonly at: Date; readonly most: number },
+): Promise<number> {
+  const ended = await (tx as unknown as RawSql).$queryRaw<Ended[]>`
+    INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
+    SELECT consent.id, ${at}, 'gone' FROM consent
+    WHERE consent.purpose = 'photo' AND consent.thing_id IS NOT NULL
+      AND NOT EXISTS (SELECT FROM consent_withdrawal WHERE consent_id = consent.id)
+      AND NOT EXISTS (
+        SELECT FROM archive_item WHERE id = consent.thing_id AND state <> 'removed'
+      )
+    LIMIT ${most}
+    ON CONFLICT DO NOTHING
+    RETURNING consent_id AS id`;
+  await forget(tx, ended);
+  return ended.length;
 }
 
 /** Removes what we keep because of these consents, and tells of their end. */

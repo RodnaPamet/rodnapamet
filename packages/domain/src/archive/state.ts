@@ -28,13 +28,13 @@ const MOVES: Readonly<Record<ItemState, Partial<Record<ItemState, readonly Mover
     removed: ['contributor', 'server'],
   },
   uploaded: {
-    // They have forgotten something, and nobody has begun with it.
-    draft: ['contributor'],
+    // They have forgotten something, and nobody has begun with it. Or somebody on it has changed their mind.
+    draft: ['contributor', 'server'],
     processing: ['server'],
     removed: ['contributor', 'server'],
   },
   processing: {
-    // A file is broken or is not what it says, and the contributor can send another one.
+    // A file is broken or is not what it says, and the contributor can send another one. Or a mind has changed.
     draft: ['server'],
     in_review: ['server'],
     // Only what needs no review: see review.ts.
@@ -42,7 +42,7 @@ const MOVES: Readonly<Record<ItemState, Partial<Record<ItemState, readonly Mover
     removed: ['contributor', 'server'],
   },
   in_review: {
-    draft: ['contributor', 'team'],
+    draft: ['contributor', 'server', 'team'],
     published: ['team'],
     removed: ['contributor', 'server', 'team'],
   },

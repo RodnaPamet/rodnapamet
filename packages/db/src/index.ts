@@ -1,4 +1,4 @@
-export { takeBackConsent, type TakenBack } from './consents.ts';
+export { endConsentsOfGone, takeBackConsent, type TakenBack } from './consents.ts';
 export { copyOf, type CopiedField, type CopiedTable } from './copy.ts';
 export {
   lockPage,
