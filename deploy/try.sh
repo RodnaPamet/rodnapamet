@@ -72,6 +72,14 @@ whole=$(size "$site/_next/$picture")
 small=$(size "$site/_next/image?url=%2F_next%2F${picture//\//%2F}&w=32&q=75")
 [[ $small -gt 0 && $small -lt $whole ]] || fail 'The site cannot shrink a picture.'
 
+# There is a file that harms nobody and that every scanner has to find. Finding it proves that ours is
+# awake and that the worker can reach it.
+for _ in {1..20}; do
+  try exec worker node apps/worker/src/main.ts scanner >/dev/null 2>&1 && break
+  sleep 0.5
+done
+try exec worker node apps/worker/src/main.ts scanner || fail 'The scanner does not find a harmful file.'
+
 # Every deployment runs this again, and then there is nothing to do.
 try run --rm set-up || fail 'The database cannot be set up a second time.'
 
