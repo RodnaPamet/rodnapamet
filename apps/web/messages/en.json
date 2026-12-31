@@ -736,7 +736,7 @@
     },
     "living": {
       "title": "Can somebody be recognised who is alive?",
-      "about": "We show the face of somebody who may be alive only with their consent. So we cover it in the photograph that others see. Your file stays whole, and only you can open it.",
+      "about": "We show the face of somebody who may be alive only with their consent. Without it we cover the face in the photograph that others see. Your file stays whole, and only you can open it.",
       "question": "Does it show such a person?",
       "yes": "Yes, or perhaps",
       "no": "No",
@@ -755,9 +755,50 @@
         "change": "Move circle {number}",
         "add": "Put a circle in the middle of the photograph"
       },
+      "agree": {
+        "title": "Consents",
+        "about": "Whoever agrees to be seen stays uncovered in the photograph. We always hide the faces of people under 18.",
+        "own": "It is me in the photograph",
+        "other": "Somebody else agrees",
+        "read": "Read this text to the person in the photograph, word by word.",
+        "how": "How did they agree?",
+        "spoken": "They said “yes” in front of me",
+        "signed": "They signed the text on paper",
+        "signedHint": "Keep the sheet. We may ask you for it.",
+        "agree": "I agree",
+        "write": "Write down the consent",
+        "sending": "Writing it down…",
+        "cancel": "Cancel",
+        "given": {
+          "tap": "Your consent, {day}",
+          "spoken": "Consent by word of mouth, {day}",
+          "signed": "Consent with a signature, {day}"
+        },
+        "worth": {
+          "overtaken": "It does not count any more, because a photograph was added later or somebody changed their mind. Please ask again.",
+          "ended": "It was withdrawn."
+        },
+        "wrong": {
+          "way": "Choose how they agreed.",
+          "open": "Write down the consent, or cancel it."
+        },
+        "failed": "We could not write down the consent. Please try again. Only people aged 18 or over can write down a consent.",
+        "tooMany": "Too many consents at once. Please try again later.",
+        "moved": "Something has changed in the meantime. Please reload the page."
+      },
+      "slip": {
+        "title": "Give this slip to the person",
+        "how": "With the code they can withdraw their consent at any time, without an account. Print the slip, copy it by hand or photograph it with their telephone. We cannot show it again later.",
+        "given": "Consent given on {day}",
+        "code": "Code for withdrawing it",
+        "where": "Page for withdrawing it",
+        "write": "Or write to",
+        "print": "Print",
+        "ready": "They have the slip"
+      },
       "wrong": {
         "showsLiving": "Choose one of the two answers.",
-        "hidden": "Cover at least one face, or choose that nobody like that can be seen."
+        "hidden": "Cover at least one face, write down a consent, or choose that nobody like that can be seen."
       }
     },
     "send": {

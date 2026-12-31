@@ -3,14 +3,10 @@
 import { POSITIONS } from '@rodnapamet/domain';
 import { FormColumn, Lead, RibbonButton, TextButton, TextField } from '@rodnapamet/ui';
 import type { ReactNode } from 'react';
+import { takeFocus } from '../../forms/focus.ts';
 
 /** A key changes something by one hundredth of the picture. */
 const STEP = POSITIONS / 100;
-
-/** One function for all of them, so that nothing takes the focus a second time. */
-const takeFocus = (sentence: HTMLElement | null) => {
-  sentence?.focus();
-};
 
 export interface Slider {
   readonly label: string;

@@ -1,5 +1,6 @@
 import { Alert, RibbonButton } from '@rodnapamet/ui';
 import type { ReactNode } from 'react';
+import { takeFocus } from '../forms/focus.ts';
 
 export interface WhoseNumberTexts {
   readonly question: ReactNode;
@@ -11,8 +12,6 @@ export interface WhoseNumberTexts {
   readonly name: string;
   readonly otherName: string;
 }
-
-const focus = (place: HTMLElement | null) => place?.focus();
 
 /**
  * Asks whether the profile with a number is theirs, in place of the button that sends the code. The focus
@@ -40,7 +39,7 @@ export function WhoseNumber({
   );
   return (
     <>
-      <div tabIndex={-1} ref={focus}>
+      <div tabIndex={-1} ref={takeFocus}>
         <Alert>{texts.question}</Alert>
       </div>
       {answer(true, texts.mine)}

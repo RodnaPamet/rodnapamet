@@ -1,4 +1,5 @@
 import {
+  agreeToPicture,
   keepDraft,
   openOwnItem,
   removeFile,
@@ -8,6 +9,7 @@ import {
   showFile,
   takeItemBack,
 } from '@rodnapamet/contracts';
+import { textToAsk } from '@rodnapamet/core/consent/texts';
 import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
@@ -47,6 +49,7 @@ export default function Page() {
         <Tell
           paths={{
             ...{ open: openOwnItem.path, keep: keepDraft.path, send: sendItem.path },
+            ...{ agree: agreeToPicture.path },
             ...{ takeBack: takeItemBack.path, remove: removeItem.path },
             ...{ removeFile: removeFile.path, search: searchPlaces.path, view: showFile.path },
           }}
@@ -60,6 +63,10 @@ export default function Page() {
           toChoose={t.rich('choose', { list })}
           whenSent={t.rich('sent.about', { list })}
           words={{ ...pickerWords(language), label: where.near, hint: where.nearHint }}
+          consent={{
+            ...textToAsk('photo', language),
+            page: addressOf('/ottegli-saglasie', language),
+          }}
           missing={{
             loading: t('loading'),
             notLoaded: t('notLoaded'),
