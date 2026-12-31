@@ -32,6 +32,8 @@
     "./providers": "./src/providers.ts",
     "./quarantine": "./src/quarantine.ts",
     "./quarantine/s3": "./src/quarantine-s3.ts",
+    "./converters": "./src/converters/index.ts",
+    "./converters/local": "./src/converters/local.ts",
     "./scanner": "./src/scanner.ts",
     "./scanner/clamd": "./src/scanner-clamd.ts",
     "./settings": "./src/settings.ts",
@@ -54,6 +56,7 @@
     "bcrypt": "6.0.0",
     "jose": "6.3.1",
     "nodemailer": "11.2.0",
+    "sharp": "catalog:",
     "uqr": "0.1.3",
     "zod": "catalog:"
   },

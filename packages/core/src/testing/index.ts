@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import type { Clock } from '../clock.ts';
 import {
   checkedFolder,
@@ -17,6 +18,7 @@ export { sealedApp, shownByApp } from './authenticator.ts';
 export { memoryQuarantine, type MemoryQuarantine } from './quarantine.ts';
 export { scannerServer, testScanner } from './scanner.ts';
 export { madeUpPhoto } from './photo.ts';
+export { testConverters } from './converters.ts';
 export { oldHash, oldSiteExport, syntheticOldUsers, type OldUser } from './old-site.ts';
 export { testPasskey, type TestPasskey, type Told } from './passkey.ts';
 export { asSettings, testProviderKeys, testProviders, type Said } from './providers.ts';
@@ -45,8 +47,9 @@ export function memoryFiles(): FileStore {
     put: (key, file) =>
       promised(() => {
         if (files.has(checkedKey(key))) throw new FileExists();
-        checkedType(file.type);
-        files.set(key, copyOf(file));
+        const { type } = file;
+        checkedType(type);
+        files.set(key, copyOf('bytes' in file ? file : { bytes: readFileSync(file.path), type }));
       }),
     read: (key) =>
       promised(() => {

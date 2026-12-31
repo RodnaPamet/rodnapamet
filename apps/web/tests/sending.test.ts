@@ -2,8 +2,10 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import * as api from '@rodnapamet/contracts';
 import { beginItem, checkFile, keyOf } from '@rodnapamet/core/archive';
 import {
+  memoryFiles,
   memoryQuarantine,
   testClock,
+  testConverters,
   testScanner,
   type MemoryQuarantine,
 } from '@rodnapamet/core/testing';
@@ -97,7 +99,10 @@ const put: Put = async (address, bytes, { onSent }) => {
 async function arrived(sent: Sent) {
   if (sent.outcome !== 'arrived') return expect.fail(sent.outcome);
   const [database, { signal }] = [theDatabase(), new AbortController()];
-  await checkFile(sent.id, { database, clock, quarantine, scanner: testScanner, signal });
+  await checkFile(sent.id, {
+    ...{ database, clock, quarantine, signal, files: memoryFiles() },
+    ...{ scanner: testScanner, converters: testConverters },
+  });
   const { rows } = await database.admin.query<{ state: string }>(
     'SELECT state FROM archive_file WHERE id = $1',
     [sent.id],

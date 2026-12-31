@@ -7,7 +7,7 @@ export interface FileStore {
    * Keeps a new file. Nothing is ever replaced: a second file under the same key is refused with
    * FileExists, so an original stays what it was.
    */
-  readonly put: (key: string, file: KeptFile) => Promise<void>;
+  readonly put: (key: string, file: KeptFile | WaitingFile) => Promise<void>;
   /** The file, or nothing if there is none. */
   readonly read: (key: string) => Promise<KeptFile | undefined>;
   /** Removes the file. It is no mistake if there is none, so that this can be tried again. */
@@ -19,6 +19,12 @@ export interface FileStore {
 export interface KeptFile {
   readonly bytes: Uint8Array;
   /** Such as "image/jpeg". */
+  readonly type: string;
+}
+
+/** A file on our own disk that may be too large for our memory. */
+export interface WaitingFile {
+  readonly path: string;
   readonly type: string;
 }
 

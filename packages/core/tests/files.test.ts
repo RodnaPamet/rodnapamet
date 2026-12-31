@@ -1,5 +1,8 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { describe, expect, inject, it } from 'vitest';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { describe, expect, inject, it, onTestFinished } from 'vitest';
 import { s3Files } from '../src/files-s3.ts';
 import { FileExists, type FileStore } from '../src/files.ts';
 import { memoryFiles } from '../src/testing/index.ts';
@@ -28,6 +31,21 @@ describe.each<[string, () => FileStore]>([
 
     expect(found?.type).toBe('audio/mp4');
     expect(Buffer.compare(found?.bytes ?? bytesOf(''), bytes)).toBe(0);
+  });
+
+  it('takes a file from our own disk as well, and does not replace anything with it', async () => {
+    const [files, key] = [open(), newKey()];
+    const bytes = randomBytes(3_000_000);
+    const path = join(await mkdtemp(join(tmpdir(), 'files-')), 'song');
+    onTestFinished(() => rm(dirname(path), { recursive: true }));
+    await writeFile(path, bytes);
+
+    await files.put(key, { path, type: 'audio/mp4' });
+
+    const found = await files.read(key);
+    expect(found?.type).toBe('audio/mp4');
+    expect(Buffer.compare(found?.bytes ?? bytesOf(''), bytes)).toBe(0);
+    await expect(files.put(key, { path, type: 'audio/mp4' })).rejects.toThrow(FileExists);
   });
 
   it('keeps an empty file as an empty file', async () => {

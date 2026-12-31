@@ -174,6 +174,26 @@ describe('the scanner', () => {
   });
 });
 
+describe('the converters', () => {
+  const ask = async (leaks: readonly string[]) => {
+    const tools = testTools();
+    const converters = { ...tools.converters, leaks: () => Promise.resolve(leaks) };
+    return commandWith({ ...tools, converters }, await testDatabase(), 'converters');
+  };
+
+  it('are fine if they work and nothing gets out', async () => {
+    const { code, text } = await ask([]);
+    expect(text).toContain('They are locked in.');
+    expect(code).toBe(0);
+  });
+
+  it('are not if a hostile file could do something', async () => {
+    const { code, text } = await ask(['reach the network']);
+    expect(text).toContain('A hostile file could reach the network.');
+    expect(code).toBe(1);
+  });
+});
+
 describe('the accounts of the old site', () => {
   const exported = async (users: Parameters<typeof oldSiteExport>[0]) => {
     const folder = await mkdtemp(path.join(tmpdir(), 'old-'));

@@ -25,7 +25,8 @@ sign-out <e-mail or telephone>  ends every session of a member: docs/procedures/
 sign-out everybody              ends every session there is
 forget-again                    after a backup: docs/procedures/restore.md
 old-accounts <file> [--write]   from the old site: docs/procedures/old-accounts.md
-scanner                         tries whether the scanner finds harmful files`;
+scanner                         tries whether the scanner finds harmful files
+converters                      tries whether they work, and whether they are locked in`;
 
 const SCANNER = {
   awake: 'The scanner finds the file for trying scanners, and lets a harmless one pass.',
@@ -93,6 +94,13 @@ export async function run(
     if (isFine === undefined) print(SCANNER.missing);
     else print(isFine ? SCANNER.awake : SCANNER.asleep);
     return isFine ? 0 : 1;
+  }
+  if (command === 'converters') {
+    const leaks = await tools.converters.leaks(stop);
+    print('The converters work: one picture and one recording came out as they should.');
+    for (const leak of leaks) print(`They are not locked in. A hostile file could ${leak}.`);
+    if (leaks.length === 0) print('They are locked in.');
+    return leaks.length === 0 ? 0 : 1;
   }
   if (command === 'replay' && consumer && Number.isSafeInteger(Number(position))) {
     const found = await database.deliveries.replay(consumer, Number(position));

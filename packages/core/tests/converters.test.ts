@@ -1,0 +1,318 @@
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import { crc32 } from 'node:zlib';
+import { LONGEST_RECORDING, type FileType } from '@rodnapamet/domain';
+import sharp from 'sharp';
+import { describe, expect, it, onTestFinished } from 'vitest';
+import { filterFor, isProcessor, type Processor } from '../src/converters/filter.ts';
+import { convertersWith, localConverters } from '../src/converters/local.ts';
+import { commandOf, runner, type End, type Run } from '../src/converters/run.ts';
+import { SAMPLES } from '../src/converters/samples.ts';
+
+const { signal } = new AbortController();
+const converters = localConverters({ isLocked: false });
+
+async function newFolder(): Promise<string> {
+  const folder = await mkdtemp(path.join(tmpdir(), 'converters-'));
+  onTestFinished(() => rm(folder, { recursive: true }));
+  return folder;
+}
+
+/** Converts these bytes, and reads what came of them. */
+async function convert(bytes: Uint8Array, type: FileType, tools = converters) {
+  const folder = await newFolder();
+  const file = path.join(folder, 'original');
+  await writeFile(file, bytes);
+  const made = await tools.convert({ path: file, type, folder, signal });
+  if ('fault' in made) return { ...made, folder };
+  const copies = Object.fromEntries(made.copies.map((copy) => [copy.name, copy.path]));
+  return { ...made, files: copies, folder };
+}
+
+/** Red above and blue below. */
+const flag = (width: number, height: number) =>
+  sharp({ create: { width, height, channels: 3, background: '#f00' } }).composite([
+    {
+      input: {
+        create: { width, height: Math.round(height / 2), channels: 3, background: '#00f' },
+      },
+      gravity: 'south',
+    },
+  ]);
+
+/** The colours at the top and at the bottom of a picture. */
+async function coloursOf(file = '') {
+  const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
+  const colour = (at: number) =>
+    [...data.subarray(at, at + 3)].map((part) => (part > 128 ? 'f' : '0')).join('');
+  return [colour(0), colour(data.length - info.channels)];
+}
+
+describe('a picture', () => {
+  it('gets its copies the right way up, and they tell nothing of where it was taken', async () => {
+    // As a telephone does it that was held upright: the picture lies on its side.
+    const lying = await sharp(await flag(1000, 3000).png().toBuffer())
+      .rotate(270)
+      .toBuffer();
+    const bytes = await sharp(lying)
+      .withMetadata({ orientation: 6 })
+      .withExifMerge({
+        IFD0: { Make: 'Телефон', Artist: 'Донка Примерова' },
+        IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '42/1 40/1 0/1' },
+      })
+      .withIccProfile('p3')
+      .jpeg()
+      .toBuffer();
+    expect(await sharp(bytes).metadata()).toMatchObject({ width: 3000, orientation: 6 });
+
+    const made = await convert(bytes, 'image/jpeg');
+
+    expect(made).toMatchObject({ measures: { width: 1000, height: 3000 } });
+    if ('fault' in made) return expect.fail(made.fault);
+    for (const [name, height] of Object.entries({ small: 480, medium: 1200, large: 2600 })) {
+      const copy = await sharp(made.files[name]).metadata();
+      expect(copy).toMatchObject({ format: 'webp', width: Math.round(height / 3), height });
+      const { exif, icc, xmp, iptc, orientation } = copy;
+      expect({ exif, icc, xmp, iptc, orientation }).toEqual({});
+      expect(await coloursOf(made.files[name])).toEqual(['f00', '00f']);
+    }
+  });
+
+  it('of an iPhone gets them as well', async () => {
+    const [iphone] = SAMPLES;
+    const made = await convert(iphone?.bytes ?? Buffer.of(), 'image/heic');
+
+    expect(made).toMatchObject({ measures: { width: 48, height: 64 } });
+    if ('fault' in made) return expect.fail(made.fault);
+    expect(Object.keys(made.files)).toEqual(['small']);
+    expect(await coloursOf(made.files['small'])).toEqual(['f00', '00f']);
+    expect(await readFile(made.files['small'] ?? '', 'latin1')).not.toContain('Telefon');
+  });
+
+  it.each(['png', 'webp', 'tiff'] as const)('may be a %s', async (format) => {
+    const made = await convert(await flag(600, 90).toFormat(format).toBuffer(), `image/${format}`);
+    expect(made).toMatchObject({ measures: { width: 600, height: 90 } });
+  });
+
+  it('is broken if a part of it is missing, or if it only begins like one', async () => {
+    const whole = await flag(900, 900).jpeg().toBuffer();
+    const half = whole.subarray(0, whole.length / 2);
+    expect(await convert(half, 'image/jpeg')).toMatchObject({ fault: 'broken' });
+    const text = Buffer.concat([whole.subarray(0, 20), Buffer.from('Мила бабо')]);
+    expect(await convert(text, 'image/jpeg')).toMatchObject({ fault: 'broken' });
+    expect(await convert(text, 'image/heic')).toMatchObject({ fault: 'broken' });
+  });
+
+  it('is too large if it only says so: nobody unpacks it to find out', async () => {
+    const bomb = await flag(10, 10).png().toBuffer();
+    // The size stands at the beginning, with a sum that has to fit.
+    bomb.writeUInt32BE(40_000, 16);
+    bomb.writeUInt32BE(40_000, 20);
+    bomb.writeUInt32BE(crc32(bomb.subarray(12, 29)), 29);
+    expect(await convert(bomb, 'image/png')).toMatchObject({ fault: 'too_large' });
+  });
+});
+
+describe('a recording', () => {
+  const ffmpeg = (...args: string[]) =>
+    promisify(execFile)('ffmpeg', ['-loglevel', 'error', '-y', ...args]);
+  /** Two seconds, the first one silent, with a name and a place that somebody's telephone wrote into it. */
+  const TONE = ['-f', 'lavfi', '-i', 'sine=440:duration=1,adelay=1000'];
+  const NAMES = ['-metadata', 'title=Разговор с баба Донка', '-metadata', 'location=+42.67+23.32/'];
+  async function made(file: string, ...args: string[]) {
+    const whole = path.join(await newFolder(), file);
+    await ffmpeg(...TONE, ...args, whole);
+    return readFile(whole);
+  }
+
+  it.each<[string, FileType]>([
+    ['tone.m4a', 'audio/mp4'],
+    ['tone.mp3', 'audio/mpeg'],
+    ['tone.ogg', 'audio/ogg'],
+    ['tone.flac', 'audio/flac'],
+    ['tone.webm', 'audio/webm'],
+    ['tone.aac', 'audio/aac'],
+    ['tone.wav', 'audio/wav'],
+  ])('can be heard everywhere, whatever it was: %s', async (file, type) => {
+    const copy = await convert(await made(file, ...NAMES), type);
+
+    if ('fault' in copy) return expect.fail(copy.fault);
+    const { seconds, wave } = copy.measures as { seconds: number; wave: Uint8Array };
+    expect(seconds).toBe(2);
+    expect(Math.max(...wave.slice(0, 40))).toBeLessThan(5);
+    expect(Math.min(...wave.slice(60, 90))).toBeGreaterThan(200);
+    const sound = await readFile(copy.files['sound'] ?? '');
+    expect(sound.toString('utf8')).not.toMatch(/Донка|42\.67/u);
+    // Its table of contents comes first, so that it begins at once.
+    expect(sound.indexOf('moov')).toBeLessThan(sound.indexOf('mdat'));
+  });
+
+  it('may have a picture, but no film', async () => {
+    const cover = ['-f', 'lavfi', '-i', 'color=red:s=64x64:d=1', '-map', '0:a', '-map', '1:v'];
+    const picture = ['-frames:v', '1', '-c:v', 'mjpeg', '-disposition:v', 'attached_pic'];
+    expect(await convert(await made('a.m4a', ...cover, ...picture), 'audio/mp4')).toHaveProperty(
+      'copies',
+    );
+    expect(await convert(await made('a.mp4', ...cover), 'audio/mp4')).toMatchObject({
+      fault: 'film',
+    });
+  });
+
+  it('is broken without any sound, and if it leads to other files', async () => {
+    const film = await made('a.mp4', '-f', 'lavfi', '-i', 'color=red:s=64x64:d=1', '-map', '1:v');
+    expect(await convert(film.subarray(0, 60), 'audio/mp4')).toMatchObject({ fault: 'broken' });
+    const list = Buffer.from("ffconcat version 1.0\nfile '/etc/passwd'\n");
+    expect(await convert(list, 'audio/mpeg')).toMatchObject({ fault: 'broken' });
+    const silent = Buffer.from(SAMPLES[1]?.bytes.subarray(0, 44) ?? []);
+    expect(await convert(silent, 'audio/wav')).toMatchObject({ fault: 'broken' });
+  });
+
+  it('is too large if it never ends', async () => {
+    const hour = Buffer.alloc(3600 * 8000 * 2);
+    const endless: Run = async ({ program, onOutput }) => {
+      if (program === 'ffprobe') onOutput?.(Buffer.from('audio,0\n'));
+      else for (let said = 0; said <= LONGEST_RECORDING; said += 3600) onOutput?.(hour);
+      return Promise.resolve('done');
+    };
+    // Whoever says that something is wrong has to convert our samples first.
+    const patient: Run = (task) =>
+      (task.folder.includes('sample-') ? runner({ isLocked: false }) : endless)(task);
+    const copy = await convert(Buffer.from('RIFF'), 'audio/wav', convertersWith(patient));
+    expect(copy).toMatchObject({ fault: 'too_large' });
+  });
+});
+
+it('leaves a book as it is', async () => {
+  expect(await convert(Buffer.from('%PDF-1.7'), 'application/pdf')).toMatchObject({
+    ...{ copies: [], measures: undefined },
+  });
+});
+
+describe('programs that do not work', () => {
+  const always =
+    (end: End, said = ''): Run =>
+    ({ onOutput }) => {
+      onOutput?.(Buffer.from(said));
+      return Promise.resolve(end);
+    };
+
+  it.each<End>(['failed', 'stopped', 'too large'])(
+    'never make a file look broken, also if they say "%s"',
+    async (end) => {
+      const broken = convertersWith(always(end));
+      const wav = SAMPLES[1]?.bytes ?? Buffer.of();
+      await expect(convert(wav, 'audio/wav', broken)).rejects.toThrow('cannot be converted');
+      await expect(convert(wav, 'image/heic', broken)).rejects.toThrow('cannot be converted');
+    },
+  );
+
+  it.each(['', '10', '-1 5', '0 5', '99999 99999', '{"width":5}', 'x'.repeat(70_000)])(
+    'are not believed if they say that a picture is "%s"',
+    async (said) => {
+      const liar = convertersWith(always('done', said));
+      await expect(convert(Buffer.of(), 'image/png', liar)).rejects.toThrow('cannot be converted');
+    },
+  );
+
+  it('are found out by trying them', async () => {
+    await expect(convertersWith(always('failed')).leaks(signal)).rejects.toThrow('converted');
+    const silent: Run = (task) =>
+      task.args.some((argument) => argument.endsWith('intruder.ts'))
+        ? Promise.resolve('failed')
+        : runner({ isLocked: false })(task);
+    await expect(convertersWith(silent).leaks(signal)).rejects.toThrow('locked in');
+  });
+});
+
+describe('a program that opens files of strangers', () => {
+  const run = runner({ isLocked: false });
+  const node = async (script: string, more: Partial<Parameters<Run>[0]> = {}) => {
+    const said: Buffer[] = [];
+    const end = await run({
+      ...{ program: process.execPath, args: ['-e', script], folder: await newFolder() },
+      ...{ seconds: 20, signal, onOutput: (piece) => said.push(piece) },
+      ...more,
+    });
+    return { end, said: Buffer.concat(said).toString() };
+  };
+
+  it('learns nothing from its surroundings', async () => {
+    const { said } = await node('console.log(Object.keys(process.env).sort().join())');
+    expect(said).toBe('HOME,PATH,TMPDIR\n');
+  });
+
+  it('says how it ended', async () => {
+    expect(await node('process.exit(0)')).toMatchObject({ end: 'done' });
+    expect(await node('process.exit(1)')).toMatchObject({ end: 'failed' });
+    expect(await node('process.exit(3)')).toMatchObject({ end: 'too large' });
+    expect(await node('process.abort()')).toMatchObject({ end: 'stopped' });
+    expect(await node('setTimeout(() => 0, 1e5)', { seconds: 0.3 })).toMatchObject({
+      end: 'stopped',
+    });
+  });
+
+  it('stops when the worker has to stop, and is missed if it is not there', async () => {
+    await expect(node('', { signal: AbortSignal.abort() })).rejects.toThrow('aborted');
+    await expect(node('', { program: 'no-such-program' })).rejects.toThrow('ENOENT');
+    await expect(node('process.exit(127)')).rejects.toThrow('cannot be started');
+  });
+
+  it('is locked in on a server: no network, and one folder', () => {
+    const task = { ...{ program: 'ffmpeg', args: ['-i', 'a b'] }, ...{ folder: '/w', seconds: 5 } };
+    const command = commandOf(task, '/w/filter').join(' ');
+    expect(command).toMatch(/^prlimit --data=\d+ --fsize=\d+ --core=0 --cpu=20 -- setpriv /u);
+    expect(command).toContain('--no-new-privs --landlock-access fs ');
+    expect(command).toContain('--seccomp-filter /w/filter -- ffmpeg -i a b');
+    const writable = command.match(/path-beneath:\S*write-file\S*/gu);
+    expect(writable?.map((rule) => rule.split(':').at(-1))).toEqual(['/w', '/dev/null']);
+    // Neither a link out of the folder nor anything of other programs.
+    expect(command).not.toMatch(/make-sym|\/proc|:\/ /u);
+  });
+
+  it('could do all of this without the lock', async () => {
+    expect(await converters.leaks(signal)).toEqual([
+      'read the settings of the worker',
+      'write outside its folder',
+      'lay a trap in its folder',
+      'take all of the memory',
+      'reach the network',
+    ]);
+  });
+});
+
+describe('the filter for questions to the kernel', () => {
+  /** Answers as the kernel would: classic BPF, as far as our filter uses it. */
+  function ask(filter: Buffer, number: number, processor: number): number {
+    for (let at = 0, word = 0; ; at += 8) {
+      const [code, value] = [filter.readUInt16LE(at), filter.readUInt32LE(at + 4)];
+      if (code === 0x06) return value;
+      if (code === 0x20) word = value === 4 ? processor : number;
+      else {
+        const holds = code === 0x15 ? word === value : word >= value;
+        at += 8 * filter.readUInt8(at + (holds ? 2 : 3));
+      }
+    }
+  }
+  const [ALLOWED, FORBIDDEN, KILLED] = [0x7fff0000, 0x00050001, 0x80000000];
+  const X64 = 0xc000003e;
+  const ARM64 = 0xc00000b7;
+
+  it.each<[Processor, number, readonly number[], readonly number[]]>([
+    // open, read, write and the like stay possible.
+    ['x64', X64, [41, 42, 101, 310, 311, 425], [0, 1, 2, 40, 43, 56, 257, 424, 426]],
+    ['arm64', ARM64, [117, 198, 203, 270, 271, 425], [56, 63, 64, 116, 199, 220, 424, 426]],
+  ])('refuses connections on %s, and nothing that a program needs', (name, own, no, yes) => {
+    const filter = filterFor(name);
+    for (const number of no) expect(ask(filter, number, own), String(number)).toBe(FORBIDDEN);
+    for (const number of yes) expect(ask(filter, number, own), String(number)).toBe(ALLOWED);
+    expect(ask(filter, 0x40000000 + 41, own)).toBe(FORBIDDEN);
+    expect(ask(filter, 1, name === 'x64' ? ARM64 : X64)).toBe(KILLED);
+  });
+
+  it('is there for the processors of servers', () => {
+    expect(['x64', 'arm64', 'riscv64'].map(isProcessor)).toEqual([true, true, false]);
+  });
+});
