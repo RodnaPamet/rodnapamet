@@ -1,15 +1,5 @@
 import type { ReactNode } from 'react';
-import css from './States.module.css';
-
-/** While something is on its way, a band of embroidery grows. */
-export function Loading({ label }: { readonly label: string }) {
-  return (
-    <div role="status" className={css['loading']}>
-      <span className={css['band']} />
-      {label}
-    </div>
-  );
-}
+import css from './Notice.module.css';
 
 /** Appears at the bottom of the screen after something was done, often with a way to undo it. */
 export function Notice({

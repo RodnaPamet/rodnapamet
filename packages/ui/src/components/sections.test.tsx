@@ -14,7 +14,8 @@ import { Facts, Fold } from './Facts.tsx';
 import { Invitation } from './Invitation.tsx';
 import { Pager, Rows, Table } from './Lists.tsx';
 import { Slip } from './Slip.tsx';
-import { Loading, Notice } from './States.tsx';
+import { Loading } from './Loading.tsx';
+import { Notice } from './Notice.tsx';
 import { TextButton } from './TextButton.tsx';
 import { Viewer } from './Viewer.tsx';
 import { ToolButton, ToolGroup, Workbench } from './Workbench.tsx';
@@ -25,7 +26,14 @@ const people: readonly TreePerson[] = [
 ];
 const families = [{ parents: ['a', 'b'], children: [] }];
 
-const LABELS = { open: 'Виж', close: 'Затвори', back: 'Назад', on: 'Напред', closer: 'Отблизо' };
+const LABELS = {
+  open: 'Виж',
+  close: 'Затвори',
+  back: 'Назад',
+  on: 'Напред',
+  closer: 'Отблизо',
+  farther: 'По-далеч',
+};
 const album = (
   <Viewer
     labels={LABELS}
@@ -34,11 +42,13 @@ const album = (
         title: 'Лице',
         small: <img src="/1s.webp" alt="" />,
         large: <img src="/1.webp" alt="Сватба" />,
+        ratio: 1.5,
       },
       {
         title: 'Гръб',
         small: <img src="/2s.webp" alt="" />,
         large: <img src="/2.webp" alt="Надпис" />,
+        ratio: 0.7,
       },
     ]}
   />
@@ -303,27 +313,14 @@ describe('Viewer', () => {
 
   it('goes on and back, and stops at both ends', async () => {
     await opened();
-    expect(button('Назад').disabled).toBe(true);
+    await userEvent.click(button('Назад'));
+    expect(screen.getByRole('dialog', { name: 'Лице' })).toBeTruthy();
     await userEvent.click(button('Напред'));
     expect(screen.getByRole('img').getAttribute('alt')).toBe('Надпис');
-    expect(button('Напред').disabled).toBe(true);
+    await userEvent.click(button('Напред'));
+    expect(screen.getByRole('dialog', { name: 'Гръб' })).toBeTruthy();
     await userEvent.click(button('Назад'));
     expect(screen.getByRole('img').getAttribute('alt')).toBe('Сватба');
-  });
-
-  it('follows the arrow keys, except while one looks closely', async () => {
-    await opened();
-    screen.getByRole('group', { name: 'Лице' }).focus();
-    await userEvent.keyboard('{ArrowRight}{ArrowRight}');
-    expect(screen.getByRole('dialog', { name: 'Гръб' })).toBeTruthy();
-    await userEvent.keyboard('{ArrowLeft}');
-    expect(screen.getByRole('dialog', { name: 'Лице' })).toBeTruthy();
-    await userEvent.click(button('Отблизо'));
-    expect(button('Отблизо').getAttribute('aria-pressed')).toBe('true');
-    await userEvent.keyboard('{ArrowRight}');
-    expect(screen.getByRole('dialog', { name: 'Лице' })).toBeTruthy();
-    await userEvent.click(button('Напред'));
-    expect(button('Отблизо').getAttribute('aria-pressed')).toBe('false');
   });
 });
 

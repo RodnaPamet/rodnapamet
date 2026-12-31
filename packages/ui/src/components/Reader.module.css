@@ -1,0 +1,126 @@
+/* The sizes of the pictures depend on it, see below. */
+.stage {
+  container-type: size;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stage:focus-visible {
+  outline: 3px solid var(--rp-colour-gold);
+  outline-offset: -3px;
+}
+
+.moves {
+  overflow: auto;
+}
+
+.sheet {
+  display: flex;
+  flex: none;
+  margin: auto;
+  cursor: grab;
+}
+
+.stage:not(.moves) .sheet {
+  cursor: auto;
+}
+
+/* As large as fits, or some times larger. "auto" above keeps it in the middle and cuts nothing off. */
+.sheet img {
+  display: block;
+  width: calc(min(100cqw / var(--side), 100cqh * var(--ratio)) * var(--closer));
+  max-width: none;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  background: #2b2216;
+  object-fit: contain;
+}
+
+.text {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 46rem;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+  background: var(--rp-colour-paper-light);
+  color: var(--rp-colour-ink);
+  font-size: 1.25rem;
+}
+
+.text p {
+  margin: 0 0 1em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.below {
+  position: relative;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.below p {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+/* The number stands in its field already. */
+.below .said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tools,
+.tools form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+}
+
+.tools button,
+.tools input {
+  box-sizing: border-box;
+  min-height: 48px;
+  padding-inline: 18px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--rp-colour-paper-light);
+  color: var(--rp-colour-link-on-pill);
+  font: inherit;
+  font-size: 1.125rem;
+}
+
+.tools button {
+  cursor: pointer;
+}
+
+.tools input {
+  width: 5.5rem;
+  color: var(--rp-colour-ink);
+  text-align: center;
+}
+
+.tools button[aria-pressed='true'] {
+  outline: 3px solid var(--rp-colour-gold);
+}
+
+.tools button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Two pages side by side need a wide screen. */
+@media (orientation: portrait) {
+  .double[aria-pressed='false'] {
+    display: none;
+  }
+}
