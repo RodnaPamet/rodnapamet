@@ -15,7 +15,7 @@ export type ItemTables = Pick<
 >;
 
 /**
- * The only place that changes the state of an item. It refuses what canMove() does not allow, and the
+ * The only place that changes the state of items, with moveItems() below. It refuses what canMove() does not allow, and the
  * database refuses it once more. Of a removed item nothing is left but its number.
  */
 export async function moveItem(
@@ -29,10 +29,7 @@ export async function moveItem(
       data: { publishedAt: now },
     });
   }
-  const { count } = await tx.archiveItem.updateMany({
-    where: { id, state: { in: ITEM_STATES.filter((from) => canMove(mover, from, to)) } },
-    data: { state: to, changedAt: now, ...(to === 'uploaded' && { sentAt: now }) },
-  });
+  const count = await moveItems(tx, mover, { which: { id }, to, now });
   if (count === 0) throw await whyNot(tx, { id });
   if (to === 'removed') {
     await tx.personMention.deleteMany({ where: { itemId: id } });
@@ -41,6 +38,22 @@ export async function moveItem(
     await tx.archiveFile.deleteMany({ where: { itemId: id } });
   }
 }
+
+/** Moves those of these items that can go there. Answers how many have. */
+export async function moveItems(
+  tx: ItemTables,
+  mover: Mover,
+  { which, to, now }: { readonly which: Which; readonly to: ItemState; readonly now: Date },
+): Promise<number> {
+  const { count } = await tx.archiveItem.updateMany({
+    where: { ...which, state: { in: ITEM_STATES.filter((from) => canMove(mover, from, to)) } },
+    data: { state: to, changedAt: now, ...(to === 'uploaded' && { sentAt: now }) },
+  });
+  return count;
+}
+
+/** An item, or all that somebody has given. */
+export type Which = { readonly id: string } | { readonly giver: string };
 
 /** Whoever asks for an item of somebody else hears the same as for one that has never been there. */
 export async function whyNot(

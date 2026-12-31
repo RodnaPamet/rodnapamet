@@ -3,6 +3,7 @@
 import type { DraftWish, OwnItemPage } from '@rodnapamet/contracts';
 import { Suspense, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import type { Locale } from '../i18n/routing.ts';
+import { withMoment } from '../accounts/day.ts';
 import { filled } from '../forms/filled.ts';
 import { draftOf, isLongAgo, keeperOf } from './draft.ts';
 import { useHiding } from './hiding.ts';
@@ -10,7 +11,8 @@ import { Leaf, type LeafTexts } from './Leaf.tsx';
 import { Picture } from './Picture.tsx';
 import { middle, waysOf } from './placed.ts';
 import { spotOf, type Spot } from './spot.ts';
-import { Living, type Consents, type LivingTexts } from './questions/Living.tsx';
+import type { Agreement } from './questions/Asking.tsx';
+import { Living, type LivingTexts } from './questions/Living.tsx';
 import { Placing } from './questions/Placing.tsx';
 import { Rights, type RightsTexts } from './questions/Rights.tsx';
 import { Send, type Answered, type SendTexts } from './questions/Send.tsx';
@@ -19,6 +21,7 @@ import { What, type WhatTexts } from './questions/What.tsx';
 import { When, type WhenTexts } from './questions/When.tsx';
 import { Where, type WhereTexts } from './questions/Where.tsx';
 import { Who, type WhoTexts } from './questions/Who.tsx';
+import { Whom, type WhomTexts } from './questions/Whom.tsx';
 import { sayDate, type DateTexts } from './say-date.ts';
 
 export interface QuestionTexts extends StepTexts {
@@ -26,11 +29,21 @@ export interface QuestionTexts extends StepTexts {
   readonly when: WhenTexts;
   readonly where: WhereTexts;
   readonly who: WhoTexts;
+  readonly whom: WhomTexts;
   readonly rights: RightsTexts;
   readonly living: LivingTexts;
   readonly send: SendTexts;
   readonly dates: DateTexts;
   readonly pictures: LeafTexts;
+}
+
+/** To what people agree on this page, and where whoever has no account takes it back. */
+export interface Agreements {
+  /** To be seen in the photograph. */
+  readonly photo: Agreement;
+  /** To give photographs to the contributor. */
+  readonly lent: Agreement;
+  readonly page: string;
 }
 
 /** One of our copies of a photograph of the item. */
@@ -40,7 +53,7 @@ export interface Seen {
   readonly alt: string;
 }
 
-const QUESTIONS = ['what', 'when', 'where', 'who', 'rights', 'living'] as const;
+const QUESTIONS = ['what', 'when', 'where', 'who', 'whom', 'rights', 'living'] as const;
 type Name = (typeof QUESTIONS)[number];
 
 /** The fields that the server names when a question has no answer yet. */
@@ -49,6 +62,7 @@ const FIELDS: Readonly<Record<Name, readonly string[]>> = {
   when: ['date', 'dated'],
   where: ['settlements'],
   who: ['mentions'],
+  whom: ['giver'],
   rights: ['holder', 'institution', 'rights', 'rightsNote'],
   living: ['showsLiving', 'hidden'],
 };
@@ -60,7 +74,7 @@ export function Questions({
   paths,
   texts,
   words,
-  agreed,
+  agreements: { photo, lent, page },
   language,
   onChanged,
 }: {
@@ -71,7 +85,7 @@ export function Questions({
   readonly paths: Readonly<Record<'keep' | 'send' | 'removeFile' | 'search', string>>;
   readonly texts: QuestionTexts;
   readonly words: ComponentProps<typeof Where>['words'];
-  readonly agreed: Consents;
+  readonly agreements: Agreements;
   readonly language: Locale;
   /** The item is not what this page has read any more. */
   readonly onChanged: () => void;
@@ -79,6 +93,7 @@ export function Questions({
   const [draft, setDraft] = useState<DraftWish>(() => draftOf(item));
   const [places, setPlaces] = useState<ComponentProps<typeof Where>['places']>(item.places);
   const [consents, setConsents] = useState(item.consents);
+  const [givers, setGivers] = useState(item.givers);
   /** Whoever comes back to an answered draft begins at its end. */
   const [step, setStep] = useState(item.facts.title === null ? 0 : QUESTIONS.length);
 
@@ -177,11 +192,24 @@ export function Questions({
         />
       );
     }
+    if (name === 'whom') {
+      const { agree: asking, slip } = texts.living;
+      return (
+        <Whom
+          {...{ ...question, givers, page, language, asking, slip }}
+          {...{ texts: texts.whom, agreement: lent }}
+          onGiver={(giver) => {
+            setGivers([giver, ...givers]);
+          }}
+        />
+      );
+    }
     if (name === 'rights') return <Rights {...question} texts={texts.rights} />;
     if (name === 'living') {
       return (
         <Living
-          {...{ ...question, ...hiding.asked, ...agreed, texts: texts.living, consents, language }}
+          {...{ ...question, ...hiding.asked, texts: texts.living, consents, language }}
+          {...{ agreement: photo, page }}
           onConsent={(consent) => {
             setConsents([...consents, consent]);
           }}
@@ -193,11 +221,17 @@ export function Questions({
       );
     }
 
+    const giver = givers.find(({ id }) => id === draft.giver);
     const said: Readonly<Record<Name, string | null>> = {
       what: draft.title,
       when: draft.date ? sayDate(draft.date.edtf, texts.dates, language) : draft.dated,
       where: places.map((place) => place.name).join(', ') || null,
       who: draft.mentions.map((person) => person.name).join(', ') || null,
+      whom: giver
+        ? withMoment(texts.whom.given, giver.givenAt, language)
+        : draft.giver === null && draft.holder !== null
+          ? texts.whom.own
+          : null,
       rights: draft.rights && texts.rights.choices[draft.rights],
       living:
         draft.showsLiving === null ? null : draft.showsLiving ? texts.living.yes : texts.living.no,

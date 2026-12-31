@@ -60,11 +60,16 @@ export const listOwnItems = async (member: Member, after?: string) => {
 
 export const openOwnItem = async (member: Member, id: string) => {
   const item = await archive.openOwnItem(member, id, papers());
-  const consents = item.consents.map((consent) => ({
+  const written = <Consent extends { readonly givenAt: Date }>(consent: Consent) => ({
     ...consent,
     givenAt: consent.givenAt.toISOString(),
-  }));
-  return { ...item, consents, changedAt: item.changedAt.toISOString() };
+  });
+  return {
+    ...item,
+    consents: item.consents.map(written),
+    givers: item.givers.map(written),
+    changedAt: item.changedAt.toISOString(),
+  };
 };
 
 export const keepDraft = (member: Member, id: string, draft: archive.ItemDraft) =>

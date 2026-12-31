@@ -1,7 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { VISITOR, type Viewer } from '@rodnapamet/domain';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { DATA_HANDLING, endConsentsOfGone, takeBackConsent, type TakenBack } from '../src/index.ts';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  DATA_HANDLING,
+  endConsentsOfGone,
+  holdGiver,
+  takeBackConsent,
+  type TakenBack,
+} from '../src/index.ts';
 import { PLANTERS } from './planters.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
 
@@ -219,6 +225,38 @@ describe('taking a consent back', () => {
   });
 });
 
+describe('whoever has given something for the archive', () => {
+  it('is waited for by whoever comes second, and nobody else is', async () => {
+    const giver = randomUUID();
+    const holds = Promise.withResolvers<undefined>();
+    const letsGo = Promise.withResolvers<undefined>();
+    const steps: string[] = [];
+    const first = db.withSystem('test', async (tx) => {
+      await holdGiver(tx, giver);
+      holds.resolve(undefined);
+      await letsGo.promise;
+      steps.push('first');
+    });
+    await holds.promise;
+    const second = db.withViewer(newMember(), async (tx) => {
+      await holdGiver(tx, giver);
+      steps.push('second');
+    });
+    await db.withViewer(newMember(), (tx) => holdGiver(tx, randomUUID()));
+    await vi.waitFor(async () => {
+      const { rowCount } = await db.admin.query(
+        `SELECT FROM pg_locks WHERE locktype = 'advisory' AND NOT granted`,
+      );
+      expect(rowCount).toBeGreaterThan(0);
+    });
+    expect(steps).toEqual([]);
+    letsGo.resolve(undefined);
+
+    await Promise.all([first, second]);
+    expect(steps).toEqual(['first', 'second']);
+  });
+});
+
 describe('a photograph that is no longer there', () => {
   /** A photograph of somebody, and the consent of a person on it who has no account. */
   async function pictured(state = 'draft') {
@@ -239,8 +277,8 @@ describe('a photograph that is no longer there', () => {
       );
     return { member, item, consent };
   }
-  const endThose = (most = 100) =>
-    db.withSystem('test', (tx) => endConsentsOfGone(tx, { at: NOW, most }));
+  const endThose = (most = 100, unused = NOW) =>
+    db.withSystem('test', (tx) => endConsentsOfGone(tx, { at: NOW, unused, most }));
 
   it('ends the consents to it, and no others', async () => {
     const [here, removed] = [await pictured(), await pictured('removed')];
@@ -262,6 +300,23 @@ describe('a photograph that is no longer there', () => {
     expect(
       await db.admin.query(`SELECT FROM outbox WHERE name = 'consent.withdrawn'`),
     ).toHaveProperty('rowCount', 2);
+  });
+
+  it('ends the consent to bring photographs once none has come for long', async () => {
+    const { member, item } = await pictured();
+    const gives = () => agree({ purpose: 'lent', taken_by: member.id, way: 'spoken' });
+    const [used, unused] = [await gives(), await gives()];
+    const giver = async (id: string | null) =>
+      db.admin.query('UPDATE archive_item SET giver = $2 WHERE id = $1', [item, id]);
+    await giver(used);
+    const later = new Date(NOW.getTime() + 1);
+
+    expect(await endThose()).toBe(0);
+    expect(await endThose(100, later)).toBe(1);
+    expect(await ended()).toEqual(new Set([unused]));
+
+    await db.admin.query(`UPDATE archive_item SET state = 'removed' WHERE id = $1`, [item]);
+    expect(await endThose(100, later)).toBe(1);
   });
 
   it('ends no more of them at once than asked for', async () => {

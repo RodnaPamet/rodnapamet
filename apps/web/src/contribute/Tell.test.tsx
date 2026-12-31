@@ -25,12 +25,15 @@ describe('the questions about a photograph', () => {
     expect(screen.getByRole('img').getAttribute('src')).toBe(
       `/api/v1/archive/files/${FILE}/views/medium`,
     );
-    expect(screen.getByText('Въпрос 1 от 6')).toBeTruthy();
+    expect(screen.getByText('Въпрос 1 от 7')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Назад' })).toBeNull();
 
     fill(/Кратко заглавие/u, 'Жътва край реката');
     await next('Кога е било?');
-    expect(kept()).toEqual({ ...EMPTY, title: 'Жътва край реката', mentions: [], hidden: [] });
+    expect(kept()).toEqual({
+      ...{ ...EMPTY, title: 'Жътва край реката' },
+      ...{ giver: null, mentions: [], hidden: [] },
+    });
 
     fill(/с твои думи/u, 'около 1935');
     expect(screen.getByText('Разбираме го така: около 1935 г.')).toBeTruthy();
@@ -53,7 +56,10 @@ describe('the questions about a photograph', () => {
         ...{ bornIn: null, diedIn: 1951, position: null },
       },
     ]);
+    await next('За кого изпращаш снимката?');
+    await choose('За мен или за моето семейство');
     await next('Чия е снимката?');
+    expect(kept().giver).toBeNull();
 
     await choose('У мен');
     await choose('Аз или човек от семейството ми, който е съгласен');
@@ -127,7 +133,7 @@ describe('the questions about a photograph', () => {
     expect(document.activeElement?.textContent).toBe('Покажи баба Гана на снимката');
     fireEvent.click(picture, { clientX: 60, clientY: 70 });
     expect(markAt()).toEqual(['100%', '0%']);
-    await next('Чия е снимката?');
+    await next('За кого изпращаш снимката?');
     expect(kept().mentions).toMatchObject([{ name: 'баба Гана', position: { x: 1000, y: 0 } }]);
 
     press('Назад');
@@ -150,7 +156,7 @@ describe('the questions about a photograph', () => {
     expect(kept().settlements).toEqual([]);
     expect(kept().mentions[0]).toMatchObject({ id: ID, name: 'баба Гана', bornIn: null });
     press('Махни баба Гана');
-    await next('Чия е снимката?');
+    await next('За кого изпращаш снимката?');
     expect(kept().mentions).toEqual([]);
   });
 

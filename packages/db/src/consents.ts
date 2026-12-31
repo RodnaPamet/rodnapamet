@@ -1,4 +1,4 @@
-import type { SystemTransaction } from './database.ts';
+import type { SystemTransaction, ViewerTransaction } from './database.ts';
 import { emit } from './events.ts';
 import { Prisma, type PrismaClient } from './generated/client.ts';
 import type { HeldMember } from './members.ts';
@@ -57,6 +57,19 @@ export async function takeBackConsent(tx: SystemTransaction, what: TakenBack): P
   return ended.length;
 }
 
+/**
+ * Until the end of the transaction nobody else decides which items somebody has given, or whether they still stand
+ * behind them. Without this an item could be brought in their name in the moment in which they take it back.
+ */
+export async function holdGiver(
+  tx: SystemTransaction | ViewerTransaction,
+  consentId: string,
+): Promise<void> {
+  // The other classes belong to the deliveries and to storage.ts. Members have no right to lock a consent.
+  await (tx as unknown as RawSql).$executeRaw`
+    SELECT pg_advisory_xact_lock(3, hashtext(${consentId}))`;
+}
+
 /** Takes back whatever a member has agreed to, because the account goes. Also news to their address. */
 export async function takeBackEverything(
   tx: SystemTransaction,
@@ -76,20 +89,25 @@ export async function takeBackEverything(
 
 /**
  * Ends the consents to photographs that have been deleted, so that their proof goes some years later as well. At most as
- * many as asked for. A photograph is always here before anybody agrees to it, so none of them is only late.
+ * many as asked for. A photograph is always here before anybody agrees to be seen in it, so none of them is only late.
+ * Whoever gives photographs to a member can agree before these are here, so we wait until "unused".
  */
 export async function endConsentsOfGone(
   tx: SystemTransaction,
-  { at, most }: { readonly at: Date; readonly most: number },
+  { at, unused, most }: { readonly at: Date; readonly unused: Date; readonly most: number },
 ): Promise<number> {
   const ended = await (tx as unknown as RawSql).$queryRaw<Ended[]>`
     INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
     SELECT consent.id, ${at}, 'gone' FROM consent
-    WHERE consent.purpose = 'photo' AND consent.thing_id IS NOT NULL
-      AND NOT EXISTS (SELECT FROM consent_withdrawal WHERE consent_id = consent.id)
-      AND NOT EXISTS (
-        SELECT FROM archive_item WHERE id = consent.thing_id AND state <> 'removed'
-      )
+    WHERE NOT EXISTS (SELECT FROM consent_withdrawal WHERE consent_id = consent.id)
+      AND CASE consent.purpose
+        WHEN 'photo' THEN NOT EXISTS (
+          SELECT FROM archive_item WHERE id = consent.thing_id AND state <> 'removed'
+        )
+        WHEN 'lent' THEN consent.given_at < ${unused}
+          AND NOT EXISTS (SELECT FROM archive_item WHERE giver = consent.id)
+        ELSE false
+      END
     LIMIT ${most}
     ON CONFLICT DO NOTHING
     RETURNING consent_id AS id`;

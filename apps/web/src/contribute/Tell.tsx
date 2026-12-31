@@ -18,9 +18,8 @@ import { useBehindHash, useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { Picture } from './Picture.tsx';
 import { spotOf } from './spot.ts';
-import { Questions, type QuestionTexts } from './Questions.tsx';
-import type { Agreement } from './questions/Agreed.tsx';
-import type { Consents } from './questions/Living.tsx';
+import { Questions, type Agreements, type QuestionTexts } from './Questions.tsx';
+import type { Agreement } from './questions/Asking.tsx';
 
 export interface TellTexts extends QuestionTexts {
   /** What a photograph is called that has no title yet. */
@@ -34,7 +33,16 @@ interface Around {
   /** From the contracts, with "{id}" in them. */
   readonly paths: Readonly<
     Record<
-      'open' | 'keep' | 'agree' | 'send' | 'takeBack' | 'remove' | 'removeFile' | 'search' | 'view',
+      | 'open'
+      | 'keep'
+      | 'agree'
+      | 'give'
+      | 'send'
+      | 'takeBack'
+      | 'remove'
+      | 'removeFile'
+      | 'search'
+      | 'view',
       string
     >
   >;
@@ -44,8 +52,9 @@ interface Around {
   readonly toChoose: ReactNode;
   readonly whenSent: ReactNode;
   readonly words: ComponentProps<typeof Questions>['words'];
-  /** To what people in a photograph agree, and where they take it back. */
-  readonly consent: Omit<Agreement, 'path'> & Pick<Consents, 'page'>;
+  /** To what people agree here, and where they take it back. */
+  readonly consents: Readonly<Record<'photo' | 'lent', Omit<Agreement, 'path'>>> &
+    Pick<Agreements, 'page'>;
   readonly missing: Readonly<Record<MissingText, string>>;
   readonly language: Locale;
 }
@@ -97,7 +106,7 @@ function Item({
   texts,
   whenSent,
   words,
-  consent: { page, ...agreement },
+  consents: { photo, lent, page },
   missing,
   language,
 }: Omit<Around, 'toChoose'> & { readonly id: string }) {
@@ -133,7 +142,11 @@ function Item({
             ...{ keep: of(paths.keep), send: of(paths.send) },
             ...{ removeFile: paths.removeFile, search: paths.search },
           }}
-          agreed={{ page, agreement: { ...agreement, path: of(paths.agree) } }}
+          agreements={{
+            page,
+            photo: { ...photo, path: of(paths.agree) },
+            lent: { ...lent, path: paths.give },
+          }}
           {...{ texts, words, language }}
           onChanged={refresh}
         />

@@ -1,5 +1,8 @@
-/** For what somebody can give their consent. Each of them is asked for alone, never two at once. */
-export const PURPOSES = ['findable', 'recording', 'photo', 'news', 'analytics'] as const;
+/**
+ * For what somebody can give their consent. Each of them is asked for alone, never two at once. "lent": somebody
+ * without an account gives photographs and documents to a member, who puts them into the archive for them.
+ */
+export const PURPOSES = ['findable', 'recording', 'photo', 'news', 'analytics', 'lent'] as const;
 
 export type Purpose = (typeof PURPOSES)[number];
 

@@ -705,12 +705,25 @@
         "diedIn": "Write a year after the birth, such as 1978."
       }
     },
+    "whom": {
+      "title": "For whom are you sending the photograph?",
+      "about": "You can also send a photograph for somebody who has no account, for example for an elderly neighbour. They have to agree.",
+      "question": "Choose for whom",
+      "own": "For me or my family",
+      "given": "For the person who agreed on {moment}",
+      "other": "For somebody else, who has asked me",
+      "read": "Read this text to them, word by word. Once is enough for everything that they give you.",
+      "thanks": "The consent is written down. You can now send other photographs of this person as well.",
+      "ended": "The person who gave you the photograph has withdrawn their consent. Ask them again, or choose another answer.",
+      "wrong": "Choose for whom you are sending the photograph.",
+      "open": "Write down the consent, or choose another answer."
+    },
     "rights": {
       "title": "Whose photograph is it?",
       "holder": "Who has the original?",
       "holders": {
         "contributor": "I have it",
-        "relative": "A relative",
+        "relative": "A relative or somebody I know",
         "institution": "A museum, a library or another institution",
         "unknown": "I do not know"
       },

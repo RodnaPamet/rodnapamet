@@ -241,6 +241,9 @@
     ],
     "photo": [
       "I agree that RodnaPamet keeps this photo of me and publishes it in the archive of the settlement. I can take my consent back at any time, and then the photo is hidden."
+    ],
+    "lent": [
+      "I agree that the person who helps me sends RodnaPamet the photos and documents of mine that I give them for this, and writes what I know about them. RodnaPamet may keep them and publish them in the archive of the settlement. I can take my consent back at any time, and then they are hidden."
     ]
   },
   "slip": {
@@ -388,7 +391,8 @@
             "recording": "a recording",
             "photo": "a photo",
             "news": "news by e-mail",
-            "analytics": "statistics about the site"
+            "analytics": "statistics about the site",
+            "lent": "photos and documents that somebody else sends"
           },
           "language": {
             "bg": "Bulgarian",

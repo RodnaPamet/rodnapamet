@@ -149,6 +149,17 @@ describe('Every target', () => {
     expect(problemsOf(PROFILE, [byHer, { ...byAnother, ...one, aboutNobody: other }])).toEqual([]);
   });
 
+  it('may differ in the code for a slip, but in no other number', () => {
+    const answer = (code: string) => ({
+      question: 'POST /givers',
+      reply: { status: 201, text: `\n\n{"code":"${code}"}` },
+    });
+    const told = (one: string, other: string) =>
+      problemsOf(PROFILE, [byHer, { ...byAnother, ...answer(one), aboutNobody: answer(other) }]);
+    expect(told('218794756329', '833472247996')).toEqual([]);
+    expect(told('21879475632', '83347224799')).toHaveLength(1);
+  });
+
   it('may differ by a minute that passed in between, also if it is written in words', () => {
     const answer = (moment: string) => ({
       question: 'POST /copy',

@@ -1,4 +1,5 @@
 export type { PictureConsent } from './agreed.ts';
+export type { Giver } from './givers.ts';
 export { keptKey, removeKept } from './kept.ts';
 export { contentOf, type ItemContent } from './content.ts';
 export { checkFile, type CheckTools } from './check.ts';
