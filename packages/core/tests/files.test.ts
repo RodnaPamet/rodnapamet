@@ -15,6 +15,14 @@ async function listed(files: FileStore, folder: string): Promise<string[]> {
   for await (const key of files.list(folder)) keys.push(key);
   return keys;
 }
+/** A file of ours that waits to be brought to the storage. */
+async function onDisk(bytes: Uint8Array): Promise<string> {
+  const path = join(await mkdtemp(join(tmpdir(), 'files-')), 'song');
+  onTestFinished(() => rm(dirname(path), { recursive: true }));
+  await writeFile(path, bytes);
+  return path;
+}
+
 const picture = { bytes: bytesOf('a picture'), type: 'image/jpeg' };
 
 describe.each<[string, () => FileStore]>([
@@ -36,9 +44,7 @@ describe.each<[string, () => FileStore]>([
   it('takes a file from our own disk as well, and does not replace anything with it', async () => {
     const [files, key] = [open(), newKey()];
     const bytes = randomBytes(3_000_000);
-    const path = join(await mkdtemp(join(tmpdir(), 'files-')), 'song');
-    onTestFinished(() => rm(dirname(path), { recursive: true }));
-    await writeFile(path, bytes);
+    const path = await onDisk(bytes);
 
     await files.put(key, { path, type: 'audio/mp4' });
 
@@ -159,6 +165,34 @@ describe('files in S3', () => {
     const files = s3Files({ ...inject('storage'), bucket: 'nobody-made-this-one' });
 
     await expect(files.read(newKey())).rejects.toThrow();
+  });
+
+  it.each([
+    ['our memory', async () => Promise.resolve({ bytes: new Uint8Array(3_000_000) })],
+    ['our disk', async () => ({ path: await onDisk(Buffer.alloc(3_000_000)) })],
+  ])('understands a storage that hangs up on a second file from %s', async (_, content) => {
+    let puts = 0;
+    // It has seen from the first lines that the file is there, and does not listen to the rest.
+    const endpoint = await answering((request, response) => {
+      if (request.method === 'HEAD') {
+        response.writeHead(puts > 0 ? 200 : 404).end();
+        return;
+      }
+      puts += 1;
+      request.socket.destroy();
+    });
+    const file = { ...(await content()), type: 'audio/mp4' };
+
+    const files = s3Files({ ...inject('storage'), endpoint });
+
+    await expect(files.put(newKey(), file)).rejects.toThrow(FileExists);
+    expect(puts).toBeGreaterThan(0);
+  });
+
+  it('says what went wrong if the storage is away altogether', async () => {
+    const endpoint = await answering((request) => request.socket.destroy());
+    const put = s3Files({ ...inject('storage'), endpoint }).put(newKey(), picture);
+    await expect(put).rejects.not.toThrow(FileExists);
   });
 
   it('notices an answer that is not whole', async () => {

@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs';
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   paginateListObjectsV2,
   PutObjectCommand,
 } from '@aws-sdk/client-s3';
@@ -16,6 +17,13 @@ export function s3Files(options: S3Options): FileStore {
   const client = s3Client(options);
   const { bucket } = options;
 
+  /** Whoever cannot be asked does not have it. */
+  const isThere = (key: string): Promise<boolean> =>
+    client.send(new HeadObjectCommand({ Bucket: bucket, Key: checkedKey(key) })).then(
+      () => true,
+      () => false,
+    );
+
   return {
     put: async (key, file) => {
       const target = {
@@ -27,7 +35,9 @@ export function s3Files(options: S3Options): FileStore {
       try {
         await client.send(new PutObjectCommand({ ...target, ...content }));
       } catch (error) {
-        throw statusOf(error) === 412 ? new FileExists() : error;
+        // A storage may hang up in the middle of a file that it has already, and then its answer is lost.
+        if (statusOf(error) === 412 || (await isThere(key))) throw new FileExists();
+        throw error;
       }
     },
     read: (key) =>
