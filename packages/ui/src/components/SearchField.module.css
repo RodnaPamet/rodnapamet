@@ -1,30 +1,7 @@
-.search {
+/* It is a field of a form as well, and only wider where it stands alone. */
+:not(fieldset) > .search {
   width: min(100%, 460px);
   margin-inline: auto;
-  text-align: left;
-}
-
-/* As wide as the other fields of a form. */
-fieldset > .search {
-  width: min(100%, 300px);
-}
-
-.search label {
-  display: block;
-  color: var(--rp-colour-ink-soft);
-}
-
-.search input {
-  width: 100%;
-  min-height: var(--rp-space-target);
-  padding: 4px 2px;
-  border: 0;
-  border-bottom: 2px solid var(--rp-colour-ink);
-  border-radius: 0;
-  background: transparent;
-  color: var(--rp-colour-ink);
-  font: inherit;
-  font-size: var(--rp-text-lead);
 }
 
 .search p {

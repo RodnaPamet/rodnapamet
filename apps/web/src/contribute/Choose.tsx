@@ -6,7 +6,7 @@ import { Done } from '../forms/Done.tsx';
 import { filled } from '../forms/filled.ts';
 import { useWorks } from '../forms/hooks.ts';
 import { bring, type Fate, type Paths, type Together } from './bring.ts';
-import css from './Choose.module.css';
+import css from '../accounts/Devices.module.css';
 
 type Failed = Extract<Fate, { readonly now: 'failed' }>['why'];
 type Why =
@@ -122,7 +122,7 @@ export function Choose({
         )}
       </FormColumn>
       {fates.length > 0 && (
-        <ul className={css['files']}>
+        <ul className={css['devices']}>
           {files.map((file, place) => (
             <OneFile
               key={`${String(place)} ${file.name}`}
@@ -151,8 +151,10 @@ function OneFile({
 }) {
   return (
     <li>
-      <b>{file.name}</b>
-      <span>{wordsFor(fate, file, texts)}</span>
+      <div>
+        <b>{file.name}</b>
+        <span>{wordsFor(fate, file, texts)}</span>
+      </div>
       {fate.now === 'goes' && (
         <progress aria-label={file.name} max={100} value={percentOf(fate.course.sent, file.size)} />
       )}

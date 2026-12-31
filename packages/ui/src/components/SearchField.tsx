@@ -99,7 +99,7 @@ export function SearchField({
   };
 
   return (
-    <div className={css['search']}>
+    <div className={`${String(form['field'])} ${String(css['search'])}`}>
       <label htmlFor={`${id}box`}>{label}</label>
       <input
         id={`${id}box`}
