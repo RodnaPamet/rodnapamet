@@ -27,6 +27,9 @@ a crash at any moment, and whoever listens has to hear about one tree in the rig
   things go on.
 - **After twelve tries, spread over about six hours, an event is given up.** It stays in the table until a
   person has looked: `pnpm worker failures` and `pnpm worker replay <consumer> <position>`.
+- **An event that no listener of a worker knows waits** (added in step 5.4). While a new version goes live,
+  the site can already say what only the newer worker understands. A listener that is added for an event which
+  exists already does not have this protection, so it gets a new event.
 - **At least once, not exactly once.** Every consumer has to leave the same after two times as after one.
   `apps/worker/tests/consumers.test.ts` tries that for each of them, and fails for one without an example.
 - **An event carries ids, never words.** The database refuses anything else, so neither the table nor a list

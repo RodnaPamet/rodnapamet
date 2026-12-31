@@ -32,6 +32,8 @@ export interface ShownFile {
   readonly seconds: number | null;
   /** Whether the viewer has sent it. */
   readonly isOwn: boolean;
+  /** Which places of a picture the viewer may not see, as numbersOf() writes them. */
+  readonly hidden: readonly number[];
 }
 
 /** A file, if the viewer may see it at this moment. That there is one which they may not see stays unsaid. */
@@ -40,6 +42,6 @@ export async function fileToShow(
   id: string,
 ): Promise<ShownFile | undefined> {
   const [row] = await (tx as unknown as RawSql).$queryRaw<ShownFile[]>`
-    SELECT width, height, seconds, is_own AS "isOwn" FROM file_to_show(${id}::uuid) LIMIT 1`;
+    SELECT width, height, seconds, is_own AS "isOwn", hidden FROM file_to_show(${id}::uuid) LIMIT 1`;
   return row;
 }

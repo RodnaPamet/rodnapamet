@@ -485,6 +485,9 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
       leftOut: {
         upload: 'Under which number our storage waits for the file.',
         touched_at: 'When the last part was sent. It only tells when we stop waiting.',
+        hidden:
+          'Round places in a picture that others do not see. They tell nothing of the member.',
+        veiled: 'Which of these places our copies hide already.',
       },
       withheldFromHeirs: false,
     },

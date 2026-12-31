@@ -19,7 +19,8 @@ export interface FileLink {
 
 /**
  * The way to a file, for whoever may see it at this moment: everybody if its item is published, and always the
- * member who has sent it. Only they get the original, because it tells more than its picture: ADR 0039.
+ * member who has sent it. Only they get the original, because it tells more than its picture: ADR 0039. If they have
+ * hidden places of a picture, everybody gets the copies without them: ADR 0042.
  */
 export async function linkTo(
   viewer: Viewer,
@@ -39,6 +40,9 @@ export async function linkTo(
   if (!isThere) throw new Refusal('not_found');
   const until = new Date(clock.now().getTime() + LINK_SECONDS * 1000);
   const asDownload = name === 'original';
-  const address = await links.to(keptKey(id, name), { seconds: LINK_SECONDS, asDownload });
+  const address = await links.to(keptKey(id, name, file?.hidden), {
+    seconds: LINK_SECONDS,
+    asDownload,
+  });
   return { address, until: until.toISOString() };
 }

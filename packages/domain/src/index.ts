@@ -67,6 +67,16 @@ export {
   type KeptName,
   type PictureCopy,
 } from './archive/copies.ts';
+export {
+  discIn,
+  HIDDEN_RADIUS,
+  MOST_HIDDEN,
+  needsHiding,
+  numbersOf,
+  placesFrom,
+  type Disc,
+  type HiddenPlace,
+} from './archive/hiding.ts';
 export { WAVE_POINTS, waveOf, type Wave } from './archive/wave.ts';
 export { readDate } from './archive/words.ts';
 export {
@@ -115,6 +125,7 @@ export {
   MENTION_ROLES,
   MENTIONED_NAME,
   POSITIONS,
+  isTooOldToLive,
   wrongOfYears,
   type Declared,
   type Mention,

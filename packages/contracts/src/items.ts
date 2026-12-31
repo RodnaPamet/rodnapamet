@@ -3,6 +3,7 @@ import {
   DECLARED,
   FILE_FAULTS,
   FILE_STATES,
+  HIDDEN_RADIUS,
   ITEM_KINDS,
   ITEM_STATES,
   KEPT_NAMES,
@@ -13,6 +14,7 @@ import {
   MENTION_ROLES,
   MENTIONED_NAME,
   MOST_FILES,
+  MOST_HIDDEN,
   MOST_MENTIONS,
   MOST_SETTLEMENTS,
   ORIGINAL_HOLDERS,
@@ -84,6 +86,18 @@ const mention = aboutPerson(
   }),
 );
 
+/** Round places in a picture, in thousandths of its width, its height and its longer side. */
+const hiddenPlaces = z
+  .array(
+    z.object({
+      x: z.int().min(0).max(POSITIONS),
+      y: z.int().min(0).max(POSITIONS),
+      radius: z.int().min(HIDDEN_RADIUS.min).max(HIDDEN_RADIUS.max),
+    }),
+  )
+  .max(MOST_HIDDEN)
+  .readonly();
+
 const file = z.object({
   id: z.uuid(),
   type: z.string(),
@@ -93,6 +107,8 @@ const file = z.object({
   fault: z.enum(FILE_FAULTS).optional(),
   /** Under which names showFile leads to it. */
   views: z.array(z.enum(KEPT_NAMES)).max(KEPT_NAMES.length).readonly(),
+  /** What nobody but the contributor shall see in it. */
+  hidden: hiddenPlaces,
 });
 
 const state = z.enum(ITEM_STATES).exclude(['removed']);
@@ -166,7 +182,19 @@ export const keepDraft = defineContract({
   path: '/api/v1/archive/items/{id}',
   summary: 'Keeps what has been told of a draft so far. What is missing is deleted',
   params: oneItem,
-  body: z.object({ ...facts, mentions: z.array(wish).max(MOST_MENTIONS).readonly() }),
+  body: z.object({
+    ...facts,
+    mentions: z.array(wish).max(MOST_MENTIONS).readonly(),
+    /**
+     * What nobody else shall see in the pictures. Without this list everything stays hidden that is hidden. With it
+     * nothing is in the pictures that are not in it.
+     */
+    hidden: z
+      .array(z.object({ file: z.uuid(), places: hiddenPlaces }))
+      .max(MOST_FILES)
+      .readonly()
+      .optional(),
+  }),
   response: z.object({}),
 });
 

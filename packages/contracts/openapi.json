@@ -1086,9 +1086,35 @@
                                       "type": "string",
                                       "enum": ["original", "sound", "small", "medium", "large"]
                                     }
+                                  },
+                                  "hidden": {
+                                    "readOnly": true,
+                                    "maxItems": 150,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "x": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 1000
+                                        },
+                                        "y": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 1000
+                                        },
+                                        "radius": {
+                                          "type": "integer",
+                                          "minimum": 5,
+                                          "maximum": 500
+                                        }
+                                      },
+                                      "required": ["x", "y", "radius"]
+                                    }
                                   }
                                 },
-                                "required": ["id", "type", "size", "state", "views"]
+                                "required": ["id", "type", "size", "state", "views", "hidden"]
                               },
                               {
                                 "type": "null"
@@ -1419,9 +1445,35 @@
                               "type": "string",
                               "enum": ["original", "sound", "small", "medium", "large"]
                             }
+                          },
+                          "hidden": {
+                            "readOnly": true,
+                            "maxItems": 150,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 1000
+                                },
+                                "y": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 1000
+                                },
+                                "radius": {
+                                  "type": "integer",
+                                  "minimum": 5,
+                                  "maximum": 500
+                                }
+                              },
+                              "required": ["x", "y", "radius"]
+                            }
                           }
                         },
-                        "required": ["id", "type", "size", "state", "views"]
+                        "required": ["id", "type", "size", "state", "views", "hidden"]
                       }
                     }
                   },
@@ -2914,6 +2966,48 @@
                         }
                       },
                       "required": ["role", "name", "declared", "bornIn", "diedIn", "position"]
+                    }
+                  },
+                  "hidden": {
+                    "readOnly": true,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "places": {
+                          "readOnly": true,
+                          "maxItems": 150,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1000
+                              },
+                              "y": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1000
+                              },
+                              "radius": {
+                                "type": "integer",
+                                "minimum": 5,
+                                "maximum": 500
+                              }
+                            },
+                            "required": ["x", "y", "radius"]
+                          }
+                        }
+                      },
+                      "required": ["file", "places"]
                     }
                   }
                 },

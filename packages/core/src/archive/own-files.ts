@@ -1,4 +1,10 @@
-import type { FileFault, FileState, KeptName } from '@rodnapamet/domain';
+import {
+  placesFrom,
+  type FileFault,
+  type FileState,
+  type HiddenPlace,
+  type KeptName,
+} from '@rodnapamet/domain';
 import { viewsOf } from './kept.ts';
 import type { ItemTables } from './move.ts';
 
@@ -12,21 +18,25 @@ export interface OwnFile {
   readonly fault?: FileFault;
   /** Under which names linkTo() leads to it. */
   readonly views: readonly KeptName[];
+  /** What nobody else shall see in it, if it is a picture. */
+  readonly hidden: readonly HiddenPlace[];
 }
 
 const SEEN = {
   ...{ id: true, type: true, size: true, state: true, fault: true },
-  ...{ width: true, height: true, seconds: true },
+  ...{ width: true, height: true, seconds: true, hidden: true },
 } as const;
 
-type Seen = Omit<OwnFile, 'fault' | 'views'> & {
+type Seen = Omit<OwnFile, 'fault' | 'hidden' | 'views'> & {
   readonly fault: FileFault | null;
+  readonly hidden: readonly number[];
 } & Parameters<typeof viewsOf>[0];
 
-const asSeen = ({ id, type, size, state, fault, ...measures }: Seen): OwnFile => ({
+const asSeen = ({ id, type, size, state, fault, hidden, ...measures }: Seen): OwnFile => ({
   ...{ id, type, size, state },
   ...(fault && { fault }),
   views: state === 'ready' ? [...viewsOf(measures), 'original'] : [],
+  hidden: placesFrom(hidden),
 });
 
 /** The files of an item in their order. "most": of how many somebody wants to know. */

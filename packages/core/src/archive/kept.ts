@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { copiesOf, type KeptName } from '@rodnapamet/domain';
 import { FileExists, type FileStore, type WaitingFile } from '../files.ts';
 
@@ -9,19 +10,24 @@ const folderOf = (id: string): string => `copies/${id}`;
 
 /**
  * Where it lies in the storage. The originals have a folder of their own, because the storage keeps what was
- * deleted there for some weeks: docs/adr/0040. Copies can be made again.
+ * deleted there for some weeks: docs/adr/0040. Copies can be made again. Those that hide some places of a picture
+ * have a key that says which ones, so nobody can get others in their place: docs/adr/0042.
  */
-export const keptKey = (id: string, name: KeptName): string =>
-  name === 'original' ? `originals/${id}` : `${folderOf(id)}/${name}`;
+export function keptKey(id: string, name: KeptName, hidden: readonly number[] = []): string {
+  if (name === 'original') return `originals/${id}`;
+  if (hidden.length === 0) return `${folderOf(id)}/${name}`;
+  return `${folderOf(id)}/${createHash('sha256').update(hidden.join()).digest('hex')}/${name}`;
+}
 
 /** Brings files to where they stay. Those of an earlier attempt that did not come to its end are just as good. */
 export async function keep(
   id: string,
   all: readonly Kept[],
   files: Pick<FileStore, 'put'>,
+  hidden: readonly number[] = [],
 ): Promise<void> {
   for (const { name, path, type } of all)
-    await files.put(keptKey(id, name), { path, type }).catch((error: unknown) => {
+    await files.put(keptKey(id, name, hidden), { path, type }).catch((error: unknown) => {
       if (!(error instanceof FileExists)) throw error;
     });
 }

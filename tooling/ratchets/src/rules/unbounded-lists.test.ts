@@ -3,7 +3,8 @@ import { excerpts, measure } from '../../tests/memory.ts';
 import { unboundedLists } from './unbounded-lists.ts';
 
 const SCHEMA = {
-  'packages/db/prisma/schema.prisma': 'model Person {\n  children Person[]\n  home Place?\n}',
+  'packages/db/prisma/schema.prisma':
+    'model Person {\n  children Person[]\n  years Int[]\n  home Place?\n}',
 };
 const check = (text: string) =>
   excerpts(unboundedLists, { ...SCHEMA, 'packages/db/src/a.ts': text });
@@ -44,6 +45,7 @@ describe('R12 unbounded lists', () => {
     'Map.groupBy(people, ({ family }) => family)',
     'Object.groupBy(people, ({ family }) => family)',
     'tx.person.findUnique({ select: { _count: { select: { children: { where } } } } })',
+    'tx.person.findUnique({ select: { years: true } })',
   ])('accepts %s', (text) => {
     expect(check(text)).toEqual([]);
   });

@@ -82,13 +82,22 @@ describe('delivery', () => {
     const db = await testDatabase();
     await happen(db, renamed(A), { name: 'village.closed', about: B });
     const wanted = [...WANTED, { consumer: 'graph', event: 'village.renamed' } as const];
-    expect(await db.deliveries.spread(wanted)).toBe(2);
+    expect(await db.deliveries.spread(wanted)).toBe(1);
     expect(await db.deliveries.spread(wanted)).toBe(0);
     const taken = await Promise.all(
       ['search', 'graph', 'mail'].map((consumer) => db.deliveries.take([consumer], 60)),
     );
     expect(taken.map((delivery) => delivery?.event.about)).toEqual([A, A, undefined]);
     expect(await db.deliveries.take(['search', 'graph', 'mail'], 60)).toBeUndefined();
+  });
+
+  it('waits for a newer worker when this one does not know the event', async () => {
+    const db = await testDatabase();
+    await happen(db, { name: 'village.closed', about: B }, renamed(A));
+    expect(await db.deliveries.spread(WANTED)).toBe(1);
+    const newer = [...WANTED, { consumer: 'mail', event: 'village.closed' } as const];
+    expect(await db.deliveries.spread(newer)).toBe(1);
+    expect((await db.deliveries.take(['mail'], 60))?.event.about).toBe(B);
   });
 
   it('happens once when many workers spread and take at the same time', async () => {
