@@ -736,12 +736,28 @@
     },
     "living": {
       "title": "Can somebody be recognised who is alive?",
-      "about": "If the photograph clearly shows the face of somebody who may be alive, one of us looks at it first. We do not show it without the consent of that person.",
+      "about": "We show the face of somebody who may be alive only with their consent. So we cover it in the photograph that others see. Your file stays whole, and only you can open it.",
       "question": "Does it show such a person?",
       "yes": "Yes, or perhaps",
       "no": "No",
+      "hide": {
+        "touch": "Touch the face of everybody in the photograph who may be alive.",
+        "move": "Move circle {number} until it covers the face.",
+        "one": "Circle {number}",
+        "size": "Size",
+        "across": "Left or right",
+        "down": "Up or down",
+        "ready": "Done",
+        "remove": "Take this circle away",
+        "waits": "We are still checking the photograph. Once it is ready you can cover the faces here. Until then you can go on.",
+        "list": "Covered faces",
+        "none": "Nothing is covered yet.",
+        "change": "Move circle {number}",
+        "add": "Put a circle in the middle of the photograph"
+      },
       "wrong": {
-        "showsLiving": "Choose one of the two answers."
+        "showsLiving": "Choose one of the two answers.",
+        "hidden": "Cover at least one face, or choose that nobody like that can be seen."
       }
     },
     "send": {
@@ -791,6 +807,11 @@
       "before": "not later than {date}",
       "after": "not earlier than {date}",
       "between": "between {from} and {to}"
+    },
+    "pictures": {
+      "which": "Photograph {number} of {count}",
+      "previous": "Previous photograph",
+      "next": "Next photograph"
     }
   },
   "regions": {

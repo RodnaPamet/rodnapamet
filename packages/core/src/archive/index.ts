@@ -12,6 +12,7 @@ export {
   type NewFile,
   type PartAddress,
 } from './files.ts';
+export { hidePlaces, type HiddenInFile, type HideTools } from './hide.ts';
 export { fingerprintOf, type Fingerprint } from './fingerprint.ts';
 export { moveItem, type ItemTables } from './move.ts';
 export {

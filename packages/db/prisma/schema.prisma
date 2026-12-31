@@ -1179,6 +1179,10 @@ model ArchiveFile {
   wave        Bytes?
   /// The ordinary SHA-256 of the file as it was sent. The other fingerprint is made of those of its parts.
   checksum    Bytes?
+  /// Which places of a picture nobody else shall see, as numbersOf() writes them.
+  hidden      Int[]      @default(dbgenerated()) @db.SmallInt
+  /// Which ones the copies hide that everybody gets. The item goes on only once both are the same.
+  veiled      Int[]      @default(dbgenerated()) @db.SmallInt
   /// Under which number the storage waits for the parts.
   upload      String?
   begunAt     DateTime   @map("begun_at") @db.Timestamptz(3)

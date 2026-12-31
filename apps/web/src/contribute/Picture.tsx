@@ -1,22 +1,32 @@
 'use client';
 
-import { POSITIONS } from '@rodnapamet/domain';
+import { POSITIONS, type HiddenPlace } from '@rodnapamet/domain';
 import type { Spot } from './spot.ts';
 import css from './Tell.module.css';
 
-/** A photograph of ours, with a number on everybody whose place in it is known. */
+const NOBODY: readonly HiddenPlace[] = [];
+
+/** A photograph of ours, with a number on everybody whose place in it is known, and a veil over what is hidden. */
 export function Picture({
   src,
   alt,
   marks,
+  veils = NOBODY,
+  chosen,
   onPoint,
+  onVeil,
 }: {
   readonly src: string;
   readonly alt: string;
   /** Nothing for somebody whose place is not known. They keep their number. */
   readonly marks: readonly (Spot | null)[];
+  readonly veils?: readonly HiddenPlace[];
+  /** The veil that is being placed. */
+  readonly chosen?: number | undefined;
   /** Hears where somebody touches the picture. */
   readonly onPoint?: ((spot: Spot) => void) | undefined;
+  /** Hears which veil somebody touches. */
+  readonly onVeil?: ((place: number) => void) | undefined;
 }) {
   return (
     <div
@@ -33,12 +43,37 @@ export function Picture({
       {/* eslint-disable-next-line @next/next/no-img-element -- Our copies have the right size already, and only the browser of the member may ask for them. */}
       <img className={css['photo']} src={src} alt={alt} />
       <svg className={css['marks']} aria-hidden="true">
+        {veils.map(({ x, y, radius }, place) => (
+          // In it the longer side of the picture is as long as all positions, which is how a radius is measured.
+          <svg
+            key={place}
+            {...{ x: percent(x), y: percent(y), width: '100%', height: '100%' }}
+            {...{ overflow: 'visible', preserveAspectRatio: 'xMinYMin slice' }}
+            viewBox={`0 0 ${String(POSITIONS)} ${String(POSITIONS)}`}
+          >
+            <circle
+              className={css['veil']}
+              data-chosen={place === chosen ? 'yes' : undefined}
+              data-open={onVeil && 'yes'}
+              r={radius}
+              vectorEffect="non-scaling-stroke"
+              onClick={(event) => {
+                if (!onVeil) return;
+                event.stopPropagation();
+                onVeil(place);
+              }}
+            />
+          </svg>
+        ))}
         {marks.map(
           (spot, place) =>
             spot && (
               <g key={place}>
-                <circle cx={percent(spot.x)} cy={percent(spot.y)} r="14" />
-                <text x={percent(spot.x)} y={percent(spot.y)} dy="6">
+                <circle className={css['mark']} cx={percent(spot.x)} cy={percent(spot.y)} r="14" />
+                <text
+                  {...{ x: percent(spot.x), y: percent(spot.y), dy: '6' }}
+                  {...{ textAnchor: 'middle', stroke: 'none' }}
+                >
                   {place + 1}
                 </text>
               </g>

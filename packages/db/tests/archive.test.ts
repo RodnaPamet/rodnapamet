@@ -487,7 +487,7 @@ describe('a file of an item', () => {
     const { db, member, file, asSystem, plant } = await withFile('ready', 'published');
     const seen = (id: string, as?: string) =>
       db.withViewer(as ? { kind: 'member', id: as } : VISITOR, (tx) => fileToShow(tx, id));
-    const measures = { width: 900, height: 600, seconds: null };
+    const measures = { width: 900, height: 600, seconds: null, hidden: [] };
     await db.admin.query('UPDATE archive_file SET width = 900, height = 600');
 
     expect(await seen(file)).toEqual({ ...measures, isOwn: false });
@@ -501,6 +501,90 @@ describe('a file of an item', () => {
     expect(await seen(file)).toBeUndefined();
     expect(await seen(file, newMember().id)).toBeUndefined();
     expect(await seen(file, member.id)).toMatchObject({ isOwn: true });
+  });
+
+  describe('with something that nobody else shall see', () => {
+    /** One of our pictures, that has been measured. */
+    async function withPicture(state: ItemState = 'draft') {
+      const all = await withFile('ready', state);
+      await all.db.admin.query('UPDATE archive_file SET width = 900, height = 600');
+      const hide = (places: string, run = all.asMember, column = 'hidden') =>
+        run(`UPDATE archive_file SET ${column} = '{${places}}'`);
+      const places = async () =>
+        (
+          await all.db.admin.query<{ hidden: number[]; veiled: number[] }>(
+            `SELECT hidden, veiled FROM archive_file WHERE id = $1`,
+            [all.file],
+          )
+        ).rows[0];
+      return { ...all, hide, places };
+    }
+
+    it('is told by the member, and we tell what our copies hide', async () => {
+      const { asSystem, hide, places } = await withPicture();
+      expect(await places()).toEqual({ hidden: [], veiled: [] });
+
+      expect((await hide('500,300,40')).rowCount).toBe(1);
+      expect((await hide('1,2,30', asSystem, 'veiled')).rowCount).toBe(1);
+      expect(await places()).toEqual({ hidden: [500, 300, 40], veiled: [1, 2, 30] });
+
+      for (const wrong of [hide('1,2,30', asSystem), hide('1,2,30', undefined, 'veiled')].map(
+        (change) => expect(change).rejects.toMatchObject({ code: '42501' }),
+      ))
+        await wrong;
+    });
+
+    it('is told only of a draft of theirs, but we draw as long as there is a picture', async () => {
+      const { asMember, hide } = await withPicture();
+      const as = (sql: string) => asMember(sql, newMember().id);
+      expect((await hide('1,2,30', as)).rowCount, 'another member').toBe(0);
+
+      for (const state of ['uploaded', 'processing', 'in_review', 'published', 'hidden'] as const) {
+        const later = await withPicture(state);
+        expect((await later.hide('1,2,30')).rowCount, state).toBe(0);
+        expect((await later.hide('1,2,30', later.asSystem, 'veiled')).rowCount, state).toBe(1);
+      }
+    });
+
+    it('is only in a picture that we have measured, and in whole places', async () => {
+      const { db, hide } = await withPicture();
+      for (const wrong of ['1', '1,2', '1,2,3,4', '1,2,NULL'])
+        await expect(hide(wrong), wrong).rejects.toThrow('archive_file_hides_places');
+
+      await db.admin.query('UPDATE archive_file SET width = NULL, height = NULL');
+      await expect(hide('1,2,30')).rejects.toThrow('archive_file_hides_in_pictures');
+      expect((await hide('')).rowCount).toBe(1);
+    });
+
+    it('changes nothing else of a file that we have looked at', async () => {
+      const { file, asMember, asSystem } = await withPicture();
+      for (const [run, change] of [
+        [asMember, 'arrived_at = now()'],
+        [asMember, 'touched_at = now()'],
+        [asSystem, `type = 'image/png', checked_at = now()`],
+        [asSystem, 'width = 901'],
+      ] as const)
+        await expect(
+          run(`UPDATE archive_file SET ${change} WHERE id = '${file}'`),
+          change,
+        ).rejects.toThrow('This does not change of a file that is ready.');
+    });
+
+    it('is told to whoever may see the picture, once others may look at it', async () => {
+      const shown = async (state: ItemState, isOwn = true) => {
+        const { db, file, member } = await withPicture(state);
+        await db.admin.query(`UPDATE archive_file SET hidden = '{500,300,40}'`);
+        const id = isOwn ? member.id : newMember().id;
+        return (await db.withViewer({ kind: 'member', id }, (tx) => fileToShow(tx, file)))?.hidden;
+      };
+      for (const state of ['draft', 'uploaded', 'processing'] as const)
+        expect(await shown(state), state).toEqual([]);
+      for (const state of ['in_review', 'published', 'hidden'] as const)
+        expect(await shown(state), state).toEqual([500, 300, 40]);
+
+      expect(await shown('published', false)).toEqual([500, 300, 40]);
+      expect(await shown('hidden', false)).toBeUndefined();
+    });
   });
 
   it('has a sum of its own once it is ready, and only of the right length', async () => {

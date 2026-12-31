@@ -5,6 +5,7 @@ import {
   fileKindOf,
   LONGEST_RECORDING,
   MOST_POINTS,
+  numbersOf,
   waveOf,
   type Extent,
 } from '@rodnapamet/domain';
@@ -65,7 +66,10 @@ const FAULTS: Readonly<Record<Exclude<End, 'done'>, 'broken' | 'too_large'>> = {
 
 const PICTURE_SECONDS = 180;
 
-async function draw({ path: file, type, folder, signal }: Asked, run: Run): Promise<Converted> {
+async function draw(
+  { path: file, type, folder, signal, hidden = [] }: Asked,
+  run: Run,
+): Promise<Converted> {
   const task = { file, folder, signal, seconds: PICTURE_SECONDS };
   const isFromIphone = type === 'image/heic' || type === 'image/heif';
   const picture = isFromIphone ? path.join(folder, 'picture.png') : file;
@@ -76,7 +80,11 @@ async function draw({ path: file, type, folder, signal }: Asked, run: Run): Prom
   }
   const drawer = path.join(import.meta.dirname, 'picture.ts');
   const { end, said } = await listen(run, {
-    ...{ ...task, program: process.execPath, args: [drawer, picture, folder] },
+    ...{
+      ...task,
+      program: process.execPath,
+      args: [drawer, picture, folder, numbersOf(hidden).join()],
+    },
   });
   if (end !== 'done') return { fault: FAULTS[end] };
   const measures = extentFrom(said);

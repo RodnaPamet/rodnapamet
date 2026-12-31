@@ -31,7 +31,8 @@ export default function Page() {
   const t = useTranslations('tell');
   const profile = useTranslations('profile');
   const language = useLocale();
-  const { what, when, where, who, rights, living, send, sent, dates } = MESSAGES[language].tell;
+  const { what, when, where, who, rights, living, send, sent, dates, pictures } =
+    MESSAGES[language].tell;
   const list = (words: React.ReactNode) => <a href={addressOf('/prinos', language)}>{words}</a>;
   return (
     <MemberShell here={HERE}>
@@ -51,7 +52,7 @@ export default function Page() {
           }}
           home={addressOf('/', language)}
           texts={{
-            ...{ what, when, where, who, rights, living, send, sent, dates },
+            ...{ what, when, where, who, rights, living, send, sent, dates, pictures },
             ...{ step: MESSAGES[language].tell.step, photo: t('photo') },
             ...{ next: t('next'), back: t('back'), saving: t('saving'), failed: t('failed') },
             ...{ tooMany: t('tooMany'), moved: t('moved') },

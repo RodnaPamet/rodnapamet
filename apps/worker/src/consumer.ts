@@ -13,7 +13,7 @@ import {
   textOfNewContact,
   textOfNotice,
 } from '@rodnapamet/core/accounts/texts';
-import { checkFile, removeKept, settleItem } from '@rodnapamet/core/archive';
+import { checkFile, hidePlaces, removeKept, settleItem } from '@rodnapamet/core/archive';
 import type { Clock } from '@rodnapamet/core/clock';
 import { sendSlip } from '@rodnapamet/core/consent/slip-message';
 import { acknowledge, handOver } from '@rodnapamet/core/contact';
@@ -167,6 +167,11 @@ export const CONSUMERS: readonly Consumer[] = [
       if (!scanner) throw new Error('There is no scanner that could look at a file.');
       await checkFile(about, { ...context, quarantine, scanner });
     },
+  },
+  {
+    name: 'hide-places',
+    events: ['archive_file.hidden'],
+    handle: ({ about }, context) => hidePlaces(about, context),
   },
   {
     name: 'remove-file',

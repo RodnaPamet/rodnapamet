@@ -8,6 +8,7 @@ import {
   MOST_DRAFTS,
   MOST_MENTIONS,
   MOST_SETTLEMENTS,
+  needsHiding,
   redactMentions,
   wrongOfDate,
   wrongOfItem,
@@ -28,6 +29,7 @@ import {
   mentionsOf,
   type ItemContent,
 } from './content.ts';
+import { isTheSame, keepHidden, type HiddenInFile } from './hide.ts';
 import { moveItem, whyNot, type ItemTables } from './move.ts';
 import { firstFilesOf, ownFilesOf, type OwnFile } from './own-files.ts';
 
@@ -46,6 +48,11 @@ export interface MentionWish extends Pick<Mention, Told | 'position' | 'role'> {
 /** All that the contributor tells of an item. What is missing here is deleted. */
 export interface ItemDraft extends ItemFacts {
   readonly mentions: readonly MentionWish[];
+  /**
+   * What nobody else shall see in the pictures. If this is missing, all of it stays hidden, so that a program that does
+   * not know of it shows nobody.
+   */
+  readonly hidden?: readonly HiddenInFile[] | undefined;
 }
 
 export interface OwnItem extends Omit<ItemContent, 'mentions' | 'when'> {
@@ -136,7 +143,7 @@ export const listOwnItems = (
 export const keepDraft = (
   member: Member,
   id: string,
-  { mentions, ...facts }: ItemDraft,
+  { mentions, hidden, ...facts }: ItemDraft,
   { database, clock }: ArchiveTools,
 ): Promise<void> =>
   database.withViewer(member, async (tx) => {
@@ -156,6 +163,8 @@ export const keepDraft = (
     if (count === 0) throw await whyNot(tx, id);
     await keepSettlements(tx, member, id, facts.settlements);
     await keepMentions(tx, member, id, mentions);
+    const most = FILES_OF[facts.kind].most;
+    if (hidden && !(await keepHidden(tx, id, { hidden, most }))) throw refusal(['hidden']);
   });
 
 /** Hands an item to our programs, if nothing is missing any more and all its files have arrived. */
@@ -175,16 +184,21 @@ export const sendItem = (
     if (!item) throw await whyNot(tx, id);
     const files = await tx.archiveFile.findMany({
       where: { itemId: id },
-      select: { type: true, size: true, state: true },
+      select: { ...{ id: true, type: true, size: true, state: true }, hidden: true, veiled: true },
       take: FILES_OF[item.facts.kind].most + 1,
     });
     const wrong = [
       ...wrongOfItem(item.facts, dayInBulgaria(now)),
       ...(areFilesOf(item.facts.kind, files) ? [] : ['files']),
+      ...(needsHiding(item.facts) && files.every(({ hidden }) => hidden.length === 0)
+        ? ['hidden']
+        : []),
     ];
     if (wrong.length > 0) throw refusal(wrong);
     await moveItem(tx, 'contributor', { id, to: 'uploaded', now });
     await emit(tx, { name: 'archive_item.sent', about: id });
+    for (const { id: about, hidden, veiled } of files)
+      if (!isTheSame(hidden, veiled)) await emit(tx, { name: 'archive_file.hidden', about });
   });
 
 /** Makes a draft again of an item that has been sent or published. Nobody else sees it any more. */

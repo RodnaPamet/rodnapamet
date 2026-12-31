@@ -14,6 +14,7 @@ import {
 } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
 import { contentOf, type ItemContent } from './content.ts';
+import { isTheSame } from './hide.ts';
 import { moveItem } from './move.ts';
 
 export interface SettleTools {
@@ -23,8 +24,8 @@ export interface SettleTools {
 
 /**
  * Decides what becomes of an item that has been sent. It is asked when the item is sent and after each of its files
- * has been looked at, so whoever asks last sees all of them. For an item that is somewhere else already nothing
- * happens.
+ * has been looked at or drawn again, so whoever asks last sees all of them. Nothing happens for an item that is
+ * somewhere else already.
  */
 export const settleItem = (id: string, { database, clock }: SettleTools): Promise<void> =>
   database.withSystem('Decides what becomes of an item that has been sent', async (tx) => {
@@ -42,14 +43,16 @@ export const settleItem = (id: string, { database, clock }: SettleTools): Promis
     if (count === 0 || !item || !content) return;
     const files = await tx.archiveFile.findMany({
       where: { itemId: id },
-      select: { state: true, fingerprint: true },
+      select: { state: true, fingerprint: true, hidden: true, veiled: true },
       take: MOST_FILES,
     });
     const move = (to: ItemState) => moveItem(tx, 'server', { id, to, now });
 
     if (item.state === 'uploaded') await move('processing');
     if (files.some(({ state }) => state === 'refused')) await move('draft');
-    else if (files.every(({ state }) => state === 'ready')) {
+    else if (
+      files.every(({ state, hidden, veiled }) => state === 'ready' && isTheSame(hidden, veiled))
+    ) {
       const reasons = await reasonsFor(tx, { ...item, content, files }, now);
       await move(reasons.length > 0 ? 'in_review' : 'published');
     }

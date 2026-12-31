@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { crc32 } from 'node:zlib';
-import { LONGEST_RECORDING, type FileType } from '@rodnapamet/domain';
+import { LONGEST_RECORDING, type FileType, type HiddenPlace } from '@rodnapamet/domain';
 import sharp from 'sharp';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { filterFor, isProcessor, type Processor } from '../src/converters/filter.ts';
@@ -22,11 +22,16 @@ async function newFolder(): Promise<string> {
 }
 
 /** Converts these bytes, and reads what came of them. */
-async function convert(bytes: Uint8Array, type: FileType, tools = converters) {
+async function convert(
+  bytes: Uint8Array,
+  type: FileType,
+  tools = converters,
+  hidden: readonly HiddenPlace[] = [],
+) {
   const folder = await newFolder();
   const file = path.join(folder, 'original');
   await writeFile(file, bytes);
-  const made = await tools.convert({ path: file, type, folder, signal });
+  const made = await tools.convert({ path: file, type, folder, signal, hidden });
   if ('fault' in made) return { ...made, folder };
   const copies = Object.fromEntries(made.copies.map((copy) => [copy.name, copy.path]));
   return { ...made, files: copies, folder };
@@ -81,6 +86,33 @@ describe('a picture', () => {
     }
   });
 
+  it('from a telephone that was held upright hides a place where somebody has seen it', async () => {
+    const face = await sharp({
+      create: { width: 80, height: 80, channels: 3, background: 'black' },
+    })
+      .png()
+      .toBuffer();
+    const upright = await sharp({
+      create: { width: 1000, height: 3000, channels: 3, background: 'white' },
+    })
+      .composite([{ input: face, left: 260, top: 560 }])
+      .png()
+      .toBuffer();
+    const bytes = await sharp(await sharp(upright).rotate(270).toBuffer())
+      .withMetadata({ orientation: 6 })
+      .jpeg()
+      .toBuffer();
+    const darkest = async (hidden: readonly HiddenPlace[]) => {
+      const made = await convert(bytes, 'image/jpeg', converters, hidden);
+      if ('fault' in made) return expect.fail(made.fault);
+      const { channels } = await sharp(made.files['medium']).stats();
+      return channels[0]?.min;
+    };
+
+    expect(await darkest([])).toBeLessThan(20);
+    expect(await darkest([{ x: 300, y: 200, radius: 60 }])).toBeGreaterThan(100);
+  });
+
   it('of an iPhone gets them as well', async () => {
     const [iphone] = SAMPLES;
     const made = await convert(iphone?.bytes ?? Buffer.of(), 'image/heic');
@@ -96,6 +128,53 @@ describe('a picture', () => {
     const made = await convert(await flag(600, 90).toFormat(format).toBuffer(), `image/${format}`);
     expect(made).toMatchObject({ measures: { width: 600, height: 90 } });
   });
+
+  it.each([3, 1] as const)(
+    'shows nobody a hidden place, and everything around it (%s colours)',
+    async (channels) => {
+      // Black and white stripes of 40 points, so that every place of the picture has something to see.
+      const stripes = Buffer.alloc(3000 * 1500 * channels, 0);
+      for (let at = 0; at < stripes.length; at += 1)
+        if (Math.floor((Math.floor(at / channels) % 3000) / 40) % 2) stripes[at] = 255;
+      const bytes = await sharp(stripes, { raw: { width: 3000, height: 1500, channels } })
+        .png()
+        .toBuffer();
+      const face = { x: 500, y: 500, radius: 100 };
+      const atTheEdge = { x: 1000, y: 0, radius: 60 };
+
+      const made = await convert(bytes, 'image/png', converters, [face, atTheEdge]);
+
+      if ('fault' in made) return expect.fail(made.fault);
+      expect(Object.keys(made.files)).toEqual(['small', 'medium', 'large']);
+      for (const file of Object.values(made.files)) {
+        const { data, info } = await sharp(file)
+          .greyscale()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        /** How far black and white are from each other along a row, in thousandths of the picture. */
+        const contrast = (y: number, from: number, to: number) => {
+          const start = Math.min(info.height - 1, Math.round((y / 1000) * info.height));
+          const row = data.subarray(start * info.width, (start + 1) * info.width);
+          const seen = row.subarray((from / 1000) * info.width, (to / 1000) * info.width);
+          return Math.max(...seen) - Math.min(...seen);
+        };
+        for (const [y, from, to] of [
+          [500, 401, 599],
+          [310, 475, 525],
+          [0, 941, 1000],
+        ] as const)
+          expect(contrast(y, from, to)).toBeLessThan(60);
+        for (const [y, from, to] of [
+          [500, 340, 398],
+          [280, 460, 540],
+          [500, 602, 660],
+          [0, 880, 938],
+          [990, 941, 1000],
+        ] as const)
+          expect(contrast(y, from, to)).toBeGreaterThan(200);
+      }
+    },
+  );
 
   it('is broken if a part of it is missing, or if it only begins like one', async () => {
     const whole = await flag(900, 900).jpeg().toBuffer();

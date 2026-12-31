@@ -1,4 +1,4 @@
-import type { Extent, FileFault, FileType, KeptName } from '@rodnapamet/domain';
+import type { Extent, FileFault, FileType, HiddenPlace, KeptName } from '@rodnapamet/domain';
 
 /** A copy that has been made and waits in a folder of the worker for its place in the storage. */
 export interface Copy {
@@ -27,6 +27,8 @@ export interface Converters {
     readonly type: FileType;
     readonly folder: string;
     readonly signal: AbortSignal;
+    /** What no copy of a picture may show. */
+    readonly hidden?: readonly HiddenPlace[];
   }) => Promise<Converted>;
   /**
    * Tries our programs, and fails if they do not work. The answer is what a hostile file could do that takes one of

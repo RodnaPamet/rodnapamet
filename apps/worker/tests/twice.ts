@@ -31,6 +31,7 @@ export async function expectTwiceIsOnce(
   const context = { ...testTools(), database, signal: new AbortController().signal };
   const { files } = context;
   await files.put(`copies/${event.about}/small`, { bytes: Buffer.of(1), type: 'image/webp' });
+  await files.put(`originals/${event.about}`, { bytes: Buffer.of(2), type: 'image/jpeg' });
   const everything = async () => [
     ...[await contents(database), await filesIn('gone', files), await filesIn('copies', files)],
   ];

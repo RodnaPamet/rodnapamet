@@ -49,7 +49,10 @@ export interface Failure {
  * else may take it. The answer "false" means that this has happened.
  */
 export interface Deliveries {
-  /** Gives each new event to all consumers that want it. Says how many events there were. */
+  /**
+   * Gives each new event to all consumers that want it. Says how many events there were. One that nobody here wants
+   * stays, because a newer version of the site can already say what only the newer worker understands.
+   */
   readonly spread: (
     wanted: readonly { readonly consumer: string; readonly event: EventName }[],
   ) => Promise<number>;
@@ -98,7 +101,8 @@ export function openDeliveries(system: PrismaClient): Deliveries {
     // Whoever comes second waits for the locks, and then finds nothing left to do.
     spread: (wanted) => system.$executeRaw`
       WITH fresh AS (
-        SELECT position, name, aggregate_id FROM outbox WHERE delivered_at IS NULL
+        SELECT position, name, aggregate_id FROM outbox
+        WHERE delivered_at IS NULL AND name = ANY(${wanted.map(({ event }) => event)}::text[])
         ORDER BY position LIMIT ${EVENTS_AT_ONCE} FOR UPDATE
       ), given AS (
         INSERT INTO delivery (consumer, position, aggregate_id)

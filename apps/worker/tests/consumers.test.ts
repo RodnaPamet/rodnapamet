@@ -94,6 +94,7 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'note-erased-member': () => Promise.resolve(example(randomUUID())),
   'note-ended-consent': async (db) => example(await endedConsent(db)),
   'check-file': async (db) => example((await arrivedFile(db)).id),
+  'hide-places': async (db) => example(await hiddenPlace(db)),
   'settle-item': async (db) => example(await sentItem(db)),
   'remove-file': () => Promise.resolve(example()),
   'ask-to-confirm-data-request': async (db) => example(await dataRequest(db)),
@@ -183,6 +184,19 @@ async function sentItem(database: TestDatabase) {
     [id],
   );
   return item;
+}
+
+/** A picture with somebody in it whom others shall not see. */
+async function hiddenPlace(database: TestDatabase) {
+  const { ana, item, id, tools } = await arrivedFile(database);
+  await database.admin.query(
+    `UPDATE archive_file SET state = 'ready', checked_at = now(), width = 900, height = 600
+     WHERE id = $1`,
+    [id],
+  );
+  const hidden = [{ file: id, places: [{ x: 500, y: 300, radius: 40 }] }];
+  await keepDraft(ana, item, { ...FACTS, showsLiving: true, hidden }, tools);
+  return id;
 }
 
 const stateOf = (database: TestDatabase, id: string) =>
@@ -355,6 +369,28 @@ describe('a file', () => {
 
     await vi.waitFor(async () => {
       expect(await copy()).toBeUndefined();
+    });
+  });
+
+  it('is looked at by others only once it hides what they shall not see', async () => {
+    const database = await testDatabase();
+    const { ana, item, id, tools } = await arrivedFile(database);
+    const log = () => undefined;
+    const worker = startWorker({ database, tools, consumers: CONSUMERS, log, pauseMs: 10 });
+    onTestFinished(() => worker.stop(0));
+    await vi.waitFor(async () => {
+      expect(await stateOf(database, id)).toBe('ready');
+    });
+    const hidden = [{ file: id, places: [{ x: 500, y: 300, radius: 40 }] }];
+    await keepDraft(ana, item, { ...FACTS, showsLiving: true, hidden }, tools);
+
+    await sendItem(ana, item, tools);
+
+    await vi.waitFor(async () => {
+      const { rows } = await database.admin.query(
+        'SELECT item.state, veiled FROM archive_item AS item, archive_file',
+      );
+      expect(rows).toEqual([{ state: 'in_review', veiled: [500, 300, 40] }]);
     });
   });
 

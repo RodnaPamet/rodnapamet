@@ -4,8 +4,9 @@ import type { Finding, Rule } from '../rule.ts';
 import { findingAt, isScript, isTest, parse, walk } from '../syntax.ts';
 
 const QUERIES = /^(?:packages\/(?:db|core)|apps\/[^/]+)\/(?:src|app)\//u;
-/** A list relation in the Prisma schema: "children Person[]". */
-const LIST_RELATION = /^\s+(\w+)\s+[A-Z]\w*\[\]/gmu;
+/** A list in the Prisma schema: "children Person[]". */
+const LIST = /^\s+(\w+)\s+([A-Z]\w*)\[\]/gmu;
+const MODEL = /^model\s+(\w+)/gmu;
 /** Reads that return one row whatever the size of the table. */
 const ONE_ROW =
   /\b(?:count|sum|min|max|avg|bool_or|bool_and)\s*\(|\bexists\s*\(|\bset_config\s*\(/iu;
@@ -56,13 +57,13 @@ export const unboundedLists: Rule = {
   },
 };
 
+/** Lists of rows. A column that holds a list, like "years Int[]", is one value of one row, and has no "take". */
 function listRelations(repository: Repository): ReadonlySet<string> {
-  const schemas = repository.files.filter((file) => file.endsWith('.prisma'));
-  return new Set(
-    schemas.flatMap((file) =>
-      [...repository.read(file).matchAll(LIST_RELATION)].map(([, name = '']) => name),
-    ),
-  );
+  const files = repository.files.filter((file) => file.endsWith('.prisma'));
+  const schema = files.map((file) => repository.read(file)).join('\n');
+  const models = new Set([...schema.matchAll(MODEL)].map(([, name]) => name));
+  const lists = [...schema.matchAll(LIST)].filter(([, , type]) => models.has(type));
+  return new Set(lists.map(([, name = '']) => name));
 }
 
 /** Map.groupBy() and Object.groupBy() of JavaScript put in order what is at hand already. */

@@ -1,56 +1,23 @@
 // @vitest-environment jsdom
-import type { DraftWish, OwnItemPage } from '@rodnapamet/contracts';
 import { fireEvent, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Page from '../../app/[locale]/prinos/zapis/page.tsx';
-import { answer, answers, fill, press, startAfresh } from '../../tests/answers.ts';
+import { answer, fill, press, startAfresh } from '../../tests/answers.ts';
 import { show } from '../../tests/show.tsx';
-
-const ID = '018f0000-0000-7000-8000-000000000402';
-const FILE = '018f0000-0000-7000-8000-000000000403';
-
-const EMPTY: OwnItemPage['facts'] = {
-  ...{ kind: 'photo', title: null, description: null, dated: null, date: null, settlements: [] },
-  ...{ holder: null, institution: null, source: null, rights: null, rightsNote: null },
-  ...{ language: null, showsLiving: null },
-};
-const TOLD: OwnItemPage['facts'] = {
-  ...{ ...EMPTY, title: 'Жътва край реката', dated: 'около 1935' },
-  ...{ date: { edtf: '1935~', calendar: null }, settlements: ['11'] },
-  ...{ holder: 'contributor', rights: 'own_work', showsLiving: false },
-};
-const DRAFT = {
-  ...{ state: 'draft', changedAt: '2026-12-20T10:00:00.000Z', facts: EMPTY, places: [] },
-  mentions: [],
-  files: [{ id: FILE, type: 'image/jpeg', size: 9, state: 'ready', views: ['small', 'medium'] }],
-};
-const WHOLE = {
-  ...{ ...DRAFT, facts: TOLD },
-  places: [{ id: '11', name: 'Трявна', kind: 'town', municipality: 'Трявна' }],
-  mentions: [{ id: ID, role: 'shown', name: 'баба Гана', declared: 'deceased', diedIn: 1951 }],
-};
+import {
+  DRAFT,
+  EMPTY,
+  ID,
+  FILE,
+  TOLD,
+  WHOLE,
+  choose,
+  kept,
+  next,
+  open,
+} from '../../tests/telling.tsx';
 
 beforeEach(startAfresh);
-
-async function open(item: object, heading: string) {
-  location.hash = `#${ID}`;
-  answer(200, item);
-  show(<Page />);
-  await screen.findByRole('heading', { name: heading });
-}
-
-/** What the page has sent to be kept, the last time. */
-const kept = () => {
-  const [, init] = answers.mock.calls.findLast(([, sent]) => sent?.method === 'PUT') ?? [];
-  return JSON.parse(init?.body as string) as DraftWish;
-};
-const next = async (heading: string) => {
-  answer(200, {});
-  press('Напред');
-  await screen.findByRole('heading', { name: heading });
-};
-const choose = (name: string) => userEvent.click(screen.getByLabelText(name));
 
 describe('the questions about a photograph', () => {
   it('come one after another, and each answer is kept before the next', async () => {
@@ -63,7 +30,7 @@ describe('the questions about a photograph', () => {
 
     fill(/Кратко заглавие/u, 'Жътва край реката');
     await next('Кога е било?');
-    expect(kept()).toEqual({ ...EMPTY, title: 'Жътва край реката', mentions: [] });
+    expect(kept()).toEqual({ ...EMPTY, title: 'Жътва край реката', mentions: [], hidden: [] });
 
     fill(/с твои думи/u, 'около 1935');
     expect(screen.getByText('Разбираме го така: около 1935 г.')).toBeTruthy();
@@ -255,7 +222,7 @@ describe('an item with all answers', () => {
   });
 
   it('shows what is still missing, and why a file was refused', async () => {
-    const refused = { ...DRAFT.files[0], state: 'refused', fault: 'broken', views: [] };
+    const refused = { ...DRAFT.files[0], state: 'refused', fault: 'broken', views: [], hidden: [] };
     await open(
       { ...WHOLE, facts: { ...TOLD, rights: null, showsLiving: null }, files: [refused] },
       'Готово ли е?',

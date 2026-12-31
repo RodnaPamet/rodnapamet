@@ -4,6 +4,7 @@ import type { ItemKind } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import {
   checkFile,
+  hidePlaces,
   keyOf,
   openOwnItem,
   removeFile,
@@ -80,10 +81,12 @@ describe('an item that has been sent', () => {
       isTrusted: true,
     });
     const item = await draft();
-    await keep(item, { ...OWN, showsLiving: true });
     const file = await bring(item, madeUpPhoto());
-    await sendItem(ana, item, tools);
     await check(file);
+    const hidden = [{ file, places: [{ x: 500, y: 300, radius: 40 }] }];
+    await keep(item, { ...OWN, showsLiving: true, hidden });
+    await sendItem(ana, item, tools);
+    await hidePlaces(file, tools);
 
     await settle(item);
 
