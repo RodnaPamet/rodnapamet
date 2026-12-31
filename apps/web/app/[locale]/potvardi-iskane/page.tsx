@@ -2,22 +2,18 @@ import { confirmDataRequest } from '@rodnapamet/contracts';
 import { Alert, Lead, Parchment, PhotoSection, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { OUR_EMAIL } from '../../../src/contact/our-email.ts';
 import { ConfirmRequest } from '../../../src/data-requests/ConfirmRequest.tsx';
 import { Letters } from '../../../src/shell/Letters.tsx';
-import { addressesFor, addressOf } from '../../../src/shell/places.ts';
+import { addressOf } from '../../../src/shell/places.ts';
 import { Shell } from '../../../src/shell/Shell.tsx';
+import { unlisted } from '../../../src/shell/unlisted.ts';
 
 const HERE = '/potvardi-iskane';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('dataRequest.confirm');
-  return {
-    title: t('title'),
-    alternates: addressesFor(HERE, await getLocale()),
-    robots: { index: false },
-  };
+  return unlisted((await getTranslations('dataRequest.confirm'))('title'));
 }
 
 /** For the letter to whoever has asked about personal data. After this the team gets the request. */

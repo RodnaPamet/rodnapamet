@@ -1,21 +1,16 @@
 import { Lead, Parchment, PhotoSection, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { Account } from '../../../src/accounts/Account.tsx';
 import { Letters } from '../../../src/shell/Letters.tsx';
-import { addressesFor } from '../../../src/shell/places.ts';
 import { Shell } from '../../../src/shell/Shell.tsx';
+import { unlisted } from '../../../src/shell/unlisted.ts';
 
 const HERE = '/spri-promyanata';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('account.stop');
-  return {
-    title: t('title'),
-    alternates: addressesFor(HERE, await getLocale()),
-    robots: { index: false },
-  };
+  return unlisted((await getTranslations('account.stop'))('title'));
 }
 
 /** For the letter that says that our team was asked to let somebody else in. */

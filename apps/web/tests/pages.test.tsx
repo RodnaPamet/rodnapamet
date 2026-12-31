@@ -58,6 +58,13 @@ import { show } from './show.tsx';
 /** The frame does not look at these: it asks for the language another way. */
 const never = Promise.resolve({ locale: '' });
 
+/** These show a stranger nothing, so neither search engines nor other sites are told about them. */
+const UNLISTED = new Set<unknown>([
+  ...[confirm, confirmNews, confirmRequest, stop, newPassword, arrival, tell],
+  ...[profile, ways, consents, ownData],
+  ...[team, record, requests, recoveries, callers, applications, missingPlaces],
+]);
+
 /** Next shows the page "not found" when it catches this error. */
 const noPage = (error: unknown) => isHTTPAccessFallbackError(error);
 
@@ -272,10 +279,15 @@ describe('the other pages', () => {
     visit('bg');
     expect(await page.generateMetadata()).toMatchObject({
       title: bg,
-      alternates: { canonical: address, languages: { en: english } },
+      ...(UNLISTED.has(page)
+        ? { robots: { index: false }, openGraph: null, twitter: null }
+        : { alternates: { canonical: address, languages: { en: english } } }),
     });
     show(<page.default />, 'bg');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(bg);
+    for (const link of screen.getAllByText('English')) {
+      expect(link.getAttribute('href')).toBe(english);
+    }
 
     cleanup();
     visit('en');
