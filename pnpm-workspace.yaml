@@ -58,7 +58,7 @@ packageExtensions:
 overrides:
   '@prisma/config>effect': 3.22.6 # GHSA-7589-6fvf-x4pw
   'prisma>mysql2': 3.25.0 # GHSA-f763-mv98-7rv9
-  '@stryker-mutator/core>minimatch': 11.0.19 # GHSA-c859-jr93-m5j4
+  '@stryker-mutator/core>minimatch': 11.0.30 # GHSA-69rp-mmxg-f33g and two more
   'typed-rest-client>qs': 6.17.2 # GHSA-q8mj-m7cp-5q26 and three more
   # Parts of a web interface of Prisma's that we do not use. The licence of the first is not one of ours.
   '@prisma/studio-core>elkjs': '-'
