@@ -93,6 +93,7 @@ export {
   APPLICATIONS_AT_ONCE,
   CORRECTIONS_AT_ONCE,
   emailAddress,
+  ITEMS_AT_ONCE,
   memberName,
   MISSING_AT_ONCE,
   RECOVERIES_AT_ONCE,
@@ -100,6 +101,18 @@ export {
   VERSIONS_AT_ONCE,
   visitOf,
 } from './fields.ts';
+export {
+  beginItem,
+  keepDraft,
+  listOwnItems,
+  openOwnItem,
+  removeItem,
+  sendItem,
+  takeItemBack,
+  type DraftWish,
+  type OwnItemPage,
+  type OwnItemsPage,
+} from './items.ts';
 export {
   announceFile,
   askForAddresses,
