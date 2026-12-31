@@ -79,6 +79,8 @@ for _ in {1..20}; do
   sleep 0.5
 done
 try exec worker node apps/worker/src/main.ts scanner || fail 'The scanner does not find a harmful file.'
+try exec worker node apps/worker/src/main.ts converters ||
+  fail 'The converters do not work, or a hostile file could get out of them.'
 
 # Every deployment runs this again, and then there is nothing to do.
 try run --rm set-up || fail 'The database cannot be set up a second time.'
