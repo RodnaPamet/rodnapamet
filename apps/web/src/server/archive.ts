@@ -41,8 +41,13 @@ const links = once((): Links => {
 export const wayTo = (viewer: Viewer, part: archive.ShownPart) =>
   archive.linkTo(viewer, part, { database: openedDatabase(), clock: systemClock, links: links() });
 
-/** What a member tells of their items works without any storage. */
+/** What a member tells of their items works without any storage, and so does what everybody can read of them. */
 const papers = () => ({ database: openedDatabase(), clock: systemClock });
+
+export const wayToPage = (page: Parameters<typeof archive.wayToPage>[0]) =>
+  archive.wayToPage(page, { ...papers(), links: links() });
+
+export const textOnPage = (page: archive.PageOfItem) => archive.textOnPage(page, openedDatabase());
 
 export const beginItem = async (
   member: Member,

@@ -12,6 +12,7 @@ import * as ownAccount from './own-account.ts';
 import * as ownProfile from './own-profile.ts';
 import * as passkeys from './passkeys.ts';
 import * as places from './places.ts';
+import * as published from './published.ts';
 import * as recoveries from './recoveries.ts';
 import * as requestDesk from './request-desk.ts';
 import * as secondStep from './second-step.ts';
@@ -26,6 +27,7 @@ export const API: readonly Contract[] = [
   ...Object.values(accounts),
   ...Object.values(archive),
   ...Object.values(items),
+  ...Object.values(published),
   ...Object.values(consents),
   ...Object.values(dataRequests),
   ...Object.values(ownAccount),

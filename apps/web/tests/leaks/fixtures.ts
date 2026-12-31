@@ -74,6 +74,7 @@ import {
   openSlip,
   removeAuthenticator,
   removeContact,
+  readPage,
   removeFile,
   removeItem,
   removePasskey,
@@ -87,6 +88,7 @@ import {
   sendItem,
   setNewPassword,
   showFile,
+  showPage,
   signIn,
   signInWithApp,
   signInWithCode,
@@ -341,6 +343,23 @@ export const FIXTURES: readonly Fixture[] = [
         'the id is random, and only who has sent the file can know it before it is published',
     },
     (about) => ({ params: { id: row(about, 'archive_file'), name: 'small' }, query: {} }),
+  ),
+  target(
+    showPage,
+    {
+      nobody:
+        'it leads to the storage, which is not there, and says nothing else about the picture',
+      knownBy: 'the id is random, and everybody can see the item from the moment it is published',
+    },
+    (about) => ({ params: { id: row(about, 'archive_item'), number: '1', name: 'small' } }),
+  ),
+  target(
+    readPage,
+    {
+      nobody: 'it only answers for an item that everybody can see',
+      knownBy: 'the id is random, and everybody can see the item from the moment it is published',
+    },
+    (about) => ({ params: { id: row(about, 'archive_item'), number: '1' } }),
   ),
   target(removeFile, { does: 'owner', given: [UNFINISHED] }, (about) => ({
     params: { id: row(about, 'archive_file') },
