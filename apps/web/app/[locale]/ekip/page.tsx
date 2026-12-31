@@ -12,23 +12,19 @@ import { wordsOfRecord } from '@rodnapamet/core/console/texts';
 import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { MemberShell } from '../../../src/accounts/MemberShell.tsx';
 import { OUR_EMAIL } from '../../../src/contact/our-email.ts';
 import { MESSAGES } from '../../../src/i18n/messages.ts';
-import { addressesFor, addressOf } from '../../../src/shell/places.ts';
+import { addressOf } from '../../../src/shell/places.ts';
 import { allSettled } from '../../../src/shell/site-map.ts';
 import { Team } from '../../../src/team/Team.tsx';
+import { unlisted } from '../../../src/shell/unlisted.ts';
 
 const HERE = '/ekip';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('team');
-  return {
-    title: t('title'),
-    alternates: addressesFor(HERE, await getLocale()),
-    robots: { index: false },
-  };
+  return unlisted((await getTranslations('team'))('title'));
 }
 
 /** The same page for everybody. The API gives what stands in it only to our team. */

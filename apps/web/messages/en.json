@@ -691,6 +691,14 @@
       "add": "Add this person",
       "remove": "Remove {name}",
       "years": "{born}–{died}",
+      "point": {
+        "show": "Show {name} in the photograph",
+        "touch": "Touch {name} in the photograph.",
+        "across": "Left or right",
+        "down": "Up or down",
+        "unmark": "Remove the mark",
+        "ready": "Done"
+      },
       "wrong": {
         "name": "Write the name, without a personal number.",
         "bornIn": "Write a year such as 1903.",

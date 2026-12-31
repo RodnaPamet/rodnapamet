@@ -296,4 +296,30 @@ describe('stopping', () => {
     await worker.stop(10);
     expect(outcomes()).toEqual(['postponed']);
   });
+
+  it('does not begin what it has taken in the last moment', async () => {
+    const db = await testDatabase();
+    await rename(db, randomUUID());
+    const taken = Promise.withResolvers<undefined>();
+    const late = Promise.withResolvers<undefined>();
+    const take: TestDatabase['deliveries']['take'] = async (...asked) => {
+      const delivery = await db.deliveries.take(...asked);
+      if (delivery) {
+        taken.resolve(undefined);
+        await late.promise;
+      }
+      return delivery;
+    };
+    const handle = vi.fn<Consumer['handle']>().mockResolvedValue();
+    const deliveries = { ...db.deliveries, take };
+    const { worker, outcomes } = start({ ...db, deliveries }, handle, { hands: 1 });
+    await taken.promise;
+    const stopped = worker.stop(0);
+    setTimeout(() => {
+      late.resolve(undefined);
+    }, 20);
+    await stopped;
+    expect(handle).not.toHaveBeenCalled();
+    expect(outcomes()).toEqual(['postponed']);
+  });
 });

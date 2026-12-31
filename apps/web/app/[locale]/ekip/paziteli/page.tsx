@@ -6,23 +6,19 @@ import {
 import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { MemberShell } from '../../../../src/accounts/MemberShell.tsx';
 import { OUR_EMAIL } from '../../../../src/contact/our-email.ts';
 import { MESSAGES } from '../../../../src/i18n/messages.ts';
-import { addressesFor, addressOf } from '../../../../src/shell/places.ts';
+import { addressOf } from '../../../../src/shell/places.ts';
 import { allSettled } from '../../../../src/shell/site-map.ts';
 import { Applications } from '../../../../src/stewards/Applications.tsx';
+import { unlisted } from '../../../../src/shell/unlisted.ts';
 
 const HERE = '/ekip/paziteli';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('stewardDesk');
-  return {
-    title: t('title'),
-    alternates: addressesFor(HERE, await getLocale()),
-    robots: { index: false },
-  };
+  return unlisted((await getTranslations('stewardDesk'))('title'));
 }
 
 /** The same page for everybody. The API gives the applications only to whoever answers them. */

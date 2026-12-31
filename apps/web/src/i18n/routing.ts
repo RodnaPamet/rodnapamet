@@ -1,9 +1,12 @@
 import { defineRouting } from 'next-intl/routing';
+import { DEFAULT_LOCALE, LOCALES } from './locales.ts';
+
+export type { Locale } from './locales.ts';
 
 /** Each language has its own address, so pages can be cached and shared. */
 export const routing = defineRouting({
-  locales: ['bg', 'en'],
-  defaultLocale: 'bg',
+  locales: LOCALES,
+  defaultLocale: DEFAULT_LOCALE,
   localePrefix: 'as-needed',
   pathnames: {
     '/': '/',
@@ -66,5 +69,3 @@ export const routing = defineRouting({
   // The pages name their other versions themselves: see addressesFor.
   alternateLinks: false,
 });
-
-export type Locale = (typeof routing.locales)[number];

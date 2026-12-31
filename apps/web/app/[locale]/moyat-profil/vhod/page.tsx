@@ -1,20 +1,16 @@
 import { Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { MemberShell } from '../../../../src/accounts/MemberShell.tsx';
 import { WaysIn } from '../../../../src/accounts/WaysIn.tsx';
-import { addressesFor, addressOf } from '../../../../src/shell/places.ts';
+import { addressOf } from '../../../../src/shell/places.ts';
+import { unlisted } from '../../../../src/shell/unlisted.ts';
 
 const HERE = '/moyat-profil/vhod';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('ways');
-  return {
-    title: t('title'),
-    alternates: addressesFor(HERE, await getLocale()),
-    robots: { index: false },
-  };
+  return unlisted((await getTranslations('ways'))('title'));
 }
 
 /** The same page for everybody: what belongs to one person comes from the API, in their browser. */

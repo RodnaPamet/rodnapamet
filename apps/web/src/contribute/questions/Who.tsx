@@ -7,6 +7,7 @@ import { useState } from 'react';
 import css from '../../accounts/Devices.module.css';
 import { filled } from '../../forms/filled.ts';
 import { Step, type Question, type Told } from './Step.tsx';
+import type { PointerTexts } from './Pointer.tsx';
 import { textIn } from './text-in.ts';
 
 type Person = DraftWish['mentions'][number];
@@ -15,6 +16,7 @@ type Words = 'title' | 'about' | 'list' | 'none' | 'name' | 'nameHint' | 'declar
 type MoreWords = 'bornIn' | 'diedIn' | 'yearHint' | 'add' | 'remove' | 'years';
 
 export type WhoTexts = Readonly<Record<Words | MoreWords, string>> & {
+  readonly point: PointerTexts & { readonly show: string };
   readonly wrong: Readonly<Record<'name' | 'bornIn' | 'diedIn', string>>;
 };
 
@@ -51,10 +53,13 @@ function withPerson(people: readonly Person[], entries: FormData): Told {
 export function Who({
   texts,
   onPeople,
+  onPoint,
   ...question
 }: Question & {
   readonly texts: WhoTexts;
   readonly onPeople: (people: readonly Person[]) => void;
+  /** Wants to say where in the picture somebody is. Nothing while there is no picture to see. */
+  readonly onPoint: ((place: number, button: HTMLElement) => void) | undefined;
 }) {
   const people = question.draft.mentions;
   /** Empty fields after each person. */
@@ -86,9 +91,21 @@ export function Who({
               {people.map((person, place) => (
                 <li key={person.id ?? `${String(place)} ${person.name}`}>
                   <div>
-                    <b>{person.name}</b>
+                    <b>
+                      {person.position && `${String(place + 1)}. `}
+                      {person.name}
+                    </b>
                     <small>{yearsOf(person)}</small>
                   </div>
+                  {onPoint && (
+                    <TextButton
+                      onClick={(event) => {
+                        onPoint(place, event.currentTarget);
+                      }}
+                    >
+                      {filled(texts.point.show, { name: person.name })}
+                    </TextButton>
+                  )}
                   <TextButton
                     onClick={() => {
                       onPeople(people.filter((one) => one !== person));

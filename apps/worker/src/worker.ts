@@ -110,6 +110,8 @@ export function startWorker({
       // The workers before this one died without a word, so the event itself may be the reason.
       if (delivery.attempt > attempts) throw new WorkersDied();
       const signal = AbortSignal.any([lost.signal, hurry.signal]);
+      // It was taken in the moment in which everything had to end. Nobody would tell it again.
+      signal.throwIfAborted();
       await consumer.handle(delivery.event, { ...tools, database, signal });
       return undefined;
     } catch (error) {

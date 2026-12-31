@@ -3,21 +3,17 @@ import { FRESH_MINUTES, LEAVING_DAYS } from '@rodnapamet/domain';
 import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { MemberShell } from '../../../../src/accounts/MemberShell.tsx';
 import { OwnData } from '../../../../src/accounts/OwnData.tsx';
 import { OUR_EMAIL } from '../../../../src/contact/our-email.ts';
-import { addressesFor, addressOf } from '../../../../src/shell/places.ts';
+import { addressOf } from '../../../../src/shell/places.ts';
+import { unlisted } from '../../../../src/shell/unlisted.ts';
 
 const HERE = '/moyat-profil/danni';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('ownData');
-  return {
-    title: t('title'),
-    alternates: addressesFor(HERE, await getLocale()),
-    robots: { index: false },
-  };
+  return unlisted((await getTranslations('ownData'))('title'));
 }
 
 /** The same page for everybody: what belongs to one person comes from the API, in their browser. */

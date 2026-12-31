@@ -83,6 +83,18 @@ describe("Files marked 'use client'", () => {
     );
     expect(check("export const KEY = 'text';")).toBe(0);
   });
+
+  it('bring neither the translating nor the list of addresses into the browser', () => {
+    for (const from of ['next-intl', 'next-intl/routing', '../i18n/routing.ts'])
+      expect(check(`'use client'; import { a } from '${from}'; a();`), from).toBe(1);
+    expect(
+      check("'use client'; import { LOCALES } from '../i18n/locales.ts'; LOCALES.at(0);"),
+    ).toBe(0);
+    expect(check("import { useTranslations } from 'next-intl'; useTranslations();")).toBe(0);
+    expect(
+      check("import { createNavigation } from 'next-intl/navigation'; createNavigation();"),
+    ).toBe(1);
+  });
 });
 
 describe('chance', () => {

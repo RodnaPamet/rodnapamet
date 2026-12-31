@@ -2,21 +2,16 @@ import { textToAsk } from '@rodnapamet/core/consent/texts';
 import { Lead, Parchment, PhotoSection, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { Account } from '../../../src/accounts/Account.tsx';
 import { Letters } from '../../../src/shell/Letters.tsx';
-import { addressesFor } from '../../../src/shell/places.ts';
 import { Shell } from '../../../src/shell/Shell.tsx';
+import { unlisted } from '../../../src/shell/unlisted.ts';
 
 const HERE = '/potvardi-novini';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('account.confirmNews');
-  return {
-    title: t('title'),
-    alternates: addressesFor(HERE, await getLocale()),
-    robots: { index: false },
-  };
+  return unlisted((await getTranslations('account.confirmNews'))('title'));
 }
 
 /** For the letter to somebody without an account who wants our news. Here they agree to it. */

@@ -65,6 +65,15 @@ export const syntaxRule = {
         message:
           "Server code gets a reference to a script file instead of this value. Keep it in a file without 'use client'.",
       },
+      ...[
+        'Program:has(> ExpressionStatement[directive="use client"]) > ImportDeclaration[importKind!="type"][source.value=/^next-intl|\\/i18n\\/routing\\.ts$/]',
+        // Its links are for browsers, and come along with whatever else is taken from there.
+        'ImportDeclaration[source.value="next-intl/navigation"]',
+      ].map((selector) => ({
+        selector,
+        message:
+          'Every page would load the translating, or all addresses. Texts and addresses are handed on as properties.',
+      })),
     ],
   },
 };
