@@ -14,7 +14,7 @@ golden frame, the ribbon and Bulgarian stitches. All of them are in `packages/ui
 | More than one page of anything         | `Pager`                                           | Links, so that a page can be kept and shared                                                  |
 | Parts of a section                     | `Slip`                                            | A strip of parchment, like the menu                                                           |
 | Pictures to look at closely            | `Viewer`                                          | Full screen, with the arrow keys. The large picture loads only then                           |
-| Pages to read, or a picture to go into | `Reader`                                          | Full screen: one page or two, larger and smaller with fingers, wheel, keys or buttons         |
+| Pages to read, or a picture to go into | `Reader`                                          | Full screen: one page or two, and closer in two steps                                         |
 | A question or a small task             | `Dialog`                                          | The browser's own dialog: it keeps the keyboard, and Escape closes it                         |
 | To say that something has happened     | `Notice`                                          | Can offer to take it back. Always on the page, so that screen readers notice its text         |
 | To say that a form has a problem       | `Alert`, or `error` of a field                    |                                                                                               |
