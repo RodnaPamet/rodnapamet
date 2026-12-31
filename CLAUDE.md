@@ -15,6 +15,7 @@ pnpm db:start         a throwaway PostgreSQL for the tests; "pnpm db:stop" delet
 pnpm db:fill          a second database in it, as full as the site is planned to become
 pnpm files:start      the same for files; "pnpm files:stop" deletes it
 pnpm mail             shows the letters that "pnpm worker" sends, instead of delivering them
+pnpm scanner          looks at files that somebody sends; it knows one harmful file, for trying it
 pnpm images:try       builds what a server gets and tries it with Docker; docs/deploy.md
 pnpm format           rewrites files to the agreed format
 pnpm lint             ESLint with types, including which workspace may import which

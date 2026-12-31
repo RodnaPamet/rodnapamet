@@ -20,6 +20,7 @@ never belong in this repository. `packages/core/src/settings.ts` has the rules.
 | `FILES_ACCESS_KEY_ID`     |       | yes    | The key to it: which one                                                                                                                                                                                                                            |
 | `FILES_SECRET_ACCESS_KEY` |       | yes    | The key to it: the secret                                                                                                                                                                                                                           |
 | `UPLOADS`                 | maybe | maybe  | Where files of members arrive before they are checked: `<address> <region> <bucket> <key id> <secret>`, with a space between                                                                                                                        |
+| `SCANNER_URL`             |       | maybe  | The virus scanner that looks at those files, ClamAV: `tcp://<host>:<port>`. The worker needs it as soon as it has `UPLOADS`                                                                                                                         |
 | `SMTP_URL`                |       | yes    | The mail server: `smtps://<user>:<password>@<host>`, or `smtp://` if it encrypts only after a greeting. Nothing behind                                                                                                                              |
 | `MAIL_FROM`               |       | yes    | Whose name letters carry, such as `Родна Памет <letters@…>`                                                                                                                                                                                         |
 | `TEAM_MAILBOX`            |       | yes    | The mailbox that the team reads. Messages from the contact form go there, and answers to our letters too                                                                                                                                            |
@@ -44,6 +45,10 @@ strangers and nobody has looked at it yet. Browsers send straight to it, so the 
 `NEXT_PUBLIC_UPLOADS_URL=<address>/<bucket>/`, and the bucket has to let the pages of the site write to it (CORS:
 `PUT` from `SITE_URL`). If the two addresses differ, the site does not start. Without the setting nobody can send
 files, and everything else works.
+
+The scanner has to have the limits of `deploy/scanner/clamd.conf`, because ClamAV passes a file above its limits as
+if it were harmless. It encrypts nothing, so it belongs on the same server as the worker or in a network of our
+own. `node apps/worker/src/main.ts scanner` tells whether it is awake.
 
 Google and Apple send people back to `<SITE_URL>/api/v1/provider-visits/returns`. That address has to stand in
 the settings of our application there, letter by letter. Without `GOOGLE_SIGN_IN` or `APPLE_SIGN_IN` the site
@@ -76,4 +81,5 @@ settings of its own, and only it may know the first two:
 
 `pnpm dev` and `pnpm worker` need no settings. They use the database of `pnpm db:start` and the storage of
 `pnpm files:start`. The worker also wants a mail server: `pnpm mail` is one that shows the letters and
-delivers none.
+delivers none. Files that somebody sends wait for a virus scanner: `pnpm scanner` is one that knows only the
+harmless file with which people try scanners.

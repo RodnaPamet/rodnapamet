@@ -1,7 +1,12 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import * as api from '@rodnapamet/contracts';
 import { beginItem, checkFile, keyOf } from '@rodnapamet/core/archive';
-import { memoryQuarantine, testClock, type MemoryQuarantine } from '@rodnapamet/core/testing';
+import {
+  memoryQuarantine,
+  testClock,
+  testScanner,
+  type MemoryQuarantine,
+} from '@rodnapamet/core/testing';
 import { PART_SIZE, type ItemKind } from '@rodnapamet/domain';
 import { seededRandom } from '@rodnapamet/domain/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -60,6 +65,15 @@ async function member() {
 const draft = async (kind: ItemKind) =>
   beginItem(await member(), kind, { database: theDatabase(), clock: { now: () => new Date() } });
 
+/** A photograph begins like this. What comes after it nobody looks at yet. */
+const BEGINNING = [0xff, 0xd8, 0xff];
+const SHORTEST = BEGINNING.length;
+function bytesOf(size: number): Buffer<ArrayBuffer> {
+  const bytes = randomBytes(size);
+  bytes.set(BEGINNING);
+  return bytes;
+}
+
 const photo = (bytes: Uint8Array<ArrayBuffer>) =>
   new File([bytes], 'баба и дядо.jpg', { type: 'image/jpeg' });
 
@@ -83,7 +97,7 @@ const put: Put = async (address, bytes, { onSent }) => {
 async function arrived(sent: Sent) {
   if (sent.outcome !== 'arrived') return expect.fail(sent.outcome);
   const [database, { signal }] = [theDatabase(), new AbortController()];
-  await checkFile(sent.id, { database, clock, quarantine, signal });
+  await checkFile(sent.id, { database, clock, quarantine, scanner: testScanner, signal });
   const { rows } = await database.admin.query<{ state: string }>(
     'SELECT state FROM archive_file WHERE id = $1',
     [sent.id],
@@ -133,7 +147,7 @@ it(
 
     let files = 0;
     while (count() < 200) {
-      const bytes = randomBytes(random.int(1, 5 * PART_SIZE));
+      const bytes = bytesOf(Math.max(SHORTEST, random.int(1, 5 * PART_SIZE)));
       let sent: Sent = { outcome: 'stopped' };
       // The member opens the page again, or presses the button again.
       while (sent.outcome === 'stopped' || sent.outcome === 'unfinished') {
@@ -161,13 +175,13 @@ describe('around the ends of the parts', () => {
   const ENDS = [1, 2].map((part) => part * PART_SIZE);
   const around = ENDS.flatMap((end) => [end - 1, end, end + 1]);
 
-  it.each([1, ...around])('a file of %i bytes arrives as it was', async (size) => {
-    const bytes = randomBytes(size);
+  it.each([SHORTEST, ...around])('a file of %i bytes arrives as it was', async (size) => {
+    const bytes = bytesOf(size);
     await expectSame(await send(photo(bytes), put), bytes);
   });
 
   it.each(around)('a connection may break after %i bytes', async (end) => {
-    const bytes = randomBytes(3 * PART_SIZE - 5);
+    const bytes = bytesOf(3 * PART_SIZE - 5);
     let isBroken = false;
     const breaking: Put = async (address, part, course) => {
       const number = Number(new URL(address).pathname.split('/')[2]);
@@ -183,7 +197,7 @@ describe('around the ends of the parts', () => {
 });
 
 describe('what the page hears', () => {
-  const bytes = randomBytes(PART_SIZE + 9);
+  const bytes = bytesOf(PART_SIZE + 9);
   const broken: Put = () => Promise.resolve(false);
 
   it('is that this can not be sent, before anything has left', async () => {
@@ -202,10 +216,10 @@ describe('what the page hears', () => {
   it('is what the server says about the item', async () => {
     const item = await draft('photo');
     const more = { item, kind: 'photo' } as const;
-    const face = await send(photo(randomBytes(5)), put, more);
+    const face = await send(photo(bytesOf(5)), put, more);
     expect(face).toMatchObject({ outcome: 'arrived' });
-    expect(await send(photo(randomBytes(5)), put, more)).toMatchObject({ outcome: 'arrived' });
-    expect(await send(photo(randomBytes(5)), put, more)).toEqual({
+    expect(await send(photo(bytesOf(5)), put, more)).toMatchObject({ outcome: 'arrived' });
+    expect(await send(photo(bytesOf(5)), put, more)).toEqual({
       ...{ outcome: 'wrong', wrong: 'files' },
     });
     const isSent = `UPDATE archive_item SET state = 'uploaded', title = 'Сватба', holder = 'contributor',
@@ -215,6 +229,27 @@ describe('what the page hears', () => {
     expect(await send(photo(bytes), put, { item: randomUUID() })).toEqual({ outcome: 'gone' });
     boyan = connect();
     expect(await send(photo(bytes), put)).toEqual({ outcome: 'notYou' });
+  });
+
+  it('is that we have the same file already, and where', async () => {
+    const [first, second] = [await draft('photo'), await draft('photo')];
+    const more = { kind: 'photo' } as const;
+    await send(photo(bytes), put, { ...more, item: first });
+    expect(await send(photo(bytes), put, { ...more, item: second })).toEqual({
+      ...{ outcome: 'double', item: first },
+    });
+  });
+
+  it('is that we do not take the file, if we know it by then', async () => {
+    const quick: Put = async () => {
+      await theDatabase().admin.query(
+        `UPDATE archive_file SET state = 'refused', fault = 'harmful', arrived_at = now(), checked_at = now()`,
+      );
+      return true;
+    };
+    expect(await send(photo(bytesOf(9)), quick)).toMatchObject({
+      ...{ outcome: 'refused', fault: 'harmful' },
+    });
   });
 
   it('is how far it is, and what stays there while it waits', async () => {

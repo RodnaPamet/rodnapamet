@@ -4,6 +4,7 @@ import { writeLog } from '@rodnapamet/core/log';
 import { smtpPost } from '@rodnapamet/core/mail/smtp';
 import { begin, endAfterMistakes } from '@rodnapamet/core/program';
 import { s3Quarantine } from '@rodnapamet/core/quarantine/s3';
+import { clamdScanner } from '@rodnapamet/core/scanner/clamd';
 import { workerSettings } from '@rodnapamet/core/settings';
 import { smsByLetter } from '@rodnapamet/core/sms';
 import { openDatabase } from '@rodnapamet/db';
@@ -24,6 +25,7 @@ process.exitCode = await run(process.argv.slice(2), {
   tools: {
     files: s3Files(settings.files),
     quarantine: settings.uploads && s3Quarantine(settings.uploads),
+    scanner: settings.scanner && clamdScanner(settings.scanner),
     post,
     sms: smsByLetter(post, settings.smsMailbox),
     clock: systemClock,

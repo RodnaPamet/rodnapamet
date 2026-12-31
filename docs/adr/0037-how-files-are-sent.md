@@ -61,8 +61,7 @@ we show.
   than 5 MB, so this would hardly be better with another size.
 - No page uses the program before step 5.4. That it works in real browsers, together with the rules of the storage
   and of our own pages for other addresses, is proved there.
-- Until step 5.3 a sent item with a refused file stays `uploaded`, and `ready` means only that the file is the one
-  that was announced. What it really holds is looked at in 5.3, before `ready`.
+- What becomes of a file after it has arrived is in [ADR 0038](0038-what-happens-to-a-sent-file.md).
 - A member hears before an old draft is given up once there are notices (5.9). There are no drafts before 5.4.
 - **Not tried yet with the real storage at Google**, because there is none ([ADR 0009](0009-hosting.md)). Its
   documentation says that uploads in parts work as with Amazon. Two things have to be tried on staging before the

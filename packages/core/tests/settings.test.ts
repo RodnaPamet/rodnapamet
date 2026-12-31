@@ -31,7 +31,10 @@ const PROGRAMS: readonly [
     workerSettings,
     (Object.keys(DEVELOPMENT) as (keyof typeof DEVELOPMENT)[]).filter(
       (name) =>
-        !['RATE_LIMIT_SECRET', 'SECOND_STEP_KEYS', 'STAGING_SMS_MAILBOX', 'UPLOADS'].includes(name),
+        ![
+          ...['RATE_LIMIT_SECRET', 'SECOND_STEP_KEYS', 'STAGING_SMS_MAILBOX'],
+          ...['UPLOADS', 'SCANNER_URL'],
+        ].includes(name),
     ),
   ],
 ];
@@ -234,6 +237,30 @@ describe('a server', () => {
     ] as const) {
       expect(problemsOf(() => workerSettings({ ...ALL, UPLOADS: bad }))).toEqual([
         `UPLOADS ${problem}.`,
+      ]);
+    }
+  });
+
+  it('demands a scanner of whoever takes files', () => {
+    const { UPLOADS, SCANNER_URL, ...others } = ALL;
+
+    expect(workerSettings(others).scanner).toBeUndefined();
+    expect(workerSettings({ ...others, SCANNER_URL }).scanner).toEqual(new URL(SCANNER_URL));
+    expect(problemsOf(() => workerSettings({ ...others, UPLOADS }))).toEqual([
+      'SCANNER_URL is missing, and nobody would look at what arrives at UPLOADS.',
+    ]);
+    // It runs beside the worker, and what they say to each other never leaves the server.
+    expect(workerSettings({ ...ALL, SCANNER_URL: 'tcp://localhost:3310' }).scanner?.port).toBe(
+      '3310',
+    );
+    for (const [bad, problem] of [
+      ['', 'is not an address that begins with tcp://'],
+      ['http://scanner.invalid:3310', 'is not an address that begins with tcp://'],
+      ['tcp://scanner.invalid', 'does not end with the number of a port'],
+      [DEVELOPMENT.SCANNER_URL, 'has the value for development'],
+    ] as const) {
+      expect(problemsOf(() => workerSettings({ ...ALL, SCANNER_URL: bad }))).toEqual([
+        `SCANNER_URL ${problem}.`,
       ]);
     }
   });

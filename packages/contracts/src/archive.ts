@@ -1,4 +1,10 @@
-import { FILE_STATES, FILE_TYPES, LARGEST_FILE, MOST_PARTS_AT_ONCE } from '@rodnapamet/domain';
+import {
+  FILE_FAULTS,
+  FILE_STATES,
+  FILE_TYPES,
+  LARGEST_FILE,
+  MOST_PARTS_AT_ONCE,
+} from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
 
@@ -12,6 +18,8 @@ const partNumber = () => z.int().min(1).max(MOST_PARTS);
 const onItsWay = z.object({
   id: z.uuid(),
   state: z.enum(FILE_STATES),
+  /** Why we could not take it. Only a refused file has one. */
+  fault: z.enum(FILE_FAULTS).optional(),
   /** The numbers of the parts that we do not have yet. */
   missing: z.array(partNumber()).max(MOST_PARTS).readonly(),
 });
@@ -19,7 +27,8 @@ const onItsWay = z.object({
 /**
  * Whoever announces the same file again, also days later or from another browser, hears what is still
  * missing of it. The fields that can be wrong are "type", "size", "files" (the item has as many as it
- * can hold) and "allowance" (the member has no room for it).
+ * can hold) and "allowance" (the member has no room for it). A file that another item of the member or
+ * one that everybody can see has already is a "conflict", which names that item.
  */
 export const announceFile = defineContract({
   method: 'POST',

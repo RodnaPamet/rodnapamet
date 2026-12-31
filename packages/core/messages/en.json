@@ -581,6 +581,7 @@
           "type": "Kind of file",
           "size": "Size in bytes",
           "state": "State",
+          "fault": "Why we refused it",
           "arrived_at": "Arrived on",
           "checked_at": "Checked on"
         },
@@ -589,7 +590,16 @@
             "awaited": "on its way",
             "arrived": "arrived",
             "ready": "checked",
-            "refused": "did not arrive whole"
+            "refused": "refused"
+          },
+          "fault": {
+            "incomplete": "it did not arrive whole",
+            "wrong_type": "it is another kind of file than it says",
+            "film": "it is a film",
+            "harmful": "it contains a virus",
+            "broken": "it is broken",
+            "locked": "it opens only with a password",
+            "too_large": "the picture or the pages are too large"
           }
         }
       },

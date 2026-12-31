@@ -4,6 +4,7 @@ import {
   MOST_PARTS_AT_ONCE,
   partsOf,
   wrongOfFile,
+  type FileFault,
   type FileType,
   type ItemKind,
 } from '@rodnapamet/domain';
@@ -17,6 +18,10 @@ export type WrongFile = 'film' | 'type' | 'size' | 'files' | 'allowance';
 
 export type Sent =
   | { readonly outcome: 'arrived'; readonly id: string }
+  /** The server has looked at it and does not take it. Most of the time it says so only later. */
+  | { readonly outcome: 'refused'; readonly id: string; readonly fault: FileFault }
+  /** The same file is in this item already: another one of the member, or one that everybody can see. */
+  | { readonly outcome: 'double'; readonly item: string }
   | { readonly outcome: 'wrong'; readonly wrong: WrongFile }
   /**
    * "unreadable": the browser can not read the file, for example because it was moved. "unfinished": the
@@ -104,13 +109,21 @@ async function tell(
     // The contract has no other fields that a file from here can get wrong.
     return { outcome: 'wrong', wrong: told.fields[0] as WrongFile };
   }
-  if (told.outcome !== 'done') return { outcome: told.outcome };
-  const { id, state, missing } = told.body as FileOnItsWay;
-  if (state !== 'awaited') return { outcome: 'arrived', id };
+  if (told.outcome !== 'done') {
+    const { outcome, duplicateOf } = told;
+    return duplicateOf ? { outcome: 'double', item: duplicateOf } : { outcome };
+  }
+  const file = told.body as FileOnItsWay;
+  if (file.state !== 'awaited') return endOf(file);
+  const { id, missing } = file;
   if (!(await sender.send(id, missing))) return 'broken';
   const end = await ask('POST', paths.arrival.replace('{id}', id));
-  const isThere = end.outcome === 'done' && (end.body as FileOnItsWay).state !== 'awaited';
-  return isThere ? { outcome: 'arrived', id } : 'broken';
+  return end.outcome === 'done' ? endOf(end.body as FileOnItsWay) : 'broken';
+}
+
+function endOf({ id, state, fault }: FileOnItsWay): Sent | 'broken' {
+  if (fault) return { outcome: 'refused', id, fault };
+  return state === 'awaited' ? 'broken' : { outcome: 'arrived', id };
 }
 
 interface Sender {

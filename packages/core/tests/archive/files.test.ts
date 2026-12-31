@@ -11,9 +11,10 @@ import {
   removeFile,
   sendItem,
 } from '../../src/archive/index.ts';
+import { madeUpPhoto } from '../../src/testing/index.ts';
 import { fileArchive } from './tools.ts';
 
-const PHOTO = Buffer.from('a made-up photograph');
+const PHOTO = madeUpPhoto();
 const { signal } = new AbortController();
 const digits = (digit: string) => digit.repeat(64);
 
@@ -148,13 +149,75 @@ describe('a file', () => {
     expect(await fileRow(again)).toMatchObject({ state: 'ready' });
   });
 
-  it('is not sent a second time to the same item, but may be in another one', async () => {
+  it('is not sent a second time to the same item', async () => {
     const { draft, bring, announce } = await fileArchive();
     const item = await draft();
     const id = await bring(item, PHOTO);
 
     expect(await announce(item, PHOTO)).toEqual({ id, state: 'arrived', missing: [] });
-    expect((await announce(await draft(), PHOTO)).id).not.toBe(id);
+  });
+
+  it('is not taken twice from the same member, who learns where it is', async () => {
+    const { ana, tools, draft, bring, announce } = await fileArchive();
+    const item = await draft();
+    const id = await bring(item, PHOTO);
+
+    await expect(announce(await draft(), PHOTO)).rejects.toMatchObject({
+      ...{ code: 'conflict', details: { duplicateOf: item } },
+    });
+
+    await removeFile(ana, id, tools);
+    expect(await announce(await draft(), PHOTO)).toMatchObject({ state: 'awaited' });
+  });
+
+  it('is not taken if everybody can see it already, and who sends it learns where', async () => {
+    const { ana, boyan, tools, database, draft, keep, bring, move, announce } = await fileArchive();
+    const item = await draft();
+    await keep(item);
+    const id = await bring(item, PHOTO);
+    await sendItem(ana, item, tools);
+    await checkFile(id, { ...tools, signal });
+    const theirs = await beginItem(boyan, 'photo', tools);
+    const send = () => announce(theirs, PHOTO, { member: boyan });
+
+    // Nobody learns what others send us before everybody can see it.
+    const first = await send();
+    expect(first).toMatchObject({ state: 'awaited' });
+    await removeFile(boyan, first.id, tools);
+
+    await move(item, 'server', 'processing');
+    await move(item, 'server', 'published');
+    await expect(send()).rejects.toMatchObject({ details: { duplicateOf: item } });
+    const { rows } = await database.admin.query('SELECT FROM archive_file WHERE member_id = $1', [
+      boyan.id,
+    ]);
+    expect(rows).toEqual([]);
+  });
+
+  it('that everybody can see has to be ready before it counts as a double', async () => {
+    const { ana, tools, draft, keep, bring, move, boyan, announce } = await fileArchive();
+    const item = await draft();
+    await keep(item);
+    await bring(item, PHOTO);
+    await sendItem(ana, item, tools);
+    await move(item, 'server', 'processing');
+    await move(item, 'server', 'published');
+
+    const theirs = await beginItem(boyan, 'photo', tools);
+    expect(await announce(theirs, PHOTO, { member: boyan })).toMatchObject({ state: 'awaited' });
+  });
+
+  it('that we have refused does not stand in the way of another attempt', async () => {
+    const { ana, tools, draft, announce, deliver } = await fileArchive();
+    const first = await announce(await draft(), PHOTO);
+    await deliver(first.id, Buffer.from(PHOTO).fill('x', 0, 1), [1]);
+    await finishFile(ana, first.id, tools);
+    await checkFile(first.id, { ...tools, signal });
+
+    expect(await finishFile(ana, first.id, tools)).toEqual({
+      ...{ id: first.id, state: 'refused', fault: 'incomplete', missing: [] },
+    });
+    expect(await announce(await draft(), PHOTO)).toMatchObject({ state: 'awaited' });
   });
 
   it('keeps its place among the files of the item', async () => {

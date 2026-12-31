@@ -475,6 +475,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         type: 'text',
         size: 'number',
         state: 'word',
+        fault: 'word',
         arrived_at: 'moment',
         checked_at: 'moment',
       },

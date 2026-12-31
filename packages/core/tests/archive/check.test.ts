@@ -1,19 +1,25 @@
 import { randomUUID } from 'node:crypto';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { checkFile, finishFile, keyOf } from '../../src/archive/index.ts';
-import { fileArchive } from './tools.ts';
+import { TEST_FILE } from '../../src/scanner.ts';
+import { madeUpPhoto, testScanner } from '../../src/testing/index.ts';
+import { asStream, fileArchive } from './tools.ts';
 
-const PHOTO = Buffer.from('a made-up photograph');
+const PHOTO = madeUpPhoto();
 const { signal } = new AbortController();
 
 /** A photograph that has arrived, and what the storage really holds of it. */
-async function arrived(really = PHOTO) {
+async function arrived(really: Uint8Array = PHOTO, announced: Uint8Array = PHOTO) {
   const all = await fileArchive();
-  const { id } = await all.announce(await all.draft(), PHOTO);
+  const item = await all.draft();
+  const { id } = await all.announce(item, announced);
   await all.deliver(id, really, [1]);
   await finishFile(all.ana, id, all.tools);
-  return { ...all, id };
+  return { ...all, id, item };
 }
+
+/** The same with a file that is exactly what was announced. */
+const arrivedAs = (bytes: Uint8Array) => arrived(bytes, bytes);
 
 it('says that a file is ready if every byte is the one that was announced', async () => {
   const { id, clock, tools, fileRow, stored } = await arrived();
@@ -21,7 +27,9 @@ it('says that a file is ready if every byte is the one that was announced', asyn
 
   await checkFile(id, { ...tools, signal });
 
-  expect(await fileRow(id)).toMatchObject({ state: 'ready', checked_at: clock.now() });
+  expect(await fileRow(id)).toMatchObject({
+    ...{ state: 'ready', fault: null, type: 'image/jpeg', checked_at: clock.now() },
+  });
   expect(await stored(keyOf(id))).toEqual(PHOTO);
 });
 
@@ -32,7 +40,7 @@ it('refuses a file of the same length with another byte, and takes it out of the
 
   await checkFile(id, { ...tools, signal });
 
-  expect(await fileRow(id)).toMatchObject({ state: 'refused' });
+  expect(await fileRow(id)).toMatchObject({ state: 'refused', fault: 'incomplete' });
   expect(await stored(keyOf(id))).toBeUndefined();
 });
 
@@ -42,7 +50,88 @@ it('refuses a file that the storage has lost', async () => {
 
   await checkFile(id, { ...tools, signal });
 
-  expect(await fileRow(id)).toMatchObject({ state: 'refused' });
+  expect(await fileRow(id)).toMatchObject({ state: 'refused', fault: 'incomplete' });
+});
+
+it.each([
+  ['shorter', PHOTO.subarray(0, -1)],
+  ['longer', Buffer.concat([PHOTO, PHOTO])],
+  ['empty', Buffer.alloc(0)],
+])('refuses a file that is %s than announced', async (_, really) => {
+  const { id, quarantine, tools, fileRow } = await arrived();
+  // The storage itself refuses a part of another length, so only a broken storage could bring this about.
+  const read = () => Promise.resolve(asStream(really));
+
+  await checkFile(id, { ...tools, signal, quarantine: { ...quarantine, read } });
+
+  expect(await fileRow(id)).toMatchObject({ state: 'refused', fault: 'incomplete' });
+});
+
+it.each([
+  ['wrong_type', 'a letter', Buffer.from('Мила бабо, пиша ти от Ловеч.')],
+  ['wrong_type', 'a program', Buffer.concat([Buffer.from('MZ'), Buffer.alloc(5000)])],
+  ['wrong_type', 'a book', Buffer.from('%PDF-1.7\n')],
+  ['film', 'a film', Buffer.from('0000001866747970717420200000020071742020', 'hex')],
+  ['harmful', 'harmful', Buffer.concat([PHOTO, Buffer.alloc(9000), TEST_FILE])],
+])('refuses as "%s" a photograph that is really %s', async (fault, _, bytes) => {
+  const { id, tools, fileRow, stored } = await arrivedAs(bytes);
+
+  await checkFile(id, { ...tools, signal });
+
+  expect(await fileRow(id)).toMatchObject({ state: 'refused', fault });
+  expect(await stored(keyOf(id))).toBeUndefined();
+});
+
+it('writes down what a photograph really is, whatever its name says', async () => {
+  const png = Buffer.concat([Buffer.from('89504E470D0A1A0A', 'hex'), Buffer.from('the rest')]);
+  const { id, tools, fileRow } = await arrivedAs(png);
+
+  await checkFile(id, { ...tools, signal });
+
+  expect(await fileRow(id)).toMatchObject({ state: 'ready', type: 'image/png' });
+});
+
+it('shows the scanner only what is a photograph', async () => {
+  const { id, tools } = await arrivedAs(Buffer.from('Мила бабо'));
+  const isHarmful = vi.fn(testScanner.isHarmful);
+
+  await checkFile(id, { ...tools, signal, scanner: { isHarmful } });
+
+  expect(isHarmful).not.toHaveBeenCalled();
+});
+
+it('takes no file for harmless when the scanner is asleep', async () => {
+  const { id, tools, fileRow, stored } = await arrived();
+  const isHarmful = () => Promise.reject(new Error('The scanner has not answered.'));
+
+  const check = checkFile(id, { ...tools, signal, scanner: { isHarmful } });
+
+  await expect(check).rejects.toThrow('has not answered');
+  expect(await fileRow(id)).toMatchObject({ state: 'arrived' });
+  expect(await stored(keyOf(id))).toEqual(PHOTO);
+});
+
+it('refuses a file that gets lost before the scanner can see it', async () => {
+  const { id, quarantine, tools, fileRow } = await arrived();
+  const read = vi
+    .fn<typeof quarantine.read>()
+    .mockResolvedValueOnce(asStream(PHOTO))
+    .mockResolvedValueOnce(undefined);
+
+  await checkFile(id, { ...tools, signal, quarantine: { ...quarantine, read } });
+
+  expect(await fileRow(id)).toMatchObject({ state: 'refused', fault: 'incomplete' });
+});
+
+it('tells the item of its file, once', async () => {
+  const { id, item, tools, database } = await arrived();
+  await checkFile(id, { ...tools, signal });
+  await checkFile(id, { ...tools, signal });
+
+  const { rows } = await database.admin.query(
+    `SELECT aggregate_id FROM outbox WHERE name = 'archive_item.file_checked'`,
+  );
+  expect(rows).toEqual([{ aggregate_id: item }]);
 });
 
 it('looks at a file once', async () => {

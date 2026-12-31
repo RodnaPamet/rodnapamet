@@ -24,7 +24,7 @@ import {
   type ItemDraft,
   type MentionWish,
 } from '../../src/archive/index.ts';
-import { memoryQuarantine, testClock } from '../../src/testing/index.ts';
+import { memoryQuarantine, testClock, testScanner } from '../../src/testing/index.ts';
 
 export const [TRYAVNA, BELITSA, MERGED] = ['11', '12', '15'];
 
@@ -61,11 +61,12 @@ export async function archive() {
     const isChecked = canFileMove('arrived', state);
     await database.admin.query(
       `INSERT INTO archive_file (id, item_id, member_id, position, type, size, fingerprint, state,
-         begun_at, touched_at, arrived_at, checked_at)
+         begun_at, touched_at, arrived_at, checked_at, fault)
        SELECT $1, id, member_id, 1, 'image/jpeg', 1000, sha256(uuid_send($1)), $3, now(), now(),
-         CASE WHEN $4 THEN now() END, CASE WHEN $5 THEN now() END
+         CASE WHEN $4 THEN now() END, CASE WHEN $5 THEN now() END,
+         CASE WHEN $6 THEN 'incomplete'::file_fault END
        FROM archive_item WHERE id = $2`,
-      [id, item, state, state !== 'awaited', isChecked],
+      [id, item, state, state !== 'awaited', isChecked, state === 'refused'],
     );
     return id;
   };
@@ -116,7 +117,7 @@ export async function fileArchive() {
   const all = await archive();
   const { ana, clock, database } = all;
   const quarantine = memoryQuarantine(clock);
-  const tools = { ...all.tools, quarantine };
+  const tools = { ...all.tools, quarantine, scanner: testScanner };
 
   const draft = (kind: ItemKind = 'photo') => beginItem(ana, kind, tools);
   /** Begins to send a file, or goes on with it. */

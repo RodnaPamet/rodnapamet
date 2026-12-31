@@ -49,6 +49,8 @@ export const errorBody = z.object({
     task: z.object({ challenge: z.string(), zeros: z.number().int() }).optional(),
     /** What the code from the app is for: see second-step.ts. */
     secondStep: z.object({ id: z.uuid() }).optional(),
+    /** The item of the archive that has the very same file already. */
+    duplicateOf: z.uuid().optional(),
   }),
 });
 
@@ -60,6 +62,7 @@ export interface Details {
   readonly retryAfter?: number;
   readonly task?: Task;
   readonly secondStep?: { readonly id: string };
+  readonly duplicateOf?: string;
 }
 
 /** A request that is refused, thrown by whoever notices. Everything else that is thrown is "internal". */
@@ -79,7 +82,7 @@ export class Refusal extends Error {
   }
 
   toBody(requestId: string): ErrorBody {
-    const { fields, task, secondStep } = this.details;
+    const { fields, task, secondStep, duplicateOf } = this.details;
     return {
       error: {
         code: this.code,
@@ -88,6 +91,7 @@ export class Refusal extends Error {
         ...(fields && { fields: [...fields] }),
         ...(task && { task }),
         ...(secondStep && { secondStep }),
+        ...(duplicateOf && { duplicateOf }),
       },
     };
   }

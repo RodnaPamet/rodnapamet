@@ -45,6 +45,12 @@ it('knows a sign-in that only needs a code from an app', async () => {
   expect(await ask('POST', '/', {})).toEqual({ outcome: 'notYou', half: '1' });
 });
 
+it('knows which item has the same file already', async () => {
+  const error = { code: 'conflict', duplicateOf: '1' };
+  fetched.mockResolvedValue(Response.json({ error }, { status: 409 }));
+  expect(await ask('POST', '/', {})).toEqual({ outcome: 'taken', duplicateOf: '1' });
+});
+
 it('understands a refusal that is not in our words', async () => {
   fetched.mockResolvedValue(new Response('<html>', { status: 429 }));
   expect(await ask('POST', '/', {})).toEqual({ outcome: 'tooMany' });

@@ -117,6 +117,17 @@ describe('an answer', () => {
     });
   });
 
+  it('that knows the same file already says where it is', async () => {
+    const duplicateOf = '0f4ab1ad-6a7b-4f3b-9d0f-0a7f1e5f2c11';
+    const answer = Response.json(new Refusal('conflict', { duplicateOf }).toBody('r-1'), {
+      status: 409,
+    });
+    await expect(answered(answer)).rejects.toMatchObject({
+      code: 'conflict',
+      details: { duplicateOf },
+    });
+  });
+
   it('that asks for a task first is followed by the same request with the answer', async () => {
     const task = { challenge: 'c'.repeat(39), zeros: 4 };
     const asks = () =>

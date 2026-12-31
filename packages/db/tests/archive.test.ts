@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   canFileMove,
   canMove,
+  FILE_FAULTS,
   FILE_STATES,
   ITEM_STATES,
   MOVERS,
@@ -10,7 +11,7 @@ import {
   type Member,
 } from '@rodnapamet/domain';
 import { describe, expect, it, vi } from 'vitest';
-import { holdStorage } from '../src/index.ts';
+import { holdStorage, publishedItemWith } from '../src/index.ts';
 import { PLANTERS, plantSettlements } from './planters.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
 
@@ -312,9 +313,10 @@ describe('a file of an item', () => {
       const arrived = its === 'awaited' ? 'NULL' : 'now()';
       const checked = canFileMove('arrived', its) ? 'now()' : 'NULL';
       await all.db.admin.query(
-        `INSERT INTO archive_file (${FILE_COLUMNS}, state, begun_at, touched_at, arrived_at, checked_at)
+        `INSERT INTO archive_file (${FILE_COLUMNS}, state, begun_at, touched_at, arrived_at, checked_at,
+           fault)
          VALUES ($1, $2, $3, 1, 'image/jpeg', 1000, sha256(uuid_send($1)), $4, now(),
-           now(), ${arrived}, ${checked})`,
+           now(), ${arrived}, ${checked}, ${its === 'refused' ? "'film'" : 'NULL'})`,
         [id, item, all.member.id, its],
       );
       return id;
@@ -345,8 +347,11 @@ describe('a file of an item', () => {
       for (const from of FILE_STATES) {
         for (const to of FILE_STATES.filter((state) => state !== from)) {
           const id = await plant(from);
+          const fault = to === 'refused' ? `'broken'` : 'NULL';
           const times =
-            run === asMember ? `arrived_at = now()` : `checked_at = coalesce(checked_at, now())`;
+            run === asMember
+              ? `arrived_at = now()`
+              : `checked_at = coalesce(checked_at, now()), fault = ${fault}`;
           // What a role cannot see it does not change, and what it may not write is an error.
           await run(`UPDATE archive_file SET state = '${to}', ${times} WHERE id = '${id}'`).catch(
             () => undefined,
@@ -412,13 +417,88 @@ describe('a file of an item', () => {
 
   it('never becomes another one', async () => {
     const { asMember, asSystem } = await withFile();
-    for (const change of [`size = 5`, `type = 'image/png'`, `fingerprint = sha256('')`]) {
+    for (const change of [`size = 5`, `fingerprint = sha256('')`]) {
       for (const run of [asMember, asSystem]) {
         await expect(run(`UPDATE archive_file SET ${change}`)).rejects.toMatchObject({
           code: '42501',
         });
       }
     }
+  });
+
+  it('is of the kind that our programs see in it, and the member has no say in that', async () => {
+    const { file, asMember, asSystem } = await withFile('arrived');
+    const say = `UPDATE archive_file SET type = 'image/png'`;
+
+    for (const run of [asMember, asSystem]) {
+      await expect(run(say), 'without a check').rejects.toMatchObject({ code: '42501' });
+    }
+
+    const checked = `${say}, state = 'ready', checked_at = now() WHERE id = '${file}'`;
+    expect((await asSystem(checked)).rowCount).toBe(1);
+  });
+
+  it('is refused for a reason, and only then', async () => {
+    const { asMember, asSystem, plant } = await withFile('arrived');
+    const refuse = (more: string) =>
+      asSystem(`UPDATE archive_file SET checked_at = now(), ${more} WHERE state = 'arrived'`);
+
+    for (const wrong of [`state = 'refused'`, `state = 'ready', fault = 'film'`]) {
+      await expect(refuse(wrong)).rejects.toThrow('archive_file_is_refused_for_a_reason');
+    }
+    await expect(asMember(`UPDATE archive_file SET fault = 'film'`)).rejects.toMatchObject({
+      code: '42501',
+    });
+
+    for (const fault of FILE_FAULTS) {
+      await plant('arrived');
+      await refuse(`state = 'refused', fault = '${fault}'`);
+    }
+  });
+
+  it('is found once more only where everybody can see it', async () => {
+    const { db, member, asMember, plant } = await withFile('ready', 'published');
+    const print = async (id: string) =>
+      (
+        await db.admin.query<{ print: string }>(
+          `SELECT encode(fingerprint, 'hex') AS print FROM archive_file WHERE id = $1`,
+          [id],
+        )
+      ).rows[0]?.print;
+    /** Whether somebody else is told of an item with a file in these states. */
+    const isTold = async (file: FileState, item: ItemState) => {
+      const its = await itemOf(db, member, item);
+      const found = await asMember(
+        `SELECT published_item_with('\\x${(await print(await plant(file, its))) ?? ''}') AS item`,
+        newMember().id,
+      );
+      expect([[{ item: its }], [{ item: null }]]).toContainEqual(found.rows);
+      return found.rows.some((row: { item: string | null }) => row.item === its);
+    };
+
+    for (const item of ITEM_STATES) {
+      expect(await isTold('ready', item), item).toBe(item === 'published');
+    }
+    for (const file of FILE_STATES) {
+      expect(await isTold(file, 'published'), file).toBe(file === 'ready');
+    }
+  });
+
+  it('names the item that everybody can see with the very same file', async () => {
+    const { db, id, member, plant } = await withFile('ready', 'published');
+    const fingerprints = await db.admin.query<{ fingerprint: Buffer }>(
+      'SELECT fingerprint FROM archive_file WHERE item_id = $1',
+      [id],
+    );
+    const [{ fingerprint } = expect.fail()] = fingerprints.rows;
+    const lookFor = (print: Buffer) => [
+      db.withViewer(newMember(), (tx) => publishedItemWith(tx, print)),
+      db.withSystem('Test', (tx) => publishedItemWith(tx, print)),
+    ];
+    expect(await Promise.all(lookFor(fingerprint))).toEqual([id, id]);
+
+    await plant('ready', await itemOf(db, member, 'published'));
+    expect(await Promise.all(lookFor(Buffer.alloc(32)))).toEqual([undefined, undefined]);
   });
 
   it('goes with its item and its member', async () => {
@@ -452,7 +532,7 @@ describe('the storage of a member', () => {
     expect(both).toEqual([3 * 524_288_000, 0]);
 
     await db.admin.query(
-      `UPDATE archive_file SET state = 'refused', arrived_at = now(), checked_at = now()
+      `UPDATE archive_file SET state = 'refused', fault = 'film', arrived_at = now(), checked_at = now()
        WHERE fingerprint = decode(repeat('1', 64), 'hex')`,
     );
     const holder = Promise.withResolvers<undefined>();

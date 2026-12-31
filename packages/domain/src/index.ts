@@ -57,9 +57,11 @@ export {
   type DublinCore,
   type DublinCoreField,
 } from './archive/dublin-core.ts';
+export { HEAD_SIZE, lookInside, typeOfContent } from './archive/content.ts';
 export {
   areFilesOf,
   canFileMove,
+  FILE_FAULTS,
   FILE_STATES,
   FILE_TYPES,
   fileKindOf,
@@ -69,6 +71,7 @@ export {
   LARGEST_FILE,
   MOST_FILES,
   wrongOfFile,
+  type FileFault,
   type FileKind,
   type ItemFile,
   type FileState,

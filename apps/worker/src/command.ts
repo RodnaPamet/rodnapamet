@@ -1,5 +1,6 @@
 import { forgetAgain } from '@rodnapamet/core/gone';
 import type { Log } from '@rodnapamet/core/log';
+import { isAwake } from '@rodnapamet/core/scanner';
 import { makeAdmin, signEverybodyOut, signMemberOut } from '@rodnapamet/core/staff';
 import type { Database } from '@rodnapamet/db';
 import { CONSUMERS, type Tools } from './consumer.ts';
@@ -23,7 +24,14 @@ admin <e-mail>                  makes a member an admin: docs/procedures/roles.m
 sign-out <e-mail or telephone>  ends every session of a member: docs/procedures/sign-out.md
 sign-out everybody              ends every session there is
 forget-again                    after a backup: docs/procedures/restore.md
-old-accounts <file> [--write]   from the old site: docs/procedures/old-accounts.md`;
+old-accounts <file> [--write]   from the old site: docs/procedures/old-accounts.md
+scanner                         tries whether the scanner finds harmful files`;
+
+const SCANNER = {
+  awake: 'The scanner finds the file for trying scanners, and lets a harmless one pass.',
+  asleep: 'The scanner answers, but it does not tell a harmful file from a harmless one.',
+  missing: 'There is no scanner, because no files can arrive here: docs/settings.md.',
+};
 
 const NEW_ADMIN = {
   done: 'They are an admin from now on, whenever they sign in with both steps.',
@@ -79,6 +87,12 @@ export async function run(
   }
   if (command === 'old-accounts' && args[0] && (args.length === 1 || args[1] === '--write')) {
     return oldAccounts(args[0], args.length > 1, { ...tools, database, print });
+  }
+  if (command === 'scanner') {
+    const isFine = tools.scanner && (await isAwake(tools.scanner, stop));
+    if (isFine === undefined) print(SCANNER.missing);
+    else print(isFine ? SCANNER.awake : SCANNER.asleep);
+    return isFine ? 0 : 1;
   }
   if (command === 'replay' && consumer && Number.isSafeInteger(Number(position))) {
     const found = await database.deliveries.replay(consumer, Number(position));

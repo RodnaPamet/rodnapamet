@@ -75,12 +75,13 @@ function addressOf({ path }: Contract, { params, query }: Parts = {}): string {
 function refusalFrom(response: Response, answer: unknown): Refusal {
   const ours = errorBody.safeParse(answer);
   const code: ErrorCode = response.status >= 500 ? 'unavailable' : 'bad_request';
-  const { fields, task, secondStep } = ours.data?.error ?? {};
+  const { fields, task, secondStep, duplicateOf } = ours.data?.error ?? {};
   const wait = Number(response.headers.get('retry-after') ?? Number.NaN);
   return new Refusal(ours.success ? ours.data.error.code : code, {
     ...(fields && { fields }),
     ...(task && { task }),
     ...(secondStep && { secondStep }),
+    ...(duplicateOf && { duplicateOf }),
     ...(Number.isFinite(wait) && { retryAfter: wait }),
   });
 }

@@ -23,6 +23,7 @@ export const DEVELOPMENT = {
   FILES_ACCESS_KEY_ID: 'development',
   FILES_SECRET_ACCESS_KEY: 'devonly',
   UPLOADS: 'http://127.0.0.1:54330 development quarantine development devonly',
+  SCANNER_URL: 'tcp://127.0.0.1:3310',
   SMTP_URL: 'smtp://127.0.0.1:1025',
   MAIL_FROM: 'RodnaPamet <letters@example.com>',
   TEAM_MAILBOX: 'team@example.com',
@@ -138,6 +139,9 @@ const optional = {
       },
     )
     .optional(),
+  SCANNER_URL: address('tcp:')
+    .refine(({ port }) => port !== '', { error: 'does not end with the number of a port' })
+    .optional(),
 };
 
 const secret = required.min(32, { error: 'is shorter than 32 characters' });
@@ -150,7 +154,7 @@ const keys = required.transform((text, { issues }): AppKeys => {
   return z.NEVER;
 });
 
-const { STAGING_SMS_MAILBOX, ...optionalForSite } = optional;
+const { STAGING_SMS_MAILBOX, SCANNER_URL, ...optionalForSite } = optional;
 
 const site = z.object({
   ...databases,
@@ -171,6 +175,7 @@ const worker = z.object({
   FILES_ACCESS_KEY_ID: required,
   FILES_SECRET_ACCESS_KEY: required,
   UPLOADS: optional.UPLOADS,
+  SCANNER_URL,
   // More after the host could switch off checks of the mail library, so it is refused.
   SMTP_URL: address('smtps:', 'smtp:').refine(
     ({ pathname, search }) => /^\/?$/u.test(pathname + search),
@@ -199,7 +204,8 @@ function problemOnServer(name: Name, value: string): string | undefined {
   if (/change.?me|placeholder|example\.(?:com|net|org)|<your|development/iu.test(value)) {
     return 'has a value that somebody forgot to fill in';
   }
-  if (url && isThisComputer(url)) return 'leads to the server itself';
+  // The scanner may well live on the same server, and hears nothing that others may not hear.
+  if (name !== 'SCANNER_URL' && url && isThisComputer(url)) return 'leads to the server itself';
   if (name.endsWith('_DATABASE_URL') && !url?.password) return 'has no password';
   const isAddress = name === 'FILES_URL' || name === 'SITE_URL' || name === 'UPLOADS';
   if (isAddress && url?.protocol !== 'https:') {
@@ -271,6 +277,8 @@ export interface WorkerSettings {
   readonly files: S3Options;
   /** Where files arrive. Without it nobody can send any. */
   readonly uploads: S3Options | undefined;
+  /** Who looks for harmful programs in them. */
+  readonly scanner: URL | undefined;
   readonly mail: SmtpOptions;
   /** Where the team reads what visitors write. */
   readonly teamMailbox: string;
@@ -284,6 +292,11 @@ export interface WorkerSettings {
 
 export function workerSettings(environment: Environment): WorkerSettings {
   const values = read(worker, environment);
+  if (values.UPLOADS && !values.SCANNER_URL) {
+    throw new SettingsError([
+      'SCANNER_URL is missing, and nobody would look at what arrives at UPLOADS.',
+    ]);
+  }
   const { protocol, hostname, port, username, password } = values.SMTP_URL;
   const isEncryptedFromTheStart = protocol === 'smtps:';
   return {
@@ -296,6 +309,7 @@ export function workerSettings(environment: Environment): WorkerSettings {
       secretAccessKey: values.FILES_SECRET_ACCESS_KEY,
     },
     uploads: values.UPLOADS,
+    scanner: values.SCANNER_URL,
     mail: {
       host: hostname,
       port: Number(port) || (isEncryptedFromTheStart ? 465 : 587),

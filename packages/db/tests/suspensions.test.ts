@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { VISITOR, type Member } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { standingNow } from '../src/index.ts';
+import { standingNow, standingOfMember } from '../src/index.ts';
 import { PLANTERS } from './planters.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
 
@@ -53,7 +53,9 @@ describe('a request and work that gives power away', () => {
     const now = await db.withSystem('Test', (tx) =>
       standingNow(tx, { member: ana, session }, NOON),
     );
+    const away = await db.withSystem('Test', (tx) => standingOfMember(tx, ana.id, NOON));
     expect(asked?.standing.suspended).toBe(now?.suspended);
+    expect(away?.suspended).toBe(now?.suspended);
     return now?.suspended;
   }
 

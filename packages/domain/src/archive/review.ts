@@ -13,6 +13,7 @@ import { isTooOldToLive, type Mention } from './mention.ts';
  * - "recording": somebody has to listen to it.
  * - "recent_document": it was written after 1950, or nobody knows when.
  * - "rights": a person has to read why we may show it.
+ * - "double": everybody can already see the very same file in another item.
  */
 export const REVIEW_REASONS = [
   'new_contributor',
@@ -22,6 +23,7 @@ export const REVIEW_REASONS = [
   'recording',
   'recent_document',
   'rights',
+  'double',
 ] as const;
 
 export type ReviewReason = (typeof REVIEW_REASONS)[number];
@@ -43,18 +45,20 @@ export interface Sent {
   readonly mentions: readonly Mention[];
   /** Whether one of us has sent it back or hidden it before. */
   readonly isWatched: boolean;
+  /** Whether the very same file is in an item that everybody can see. */
+  readonly isDouble: boolean;
   /** Whether the contributor may publish without a review. */
   readonly isTrusted: boolean;
 }
 
 /** Every reason that there is. With none of them the item is published as soon as its files are ready. */
 export function reviewReasons(sent: Sent, today: Day): readonly ReviewReason[] {
-  const { kind, when, rights, showsLiving, mentions, isWatched, isTrusted } = sent;
+  const { kind, when, rights, showsLiving, mentions } = sent;
   const mayLive = (mention: Mention) =>
     mention.declared !== 'deceased' && !isTooOldToLive(mention, when, today);
   const holds: Readonly<Record<ReviewReason, boolean>> = {
-    new_contributor: !isTrusted,
-    watched: isWatched,
+    new_contributor: !sent.isTrusted,
+    watched: sent.isWatched,
     living: showsLiving !== false || mentions.some(mayLive),
     child: mentions.some(
       (mention) => wasChild(mention, when) && !isTooOldToLive(mention, when, today),
@@ -62,6 +66,7 @@ export function reviewReasons(sent: Sent, today: Day): readonly ReviewReason[] {
     recording: kind === 'audio',
     recent_document: WRITTEN.includes(kind) && !(when.latest && when.latest <= LAST_OLD_DAY),
     rights: !ON_THEIR_WORD.includes(rights),
+    double: sent.isDouble,
   };
   return REVIEW_REASONS.filter((reason) => holds[reason]);
 }
