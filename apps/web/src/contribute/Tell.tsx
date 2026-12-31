@@ -2,9 +2,17 @@
 
 import type { OwnItemPage } from '@rodnapamet/contracts';
 import { TextButton } from '@rodnapamet/ui';
-import { useState, type ComponentProps, type ReactNode } from 'react';
-import { NotThere, useOwn, type MissingText } from '../accounts/own.tsx';
+import {
+  useEffect,
+  useState,
+  type ComponentProps,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from 'react';
+import { NotThere, useOwn, type Missing, type MissingText } from '../accounts/own.tsx';
 import { Sure } from '../accounts/Sure.tsx';
+import { ask } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
 import { useBehindHash, useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
@@ -48,6 +56,36 @@ export function Tell({ toChoose, ...around }: Around) {
   return <Item key={id} id={id} {...around} />;
 }
 
+/** The first time that we ask whether a file is checked by now, in milliseconds. Each further time is twice as long. */
+const SOON = 3000;
+const SELDOM = 30_000;
+
+/** Asks for the files of an item again while we check some of them, because that takes only moments. */
+function useChecked(
+  path: string,
+  own: OwnItemPage | Missing,
+  setOwn: Dispatch<SetStateAction<OwnItemPage | Missing>>,
+) {
+  const [times, setTimes] = useState(0);
+  const waits = typeof own === 'object' && own.files.some(({ state }) => state === 'arrived');
+  useEffect(() => {
+    if (!waits) return undefined;
+    const look = async () => {
+      const answer = await ask('GET', path);
+      if (answer.outcome === 'done') {
+        const { files } = answer.body as OwnItemPage;
+        // Nothing else of it, because somebody may be answering a question at this moment.
+        setOwn((last) => (typeof last === 'object' ? { ...last, files } : last));
+      }
+      setTimes((last) => last + 1);
+    };
+    const timer = setTimeout(() => void look(), Math.min(SOON * 2 ** times, SELDOM));
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [waits, times, path, setOwn]);
+}
+
 function Item({
   id,
   paths,
@@ -58,7 +96,9 @@ function Item({
   missing,
   language,
 }: Omit<Around, 'toChoose'> & { readonly id: string }) {
-  const { own, refresh } = useOwn<OwnItemPage>(paths.open.replace('{id}', id));
+  const path = paths.open.replace('{id}', id);
+  const { own, setOwn, refresh } = useOwn<OwnItemPage>(path);
+  useChecked(path, own, setOwn);
   const [isRemoved, setIsRemoved] = useState(false);
   if (isRemoved) return <Done>{texts.sent.removed}</Done>;
   if (typeof own === 'string') {
@@ -68,21 +108,22 @@ function Item({
       </NotThere>
     );
   }
-  const of = (path: string) => path.replace('{id}', id);
-  const seen = own.files.find(({ views }) => views.includes('small'));
-  const picture = seen && {
+  const of = (one: string) => one.replace('{id}', id);
+  const seen = own.files.filter(({ views }) => views.includes('small'));
+  const pictures = seen.map((file) => ({
+    id: file.id,
     src: paths.view
-      .replace('{id}', seen.id)
-      .replace('{name}', seen.views.includes('medium') ? 'medium' : 'small'),
+      .replace('{id}', file.id)
+      .replace('{name}', file.views.includes('medium') ? 'medium' : 'small'),
     alt: own.facts.title ?? texts.photo,
-  };
+  }));
   return (
     <>
       {own.state === 'draft' ? (
         <Questions
           key={own.changedAt}
           item={own}
-          picture={picture}
+          pictures={pictures}
           paths={{
             ...{ keep: of(paths.keep), send: of(paths.send) },
             ...{ removeFile: paths.removeFile, search: paths.search },
@@ -92,7 +133,12 @@ function Item({
         />
       ) : (
         <>
-          {picture && <Picture {...picture} marks={own.mentions.map(spotOf)} />}
+          {pictures.slice(0, 1).map(({ id: file, src, alt }) => (
+            <Picture
+              key={file}
+              {...{ src, alt, marks: own.mentions.map(spotOf), veils: seen[0]?.hidden ?? [] }}
+            />
+          ))}
           <Sent of={of} paths={paths} texts={texts.sent} onChanged={refresh}>
             {whenSent}
           </Sent>

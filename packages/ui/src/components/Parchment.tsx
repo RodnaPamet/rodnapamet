@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import css from './Sections.module.css';
 
 /** A column of centred text on the parchment that lies behind the whole page. */
@@ -16,10 +16,7 @@ export function Parchment({
 /** The larger text of the home page. "strong" for the sentences that carry a section. */
 export function Lead({
   strong = false,
-  children,
-}: {
-  readonly strong?: boolean;
-  readonly children: ReactNode;
-}) {
-  return <p className={strong ? css['strong'] : css['lead']}>{children}</p>;
+  ...props
+}: Omit<ComponentProps<'p'>, 'className'> & { readonly strong?: boolean }) {
+  return <p {...props} className={strong ? css['strong'] : css['lead']} />;
 }

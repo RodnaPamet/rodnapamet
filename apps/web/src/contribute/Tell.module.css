@@ -9,8 +9,8 @@
 }
 
 .photo {
+  /* The marks measure from the edges of the frame, so nothing may be under the picture. */
   display: block;
-  max-width: 100%;
   max-height: 60vh;
 }
 
@@ -20,20 +20,26 @@
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-.marks circle {
-  fill: var(--rp-colour-red);
+  fill: var(--rp-colour-white);
   stroke: var(--rp-colour-white);
   stroke-width: 2;
 }
 
-.marks text {
-  fill: var(--rp-colour-white);
-  text-anchor: middle;
+.mark {
+  fill: var(--rp-colour-red);
 }
 
-.touch {
-  font-size: var(--rp-text-lead);
-  text-align: center;
+.veil {
+  fill: var(--rp-colour-ink);
+  fill-opacity: 0.6;
+}
+
+.veil[data-open] {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.veil[data-chosen] {
+  fill-opacity: 0.3;
+  stroke-width: 4;
 }

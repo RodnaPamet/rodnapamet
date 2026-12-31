@@ -6,8 +6,8 @@ import { Choices, TextButton, TextField } from '@rodnapamet/ui';
 import { useState } from 'react';
 import css from '../../accounts/Devices.module.css';
 import { filled } from '../../forms/filled.ts';
+import type { PlacingTexts } from '../placed.ts';
 import { Step, type Question, type Told } from './Step.tsx';
-import type { PointerTexts } from './Pointer.tsx';
 import { textIn } from './text-in.ts';
 
 type Person = DraftWish['mentions'][number];
@@ -16,7 +16,7 @@ type Words = 'title' | 'about' | 'list' | 'none' | 'name' | 'nameHint' | 'declar
 type MoreWords = 'bornIn' | 'diedIn' | 'yearHint' | 'add' | 'remove' | 'years';
 
 export type WhoTexts = Readonly<Record<Words | MoreWords, string>> & {
-  readonly point: PointerTexts & { readonly show: string };
+  readonly point: PlacingTexts & Readonly<Record<'show' | 'touch' | 'unmark', string>>;
   readonly wrong: Readonly<Record<'name' | 'bornIn' | 'diedIn', string>>;
 };
 

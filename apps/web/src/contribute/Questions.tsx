@@ -3,11 +3,15 @@
 import type { DraftWish, OwnItemPage } from '@rodnapamet/contracts';
 import { Suspense, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import type { Locale } from '../i18n/routing.ts';
-import { draftOf, keeperOf } from './draft.ts';
+import { filled } from '../forms/filled.ts';
+import { draftOf, isLongAgo, keeperOf } from './draft.ts';
+import { useHiding } from './hiding.ts';
+import { Leaf, type LeafTexts } from './Leaf.tsx';
 import { Picture } from './Picture.tsx';
+import { middle, waysOf } from './placed.ts';
 import { spotOf, type Spot } from './spot.ts';
 import { Living, type LivingTexts } from './questions/Living.tsx';
-import { Pointer } from './questions/Pointer.tsx';
+import { Placing } from './questions/Placing.tsx';
 import { Rights, type RightsTexts } from './questions/Rights.tsx';
 import { Send, type Answered, type SendTexts } from './questions/Send.tsx';
 import type { Question, StepTexts } from './questions/Step.tsx';
@@ -26,6 +30,14 @@ export interface QuestionTexts extends StepTexts {
   readonly living: LivingTexts;
   readonly send: SendTexts;
   readonly dates: DateTexts;
+  readonly pictures: LeafTexts;
+}
+
+/** One of our copies of a photograph of the item. */
+export interface Seen {
+  readonly id: string;
+  readonly src: string;
+  readonly alt: string;
 }
 
 const QUESTIONS = ['what', 'when', 'where', 'who', 'rights', 'living'] as const;
@@ -38,13 +50,13 @@ const FIELDS: Readonly<Record<Name, readonly string[]>> = {
   where: ['settlements'],
   who: ['mentions'],
   rights: ['holder', 'institution', 'rights', 'rightsNote'],
-  living: ['showsLiving'],
+  living: ['showsLiving', 'hidden'],
 };
 
 /** Asks about a draft, one question at a time beneath its picture, and hands it over at the end. */
 export function Questions({
   item,
-  picture,
+  pictures,
   paths,
   texts,
   words,
@@ -52,8 +64,8 @@ export function Questions({
   onChanged,
 }: {
   readonly item: OwnItemPage;
-  /** Nothing until the first photograph is checked. */
-  readonly picture: { readonly src: string; readonly alt: string } | undefined;
+  /** Those that are checked already. */
+  readonly pictures: readonly Seen[];
   /** With the number of the item in them already. */
   readonly paths: Readonly<Record<'keep' | 'send' | 'removeFile' | 'search', string>>;
   readonly texts: QuestionTexts;
@@ -67,6 +79,16 @@ export function Questions({
   /** Whoever comes back to an answered draft begins at its end. */
   const [step, setStep] = useState(item.facts.title === null ? 0 : QUESTIONS.length);
 
+  const questions = isLongAgo(draft) ? QUESTIONS.filter((one) => one !== 'living') : QUESTIONS;
+  const name = questions[step];
+
+  /** The places of the people are places in the first one. */
+  const [leaf, setLeaf] = useState(0);
+  const at = name === 'who' || leaf >= pictures.length ? 0 : leaf;
+  const picture = pictures[at];
+  const hiding = useHiding(picture?.id, draft, setDraft, texts.living.hide);
+  const isHiding = name === 'living' && draft.showsLiving === true && picture !== undefined;
+
   /** Who is being pointed at, and the button that began it. */
   const [pointed, setPointed] = useState<number>();
   const opener = useRef<HTMLElement>(null);
@@ -74,9 +96,10 @@ export function Questions({
   const go = (to: number) => () => {
     setStep(to);
     setPointed(undefined);
+    hiding.onLeave();
   };
   const question: Question = {
-    ...{ draft, number: step + 1, count: QUESTIONS.length, common: texts },
+    ...{ draft, number: step + 1, count: questions.length, common: texts },
     keep: keeperOf(paths.keep, draft, setDraft),
     onNext: go(step + 1),
     onBack: step === 0 ? undefined : go(step - 1),
@@ -88,13 +111,33 @@ export function Questions({
     const moved = people.map((one) => (one === person ? { ...one, position } : one));
     setDraft({ ...draft, mentions: moved });
   };
-  const onReady = () => {
-    setPointed(undefined);
-    opener.current?.focus();
+
+  const around = (): Omit<ComponentProps<typeof Placing>, 'children'> => {
+    if (isHiding) return hiding.around;
+    if (!person) return { sentence: undefined, isCalled: false, placed: undefined };
+    const words = texts.who.point;
+    const spot = spotOf(person);
+    return {
+      ...{ sentence: filled(words.touch, { name: person.name }), isCalled: true },
+      placed: {
+        ...{ name: person.name, sliders: waysOf(spot ?? middle, words, onSpot) },
+        ready: words.ready,
+        onReady: () => {
+          setPointed(undefined);
+          opener.current?.focus();
+        },
+        remove: words.unmark,
+        onRemove:
+          spot === null
+            ? undefined
+            : () => {
+                onSpot(null);
+              },
+      },
+    };
   };
 
   const asked = (): ReactNode => {
-    const name = QUESTIONS[step];
     if (name === 'what') return <What {...question} texts={texts.what} />;
     if (name === 'when') {
       return (
@@ -132,7 +175,17 @@ export function Questions({
       );
     }
     if (name === 'rights') return <Rights {...question} texts={texts.rights} />;
-    if (name === 'living') return <Living {...question} texts={texts.living} />;
+    if (name === 'living') {
+      return (
+        <Living
+          {...{ ...question, ...hiding.asked, texts: texts.living }}
+          onAnswer={(showsLiving) => {
+            setDraft({ ...draft, showsLiving });
+            hiding.onLeave();
+          }}
+        />
+      );
+    }
 
     const said: Readonly<Record<Name, string | null>> = {
       what: draft.title,
@@ -143,7 +196,7 @@ export function Questions({
       living:
         draft.showsLiving === null ? null : draft.showsLiving ? texts.living.yes : texts.living.no,
     };
-    const answers: readonly Answered[] = QUESTIONS.map((one, place) => ({
+    const answers: readonly Answered[] = questions.map((one, place) => ({
       ...{ title: texts[one].title, answer: said[one], fields: FIELDS[one], onChange: go(place) },
     }));
     return (
@@ -156,12 +209,24 @@ export function Questions({
   };
   return (
     <>
-      <Pointer
-        pointed={person && { name: person.name, spot: spotOf(person), onSpot, onReady }}
-        texts={texts.who.point}
-      >
-        {picture && <Picture {...picture} marks={people.map(spotOf)} onPoint={person && onSpot} />}
-      </Pointer>
+      <Placing {...around()}>
+        {picture && (
+          <Picture
+            {...{ src: picture.src, alt: picture.alt }}
+            marks={at === 0 ? people.map(spotOf) : []}
+            {...(isHiding ? hiding.onPicture : { veils: hiding.shown, onPoint: person && onSpot })}
+          />
+        )}
+        {name !== 'who' && (
+          <Leaf
+            {...{ seen: at, count: pictures.length, texts: texts.pictures }}
+            onSee={(to) => {
+              setLeaf(to);
+              hiding.onLeave();
+            }}
+          />
+        )}
+      </Placing>
       {asked()}
     </>
   );
