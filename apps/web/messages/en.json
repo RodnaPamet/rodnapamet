@@ -598,7 +598,7 @@
         "double": "We have it already.",
         "refused": "We could not take it."
       },
-      "done": "The photographs are with us. Below is the list of everything of yours.",
+      "done": "The photographs are with us. Choose them below one by one and tell about them.",
       "nothing": "None of them arrived. Beside each one it says why."
     },
     "items": {
@@ -617,6 +617,172 @@
         "published": "It is on the site",
         "hidden": "Hidden by us"
       }
+    }
+  },
+  "tell": {
+    "title": "Tell about the photograph",
+    "about": "Answer what you know. Every answer is kept, and you can go on another day.",
+    "loading": "Opening your item…",
+    "notLoaded": "We could not open it. Perhaps it is not there any more.",
+    "notYou": "Only whoever has given something can see it here, and your profile is not open in this browser.",
+    "choose": "Choose one of your items from <list>the list</list>.",
+    "photo": "The photograph that you are telling about",
+    "step": "Question {number} of {count}",
+    "next": "Next",
+    "back": "Back",
+    "saving": "Keeping your answer…",
+    "failed": "We could not keep your answer. Please try again.",
+    "tooMany": "Too many changes at once. Please try again in a moment.",
+    "moved": "It has been sent or taken back in the meantime. Please load the page again.",
+    "what": {
+      "title": "What does it show?",
+      "name": "A short title",
+      "nameHint": "For example: Harvest by the river.",
+      "story": "What do you know about it?",
+      "storyHint": "You may leave this out. Write what you would tell a grandchild.",
+      "wrong": {
+        "title": "Write at least 3 characters, without a personal number.",
+        "description": "Without a personal number, 5000 characters at the most."
+      }
+    },
+    "when": {
+      "title": "When was it?",
+      "dated": "Write it as you would say it",
+      "datedHint": "For example: about 1935, before the war, summer of 1903, the thirties.",
+      "understood": "We understand: {date}",
+      "not": "We do not understand which year this is. We keep it as you have written it all the same.",
+      "which": "Which of these do you mean?",
+      "calendar": {
+        "question": "By which calendar is the date? Until 1916 the old one was 12 or 13 days behind in Bulgaria.",
+        "julian": "The old one",
+        "gregorian": "The new one",
+        "unknown": "I do not know"
+      },
+      "wrong": {
+        "dated": "Write it with 100 characters at the most, without a personal number.",
+        "date": "There is no such date, or it has not come yet."
+      }
+    },
+    "where": {
+      "title": "Where was it?",
+      "near": "Village, town or quarter",
+      "nearHint": "Begin to type the name and choose the place from the list. It may be more than one.",
+      "chosen": "Chosen places",
+      "none": "No place is chosen yet. If you do not know, go on.",
+      "remove": "Remove {name}",
+      "wrong": {
+        "settlements": "One of the places is not in the list any more. Remove it and choose another one."
+      }
+    },
+    "who": {
+      "title": "Who is in it?",
+      "about": "We show nobody the names of people who may be alive.",
+      "list": "People in the photograph",
+      "none": "Nobody is named yet. If you do not know, go on.",
+      "name": "What is their name?",
+      "nameHint": "As you say it at home, for example Grandma Gana.",
+      "declared": "Is this person alive?",
+      "living": "Yes",
+      "deceased": "No",
+      "unknown": "I do not know",
+      "bornIn": "Born in (year)",
+      "diedIn": "Died in (year)",
+      "yearHint": "You may leave this out.",
+      "add": "Add this person",
+      "remove": "Remove {name}",
+      "years": "{born}–{died}",
+      "wrong": {
+        "name": "Write the name, without a personal number.",
+        "bornIn": "Write a year such as 1903.",
+        "diedIn": "Write a year after the birth, such as 1978."
+      }
+    },
+    "rights": {
+      "title": "Whose photograph is it?",
+      "holder": "Who has the original?",
+      "holders": {
+        "contributor": "I have it",
+        "relative": "A relative",
+        "institution": "A museum, a library or another institution",
+        "unknown": "I do not know"
+      },
+      "institution": "Which institution is it?",
+      "source": "Where do you have it from?",
+      "sourceHint": "You may leave this out. For example: from the album of my grandfather.",
+      "rights": "Who took it?",
+      "choices": {
+        "own_work": "I did, or somebody of my family who agrees",
+        "expired": "A photographer who died more than 70 years ago",
+        "author_unknown": "I do not know",
+        "permission": "Somebody else, who has allowed us to show it"
+      },
+      "note": "What is their name, and what do you know about them or about the permission?",
+      "noteHint": "Only our team reads it.",
+      "wrong": {
+        "holder": "Choose who has the original.",
+        "institution": "Write which institution it is.",
+        "source": "300 characters at the most, without a personal number.",
+        "rights": "Choose who took the photograph.",
+        "rightsNote": "Write who made it or who has given permission, without a personal number."
+      }
+    },
+    "living": {
+      "title": "Can somebody be recognised who is alive?",
+      "about": "If the photograph clearly shows the face of somebody who may be alive, one of us looks at it first. We do not show it without the consent of that person.",
+      "question": "Does it show such a person?",
+      "yes": "Yes, or perhaps",
+      "no": "No",
+      "wrong": {
+        "showsLiving": "Choose one of the two answers."
+      }
+    },
+    "send": {
+      "title": "Is it ready?",
+      "about": "Look through your answers. After you have sent it, we look at it, and then it comes into the archive.",
+      "missing": "Not answered yet",
+      "change": "Change",
+      "submit": "Send it to the archive",
+      "sending": "Sending…",
+      "failed": "We could not send it. Please try again.",
+      "incomplete": "Something is still missing. We have marked it above.",
+      "files": "Photographs",
+      "file": {
+        "awaited": "Has not arrived yet. Choose it again on the page with your items.",
+        "arrived": "Has arrived, we are checking it",
+        "ready": "Checked",
+        "refused": "We cannot take it"
+      },
+      "faults": {
+        "incomplete": "it did not arrive whole",
+        "wrong_type": "it is not a photograph",
+        "film": "it is a film",
+        "harmful": "there is a virus in it",
+        "broken": "it is damaged",
+        "locked": "it is locked with a password",
+        "too_large": "it is too large"
+      },
+      "removeFile": "Remove it"
+    },
+    "sent": {
+      "title": "It is with us",
+      "about": "We are checking the files and reading what you have told. How far it is, you can see in <list>the list of your items</list>.",
+      "back": "Take it back to change it",
+      "backHow": "While you change it, nobody else can see it.",
+      "remove": "Delete it for ever",
+      "removeSure": "It disappears for ever, with its photographs. Are you sure?",
+      "removed": "It is deleted.",
+      "failed": "That did not work. Please try again."
+    },
+    "dates": {
+      "year": "{year}",
+      "decade": "the {year}s",
+      "firstDecade": "the first ten years of the {century} century",
+      "century": "the {century} century",
+      "about": "about {date}",
+      "perhaps": "perhaps {date}",
+      "before": "not later than {date}",
+      "after": "not earlier than {date}",
+      "between": "between {from} and {to}"
     }
   },
   "regions": {

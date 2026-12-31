@@ -20,6 +20,7 @@ import * as corrections from '../app/[locale]/popravki/page.tsx';
 import * as steward from '../app/[locale]/pazitel/page.tsx';
 import * as missingPlace from '../app/[locale]/lipsva-myasto/page.tsx';
 import * as contribute from '../app/[locale]/prinos/page.tsx';
+import * as tell from '../app/[locale]/prinos/zapis/page.tsx';
 import * as missingPlaces from '../app/[locale]/ekip/lipsvashti-mesta/page.tsx';
 import * as requests from '../app/[locale]/ekip/iskaniya/page.tsx';
 import * as recoveries from '../app/[locale]/ekip/izgubeni-profili/page.tsx';
@@ -227,6 +228,13 @@ describe('the other pages', () => {
     ],
     [missingPlace, 'Липсващо място', '/lipsva-myasto', 'A missing place', '/en/missing-place'],
     [contribute, 'Дай на архива', '/prinos', 'Give to the archive', '/en/contribute'],
+    [
+      tell,
+      'Разкажи за снимката',
+      '/prinos/zapis',
+      'Tell about the photograph',
+      '/en/contribute/item',
+    ],
     [
       missingPlaces,
       'Липсващи места',

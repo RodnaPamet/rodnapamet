@@ -64,6 +64,37 @@ export function wrongOfDate(date: ItemDate, today: Day): WrongOfDate | undefined
   return isToCome ? 'future' : undefined;
 }
 
+/** One end of a date, for whoever has to say it in words. */
+export interface SaidDate {
+  readonly precision: 'century' | 'day' | 'decade' | 'month' | 'year';
+  /** The first year of a decade or of a century. */
+  readonly year: number;
+  readonly month: number;
+  readonly day: number;
+  /** "about", "perhaps", or both. */
+  readonly doubt: '~' | '?' | '%' | undefined;
+}
+
+/** What a date says: one time, or two between which it lies. An open end is left out. */
+export function saidIn(
+  edtf: string,
+): { readonly only: SaidDate } | { readonly from?: SaidDate; readonly to?: SaidDate } {
+  const [from, to] = partsOf(edtf).map(saidOf);
+  if (from && !edtf.includes('/')) return { only: from };
+  return { ...(from && { from }), ...(to && { to }) };
+}
+
+function saidOf(text: string): SaidDate | undefined {
+  const stretch = stretchOf(text);
+  if (!stretch) return undefined;
+  const { precision, first } = stretch;
+  const doubt = (['~', '?', '%'] as const).find((sign) => text.endsWith(sign));
+  return {
+    ...{ ...first, doubt },
+    precision: precision === 'year' && text.includes('X') ? 'decade' : precision,
+  };
+}
+
 /** Whether somebody has to say by which calendar it is written. */
 export const needsCalendar = (edtf: string): boolean =>
   endsOf(edtf).some((end) => end !== undefined && namesMonth(end));

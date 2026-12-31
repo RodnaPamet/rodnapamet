@@ -2,7 +2,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { CALENDARS } from './calendar.ts';
-import { needsCalendar, periodOf, wrongOfDate, type ItemDate } from './when.ts';
+import { needsCalendar, periodOf, saidIn, wrongOfDate, type ItemDate } from './when.ts';
 
 const TODAY = '2026-12-25';
 
@@ -161,4 +161,29 @@ it('asks for a calendar as soon as a month is named', () => {
     true,
     true,
   ]);
+});
+
+describe('what a date says', () => {
+  const plain = { month: 1, day: 1, doubt: undefined };
+
+  it.each([
+    ['1935', { only: { ...plain, precision: 'year', year: 1935 } }],
+    ['1935~', { only: { ...plain, precision: 'year', year: 1935, doubt: '~' } }],
+    ['1935-06?', { only: { ...plain, precision: 'month', year: 1935, month: 6, doubt: '?' } }],
+    ['1935-06-12', { only: { ...plain, precision: 'day', year: 1935, month: 6, day: 12 } }],
+    ['193X%', { only: { ...plain, precision: 'decade', year: 1930, doubt: '%' } }],
+    ['18XX', { only: { ...plain, precision: 'century', year: 1800 } }],
+    ['../1912', { to: { ...plain, precision: 'year', year: 1912 } }],
+    ['1944/..', { from: { ...plain, precision: 'year', year: 1944 } }],
+    [
+      '1912/191X',
+      {
+        from: { ...plain, precision: 'year', year: 1912 },
+        to: { ...plain, precision: 'decade', year: 1910 },
+      },
+    ],
+    ['някога', {}],
+  ])('%s', (edtf, said) => {
+    expect(saidIn(edtf)).toEqual(said);
+  });
 });
