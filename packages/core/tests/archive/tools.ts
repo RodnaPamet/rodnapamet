@@ -18,6 +18,7 @@ import {
   fingerprintOf,
   finishFile,
   keepDraft,
+  keptKey,
   moveItem,
   openOwnItem,
   sendItem,
@@ -169,15 +170,15 @@ export async function fileArchive() {
     for await (const piece of pieces) bytes.push(piece);
     return Buffer.concat(bytes);
   };
-  /** The names of the copies that the storage has of a file. */
-  const copies = async (id: string) => {
-    const names: string[] = [];
+  /** Under which names we keep a file, once we have looked at it. */
+  const kept = async (id: string) => {
+    const names = (await files.read(keptKey(id, 'original'))) ? ['original'] : [];
     for await (const key of files.list(`copies/${id}`)) names.push(key.split('/').at(-1) ?? '');
     return names.toSorted();
   };
   return {
     ...{ ...all, quarantine, files, tools },
-    ...{ draft, announce, deliver, bring, fileRow, stored, copies },
+    ...{ draft, announce, deliver, bring, fileRow, stored, kept },
   };
 }
 

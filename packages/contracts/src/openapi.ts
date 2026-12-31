@@ -25,6 +25,12 @@ export function describeApi(contracts: readonly Contract[]): Schema {
   };
 }
 
+const DESCRIPTIONS: Readonly<Record<NonNullable<Contract['status']>, string>> = {
+  ...{ 200: 'Done', 201: 'Done', 202: 'Done' },
+  303: 'Leads on to a page of the site',
+  307: 'Leads to a file in the storage',
+};
+
 function operation(contract: Contract): Schema {
   const { summary, params, query, body, response, isFromElsewhere, status = 200 } = contract;
   const parameters = [...parametersOf(params, 'path'), ...parametersOf(query, 'query')];
@@ -41,8 +47,8 @@ function operation(contract: Contract): Schema {
     }),
     responses: {
       [status]: {
-        description: isFromElsewhere ? 'Leads on to a page of the site' : 'Done',
-        ...(isFromElsewhere && {
+        description: DESCRIPTIONS[status],
+        ...(status >= 300 && {
           headers: { location: { required: true, schema: { type: 'string' } } },
         }),
         content: { [JSON_TYPE]: { schema: schemaOf(response, 'output') } },

@@ -343,9 +343,9 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
     await PLANTERS['member']?.(db, member);
     await db.admin.query(
       `INSERT INTO archive_file (id, item_id, member_id, position, type, size, fingerprint, state, upload,
-         begun_at, touched_at, arrived_at, checked_at)
+         begun_at, touched_at, arrived_at, checked_at, width, height, checksum)
        VALUES ($1, $2, $3, 1, 'image/jpeg', 4000000, sha256('a photograph'), 'ready', 'an upload', now(),
-         now(), now(), now())`,
+         now(), now(), now(), 4000, 3000, sha256('the whole photograph'))`,
       [randomUUID(), await plantItem(db, member), member.id],
     );
   },

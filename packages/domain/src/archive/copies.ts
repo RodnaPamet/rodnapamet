@@ -13,6 +13,11 @@ const PICTURE_COPIES = [
 
 export type PictureCopy = Extent & { readonly name: (typeof PICTURE_COPIES)[number]['name'] };
 
+/** Under which names there is something of a file: as it was sent, and as the pages show it. */
+export const KEPT_NAMES = ['original', 'sound', 'small', 'medium', 'large'] as const;
+
+export type KeptName = (typeof KEPT_NAMES)[number];
+
 /** More than any camera or scanner makes today, and less than what our programs could not hold. */
 export const MOST_POINTS = 400_000_000;
 

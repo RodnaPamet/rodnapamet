@@ -1,8 +1,8 @@
-import type { Extent, FileFault, FileType, PictureCopy } from '@rodnapamet/domain';
+import type { Extent, FileFault, FileType, KeptName } from '@rodnapamet/domain';
 
 /** A copy that has been made and waits in a folder of the worker for its place in the storage. */
 export interface Copy {
-  readonly name: PictureCopy['name'] | 'sound';
+  readonly name: Exclude<KeptName, 'original'>;
   readonly type: 'image/webp' | 'audio/mp4';
   readonly path: string;
 }
@@ -19,8 +19,8 @@ export type Converted =
 /** Makes what the pages show in place of a file that somebody has sent. */
 export interface Converters {
   /**
-   * Writes the copies into the folder, in which nothing else lies but the file. It fails only if something of ours
-   * is broken. Everything that can be wrong with a file is an answer.
+   * Writes the copies into the folder, which is for nothing else. It fails only if something of ours is broken. Everything
+   * that can be wrong with a file is an answer.
    */
   readonly convert: (task: {
     readonly path: string;

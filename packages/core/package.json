@@ -30,6 +30,8 @@
     "./places": "./src/places.ts",
     "./program": "./src/program.ts",
     "./providers": "./src/providers.ts",
+    "./links": "./src/links.ts",
+    "./links/s3": "./src/links-s3.ts",
     "./quarantine": "./src/quarantine.ts",
     "./quarantine/s3": "./src/quarantine-s3.ts",
     "./converters": "./src/converters/index.ts",

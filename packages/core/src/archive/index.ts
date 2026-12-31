@@ -1,4 +1,4 @@
-export { removeCopies } from './copies.ts';
+export { keptKey, removeKept } from './kept.ts';
 export { contentOf, type ItemContent } from './content.ts';
 export { checkFile, type CheckTools } from './check.ts';
 export {
@@ -27,4 +27,5 @@ export {
   type OwnItem,
 } from './own.ts';
 export { settleItem, type SettleTools } from './settle.ts';
+export { LINK_SECONDS, linkTo, type FileLink } from './show.ts';
 export { tidyArchive } from './tidy.ts';

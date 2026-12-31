@@ -69,6 +69,7 @@ import {
   removeAuthenticator,
   removeContact,
   removeFile,
+  showFile,
   removePasskey,
   renewRecoveryCodes,
   reportDeath,
@@ -197,7 +198,8 @@ const NO_CONSENT = `INSERT INTO consent_withdrawal (consent_id, withdrawn_at, wa
 /** The planted item, as it was before it was handed to our programs. */
 const UNFINISHED = "UPDATE archive_item SET state = 'draft' WHERE member_id = $1";
 /** Its file, before it was there. */
-const EXPECTED = `UPDATE archive_file SET state = 'awaited', arrived_at = NULL, checked_at = NULL
+const EXPECTED = `UPDATE archive_file SET state = 'awaited', arrived_at = NULL, checked_at = NULL,
+    width = NULL, height = NULL, checksum = NULL
   WHERE member_id = $1`;
 
 const LETTER = 'whoever asks gets the same answer, and the owner a letter or a message';
@@ -288,6 +290,15 @@ export const FIXTURES: readonly Fixture[] = [
       knownBy: 'the id is random, and only the page that announced the file has it',
     },
     (about) => ({ params: { id: row(about, 'archive_file') } }),
+  ),
+  target(
+    showFile,
+    {
+      nobody: 'it leads to the storage, which is not there, and says nothing else about the file',
+      knownBy:
+        'the id is random, and only who has sent the file can know it before it is published',
+    },
+    (about) => ({ params: { id: row(about, 'archive_file'), name: 'small' } }),
   ),
   target(removeFile, { does: 'owner', given: [UNFINISHED] }, (about) => ({
     params: { id: row(about, 'archive_file') },

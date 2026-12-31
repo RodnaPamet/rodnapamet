@@ -2,6 +2,7 @@ import {
   aboutPerson,
   defineContract,
   nextPage,
+  wayToFile,
   Refusal,
   solveTask,
   TASK_ANSWER,
@@ -292,6 +293,28 @@ describe('a form that another site sends here', () => {
     const answer = await arrive('village=%D0%91%D0%BE%D0%B2&more=1');
     expect([answer.status, answer.headers.get('location')]).toEqual([303, '/oblast/sofia#come']);
     expect(comeBack.mock.calls[0]?.[0].body).toEqual({ village: 'Бов' });
+  });
+
+  it('leads whoever asks for a file to the storage, and lets the browser remember the way', async () => {
+    const address = 'https://files.invalid/copies/1/small?signature=1';
+    const show = defineRoute({
+      contract: defineContract({
+        method: 'GET',
+        path: '/api/v1/pictures',
+        summary: 'Leads to a picture',
+        response: wayToFile,
+        status: 307,
+      }),
+      access: EVERYONE,
+      rateLimit: perMinute(5),
+      keepFor: 240,
+      handler: () => ({ address, until: '2026-12-31T12:00:00.000Z' }),
+    });
+
+    const answer = await show(new Request('https://example.test/api/v1/pictures'));
+
+    expect([answer.status, answer.headers.get('location')]).toEqual([307, address]);
+    expect(answer.headers.get('cache-control')).toBe('private, max-age=240');
   });
 
   it('does nothing in the name of whoever is signed in here', async () => {

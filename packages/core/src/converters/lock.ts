@@ -14,7 +14,7 @@ export const leaksOf = (run: Run, signal: AbortSignal): Promise<readonly string[
     const said: Buffer[] = [];
     const { port } = server.address() as AddressInfo;
     const end = await run({
-      ...{ program: process.execPath, folder, signal, seconds: 30 },
+      ...{ program: process.execPath, file: '/dev/null', folder, signal, seconds: 30 },
       args: [
         ...[path.join(import.meta.dirname, 'intruder.ts'), String(port)],
         ...[String(process.pid), outside],

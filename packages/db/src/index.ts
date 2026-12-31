@@ -29,4 +29,4 @@ export {
   type SignedIn,
 } from './sessions.ts';
 export { stewardsOf } from './stewards.ts';
-export { holdStorage, publishedItemWith } from './storage.ts';
+export { fileToShow, holdStorage, publishedItemWith, type ShownFile } from './storage.ts';

@@ -6,12 +6,13 @@ import {
   FILE_STATES,
   ITEM_STATES,
   MOVERS,
+  VISITOR,
   type FileState,
   type ItemState,
   type Member,
 } from '@rodnapamet/domain';
 import { describe, expect, it, vi } from 'vitest';
-import { holdStorage, publishedItemWith } from '../src/index.ts';
+import { fileToShow, holdStorage, publishedItemWith } from '../src/index.ts';
 import { PLANTERS, plantSettlements } from './planters.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
 
@@ -480,6 +481,41 @@ describe('a file of an item', () => {
       asMember(`UPDATE archive_file SET width = 5, height = 5`),
       'the member',
     ).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('is shown to everybody while its item is published, and to its member always', async () => {
+    const { db, member, file, asSystem, plant } = await withFile('ready', 'published');
+    const seen = (id: string, as?: string) =>
+      db.withViewer(as ? { kind: 'member', id: as } : VISITOR, (tx) => fileToShow(tx, id));
+    const measures = { width: 900, height: 600, seconds: null };
+    await db.admin.query('UPDATE archive_file SET width = 900, height = 600');
+
+    expect(await seen(file)).toEqual({ ...measures, isOwn: false });
+    expect(await seen(file, newMember().id)).toEqual({ ...measures, isOwn: false });
+    expect(await seen(file, member.id)).toEqual({ ...measures, isOwn: true });
+    for (const state of ['awaited', 'arrived', 'refused'] as const)
+      expect(await seen(await plant(state), member.id), state).toBeUndefined();
+    expect(await seen(randomUUID(), member.id)).toBeUndefined();
+
+    await asSystem(`UPDATE archive_item SET state = 'hidden'`);
+    expect(await seen(file)).toBeUndefined();
+    expect(await seen(file, newMember().id)).toBeUndefined();
+    expect(await seen(file, member.id)).toMatchObject({ isOwn: true });
+  });
+
+  it('has a sum of its own once it is ready, and only of the right length', async () => {
+    const { asSystem, plant } = await withFile('ready');
+    const write = async (state: FileState, sum: string) =>
+      asSystem(
+        `UPDATE archive_file SET state = '${state}', checked_at = now(), checksum = ${sum},
+           fault = ${state === 'refused' ? "'broken'" : 'NULL'} WHERE id = '${await plant('arrived')}'`,
+      );
+    expect((await write('ready', `sha256('a')`)).rowCount).toBe(1);
+    for (const [state, sum] of [
+      ['ready', `'\\x00'`],
+      ['refused', `sha256('a')`],
+    ] as const)
+      await expect(write(state, sum)).rejects.toThrow('checksum_is_whole');
   });
 
   it('is missed by the worker when it goes, whoever takes it out', async () => {

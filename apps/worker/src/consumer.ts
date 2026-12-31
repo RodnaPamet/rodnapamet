@@ -13,7 +13,7 @@ import {
   textOfNewContact,
   textOfNotice,
 } from '@rodnapamet/core/accounts/texts';
-import { checkFile, removeCopies, settleItem } from '@rodnapamet/core/archive';
+import { checkFile, removeKept, settleItem } from '@rodnapamet/core/archive';
 import type { Clock } from '@rodnapamet/core/clock';
 import { sendSlip } from '@rodnapamet/core/consent/slip-message';
 import { acknowledge, handOver } from '@rodnapamet/core/contact';
@@ -169,9 +169,9 @@ export const CONSUMERS: readonly Consumer[] = [
     },
   },
   {
-    name: 'remove-copies',
+    name: 'remove-file',
     events: ['archive_file.gone'],
-    handle: ({ about }, { files }) => removeCopies(about, files),
+    handle: ({ about }, { files }) => removeKept(about, files),
   },
   {
     name: 'settle-item',

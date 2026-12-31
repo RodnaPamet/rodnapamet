@@ -20,7 +20,7 @@ export interface Contract {
    */
   readonly isFromElsewhere?: true;
   /** Status of the answer when all went well. 200 if left out. */
-  readonly status?: 200 | 201 | 202 | 303;
+  readonly status?: 200 | 201 | 202 | 303 | 307;
 }
 
 type NamesIn<P extends string> = P extends `${string}{${infer Name}}${infer Rest}`
@@ -36,13 +36,18 @@ type FitsMethod<M extends Method> = M extends 'GET' ? { readonly body?: never } 
 /** The answer to a form of another site: the page of ours that comes next, never one of somebody else. */
 export const nextPage = z.object({ address: z.string().regex(/^\/(?![/\\])/u) });
 
+/** The answer to who asks for a file: where the storage has it, and until when that address works. */
+export const wayToFile = z.object({ address: z.url(), until: z.iso.datetime() });
+
 type FitsSender<C extends Contract> = C extends { readonly isFromElsewhere: true }
   ? { readonly status: 303; readonly response: typeof nextPage }
-  : { readonly status?: 200 | 201 | 202 };
+  : C extends { readonly status: 307 }
+    ? { readonly response: typeof wayToFile }
+    : { readonly status?: 200 | 201 | 202 };
 
 /**
- * Describes one address. It does not compile when "params" does not fit the path, a GET has a body, or
- * a form of another site leads nowhere.
+ * Describes one address. It does not compile when "params" does not fit the path, a GET has a body, or an
+ * answer that leads on leads nowhere.
  */
 export const defineContract = <const C extends Contract>(
   contract: C & FitsPath<C['path']> & FitsMethod<C['method']> & FitsSender<C>,

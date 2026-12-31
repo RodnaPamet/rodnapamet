@@ -66,7 +66,7 @@ const FAULTS: Readonly<Record<Exclude<End, 'done'>, 'broken' | 'too_large'>> = {
 const PICTURE_SECONDS = 180;
 
 async function draw({ path: file, type, folder, signal }: Asked, run: Run): Promise<Converted> {
-  const task = { folder, signal, seconds: PICTURE_SECONDS };
+  const task = { file, folder, signal, seconds: PICTURE_SECONDS };
   const isFromIphone = type === 'image/heic' || type === 'image/heif';
   const picture = isFromIphone ? path.join(folder, 'picture.png') : file;
   if (isFromIphone) {
@@ -115,6 +115,7 @@ async function play({ path: file, folder, signal }: Asked, run: Run): Promise<Co
     ...{
       program: 'ffprobe',
       args: [...probe, '-of', 'csv=p=0', file],
+      file,
       folder,
       signal,
       seconds: 60,
@@ -132,7 +133,7 @@ async function play({ path: file, folder, signal }: Asked, run: Run): Promise<Co
   const first = ['-map', '0:a:0'];
   // One hour more than we take, so that we see that there is more.
   const end = await run({
-    ...{ program: 'ffmpeg', folder, signal, seconds: SOUND_SECONDS, onOutput: ears },
+    ...{ program: 'ffmpeg', file, folder, signal, seconds: SOUND_SECONDS, onOutput: ears },
     args: [
       ...[...quiet, ...only, '-t', String(LONGEST_RECORDING + 3600), '-i', file],
       ...[...first, '-map_metadata', '-1', '-map_chapters', '-1', '-ac', '2', '-c:a', 'aac'],

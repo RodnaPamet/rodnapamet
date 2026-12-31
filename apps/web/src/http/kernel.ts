@@ -1,5 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { nextPage, Refusal, type Answer, type Contract, type Input } from '@rodnapamet/contracts';
+import {
+  nextPage,
+  Refusal,
+  wayToFile,
+  type Answer,
+  type Contract,
+  type Input,
+} from '@rodnapamet/contracts';
 import type { NewSession, Recognised } from '@rodnapamet/core/accounts';
 import type { Log } from '@rodnapamet/core/log';
 import {
@@ -153,6 +160,7 @@ export function createKernel(ports: Ports) {
           'x-request-id': requestId,
           ...(wait !== undefined && { 'retry-after': `${wait}` }),
           ...(outcome.status === 303 && { location: nextPage.parse(outcome.body).address }),
+          ...(outcome.status === 307 && { location: wayToFile.parse(outcome.body).address }),
         },
       });
       for (const cookie of outcome.cookies ?? []) response.headers.append('set-cookie', cookie);
