@@ -18,23 +18,27 @@ export interface OwnFile {
   readonly fault?: FileFault;
   /** Under which names linkTo() leads to it. */
   readonly views: readonly KeptName[];
+  /** How many it has, if it is a book. Each of them can be seen like a picture. */
+  readonly pages?: number;
   /** What nobody else shall see in it, if it is a picture. */
   readonly hidden: readonly HiddenPlace[];
 }
 
 const SEEN = {
   ...{ id: true, type: true, size: true, state: true, fault: true },
-  ...{ width: true, height: true, seconds: true, hidden: true },
+  ...{ width: true, height: true, seconds: true, hidden: true, pages: true },
 } as const;
 
-type Seen = Omit<OwnFile, 'fault' | 'hidden' | 'views'> & {
+type Seen = Omit<OwnFile, 'fault' | 'hidden' | 'pages' | 'views'> & {
   readonly fault: FileFault | null;
   readonly hidden: readonly number[];
+  readonly pages: number | null;
 } & Parameters<typeof viewsOf>[0];
 
-const asSeen = ({ id, type, size, state, fault, hidden, ...measures }: Seen): OwnFile => ({
+const asSeen = ({ id, type, size, state, fault, hidden, pages, ...measures }: Seen): OwnFile => ({
   ...{ id, type, size, state },
   ...(fault && { fault }),
+  ...(pages !== null && { pages }),
   views: state === 'ready' ? [...viewsOf(measures), 'original'] : [],
   hidden: placesFrom(hidden),
 });

@@ -95,6 +95,7 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'note-ended-consent': async (db) => example(await endedConsent(db)),
   'check-file': async (db) => example((await arrivedFile(db)).id),
   'hide-places': async (db) => example(await hiddenPlace(db)),
+  'read-file': async (db) => example(await askedFile(db)),
   'settle-item': async (db) => example(await sentItem(db)),
   'remove-file': () => Promise.resolve(example()),
   'ask-to-confirm-data-request': async (db) => example(await dataRequest(db)),
@@ -196,6 +197,17 @@ async function hiddenPlace(database: TestDatabase) {
   );
   const hidden = [{ file: id, places: [{ x: 500, y: 300, radius: 40 }] }];
   await keepDraft(ana, item, { ...FACTS, showsLiving: true, hidden }, tools);
+  return id;
+}
+
+/** A page so small that there is one copy of it, and somebody wants to know what is written on it. */
+async function askedFile(database: TestDatabase) {
+  const { id } = await arrivedFile(database);
+  await database.admin.query(
+    `UPDATE archive_file SET state = 'ready', checked_at = now(), width = 400, height = 300,
+     reading = 'asked' WHERE id = $1`,
+    [id],
+  );
   return id;
 }
 

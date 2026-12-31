@@ -62,4 +62,4 @@ known for holes: a picture can be made so that it takes over the program that op
   again, and give up that file after its usual attempts.
 - A picture of which the end is missing is refused. A recording of which the end is missing is kept as far as it
   goes: for a voice that nobody can record again that is better than nothing.
-- The pages of a book become pictures in step 5.5. Until then a PDF is only checked.
+- The pages of a book become pictures too: [ADR 0045](0045-the-pages-of-a-book.md).

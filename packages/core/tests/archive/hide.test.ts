@@ -39,7 +39,7 @@ async function world() {
   const stateOf = async () => (await all.row(item))?.['state'];
   /** What our copy of the picture is, with some places hidden or with none. */
   const copy = async (hidden: readonly number[] = []) => {
-    const found = await tools.files.read(keptKey(file, 'small', hidden));
+    const found = await tools.files.read(keptKey(file, 'small', { hidden }));
     return found && Buffer.from(found.bytes).toString();
   };
   const events = async () => {
@@ -123,7 +123,7 @@ describe('a picture with hidden places', () => {
     const { ana, item, file, hide, send, tools, move } = await world();
     const seen = async (viewer: Parameters<typeof linkTo>[0] = ana) =>
       (await linkTo(viewer, { id: file, name: 'small' }, tools)).address;
-    const withoutFace = keptKey(file, 'small', NUMBERS.face);
+    const withoutFace = keptKey(file, 'small', { hidden: NUMBERS.face });
     await hide(FACE);
     await send();
     expect(await seen()).toContain(keptKey(file, 'small'));

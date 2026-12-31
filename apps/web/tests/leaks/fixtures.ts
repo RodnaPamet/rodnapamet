@@ -340,7 +340,7 @@ export const FIXTURES: readonly Fixture[] = [
       knownBy:
         'the id is random, and only who has sent the file can know it before it is published',
     },
-    (about) => ({ params: { id: row(about, 'archive_file'), name: 'small' } }),
+    (about) => ({ params: { id: row(about, 'archive_file'), name: 'small' }, query: {} }),
   ),
   target(removeFile, { does: 'owner', given: [UNFINISHED] }, (about) => ({
     params: { id: row(about, 'archive_file') },

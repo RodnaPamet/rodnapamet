@@ -8,13 +8,22 @@ export interface Kept extends WaitingFile {
 
 const folderOf = (id: string): string => `copies/${id}`;
 
+/** Of what a copy is, if not of a whole picture or recording as it was sent. */
+export interface CopyOf {
+  /** What it does not show of a picture, as numbersOf() writes it. */
+  readonly hidden?: readonly number[] | undefined;
+  /** Which page of a PDF it shows. */
+  readonly page?: number | undefined;
+}
+
 /**
  * Where it lies in the storage. The originals have a folder of their own, because the storage keeps what was
  * deleted there for some weeks: docs/adr/0040. Copies can be made again. Those that hide some places of a picture
  * have a key that says which ones, so nobody can get others in their place: docs/adr/0042.
  */
-export function keptKey(id: string, name: KeptName, hidden: readonly number[] = []): string {
+export function keptKey(id: string, name: KeptName, { hidden = [], page }: CopyOf = {}): string {
   if (name === 'original') return `originals/${id}`;
+  if (page !== undefined) return `${folderOf(id)}/pages/${String(page)}/${name}`;
   if (hidden.length === 0) return `${folderOf(id)}/${name}`;
   return `${folderOf(id)}/${createHash('sha256').update(hidden.join()).digest('hex')}/${name}`;
 }
@@ -24,10 +33,10 @@ export async function keep(
   id: string,
   all: readonly Kept[],
   files: Pick<FileStore, 'put'>,
-  hidden: readonly number[] = [],
+  of: CopyOf = {},
 ): Promise<void> {
   for (const { name, path, type } of all)
-    await files.put(keptKey(id, name, hidden), { path, type }).catch((error: unknown) => {
+    await files.put(keptKey(id, name, of), { path, type }).catch((error: unknown) => {
       if (!(error instanceof FileExists)) throw error;
     });
 }

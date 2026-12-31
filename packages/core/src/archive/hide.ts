@@ -45,8 +45,10 @@ export async function hidePlaces(id: string, tools: HideTools): Promise<void> {
   const isWritten = await database.withSystem('Writes down what the copies hide', async (tx) => {
     const { count } = await tx.archiveFile.updateMany({
       where: { id, hidden: { equals: hidden } },
-      data: { veiled: hidden },
+      data: { veiled: hidden, reading: null },
     });
+    // It was read from a picture that showed something else.
+    if (count === 1) await tx.archiveText.deleteMany({ where: { fileId: id } });
     if (count === 1) await emit(tx, { name: 'archive_item.file_checked', about: itemId });
     return count === 1;
   });
@@ -69,7 +71,7 @@ const makeCopies = (
     });
     // We could draw it once, so there is nothing wrong with it.
     if ('fault' in made) throw new Error(`The picture ${id} cannot be drawn again: ${made.fault}.`);
-    await keep(id, made.copies, files, hidden);
+    await keep(id, made.copies, files, { hidden });
   });
 
 /**
@@ -83,7 +85,7 @@ export async function keepHidden(
 ): Promise<boolean> {
   const wishes = new Map(hidden.map(({ file, places }) => [file, numbersOf(places)]));
   const pictures = await tx.archiveFile.findMany({
-    where: { itemId, state: 'ready', width: { not: null } },
+    where: { itemId, state: 'ready', width: { not: null }, pages: null },
     select: { id: true, hidden: true },
     take: most,
   });

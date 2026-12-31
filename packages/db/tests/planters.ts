@@ -85,6 +85,24 @@ async function plantItem({ admin }: TestDatabase, member: Member): Promise<strin
   return id;
 }
 
+/** And one file for each member. */
+async function plantFile(db: TestDatabase, member: Member): Promise<string> {
+  const { rows } = await db.admin.query<{ id: string }>(
+    `SELECT id FROM archive_file WHERE member_id = $1`,
+    [member.id],
+  );
+  if (rows[0]) return rows[0].id;
+  const id = randomUUID();
+  await db.admin.query(
+    `INSERT INTO archive_file (id, item_id, member_id, position, type, size, fingerprint, state, upload,
+       begun_at, touched_at, arrived_at, checked_at, width, height, checksum)
+     VALUES ($1, $2, $3, 1, 'image/jpeg', 4000000, sha256('a photograph'), 'ready', 'an upload', now(),
+       now(), now(), now(), 4000, 3000, sha256('the whole photograph'))`,
+    [id, await plantItem(db, member), member.id],
+  );
+  return id;
+}
+
 /**
  * Puts a row that belongs to this member into each table. The same rows can be there already, because
  * some tables need another one first. Rule R5 tries to reach these rows as
@@ -341,12 +359,21 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
   },
   archive_file: async (db, member) => {
     await PLANTERS['member']?.(db, member);
+    await plantFile(db, member);
+  },
+  archive_page: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
     await db.admin.query(
-      `INSERT INTO archive_file (id, item_id, member_id, position, type, size, fingerprint, state, upload,
-         begun_at, touched_at, arrived_at, checked_at, width, height, checksum)
-       VALUES ($1, $2, $3, 1, 'image/jpeg', 4000000, sha256('a photograph'), 'ready', 'an upload', now(),
-         now(), now(), now(), 4000, 3000, sha256('the whole photograph'))`,
-      [randomUUID(), await plantItem(db, member), member.id],
+      'INSERT INTO archive_page (file_id, number, width, height) VALUES ($1, 1, 1838, 2600)',
+      [await plantFile(db, member)],
+    );
+  },
+  archive_text: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO archive_text (file_id, page, body, hides_number)
+       VALUES ($1, 1, 'Протоколъ отъ събранието', false)`,
+      [await plantFile(db, member)],
     );
   },
   person_mention: async (db, member) => {

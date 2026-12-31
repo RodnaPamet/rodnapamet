@@ -46,6 +46,8 @@ export const runner =
         PATH: '/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin',
         TMPDIR: task.folder,
         HOME: task.folder,
+        // The program that reads takes every processor otherwise, and is slower with them than with one.
+        OMP_THREAD_LIMIT: '1',
       },
       stdio: ['ignore', 'pipe', 'ignore'],
       signal: task.signal,

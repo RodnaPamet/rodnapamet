@@ -14,6 +14,7 @@ const PHOTO: Sent = {
   mentions: [],
   isWatched: false,
   isDouble: false,
+  holdsNumber: false,
   isTrusted: true,
 };
 
@@ -89,6 +90,11 @@ describe('one of us looks at an item first', () => {
     expect(reasons({ kind, when: { latest: '1990-12-31' } })).toEqual([]);
   });
 
+  it('if a program has read a personal number, whenever it was written', () => {
+    const when = { latest: '1920-12-31' };
+    expect(reasons({ kind: 'document', when, holdsNumber: true })).toEqual(['personal_number']);
+  });
+
   it('if somebody has to read why we may show it', () => {
     expect(reasons({ rights: 'own_work' })).toEqual([]);
     expect(reasons({ rights: 'permission' })).toEqual(['rights']);
@@ -104,6 +110,7 @@ describe('one of us looks at an item first', () => {
       isTrusted: false,
       isWatched: true,
       isDouble: true,
+      holdsNumber: true,
     } as const;
     expect(withSomebody({ bornIn: 1930 }, sent)).toEqual([
       'new_contributor',
@@ -111,6 +118,7 @@ describe('one of us looks at an item first', () => {
       'living',
       'child',
       'recording',
+      'personal_number',
       'rights',
       'double',
     ]);

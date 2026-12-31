@@ -30,18 +30,25 @@ export interface ShownFile {
   readonly width: number | null;
   readonly height: number | null;
   readonly seconds: number | null;
+  /** How many there are in a book. Then the measures are those of the page that was asked for. */
+  readonly pages: number | null;
   /** Whether the viewer has sent it. */
   readonly isOwn: boolean;
   /** Which places of a picture the viewer may not see, as numbersOf() writes them. */
   readonly hidden: readonly number[];
 }
 
-/** A file, if the viewer may see it at this moment. That there is one which they may not see stays unsaid. */
+/**
+ * A file, if the viewer may see it at this moment, and if it has this page. That there is one which they may not see
+ * stays unsaid.
+ */
 export async function fileToShow(
   tx: ViewerTransaction,
   id: string,
+  page = 1,
 ): Promise<ShownFile | undefined> {
   const [row] = await (tx as unknown as RawSql).$queryRaw<ShownFile[]>`
-    SELECT width, height, seconds, is_own AS "isOwn", hidden FROM file_to_show(${id}::uuid) LIMIT 1`;
+    SELECT width, height, seconds, is_own AS "isOwn", hidden, pages
+    FROM file_to_show(${id}::uuid, ${page}::integer) LIMIT 1`;
   return row;
 }

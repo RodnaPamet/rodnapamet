@@ -518,7 +518,7 @@ describe('a file of an item', () => {
     const { db, member, file, asSystem, plant } = await withFile('ready', 'published');
     const seen = (id: string, as?: string) =>
       db.withViewer(as ? { kind: 'member', id: as } : VISITOR, (tx) => fileToShow(tx, id));
-    const measures = { width: 900, height: 600, seconds: null, hidden: [] };
+    const measures = { width: 900, height: 600, seconds: null, hidden: [], pages: null };
     await db.admin.query('UPDATE archive_file SET width = 900, height = 600');
 
     expect(await seen(file)).toEqual({ ...measures, isOwn: false });
@@ -532,6 +532,120 @@ describe('a file of an item', () => {
     expect(await seen(file)).toBeUndefined();
     expect(await seen(file, newMember().id)).toBeUndefined();
     expect(await seen(file, member.id)).toMatchObject({ isOwn: true });
+  });
+
+  it('has pages if it is a book, and each is shown to whoever may see the book', async () => {
+    const { db, member, asMember, asSystem, plant } = await withFile('arrived', 'published');
+    const book = await plant('arrived');
+    const draw = (run: typeof asSystem, number: number, file = book) =>
+      run(
+        `INSERT INTO archive_page (file_id, number, width, height)
+         VALUES ('${file}', ${number}, ${900 + number}, 1200)`,
+      );
+    const count = (pages: number, more = '') =>
+      asSystem(
+        `UPDATE archive_file SET state = 'ready', checked_at = now(), width = 901, height = 1200,
+           pages = ${pages}${more} WHERE id = '${book}'`,
+      );
+    const seen = (page?: number, as?: string) =>
+      db.withViewer(as ? { kind: 'member', id: as } : VISITOR, (tx) => fileToShow(tx, book, page));
+
+    await draw(asSystem, 1);
+    await draw(asSystem, 2);
+    expect(await seen(1, member.id), 'before it is ready').toBeUndefined();
+    await expect(draw(asMember, 3)).rejects.toMatchObject({ code: '42501' });
+    await expect(draw(asSystem, 2)).rejects.toMatchObject({ code: '23505' });
+    for (const wrong of [0, 2001])
+      await expect(draw(asSystem, wrong), `${wrong}`).rejects.toThrow('archive_page_has_a_place');
+    for (const wrong of [0, 2001])
+      await expect(count(wrong), `${wrong}`).rejects.toThrow('archive_file_counts_pages');
+
+    await count(2);
+    await expect(draw(asSystem, 3), 'once it is ready').rejects.toMatchObject({ code: '42501' });
+    const whole = { seconds: null, hidden: [], pages: 2 };
+    expect(await seen()).toEqual({ ...whole, width: 901, height: 1200, isOwn: false });
+    expect(await seen(2)).toEqual({ ...whole, width: 902, height: 1200, isOwn: false });
+    expect(await seen(2, member.id)).toMatchObject({ width: 902, isOwn: true });
+    for (const page of [0, 3]) expect(await seen(page, member.id), `${page}`).toBeUndefined();
+    await expect(
+      db.admin.query(`UPDATE archive_file SET hidden = '{100,100,200,200}' WHERE id = $1`, [book]),
+    ).rejects.toThrow('archive_file_counts_pages');
+
+    await asSystem(`UPDATE archive_item SET state = 'hidden'`);
+    expect(await seen(2)).toBeUndefined();
+    expect(await seen(2, member.id)).toMatchObject({ isOwn: true });
+    await db.admin.query('DELETE FROM archive_file WHERE id = $1', [book]);
+    expect((await db.admin.query('SELECT FROM archive_page')).rowCount).toBe(0);
+  });
+
+  it('has no second page if it is not a book', async () => {
+    const { db, member, file } = await withFile('ready', 'published');
+    const page = (number: number) =>
+      db.withViewer({ kind: 'member', id: member.id }, (tx) => fileToShow(tx, file, number));
+    expect(await page(1)).toMatchObject({ pages: null });
+    expect(await page(2)).toBeUndefined();
+  });
+
+  describe('with something written on it', () => {
+    const wish = (reading: string) => `UPDATE archive_file SET reading = ${reading}`;
+    const write = (file: string, page = 1) =>
+      `INSERT INTO archive_text (file_id, page, body, hides_number)
+       VALUES ('${file}', ${String(page)}, 'Мила мамо', false)`;
+
+    /** A page that we have looked at. */
+    async function withPage() {
+      const all = await withFile('ready', 'published');
+      await all.db.admin.query('UPDATE archive_file SET width = 900, height = 600');
+      return all;
+    }
+
+    it('is read by us only when somebody has asked for it, and each page once', async () => {
+      const { asSystem, file } = await withPage();
+      await expect(asSystem(write(file)), 'nobody has asked').rejects.toMatchObject({
+        code: '42501',
+      });
+      await asSystem(wish(`'asked'`));
+      await asSystem(write(file));
+      await asSystem(write(file, 2));
+      await expect(asSystem(write(file))).rejects.toMatchObject({ code: '23505' });
+      for (const wrong of [0, 2001])
+        await expect(asSystem(write(file, wrong)), `${wrong}`).rejects.toThrow('has_a_page');
+      await asSystem(wish(`'done'`));
+      await expect(asSystem(write(file, 3)), 'it is read').rejects.toMatchObject({ code: '42501' });
+    });
+
+    it('stays as it was read, and goes as a whole or with its file', async () => {
+      const { db, asSystem, file } = await withPage();
+      const count = async () => (await db.admin.query('SELECT FROM archive_text')).rowCount;
+      await asSystem(wish(`'asked'`));
+      await asSystem(write(file));
+      await expect(asSystem(`UPDATE archive_text SET body = 'Мили татко'`)).rejects.toMatchObject({
+        code: '42501',
+      });
+      await asSystem(`DELETE FROM archive_text`);
+      expect(await count()).toBe(0);
+      await asSystem(write(file));
+      await db.admin.query('DELETE FROM archive_file');
+      expect(await count()).toBe(0);
+    });
+
+    it('is seen by nobody on the site, not even by its member', async () => {
+      const { asMember, asSystem, file } = await withPage();
+      await asSystem(wish(`'asked'`));
+      await asSystem(write(file));
+      for (const attempt of ['SELECT body FROM archive_text', write(file, 2), wish('NULL')])
+        await expect(asMember(attempt), attempt).rejects.toMatchObject({ code: '42501' });
+      expect((await asSystem('SELECT body FROM archive_text')).rowCount).toBe(1);
+    });
+
+    it('is wanted only of a picture that we have measured', async () => {
+      const { db, plant } = await withFile('ready');
+      const wanted = () => db.admin.query(wish(`'asked'`));
+      await expect(wanted(), 'a recording').rejects.toThrow('is_read_when_ready');
+      await db.admin.query('DELETE FROM archive_file');
+      await plant('arrived');
+      await expect(wanted(), 'not looked at').rejects.toThrow('is_read_when_ready');
+    });
   });
 
   describe('with something that nobody else shall see', () => {

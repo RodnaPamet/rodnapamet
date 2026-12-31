@@ -1163,24 +1163,26 @@ model ItemSettlement {
 
 /// A file of an item: announced, on its way, arrived. The file itself lies in a storage. ADR 0037.
 model ArchiveFile {
-  id          String     @id @db.Uuid
-  itemId      String     @map("item_id") @db.Uuid
+  id          String        @id @db.Uuid
+  itemId      String        @map("item_id") @db.Uuid
   /// The contributor, as in the item.
-  memberId    String     @map("member_id") @db.Uuid
+  memberId    String        @map("member_id") @db.Uuid
   /// Which one it is in the item: the first page, the second.
-  position    Int        @db.SmallInt
+  position    Int           @db.SmallInt
   /// One of FILE_TYPES. What the contributor's browser says that it is, until we have looked for ourselves.
   type        String
   size        Int
   /// See fingerprintOf().
   fingerprint Bytes
   /// The policies of the table allow only the changes that canFileMove() allows.
-  state       FileState  @default(awaited)
+  state       FileState     @default(awaited)
   /// Why it was refused.
   fault       FileFault?
   /// Of a picture as people see it, so after it has been turned the right way up.
   width       Int?
   height      Int?
+  /// How many pages a PDF has. Then the width and the height are those of its first page.
+  pages       Int?          @db.SmallInt
   /// Of a recording.
   seconds     Int?
   /// How loud a recording is from its beginning to its end: see waveOf().
@@ -1188,22 +1190,53 @@ model ArchiveFile {
   /// The ordinary SHA-256 of the file as it was sent. The other fingerprint is made of those of its parts.
   checksum    Bytes?
   /// Which places of a picture nobody else shall see, as numbersOf() writes them.
-  hidden      Int[]      @default(dbgenerated()) @db.SmallInt
+  hidden      Int[]         @default(dbgenerated()) @db.SmallInt
   /// Which ones the copies hide that everybody gets. The item goes on only once both are the same.
-  veiled      Int[]      @default(dbgenerated()) @db.SmallInt
+  veiled      Int[]         @default(dbgenerated()) @db.SmallInt
+  /// Nothing before its item is sent, and never anything of a photograph or a recording.
+  reading     ReadingState?
   /// Under which number the storage waits for the parts.
   upload      String?
-  begunAt     DateTime   @map("begun_at") @db.Timestamptz(3)
-  touchedAt   DateTime   @map("touched_at") @db.Timestamptz(3)
-  arrivedAt   DateTime?  @map("arrived_at") @db.Timestamptz(3)
-  checkedAt   DateTime?  @map("checked_at") @db.Timestamptz(3)
+  begunAt     DateTime      @map("begun_at") @db.Timestamptz(3)
+  touchedAt   DateTime      @map("touched_at") @db.Timestamptz(3)
+  arrivedAt   DateTime?     @map("arrived_at") @db.Timestamptz(3)
+  checkedAt   DateTime?     @map("checked_at") @db.Timestamptz(3)
 
-  item ArchiveItem @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+  item  ArchiveItem   @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+  drawn ArchivePage[]
+  texts ArchiveText[]
 
   @@unique([itemId, fingerprint])
   @@index([memberId])
   @@index([fingerprint])
   @@map("archive_file")
+}
+
+/// A page of a PDF of which we have drawn the pictures that the site shows.
+model ArchivePage {
+  fileId String @map("file_id") @db.Uuid
+  number Int    @db.SmallInt
+  width  Int
+  height Int
+
+  file ArchiveFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@id([fileId, number])
+  @@map("archive_page")
+}
+
+/// What a program has read on a page. A picture is one page. See readingOf().
+model ArchiveText {
+  fileId      String  @map("file_id") @db.Uuid
+  page        Int     @db.SmallInt
+  body        String
+  /// Whether there is a personal number on the page that we have left out of the text.
+  hidesNumber Boolean @map("hides_number")
+
+  file ArchiveFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@id([fileId, page])
+  @@map("archive_text")
 }
 
 /// Somebody who can be seen on an item, is named in it, speaks in it or made it.
@@ -1253,6 +1286,13 @@ enum FileState {
   refused
 
   @@map("file_state")
+}
+
+enum ReadingState {
+  asked
+  done
+
+  @@map("reading_state")
 }
 
 enum FileFault {

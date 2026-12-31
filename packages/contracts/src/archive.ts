@@ -4,6 +4,7 @@ import {
   FILE_TYPES,
   KEPT_NAMES,
   LARGEST_FILE,
+  MOST_PAGES,
   MOST_PARTS_AT_ONCE,
 } from '@rodnapamet/domain';
 import { z } from 'zod';
@@ -76,13 +77,15 @@ export const fileHasArrived = defineContract({
 
 /**
  * Leads whoever may see a file at this moment to where it lies, for a few minutes. A page names this address, and
- * the browser follows it to the storage. Only the member who has sent a file gets the original.
+ * the browser follows it to the storage. Only the member who has sent a file gets the original. Without a page it is
+ * the first one of a book, and everything of any other file.
  */
 export const showFile = defineContract({
   method: 'GET',
   path: '/api/v1/archive/files/{id}/views/{name}',
   summary: 'Leads to a picture or a recording, or to the original',
   params: z.object({ id: z.uuid(), name: z.enum(KEPT_NAMES) }),
+  query: z.object({ page: z.coerce.number<string>().int().min(1).max(MOST_PAGES).optional() }),
   response: wayToFile,
   status: 307,
 });

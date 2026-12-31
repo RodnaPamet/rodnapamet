@@ -13,7 +13,13 @@ import {
   textOfNewContact,
   textOfNotice,
 } from '@rodnapamet/core/accounts/texts';
-import { checkFile, hidePlaces, removeKept, settleItem } from '@rodnapamet/core/archive';
+import {
+  checkFile,
+  hidePlaces,
+  readFileText,
+  removeKept,
+  settleItem,
+} from '@rodnapamet/core/archive';
 import type { Clock } from '@rodnapamet/core/clock';
 import { sendSlip } from '@rodnapamet/core/consent/slip-message';
 import { acknowledge, handOver } from '@rodnapamet/core/contact';
@@ -38,6 +44,8 @@ export interface Consumer {
   /** Never changes, because work that waits in the database is kept under this name. */
   readonly name: string;
   readonly events: readonly EventName[];
+  /** It may need half an hour, for example with a book. One hand of the worker never takes such a task. */
+  readonly isSlow?: true;
   /**
    * May run more than once for one event, for example when a server dies right after the work is done.
    * Twice must leave the same as once: tests/consumers.test.ts tries it for every consumer.
@@ -162,6 +170,7 @@ export const CONSUMERS: readonly Consumer[] = [
   {
     name: 'check-file',
     events: ['archive_file.arrived'],
+    isSlow: true,
     handle: async ({ about }, { quarantine, scanner, ...context }) => {
       if (!quarantine) throw new Error('There is no storage in which a file could have arrived.');
       if (!scanner) throw new Error('There is no scanner that could look at a file.');
@@ -171,7 +180,14 @@ export const CONSUMERS: readonly Consumer[] = [
   {
     name: 'hide-places',
     events: ['archive_file.hidden'],
+    isSlow: true,
     handle: ({ about }, context) => hidePlaces(about, context),
+  },
+  {
+    name: 'read-file',
+    events: ['archive_file.to_read'],
+    isSlow: true,
+    handle: ({ about }, context) => readFileText(about, context),
   },
   {
     name: 'remove-file',

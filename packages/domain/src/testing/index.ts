@@ -1,3 +1,4 @@
+export { makeEgn } from './egn.ts';
 export {
   syntheticFamily,
   type FamilyOptions,

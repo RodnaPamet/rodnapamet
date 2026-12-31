@@ -31,6 +31,7 @@ export {
   type OwnItem,
   type OwnItemLine,
 } from './own.ts';
+export { readFileText, type ReadTools } from './read.ts';
 export { settleItem, type SettleTools } from './settle.ts';
-export { LINK_SECONDS, linkTo, type FileLink } from './show.ts';
+export { LINK_SECONDS, linkTo, type FileLink, type ShownPart } from './show.ts';
 export { tidyArchive } from './tidy.ts';

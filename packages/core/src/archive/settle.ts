@@ -1,4 +1,5 @@
 import {
+  emit,
   publishedItemWith,
   standingOfMember,
   type Database,
@@ -9,6 +10,7 @@ import {
   may,
   MOST_FILES,
   reviewReasons,
+  WRITTEN,
   type ItemState,
   type ReviewReason,
 } from '@rodnapamet/domain';
@@ -43,7 +45,10 @@ export const settleItem = (id: string, { database, clock }: SettleTools): Promis
     if (count === 0 || !item || !content) return;
     const files = await tx.archiveFile.findMany({
       where: { itemId: id },
-      select: { state: true, fingerprint: true, hidden: true, veiled: true },
+      select: {
+        ...{ id: true, state: true, fingerprint: true },
+        ...{ hidden: true, veiled: true, reading: true },
+      },
       take: MOST_FILES,
     });
     const move = (to: ItemState) => moveItem(tx, 'server', { id, to, now });
@@ -53,10 +58,24 @@ export const settleItem = (id: string, { database, clock }: SettleTools): Promis
     else if (
       files.every(({ state, hidden, veiled }) => state === 'ready' && isTheSame(hidden, veiled))
     ) {
+      if (WRITTEN.includes(content.facts.kind) && !(await areRead(tx, files))) return;
       const reasons = await reasonsFor(tx, { ...item, content, files }, now);
       await move(reasons.length > 0 ? 'in_review' : 'published');
     }
   });
+
+/** Whether we know what is written in all of them. If not, somebody reads them, and then this is asked again. */
+async function areRead(
+  tx: SystemTransaction,
+  files: readonly { readonly id: string; readonly reading: 'asked' | 'done' | null }[],
+): Promise<boolean> {
+  for (const { id, reading } of files)
+    if (reading === null) {
+      await tx.archiveFile.updateMany({ where: { id }, data: { reading: 'asked' } });
+      await emit(tx, { name: 'archive_file.to_read', about: id });
+    }
+  return files.every(({ reading }) => reading === 'done');
+}
 
 /** Why somebody has to look at the item before everybody can see it. */
 async function reasonsFor(
@@ -65,7 +84,7 @@ async function reasonsFor(
     readonly content: ItemContent;
     readonly memberId: string;
     readonly watched: boolean;
-    readonly files: readonly { readonly fingerprint: Uint8Array }[];
+    readonly files: readonly { readonly id: string; readonly fingerprint: Uint8Array }[];
   },
   now: Date,
 ): Promise<readonly ReviewReason[]> {
@@ -76,6 +95,7 @@ async function reasonsFor(
       ...{ kind: facts.kind, rights: facts.rights, showsLiving: facts.showsLiving, when, mentions },
       isWatched: item.watched,
       isDouble: await isPublished(tx, item.files),
+      holdsNumber: await holdsNumber(tx, item.files),
       isTrusted: standing !== undefined && may(standing, 'publish_unreviewed'),
     },
     dayInBulgaria(now),
@@ -90,4 +110,14 @@ async function isPublished(
   for (const { fingerprint } of files)
     if ((await publishedItemWith(tx, fingerprint)) !== undefined) return true;
   return false;
+}
+
+/** Whether somebody's ЕГН is written in one of them. Its text does not show it, but the picture does. */
+async function holdsNumber(
+  tx: SystemTransaction,
+  files: readonly { readonly id: string }[],
+): Promise<boolean> {
+  const ids = files.map(({ id }) => id);
+  const found = await tx.archiveText.count({ where: { fileId: { in: ids }, hidesNumber: true } });
+  return found > 0;
 }

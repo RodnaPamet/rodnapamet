@@ -3,9 +3,15 @@ import { createReadStream } from 'node:fs';
 import { mkdir, open, type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
 import { emit, type Database } from '@rodnapamet/db';
-import { HEAD_SIZE, lookInside, type FileFault, type FileType } from '@rodnapamet/domain';
+import {
+  fileKindOf,
+  HEAD_SIZE,
+  lookInside,
+  type FileFault,
+  type FileType,
+} from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
-import type { Converted, Converters } from '../converters/index.ts';
+import type { Converters, Copy, Measures } from '../converters/index.ts';
 import type { FileStore } from '../files.ts';
 import { inFolder } from '../folder.ts';
 import type { Quarantine } from '../quarantine.ts';
@@ -13,6 +19,7 @@ import type { Scanner } from '../scanner.ts';
 import { keyOf } from './files.ts';
 import { fingerprintOf } from './fingerprint.ts';
 import { keep, removeKept, type Kept } from './kept.ts';
+import { drawPages, type BookMeasures } from './pages.ts';
 
 export interface CheckTools {
   readonly database: Pick<Database, 'withSystem'>;
@@ -43,7 +50,8 @@ export async function checkFile(id: string, tools: CheckTools): Promise<void> {
   if (file.state !== 'arrived') return;
 
   const found = await inFolder(async (folder) => {
-    const outcome = await lookAt(id, { ...file, type: file.type as FileType, folder }, tools);
+    const announced = { ...file, type: file.type as FileType, folder };
+    const outcome = await lookAt(id, announced, tools);
     if ('fault' in outcome) return outcome;
     const { original, copies, measures, checksum } = outcome;
     await keep(id, [original, ...copies], files);
@@ -58,6 +66,8 @@ export async function checkFile(id: string, tools: CheckTools): Promise<void> {
     return count === 1;
   });
   if (!isWritten) return checkFile(id, tools);
+  // The first pages of a book may lie there. If we do not come to this, they go together with its row.
+  if ('fault' in found) await removeKept(id, files);
   // If we are stopped before this line, whoever tidies the storage takes it away.
   await quarantine.remove(keyOf(id));
 }
@@ -74,8 +84,9 @@ interface Announced {
 async function lookAt(
   id: string,
   { type, size, fingerprint, folder }: Announced,
-  { quarantine, scanner, converters, signal }: CheckTools,
+  tools: CheckTools,
 ): Promise<{ readonly fault: FileFault } | Whole> {
+  const { quarantine, scanner, converters, signal } = tools;
   const content = await quarantine.read(keyOf(id));
   const place = path.join(folder, 'original');
   const made = path.join(folder, 'made');
@@ -93,20 +104,26 @@ async function lookAt(
 
     if (await scanner.isHarmful(createReadStream(place), signal)) return { fault: 'harmful' };
     const { type: real } = inside;
-    const done = await converters.convert({ path: place, type: real, folder: made, signal });
+    const done =
+      fileKindOf(real) === 'pdf'
+        ? await drawPages(id, { file: place, folder: made }, tools)
+        : await converters.convert({ path: place, type: real, folder: made, signal });
     if ('fault' in done) return done;
     const original = { name: 'original', type: real, path: place } as const;
-    return { ...done, original, checksum: sum.digest() };
+    return { copies: [], ...done, original, checksum: sum.digest() };
   } finally {
     await file.close();
   }
 }
 
-type Whole = Exclude<Converted, { readonly fault: unknown }> & {
+interface Whole {
+  /** Those of a book are in their place already. */
+  readonly copies: readonly Copy[];
+  readonly measures: Measures | BookMeasures;
   readonly original: Kept & { readonly type: FileType };
   /** The ordinary SHA-256 of the whole file, by which anybody can prove in fifty years that it is still the same. */
   readonly checksum: Uint8Array<ArrayBuffer>;
-};
+}
 
 /** Hands on what it reads, after it has written it down. */
 async function* putDown(

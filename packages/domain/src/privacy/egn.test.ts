@@ -1,16 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { containsEgn, isValidEgn } from './egn.ts';
-
-/** Builds a synthetic number with a correct check digit. No real person's number appears here. */
-function makeEgn(year: number, month: number, day: number, serial: number): string {
-  const offset = year >= 2000 ? 40 : year < 1900 ? 20 : 0;
-  const pad = (n: number, width: number) => String(n).padStart(width, '0');
-  const nine = pad(year % 100, 2) + pad(month + offset, 2) + pad(day, 2) + pad(serial, 3);
-  const weights = [2, 4, 8, 5, 10, 9, 7, 3, 6];
-  const sum = [...nine].reduce((total, digit, i) => total + Number(digit) * (weights[i] ?? 0), 0);
-  return nine + String((sum % 11) % 10);
-}
+import { makeEgn } from '../testing/egn.ts';
+import { containsEgn, HIDDEN_EGN, isValidEgn, withoutEgn } from './egn.ts';
 
 const birth = fc.record({
   year: fc.integer({ min: 1800, max: 2099 }),
@@ -77,5 +68,23 @@ describe('containsEgn', () => {
     ['nothing', ''],
   ])('ignores %s', (_name, text) => {
     expect(containsEgn(text)).toBe(false);
+  });
+});
+
+describe('withoutEgn', () => {
+  const egn = makeEgn(1931, 5, 24, 7);
+  const later = makeEgn(2003, 5, 24, 7);
+
+  it('puts a mark in place of each', () => {
+    const text = `Мария, ${egn}, и Петър (${later.slice(0, 6)} ${later.slice(6)}), тел. 0888123456`;
+
+    expect(withoutEgn(text)).toBe(`Мария, ${HIDDEN_EGN}, и Петър (${HIDDEN_EGN}), тел. 0888123456`);
+    expect(containsEgn(withoutEgn(text))).toBe(false);
+  });
+
+  it('leaves everything else as it is', () => {
+    expect(withoutEgn('Родена през 1931 г., № 1234567890')).toBe(
+      'Родена през 1931 г., № 1234567890',
+    );
   });
 });

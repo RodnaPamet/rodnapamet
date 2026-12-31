@@ -17,6 +17,13 @@ export interface FileLink {
   readonly until: string;
 }
 
+export interface ShownPart {
+  readonly id: string;
+  readonly name: KeptName;
+  /** Of a book. Everything else has only a first one. */
+  readonly page?: number | undefined;
+}
+
 /**
  * The way to a file, for whoever may see it at this moment: everybody if its item is published, and always the
  * member who has sent it. Only they get the original, because it tells more than its picture: ADR 0039. If they have
@@ -24,7 +31,7 @@ export interface FileLink {
  */
 export async function linkTo(
   viewer: Viewer,
-  { id, name }: { readonly id: string; readonly name: KeptName },
+  { id, name, page = 1 }: ShownPart,
   {
     database,
     links,
@@ -35,14 +42,12 @@ export async function linkTo(
     readonly clock: Clock;
   },
 ): Promise<FileLink> {
-  const file = await database.withViewer(viewer, (tx) => fileToShow(tx, id));
+  const file = await database.withViewer(viewer, (tx) => fileToShow(tx, id, page));
   const isThere = name === 'original' ? file?.isOwn : file && viewsOf(file).includes(name);
   if (!isThere) throw new Refusal('not_found');
   const until = new Date(clock.now().getTime() + LINK_SECONDS * 1000);
   const asDownload = name === 'original';
-  const address = await links.to(keptKey(id, name, file?.hidden), {
-    seconds: LINK_SECONDS,
-    asDownload,
-  });
+  const of = { hidden: file?.hidden, page: file?.pages ? page : undefined };
+  const address = await links.to(keptKey(id, name, of), { seconds: LINK_SECONDS, asDownload });
   return { address, until: until.toISOString() };
 }

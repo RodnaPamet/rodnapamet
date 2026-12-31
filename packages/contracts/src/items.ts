@@ -110,6 +110,8 @@ const file = z.object({
   fault: z.enum(FILE_FAULTS).optional(),
   /** Under which names showFile leads to it. */
   views: z.array(z.enum(KEPT_NAMES)).max(KEPT_NAMES.length).readonly(),
+  /** How many it has, if it is a book or another document. Whatever has no pages has no number here. */
+  pages: z.int().optional(),
   /** What nobody but the contributor shall see in it. */
   hidden: hiddenPlaces,
 });

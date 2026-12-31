@@ -11,25 +11,42 @@ export interface Copy {
 export type Measures =
   Extent | { readonly seconds: number; readonly wave: Uint8Array<ArrayBuffer> };
 
-export type Converted =
-  /** A book has neither, until its pages become pictures in step 5.5. */
-  | { readonly copies: readonly Copy[]; readonly measures: Measures | undefined }
-  | { readonly fault: Extract<FileFault, 'broken' | 'film' | 'too_large'> };
+/** What can be wrong with a file, as far as our programs notice. */
+export interface Faulty {
+  readonly fault: Extract<FileFault, 'broken' | 'film' | 'locked' | 'too_large'>;
+}
+
+export type Converted = { readonly copies: readonly Copy[]; readonly measures: Measures } | Faulty;
+
+interface Task {
+  readonly path: string;
+  /** For what the programs write, and for nothing else. */
+  readonly folder: string;
+  readonly signal: AbortSignal;
+}
 
 /** Makes what the pages show in place of a file that somebody has sent. */
 export interface Converters {
   /**
-   * Writes the copies into the folder, which is for nothing else. It fails only if something of ours is broken. Everything
-   * that can be wrong with a file is an answer.
+   * Writes the copies into the folder. It fails only if something of ours is broken. Everything that can be wrong with a
+   * file is an answer.
    */
-  readonly convert: (task: {
-    readonly path: string;
-    readonly type: FileType;
-    readonly folder: string;
-    readonly signal: AbortSignal;
-    /** What no copy of a picture may show. */
-    readonly hidden?: readonly HiddenPlace[];
-  }) => Promise<Converted>;
+  readonly convert: (
+    task: Task & {
+      readonly type: FileType;
+      /** What no copy of a picture may show. */
+      readonly hidden?: readonly HiddenPlace[];
+      /** Which page of a PDF becomes a picture. Without a number it is the first. */
+      readonly page?: number;
+    },
+  ) => Promise<Converted>;
+  /** Counts the pages of a PDF. It draws none of them, so it cannot tell whether that works. */
+  readonly pagesOf: (task: Task) => Promise<{ readonly pages: number } | Faulty>;
+  /**
+   * Reads what is printed in Bulgarian in a picture of ours, line by line, as the program says it. What it cannot read
+   * says nothing.
+   */
+  readonly read: (task: Task) => Promise<string>;
   /**
    * Tries our programs, and fails if they do not work. The answer is what a hostile file could do that takes one of
    * them over. On a server that has to be nothing.
