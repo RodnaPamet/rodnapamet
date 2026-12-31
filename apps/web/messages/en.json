@@ -556,6 +556,69 @@
       }
     }
   },
+  "contribute": {
+    "title": "Give to the archive",
+    "about": "Choose your old photographs. Then we ask a little about each of them: what it shows, when it was, and who is in it.",
+    "rules": "Until you send us a photograph, only you can see it. We never show where or with which telephone it was taken. <privacy>What we keep about what you give</privacy>",
+    "loading": "Loading the page…",
+    "notLoaded": "We could not load the page.",
+    "notYou": "People with a profile give to the archive, and yours is not open in this browser.",
+    "choose": {
+      "title": "Choose photographs",
+      "label": "Photographs from your telephone or computer",
+      "hint": "Several at once if you like, each up to 50 MB.",
+      "chosen": "Photographs chosen: {count}",
+      "together": {
+        "question": "How do they belong together?",
+        "separate": "Each one is by itself",
+        "album": "All are from one album",
+        "sides": "They are the front and the back of one photograph"
+      },
+      "send": "Send the photographs",
+      "stop": "Stop",
+      "course": {
+        "waits": "Waits for its turn",
+        "reading": "Getting it ready",
+        "sending": "On its way: {percent}%",
+        "waiting": "The connection broke. We try again in a moment.",
+        "there": "Has arrived"
+      },
+      "failed": {
+        "film": "This is a film. For now we take only photographs and sound.",
+        "type": "We do not know this kind of file. We take JPEG, PNG, HEIC, WebP and TIFF.",
+        "size": "It is larger than 50 MB.",
+        "files": "There is no room for more photographs here.",
+        "allowance": "The room for your files is used up. Write to us if you have more.",
+        "unreadable": "The browser cannot read it. Please choose it again.",
+        "unfinished": "There was no connection for too long. Choose it again and we go on from where we were.",
+        "stopped": "Stopped. Choose it again and we go on from where we were.",
+        "notYou": "Your profile is not open in this browser any more. Sign in and choose it again.",
+        "gone": "What it was meant for is not there any more.",
+        "taken": "What it was meant for has been sent already.",
+        "double": "We have it already.",
+        "refused": "We could not take it."
+      },
+      "done": "The photographs are with us. Below is the list of everything of yours.",
+      "nothing": "None of them arrived. Beside each one it says why."
+    },
+    "items": {
+      "title": "Yours in the archive",
+      "none": "There is nothing of yours here yet.",
+      "untitled": "Without a title",
+      "changed": "Last on {day}",
+      "more": "Show more",
+      "loading": "Loading the list…",
+      "notLoaded": "We could not load the list.",
+      "states": {
+        "draft": "A draft that only you can see",
+        "uploaded": "Sent, its files wait to be checked",
+        "processing": "We are checking the files",
+        "in_review": "Waits for one of us to look at it",
+        "published": "It is on the site",
+        "hidden": "Hidden by us"
+      }
+    }
+  },
   "regions": {
     "blagoevgrad": "Blagoevgrad",
     "burgas": "Burgas",
@@ -746,6 +809,13 @@
       "given": "When you agree to something, for example that we send you news, we keep what it is for, which text you agreed to and in which language, and when and how you did it.",
       "takenBack": "You can take it back at any time. Within one hour at most we delete everything that we keep only because of it. What stays is the record that you agreed and when you took it back, so that we can prove it. After {years} years we delete that too.",
       "basis": "The legal basis is your consent (Article 6(1)(a) of the Regulation), and for the record it is our duty to prove it (Article 7(1))."
+    },
+    "archive": {
+      "title": "Photographs and recordings",
+      "kept": "When you give something to the archive, we keep the files, what you tell about them, the people whom you name, and when it was sent. A telephone may have written into a photograph where and with what it was taken. In the original that stays.",
+      "seenBy": "Only you can see a draft. What you have sent is seen by the team as well. The site shows only copies, without the place, the telephone and the names of people who may be alive.",
+      "stays": "If you remove something or delete your profile, it leaves the site at once. It is gone from our storage and backups within 35 days.",
+      "basis": "The legal basis is the contract between us about your profile (Article 6(1)(b)), and for the people whom you name our legitimate interest in keeping what we share as a memory (Article 6(1)(f))."
     },
     "corrections": {
       "title": "Corrections and new places",

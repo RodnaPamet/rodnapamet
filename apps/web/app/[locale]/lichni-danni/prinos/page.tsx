@@ -34,6 +34,13 @@ export default function Page() {
         <Lead>{t('consents.takenBack', { years: CONSENT_RECORD_YEARS })}</Lead>
         <Lead>{t('consents.basis')}</Lead>
       </Parchment>
+      <Stripe tone="green">{t('archive.title')}</Stripe>
+      <Parchment>
+        <Lead>{t('archive.kept')}</Lead>
+        <Lead>{t('archive.seenBy')}</Lead>
+        <Lead>{t('archive.stays')}</Lead>
+        <Lead>{t('archive.basis')}</Lead>
+      </Parchment>
       <Stripe tone="green">{t('corrections.title')}</Stripe>
       <Parchment>
         <Lead>{t('corrections.kept')}</Lead>
