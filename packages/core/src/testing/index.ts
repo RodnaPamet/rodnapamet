@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import type { Clock } from '../clock.ts';
 import {
   checkedFolder,
@@ -57,6 +57,13 @@ export function memoryFiles(): FileStore {
       promised(() => {
         const file = files.get(checkedKey(key));
         return file && copyOf(file);
+      }),
+    save: (key, path) =>
+      promised(() => {
+        const file = files.get(checkedKey(key));
+        if (!file) return undefined;
+        writeFileSync(path, file.bytes, { flag: 'wx' });
+        return 'done';
       }),
     remove: (key) =>
       promised(() => {

@@ -1,7 +1,14 @@
-import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { emit, type Database } from '@rodnapamet/db';
-import { numbersOf, placesFrom, type FileType, type HiddenPlace } from '@rodnapamet/domain';
+import {
+  momentsFrom,
+  numbersOf,
+  numbersOfMoments,
+  placesFrom,
+  type FileType,
+  type HiddenPlace,
+  type MutedInFile,
+} from '@rodnapamet/domain';
 import type { Converters } from '../converters/index.ts';
 import type { FileStore } from '../files.ts';
 import { inFolder } from '../folder.ts';
@@ -21,57 +28,80 @@ export interface HideTools {
   readonly signal: AbortSignal;
 }
 
-export const isTheSame = (one: readonly number[], other: readonly number[]): boolean =>
+/** What a contributor keeps from others in a picture or in a recording, as the database writes it. */
+interface Wanted {
+  readonly hidden: readonly number[];
+  readonly muted: readonly number[];
+}
+
+/** The same beside what our copies leave out already. */
+interface LeftOut extends Wanted {
+  readonly veiled: readonly number[];
+  readonly silenced: readonly number[];
+}
+
+const isTheSame = (one: readonly number[], other: readonly number[]): boolean =>
   one.join() === other.join();
 
+/** Whether our copies of a file leave out exactly what its contributor wants. */
+export const isLeftOut = ({ hidden, veiled, muted, silenced }: LeftOut): boolean =>
+  isTheSame(hidden, veiled) && isTheSame(muted, silenced);
+
 /**
- * Makes copies of a picture on which the places cannot be seen that its contributor has hidden. The original stays as
- * it is, and so do the copies that only the contributor gets. Whoever asks a second time changes nothing.
+ * Makes copies of a picture on which the places cannot be seen that its contributor has hidden, or one of a recording in
+ * which the moments cannot be heard that they have muted. The original stays as it is, and so do the copies that only
+ * the contributor gets. Whoever asks a second time changes nothing.
  */
-export async function hidePlaces(id: string, tools: HideTools): Promise<void> {
+export async function leaveOut(id: string, tools: HideTools): Promise<void> {
   const { database, files } = tools;
-  const file = await database.withSystem('Reads what nobody shall see in a picture', (tx) =>
+  const file = await database.withSystem('Reads what nobody else shall see or hear', (tx) =>
     tx.archiveFile.findUnique({
       where: { id },
-      select: { itemId: true, type: true, hidden: true, veiled: true },
+      select: {
+        ...{ itemId: true, type: true },
+        ...{ hidden: true, veiled: true, muted: true, silenced: true },
+      },
     }),
   );
   // Somebody has taken it out, perhaps while we made these copies.
   if (!file) return removeKept(id, files);
-  const { itemId, type, hidden, veiled } = file;
-  if (isTheSame(hidden, veiled)) return;
+  if (isLeftOut(file)) return;
+  const { itemId, hidden, muted } = file;
 
-  if (hidden.length > 0) await makeCopies(id, { type: type as FileType, hidden }, tools);
-  const isWritten = await database.withSystem('Writes down what the copies hide', async (tx) => {
+  const type = file.type as FileType;
+  if (hidden.length + muted.length > 0) await makeCopies(id, { type, hidden, muted }, tools);
+  const isWritten = await database.withSystem('Writes down what the copies lack', async (tx) => {
     const { count } = await tx.archiveFile.updateMany({
-      where: { id, hidden: { equals: hidden } },
-      data: { veiled: hidden, reading: null },
+      where: { id, hidden: { equals: hidden }, muted: { equals: muted } },
+      data: { veiled: hidden, silenced: muted, reading: null },
     });
     // It was read from a picture that showed something else.
     if (count === 1) await tx.archiveText.deleteMany({ where: { fileId: id } });
     if (count === 1) await emit(tx, { name: 'archive_item.file_checked', about: itemId });
     return count === 1;
   });
-  // By now somebody has hidden something else, or has taken the picture out.
-  if (!isWritten) await hidePlaces(id, tools);
+  // By now somebody has hidden something else, or has taken the file out.
+  if (!isWritten) await leaveOut(id, tools);
 }
 
 const makeCopies = (
   id: string,
-  { type, hidden }: { readonly type: FileType; readonly hidden: readonly number[] },
+  { type, hidden, muted }: Wanted & { readonly type: FileType },
   { converters, files, signal }: HideTools,
 ): Promise<void> =>
   inFolder(async (folder) => {
-    const original = await files.read(keptKey(id, 'original'));
-    if (!original) throw new Error(`The original of ${id} is not in the storage.`);
     const place = path.join(folder, 'original');
-    await writeFile(place, original.bytes);
+    if (!(await files.save(keptKey(id, 'original'), place, signal)))
+      throw new Error(`The original of ${id} is not in the storage.`);
     const made = await converters.convert({
-      ...{ path: place, type, folder, signal, hidden: placesFrom(hidden) },
+      ...{ path: place, type, folder, signal },
+      ...{ hidden: placesFrom(hidden), muted: momentsFrom(muted) },
     });
-    // We could draw it once, so there is nothing wrong with it.
-    if ('fault' in made) throw new Error(`The picture ${id} cannot be drawn again: ${made.fault}.`);
-    await keep(id, made.copies, files, { hidden });
+    // We could make copies of it once, so there is nothing wrong with it.
+    if ('fault' in made)
+      throw new Error(`The file ${id} cannot be copied a second time: ${made.fault}.`);
+    // A picture has no moments, and a recording has no places.
+    await keep(id, made.copies, files, { without: [...hidden, ...muted] });
   });
 
 /**
@@ -97,4 +127,21 @@ export async function keepHidden(
       await tx.archiveFile.updateMany({ where: { id }, data: { hidden: [...wish] } });
   }
   return true;
+}
+
+/**
+ * Writes down what a contributor wants to mute in the recordings of a draft. In all others of the item nothing is muted.
+ * wrongOfMuted() has to find nothing wrong with it.
+ */
+export async function keepMuted(
+  tx: Pick<ItemTables, 'archiveFile'>,
+  files: readonly { readonly id: string; readonly muted: readonly number[] }[],
+  muted: readonly MutedInFile[],
+): Promise<void> {
+  const wishes = new Map(muted.map(({ file, moments }) => [file, numbersOfMoments(moments)]));
+  for (const { id, muted: before } of files) {
+    const wish = wishes.get(id) ?? [];
+    if (!isTheSame(before, wish))
+      await tx.archiveFile.updateMany({ where: { id }, data: { muted: [...wish] } });
+  }
 }

@@ -339,7 +339,7 @@ export const FIXTURES: readonly Fixture[] = [
   })),
   target(keepInterview, { does: 'owner', given: [UNFINISHED] }, (about) => ({
     params: { id: row(about, 'archive_item') },
-    body: { form: 'talk', story: null, chapters: [], speakers: [] },
+    body: { form: 'talk', story: null, chapters: [], speakers: [], muted: [] },
   })),
   target(agreeToRecording, { does: 'owner', given: [UNFINISHED] }, (about) => ({
     params: { id: row(about, 'archive_item'), speaker: row(about, 'speaker') },

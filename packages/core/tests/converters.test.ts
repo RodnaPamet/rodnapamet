@@ -27,7 +27,7 @@ async function convert(
   bytes: Uint8Array,
   type: FileType,
   tools = converters,
-  how: { readonly hidden?: readonly HiddenPlace[]; readonly page?: number } = {},
+  how: Partial<Pick<Parameters<typeof converters.convert>[0], 'hidden' | 'muted' | 'page'>> = {},
 ) {
   const folder = await newFolder();
   const file = path.join(folder, 'original');
@@ -229,6 +229,48 @@ describe('a recording', () => {
     expect(sound.toString('utf8')).not.toMatch(/Донка|42\.67/u);
     // Its table of contents comes first, so that it begins at once.
     expect(sound.indexOf('moov')).toBeLessThan(sound.indexOf('mdat'));
+  });
+
+  it.each<[string, FileType, readonly string[]]>([
+    ['talk.mp3', 'audio/mpeg', []],
+    // All of it is one piece, which begins before anything is muted.
+    ['talk.flac', 'audio/flac', ['-ar', '8000', '-frame_size', '40000']],
+  ])('is silent where somebody has muted it, and nowhere else: %s', async (name, type, how) => {
+    const talk = path.join(await newFolder(), name);
+    await ffmpeg('-f', 'lavfi', '-i', 'sine=440:duration=5', ...how, talk);
+    const muted = [
+      { from: 1, to: 2 },
+      { from: 4, to: 5 },
+    ];
+
+    const copy = await convert(await readFile(talk), type, converters, { muted });
+
+    if ('fault' in copy) return expect.fail(copy.fault);
+    const heard = path.join(copy.folder, 'heard.raw');
+    await ffmpeg('-i', copy.files['sound'] ?? '', '-ac', '1', '-ar', '1000', '-f', 's16le', heard);
+    const bytes = await readFile(heard);
+    /** How loud it is at most between two moments. */
+    const loudest = (from: number, to: number) => {
+      let most = 0;
+      for (let at = from * 1000; at < to * 1000; at += 1)
+        most = Math.max(most, Math.abs(bytes.readInt16LE(at * 2)));
+      return most;
+    };
+    for (const [from, to] of [
+      [1, 2],
+      [4, 4.9],
+    ] as const)
+      expect(loudest(from, to), `${from}`).toBe(0);
+    for (const [from, to] of [
+      [0.1, 0.6],
+      [2.3, 3.6],
+    ] as const)
+      expect(loudest(from, to), `${from}`).toBeGreaterThan(1000);
+    const { seconds, wave } = copy.measures as { seconds: number; wave: Uint8Array };
+    expect(seconds).toBe(5);
+    // Nobody sees either how loud it was: fifty points for a second.
+    expect(Math.max(...wave.slice(50, 100), ...wave.slice(200, 250))).toBe(0);
+    expect(Math.min(...wave.slice(115, 180))).toBeGreaterThan(200);
   });
 
   it('may have a picture, but no film', async () => {

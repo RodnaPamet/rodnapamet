@@ -30,6 +30,7 @@ export const DRAFT = {
       state: 'ready',
       views: ['small', 'medium'],
       hidden: [],
+      muted: [],
     },
   ],
 };

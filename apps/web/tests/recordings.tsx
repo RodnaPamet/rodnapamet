@@ -33,8 +33,8 @@ export const TALK: OwnInterview = {
 };
 
 const sound = (id: string, seconds: number) => ({
-  ...{ id, type: 'audio/mpeg', size: 9, state: 'ready', views: ['original', 'sound'], hidden: [] },
-  ...{ seconds, wave: [0, 200, 90] },
+  ...{ id, type: 'audio/mpeg', size: 9, state: 'ready', views: ['original', 'sound'] },
+  ...{ hidden: [], muted: [], seconds, wave: [0, 200, 90] },
 });
 
 /** A recording in two parts of which nothing is told yet. */

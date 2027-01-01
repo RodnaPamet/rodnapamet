@@ -1204,6 +1204,10 @@ model ArchiveFile {
   hidden      Int[]         @default(dbgenerated()) @db.SmallInt
   /// Which ones the copies hide that everybody gets. The item goes on only once both are the same.
   veiled      Int[]         @default(dbgenerated()) @db.SmallInt
+  /// Which moments of a recording nobody else shall hear, as numbersOfMoments() writes them.
+  muted       Int[]         @default(dbgenerated())
+  /// Which ones our copy is silent about. The item goes on only once both are the same.
+  silenced    Int[]         @default(dbgenerated())
   /// Nothing before its item is sent, and never anything of a photograph or a recording.
   reading     ReadingState?
   /// Under which number the storage waits for the parts.

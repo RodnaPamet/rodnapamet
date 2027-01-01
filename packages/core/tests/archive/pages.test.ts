@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   checkFile,
   finishFile,
-  hidePlaces,
+  leaveOut,
   keptKey,
   linkTo,
   removeFile,
@@ -181,7 +181,7 @@ describe('a book', () => {
     await expect(
       keep(item, { kind: 'book', showsLiving: true, hidden: [{ file: id, places }] }),
     ).rejects.toMatchObject({ code: 'bad_request' });
-    await hidePlaces(id, { ...tools, signal });
+    await leaveOut(id, { ...tools, signal });
     expect(await fileRow(id)).toMatchObject({ hidden: [], veiled: [] });
   });
 });

@@ -9,7 +9,7 @@ import type { Converters } from '../converters/index.ts';
  * the file.
  */
 export const testConverters: Converters = {
-  convert: async ({ type, folder, signal, hidden = [], page }) => {
+  convert: async ({ type, folder, signal, hidden = [], muted = [], page }) => {
     signal.throwIfAborted();
     const kind = fileKindOf(type);
     const extent = { width: 900, height: 600 };
@@ -19,9 +19,10 @@ export const testConverters: Converters = {
         : copiesOf(extent).map(({ name }) => ({ name, type: 'image/webp' as const }));
     const made = copies.map((copy) => ({ ...copy, path: path.join(folder, copy.name) }));
     const without = hidden.map((place) => ` without ${Object.values(place).join()}`).join('');
+    const silent = muted.map(({ from, to }) => ` silent ${String(from)}-${String(to)}`).join('');
     const of = page === undefined ? '' : ` of page ${String(page)}`;
     for (const { name, path: file } of made)
-      await writeFile(file, `a made-up copy: ${name}${of}${without}`);
+      await writeFile(file, `a made-up copy: ${name}${of}${without}${silent}`);
     const measures = kind === 'sound' ? { seconds: 60, wave: new Uint8Array(400) } : extent;
     return { copies: made, measures };
   },

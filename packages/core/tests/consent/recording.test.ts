@@ -230,7 +230,7 @@ describe('whoever speaks in a recording', () => {
     const { ana, boyan, begin, tools, says, rows } = await world();
     const other = await beginItem(ana, { kind: 'audio' }, tools);
     const elsewhere = granny();
-    const interview = { form: null, story: null, chapters: [], speakers: [elsewhere] };
+    const interview = { form: null, story: null, chapters: [], speakers: [elsewhere], muted: [] };
     await keepInterview(ana, other, interview, tools);
     await expect(says({}, boyan)).rejects.toMatchObject({ code: 'not_found' });
     for (const changes of [
@@ -249,7 +249,7 @@ describe('whoever speaks in a recording', () => {
       const { boyan, tools, says } = await world(way === 'tap' ? ME : {});
       const [id, other] = [randomUUID(), await beginItem(boyan, { kind: 'audio' }, tools)];
       const theirs = granny(way === 'tap' ? ME : {});
-      const interview = { form: null, story: null, chapters: [], speakers: [theirs] };
+      const interview = { form: null, story: null, chapters: [], speakers: [theirs], muted: [] };
       await keepInterview(boyan, other, interview, tools);
       const silent = { id, way, heard: null } as const;
       await says(silent);

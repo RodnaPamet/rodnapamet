@@ -1,4 +1,11 @@
-import type { Extent, FileFault, FileType, HiddenPlace, KeptName } from '@rodnapamet/domain';
+import type {
+  Extent,
+  FileFault,
+  FileType,
+  HiddenPlace,
+  KeptName,
+  MutedMoment,
+} from '@rodnapamet/domain';
 
 /** A copy that has been made and waits in a folder of the worker for its place in the storage. */
 export interface Copy {
@@ -36,6 +43,8 @@ export interface Converters {
       readonly type: FileType;
       /** What no copy of a picture may show. */
       readonly hidden?: readonly HiddenPlace[];
+      /** When the copy of a recording is silent. */
+      readonly muted?: readonly MutedMoment[];
       /** Which page of a PDF becomes a picture. Without a number it is the first. */
       readonly page?: number;
     },

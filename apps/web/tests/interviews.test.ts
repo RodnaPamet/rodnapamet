@@ -39,9 +39,19 @@ it('is told with its chapters and its speakers, and read again', async () => {
     { file, second: 95, question: null, title: 'Който пръв пие от нея' },
   ];
 
+  const muted = [
+    {
+      file,
+      moments: [
+        { from: 20, to: 30 },
+        { from: 30, to: 35 },
+      ],
+    },
+  ];
+
   await boyan.ask(api.keepInterview, {
     params,
-    body: { form: 'story', story: 'legend', chapters, speakers: [speaker] },
+    body: { form: 'story', story: 'legend', chapters, speakers: [speaker], muted },
   });
 
   const { interview, files, mentions } = await boyan.ask(api.openOwnItem, { params });
@@ -57,13 +67,15 @@ it('is told with its chapters and its speakers, and read again', async () => {
       },
     ],
   });
-  expect(files).toMatchObject([{ id: file, seconds: 600, wave: [0, 40, 255] }]);
+  expect(files).toMatchObject([
+    { id: file, seconds: 600, wave: [0, 40, 255], muted: [{ from: 20, to: 35 }] },
+  ]);
   expect(mentions).toEqual([]);
   const wrong = { ...granny(), diedIn: 1999 };
   await expect(
     boyan.ask(api.keepInterview, {
       params,
-      body: { form: null, story: null, chapters: [], speakers: [wrong] },
+      body: { form: null, story: null, chapters: [], speakers: [wrong], muted: [] },
     }),
   ).rejects.toMatchObject({ details: { fields: ['body.speakers.0.declared'] } });
 });
@@ -71,7 +83,7 @@ it('is told with its chapters and its speakers, and read again', async () => {
 it('writes down that a speaker agrees, and what they get for it', async () => {
   const file = await recorded();
   const speaker = granny();
-  const body = { form: 'talk', story: null, chapters: [], speakers: [speaker] } as const;
+  const body = { form: 'talk', story: null, chapters: [], speakers: [speaker], muted: [] } as const;
   await boyan.ask(api.keepInterview, { params, body });
   const says = (member = boyan) =>
     member.ask(api.agreeToRecording, {

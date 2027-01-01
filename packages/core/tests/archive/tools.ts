@@ -157,7 +157,7 @@ export async function recordingArchive() {
     keepInterview(
       member,
       item,
-      { ...{ form: 'talk', story: null, chapters: [], speakers: [] }, ...changes },
+      { ...{ form: 'talk', story: null, chapters: [], speakers: [], muted: [] }, ...changes },
       tools,
     );
   return { ...all, tools, item, file, plantSound, tell };

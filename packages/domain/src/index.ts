@@ -83,6 +83,14 @@ export {
   type Disc,
   type HiddenPlace,
 } from './archive/hiding.ts';
+export {
+  momentsFrom,
+  MOST_MUTED,
+  numbersOfMoments,
+  wrongOfMuted,
+  type MutedInFile,
+  type MutedMoment,
+} from './archive/muting.ts';
 export { clockOf } from './archive/second.ts';
 export { WAVE_POINTS, waveOf, type Wave } from './archive/wave.ts';
 export { readDate } from './archive/words.ts';

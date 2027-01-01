@@ -39,7 +39,7 @@ export async function readFileText(id: string, tools: ReadTools): Promise<void> 
   if (!file) return;
   const wanted: Wanted = { id, reading: 'asked', veiled: { equals: file.veiled } };
   for (const page of file.waiting) {
-    const key = { hidden: file.veiled, page: file.pages === null ? undefined : page.number };
+    const key = { without: file.veiled, page: file.pages === null ? undefined : page.number };
     const reading = readingOf(await readCopy(id, page, key, tools));
     const isWanted = await database.withSystem('Writes down the text of a page', async (tx) => {
       if (!(await isStillWanted(tx, wanted))) return false;

@@ -1,9 +1,11 @@
 import {
+  momentsFrom,
   placesFrom,
   type FileFault,
   type FileState,
   type HiddenPlace,
   type KeptName,
+  type MutedMoment,
 } from '@rodnapamet/domain';
 import { viewsOf } from './kept.ts';
 import type { ItemTables } from './move.ts';
@@ -26,17 +28,20 @@ export interface OwnFile {
   readonly wave?: number[];
   /** What nobody else shall see in it, if it is a picture. */
   readonly hidden: readonly HiddenPlace[];
+  /** What nobody else shall hear in it, if it is a recording. */
+  readonly muted: readonly MutedMoment[];
 }
 
 const SEEN = {
   ...{ id: true, type: true, size: true, state: true, fault: true },
   ...{ width: true, height: true, seconds: true, wave: true },
-  ...{ hidden: true, pages: true },
+  ...{ hidden: true, muted: true, pages: true },
 } as const;
 
-type Seen = Omit<OwnFile, 'fault' | 'hidden' | 'pages' | 'seconds' | 'views' | 'wave'> & {
+type Seen = Omit<OwnFile, 'fault' | 'hidden' | 'muted' | 'pages' | 'seconds' | 'views' | 'wave'> & {
   readonly fault: FileFault | null;
   readonly hidden: readonly number[];
+  readonly muted: readonly number[];
   readonly pages: number | null;
   readonly wave: Uint8Array | null;
 } & Parameters<typeof viewsOf>[0];
@@ -48,6 +53,7 @@ const asSeen = ({
   state,
   fault,
   hidden,
+  muted,
   pages,
   wave,
   ...measures
@@ -59,6 +65,7 @@ const asSeen = ({
   ...(wave && { wave: [...wave] }),
   views: state === 'ready' ? [...viewsOf(measures), 'original'] : [],
   hidden: placesFrom(hidden),
+  muted: momentsFrom(muted),
 });
 
 /** The files of an item in their order. "most": of how many somebody wants to know. */

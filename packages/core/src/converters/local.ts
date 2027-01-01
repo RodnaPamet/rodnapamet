@@ -11,6 +11,7 @@ import {
   numbersOf,
   waveOf,
   type Extent,
+  type MutedMoment,
 } from '@rodnapamet/domain';
 import { inFolder } from '../folder.ts';
 import type { Converted, Converters, Faulty } from './index.ts';
@@ -207,7 +208,28 @@ const WAVE_STEP = WAVE_RATE / 50;
 /** A slow server needs a minute for an hour. */
 const SOUND_SECONDS = 30 * 60;
 
-async function play({ path: file, folder, signal }: Asked, run: Run): Promise<Converted> {
+/**
+ * How much earlier a muted moment begins, in seconds. The program mutes whole pieces of a recording, and one that has
+ * begun before the moment reaches into it. Some files have pieces of a second and more, so we cut them into smaller
+ * ones first: 1,024 samples last for an eighth of a second at the most.
+ */
+const EARLIER = 0.25;
+const PIECE = 1024;
+
+/** Makes a recording silent from some moments to others, whatever becomes of it afterwards. */
+function silence(muted: readonly MutedMoment[]): readonly string[] {
+  if (muted.length === 0) return [];
+  const times = muted.map(
+    ({ from, to }) => `between(t,${String(Math.max(0, from - EARLIER))},${String(to)})`,
+  );
+  const pieces = `asetnsamples=n=${String(PIECE)}:p=0`;
+  return ['-af', `${pieces},volume=volume=0:enable='${times.join('+')}'`];
+}
+
+async function play(
+  { path: file, folder, signal, muted = [] }: Asked,
+  run: Run,
+): Promise<Converted> {
   const quiet = ['-hide_banner', '-loglevel', 'error', '-nostdin'];
   // Without the list a file could be a table of contents that leads to other files.
   const only = ['-format_whitelist', 'aac,amr,flac,matroska,webm,mov,mp4,mp3,ogg,wav'];
@@ -236,7 +258,8 @@ async function play({ path: file, folder, signal }: Asked, run: Run): Promise<Co
   const wave = waveOf(WAVE_STEP);
   const ears = samplesTo(wave.add);
   const sound = path.join(folder, 'sound.m4a');
-  const first = ['-map', '0:a:0'];
+  // Both of what we make are silent there, also the picture of how loud it is.
+  const first = ['-map', '0:a:0', ...silence(muted)];
   // One hour more than we take, so that we see that there is more.
   const end = await run({
     ...{ program: 'ffmpeg', file, folder, signal, seconds: SOUND_SECONDS, onOutput: ears },

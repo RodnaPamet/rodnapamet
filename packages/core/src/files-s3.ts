@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -24,6 +25,15 @@ export function s3Files(options: S3Options): FileStore {
       () => false,
     );
 
+  /** What the storage sends of a file, or nothing if there is none. */
+  const sent = (key: string) =>
+    unlessGone(async () => {
+      const wish = new GetObjectCommand({ Bucket: bucket, Key: checkedKey(key) });
+      const { Body, ContentType } = await client.send(wish);
+      if (!Body || !ContentType) throw new Error('The storage sent half an answer.');
+      return { body: Body, type: ContentType };
+    });
+
   return {
     put: async (key, file) => {
       const target = {
@@ -40,14 +50,16 @@ export function s3Files(options: S3Options): FileStore {
         throw error;
       }
     },
-    read: (key) =>
-      unlessGone(async () => {
-        const found = await client.send(
-          new GetObjectCommand({ Bucket: bucket, Key: checkedKey(key) }),
-        );
-        if (!found.Body || !found.ContentType) throw new Error('The storage sent half an answer.');
-        return { bytes: await found.Body.transformToByteArray(), type: found.ContentType };
-      }),
+    read: async (key) => {
+      const found = await sent(key);
+      return found && { bytes: await found.body.transformToByteArray(), type: found.type };
+    },
+    save: async (key, path, signal) => {
+      const found = await sent(key);
+      if (!found) return undefined;
+      await writeFile(path, found.body.transformToWebStream(), { flag: 'wx', signal });
+      return 'done';
+    },
     remove: async (key) => {
       const gone = new DeleteObjectCommand({ Bucket: bucket, Key: checkedKey(key) });
       // Amazon does not mind if there is no such file, Google does.

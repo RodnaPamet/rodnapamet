@@ -27,7 +27,8 @@ export interface ShownPart {
 /**
  * The way to a file, for whoever may see it at this moment: everybody if its item is published, and always the
  * member who has sent it. Only they get the original, because it tells more than its picture: ADR 0039. If they have
- * hidden places of a picture, everybody gets the copies without them: ADR 0042.
+ * hidden places of a picture, or have muted moments of a recording, everybody gets the copies without them: ADR 0042
+ * and 0053.
  */
 export async function linkTo(
   viewer: Viewer,
@@ -56,7 +57,9 @@ export async function linkFor(
   if (!isThere) throw new Refusal('not_found');
   const until = new Date(clock.now().getTime() + LINK_SECONDS * 1000);
   const asDownload = name === 'original';
-  const of = { hidden: file?.hidden, page: file?.pages ? page : undefined };
+  // A picture has no moments, and a recording has no places.
+  const without = file && [...file.hidden, ...file.muted];
+  const of = { without, page: file?.pages ? page : undefined };
   const address = await links.to(keptKey(id, name, of), { seconds: LINK_SECONDS, asDownload });
   return { address, until: until.toISOString() };
 }

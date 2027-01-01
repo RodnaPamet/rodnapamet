@@ -10,6 +10,8 @@ export interface FileStore {
   readonly put: (key: string, file: KeptFile | WaitingFile) => Promise<void>;
   /** The file, or nothing if there is none. */
   readonly read: (key: string) => Promise<KeptFile | undefined>;
+  /** Puts it down on our own disk, where there is nothing yet, because it may be too large for our memory. */
+  readonly save: (key: string, path: string, signal: AbortSignal) => Promise<'done' | undefined>;
   /** Removes the file. It is no mistake if there is none, so that this can be tried again. */
   readonly remove: (key: string) => Promise<void>;
   /** The keys of all files in a folder such as "originals", in no order that anybody may count on. */

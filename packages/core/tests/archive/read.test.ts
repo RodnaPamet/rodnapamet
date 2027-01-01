@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   checkFile,
   finishFile,
-  hidePlaces,
+  leaveOut,
   readFileText,
   removeFile,
   sendItem,
@@ -144,7 +144,7 @@ describe('a letter that has been sent', () => {
     const hidden = [{ file, places: [NAME] }];
     await keep(item, { ...OLD, kind: 'document', showsLiving: true, hidden });
     await sendItem(ana, item, tools);
-    await hidePlaces(file, tools);
+    await leaveOut(file, tools);
     expect([await textsOf(file), await readingOf(file)]).toEqual([[], null]);
 
     await settle(item);

@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, inject, it, onTestFinished } from 'vitest';
@@ -23,6 +23,7 @@ async function onDisk(bytes: Uint8Array): Promise<string> {
   return path;
 }
 
+const { signal } = new AbortController();
 const picture = { bytes: bytesOf('a picture'), type: 'image/jpeg' };
 
 describe.each<[string, () => FileStore]>([
@@ -62,8 +63,25 @@ describe.each<[string, () => FileStore]>([
     expect(await files.read(key)).toEqual({ bytes: new Uint8Array(), type: 'text/plain' });
   });
 
+  it('puts a file down on our own disk, but never over another one', async () => {
+    const [files, key] = [open(), newKey()];
+    const bytes = randomBytes(3_000_000);
+    const other = await onDisk(bytesOf('another song'));
+    const path = `${other}-of-ours`;
+    await files.put(key, { bytes, type: 'audio/mp4' });
+
+    expect(await files.save(key, path, signal)).toBe('done');
+
+    expect(Buffer.compare(await readFile(path), bytes)).toBe(0);
+    await expect(files.save(key, other, signal)).rejects.toMatchObject({ code: 'EEXIST' });
+    expect(await readFile(other, 'utf8')).toBe('another song');
+  });
+
   it('finds nothing where nothing is', async () => {
     expect(await open().read(newKey())).toBeUndefined();
+    const path = `${await onDisk(bytesOf(''))}-of-ours`;
+    expect(await open().save(newKey(), path, signal)).toBeUndefined();
+    await expect(readFile(path)).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
   it('never replaces a file', async () => {
@@ -198,9 +216,9 @@ describe('files in S3', () => {
   it('notices an answer that is not whole', async () => {
     const endpoint = await answering((_request, response) => response.end('bytes of what?'));
 
-    await expect(s3Files({ ...inject('storage'), endpoint }).read(newKey())).rejects.toThrow(
-      'half an answer',
-    );
+    const files = s3Files({ ...inject('storage'), endpoint });
+    await expect(files.read(newKey())).rejects.toThrow('half an answer');
+    await expect(files.save(newKey(), '/nowhere', signal)).rejects.toThrow('half an answer');
   });
 
   it('lists more files than the storage tells at once', async () => {
