@@ -45,6 +45,17 @@ export {
   type PublishedPage,
   type PublishedText,
 } from './shown-items.ts';
+export {
+  chaptersToShow,
+  interviewToShow,
+  soundsToShow,
+  soundWithNumber,
+  speakersToJudge,
+  type PublishedChapter,
+  type PublishedInterview,
+  type PublishedSound,
+  type SpeakerToJudge,
+} from './shown-recordings.ts';
 export { stewardsOf } from './stewards.ts';
 export { fileToShow, holdStorage, publishedItemWith, type ShownFile } from './storage.ts';
 export { lockTexts } from './texts.ts';

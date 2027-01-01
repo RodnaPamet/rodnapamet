@@ -21,7 +21,12 @@ const TEXTS: Readonly<Record<Locale, Texts>> = {
 };
 
 /** What the page of an item says, for the programs of libraries: see docs/adr/0050-items-for-other-libraries.md. */
-export function manifestFor({ id, item, places, pages }: ItemShown & ItemWithPages) {
+export function manifestFor({
+  id,
+  item,
+  places,
+  pages,
+}: Pick<ItemShown, 'id' | 'places'> & ItemWithPages) {
   const { kind, title, description, rights } = item;
   const { bg, en } = TEXTS;
   const english = factsOf({ item, places }, en, 'en');

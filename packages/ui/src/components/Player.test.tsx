@@ -158,8 +158,10 @@ describe('Player', () => {
     const { container } = render(
       <Player label="Разговор" parts={[FIRST, SECOND]} words={WORDS} marks={marks} />,
     );
-    const [outline, ...drawn] = [...container.querySelectorAll('.line path, [class*=line] path')];
-    expect(outline?.getAttribute('d')).toBe('M0 49.0L1 2.0L2 41.6L2 58.4L1 98.0L0 51.0Z');
+    const [upper, lower, ...drawn] = container.querySelectorAll('[class*=line] path');
+    expect(upper?.getAttribute('d')).toBe('M0 0v-1l0 0 1 -47 1 40V0z');
+    expect(lower?.getAttribute('d')).toBe(upper?.getAttribute('d'));
+    expect(lower?.getAttribute('transform')).toBe('scale(1 -1)');
     expect(drawn.map((mark) => mark.getAttribute('d'))).toEqual(['M0 0v100', 'M50 0v100']);
     comesTo(150);
     expect(container.querySelector('stop')?.getAttribute('offset')).toBe('0.25');

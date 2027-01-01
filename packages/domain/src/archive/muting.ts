@@ -37,6 +37,25 @@ export function momentsFrom(numbers: readonly number[]): readonly MutedMoment[] 
 }
 
 /**
+ * The wave as everybody sees it: flat where nobody hears anything. "seconds" is the length of the recording to the
+ * nearest one, so a point may lie a little beside its place, and the second before and after a moment are flat too.
+ */
+export function waveWithout(
+  wave: Uint8Array,
+  seconds: number,
+  moments: readonly MutedMoment[],
+): number[] {
+  const points = wave.length;
+  return Array.from(wave, (loudness, at) => {
+    const isMuted = moments.some(
+      ({ from, to }) =>
+        (at + 1) * seconds > (from - 1) * points && at * seconds < (to + 1) * points,
+    );
+    return isMuted ? 0 : loudness;
+  });
+}
+
+/**
  * What cannot be in what somebody wants to mute, as "muted.0.moments". "files": how long each recording of the
  * interview is, if we have looked at it already. Its last second may have begun when it ends.
  */

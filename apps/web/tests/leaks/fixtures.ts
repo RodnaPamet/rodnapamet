@@ -80,6 +80,7 @@ import {
   openRecovery,
   openSlip,
   openText,
+  playPart,
   removeAuthenticator,
   removeContact,
   readPage,
@@ -388,6 +389,15 @@ export const FIXTURES: readonly Fixture[] = [
       knownBy: PUBLIC_ID,
     },
     (about) => ({ params: { id: row(about, 'archive_item'), number: '1', name: 'small' } }),
+  ),
+  target(
+    playPart,
+    {
+      nobody:
+        'it leads to the storage, which is not there, and says nothing else about the recording',
+      knownBy: PUBLIC_ID,
+    },
+    (about) => ({ params: { id: row(about, 'archive_item'), number: '1' } }),
   ),
   target(
     openManifest,

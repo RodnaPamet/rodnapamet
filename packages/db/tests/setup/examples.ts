@@ -1,12 +1,14 @@
 import pg from 'pg';
 import { LOCAL } from './server.ts';
 
-/** Two items of the archive that everybody may see. The people in them are made up. */
+/** Three items of the archive that everybody may see. The people in them are made up. */
 export const EXAMPLES = {
   /** A photograph with something written on its back. */
   photo: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a80',
   /** A book of 120 pages, of which a program has read the first. */
   book: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a81',
+  /** Two people who tell of herbs and songs, in two parts. One of them shows their name, the other does not. */
+  talk: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a90',
 };
 
 const MEMBER = '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a82';
@@ -90,5 +92,79 @@ export async function plantExamples(admin: pg.Client, settlement: string): Promi
        ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a88', $1, $2, 'made', 'Фотограф Примеров', 'deceased', $2, NULL,
          NULL, NULL, NULL)`,
     ...[photo, MEMBER],
+  );
+  await plantTalk(run, settlement);
+}
+
+/** A recording for which everybody in it has agreed, and its contributor has muted twenty seconds. */
+async function plantTalk(
+  run: (sql: string, ...values: readonly string[]) => Promise<unknown>,
+  settlement: string,
+): Promise<void> {
+  const { talk } = EXAMPLES;
+  const wave = (speed: number) =>
+    `(SELECT string_agg(set_byte('\\x00', 0, (20 + 220 * abs(sin(n * 0.9) * sin(n * ${String(speed)})))::int), ''
+        ORDER BY n) FROM generate_series(1, 400) AS n)`;
+  await run(
+    `INSERT INTO archive_item (id, member_id, kind, state, title, description, dated, date_edtf, earliest,
+       latest, holder, rights, language, shows_living, interview, begun_at, changed_at, sent_at, published_at)
+     VALUES ($1, $2, 'audio', 'published', 'Билки и песни от село', 'Записано на двора, под асмата.',
+       '12 юни 2021', '2021-06-12', '2021-06-12', '2021-06-12', 'contributor', 'own_work', 'bg', true, 'values',
+       now(), now(), now(), now())`,
+    ...[talk, MEMBER],
+  );
+  await run(
+    `INSERT INTO archive_item_settlement (item_id, member_id, settlement) VALUES ($1, $2, $3)`,
+    ...[talk, MEMBER, settlement],
+  );
+  await run(
+    `INSERT INTO archive_file (id, item_id, member_id, position, type, size, fingerprint, state, upload,
+       begun_at, touched_at, arrived_at, checked_at, seconds, wave, muted, checksum)
+     VALUES
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a91', $1, $2, 1, 'audio/mpeg', 4000000, sha256('first'), 'ready', '1',
+         now(), now(), now(), now(), 600, ${wave(0.031)}, '{300,320}', sha256('first')),
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a92', $1, $2, 2, 'audio/mpeg', 4000000, sha256('second'), 'ready',
+         '2', now(), now(), now(), now(), 245, ${wave(0.047)}, '{}', sha256('second'))`,
+    ...[talk, MEMBER],
+  );
+  await run(
+    `INSERT INTO recording_chapter (file_id, second, item_id, member_id, question, title)
+     VALUES
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a91', 0, $1, $2, 1, NULL),
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a91', 125, $1, $2, 8, NULL),
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a91', 410, $1, $2, NULL, 'Как се бере мащерка'),
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a92', 0, $1, $2, NULL, 'Песен от седянката')`,
+    ...[talk, MEMBER],
+  );
+  await run(
+    `INSERT INTO consent_slip (id, created_at, code_hash, language)
+     SELECT slip, now() - INTERVAL '15 days', sha256(uuid_send(slip)), 'bg'
+     FROM unnest('{0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a95,0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a96}'::uuid[]) AS slip`,
+  );
+  await run(
+    `INSERT INTO consent (id, slip_id, purpose, thing_id, text_version, language, way, given_at, taken_by)
+     SELECT id::uuid, slip::uuid, purpose::consent_purpose, $1, 1, 'bg', 'spoken', now() - INTERVAL '15 days', $2
+     FROM (VALUES
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a97', '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a95', 'recording'),
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a98', '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a95', 'named'),
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a99', '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a96', 'recording')
+     ) AS given (id, slip, purpose)`,
+    ...[talk, MEMBER],
+  );
+  await run(
+    `INSERT INTO person_mention (id, item_id, member_id, role, name, declared, declared_by)
+     VALUES
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a93', $1, $2, 'speaks', 'Ганка Примерова', 'living', $2),
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a94', $1, $2, 'speaks', 'Стоян Тайнев', 'living', $2)`,
+    ...[talk, MEMBER],
+  );
+  await run(
+    `INSERT INTO speaker (id, item_id, member_id, position, age, relation, home, shown_as, consent_id, named_id)
+     VALUES
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a93', $1, $2, 1, 82, 'grandparent', $3, 'initials',
+         '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a97', '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a98'),
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a94', $1, $2, 2, 79, 'neighbour', $3, 'age',
+         '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a99', NULL)`,
+    ...[talk, MEMBER, settlement],
   );
 }

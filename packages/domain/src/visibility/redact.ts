@@ -65,7 +65,7 @@ export interface Speaker extends Mention {
   readonly age: number | null;
   /** What they are to the contributor. */
   readonly relation: Relation;
-  /** Where they are from. A place beyond the border has no region. */
+  /** Where they are from, with the name of the region in addresses. A place beyond the border has none. */
   readonly home: { readonly settlement: string; readonly region: string | null } | null;
   readonly shownAs: ShownAs;
   /** They have agreed that everybody reads their name, and have not changed their mind. */

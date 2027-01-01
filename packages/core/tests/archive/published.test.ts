@@ -73,7 +73,11 @@ async function world() {
     await move(item, 'team', 'published');
     return { item, files };
   };
-  const open = (item: string) => openPublicItem(item, tools);
+  const open = async (item: string) => {
+    const shown = await openPublicItem(item, tools);
+    if (shown?.kind === 'audio') throw new Error('Nobody has brought a recording here.');
+    return shown;
+  };
   const lend = (item: string) => openWithPages(item, tools);
   const isPublic = (item: string) => whetherPublic(item, tools.database);
   const way = async (item: string, number: number, name: PictureName = 'small') =>
@@ -127,14 +131,14 @@ describe('the page of an item', () => {
     expect(await open(item)).toMatchObject({ rights: 'own_work', dated: null, date: null });
   });
 
-  it('is not there for a recording, or if there is nothing to look at', async () => {
-    const { database, isPublic, lend, move, open, published, begin, ana, tools } = await world();
+  it('is not there if there is nothing to look at or to hear', async () => {
+    const { database, lend, move, open, published, begin, ana, tools } = await world();
     const song = await published();
     await database.admin.query(
       "UPDATE archive_item SET kind = 'audio', language = 'bg' WHERE id = $1",
       [song],
     );
-    expect([await isPublic(song), await open(song)]).toEqual([false, undefined]);
+    expect(await open(song)).toBeUndefined();
     expect(await lend(song)).toBeUndefined();
 
     const empty = await begin();

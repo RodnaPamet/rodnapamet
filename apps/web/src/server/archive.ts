@@ -47,6 +47,9 @@ const papers = () => ({ database: openedDatabase(), clock: systemClock });
 export const wayToPage = (page: Parameters<typeof archive.wayToPage>[0]) =>
   archive.wayToPage(page, { ...papers(), links: links() });
 
+export const wayToSound = (part: archive.PartOfRecording) =>
+  archive.wayToSound(part, { ...papers(), links: links() });
+
 export const textOnPage = (page: archive.PageOfItem) => archive.textOnPage(page, openedDatabase());
 export const pagesWith = (asked: archive.PagesAsked) => archive.pagesWith(asked, openedDatabase());
 

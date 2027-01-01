@@ -82,6 +82,7 @@ export const PAGES = {
   town: { bg: '/grad/pomorie-3667', en: '/en/town/pomorie-3667' },
   photo: { bg: `/arhiv/${EXAMPLES.photo}`, en: `/en/archive/${EXAMPLES.photo}` },
   book: { bg: `/arhiv/${EXAMPLES.book}`, en: `/en/archive/${EXAMPLES.book}` },
+  talk: { bg: `/arhiv/${EXAMPLES.talk}`, en: `/en/archive/${EXAMPLES.talk}` },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
 

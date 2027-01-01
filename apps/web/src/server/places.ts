@@ -107,6 +107,18 @@ export async function findSettlements(ids: readonly string[]): Promise<Settled[]
   return Object.values(found);
 }
 
+/** The villages and towns of several people, each by the number under which somebody has told of it. */
+export async function findHomes(
+  people: readonly { readonly settlement?: string }[],
+): Promise<ReadonlyMap<string, Settled>> {
+  const found = new Map<string, Settled>();
+  for (const { settlement } of people) {
+    const settled = settlement === undefined ? undefined : await findSettlement(settlement);
+    if (settlement !== undefined && settled) found.set(settlement, settled);
+  }
+  return found;
+}
+
 /** Those that have a page, which are all that did not become a part of another. */
 export const settlementsWithPage = async () => (await allSettlements()).withPage;
 

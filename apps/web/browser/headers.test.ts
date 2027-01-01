@@ -24,6 +24,7 @@ const FROM_THE_DATABASE = [
   settlementPage({ id: '2332', kind: 'village', nameLatin: 'Kovachevitsa' }),
   settlementPage({ id: '3667', kind: 'town', nameLatin: 'Pomorie' }),
   itemPage(EXAMPLES.photo),
+  itemPage(EXAMPLES.talk),
 ];
 
 /** Addresses of the site in every language. A test beside the site map compares it with the pages. */

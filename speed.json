@@ -52,6 +52,11 @@
     "perSecond": 1,
     "limit": 100
   },
+  "talk": {
+    "address": "/arhiv/019b435c-96a0-7f89-8913-9df5e1059396",
+    "perSecond": 1,
+    "limit": 100
+  },
   "not-found": {
     "address": "/nyama-takava-stranitsa",
     "status": 404,

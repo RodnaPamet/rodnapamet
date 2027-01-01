@@ -1,4 +1,4 @@
-import { paragraphsOf, TYPE_OF_MANIFEST, WRITTEN } from '@rodnapamet/domain';
+import { paragraphsOf, TYPE_OF_MANIFEST } from '@rodnapamet/domain';
 import { Facts, Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
@@ -12,9 +12,9 @@ import { addressesFor, addressOf } from '../shell/places.ts';
 import { Shell } from '../shell/Shell.tsx';
 import { itemPage, settlementPage } from '../shell/site-map.ts';
 import { factsOf, termsOf, type ItemShown } from './facts.ts';
-import { FindWords } from './FindWords.tsx';
 import { manifestAddress } from './manifest.ts';
-import { Pictures } from './Pictures.tsx';
+import { Pictured } from './Pictured.tsx';
+import { Recorded } from './Recorded.tsx';
 import { Share } from './Share.tsx';
 
 export async function describeItem({ id, item, places }: ItemShown): Promise<Metadata> {
@@ -31,23 +31,19 @@ export async function describeItem({ id, item, places }: ItemShown): Promise<Met
     title: `${item.title}, ${withSmallStart(from)}`,
     alternates: {
       ...addressesFor(itemPage(id), locale),
-      ...(item.isForLibraries && { types: { [TYPE_OF_MANIFEST]: manifestAddress(id) } }),
+      ...(item.kind !== 'audio' &&
+        item.isForLibraries && { types: { [TYPE_OF_MANIFEST]: manifestAddress(id) } }),
     },
     // Until everything in the archive can be found and looked through: see docs/adr/0047-pages-of-items.md.
     robots: { index: false },
   };
 }
 
-/** The page of something in the archive: what it shows, what is known about it, and what one may do with it. */
-export function ItemPage({ id, item, places }: ItemShown) {
+/** The page of something in the archive: what it shows or lets hear, what is known about it, and what one may do with it. */
+export function ItemPage({ id, item, places, homes }: ItemShown) {
   const t = useTranslations();
   const locale = useLocale();
-  const { kind, title, description, pictures } = item;
-  const words = MESSAGES[locale].item;
-  const isBook = WRITTEN.includes(kind);
-  const count = pictures.reduce((sum, { pages }) => sum + pages, 0);
-  const hasPages = isBook && count > 1;
-  const language = item.language ?? undefined;
+  const { kind, title, description } = item;
 
   return (
     <Shell here={itemPage(id)}>
@@ -63,29 +59,15 @@ export function ItemPage({ id, item, places }: ItemShown) {
               })
             : t(`item.kinds.${kind}`)}
         </Lead>
-        <Pictures
-          item={id}
-          {...{ title, isBook, language, pictures }}
-          toCorrect={addressOf('/popravka/tekst', locale)}
-          words={words.reader}
-          share={words.share}
-        />
-        <p>
-          {t(`item.hint.${kind}`)}
-          {hasPages && ` ${t('item.pages', { count })}`}
-        </p>
-        {hasPages && (
-          <FindWords
-            address={`/api/v1/archive/items/${id}`}
-            language={language}
-            words={words.find}
-            again={words.reader.again}
-          />
+        {item.kind === 'audio' ? (
+          <Recorded id={id} item={item} />
+        ) : (
+          <Pictured id={id} item={item} />
         )}
         {description !== null &&
           paragraphsOf(description).map((part, place) => <Lead key={place}>{part}</Lead>)}
-        <Facts facts={[...factsOf({ item, places }, t, locale), termsOf(item, t)]} />
-        <Share title={title} words={words.share} />
+        <Facts facts={[...factsOf({ item, places, homes }, t, locale), termsOf(item, t)]} />
+        <Share title={title} words={MESSAGES[locale].item.share} />
         <p>
           <a href={addressOf('/pishi-ni', locale)}>{t('item.report')}</a>
         </p>

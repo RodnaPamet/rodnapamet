@@ -3,7 +3,7 @@ import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { EXAMPLES, plantExamples } from '@rodnapamet/db/testing/examples';
 import { plantAreas } from '@rodnapamet/db/testing/planters';
 import { accessibilityProblems, teachDialogs } from '@rodnapamet/ui/testing';
-import { cleanup, screen } from '@testing-library/react';
+import { act, cleanup, screen, within } from '@testing-library/react';
 import { randomUUID } from 'node:crypto';
 import { isHTTPAccessFallbackError } from 'next/dist/client/components/http-access-fallback/http-access-fallback';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +11,7 @@ import { linkOf } from './area-pages.ts';
 import { useDatabase } from './connect.ts';
 import { show } from './show.tsx';
 
-const { photo, book } = EXAMPLES;
+const { photo, book, talk } = EXAMPLES;
 const FREE = 'Авторските права са изтекли, така че може да се ползва свободно.';
 let database: TestDatabase;
 
@@ -27,6 +27,12 @@ beforeEach(async () => {
 
 type Locale = 'bg' | 'en';
 
+const PARTS = [
+  () => import('../src/item/Listening.tsx'),
+  () => import('../src/item/Pictures.tsx'),
+  () => import('../src/item/FindWords.tsx'),
+];
+
 const load = () => import('../app/[locale]/arhiv/[item]/page.tsx');
 const at = async (locale: Locale, item: string) => {
   const { visit } = await import('./root-params.ts');
@@ -39,6 +45,8 @@ async function open(item: string, locale: Locale = 'bg') {
   cleanup();
   const page = await load();
   show(await page.default(await at(locale, item)), locale);
+  // What only some items need comes in files of its own, one after the other.
+  await act(() => Promise.all(PARTS.map((part) => part())));
 }
 
 const about = async (item: string, locale: Locale = 'bg') =>
@@ -101,6 +109,98 @@ it('shows only the cover of a book, and says how many pages there are', async ()
   ]);
 });
 
+describe('a recording', () => {
+  const heard = () =>
+    within(screen.getByRole('list', { name: 'Какво има в записа' }))
+      .getAllByRole('button')
+      .map((button) => button.textContent);
+  const speaks = async () => {
+    await open(talk);
+    return facts()[0];
+  };
+
+  it('can be listened to, from the beginning or from a question', async () => {
+    await open(talk);
+    expect(written()).toEqual([
+      'Билки и песни от село',
+      'Запис от Белица',
+      'На места в записа нарочно е тихо, за да не се чуват хора, които не са дали съгласие. Устройството ви е наред.',
+      'Изберете от списъка, за да слушате оттам.',
+      'Записано на двора, под асмата.',
+      'Съобщете за грешка или нередност',
+    ]);
+    expect(heard()).toEqual([
+      'Тайната на здравото семейство е… Част 1, 0:00',
+      'Любимата ми билка е… Част 1, 2:05',
+      'Как се бере мащерка Част 1, 6:50',
+      'Песен от седянката Част 2, 0:00',
+    ]);
+    expect(document.querySelector('audio')?.getAttribute('src')).toBe(
+      `/api/v1/archive/items/${talk}/parts/1/sound`,
+    );
+  });
+
+  it('says who speaks as far as they have agreed to it', async () => {
+    await open(talk);
+    expect(facts()).toEqual([
+      ['Говорят', 'Ганка Примерова, на 82 години, от Белица; Човек на 79 години от област Габрово'],
+      ['Вид', 'Отговори на въпросите на РоднаПамет'],
+      ['Кога', '12 юни 2021 г.'],
+      ['Къде', 'Белица, село в община Трявна, област Габрово'],
+      ['Език', 'български'],
+      ['Какво може да правите', expect.any(String)],
+    ]);
+  });
+
+  it('has one line of names less for each that somebody takes back', async () => {
+    await change(
+      `INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
+       SELECT id, now(), 'code' FROM consent WHERE purpose = 'named'`,
+    );
+    expect(await speaks()).toEqual(['Говорят', 'Г. П.; Човек на 79 години от област Габрово']);
+    await change(`UPDATE speaker SET age = NULL, home = NULL`);
+    expect(await speaks()).toEqual(['Говорят', 'Г. П.; Човек, чието име не показваме']);
+  });
+
+  it('tells of one person, and of those who have died, in full', async () => {
+    await change(`DELETE FROM speaker WHERE position = 2`);
+    await change(`DELETE FROM person_mention WHERE role = 'speaks' AND name = 'Стоян Тайнев'`);
+    await change(
+      `INSERT INTO person_mention (id, item_id, member_id, role, name, declared, declared_by, born_in, died_in)
+       SELECT gen_random_uuid(), id, member_id, 'made', 'Учителят Примеров', 'deceased', member_id, 1880, 1950
+       FROM archive_item WHERE kind = 'audio'`,
+    );
+    await open(talk);
+    expect(facts()[0]).toEqual(['Говори', 'Ганка Примерова, на 82 години, от Белица']);
+    expect(facts()).toContainEqual(['Оператор', 'Учителят Примеров (1880–1950)']);
+  });
+
+  it.each([
+    [`interview = 'story', story = 'legend'`, 'Легенда'],
+    [`interview = 'story', story = 'other'`, 'Разказ'],
+    [`interview = 'talk'`, 'Разговор'],
+    [`interview = NULL`, undefined],
+  ])('says what kind it is: %s', async (told, form) => {
+    await change(`UPDATE archive_item SET ${told} WHERE kind = 'audio'`);
+    await open(talk);
+    expect(facts().find(([name]) => name === 'Вид')?.[1]).toBe(form);
+  });
+
+  it('has neither a list nor the name of a part when there is only one thing to hear', async () => {
+    await change(`DELETE FROM recording_chapter WHERE second = 0 OR question IS NULL`);
+    await change(`UPDATE archive_file SET item_id = $1 WHERE id::text LIKE '%5a92'`, photo);
+    await open(talk);
+    expect(heard()).toEqual(['Любимата ми билка е… 2:05']);
+    await change(`DELETE FROM recording_chapter`);
+    await open(talk);
+    expect(screen.queryByRole('list', { name: 'Какво има в записа' })).toBeNull();
+  });
+
+  it('is offered to no other library', async () => {
+    expect(JSON.stringify(await about(talk))).not.toContain('manifest');
+  });
+});
+
 it('says all of this in English as well', async () => {
   await open(photo, 'en');
   expect(facts().slice(0, 3)).toEqual([
@@ -114,7 +214,7 @@ it('says all of this in English as well', async () => {
 it.each(['bg', 'en'] as const)('puts no obstacle in anybody’s way (%s)', async (locale) => {
   document.title = 'РоднаПамет';
   document.documentElement.lang = locale;
-  for (const item of [photo, book]) {
+  for (const item of [photo, book, talk]) {
     await open(item, locale);
     expect(await accessibilityProblems(document.documentElement)).toEqual([]);
   }
