@@ -56,6 +56,7 @@ export default function Page() {
             village: addressOf(allSettled('village'), language),
             record,
             reviews: addressOf('/ekip/pregled', language),
+            reports: addressOf('/ekip/signali', language),
             requests: addressOf('/ekip/iskaniya', language),
             recoveries: addressOf('/ekip/izgubeni-profili', language),
             consents: addressOf('/ekip/saglasiya', language),

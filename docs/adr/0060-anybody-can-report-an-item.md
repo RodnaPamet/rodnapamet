@@ -37,8 +37,8 @@ of an item only led to our contact form.
   many of them, and there is a limit for each address, for each item and for all together. Otherwise one person
   could hide the whole archive in an evening.
 - **A report is kept as long as its item, and a year after the item was removed.** Names and addresses in it go
-  when their owner deletes their account. The next part of this step adds our answer, and then a report goes a year
-  after it.
+  when their owner deletes their account. Once we have answered, it goes a year after
+  the answer ([ADR 0061](0061-our-answer-to-a-report.md)).
 
 ## Rejected
 

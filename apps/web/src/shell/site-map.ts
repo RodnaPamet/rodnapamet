@@ -143,6 +143,7 @@ export const OWN_PLACES = [
   '/ekip',
   '/ekip/zapis',
   '/ekip/pregled',
+  '/ekip/signali',
   '/ekip/iskaniya',
   '/ekip/paziteli',
   '/ekip/lipsvashti-mesta',

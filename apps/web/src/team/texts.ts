@@ -27,6 +27,9 @@ export type CallerTexts = Messages['callers'];
 /** Every text of the page with the requests about data. */
 export type DeskTexts = Messages['requestDesk'];
 
+/** Every text of the page with the reports about the archive. */
+export type ReportTexts = Messages['reportDesk'];
+
 export type RecordWords = ReturnType<typeof wordsOfRecord>;
 
 /** What opening an account needs of them. */

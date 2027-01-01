@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { ask } from '../forms/ask.ts';
 import { useLink, useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/locales.ts';
+import { Answers } from './answered/Answers.tsx';
 
 type Fact = 'number' | 'sent' | 'kind' | 'item';
 type Refused = 'gone' | 'tooMany' | 'failed';
@@ -19,10 +20,13 @@ export interface ReceiptTexts extends Readonly<
 /** What has become of a report. The link is the only key to it, so it opens by itself and changes nothing. */
 export function Receipt({
   to,
+  objections,
   language,
   texts,
 }: {
   readonly to: string;
+  /** Where an objection to our answer goes. */
+  readonly objections: string;
   readonly language: Locale;
   readonly texts: ReceiptTexts;
 }) {
@@ -71,7 +75,19 @@ export function Receipt({
           { name: texts.item, value: is.isHidden ? texts.hidden : texts.visible },
         ]}
       />
-      <Lead>{texts.waiting}</Lead>
+      {is.answers.length > 0 ? (
+        <Answers
+          receipt={is}
+          to={objections}
+          token={link}
+          language={language}
+          onObjected={(body) => {
+            setKnown({ link, time, is: body });
+          }}
+        />
+      ) : (
+        <Lead>{texts.waiting}</Lead>
+      )}
     </>
   );
 }
