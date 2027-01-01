@@ -22,7 +22,6 @@ import {
   sendItem,
   type ItemDraft,
 } from '@rodnapamet/core/archive';
-import { recordConsents } from '@rodnapamet/core/consent';
 import { receiveContactMessage } from '@rodnapamet/core/contact';
 import { confirmRequest, receiveRequest } from '@rodnapamet/core/data-requests';
 import { openProviders } from '@rodnapamet/core/providers';
@@ -31,6 +30,7 @@ import {
   memoryPost,
   memoryQuarantine,
   memorySms,
+  recordConsents,
   testClock,
   testProviders,
 } from '@rodnapamet/core/testing';

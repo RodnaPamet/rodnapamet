@@ -1,7 +1,15 @@
 import { CONSENT_WAYS, PURPOSES } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
-import { emailAddress, language, letterToken, mobileNumber, reason, slipCode } from './fields.ts';
+import {
+  emailAddress,
+  language,
+  letterToken,
+  mobileNumber,
+  reason,
+  slipCode,
+  textVersion,
+} from './fields.ts';
 
 /*
  * Somebody lets us do something that we may not do otherwise. Every purpose is asked for alone, and what
@@ -9,13 +17,11 @@ import { emailAddress, language, letterToken, mobileNumber, reason, slipCode } f
  */
 
 const id = z.uuid();
-/** Which wording they have read. It grows by one whenever we have to ask in other words. */
-const textVersion = z.number().int().min(1).max(1000);
 
 const standing = z.object({
   id,
-  /** What somebody has given to a member to bring it here is "photo" as well: older apps know no other word. */
-  purpose: z.enum(PURPOSES).exclude(['lent']),
+  /** What somebody has given to a member to bring it here is "photo" as well, and what belongs to a recording "recording": older apps know no other words. */
+  purpose: z.enum(PURPOSES).exclude(['lent', 'named', 'remembered']),
   /** Word for word what they have agreed to. */
   text: z.string(),
   language: language(),
@@ -36,7 +42,12 @@ export const giveConsent = defineContract({
   summary: 'Agrees to something. Needs an e-mail address in your account, because news goes there',
   // You choose the id, so that the same request sent twice is one consent. We refuse "body.textVersion" if
   // we ask in newer words by now. Then the page has to be opened again.
-  body: z.object({ id, purpose: z.enum(['news']), textVersion, language: language() }),
+  body: z.object({
+    id,
+    purpose: z.enum(['news']),
+    textVersion: textVersion(),
+    language: language(),
+  }),
   response: z.object({}),
   status: 201,
 });
@@ -60,7 +71,7 @@ export const joinNews = defineContract({
   path: '/api/v1/news-readers/confirmations',
   summary: 'Agrees to our news with the link from the letter',
   // For "body.textVersion" the same goes as for members.
-  body: z.object({ token: letterToken(), textVersion, language: language() }),
+  body: z.object({ token: letterToken(), textVersion: textVersion(), language: language() }),
   response: z.object({}),
   status: 201,
 });
@@ -125,7 +136,7 @@ export const agreeToPicture = defineContract({
     id,
     /** "tap" is your own consent. Otherwise somebody has said it to you or has signed it. */
     way: z.enum(CONSENT_WAYS),
-    textVersion,
+    textVersion: textVersion(),
     language: language(),
   }),
   /** The code is for the slip of whoever has agreed. With it they can take their consent back. */
@@ -141,7 +152,7 @@ export const addGiver = defineContract({
     // You choose it, so that the same request sent twice is one consent. Your drafts name the giver by it.
     id,
     way: z.enum(CONSENT_WAYS).exclude(['tap']),
-    textVersion,
+    textVersion: textVersion(),
     language: language(),
   }),
   /** For the slip of whoever has agreed. With it they can take their consent back. */

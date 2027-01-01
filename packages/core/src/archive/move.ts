@@ -11,7 +11,7 @@ import {
 /** The tables of an item. Members, our programs and our team reach them with rights of their own. */
 export type ItemTables = Pick<
   ViewerTransaction,
-  'archiveFile' | 'archiveItem' | 'itemSettlement' | 'personMention'
+  'archiveFile' | 'archiveItem' | 'itemSettlement' | 'personMention' | 'recordingChapter'
 >;
 
 /**
@@ -55,11 +55,24 @@ export async function moveItems(
 /** An item, or all that somebody has given. */
 export type Which = { readonly id: string } | { readonly giver: string };
 
+/** An item, and perhaps whose and of which kinds it has to be. */
+interface Asked {
+  readonly id: string;
+  readonly memberId?: string;
+  readonly kind?: { in: ItemKind[] };
+}
+
+/** Makes everybody else wait who sends or changes the same draft, until we have finished. */
+export async function holdDraft(tx: ItemTables, which: Asked, now: Date): Promise<void> {
+  const { count } = await tx.archiveItem.updateMany({
+    where: { ...which, state: 'draft' },
+    data: { changedAt: now },
+  });
+  if (count === 0) throw await whyNot(tx, which);
+}
+
 /** Whoever asks for an item of somebody else hears the same as for one that has never been there. */
-export async function whyNot(
-  tx: ItemTables,
-  which: { readonly id: string; readonly memberId?: string; readonly kind?: { in: ItemKind[] } },
-): Promise<Refusal> {
+export async function whyNot(tx: ItemTables, which: Asked): Promise<Refusal> {
   const there = await tx.archiveItem.count({ where: { ...which, state: { not: 'removed' } } });
   return new Refusal(there === 0 ? 'not_found' : 'conflict');
 }

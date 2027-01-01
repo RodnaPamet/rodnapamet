@@ -29,11 +29,14 @@ export async function openSlip(code: string, { database }: Tools): Promise<Opene
 }
 
 /**
- * Apps that are older than a purpose know nothing of it. For what somebody else brings they hear "photo", and the text says
- * the rest.
+ * Apps that are older than a purpose know nothing of it. For what somebody else brings they hear "photo", and for what
+ * belongs to a recording "recording". The text says the rest.
  */
-const known = (purpose: Purpose): StandingConsent['purpose'] =>
-  purpose === 'lent' ? 'photo' : purpose;
+const KNOWN: Readonly<Record<Purpose, StandingConsent['purpose']>> = {
+  ...{ findable: 'findable', news: 'news', analytics: 'analytics' },
+  ...{ photo: 'photo', lent: 'photo' },
+  ...{ recording: 'recording', named: 'recording', remembered: 'recording' },
+};
 
 /** More than this nobody can read. The older ones appear once some of these are taken back. */
 const MOST = 100;
@@ -66,7 +69,7 @@ export async function standing(
     const text = textOf(consent.purpose, consent.language, textVersion);
     if (text === undefined)
       throw new Error(`Consent ${consent.id} has a text that we do not know.`);
-    const purpose = known(consent.purpose);
+    const purpose = KNOWN[consent.purpose];
     return { ...consent, purpose, text, givenAt: givenAt.toISOString() };
   });
 }

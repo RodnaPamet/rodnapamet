@@ -6,6 +6,7 @@ import {
   FILE_STATES,
   GIVERS_AT_ONCE,
   HIDDEN_RADIUS,
+  INTERVIEW_FORMS,
   ITEM_KINDS,
   ITEM_STATES,
   KEPT_NAMES,
@@ -20,18 +21,20 @@ import {
   MOST_HIDDEN,
   MOST_MENTIONS,
   MOST_SETTLEMENTS,
+  MOST_SPEAKERS,
   ORIGINAL_HOLDERS,
   POSITIONS,
+  RELATIONS,
   RIGHTS,
+  SHOWN_AS,
+  STORY_KINDS,
   TITLE_LENGTH,
   WORTHS,
 } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
-import { ITEMS_AT_ONCE, line, lines } from './fields.ts';
+import { chapters, heardAt, ITEMS_AT_ONCE, line, lines, settlement, year } from './fields.ts';
 import { aboutPerson } from './person.ts';
-
-const settlement = () => z.string().regex(/^[1-9]\d{0,8}$/u);
 
 /** Everything of an item may be missing while it is a draft. */
 const facts = {
@@ -54,8 +57,6 @@ const facts = {
     .nullable(),
   showsLiving: z.boolean().nullable(),
 };
-
-const year = () => z.int().min(1).max(9999);
 
 /** Where somebody is in a picture, in thousandths of its width and height, or when they speak. */
 const position = z.union([
@@ -89,6 +90,26 @@ const mention = aboutPerson(
   }),
 );
 
+/** A settlement with what people call it. */
+const place = z.object({
+  ...{ id: z.string(), name: z.string(), kind: z.string() },
+  municipality: z.string().nullable(),
+});
+
+const speaker = aboutPerson(
+  z.object({
+    id: z.uuid(),
+    name: z.string().optional(),
+    declared: z.enum(DECLARED).optional(),
+    bornIn: z.int().optional(),
+    diedIn: z.int().optional(),
+    age: z.int().optional(),
+    relation: z.enum(RELATIONS).optional(),
+    settlement: z.string().optional(),
+    shownAs: z.enum(SHOWN_AS).optional(),
+  }),
+);
+
 /** Round places in a picture, in thousandths of its width, its height and its longer side. */
 const hiddenPlaces = z
   .array(
@@ -112,6 +133,8 @@ const file = z.object({
   views: z.array(z.enum(KEPT_NAMES)).max(KEPT_NAMES.length).readonly(),
   /** How many it has, if it is a book or another document. Whatever has no pages has no number here. */
   pages: z.int().optional(),
+  /** How long it is, if it is a recording that we have already looked at. */
+  seconds: z.int().optional(),
   /** What nobody but the contributor shall see in it. */
   hidden: hiddenPlaces,
 });
@@ -172,15 +195,8 @@ export const openOwnItem = defineContract({
       rightsNote: z.string().nullable(),
     }),
     /** The settlements of the facts, with what people call them. */
-    places: z
-      .array(
-        z.object({
-          ...{ id: z.string(), name: z.string(), kind: z.string() },
-          municipality: z.string().nullable(),
-        }),
-      )
-      .max(MOST_SETTLEMENTS)
-      .readonly(),
+    places: z.array(place).max(MOST_SETTLEMENTS).readonly(),
+    /** The people who are told of, except those who speak in a recording. They are in its interview. */
     mentions: z.array(mention).max(MOST_MENTIONS).readonly(),
     files: z.array(file).max(MOST_FILES).readonly(),
     /** Who has agreed to be seen in the photograph, the first one first. Their names are not here. */
@@ -205,6 +221,34 @@ export const openOwnItem = defineContract({
       )
       .max(GIVERS_AT_ONCE + 1)
       .readonly(),
+    /** What is told of a recording. Nothing else has an interview. */
+    interview: z
+      .object({
+        form: z.enum(INTERVIEW_FORMS).nullable(),
+        story: z.enum(STORY_KINDS).nullable(),
+        chapters: chapters(),
+        speakers: z
+          .array(
+            z.object({
+              who: speaker,
+              consent: z
+                .object({
+                  ...{ way: z.enum(CONSENT_WAYS), givenAt: z.iso.datetime() },
+                  /** Only one that stands counts. */
+                  worth: z.enum(WORTHS),
+                  /** Everybody may also read their name and where they are from. */
+                  isNamed: z.boolean(),
+                  heard: heardAt().nullable(),
+                })
+                .nullable(),
+            }),
+          )
+          .max(MOST_SPEAKERS)
+          .readonly(),
+        /** The settlements that the speakers are from, with what people call them. */
+        homes: z.array(place).max(MOST_SPEAKERS).readonly(),
+      })
+      .nullable(),
   }),
 });
 

@@ -35,5 +35,5 @@ describe('the code of a slip', () => {
 });
 
 it('is about one thing only for what somebody has made', () => {
-  expect(PURPOSES.filter(isAboutThing)).toEqual(['recording', 'photo']);
+  expect(PURPOSES.filter(isAboutThing)).toEqual(['recording', 'photo', 'named', 'remembered']);
 });

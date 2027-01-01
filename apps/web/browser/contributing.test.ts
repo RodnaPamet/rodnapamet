@@ -21,7 +21,15 @@ async function archive(page: Page) {
   let hasArrived = false;
   const item: OwnItemPage = {
     ...{ state: 'draft', changedAt: '2026-12-22T07:00:00.000Z' },
-    ...{ places: [PLACE], mentions: [], files: [PHOTO], consents: [], giver: null, givers: [] },
+    ...{
+      places: [PLACE],
+      mentions: [],
+      files: [PHOTO],
+      consents: [],
+      giver: null,
+      givers: [],
+      interview: null,
+    },
     facts: {
       ...{ kind: 'photo', title: null, description: null, dated: null, date: null },
       ...{ settlements: [PLACE.id], holder: null, institution: null, source: null, rights: null },

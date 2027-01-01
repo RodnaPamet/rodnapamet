@@ -26,13 +26,17 @@ async function closeItems(tx: SystemTransaction, { consentId, at: now }: TakenBa
   for (const to of ['hidden', 'draft'] as const) await moveItems(tx, 'server', { which, to, now });
 }
 
-/** What a consent is about. News are about nothing in the archive, and a recording may not have arrived yet. */
+/**
+ * What nobody sees any more without this consent. News are about nothing in the archive, and without the one to their name
+ * only the name of a speaker goes: the recording stays.
+ */
 async function itemsOf(tx: SystemTransaction, consentId: string): Promise<Which | undefined> {
   const { purpose, thingId } = await tx.consent.findUniqueOrThrow({
     where: { id: consentId },
     select: { purpose: true, thingId: true },
   });
-  if (purpose !== 'lent') return thingId === null ? undefined : { id: thingId };
+  if (thingId !== null) return purpose === 'named' ? undefined : { id: thingId };
+  if (purpose !== 'lent') return undefined;
   await holdGiver(tx, consentId);
   return { giver: consentId };
 }

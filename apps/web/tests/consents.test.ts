@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import * as api from '@rodnapamet/contracts';
 import { answerProof } from '@rodnapamet/core/accounts/letters';
-import { recordConsents } from '@rodnapamet/core/consent';
 import { sendSlip } from '@rodnapamet/core/consent/slip-message';
 import { newestText } from '@rodnapamet/core/consent/texts';
-import { memoryPost, memorySms } from '@rodnapamet/core/testing';
+import { memoryPost, memorySms, recordConsents } from '@rodnapamet/core/testing';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { connect, useDatabase } from './connect.ts';

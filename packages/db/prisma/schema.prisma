@@ -847,6 +847,10 @@ enum ConsentPurpose {
   analytics
   /// Giving photographs and documents to a member who brings them.
   lent
+  /// Having their name and their place beside the recording in which they speak.
+  named
+  /// What the family agrees to for somebody in a recording who has died.
+  remembered
 
   @@map("consent_purpose")
 }
@@ -932,6 +936,7 @@ model Settlement {
   missing      MissingPlace[]       @relation("NearMissing")
   wasMissing   MissingPlace[]       @relation("BecameSettlement")
   items        ItemSettlement[]
+  speakers     Speaker[]
 
   @@index([municipality])
   @@index([mergedInto])
@@ -1130,15 +1135,20 @@ model ArchiveItem {
   showsLiving Boolean?        @map("shows_living")
   /// The consent of whoever has given it to the contributor for this. Nothing if it is the contributor's own.
   giver       String?         @db.Uuid
+  /// What kind of interview a recording is, and what kind of story.
+  interview   InterviewForm?
+  story       StoryKind?
   begunAt     DateTime        @map("begun_at") @db.Timestamptz(3)
   changedAt   DateTime        @map("changed_at") @db.Timestamptz(3)
   sentAt      DateTime?       @map("sent_at") @db.Timestamptz(3)
   publishedAt DateTime?       @map("published_at") @db.Timestamptz(3)
 
-  member      Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  member      Member             @relation(fields: [memberId], references: [id], onDelete: Cascade)
   settlements ItemSettlement[]
   mentions    PersonMention[]
+  speakers    Speaker[]
   files       ArchiveFile[]
+  chapters    RecordingChapter[]
 
   @@unique([id, memberId])
   @@index([memberId, changedAt])
@@ -1203,9 +1213,12 @@ model ArchiveFile {
   arrivedAt   DateTime?     @map("arrived_at") @db.Timestamptz(3)
   checkedAt   DateTime?     @map("checked_at") @db.Timestamptz(3)
 
-  item  ArchiveItem   @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
-  drawn ArchivePage[]
-  texts ArchiveText[]
+  item     ArchiveItem        @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+  drawn    ArchivePage[]
+  texts    ArchiveText[]
+  /// The speakers who can be heard agreeing in it.
+  heard    Speaker[]
+  chapters RecordingChapter[]
 
   @@unique([itemId, fingerprint])
   @@index([memberId])
@@ -1316,11 +1329,67 @@ model PersonMention {
   /// The person in a family tree. Nothing writes it before phase 8.
   person      String?        @db.Uuid
 
-  item ArchiveItem @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+  item    ArchiveItem @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+  speaker Speaker?
 
   @@index([itemId])
   @@index([memberId])
   @@map("person_mention")
+}
+
+/// Somebody who speaks in a recording: what only a recording needs to know, beside the mention with the same id.
+model Speaker {
+  id        String          @id @db.Uuid
+  itemId    String          @map("item_id") @db.Uuid
+  /// The contributor, as in the item.
+  memberId  String          @map("member_id") @db.Uuid
+  /// Who comes first.
+  position  Int             @db.SmallInt
+  /// When it was recorded.
+  age       Int?            @db.SmallInt
+  /// Who they are to the contributor.
+  relation  SpeakerRelation
+  /// Where they live or come from.
+  home      String?
+  /// How others see them as long as they may be alive and have not agreed to their name.
+  shownAs   SpeakerShownAs  @map("shown_as")
+  /// Their consent to the recording, and the one to their name. They stay here when the proofs go, like the giver.
+  consentId String?         @map("consent_id") @db.Uuid
+  namedId   String?         @map("named_id") @db.Uuid
+  /// Where in the recording they can be heard agreeing, in seconds.
+  heardIn   String?         @map("heard_in") @db.Uuid
+  heardFrom Int?            @map("heard_from")
+  heardTo   Int?            @map("heard_to")
+
+  mention PersonMention @relation(fields: [id], references: [id], onDelete: Cascade)
+  item    ArchiveItem   @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+  place   Settlement?   @relation(fields: [home], references: [id], onDelete: Restrict)
+  heard   ArchiveFile?  @relation(fields: [heardIn], references: [id], onDelete: SetNull)
+
+  @@index([itemId])
+  @@index([memberId])
+  @@index([home])
+  @@index([heardIn])
+  @@map("speaker")
+}
+
+/// Where something new begins in a recording: one of the thirteen questions, or something with a title.
+model RecordingChapter {
+  fileId   String  @map("file_id") @db.Uuid
+  second   Int
+  itemId   String  @map("item_id") @db.Uuid
+  /// The contributor, as in the item.
+  memberId String  @map("member_id") @db.Uuid
+  question Int?    @db.SmallInt
+  title    String?
+
+  file ArchiveFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  item ArchiveItem @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+
+  @@id([fileId, second])
+  @@index([itemId])
+  @@index([memberId])
+  @@map("recording_chapter")
 }
 
 enum ItemKind {
@@ -1398,6 +1467,55 @@ enum ItemRights {
   permission
 
   @@map("item_rights")
+}
+
+enum InterviewForm {
+  /// Thirteen questions about what matters in life.
+  values
+  story
+  /// Anything else that people tell.
+  talk
+
+  @@map("interview_form")
+}
+
+enum StoryKind {
+  tale
+  legend
+  /// How a village came to be, and what happened there.
+  village
+  custom
+  song
+  craft
+  life
+  other
+
+  @@map("story_kind")
+}
+
+/// Who a speaker is to the contributor.
+enum SpeakerRelation {
+  self
+  parent
+  grandparent
+  great_grandparent
+  spouse
+  sibling
+  /// Any other relative.
+  kin
+  neighbour
+  friend
+  other
+
+  @@map("speaker_relation")
+}
+
+enum SpeakerShownAs {
+  initials
+  /// Their age and their region.
+  age
+
+  @@map("speaker_shown_as")
 }
 
 enum MentionRole {

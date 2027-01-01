@@ -105,6 +105,12 @@ export {
   visitOf,
 } from './fields.ts';
 export {
+  agreeToRecording,
+  keepInterview,
+  type InterviewBody,
+  type RecordingConsent,
+} from './interviews.ts';
+export {
   beginItem,
   keepDraft,
   listOwnItems,

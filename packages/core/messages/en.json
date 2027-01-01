@@ -237,7 +237,14 @@
       "I am 14 or older, and I want RodnaPamet to write to this address when there is news about the site and the app. I can change my mind at any time."
     ],
     "recording": [
-      "I agree that RodnaPamet keeps this recording and publishes it in the archive of the settlement. I know that people may recognise my voice and my face. I can take my consent back at any time, and then the recording is hidden."
+      "I agree that RodnaPamet keeps this recording and publishes it in the archive of the settlement. I know that people may recognise my voice and my face. I can take my consent back at any time, and then the recording is hidden.",
+      "I agree that RodnaPamet keeps this recording and its text and publishes them in the archive of the settlement, but not before 14 days have passed. I know that people may recognise me by my voice and by what I tell, even if my name is not written there. I can take my consent back at any time, and then the recording is hidden."
+    ],
+    "named": [
+      "I agree that my name, my age and my settlement are shown beside this recording. I can take this consent back at any time. Then my name is hidden, and the recording stays."
+    ],
+    "remembered": [
+      "The person who speaks in this recording is no longer with us. I belong to their family, and I agree that RodnaPamet keeps the recording and its text and publishes them in the archive of the settlement together with their name, but not before 14 days have passed. I can take my consent back at any time, and then the recording is hidden."
     ],
     "photo": [
       "I agree that RodnaPamet keeps this photo of me and publishes it in the archive of the settlement. I can take my consent back at any time, and then the photo is hidden."
@@ -398,7 +405,9 @@
             "photo": "a photo",
             "news": "news by e-mail",
             "analytics": "statistics about the site",
-            "lent": "photos and documents that somebody else sends"
+            "lent": "photos and documents that somebody else sends",
+            "named": "a name beside a recording",
+            "remembered": "a recording of a relative who has died"
           },
           "language": {
             "bg": "Bulgarian",
@@ -560,6 +569,8 @@
           "rights": "Rights",
           "rights_note": "About the rights",
           "language": "Language",
+          "interview": "Kind of recording",
+          "story": "Kind of story",
           "shows_living": "Living people in it",
           "watched": "Our team always reviews it",
           "changed_at": "Last change",
@@ -600,6 +611,21 @@
             "expired": "the copyright has expired",
             "author_unknown": "the author is not known",
             "permission": "with the permission of the author"
+          },
+          "interview": {
+            "values": "questions about values",
+            "story": "story",
+            "talk": "conversation"
+          },
+          "story": {
+            "tale": "tale",
+            "legend": "legend",
+            "village": "history of a settlement",
+            "custom": "custom",
+            "song": "song",
+            "craft": "craft",
+            "life": "story of a life",
+            "other": "something else"
           }
         }
       },
@@ -669,6 +695,45 @@
             "unknown": "not known"
           }
         }
+      },
+      "speaker": {
+        "title": "People who speak in your recordings",
+        "columns": {
+          "position": "Place in the list",
+          "age": "Age",
+          "relation": "Who they are to you",
+          "home": "Number of the settlement",
+          "shown_as": "How others see them",
+          "heard_from": "They can be heard agreeing from second",
+          "heard_to": "To second"
+        },
+        "words": {
+          "relation": {
+            "self": "yourself",
+            "parent": "parent",
+            "grandparent": "grandparent",
+            "great_grandparent": "great-grandparent",
+            "spouse": "husband or wife",
+            "sibling": "brother or sister",
+            "kin": "another relative",
+            "neighbour": "neighbour",
+            "friend": "friend",
+            "other": "somebody else"
+          },
+          "shown_as": {
+            "initials": "with initials",
+            "age": "with age and region"
+          }
+        }
+      },
+      "recording_chapter": {
+        "title": "Chapters of your recordings",
+        "columns": {
+          "second": "Begins at second",
+          "question": "Number of the question",
+          "title": "Title"
+        },
+        "words": {}
       },
       "steward_application": {
         "title": "Applications to be the steward of a settlement",

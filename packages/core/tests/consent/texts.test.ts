@@ -14,10 +14,16 @@ const TEXTS = { bg: bg.consent, en: en.consent };
 const AS_ASKED = [
   'bg news 1 89d99f1175a10710',
   'bg recording 1 5ec243ca40926f13',
+  'bg recording 2 a6762cf3620ba627',
+  'bg named 1 7048cb873b23e078',
+  'bg remembered 1 0d398fde12c109f6',
   'bg photo 1 b52e4f8fd69c9f21',
   'bg lent 1 ab5aa05d7065cbda',
   'en news 1 5eecdb4ab69db26c',
   'en recording 1 a8a0fab5a206da91',
+  'en recording 2 84728680178215dc',
+  'en named 1 98943cc792c35a2b',
+  'en remembered 1 4ac70b0866f1ae71',
   'en photo 1 7ff731726fe0175e',
   'en lent 1 dd2f2995db2533ee',
 ];
@@ -55,6 +61,7 @@ describe('the texts to which people agree', () => {
   it('are found again by their number', () => {
     expect(textOf('recording', 'bg', 1)).toBe(bg.consent.recording[0]);
     expect(textOf('recording', 'bg', 0)).toBeUndefined();
-    expect(textOf('recording', 'bg', 2)).toBeUndefined();
+    expect(textOf('recording', 'bg', 2)).toBe(bg.consent.recording[1]);
+    expect(textOf('recording', 'bg', 3)).toBeUndefined();
   });
 });

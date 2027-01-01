@@ -6,12 +6,11 @@ import {
   agree,
   consentsOf,
   openSlip,
-  recordConsents,
   takeBackByCode,
   takeBackOwn,
-  type Heard,
 } from '../../src/consent/index.ts';
 import { sendSlip } from '../../src/consent/slip-message.ts';
+import { recordConsents, type Heard } from '../../src/testing/index.ts';
 import { accounts, count, HOUR, NUMBER, SITE } from '../accounts/tools.ts';
 
 const NEWS = { purpose: 'news', textVersion: 1, language: 'bg' } as const;
@@ -191,16 +190,6 @@ describe('somebody without an account', () => {
     ).rejects.toMatchObject({ code: 'conflict' });
     expect(await rows('consent_slip')).toBe(1);
     expect(await rows('consent')).toBe(1);
-  });
-
-  it('agrees only to words that we know', async () => {
-    const { ana, tools, says, rows } = await people();
-    const consents = [about('photo'), { ...about('recording'), textVersion: 2 }];
-    await expect(recordConsents(ana, says({ consents }), tools)).rejects.toMatchObject({
-      code: 'bad_request',
-      details: { fields: ['body.textVersion'] },
-    });
-    expect(await rows('consent_slip')).toBe(0);
   });
 
   it('takes back one of them with the code, however they type it', async () => {
