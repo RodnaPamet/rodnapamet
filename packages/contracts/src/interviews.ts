@@ -54,11 +54,15 @@ export const keepInterview = defineContract({
       )
       .max(MOST_SPEAKERS)
       .readonly(),
-    /** What nobody but you shall hear. In a recording that is not in this list nothing is muted. */
+    /**
+     * What nobody but you shall hear. In a recording that is not in this list nothing is muted. Without the list all
+     * stays as it is.
+     */
     muted: z
       .array(z.object({ file: z.uuid(), moments: mutedMoments() }))
       .max(FILES_OF.audio.most)
-      .readonly(),
+      .readonly()
+      .optional(),
   }),
   response: z.object({}),
 });

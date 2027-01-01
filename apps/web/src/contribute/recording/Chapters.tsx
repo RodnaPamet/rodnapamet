@@ -1,6 +1,5 @@
 'use client';
 
-import type { InterviewBody } from '@rodnapamet/contracts';
 import { CHAPTER_TITLE, MOST_CHAPTERS } from '@rodnapamet/domain';
 import { Alert, SelectField, TextButton, TextField } from '@rodnapamet/ui';
 import { Fragment, useState } from 'react';
@@ -16,6 +15,7 @@ import {
   type Part,
   placeIn,
   titleOf,
+  type WholeInterview,
 } from './interview.ts';
 
 type Words =
@@ -37,7 +37,7 @@ export function Chapters({
   onListen,
   onChapters,
   ...question
-}: Question<InterviewBody> & {
+}: Question<WholeInterview> & {
   readonly texts: ChaptersTexts;
   /** The words of the questions, the first one first. */
   readonly questions: readonly string[];
@@ -59,7 +59,7 @@ export function Chapters({
 
   const nameOf = (chapter: Chapter) => titleOf(chapter, questions);
 
-  function read(entries: FormData, isMore: boolean): Told<InterviewBody> {
+  function read(entries: FormData, isMore: boolean): Told<WholeInterview> {
     const title = textIn(entries, 'title');
     const asked = isMore && number !== '' ? Number(number) : null;
     if (!now || (title === null && !isMore)) return { chapters };
