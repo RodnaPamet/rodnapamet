@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import css from './Invitation.module.css';
+import css from './Slip.module.css';
 
 /** Where there is nothing yet: not a gap, but an invitation to be the first. */
 export function Invitation({

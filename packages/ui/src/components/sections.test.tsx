@@ -240,6 +240,18 @@ describe('Choices', () => {
     rerender(<Choices question="Кой да вижда?" name="who" options={options} several />);
     expect(screen.getAllByRole('checkbox')).toHaveLength(2);
   });
+
+  it('can be a question that nobody passes over', async () => {
+    render(
+      <form>
+        <Choices question="Кой да вижда?" name="who" options={options} required />
+      </form>,
+    );
+    const isReady = () => document.querySelector('form')?.checkValidity();
+    expect(isReady()).toBe(false);
+    await userEvent.click(screen.getByLabelText('Само роднини'));
+    expect(isReady()).toBe(true);
+  });
 });
 
 it('TextButton does something here, and sends a form only when it is told to', async () => {

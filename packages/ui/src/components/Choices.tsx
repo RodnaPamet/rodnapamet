@@ -1,10 +1,11 @@
-import css from './Choices.module.css';
+import css from './Form.module.css';
 
 /** A question with a few answers that can all be seen at once. */
 export function Choices({
   question,
   name,
   several = false,
+  required,
   options,
   chosen = [],
 }: {
@@ -12,6 +13,8 @@ export function Choices({
   readonly name: string;
   /** More than one answer may be given. */
   readonly several?: boolean;
+  /** Nobody goes on without an answer: one of the options, or all of them if there can be several. */
+  readonly required?: boolean;
   readonly options: readonly {
     readonly value: string;
     readonly text: string;
@@ -29,6 +32,7 @@ export function Choices({
             type={several ? 'checkbox' : 'radio'}
             name={name}
             value={value}
+            required={required}
             defaultChecked={chosen.includes(value)}
           />
           <span>
