@@ -1,6 +1,6 @@
 'use client';
 
-import type { DraftWish, InterviewBody, OwnItemPage } from '@rodnapamet/contracts';
+import type { DraftWish, OwnItemPage } from '@rodnapamet/contracts';
 import { MOST_SPEAKERS } from '@rodnapamet/domain';
 import { Alert, type Moment, Player, type PlayerControl, type PlayerWords } from '@rodnapamet/ui';
 import { type ComponentProps, type ReactNode, Suspense, useRef, useState } from 'react';
@@ -31,6 +31,7 @@ import {
   inTheirOrder,
   type OwnInterview,
   type Part,
+  type WholeInterview,
 } from './interview.ts';
 import { Muting, type MutingTexts } from './Muting.tsx';
 import { Speakers, type SpeakersTexts } from './Speakers.tsx';
@@ -136,7 +137,7 @@ export function RecordingQuestions({
   readonly onChanged: () => void;
 }) {
   const [draft, setDraft] = useState<DraftWish>(() => draftOf(item));
-  const [interview, setInterview] = useState<InterviewBody>(() => interviewOf(told, item.files));
+  const [interview, setInterview] = useState<WholeInterview>(() => interviewOf(told, item.files));
   const [places, setPlaces] = useState<ComponentProps<typeof Where>['places']>(item.places);
   const [homes, setHomes] = useState<ComponentProps<typeof Speakers>['homes']>(told.homes);
   const [givers, setGivers] = useState(item.givers);
@@ -180,7 +181,7 @@ export function RecordingQuestions({
     onBack: place === 0 ? undefined : go(place - 1),
   };
   const question: Question = { ...way, draft, keep: keeperOf(paths.keep, draft, setDraft) };
-  const asking: Question<InterviewBody> = {
+  const asking: Question<WholeInterview> = {
     ...{ ...way, draft: interview },
     keep: interviewKeeperOf(paths.interview, interview, setInterview),
   };

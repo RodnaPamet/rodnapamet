@@ -1,6 +1,7 @@
-import type { InterviewBody, OwnItemPage } from '@rodnapamet/contracts';
+import type { OwnItemPage } from '@rodnapamet/contracts';
 import { fireEvent, screen } from '@testing-library/react';
 import Page from '../app/[locale]/prinos/interviu/page.tsx';
+import type { WholeInterview } from '../src/contribute/recording/interview.ts';
 import { answer, answers, press } from './answers.ts';
 import { show } from './show.tsx';
 import { DRAFT, EMPTY, FILE, ID, next } from './telling.tsx';
@@ -69,7 +70,7 @@ export const told = () => {
     answers.mock.calls.findLast(
       ([to, sent]) => sent?.method === 'PUT' && (to as string).endsWith('/interview'),
     ) ?? [];
-  return JSON.parse(init?.body as string) as InterviewBody;
+  return JSON.parse(init?.body as string) as WholeInterview;
 };
 
 /** Pulls the line of the player. */
