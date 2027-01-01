@@ -8,7 +8,7 @@ import css from '../../accounts/Devices.module.css';
 import { filled } from '../../forms/filled.ts';
 import type { PlacingTexts } from '../placed.ts';
 import { Step, type Question, type Told } from './Step.tsx';
-import { textIn } from './text-in.ts';
+import { textIn, yearIn } from './text-in.ts';
 
 type Person = DraftWish['mentions'][number];
 
@@ -25,13 +25,6 @@ export type WhoTexts = Readonly<Record<Words | MoreWords, string>> & {
 };
 
 const FIELDS = ['name', 'bornIn', 'diedIn'];
-
-/** A year, null for nothing, or undefined for what is no year. */
-function yearIn(entries: FormData, name: string): number | null | undefined {
-  const text = textIn(entries, name);
-  if (text === null) return null;
-  return /^\d{4}$/u.test(text) ? Number(text) : undefined;
-}
 
 /** Adds whoever stands in the fields to those who are named already. */
 function withPerson(people: readonly Person[], entries: FormData): Told {

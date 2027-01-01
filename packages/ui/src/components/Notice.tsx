@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import css from './Notice.module.css';
+import css from './News.module.css';
 
 /** Appears at the bottom of the screen after something was done, often with a way to undo it. */
 export function Notice({

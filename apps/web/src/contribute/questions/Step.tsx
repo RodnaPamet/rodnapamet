@@ -7,11 +7,11 @@ import { filled } from '../../forms/filled.ts';
 import { useFirstMistake, useWorks } from '../../forms/hooks.ts';
 
 /** Changes of a draft, or the names of the fields in which something is wrong. */
-export type Told = Partial<DraftWish> | { readonly wrong: readonly string[] };
+export type Told<Draft = DraftWish> = Partial<Draft> | { readonly wrong: readonly string[] };
 
 /** Keeps changes of the draft. The answer names what the server did not take, or what went wrong. */
-export type Keep = (
-  changes: Partial<DraftWish>,
+export type Keep<Draft = DraftWish> = (
+  changes: Partial<Draft>,
 ) => Promise<'kept' | 'failed' | 'tooMany' | 'moved' | { readonly wrong: readonly string[] }>;
 
 export type StepTexts = Readonly<
@@ -19,9 +19,9 @@ export type StepTexts = Readonly<
 >;
 
 /** What each question gets from the page around it. */
-export interface Question {
-  readonly draft: DraftWish;
-  readonly keep: Keep;
+export interface Question<Draft = DraftWish> {
+  readonly draft: Draft;
+  readonly keep: Keep<Draft>;
   readonly number: number;
   readonly count: number;
   readonly common: StepTexts;
@@ -31,7 +31,7 @@ export interface Question {
 }
 
 /** One question: a title, a few fields, and the way on. The answer is kept before the next question comes. */
-export function Step({
+export function Step<Draft = DraftWish>({
   title,
   fields,
   wrongs,
@@ -40,20 +40,24 @@ export function Step({
   onKept,
   question: { keep, number, count, common, onNext, onBack },
   more,
+  below,
   children,
 }: {
   readonly title: string;
   /** In their order on the page, by the names that the server gives them. */
   readonly fields: readonly string[];
   readonly wrongs: Readonly<Record<string, string>>;
-  readonly read: (entries: FormData) => Told;
+  /** "isMore": with the second button. */
+  readonly read: (entries: FormData, isMore: boolean) => Told<Draft>;
   /** Hears what stands in the fields after each change. */
   readonly onChange?: (entries: FormData) => void;
   /** After it was kept. With "isMore" the same question is asked once more. */
   readonly onKept?: () => void;
-  readonly question: Question;
+  readonly question: Question<Draft>;
   /** A second button, which keeps the answer and stays with the question. */
   readonly more?: string;
+  /** What has been kept with the second button so far. */
+  readonly below?: ReactNode;
   readonly children: (wrong: Readonly<Record<string, string | undefined>>) => ReactNode;
 }) {
   const works = useWorks();
@@ -67,7 +71,7 @@ export function Step({
     event.preventDefault();
     if (state === 'saving') return;
     const isMore = event.nativeEvent.submitter?.getAttribute('value') === 'more';
-    const told = read(new FormData(event.currentTarget));
+    const told = read(new FormData(event.currentTarget), isMore);
     setState('saving');
     const kept = 'wrong' in told ? told : await keep(told);
     if (typeof kept === 'object') {
@@ -97,6 +101,7 @@ export function Step({
           {more}
         </RibbonButton>
       )}
+      {below}
       <RibbonButton type="submit" disabled={!works}>
         {state === 'saving' ? common.saving : common.next}
       </RibbonButton>

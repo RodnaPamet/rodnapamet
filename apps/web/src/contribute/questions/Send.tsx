@@ -36,6 +36,7 @@ export function Send({
   files,
   paths,
   texts,
+  nameOf,
   onSent,
   onStale,
 }: {
@@ -43,6 +44,8 @@ export function Send({
   readonly files: readonly File[];
   readonly paths: { readonly send: string; readonly removeFile: string };
   readonly texts: SendTexts;
+  /** What the first file is called, the second one, and so on, if they have names. */
+  readonly nameOf?: ((number: number) => string) | undefined;
   readonly onSent: () => void;
   readonly onStale: () => void;
 }) {
@@ -88,9 +91,10 @@ export function Send({
       </ul>
       <h3>{texts.files}</h3>
       <ul className={css['devices']}>
-        {files.map(({ id, state: now, fault }) => (
+        {files.map(({ id, state: now, fault }, place) => (
           <li key={id}>
             <div>
+              {nameOf && <b>{nameOf(place + 1)}</b>}
               <span>{fault ? `${texts.file[now]}: ${texts.faults[fault]}` : texts.file[now]}</span>
             </div>
             {(now === 'refused' || now === 'awaited') && (

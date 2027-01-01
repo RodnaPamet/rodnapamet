@@ -29,6 +29,7 @@ import {
   SHOWN_AS,
   STORY_KINDS,
   TITLE_LENGTH,
+  WAVE_POINTS,
   WORTHS,
 } from '@rodnapamet/domain';
 import { z } from 'zod';
@@ -135,6 +136,8 @@ const file = z.object({
   pages: z.int().optional(),
   /** How long it is, if it is a recording that we have already looked at. */
   seconds: z.int().optional(),
+  /** How loud it is from its beginning to its end, for a picture of it. */
+  wave: z.array(z.int().min(0).max(255)).max(WAVE_POINTS).optional(),
   /** What nobody but the contributor shall see in it. */
   hidden: hiddenPlaces,
 });

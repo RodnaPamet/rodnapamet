@@ -16,10 +16,13 @@ export const draftOf = ({ facts, giver, mentions, files }: OwnItemPage): DraftWi
   ),
 });
 
+/** Of these a form has one at a time. */
+const LISTS = ['mentions', 'chapters', 'speakers'];
+
 /** "mentions.0.bornIn" is the field "bornIn" of a form with one person in it, and "date.edtf" is "date". */
 const fieldOf = (name: string): string => {
-  const parts = name.split('.');
-  return (parts[0] === 'mentions' ? parts.at(-1) : parts[0]) ?? name;
+  const [first = name, ...others] = name.split('.');
+  return LISTS.includes(first) ? (others.at(-1) ?? first) : first;
 };
 
 /** Whether everybody has died who can be seen, because it is from so long ago. */
@@ -33,17 +36,24 @@ function withAge(draft: DraftWish, wasLongAgo: boolean): DraftWish {
   return wasLongAgo ? { ...draft, showsLiving: null } : draft;
 }
 
-/** Keeps a draft as a whole, with the changes. "onKept" hears what the server has now. */
+/** Sends a draft as a whole. "onKept" hears what the server has now. */
+export async function put<Draft extends object>(
+  path: string,
+  next: Draft,
+  onKept: (draft: Draft) => void,
+): ReturnType<Keep<Draft>> {
+  const answer = await ask('PUT', path, next);
+  if (answer.outcome === 'done') {
+    onKept(next);
+    return 'kept';
+  }
+  if (answer.outcome === 'wrong') return { wrong: answer.fields.map(fieldOf) };
+  if (answer.outcome === 'tooMany' || answer.outcome === 'failed') return answer.outcome;
+  return 'moved';
+}
+
+/** Keeps a draft with the changes. */
 export const keeperOf =
   (path: string, draft: DraftWish, onKept: (draft: DraftWish) => void): Keep =>
-  async (changes) => {
-    const next = withAge({ ...draft, ...changes }, isLongAgo(draft));
-    const answer = await ask('PUT', path, next);
-    if (answer.outcome === 'done') {
-      onKept(next);
-      return 'kept';
-    }
-    if (answer.outcome === 'wrong') return { wrong: answer.fields.map(fieldOf) };
-    if (answer.outcome === 'tooMany' || answer.outcome === 'failed') return answer.outcome;
-    return 'moved';
-  };
+  (changes) =>
+    put(path, withAge({ ...draft, ...changes }, isLongAgo(draft)), onKept);

@@ -1,4 +1,4 @@
-import css from './Loading.module.css';
+import css from './News.module.css';
 
 /** While something is on its way, a band of embroidery grows. */
 export function Loading({ label }: { readonly label: string }) {

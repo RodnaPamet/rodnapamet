@@ -42,6 +42,13 @@ export { LargeMap, type LargeMapWords } from './components/LargeMap.tsx';
 export type { MapContent } from './map/draw.ts';
 export type { MapPlace } from './map/style.ts';
 export { Names, type NameInList } from './components/Names.tsx';
+export {
+  Player,
+  type Moment,
+  type PlayerControl,
+  type PlayerPart,
+  type PlayerWords,
+} from './components/Player.tsx';
 export { PlaceMap } from './components/PlaceMap.tsx';
 export { RegionMap, type RegionLink } from './components/RegionMap.tsx';
 export { SearchField, type FoundOption } from './components/SearchField.tsx';

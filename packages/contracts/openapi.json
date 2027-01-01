@@ -1097,6 +1097,15 @@
                                     "minimum": -9007199254740991,
                                     "maximum": 9007199254740991
                                   },
+                                  "wave": {
+                                    "maxItems": 400,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 255
+                                    }
+                                  },
                                   "hidden": {
                                     "readOnly": true,
                                     "maxItems": 150,
@@ -1465,6 +1474,15 @@
                             "type": "integer",
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
+                          },
+                          "wave": {
+                            "maxItems": 400,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 255
+                            }
                           },
                           "hidden": {
                             "readOnly": true,
