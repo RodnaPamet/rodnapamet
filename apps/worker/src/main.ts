@@ -27,7 +27,10 @@ process.exitCode = await run(process.argv.slice(2), {
     files: s3Files(settings.files),
     quarantine: settings.uploads && s3Quarantine(settings.uploads),
     scanner: settings.scanner && clamdScanner(settings.scanner),
-    converters: localConverters({ isLocked: isServer(process.env) }),
+    converters: localConverters({
+      isLocked: isServer(process.env),
+      speech: settings.speech,
+    }),
     post,
     sms: smsByLetter(post, settings.smsMailbox),
     clock: systemClock,

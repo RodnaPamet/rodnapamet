@@ -96,6 +96,7 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'check-file': async (db) => example((await arrivedFile(db)).id),
   'hide-places': async (db) => example(await hiddenPlace(db)),
   'read-file': async (db) => example(await askedFile(db)),
+  'hear-file': async (db) => example(await recordingToHear(db)),
   'settle-item': async (db) => example(await sentItem(db)),
   'remove-file': () => Promise.resolve(example()),
   'ask-to-confirm-data-request': async (db) => example(await dataRequest(db)),
@@ -206,6 +207,17 @@ async function askedFile(database: TestDatabase) {
   await database.admin.query(
     `UPDATE archive_file SET state = 'ready', checked_at = now(), width = 400, height = 300,
      reading = 'asked' WHERE id = $1`,
+    [id],
+  );
+  return id;
+}
+
+/** A recording that nobody wants to write down by hand. */
+async function recordingToHear(database: TestDatabase) {
+  const { id } = await arrivedFile(database);
+  await database.admin.query(
+    `UPDATE archive_file SET state = 'ready', checked_at = now(), seconds = 60, wave = '\\x01',
+     heard_until = 0 WHERE id = $1`,
     [id],
   );
   return id;

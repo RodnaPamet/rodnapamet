@@ -11,30 +11,40 @@ import {
   numbersOf,
   waveOf,
   type Extent,
+  type Heard,
   type MutedMoment,
 } from '@rodnapamet/domain';
 import { inFolder } from '../folder.ts';
 import type { Converted, Converters, Faulty } from './index.ts';
 import { leaksOf } from './lock.ts';
 import { runner, type End, type Run, type Task } from './run.ts';
-import { READABLE, SAMPLES } from './samples.ts';
+import { AUDIBLE, READABLE, SAMPLES } from './samples.ts';
 
 type Asked = Parameters<Converters['convert']>[0];
 type Whole = Parameters<Converters['pagesOf']>[0];
+type Part = Parameters<Converters['hear']>[0];
 
 /** What all of our programs can do, before anybody tries them out. */
 interface Ours extends Pick<Converters, 'convert' | 'pagesOf'> {
   readonly read: (asked: Whole) => Promise<Said>;
 }
 
+type Hear = (asked: Part) => Promise<Said>;
+
 /**
  * The programs on this computer: "sharp" for pictures, "heif-convert" for those of iPhones, those of "poppler" for
- * the pages of a PDF, "ffmpeg" for sound, and "tesseract" for what is written on a page.
+ * the pages of a PDF, "ffmpeg" for sound, and "tesseract" for what is written on a page. "speech": the folder with the
+ * program that writes down what is said. docs/settings.md says what has to be in it.
  */
-export const localConverters = (how: { readonly isLocked: boolean }): Converters =>
-  convertersWith(runner(how));
+export const localConverters = ({
+  isLocked,
+  speech,
+}: {
+  readonly isLocked: boolean;
+  readonly speech?: string | undefined;
+}): Converters => convertersWith(runner({ isLocked }), speech);
 
-export function convertersWith(run: Run): Converters {
+export function convertersWith(run: Run, speech?: string): Converters {
   const convert = (asked: Asked): Promise<Converted> => {
     const kind = fileKindOf(asked.type);
     if (kind === 'picture') return draw(asked, run);
@@ -42,7 +52,9 @@ export function convertersWith(run: Run): Converters {
     return drawPage(asked, run);
   };
   const pagesOf: Converters['pagesOf'] = (asked) => count(asked, run);
-  const ours = { convert, pagesOf, read: (asked: Whole) => readPage(asked, run) };
+  const ours: Ours = { convert, pagesOf, read: (asked) => readPage(asked, run) };
+  const hear: Hear | undefined =
+    speech === undefined ? undefined : (asked) => hearPart(asked, speech, run);
   return {
     convert: async (asked) => {
       const made = await convert(asked);
@@ -62,38 +74,57 @@ export function convertersWith(run: Run): Converters {
       await tryOut(ours, asked);
       return '';
     },
+    hear: async (asked) => {
+      if (!hear) throw new Error('No program that writes down recordings has been set up.');
+      const { end, said } = await hear(asked);
+      if (end === 'done') return heardFrom(said, asked.part.from);
+      await tryHearing(hear, asked);
+      return [];
+    },
+    hears: hear !== undefined,
     leaks: async (signal) => {
-      await inFolder((folder) => tryOut(ours, { folder, signal }));
+      await inFolder(async (folder) => {
+        await tryOut(ours, { folder, signal });
+        if (hear) await tryHearing(hear, { folder, signal });
+      });
       return leaksOf(run, signal);
     },
   };
 }
 
+type Place = Pick<Asked, 'folder' | 'signal'>;
+
+async function withSample<Found>(
+  bytes: Uint8Array,
+  { folder, signal }: Place,
+  work: (task: Whole) => Promise<Found>,
+): Promise<Found> {
+  const place = await mkdtemp(path.join(folder, 'sample-'));
+  const file = path.join(place, 'sample');
+  await writeFile(file, bytes);
+  const found = await work({ path: file, folder: place, signal });
+  await rm(place, { recursive: true });
+  return found;
+}
+
 /** Converts a picture, a page and a recording of ours, and reads two words. It fails if any of that does not work. */
-async function tryOut(
-  { convert, pagesOf, read }: Ours,
-  { folder, signal }: Pick<Asked, 'folder' | 'signal'>,
-): Promise<void> {
-  const withSample = async <Found>(
-    bytes: Uint8Array,
-    work: (task: Whole) => Promise<Found>,
-  ): Promise<Found> => {
-    const place = await mkdtemp(path.join(folder, 'sample-'));
-    const file = path.join(place, 'sample');
-    await writeFile(file, bytes);
-    const found = await work({ path: file, folder: place, signal });
-    await rm(place, { recursive: true });
-    return found;
-  };
+async function tryOut({ convert, pagesOf, read }: Ours, where: Place): Promise<void> {
   for (const { type, bytes } of SAMPLES) {
-    const made = await withSample(bytes, async (task) => {
+    const made = await withSample(bytes, where, async (task) => {
       const counted = fileKindOf(type) === 'pdf' ? await pagesOf(task) : undefined;
       return counted && 'fault' in counted ? counted : convert({ ...task, type });
     });
     if ('fault' in made) throw new Error(`Our own ${type} cannot be converted: ${made.fault}.`);
   }
-  const { said } = await withSample(READABLE.bytes, read);
+  const { said } = await withSample(READABLE.bytes, where, read);
   if (said.trim() !== READABLE.says) throw new Error('Our own two words cannot be read.');
+}
+
+/** Listens to somebody who says four words. It needs much memory, so a broken picture is no reason for it. */
+async function tryHearing(hear: Hear, where: Place): Promise<void> {
+  const part = { from: 0, to: AUDIBLE.seconds };
+  const { said } = await withSample(AUDIBLE.bytes, where, (task) => hear({ ...task, part }));
+  if (heardFrom(said, 0).length === 0) throw new Error('Nobody hears our own voice.');
 }
 
 const FAULTS: Readonly<Record<Exclude<End, 'done'>, 'broken' | 'too_large'>> = {
@@ -165,6 +196,48 @@ const readPage = ({ path: file, folder, signal }: Whole, run: Run): Promise<Said
   return listen(run, task, MOST_READ);
 };
 
+/** A slow server needs half of the time that a part lasts. */
+const HEARING_SECONDS = 15 * 60;
+
+/** Writes down what is said, one line for everything that is said without a pause. */
+async function hearPart(
+  { path: file, folder, signal, part: { from, to } }: Part,
+  speech: string,
+  run: Run,
+): Promise<Said> {
+  const part = path.join(folder, 'part.wav');
+  const task = { folder, signal, seconds: HEARING_SECONDS };
+  const end = await run({
+    ...{ ...task, program: 'ffmpeg', file },
+    args: [
+      ...[...QUIET, ...ONLY_SOUND, '-ss', String(from), '-t', String(to - from), '-i', file],
+      // What the program takes: one voice, 16,000 samples a second.
+      ...['-map', '0:a:0', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', '-y', part],
+    ],
+  });
+  if (end !== 'done') return { end, said: '' };
+  const model = (name: string) => path.join(speech, name);
+  const args = [
+    `--silero-vad-model=${model('silero_vad.onnx')}`,
+    // Nobody waits for the end of a story that has no pause. It is cut after so many seconds.
+    '--silero-vad-max-speech-duration=25',
+    '--model-type=nemo_transducer',
+    ...['encoder', 'decoder', 'joiner'].map((name) => `--${name}=${model(`${name}.int8.onnx`)}`),
+    `--tokens=${model('tokens.txt')}`,
+    '--num-threads=2',
+    part,
+  ];
+  const program = model('bin/sherpa-onnx-vad-with-offline-asr');
+  return listen(run, { ...task, program, args, file: part }, MOST_READ);
+}
+
+/** Lines such as "1.030 -- 11.820: Родих се в Жеравна.", with the seconds of the part. */
+const heardFrom = (said: string, from: number): readonly Heard[] =>
+  Array.from(said.matchAll(/^(\d+(?:\.\d+)?) -- (\d+(?:\.\d+)?): (.*)$/gmu), (found) => {
+    const [begins = 0, ends = 0] = found.slice(1, 3).map((second) => from + Number(second));
+    return { begins, ends, text: found[3] ?? '' };
+  });
+
 const LOCK = Buffer.from('/Encrypt');
 
 /** Whether a PDF says that it is encrypted. It has to say so where everybody can read it. */
@@ -205,6 +278,10 @@ function extentFrom(said: string): Extent | undefined {
 const WAVE_RATE = 8000;
 const WAVE_STEP = WAVE_RATE / 50;
 
+const QUIET = ['-hide_banner', '-loglevel', 'error', '-nostdin'];
+/** Without the list a file could be a table of contents that leads to other files. */
+const ONLY_SOUND = ['-format_whitelist', 'aac,amr,flac,matroska,webm,mov,mp4,mp3,ogg,wav'];
+
 /** A slow server needs a minute for an hour. */
 const SOUND_SECONDS = 30 * 60;
 
@@ -230,12 +307,9 @@ async function play(
   { path: file, folder, signal, muted = [] }: Asked,
   run: Run,
 ): Promise<Converted> {
-  const quiet = ['-hide_banner', '-loglevel', 'error', '-nostdin'];
-  // Without the list a file could be a table of contents that leads to other files.
-  const only = ['-format_whitelist', 'aac,amr,flac,matroska,webm,mov,mp4,mp3,ogg,wav'];
   const probe = [
-    ...quiet.slice(0, 3),
-    ...only,
+    ...QUIET.slice(0, 3),
+    ...ONLY_SOUND,
     '-show_entries',
     'stream=codec_type:stream_disposition=attached_pic',
   ];
@@ -264,7 +338,7 @@ async function play(
   const end = await run({
     ...{ program: 'ffmpeg', file, folder, signal, seconds: SOUND_SECONDS, onOutput: ears },
     args: [
-      ...[...quiet, ...only, '-t', String(LONGEST_RECORDING + 3600), '-i', file],
+      ...[...QUIET, ...ONLY_SOUND, '-t', String(LONGEST_RECORDING + 3600), '-i', file],
       ...[...first, '-map_metadata', '-1', '-map_chapters', '-1', '-ac', '2', '-c:a', 'aac'],
       ...['-b:a', '96k', '-movflags', '+faststart', '-fflags', '+bitexact', sound],
       ...[...first, '-ac', '1', '-ar', String(WAVE_RATE), '-f', 's16le', 'pipe:1'],

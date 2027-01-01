@@ -33,8 +33,8 @@ export const playPart = defineContract({
 });
 
 /**
- * A program has read it, or the contributor of a recording has written it down, and people have put right what they
- * have found. A page of a recording is ten minutes of it, and its lines can begin with when they are said.
+ * A program has read it or has listened to it, or the contributor of a recording has written it down, and people have
+ * put right what they have found. A page of a recording is ten minutes of it, and its lines can begin with when they are said.
  */
 export const readPage = defineContract({
   method: 'GET',
@@ -47,6 +47,8 @@ export const readPage = defineContract({
     text: z.string().max(MOST_READ).nullable(),
     /** Whether a program is still going to read it. */
     isAwaited: z.boolean(),
+    /** Whether a program has written it. People may have put something right in it since. */
+    isByProgram: z.boolean(),
     /** Whether somebody has compared all of it with the picture or the recording. If not, it can have mistakes. */
     isChecked: z.boolean(),
   }),

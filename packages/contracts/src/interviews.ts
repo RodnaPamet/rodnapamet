@@ -3,6 +3,7 @@ import {
   DECLARED,
   FILES_OF,
   INTERVIEW_FORMS,
+  LONGEST_RECORDING,
   MENTIONED_NAME,
   MOST_SPEAKERS,
   MOST_SPOKEN,
@@ -96,10 +97,35 @@ const ofFile = { params: z.object({ id: z.uuid(), file: z.uuid() }) };
 export const openTranscript = defineContract({
   method: 'GET',
   path: '/api/v1/archive/items/{id}/files/{file}/transcript',
-  summary: 'What its contributor has written down of a recording',
+  summary: 'What its contributor, or a program for them, has written down of a recording',
   ...ofFile,
-  /** Null if they have written nothing. */
-  response: z.object({ text: transcript().nullable() }),
+  response: z.object({
+    /** Null if nothing is written down. */
+    text: transcript().nullable(),
+    /** As far as a program has listened. Before the end of the file it goes on. Null if nobody has asked for one. */
+    heardUntil: z.int().min(0).max(LONGEST_RECORDING).nullable(),
+  }),
+});
+
+/**
+ * It is a program on our own computers, so what is said goes nowhere else. Its text appears in `openTranscript` about ten
+ * minutes at a time.
+ */
+export const askToHear = defineContract({
+  method: 'POST',
+  path: '/api/v1/archive/items/{id}/files/{file}/transcript/program',
+  summary: 'Lets a program write down a recording of which nothing is written down yet',
+  ...ofFile,
+  response: z.object({}),
+  status: 202,
+});
+
+export const stopHearing = defineContract({
+  method: 'DELETE',
+  path: '/api/v1/archive/items/{id}/files/{file}/transcript/program',
+  summary: 'Tells that program to stop. What it has written down so far stays',
+  ...ofFile,
+  response: z.object({}),
 });
 
 /**

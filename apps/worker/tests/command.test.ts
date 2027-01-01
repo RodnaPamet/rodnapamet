@@ -187,6 +187,21 @@ describe('the converters', () => {
     expect(code).toBe(0);
   });
 
+  it('say whether one of them writes down recordings', async () => {
+    const tools = testTools();
+    const ask = async (hears: boolean) => {
+      const converters = { ...tools.converters, hears };
+      const { text } = await commandWith(
+        { ...tools, converters },
+        await testDatabase(),
+        'converters',
+      );
+      return text;
+    };
+    expect(await ask(true)).toContain('has understood our voice');
+    expect(await ask(false)).toContain('None of them writes down recordings');
+  });
+
   it('are not if a hostile file could do something', async () => {
     const { code, text } = await ask(['reach the network']);
     expect(text).toContain('A hostile file could reach the network.');
@@ -320,6 +335,7 @@ describe('the program', { timeout: 20_000 }, () => {
     'APPLE_SIGN_IN',
     'UPLOADS',
     'SCANNER_URL',
+    'SPEECH_PROGRAM',
   ];
 
   it.each(Object.keys(onServer).filter((name) => !mayBeMissing.includes(name)))(

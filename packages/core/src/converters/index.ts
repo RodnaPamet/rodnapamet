@@ -2,9 +2,11 @@ import type {
   Extent,
   FileFault,
   FileType,
+  Heard,
   HiddenPlace,
   KeptName,
   MutedMoment,
+  PartToHear,
 } from '@rodnapamet/domain';
 
 /** A copy that has been made and waits in a folder of the worker for its place in the storage. */
@@ -56,6 +58,13 @@ export interface Converters {
    * says nothing.
    */
   readonly read: (task: Task) => Promise<string>;
+  /** Whether there is a program for {@link Converters.hear}. */
+  readonly hears: boolean;
+  /**
+   * Writes down what is said in Bulgarian in a part of a recording of ours, with its times in the whole recording. A
+   * part that it does not get done with says nothing. It fails if no program for that has been set up.
+   */
+  readonly hear: (task: Task & { readonly part: PartToHear }) => Promise<readonly Heard[]>;
   /**
    * Tries our programs, and fails if they do not work. The answer is what a hostile file could do that takes one of
    * them over. On a server that has to be nothing.

@@ -49,7 +49,7 @@ async function world() {
   const tools = { ...all.tools, ...given, signal };
   const at: FileOfItem = { item, file };
   const write = (text: string, of = at, member = ana) => keepTranscript(member, of, text, tools);
-  const written = (of = at, member = ana) => openTranscript(member, of, tools);
+  const written = async (of = at, member = ana) => (await openTranscript(member, of, tools)).text;
   const tell = (muted: typeof NEIGHBOUR = []) =>
     all.tell({ speakers: [ME], muted: muted.length > 0 ? [{ file, moments: muted }] : [] });
   const send = async () => {
@@ -173,7 +173,12 @@ describe('a published recording of which something is written down', () => {
     await publish();
 
     for (const [place, text] of PAGES.entries())
-      expect(await read(place + 1)).toEqual({ text, isAwaited: false, isChecked: false });
+      expect(await read(place + 1)).toEqual({
+        text,
+        isAwaited: false,
+        isByProgram: false,
+        isChecked: false,
+      });
     await expect(read(4)).rejects.toMatchObject({ code: 'not_found' });
     expect(await hear()).toMatchObject({ isWritten: true });
   });
@@ -216,7 +221,12 @@ describe('a published recording of which something is written down', () => {
     await publish();
 
     expect(await hear()).toMatchObject({ isWritten: false });
-    expect(await read(2)).toEqual({ text: '', isAwaited: false, isChecked: false });
+    expect(await read(2)).toEqual({
+      text: '',
+      isAwaited: false,
+      isByProgram: false,
+      isChecked: false,
+    });
     expect(await find('хлябът')).toMatchObject({ count: 0, isAwaited: false });
   });
 

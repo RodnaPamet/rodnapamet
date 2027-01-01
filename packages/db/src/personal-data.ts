@@ -497,6 +497,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
           'From when to when others hear nothing in a recording. It tells nothing of the member.',
         silenced: 'Of which of these moments our copy is silent already.',
         reading: 'Whether a program has read what is written in it.',
+        heard_until: 'How far a program has got that writes down what is said in it.',
       },
       withheldFromHeirs: false,
     },

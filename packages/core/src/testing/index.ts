@@ -143,6 +143,7 @@ export const SERVER_SETTINGS = {
   UPLOADS: `https://files.invalid eu-central quarantine AK-7732 ${PASSWORD}`,
   DOWNLOADS: `https://files.invalid eu-central files AK-7733 ${PASSWORD}`,
   SCANNER_URL: 'tcp://scanner.invalid:3310',
+  SPEECH_PROGRAM: '/usr/local/lib/speech',
   SMTP_URL: `smtps://site%40mail.invalid:${PASSWORD}%2F@mail.invalid:4650`,
   MAIL_FROM: 'RodnaPamet <letters@site.invalid>',
   TEAM_MAILBOX: 'team@site.invalid',

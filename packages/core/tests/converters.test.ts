@@ -1,13 +1,14 @@
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { crc32 } from 'node:zlib';
 import { LONGEST_RECORDING, MOST_PAGES, type FileType, type HiddenPlace } from '@rodnapamet/domain';
 import sharp from 'sharp';
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { filterFor, isProcessor, type Processor } from '../src/converters/filter.ts';
+import type { Converters } from '../src/converters/index.ts';
 import { convertersWith, localConverters } from '../src/converters/local.ts';
 import { flagPage, pdfOf, type PdfPage } from '../src/converters/pdf.ts';
 import { commandOf, runner, type End, type Run } from '../src/converters/run.ts';
@@ -442,6 +443,77 @@ describe('a page', () => {
       return Promise.resolve('done');
     };
     expect(await read(READABLE.bytes, convertersWith(endless))).toBe('');
+  });
+});
+
+describe('what is said', () => {
+  const real = runner({ isLocked: false });
+  /** Listens to nothing, and says this instead. */
+  const listener = (said: string, end: End = 'done') => {
+    const heard: { readonly program: string; readonly args: readonly string[]; size: number }[] =
+      [];
+    const run: Run = async (task) => {
+      if (!task.program.startsWith('/speech/')) return real(task);
+      heard.push({ program: task.program, args: task.args, size: (await stat(task.file)).size });
+      task.onOutput?.(Buffer.from(said));
+      return end;
+    };
+    return { heard, run, converters: convertersWith(run, '/speech') };
+  };
+  const hear = async (tools: Converters, part = { from: 600, to: 602 }) => {
+    const folder = await newFolder();
+    const file = path.join(folder, 'sound');
+    await promisify(execFile)('ffmpeg', [
+      ...['-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=8000:cl=mono', '-t', '605', '-b:a', '8k'],
+      ...['-f', 'mp4', file],
+    ]);
+    return tools.hear({ path: file, folder, signal, part });
+  };
+
+  it('is written down with its time in the whole recording', async () => {
+    const { converters: tools, heard } = listener(
+      'loading …\n0.300 -- 1.250: Родих се в Жеравна.\n1.4 -- 2: Там беше: хубаво -- много.\nRTF: 0.1\n',
+    );
+    await expect(hear(tools)).resolves.toEqual([
+      { begins: 600.3, ends: 601.25, text: 'Родих се в Жеравна.' },
+      { begins: 601.4, ends: 602, text: 'Там беше: хубаво -- много.' },
+    ]);
+    const [{ program, args, size } = { program: '', args: [], size: 0 }] = heard;
+    expect(program).toBe('/speech/bin/sherpa-onnx-vad-with-offline-asr');
+    expect(args).toContain('--encoder=/speech/encoder.int8.onnx');
+    // Two seconds with 16,000 samples of two bytes each, and a few words about them.
+    expect(size).toBeGreaterThan(63_000);
+    expect(size).toBeLessThan(65_000);
+  });
+
+  it('is nothing in a part that the program does not get done with, as long as it hears our voice', async () => {
+    const heard = vi.fn<Run>(({ args, onOutput }) => {
+      if (args.at(-1)?.includes('sample-') !== true) return Promise.resolve('stopped');
+      onOutput?.(Buffer.from('0.1 -- 2.5: Здравейте.'));
+      return Promise.resolve('done');
+    });
+    const run: Run = (task) => (task.program.startsWith('/speech/') ? heard(task) : real(task));
+    await expect(hear(convertersWith(run, '/speech'))).resolves.toEqual([]);
+    expect(heard).toHaveBeenCalledTimes(2);
+  });
+
+  it('is never nothing because of a program that does not work', async () => {
+    await expect(hear(listener('', 'failed').converters)).rejects.toThrow('hears our own voice');
+    await expect(hear(converters)).rejects.toThrow('has been set up');
+    const withoutSound: Run = (task) =>
+      task.program === 'ffmpeg' ? Promise.resolve('failed') : real(task);
+    await expect(hear(convertersWith(withoutSound, '/speech'))).rejects.toThrow('our own voice');
+  });
+
+  it('is tried together with the others, but not because of a broken picture', async () => {
+    const { converters: tools, heard } = listener('0 -- 2: Здравейте.');
+    await expect(convert(Buffer.of(1), 'image/png', tools)).resolves.toMatchObject({
+      fault: 'broken',
+    });
+    expect(heard).toHaveLength(0);
+    await tools.leaks(signal);
+    expect(heard).toHaveLength(1);
+    await expect(listener('').converters.leaks(signal)).rejects.toThrow('hears our own voice');
   });
 });
 

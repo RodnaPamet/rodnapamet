@@ -265,6 +265,25 @@ describe('a server', () => {
     }
   });
 
+  it('knows whether there is a program that writes down recordings', () => {
+    const { SPEECH_PROGRAM, ...others } = ALL;
+    expect(workerSettings(ALL).speech).toBe(SPEECH_PROGRAM);
+    expect(siteSettings(ALL).isHeard).toBe(true);
+    expect(workerSettings(others).speech).toBeUndefined();
+    expect(siteSettings(others).isHeard).toBe(false);
+    for (const bad of ['', '/', 'speech', '/usr/speech/', '/usr/my speech']) {
+      expect(
+        problemsOf(() => workerSettings({ ...ALL, SPEECH_PROGRAM: bad })),
+        bad,
+      ).toEqual(['SPEECH_PROGRAM is not the whole path of a folder.']);
+    }
+    // On a server the program is locked in, and would not find its own folder.
+    const elsewhere = { ...ALL, SPEECH_PROGRAM: '/home/speech' };
+    expect(problemsOf(() => siteSettings(elsewhere))).toEqual([
+      'SPEECH_PROGRAM is not below /usr.',
+    ]);
+  });
+
   it('says what is wrong without repeating a value', () => {
     const environment = { ...ALL, RATE_LIMIT_SECRET: PASSWORD };
 

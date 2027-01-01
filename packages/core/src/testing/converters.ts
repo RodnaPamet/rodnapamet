@@ -6,7 +6,7 @@ import type { Converters } from '../converters/index.ts';
 /**
  * Takes every picture for one of 900 by 600 points and every recording for a silent minute, whatever is in it. A PDF
  * has as many pages as it says itself, such as "%PDF-1.7 with 3 pages", or one. What is written on a page is what is in
- * the file.
+ * the file, and so is what somebody says: "0 Добър ден. 5 Аз съм Мария." Every sentence lasts for a second.
  */
 export const testConverters: Converters = {
   convert: async ({ type, folder, signal, hidden = [], muted = [], page }) => {
@@ -33,6 +33,15 @@ export const testConverters: Converters = {
   read: async ({ path: file, signal }) => {
     signal.throwIfAborted();
     return readFile(file, 'utf8');
+  },
+  hears: true,
+  hear: async ({ path: file, signal, part: { from, to } }) => {
+    signal.throwIfAborted();
+    const said = (await readFile(file, 'utf8')).matchAll(/(\d+) ([^\d]+)/gu);
+    return Array.from(said, ([, second, text = '']) => {
+      const begins = Number(second);
+      return { begins, ends: begins + 1, text: text.trim() };
+    }).filter(({ begins }) => begins >= from && begins < to);
   },
   leaks: () => Promise.resolve([]),
 };

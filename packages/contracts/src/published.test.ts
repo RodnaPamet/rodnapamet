@@ -21,13 +21,16 @@ it('asks for a part of a recording by its number too', () => {
     expect(playPart.params.safeParse({ id, number }).success, number).toBe(false);
 });
 
-it('says whether somebody still has to read a page, and whether anybody has checked it', () => {
+it('says whether somebody still has to read a page, who has, and whether anybody has checked it', () => {
   const answers = (answer: object) =>
-    readPage.response.safeParse({ text: '', isAwaited: false, isChecked: false, ...answer })
-      .success;
+    readPage.response.safeParse({
+      ...{ text: '', isAwaited: false, isByProgram: false, isChecked: false },
+      ...answer,
+    }).success;
   expect(answers({ text: null, isAwaited: true })).toBe(true);
   expect(answers({ isChecked: true })).toBe(true);
   expect(answers({ isChecked: undefined })).toBe(false);
+  expect(answers({ isByProgram: undefined })).toBe(false);
   expect(answers({ text: 'a'.repeat(100_001) })).toBe(false);
 });
 

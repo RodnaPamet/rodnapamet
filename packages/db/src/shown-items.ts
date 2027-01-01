@@ -116,7 +116,10 @@ export interface FileToRead {
   readonly height: number | null;
   /** How long a recording is. */
   readonly seconds: number | null;
-  /** Whether a program still reads what is written on it. Nothing if nobody has asked for that. */
+  /**
+   * Whether a program still reads what is written on it, or has done so. A recording is "done" if a program has written
+   * down its words. Nothing if nobody has asked for that.
+   */
   readonly reading: 'asked' | 'done' | null;
 }
 

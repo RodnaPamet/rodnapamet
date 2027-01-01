@@ -202,6 +202,11 @@ describe('what is said in it', () => {
     expect(await read((tx) => countPages(tx, item))).toBe(5);
     for (const [page, file] of [[0], [1, first], [3, first], [4, second], [5, third], [6]] as const)
       expect((await read((tx) => fileWithPage(tx, item, page)))?.file, `${page}`).toBe(file);
+    // Whether a person has written it down, or a program.
+    await run('UPDATE archive_file SET heard_until = 600 WHERE id = $1', third);
+    expect(await read((tx) => filesToRead(tx, item, 9))).toEqual(
+      files.map((file) => (file.file === third ? { ...file, reading: 'done' } : file)),
+    );
     // As many as pagesOfSound() says.
     for (const seconds of [1, 599, 600, 601, 1200, 43_200]) {
       await lasts(first, seconds);
