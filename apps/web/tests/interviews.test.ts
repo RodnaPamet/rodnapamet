@@ -23,7 +23,7 @@ async function recorded(): Promise<string> {
   await theDatabase().admin.query(
     `INSERT INTO archive_file (id, item_id, member_id, position, type, size, state, seconds, wave,
        fingerprint, begun_at, arrived_at, checked_at, touched_at)
-     SELECT $1, id, member_id, 1, 'audio/mpeg', 9000000, 'ready', 600, '{0,40,99}', sha256('10 minutes'),
+     SELECT $1, id, member_id, 1, 'audio/mpeg', 9000000, 'ready', 600, '\\x0028ff', sha256('10 minutes'),
        now(), now(), now(), now()
      FROM archive_item WHERE id = $2`,
     [id, params.id],
@@ -57,7 +57,7 @@ it('is told with its chapters and its speakers, and read again', async () => {
       },
     ],
   });
-  expect(files).toMatchObject([{ id: file, seconds: 600 }]);
+  expect(files).toMatchObject([{ id: file, seconds: 600, wave: [0, 40, 255] }]);
   expect(mentions).toEqual([]);
   const wrong = { ...granny(), diedIn: 1999 };
   await expect(
