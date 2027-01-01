@@ -140,6 +140,16 @@ describe('while a code is on its way', () => {
 });
 
 describe('a code', () => {
+  it('leads back to the page that asked for it', async () => {
+    await callFor();
+    sessionStorage.setItem('came-from', '/prinos#12');
+    answer(201);
+    say(code(), '012345');
+    await waitFor(() => {
+      expect(assign).toHaveBeenCalledWith('/prinos#12');
+    });
+  });
+
   it('signs in and opens the profile, and the menu knows it', async () => {
     await callFor();
     answer(201);

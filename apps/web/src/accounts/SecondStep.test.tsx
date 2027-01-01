@@ -99,6 +99,16 @@ describe.each([
     expect(screen.getByRole('status').textContent).toMatch(/Готово/u);
     expect(localStorage.length).toBe(1);
   });
+
+  it('they lead back to the page that asked for it', async () => {
+    await begin();
+    sessionStorage.setItem('came-from', '/prinos#12');
+    answer(201);
+    say(APP, '123456');
+    await waitFor(() => {
+      expect(go).toHaveBeenCalledWith('/prinos#12');
+    });
+  });
 });
 
 describe('the second step', () => {

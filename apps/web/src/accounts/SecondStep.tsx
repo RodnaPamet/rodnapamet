@@ -5,6 +5,7 @@ import { useLayoutEffect, useState, type ReactNode, type SyntheticEvent } from '
 import { ask, type Refused } from '../forms/ask.ts';
 import { Done } from '../forms/Done.tsx';
 import { useFirstMistake } from '../forms/hooks.ts';
+import { pageAfterSignIn } from './came-from.ts';
 import { rememberSignedIn } from './signed-in.ts';
 
 const FIELDS = ['code'];
@@ -80,8 +81,8 @@ export function SecondStep({
     setState(answer.outcome);
     if (answer.outcome !== 'done') return;
     rememberSignedIn(true);
-    if (isLast) location.replace(next);
-    else location.assign(next);
+    if (isLast) location.replace(pageAfterSignIn(next));
+    else location.assign(pageAfterSignIn(next));
   };
 
   const change = () => {

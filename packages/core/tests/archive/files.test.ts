@@ -177,7 +177,7 @@ describe('a file', () => {
     const id = await bring(item, PHOTO);
     await sendItem(ana, item, tools);
     await checkFile(id, { ...tools, signal });
-    const theirs = await beginItem(boyan, 'photo', tools);
+    const theirs = await beginItem(boyan, { kind: 'photo' }, tools);
     const send = () => announce(theirs, PHOTO, { member: boyan });
 
     // Nobody learns what others send us before everybody can see it.
@@ -203,7 +203,7 @@ describe('a file', () => {
     await move(item, 'server', 'processing');
     await move(item, 'server', 'published');
 
-    const theirs = await beginItem(boyan, 'photo', tools);
+    const theirs = await beginItem(boyan, { kind: 'photo' }, tools);
     expect(await announce(theirs, PHOTO, { member: boyan })).toMatchObject({ state: 'awaited' });
   });
 
@@ -286,7 +286,7 @@ describe('a file is refused', () => {
 
     expect(await begin(ana, item, room)).toMatchObject({ state: 'awaited' });
     // Somebody else still has theirs.
-    const theirs = await beginItem(boyan, 'book', tools);
+    const theirs = await beginItem(boyan, { kind: 'book' }, tools);
     expect(await begin(boyan, theirs)).toMatchObject({ state: 'awaited' });
   });
 

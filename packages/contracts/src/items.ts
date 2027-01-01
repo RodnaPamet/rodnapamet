@@ -31,6 +31,8 @@ import { defineContract } from './contract.ts';
 import { ITEMS_AT_ONCE, line, lines } from './fields.ts';
 import { aboutPerson } from './person.ts';
 
+const settlement = () => z.string().regex(/^[1-9]\d{0,8}$/u);
+
 /** Everything of an item may be missing while it is a draft. */
 const facts = {
   kind: z.enum(ITEM_KINDS),
@@ -39,10 +41,7 @@ const facts = {
   /** When it is from, in the words of the family. "date" is what we have understood of it. */
   dated: line(LONGEST_DATE).min(1).nullable(),
   date: z.object({ edtf: z.string().max(30), calendar: z.enum(CALENDARS).nullable() }).nullable(),
-  settlements: z
-    .array(z.string().regex(/^[1-9]\d{0,8}$/u))
-    .max(MOST_SETTLEMENTS)
-    .readonly(),
+  settlements: z.array(settlement()).max(MOST_SETTLEMENTS).readonly(),
   holder: z.enum(ORIGINAL_HOLDERS).nullable(),
   institution: line(LONGEST_HOLDER).min(1).nullable(),
   source: line(LONGEST_NOTE).min(1).nullable(),
@@ -123,7 +122,11 @@ export const beginItem = defineContract({
   method: 'POST',
   path: '/api/v1/archive/items',
   summary: 'Begins a draft of something for the archive',
-  body: z.object({ kind: z.enum(ITEM_KINDS) }),
+  body: z.object({
+    kind: facts.kind,
+    /** Whoever begins on the page of a place does not have to name it once more. */
+    settlement: settlement().optional(),
+  }),
   response: oneItem,
   status: 201,
 });

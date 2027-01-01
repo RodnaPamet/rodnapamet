@@ -79,19 +79,22 @@ export interface OwnItemLine extends Pick<ItemFacts, 'kind' | 'title'> {
   readonly first: OwnFile | null;
 }
 
-/** Begins an item with nothing but its kind. Answers with its number. */
+/** Begins an item with nothing but its kind, and perhaps its place. Answers with its number. */
 export const beginItem = (
   member: Member,
-  kind: ItemKind,
+  { kind, settlement }: { readonly kind: ItemKind; readonly settlement?: string | undefined },
   { database, clock }: ArchiveTools,
 ): Promise<string> =>
   database.withViewer(member, async (tx) => {
     const [id, now] = [randomUUID(), clock.now()];
     const begun = await tx.archiveItem.count({ where: { memberId: member.id, state: 'draft' } });
     if (begun >= MOST_DRAFTS) throw new Refusal('rate_limited');
+    const settlements = settlement === undefined ? [] : [settlement];
+    if (!(await areThere(tx, settlements))) throw refusal(['settlement']);
     await tx.archiveItem.createMany({
       data: { id, memberId: member.id, kind, begunAt: now, changedAt: now },
     });
+    await keepSettlements(tx, member, id, settlements);
     return id;
   });
 

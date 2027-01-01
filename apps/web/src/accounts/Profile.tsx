@@ -25,6 +25,7 @@ export function Profile({
   form,
   birthday,
   devices,
+  items,
   team,
   news,
   children,
@@ -41,6 +42,8 @@ export function Profile({
   readonly form: AboutTexts;
   readonly birthday: NonNullable<ComponentProps<typeof AboutForm>['birthday']>;
   readonly devices: Pick<ComponentProps<typeof Devices>, 'paths' | 'texts' | 'children'>;
+  /** The page of what somebody gives to the archive, and what it is called. */
+  readonly items: Readonly<Record<'href' | 'title', string>>;
   /** The page for our team, and what it is called. Nobody else sees the way there. */
   readonly team: Readonly<Record<'href' | 'title', string>>;
   /** For whoever had a profile on the old site, before they go on in this one. */
@@ -114,6 +117,11 @@ export function Profile({
             }}
           />
         </>
+      )}
+      {profile && (
+        <p>
+          <a href={items.href}>{items.title}</a>
+        </p>
       )}
       <Devices
         {...devices}

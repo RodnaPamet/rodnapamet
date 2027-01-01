@@ -4,6 +4,7 @@ import type { PasskeyQuestion } from '@rodnapamet/contracts';
 import { Alert, TextButton } from '@rodnapamet/ui';
 import { useState } from 'react';
 import { ask } from '../forms/ask.ts';
+import { pageAfterSignIn } from './came-from.ts';
 import { forgetPasskey, showPasskey, useHasPasskeys } from './passkey-browser.ts';
 import { rememberSignedIn } from './signed-in.ts';
 
@@ -32,7 +33,7 @@ export function PasskeyButton({
       return;
     }
     rememberSignedIn(true);
-    location.assign(next);
+    location.assign(pageAfterSignIn(next));
   };
 
   if (hasPasskeys === false) return null;

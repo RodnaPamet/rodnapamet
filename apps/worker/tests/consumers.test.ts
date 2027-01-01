@@ -163,7 +163,7 @@ async function arrivedFile(database: TestDatabase) {
   const quarantine = memoryQuarantine(clock);
   const tools = { ...testTools(clock), quarantine, database };
   const ana = { kind: 'member', id: await member(database) } as const;
-  const item = await beginItem(ana, 'photo', tools);
+  const item = await beginItem(ana, { kind: 'photo' }, tools);
   const read = await fingerprintOf(Readable.from([PHOTO]));
   const fingerprint = read.fingerprint.toString('hex');
   const photo = { item, type: 'image/jpeg', size: PHOTO.length, fingerprint } as const;

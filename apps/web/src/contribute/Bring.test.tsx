@@ -3,7 +3,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Page from '../../app/[locale]/prinos/page.tsx';
-import { answer, answers, press, startAfresh } from '../../tests/answers.ts';
+import { addresses, answer, answers, press, startAfresh } from '../../tests/answers.ts';
 import { show } from '../../tests/show.tsx';
 import type { Sending, Sent } from '../uploads/send.ts';
 
@@ -26,7 +26,8 @@ beforeEach(() => {
   here.send = () => Promise.resolve({ outcome: 'arrived', id: 'f' });
 });
 
-async function open() {
+async function open(number = '') {
+  history.replaceState(null, '', `/prinos${number}`);
   answer(200, { name: 'Боян' });
   list(HARVEST);
   show(<Page />);
@@ -132,5 +133,45 @@ describe('what a member gives', () => {
     show(<Page />);
     expect(await screen.findByText(/профилът ти не е отворен/u)).toBeTruthy();
     expect(screen.queryByLabelText(/Снимки от телефона/u)).toBeNull();
+  });
+});
+
+describe('whoever comes from the page of a place', () => {
+  const PLACE = '/api/v1/settlements/12/content';
+  const SENTENCE = /отиват в архива на Белица/u;
+  /** The page asks for the member, for what they gave and for the place all at once. */
+  const comeFor = async (place: Response) => {
+    answers.mockImplementation((to) =>
+      Promise.resolve(
+        to === PLACE ? place : Response.json({ id: 'n', items: [HARVEST], next: null }),
+      ),
+    );
+    history.replaceState(null, '', '/prinos#12');
+    show(<Page />);
+    await screen.findByText('Жътва край реката');
+  };
+  const send = async () => {
+    await choose('едно.jpg');
+    press('Изпрати снимките');
+    await screen.findByText(/Снимките са при нас/u);
+    const begun = answers.mock.calls.find(([, how]) => how?.method === 'POST');
+    return JSON.parse(begun?.[1]?.body as string) as object;
+  };
+
+  it('reads where the photographs go, and they go there', async () => {
+    await comeFor(Response.json({ place: { id: '12', name: 'Белица' } }));
+    expect(await screen.findByText(SENTENCE)).toBeTruthy();
+    expect(await send()).toEqual({ kind: 'photo', settlement: '12' });
+  });
+
+  it('gives them without a place while we do not know it', async () => {
+    await comeFor(Response.json({ error: { code: 'not_found' } }, { status: 404 }));
+    expect(await send()).toEqual({ kind: 'photo' });
+    expect(screen.queryByText(SENTENCE)).toBeNull();
+  });
+
+  it('is not asked anything about something else behind the #', async () => {
+    await open('#content');
+    expect(addresses().filter((to) => to.includes('settlements'))).toEqual([]);
   });
 });

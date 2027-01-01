@@ -45,10 +45,18 @@ export function useSameId(): (words: object) => string {
 
 const LINK = /^[\w-]{64}$/u;
 
+/** Where the link past the menu leads, on every page. It says nothing about what the page shows. */
+const PAST_THE_MENU = '#content';
+
 function whenItChanges(listener: () => void) {
-  window.addEventListener('hashchange', listener);
+  const look = ({ oldURL }: HashChangeEvent) => {
+    // The page has moved already. The address goes back to what it was, for whoever opens it once more.
+    if (location.hash === PAST_THE_MENU) history.replaceState(null, '', oldURL);
+    listener();
+  };
+  window.addEventListener('hashchange', look);
   return () => {
-    window.removeEventListener('hashchange', listener);
+    window.removeEventListener('hashchange', look);
   };
 }
 

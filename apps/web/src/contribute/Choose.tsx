@@ -50,10 +50,13 @@ function useWarning(isOn: boolean) {
 /** Lets a member choose photographs, says how they belong together, and brings them. */
 export function Choose({
   paths,
+  settlement,
   texts,
   onBrought,
 }: {
   readonly paths: Paths;
+  /** The place to which they go, if it is known already. */
+  readonly settlement: string | undefined;
   readonly texts: ChooseTexts;
   /** Some of them are there. */
   readonly onBrought: () => void;
@@ -74,7 +77,7 @@ export function Choose({
     setNow('sending');
     stop.current = new AbortController();
     const items = await bring(files, together ?? 'separate', {
-      ...{ paths, signal: stop.current.signal },
+      ...{ paths, settlement, signal: stop.current.signal },
       onFate: (place, fate) => {
         setFates((before) => before.map((one, at) => (at === place ? fate : one)));
       },

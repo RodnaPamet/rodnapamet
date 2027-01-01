@@ -24,7 +24,7 @@ beforeEach(async () => {
   const { rows } = await theDatabase().admin.query<{ id: string }>('SELECT id FROM member');
   const id = rows[0]?.id ?? expect.fail();
   const tools = { database: theDatabase(), clock: { now: () => new Date() } };
-  item = { id: await beginItem({ kind: 'member', id }, 'audio', tools) };
+  item = { id: await beginItem({ kind: 'member', id }, { kind: 'audio' }, tools) };
   const { fingerprint, size } = await fingerprintOf(new Blob([SOUND]).stream());
   sound = { type: 'audio/mpeg', size, fingerprint: fingerprint.toString('hex') };
 });

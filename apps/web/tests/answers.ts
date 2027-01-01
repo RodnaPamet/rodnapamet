@@ -7,7 +7,8 @@ export const answers = vi.fn<typeof fetch>();
 /** Before each test: nobody was here before, and the server has answered nothing. */
 export function startAfresh(): void {
   localStorage.clear();
-  location.hash = '';
+  // Without an event, which would come in the middle of the test.
+  history.replaceState(null, '', location.pathname);
   answers.mockReset();
   vi.stubGlobal('fetch', answers);
 }

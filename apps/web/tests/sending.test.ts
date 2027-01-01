@@ -65,7 +65,11 @@ async function member() {
 }
 
 const draft = async (kind: ItemKind) =>
-  beginItem(await member(), kind, { database: theDatabase(), clock: { now: () => new Date() } });
+  beginItem(
+    await member(),
+    { kind },
+    { database: theDatabase(), clock: { now: () => new Date() } },
+  );
 
 /** A photograph begins like this. What comes after it nobody looks at yet. */
 const BEGINNING = [0xff, 0xd8, 0xff];

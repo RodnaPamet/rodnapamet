@@ -48,8 +48,11 @@ export const wayTo = (viewer: Viewer, id: string, name: KeptName) =>
 /** What a member tells of their items works without any storage. */
 const papers = () => ({ database: openedDatabase(), clock: systemClock });
 
-export const beginItem = async (member: Member, kind: ItemKind) => ({
-  id: await archive.beginItem(member, kind, papers()),
+export const beginItem = async (
+  member: Member,
+  start: { readonly kind: ItemKind; readonly settlement?: string | undefined },
+) => ({
+  id: await archive.beginItem(member, start, papers()),
 });
 
 export const listOwnItems = async (member: Member, after?: string) => {

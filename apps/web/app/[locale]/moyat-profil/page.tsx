@@ -31,6 +31,7 @@ export default function Page() {
   const device = useTranslations('profile.devices');
   const consents = useTranslations('consents.own');
   const ownData = useTranslations('ownData');
+  const contribute = useTranslations('contribute');
   const team = useTranslations('team');
   const locale = useLocale();
   const ways = addressOf('/moyat-profil/vhod', locale);
@@ -110,6 +111,7 @@ export default function Page() {
               <Lead>{device.rich('about', { ways: (words) => <a href={ways}>{words}</a> })}</Lead>
             ),
           }}
+          items={{ href: addressOf('/prinos', locale), title: contribute('yours') }}
           team={{ href: addressOf('/ekip', locale), title: team('title') }}
           news={
             <Lead>

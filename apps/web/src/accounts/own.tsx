@@ -4,6 +4,7 @@ import { Alert, Loading, RibbonLink, TextButton } from '@rodnapamet/ui';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ask } from '../forms/ask.ts';
 import { useWorks } from '../forms/hooks.ts';
+import { rememberPage } from './came-from.ts';
 import { rememberSignedIn } from './signed-in.ts';
 
 /** Why there is nothing to see yet. */
@@ -73,7 +74,9 @@ export function NotThere({
     return (
       <>
         <Alert>{texts.notYou}</Alert>
-        <RibbonLink href={`${home}#Login`}>{texts.signIn}</RibbonLink>
+        <RibbonLink href={`${home}#Login`} onClick={rememberPage}>
+          {texts.signIn}
+        </RibbonLink>
       </>
     );
   }

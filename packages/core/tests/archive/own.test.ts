@@ -16,7 +16,7 @@ describe('a draft', () => {
   it('begins with nothing but its kind', async () => {
     const { ana, tools, clock, open } = await archive();
 
-    const id = await beginItem(ana, 'audio', tools);
+    const id = await beginItem(ana, { kind: 'audio' }, tools);
 
     expect(await open(id)).toEqual({
       ...{ state: 'draft', changedAt: clock.now(), mentions: [], places: [], files: [] },
@@ -27,6 +27,30 @@ describe('a draft', () => {
         ...{ rightsNote: null, language: null, showsLiving: null },
       },
     });
+  });
+
+  it('may begin with its place', async () => {
+    const { ana, tools, open } = await archive();
+
+    const id = await beginItem(ana, { kind: 'album', settlement: BELITSA }, tools);
+
+    expect(await open(id)).toMatchObject({
+      facts: { kind: 'album', settlements: [BELITSA] },
+      places: [{ id: BELITSA }],
+    });
+  });
+
+  it.each([
+    ['is not there', '99999'],
+    ['is a part of another', MERGED],
+  ])('does not begin with a place that %s', async (_, settlement) => {
+    const { ana, database, tools } = await archive();
+
+    await expect(beginItem(ana, { kind: 'photo', settlement }, tools)).rejects.toMatchObject({
+      ...{ code: 'bad_request', details: { fields: ['body.settlement'] } },
+    });
+    const { rows } = await database.admin.query('SELECT 1 FROM archive_item');
+    expect(rows).toEqual([]);
   });
 
   it('keeps what has been told so far, however little that is', async () => {
@@ -250,12 +274,14 @@ it('keeps a hundred drafts for a member, and no more', async () => {
        SELECT gen_random_uuid(), $1, 'photo', now(), now() FROM generate_series(2, $2)`,
     [ana.id, MOST_DRAFTS],
   );
-  const last = await beginItem(ana, 'photo', tools);
+  const last = await beginItem(ana, { kind: 'photo' }, tools);
 
-  await expect(beginItem(ana, 'photo', tools)).rejects.toMatchObject({ code: 'rate_limited' });
-  await beginItem(boyan, 'photo', tools);
+  await expect(beginItem(ana, { kind: 'photo' }, tools)).rejects.toMatchObject({
+    code: 'rate_limited',
+  });
+  await beginItem(boyan, { kind: 'photo' }, tools);
   await removeOwnItem(ana, last, tools);
-  await beginItem(ana, 'photo', tools);
+  await beginItem(ana, { kind: 'photo' }, tools);
 });
 
 describe('sending', () => {
@@ -286,7 +312,7 @@ describe('sending', () => {
 
   it('waits for all files to arrive', async () => {
     const { ana, tools, keep, open, plantFile, database } = await archive();
-    const id = await beginItem(ana, 'photo', tools);
+    const id = await beginItem(ana, { kind: 'photo' }, tools);
     await keep(id);
     const missing = { code: 'bad_request', details: { fields: ['body.files'] } };
     await expect(sendItem(ana, id, tools)).rejects.toMatchObject(missing);
