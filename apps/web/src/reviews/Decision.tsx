@@ -8,19 +8,22 @@ import { withMoment } from '../accounts/day.ts';
 import { filled } from '../forms/filled.ts';
 import type { Locale } from '../i18n/locales.ts';
 import { TeamForm } from '../team/TeamForm.tsx';
-import type { ReviewTexts } from './texts.ts';
+import { Remove } from './Remove.tsx';
+import type { ReviewPaths, ReviewTexts } from './texts.ts';
 
-/** Everybody can see it, or the contributor gets it back with the reasons. */
+/** Everybody can see it, or the contributor gets it back with the reasons, or it goes for good. */
 export function Decision({
-  path,
-  review: { checks, notBefore },
+  id,
+  paths,
+  review: { checks, notBefore, takedown },
   language,
   texts,
   onDone,
   onStale,
 }: {
-  readonly path: string;
-  readonly review: Pick<OpenedReview, 'checks' | 'notBefore'>;
+  readonly id: string;
+  readonly paths: ReviewPaths;
+  readonly review: Pick<OpenedReview, 'checks' | 'notBefore' | 'takedown'>;
   readonly language: Locale;
   readonly texts: ReviewTexts;
   /** What has become of it, in words. */
@@ -29,6 +32,7 @@ export function Decision({
 }) {
   const [now] = useState(() => Date.now());
   const { publish, sendBack } = texts;
+  const path = filled(paths.decision, { id });
   const lengths = { min: String(RETURN_WORDS.min), max: String(RETURN_WORDS.max) };
   return (
     <>
@@ -110,6 +114,10 @@ export function Decision({
           </>
         )}
       </TeamForm>
+      <Remove
+        {...{ id, path, takedown, language, texts, onDone, onStale }}
+        takingDown={paths.takedown}
+      />
     </>
   );
 }

@@ -9,6 +9,7 @@ import type { Locale } from '../i18n/locales.ts';
 import { Open } from '../team/Open.tsx';
 import { Decision } from './Decision.tsx';
 import { Heard } from './Heard.tsx';
+import { Hidden } from './Hidden.tsx';
 import { Seen } from './Seen.tsx';
 import type { ReviewPaths, ReviewTexts } from './texts.ts';
 import { Told } from './Told.tsx';
@@ -85,6 +86,9 @@ export function Review({
           {texts.review.give}
         </Open>
       </p>
+      {own.hiddenAt !== null && (
+        <Hidden since={own.hiddenAt} takedown={own.takedown} language={language} texts={texts} />
+      )}
       <h2>{texts.review.why}</h2>
       {own.reasons.map((reason) => (
         <p key={reason}>{texts.reasons[reason]}</p>
@@ -118,7 +122,8 @@ export function Review({
         <Seen id={id} review={own} paths={paths} texts={texts} />
       )}
       <Decision
-        path={filled(paths.decision, { id })}
+        id={id}
+        paths={paths}
         review={own}
         language={language}
         texts={texts}

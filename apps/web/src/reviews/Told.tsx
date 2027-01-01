@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { sayDate } from '../contribute/say-date.ts';
 import { filled } from '../forms/filled.ts';
 import type { Locale } from '../i18n/locales.ts';
+import { Lines } from '../texts/Lines.tsx';
 import { sayConsent, sayLife, sayPlace } from './say.ts';
 import type { ReviewTexts } from './texts.ts';
 
@@ -25,9 +26,7 @@ export function Told({ review, language, texts }: About) {
       {description !== null && (
         <>
           <h3>{told.description}</h3>
-          {description.split(/\s*\n\s*/u).map((line, place) => (
-            <p key={place}>{line}</p>
-          ))}
+          <Lines of={description} />
         </>
       )}
       <h3>{told.people}</h3>

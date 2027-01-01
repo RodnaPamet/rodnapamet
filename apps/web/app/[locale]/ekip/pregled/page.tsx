@@ -1,3 +1,4 @@
+import { wordsOfRecord } from '@rodnapamet/core/console/texts';
 import {
   decideReview,
   getProfile,
@@ -6,6 +7,7 @@ import {
   readReviewedPage,
   showReviewedFile,
   takeReview,
+  takeDownItem,
 } from '@rodnapamet/contracts';
 import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
@@ -34,6 +36,7 @@ export default function Page() {
   const team = addressOf('/ekip', language);
   const record = addressOf('/ekip/zapis', language);
   const { reviewDesk, item, tell, interview } = MESSAGES[language];
+  const { grounds, causes } = wordsOfRecord(language);
   return (
     <MemberShell here={HERE}>
       <Stripe tone="red" level={1}>
@@ -54,6 +57,7 @@ export default function Page() {
             view: showReviewedFile.path,
             page: readReviewedPage.path,
             decision: decideReview.path,
+            takedown: takeDownItem.path,
             team,
           }}
           language={language}
@@ -68,6 +72,8 @@ export default function Page() {
             relations: interview.speakers.relations,
             player: interview.player,
             returns: RETURNED[language].reasons,
+            grounds,
+            causes,
           }}
           missing={{
             loading: inTeam('loading'),

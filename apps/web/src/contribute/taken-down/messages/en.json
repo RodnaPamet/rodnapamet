@@ -1,0 +1,24 @@
+{
+  "title": "Taken down by our team",
+  "kinds": {
+    "photo": "Photograph",
+    "album": "Album of photographs",
+    "document": "Document",
+    "book": "Book",
+    "map": "Map",
+    "audio": "Recording"
+  },
+  "sent": "Sent on {day}",
+  "down": "Taken down from the site on {day}. Somebody else of our team will look at it once more, and we will write to you what we have decided.",
+  "removed": "Removed for good on {day}",
+  "grounds": {
+    "law": "The reason is a breach of the law.",
+    "rules": "The reason is a breach of the rules of the site."
+  },
+  "causes": {
+    "report": "We learned of it from a report.",
+    "team": "We noticed it ourselves."
+  },
+  "objection": "People of our team took these decisions, not a program. If you think that we are wrong, write to {email} within six months. We will look at the decision again and answer you. You can also turn to a court.",
+  "files": "We cannot bring back what is removed for good. If it turns out that we were wrong, you will have to send it once more, so keep your files."
+}

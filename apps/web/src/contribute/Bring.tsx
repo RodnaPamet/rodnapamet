@@ -11,6 +11,7 @@ import type { Locale } from '../i18n/routing.ts';
 import type { Paths } from './bring.ts';
 import { Choose, type ChooseTexts } from './Choose.tsx';
 import { Items, type ItemsTexts } from './Items.tsx';
+import { TakenDown } from './taken-down/TakenDown.tsx';
 
 /**
  * All of the page that belongs to one member: the form for something new, and what they have brought so far. The
@@ -25,7 +26,7 @@ export function Bring({
   language,
 }: {
   /** Of the API. "place" names the settlement. */
-  readonly paths: Paths & Readonly<Record<'profile' | 'list' | 'place', string>>;
+  readonly paths: Paths & Readonly<Record<'profile' | 'list' | 'takedowns' | 'place', string>>;
   readonly pages: Readonly<Record<'home' | 'tell' | 'interview' | 'shown', string>>;
   readonly texts: {
     readonly choose: ChooseTexts;
@@ -60,6 +61,7 @@ export function Bring({
           setVisit((last) => last + 1);
         }}
       />
+      <TakenDown path={paths.takedowns} home={pages.home} missing={missing} language={language} />
       <Items
         key={visit}
         path={paths.list}
