@@ -589,6 +589,7 @@
           "fault": "Why we refused it",
           "width": "Width in points",
           "height": "Height in points",
+          "pages": "Number of pages",
           "seconds": "Length in seconds",
           "arrived_at": "Arrived on",
           "checked_at": "Checked on"

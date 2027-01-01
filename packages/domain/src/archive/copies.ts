@@ -11,6 +11,9 @@ const PICTURE_COPIES = [
   { name: 'large', longest: 2600 },
 ] as const;
 
+/** As large as this we draw what has no size in points of its own, for example a page of a book. */
+export const LARGEST_COPY = PICTURE_COPIES[2].longest;
+
 export type PictureCopy = Extent & { readonly name: (typeof PICTURE_COPIES)[number]['name'] };
 
 /** Under which names there is something of a file: as it was sent, and as the pages show it. */
@@ -23,6 +26,9 @@ export const MOST_POINTS = 400_000_000;
 
 /** What the longest recording may take. Whoever has more can cut it, and people find their way more easily. */
 export const LONGEST_RECORDING = 12 * 60 * 60;
+
+/** How many pages one PDF may have. A longer work comes in several, as its volumes do. */
+export const MOST_PAGES = 2000;
 
 /**
  * The copies that we make of a picture. None is larger than the picture, so a small one has fewer. The last one

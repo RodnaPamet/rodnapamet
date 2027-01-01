@@ -11,16 +11,18 @@ What a new computer needs before `pnpm check` works, and how long that takes.
 | Go 1.21 or newer | `pnpm files:start` builds the file storage with it, the first time              |
 | git, curl, jq    | The checks compare with `origin/main`, and the scripts of the pipeline use `jq` |
 | ffmpeg, libheif  | The worker converts recordings and pictures of iPhones with them                |
+| Poppler          | The worker draws the pages of books with it                                     |
 | Docker           | Only for `pnpm images:try` and for new approved images                          |
 
 On Ubuntu:
 
 ```
 sudo apt-get install ca-certificates curl git jq xz-utils postgresql-16 golang-go \
-  ffmpeg libheif-examples libheif-plugin-libde265
+  ffmpeg libheif-examples libheif-plugin-libde265 poppler-utils fonts-liberation \
+  tesseract-ocr tesseract-ocr-bul
 ```
 
-On a Mac: `brew install git jq go postgresql@16 ffmpeg libheif`. Node comes from [nodejs.org](https://nodejs.org/en/download),
+On a Mac: `brew install git jq go postgresql@16 ffmpeg libheif poppler tesseract tesseract-lang`. Node comes from [nodejs.org](https://nodejs.org/en/download),
 or from any program that reads `.nvmrc`. Then once `corepack enable`.
 
 ## From a copy to a finished check

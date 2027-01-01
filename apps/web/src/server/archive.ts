@@ -5,7 +5,7 @@ import type { Links } from '@rodnapamet/core/links';
 import { s3Links } from '@rodnapamet/core/links/s3';
 import type { Quarantine } from '@rodnapamet/core/quarantine';
 import { s3Quarantine } from '@rodnapamet/core/quarantine/s3';
-import type { ItemKind, KeptName, Member, Viewer } from '@rodnapamet/domain';
+import type { ItemKind, Member, Viewer } from '@rodnapamet/domain';
 import { openedDatabase } from './database.ts';
 import { once } from './once.ts';
 import { settings } from './settings.ts';
@@ -38,12 +38,8 @@ const links = once((): Links => {
   return s3Links(downloads);
 });
 
-export const wayTo = (viewer: Viewer, id: string, name: KeptName) =>
-  archive.linkTo(
-    viewer,
-    { id, name },
-    { database: openedDatabase(), clock: systemClock, links: links() },
-  );
+export const wayTo = (viewer: Viewer, part: archive.ShownPart) =>
+  archive.linkTo(viewer, part, { database: openedDatabase(), clock: systemClock, links: links() });
 
 /** What a member tells of their items works without any storage. */
 const papers = () => ({ database: openedDatabase(), clock: systemClock });

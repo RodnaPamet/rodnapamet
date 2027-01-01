@@ -65,6 +65,50 @@ describe('a worker', () => {
     });
   });
 
+  it('always has a hand for what is quick, however many books wait', async () => {
+    const db = await testDatabase();
+    const books = Array.from({ length: 6 }, () => randomUUID());
+    for (const book of books) await rename(db, book);
+    const { promise: read, resolve: finish } = Promise.withResolvers<undefined>();
+    const slow = vi.fn(() => read);
+    const quick = vi.fn<Consumer['handle']>().mockResolvedValue();
+    const { outcomes } = start(db, slow, {
+      hands: 3,
+      consumers: [
+        { name: 'books', events: ['village.renamed'], isSlow: true, handle: slow },
+        { name: 'letters', events: ['archive_file.arrived'], handle: quick },
+      ],
+    });
+    await vi.waitFor(() => {
+      expect(slow).toHaveBeenCalledTimes(2);
+    });
+    await db.withViewer(newMember(), (tx) =>
+      emit(tx, { name: 'archive_file.arrived', about: randomUUID() }),
+    );
+    await vi.waitFor(() => {
+      expect(quick).toHaveBeenCalledOnce();
+    });
+    expect(slow, 'the third hand never takes one').toHaveBeenCalledTimes(2);
+
+    finish(undefined);
+    await vi.waitFor(() => {
+      expect(outcomes()).toHaveLength(7);
+    });
+  });
+
+  it('does everything with its only hand', async () => {
+    const db = await testDatabase();
+    await rename(db, randomUUID());
+    const handle = vi.fn<Consumer['handle']>().mockResolvedValue();
+    const consumers = [
+      { name: 'books', events: ['village.renamed'], isSlow: true, handle } as const,
+    ];
+    start(db, handle, { hands: 1, consumers });
+    await vi.waitFor(() => {
+      expect(handle).toHaveBeenCalledOnce();
+    });
+  });
+
   it('keeps the order for one thing with many hands and several workers', async () => {
     const db = await testDatabase({ maxConnections: 10 });
     const things = [randomUUID(), randomUUID(), randomUUID()];

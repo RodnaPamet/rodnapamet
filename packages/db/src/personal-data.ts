@@ -478,6 +478,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         fault: 'word',
         width: 'number',
         height: 'number',
+        pages: 'number',
         seconds: 'number',
         arrived_at: 'moment',
         checked_at: 'moment',
@@ -488,12 +489,21 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         hidden:
           'Round places in a picture that others do not see. They tell nothing of the member.',
         veiled: 'Which of these places our copies hide already.',
+        reading: 'Whether a program has read what is written in it.',
       },
       withheldFromHeirs: false,
     },
     erased: 'delete',
     withdrawn: 'keep',
     why: 'Which files belong to the items of a member. The files and their copies are removed from the storage within two hours after their row is gone.',
+  },
+  archive_page: {
+    personal: false,
+    why: 'How large the pages of a book are of which we have drawn pictures. They go with its file.',
+  },
+  archive_text: {
+    personal: false,
+    why: 'What a program has read in a file. The contributor gets the file itself, and the text goes with it.',
   },
   person_mention: {
     personal: true,

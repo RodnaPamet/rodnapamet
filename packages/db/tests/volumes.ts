@@ -310,6 +310,20 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
         LATERAL (SELECT n % 100 = 1 AS is_new,
           now() - interval '3 years' * (1 - n / $1::float) AS at) AS part`,
   },
+  archive_page: {
+    rows: 1_000_000,
+    why: 'Five thousand books and documents of 200 pages.',
+    sql: `INSERT INTO archive_page (file_id, number, width, height)
+      SELECT pg_temp.new_id(1 + (n - 1) / 200), 1 + (n - 1) % 200, 1838, 2600
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  archive_text: {
+    rows: 1_000_000,
+    why: 'One for each of these pages. They are much shorter than real ones, which would need gigabytes.',
+    sql: `INSERT INTO archive_text (file_id, page, body, hides_number)
+      SELECT pg_temp.new_id(1 + (n - 1) / 200), 1 + (n - 1) % 200, 'What is on page ' || n, n % 1000 = 0
+      FROM generate_series(1, $1::integer) AS n`,
+  },
   person_mention: {
     rows: 2_000_000,
     why: 'Two people in each second item.',

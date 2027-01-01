@@ -62,7 +62,9 @@ export { HEAD_SIZE, lookInside, typeOfContent } from './archive/content.ts';
 export {
   copiesOf,
   KEPT_NAMES,
+  LARGEST_COPY,
   LONGEST_RECORDING,
+  MOST_PAGES,
   MOST_POINTS,
   type Extent,
   type KeptName,
@@ -144,7 +146,14 @@ export {
   UPLOAD_DAYS,
   type Part,
 } from './archive/parts.ts';
-export { REVIEW_REASONS, reviewReasons, type ReviewReason, type Sent } from './archive/review.ts';
+export { MOST_READ, readingOf, TWO_WORDS } from './archive/reading.ts';
+export {
+  REVIEW_REASONS,
+  reviewReasons,
+  WRITTEN,
+  type ReviewReason,
+  type Sent,
+} from './archive/review.ts';
 export {
   canMove,
   isMove,
@@ -262,7 +271,7 @@ export {
   type RequestSubject,
   type RequestWish,
 } from './privacy/data-request.ts';
-export { containsEgn, isValidEgn } from './privacy/egn.ts';
+export { containsEgn, isValidEgn, withoutEgn } from './privacy/egn.ts';
 export {
   ACT_RECORD_YEARS,
   OPENING_PURPOSES,
@@ -272,6 +281,7 @@ export {
 } from './privacy/record.ts';
 export { VISITOR, type Member, type Viewer, type Visitor } from './privacy/viewer.ts';
 export { latinSpellings, toLatin } from './orthography/latin.ts';
+export { withOldLetters } from './orthography/misread.ts';
 export { modernForms, toModernSpelling } from './orthography/modern.ts';
 export { NAME_LANGUAGES, soundOf, soundsOf, type NameLanguage } from './orthography/sound.ts';
 export { COUNTRY_NAMES } from './search/countries.ts';

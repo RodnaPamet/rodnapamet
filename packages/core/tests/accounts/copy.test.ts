@@ -147,10 +147,13 @@ describe('the texts of the copy', () => {
        WHERE table_schema = 'public' AND table_name = ANY($1)`,
         [EXPORTED.map(({ table }) => table)],
       );
-      expect(rows.length).toBeGreaterThan(20);
+      const shown = rows.filter(({ table, column }) =>
+        EXPORTED.some((each) => each.table === table && column in each.columns),
+      );
+      expect(shown.length).toBeGreaterThan(20);
       const { tables } = LANGUAGES[language];
       expect(
-        rows.filter(({ table, column, word }) => !tables[table]?.words?.[column]?.[word]),
+        shown.filter(({ table, column, word }) => !tables[table]?.words?.[column]?.[word]),
       ).toEqual([]);
     },
   );

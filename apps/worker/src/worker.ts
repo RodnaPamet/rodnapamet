@@ -46,6 +46,8 @@ export function startWorker({
   const wanted = consumers.flatMap(({ name, events }) =>
     events.map((event) => ({ consumer: name, event })),
   );
+  /** Somebody waits for a code while others send books, so the first hand takes only what does not last. */
+  const quick = consumers.filter(({ isSlow }) => !isSlow);
   const stopping = new AbortController();
   const hurry = new AbortController();
 
@@ -64,8 +66,9 @@ export function startWorker({
     }
   };
 
-  const takeOne = async () => {
-    const delivery = await deliveries.take([...byName.keys()], leaseSeconds);
+  const takeOne = async (from: readonly Consumer[]) => {
+    const names = from.map(({ name }) => name);
+    const delivery = await deliveries.take(names, leaseSeconds);
     const consumer = delivery && byName.get(delivery.consumer);
     if (consumer) await deliver(delivery, consumer);
     return delivery !== undefined;
@@ -127,7 +130,9 @@ export function startWorker({
     repeat('erase', HOUR, () => eraseDue({ database, clock: tools.clock })),
     repeat('clean', HOUR, () => tidyArchive({ ...tools, database })),
     repeat('remind', HOUR, () => remindOfRequests({ ...tools, database }).then(() => false)),
-    ...Array.from({ length: hands }, () => repeat('take', pauseMs, takeOne)),
+    ...Array.from({ length: hands }, (_, hand) =>
+      repeat('take', pauseMs, () => takeOne(hand > 0 || hands === 1 ? consumers : quick)),
+    ),
   ]);
 
   return {

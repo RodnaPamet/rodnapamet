@@ -4,13 +4,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { crc32 } from 'node:zlib';
-import { LONGEST_RECORDING, type FileType, type HiddenPlace } from '@rodnapamet/domain';
+import { LONGEST_RECORDING, MOST_PAGES, type FileType, type HiddenPlace } from '@rodnapamet/domain';
 import sharp from 'sharp';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { filterFor, isProcessor, type Processor } from '../src/converters/filter.ts';
 import { convertersWith, localConverters } from '../src/converters/local.ts';
+import { flagPage, pdfOf, type PdfPage } from '../src/converters/pdf.ts';
 import { commandOf, runner, type End, type Run } from '../src/converters/run.ts';
-import { SAMPLES } from '../src/converters/samples.ts';
+import { READABLE, SAMPLES } from '../src/converters/samples.ts';
 
 const { signal } = new AbortController();
 const converters = localConverters({ isLocked: false });
@@ -26,12 +27,12 @@ async function convert(
   bytes: Uint8Array,
   type: FileType,
   tools = converters,
-  hidden: readonly HiddenPlace[] = [],
+  how: { readonly hidden?: readonly HiddenPlace[]; readonly page?: number } = {},
 ) {
   const folder = await newFolder();
   const file = path.join(folder, 'original');
   await writeFile(file, bytes);
-  const made = await tools.convert({ path: file, type, folder, signal, hidden });
+  const made = await tools.convert({ path: file, type, folder, signal, ...how });
   if ('fault' in made) return { ...made, folder };
   const copies = Object.fromEntries(made.copies.map((copy) => [copy.name, copy.path]));
   return { ...made, files: copies, folder };
@@ -103,7 +104,7 @@ describe('a picture', () => {
       .jpeg()
       .toBuffer();
     const darkest = async (hidden: readonly HiddenPlace[]) => {
-      const made = await convert(bytes, 'image/jpeg', converters, hidden);
+      const made = await convert(bytes, 'image/jpeg', converters, { hidden });
       if ('fault' in made) return expect.fail(made.fault);
       const { channels } = await sharp(made.files['medium']).stats();
       return channels[0]?.min;
@@ -142,7 +143,8 @@ describe('a picture', () => {
       const face = { x: 500, y: 500, radius: 100 };
       const atTheEdge = { x: 1000, y: 0, radius: 60 };
 
-      const made = await convert(bytes, 'image/png', converters, [face, atTheEdge]);
+      const hidden = [face, atTheEdge];
+      const made = await convert(bytes, 'image/png', converters, { hidden });
 
       if ('fault' in made) return expect.fail(made.fault);
       expect(Object.keys(made.files)).toEqual(['small', 'medium', 'large']);
@@ -264,9 +266,140 @@ describe('a recording', () => {
   });
 });
 
-it('leaves a book as it is', async () => {
-  expect(await convert(Buffer.from('%PDF-1.7'), 'application/pdf')).toMatchObject({
-    ...{ copies: [], measures: undefined },
+describe('a book', () => {
+  const RED = '1 0 0';
+  const BLUE = '0 0 1';
+  const A5 = { width: 420, height: 600 };
+  const upright = flagPage(A5, RED, BLUE);
+  const wide = flagPage({ width: 600, height: 300 }, BLUE, RED);
+
+  async function count(bytes: Uint8Array, tools = converters) {
+    const folder = await newFolder();
+    const file = path.join(folder, 'original');
+    await writeFile(file, bytes);
+    return tools.pagesOf({ path: file, folder, signal });
+  }
+
+  it('says how many pages it has, whatever its title says', async () => {
+    const title = '/Info<</Title(\\nPages:          7\\n)>>';
+    expect(await count(pdfOf([upright, wide, upright], title))).toEqual({ pages: 3 });
+  });
+
+  it.each<[number, PdfPage, number, number, readonly string[]]>([
+    [1, upright, 1820, 2600, ['f00', '00f']],
+    [2, wide, 2600, 1300, ['00f', 'f00']],
+    // It lies on its side in the file, and says so.
+    [3, { ...wide, more: '/Rotate 180' }, 2600, 1300, ['f00', '00f']],
+    // Only the upper half of it is meant to be seen.
+    [4, { ...upright, more: '/CropBox[0 315 420 600]' }, 2600, 1765, ['f00', 'f00']],
+  ])('becomes pictures, one page at a time: %s', async (page, drawn, width, height, colours) => {
+    const pages = [upright, wide, upright, upright].with(page - 1, drawn);
+    const made = await convert(pdfOf(pages), 'application/pdf', converters, { page });
+
+    if ('fault' in made) return expect.fail(made.fault);
+    expect(made.measures).toEqual({ width, height });
+    expect(Object.keys(made.files)).toEqual(['small', 'medium', 'large']);
+    for (const file of Object.values(made.files)) expect(await coloursOf(file)).toEqual(colours);
+    expect(await sharp(made.files['large']).metadata()).toMatchObject({ format: 'webp', width });
+  });
+
+  it('can be read although it brings no letters of its own', async () => {
+    const page = { ...A5, drawing: 'BT /F 90 Tf 40 300 Td (Pamet) Tj ET' };
+    const made = await convert(pdfOf([page]), 'application/pdf');
+    if ('fault' in made) return expect.fail(made.fault);
+    const { channels } = await sharp(made.files['medium']).stats();
+    expect(channels[0]?.min).toBeLessThan(30);
+    expect(channels[0]?.mean).toBeGreaterThan(200);
+  });
+
+  it('is locked if it opens only with a password', async () => {
+    const lock = `/Encrypt<</Filter/Standard/V 2/R 3/Length 128/P -4/O<${'41'.repeat(32)}>/U<${'42'.repeat(32)}>>>`;
+    const bytes = pdfOf([upright], `${lock}/ID[<00><00>]`);
+    // Far from the end, so that it does not lie in the first piece that we read.
+    const long = Buffer.concat([bytes.subarray(0, 9), Buffer.alloc(200_000, '%\n'), bytes]);
+    expect(await count(bytes)).toEqual({ fault: 'locked' });
+    expect(await count(long)).toEqual({ fault: 'locked' });
+  });
+
+  it('is broken if it only begins like one, or if a page is missing', async () => {
+    expect(await count(Buffer.from('%PDF-1.7'))).toEqual({ fault: 'broken' });
+    expect(await count(pdfOf([]))).toEqual({ fault: 'broken' });
+    const bytes = pdfOf([upright]);
+    expect(await convert(bytes, 'application/pdf', converters, { page: 2 })).toMatchObject({
+      fault: 'broken',
+    });
+  });
+
+  it('is too large with more pages than we take', async () => {
+    const says = (pages: number): Run => {
+      const ours = runner({ isLocked: false });
+      return async (task) => {
+        if (task.folder.includes('sample-')) return ours(task);
+        task.onOutput?.(Buffer.from(`Pages:          ${String(pages)}\n`));
+        return Promise.resolve('done');
+      };
+    };
+    const book = Buffer.from('%PDF-1.7');
+    expect(await count(book, convertersWith(says(MOST_PAGES)))).toEqual({ pages: MOST_PAGES });
+    expect(await count(book, convertersWith(says(MOST_PAGES + 1)))).toEqual({
+      fault: 'too_large',
+    });
+  });
+});
+
+describe('a page', () => {
+  /** Two lines in black on white, as if they were printed. */
+  const page = (...lines: readonly string[]) => {
+    const texts = lines.map(
+      (line, at) => `<text x="30" y="${String(70 + at * 60)}">${line}</text>`,
+    );
+    const letters = 'font-size="40" font-family="DejaVu Serif, Liberation Serif"';
+    const height = String(60 + lines.length * 60);
+    return sharp(
+      Buffer.from(
+        `<svg width="900" height="${height}"><rect width="900" height="${height}" fill="#fff"/>
+          <g ${letters}>${texts.join('')}</g></svg>`,
+      ),
+    )
+      .webp()
+      .toBuffer();
+  };
+
+  async function read(bytes: Uint8Array, tools = converters): Promise<string> {
+    const folder = await newFolder();
+    const file = path.join(folder, 'page.webp');
+    await writeFile(file, bytes);
+    return tools.read({ path: file, folder, signal });
+  }
+
+  it('is read line by line', async () => {
+    const said = await read(await page('Селото има две чешми', 'и една стара воденица.'));
+    expect(said.trim()).toBe('Селото има две чешми\nи една стара воденица.');
+  });
+
+  it('says nothing if nothing is written on it', async () => {
+    const empty = sharp({ create: { width: 600, height: 400, channels: 3, background: '#fff' } });
+    expect((await read(await empty.webp().toBuffer())).trim()).toBe('');
+  });
+
+  it('says nothing if the program does not get done with it, but only if it reads others', async () => {
+    const ours = runner({ isLocked: false });
+    const slow: Run = (task) =>
+      task.file.endsWith('page.webp') ? Promise.resolve('stopped') : ours(task);
+    expect(await read(READABLE.bytes, convertersWith(slow))).toBe('');
+    const missing: Run = (task) =>
+      task.program === 'tesseract' ? Promise.resolve('failed') : ours(task);
+    await expect(read(READABLE.bytes, convertersWith(missing))).rejects.toThrow('cannot be read');
+  });
+
+  it('is not read to the end if it says more than any page', async () => {
+    const ours = runner({ isLocked: false });
+    const endless: Run = (task) => {
+      if (!task.file.endsWith('page.webp')) return ours(task);
+      task.onOutput?.(Buffer.alloc(600 * 1024, 'а'));
+      return Promise.resolve('done');
+    };
+    expect(await read(READABLE.bytes, convertersWith(endless))).toBe('');
   });
 });
 
@@ -285,6 +418,9 @@ describe('programs that do not work', () => {
       const wav = SAMPLES[1]?.bytes ?? Buffer.of();
       await expect(convert(wav, 'audio/wav', broken)).rejects.toThrow('cannot be converted');
       await expect(convert(wav, 'image/heic', broken)).rejects.toThrow('cannot be converted');
+      await expect(convert(wav, 'application/pdf', broken)).rejects.toThrow('cannot be converted');
+      const task = { path: '/dev/null', folder: await newFolder(), signal };
+      await expect(broken.pagesOf(task)).rejects.toThrow('cannot be converted');
     },
   );
 
@@ -320,7 +456,7 @@ describe('a program that opens files of strangers', () => {
 
   it('learns nothing from its surroundings', async () => {
     const { said } = await node('console.log(Object.keys(process.env).sort().join())');
-    expect(said).toBe('HOME,PATH,TMPDIR\n');
+    expect(said).toBe('HOME,OMP_THREAD_LIMIT,PATH,TMPDIR\n');
   });
 
   it('says how it ended', async () => {

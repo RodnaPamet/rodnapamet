@@ -27,9 +27,13 @@ RUN pnpm install --offline --frozen-lockfile --prod --filter "@rodnapamet/worker
 RUN packages/db/node_modules/.bin/prisma version
 
 FROM base AS worker
-# They open what members send: pictures of iPhones, and sound. The worker locks them in: docs/adr/0039.
+# They open what members send: pictures of iPhones, sound, and books with the letters that a book may have left out.
+# The last ones read what is written on a page.
+# The worker locks them in: docs/adr/0039.
 RUN apt-get update \
-  && apt-get install --yes --no-install-recommends ffmpeg libheif-examples libheif-plugin-libde265 \
+  && apt-get install --yes --no-install-recommends \
+    ffmpeg libheif-examples libheif-plugin-libde265 poppler-utils fonts-liberation \
+    tesseract-ocr tesseract-ocr-bul \
   && rm -r /var/lib/apt/lists/*
 COPY --from=runnable /srv ./
 USER node

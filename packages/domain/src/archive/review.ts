@@ -12,6 +12,7 @@ import { isTooOldToLive, type Mention } from './mention.ts';
  * - "child": somebody was under 18 when it was made. For the dead this holds as well.
  * - "recording": somebody has to listen to it.
  * - "recent_document": it was written after 1950, or nobody knows when.
+ * - "personal_number": a program has read a ЕГН on it.
  * - "rights": a person has to read why we may show it.
  * - "double": everybody can already see the very same file in another item.
  */
@@ -22,6 +23,7 @@ export const REVIEW_REASONS = [
   'child',
   'recording',
   'recent_document',
+  'personal_number',
   'rights',
   'double',
 ] as const;
@@ -31,8 +33,8 @@ export type ReviewReason = (typeof REVIEW_REASONS)[number];
 /** What was written later speaks of people who live, of their health, their money and their numbers. */
 const LAST_OLD_DAY: Day = '1950-12-31';
 
-/** An album holds pictures, and a map speaks of nobody. */
-const WRITTEN: readonly ItemKind[] = ['document', 'book'];
+/** What a program reads. An album holds pictures, and a map speaks of nobody. */
+export const WRITTEN: readonly ItemKind[] = ['document', 'book'];
 
 /** What the contributor made themselves, or what is old, needs no more than their word. */
 const ON_THEIR_WORD: readonly (Rights | null)[] = ['own_work', 'expired'];
@@ -47,6 +49,8 @@ export interface Sent {
   readonly isWatched: boolean;
   /** Whether the very same file is in an item that everybody can see. */
   readonly isDouble: boolean;
+  /** Whether a program has read a ЕГН in one of its files. */
+  readonly holdsNumber: boolean;
   /** Whether the contributor may publish without a review. */
   readonly isTrusted: boolean;
 }
@@ -65,6 +69,7 @@ export function reviewReasons(sent: Sent, today: Day): readonly ReviewReason[] {
     ),
     recording: kind === 'audio',
     recent_document: WRITTEN.includes(kind) && !(when.latest && when.latest <= LAST_OLD_DAY),
+    personal_number: sent.holdsNumber,
     rights: !ON_THEIR_WORD.includes(rights),
     double: sent.isDouble,
   };

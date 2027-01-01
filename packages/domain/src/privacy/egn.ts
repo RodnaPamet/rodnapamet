@@ -10,6 +10,9 @@ const WEIGHTS = [2, 4, 8, 5, 10, 9, 7, 3, 6] as const;
 /** Of births whose month is written as 1 to 12, 21 to 32 and 41 to 52. */
 const CENTURIES = [1900, 1800, 2000];
 
+/** Stands where a ЕГН was. */
+export const HIDDEN_EGN = '[ЕГН]';
+
 /** Ten digits standing alone, also when written in groups such as "750102 0018". */
 const CANDIDATE = /(?<!\d)\d(?:[ \u00a0.-]?\d){9}(?!\d)/gu;
 
@@ -21,6 +24,13 @@ export function isValidEgn(value: string): boolean {
 /** True when free text contains a valid ЕГН. Catches digits; handwriting in scans needs a person. */
 export function containsEgn(text: string): boolean {
   return [...text.matchAll(CANDIDATE)].some(([match]) => isValidEgn(match.replace(/\D/gu, '')));
+}
+
+/** Free text with a mark in place of every valid ЕГН, for text that nobody types and that we cannot refuse. */
+export function withoutEgn(text: string): string {
+  return text.replace(CANDIDATE, (match) =>
+    isValidEgn(match.replace(/\D/gu, '')) ? HIDDEN_EGN : match,
+  );
 }
 
 function checkDigit(egn: string): number {

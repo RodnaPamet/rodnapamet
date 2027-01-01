@@ -11,5 +11,5 @@ export const GET = defineRoute({
   rateLimit: perMinute(2000),
   // Shorter than an address works, so that a browser never follows one that has ended.
   keepFor: 4 * 60,
-  handler: ({ params, viewer }) => archive.wayTo(viewer, params.id, params.name),
+  handler: ({ params, query, viewer }) => archive.wayTo(viewer, { ...params, ...query }),
 });
