@@ -80,6 +80,9 @@ export const ACTS_AT_ONCE = 50;
 export const CORRECTIONS_AT_ONCE = 20;
 export const VERSIONS_AT_ONCE = 20;
 
+/** How many pages of a book come in one answer when somebody looks for words in it. */
+export const PAGES_FOUND_AT_ONCE = 10;
+
 /** How many of their items a member sees at once. */
 export const ITEMS_AT_ONCE = 20;
 

@@ -33,10 +33,13 @@ export {
 } from './own.ts';
 export {
   openPublicItem,
+  pagesWith,
   textOnPage,
   whetherPublic,
   wayToPage,
   type PageOfItem,
+  type PagesAsked,
+  type PagesFound,
   type PublicItem,
   type PublicKind,
   type PublicPicture,

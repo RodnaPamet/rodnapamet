@@ -27,6 +27,9 @@ it('takes a correction of a text from a member, and everybody reads it once our 
   expect(await boyan.ask(api.correctText, { params, body })).toEqual({ state: 'waiting' });
   const visitor = connect();
   expect(await visitor.ask(api.readPage, { params })).toMatchObject({ text, isChecked: false });
+  const find = (typed: string) =>
+    visitor.ask(api.searchPages, { params: { id: EXAMPLES.book }, query: { typed } });
+  expect(await find('народни песни')).toMatchObject({ count: 0, pages: [] });
 
   const { corrections } = await iva.ask(api.listTextCorrections, { query: {} });
   expect(corrections).toMatchObject([
@@ -38,6 +41,11 @@ it('takes a correction of a text from a member, and everybody reads it once our 
     text: better,
     isChecked: true,
   });
+  expect((await find('народни песни')).pages[0]?.extract.slice(0, 3)).toEqual([
+    { text: 'НАРОДНИ', isFound: true },
+    { text: ' ', isFound: false },
+    { text: 'ПѢСНИ', isFound: true },
+  ]);
 });
 
 it('brings an older version of a text back in one action', async () => {

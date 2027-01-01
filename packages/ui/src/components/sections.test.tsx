@@ -178,10 +178,20 @@ describe('Slip', () => {
 describe('lists', () => {
   it('names each row and keeps what tells it apart out of the link', () => {
     render(
-      <Rows label="Села" rows={[{ href: '/1', name: 'Горно', about: 'Плевен', end: '12' }]} />,
+      <Rows
+        label="Села"
+        rows={[
+          { href: '/1', name: 'Горно', about: 'Плевен', end: '12' },
+          { href: '/2', name: 'Долно', below: <b>до реката</b> },
+        ]}
+      />,
     );
     expect(screen.getByRole('link', { name: 'Горно' })).toBeTruthy();
-    expect(screen.getByRole('listitem').textContent).toBe('ГорноПлевен12');
+    expect(screen.getByRole('link', { name: 'Долно' })).toBeTruthy();
+    expect(screen.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+      'ГорноПлевен12',
+      'Долнодо реката',
+    ]);
   });
 
   it('gives a table named rows and columns, and a way to move it with the keyboard', () => {

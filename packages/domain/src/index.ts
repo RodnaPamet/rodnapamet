@@ -148,6 +148,14 @@ export {
   UPLOAD_DAYS,
   type Part,
 } from './archive/parts.ts';
+export {
+  extractOf,
+  LONGEST_SEARCH,
+  wordsAsked,
+  wordsToFind,
+  type ExtractPart,
+  type WordsAsked,
+} from './archive/find.ts';
 export { paragraphsOf } from './archive/paragraphs.ts';
 export { MOST_READ, pageText, readingOf, TWO_WORDS } from './archive/reading.ts';
 export { textWith, textChanges, type TextChange } from './archive/text-changes.ts';

@@ -75,8 +75,9 @@ export async function plantExamples(admin: pg.Client, settlement: string): Promi
      SELECT '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a85', number, 1700, 2400 FROM generate_series(1, 120) AS number`,
   );
   await run(
-    `INSERT INTO archive_text (file_id, page, body, hides_number)
-     VALUES ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a85', 1, E'ПѢСНИ\\nотъ нашия край\\n\\nСъбрани отъ единъ учитель', false)`,
+    `INSERT INTO archive_text (file_id, page, body, hides_number, words)
+     VALUES ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a85', 1, E'ПѢСНИ\\nотъ нашия край\\n\\nСъбрани отъ единъ учитель', false,
+       ' песни пясни от нашия край събрани един учител ')`,
   );
   await run(
     `INSERT INTO person_mention (id, item_id, member_id, role, name, declared, declared_by, born_in, died_in,

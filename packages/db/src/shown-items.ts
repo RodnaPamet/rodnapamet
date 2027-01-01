@@ -124,3 +124,47 @@ export async function textToShow(
     FROM text_to_show(${file}::uuid, ${page}::integer) AS shown(body) WHERE body IS NOT NULL LIMIT 1`;
   return row;
 }
+
+/** A page of a published item on which the words stand that somebody looks for. */
+export interface FoundPage {
+  /** Which of the whole item it is. */
+  readonly number: number;
+  readonly body: string;
+}
+
+/**
+ * The pages behind the given one on which all of these words stand, and how many there are in the whole item. Each word
+ * comes with the ways in which it can stand there. No words at all stand on every page.
+ */
+export async function pagesWithWords(
+  tx: ViewerTransaction,
+  {
+    item,
+    words,
+    after,
+    most,
+  }: {
+    readonly item: string;
+    readonly words: readonly (readonly string[])[];
+    readonly after: number;
+    readonly most: number;
+  },
+): Promise<{ readonly count: number; readonly pages: readonly FoundPage[] }> {
+  const rows = await (tx as unknown as RawSql).$queryRaw<
+    { count: number; number: number | null; body: string | null }[]
+  >`
+    WITH found AS MATERIALIZED (
+      SELECT number, file, page FROM pages_with_words(${item}::uuid, ${JSON.stringify(words)}::jsonb)
+    ), shown AS (
+      SELECT number, text_to_show(file, page) AS body FROM found
+      WHERE number > ${after}::integer ORDER BY number LIMIT ${most}
+    )
+    SELECT (SELECT count(*) FROM found)::integer AS count, number, body
+    FROM (VALUES (1)) AS always(one) LEFT JOIN shown ON true ORDER BY number LIMIT ${most}`;
+  return {
+    count: rows[0]?.count ?? 0,
+    pages: rows.flatMap(({ number, body }) =>
+      number === null || body === null ? [] : [{ number, body }],
+    ),
+  };
+}

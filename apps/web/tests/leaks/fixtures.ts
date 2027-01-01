@@ -80,6 +80,7 @@ import {
   removeAuthenticator,
   removeContact,
   readPage,
+  searchPages,
   removeFile,
   removeItem,
   removePasskey,
@@ -369,6 +370,11 @@ export const FIXTURES: readonly Fixture[] = [
       knownBy: PUBLIC_ID,
     },
     (about) => ({ params: { id: row(about, 'archive_item'), number: '1', name: 'small' } }),
+  ),
+  target(
+    searchPages,
+    { nobody: 'it only looks into an item that everybody can see', knownBy: PUBLIC_ID },
+    (about) => ({ params: { id: row(about, 'archive_item') }, query: { typed: 'а' } }),
   ),
   target(
     readPage,

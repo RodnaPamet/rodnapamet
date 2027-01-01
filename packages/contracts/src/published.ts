@@ -1,7 +1,7 @@
-import { MOST_READ, PICTURE_NAMES } from '@rodnapamet/domain';
+import { LONGEST_SEARCH, MOST_READ, PICTURE_NAMES } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract, wayToFile } from './contract.ts';
-import { pageOfItem } from './fields.ts';
+import { line, pageOfItem, PAGES_FOUND_AT_ONCE } from './fields.ts';
 
 /**
  * Leads to a picture of an item that everybody can see. If the picture is so small that there is no copy of this name,
@@ -32,4 +32,36 @@ export const readPage = defineContract({
   }),
 });
 
+/** The end of a word may be missing. Old and new spelling find each other. */
+export const searchPages = defineContract({
+  method: 'GET',
+  path: '/api/v1/archive/items/{id}/search',
+  summary: 'Finds the pages of a published item on which all these words stand',
+  params: pageOfItem().pick({ id: true }),
+  query: z.object({
+    typed: line(LONGEST_SEARCH).min(1),
+    /** The last page of the answer before. */
+    after: pageOfItem().shape.number.optional(),
+  }),
+  response: z.object({
+    /** On how many pages of the whole item they stand. */
+    count: z.number().int().min(0),
+    /** In the order of the book. */
+    pages: z
+      .array(
+        z.object({
+          number: z.number().int().min(1),
+          /** The place where most of the words stand together, one part after another. */
+          extract: z.array(z.object({ text: z.string(), isFound: z.boolean() })),
+        }),
+      )
+      .max(PAGES_FOUND_AT_ONCE),
+    /** What to send as "after" for the next pages. Null if these are the last. */
+    next: z.number().int().min(1).nullable(),
+    /** Whether a program is still going to read some of the pages. */
+    isAwaited: z.boolean(),
+  }),
+});
+
+export type PagesFound = z.infer<(typeof searchPages)['response']>;
 export type PageText = z.infer<(typeof readPage)['response']>;

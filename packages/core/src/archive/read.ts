@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { emit, type Database, type SystemTransaction } from '@rodnapamet/db';
-import { MOST_PAGES, readingOf, type Extent } from '@rodnapamet/domain';
+import { MOST_PAGES, readingOf, wordsToFind, type Extent } from '@rodnapamet/domain';
 import type { Converters } from '../converters/index.ts';
 import type { FileStore } from '../files.ts';
 import { inFolder } from '../folder.ts';
@@ -43,9 +43,9 @@ export async function readFileText(id: string, tools: ReadTools): Promise<void> 
     const reading = readingOf(await readCopy(id, page, key, tools));
     const isWanted = await database.withSystem('Writes down the text of a page', async (tx) => {
       if (!(await isStillWanted(tx, wanted))) return false;
-      const data = { fileId: id, page: page.number, body: reading.text };
+      const { text: body, hidesNumber } = reading;
       await tx.archiveText.createMany({
-        data: [{ ...data, hidesNumber: reading.hidesNumber }],
+        data: [{ fileId: id, page: page.number, body, hidesNumber, words: wordsToFind(body) }],
         skipDuplicates: true,
       });
       return true;

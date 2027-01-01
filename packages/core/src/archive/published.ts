@@ -1,8 +1,9 @@
-import { Refusal } from '@rodnapamet/contracts';
+import { PAGES_FOUND_AT_ONCE, Refusal } from '@rodnapamet/contracts';
 import {
   fileToShow,
   itemToShow,
   mentionsToJudge,
+  pagesWithWords,
   pictureWithPage,
   picturesToShow,
   textToShow,
@@ -13,11 +14,14 @@ import {
 } from '@rodnapamet/db';
 import {
   dayInBulgaria,
+  extractOf,
   FILES_OF,
   MOST_MENTIONS,
   periodOf,
   redactMentions,
   VISITOR,
+  wordsAsked,
+  type ExtractPart,
   type ItemFacts,
   type ItemKind,
   type PictureName,
@@ -59,6 +63,24 @@ export interface TextOfPage {
   readonly isAwaited: boolean;
   /** Whether somebody has compared all of it with the picture. If not, there can be mistakes in it. */
   readonly isChecked: boolean;
+}
+
+/** What somebody looks for in an item. */
+export interface PagesAsked {
+  readonly item: string;
+  readonly typed: string;
+  /** The last page of the answer before. */
+  readonly after: number;
+}
+
+export interface PagesFound {
+  /** On how many pages of the whole item all the words stand. */
+  readonly count: number;
+  readonly pages: { readonly number: number; readonly extract: ExtractPart[] }[];
+  /** After which page the rest comes, or nothing if this is all. */
+  readonly next: number | null;
+  /** Whether a program is still going to read some of it, so there may be more one day. */
+  readonly isAwaited: boolean;
 }
 
 type Reading = Pick<Database, 'withViewer'>;
@@ -138,5 +160,34 @@ export const textOnPage = (asked: PageOfItem, database: Reading): Promise<TextOf
       text: text?.body ?? null,
       isAwaited: text === undefined && reading === 'asked',
       isChecked: text?.isChecked === true,
+    };
+  });
+
+/** The pages of an item with all the words that somebody typed, in the order of the book. */
+export const pagesWith = (
+  { item: id, typed, after }: PagesAsked,
+  database: Reading,
+): Promise<PagesFound> =>
+  database.withViewer(VISITOR, async (tx) => {
+    const item = await publishedItem(tx, id);
+    if (!item) throw new Refusal('not_found');
+    const words = wordsAsked(typed);
+    const pictures = await picturesToShow(tx, id, FILES_OF[item.kind].most);
+    const isAwaited = pictures.some(({ reading }) => reading === 'asked');
+    // Without a word there is nothing to look for, and all pages would be found.
+    if (words.length === 0) return { count: 0, pages: [], next: null, isAwaited };
+    // One more than we tell of, to know whether there are more.
+    const found = await pagesWithWords(tx, {
+      item: id,
+      words,
+      after,
+      most: PAGES_FOUND_AT_ONCE + 1,
+    });
+    const pages = found.pages.slice(0, PAGES_FOUND_AT_ONCE);
+    return {
+      count: found.count,
+      pages: pages.map(({ number, body }) => ({ number, extract: [...extractOf(body, words)] })),
+      next: found.pages.length > pages.length ? (pages.at(-1)?.number ?? null) : null,
+      isAwaited,
     };
   });

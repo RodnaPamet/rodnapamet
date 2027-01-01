@@ -87,6 +87,7 @@
 }
 
 .tools button,
+.tools a,
 .tools input {
   box-sizing: border-box;
   min-height: 48px;
@@ -101,6 +102,12 @@
 
 .tools button {
   cursor: pointer;
+}
+
+.tools a {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
 }
 
 .tools input {
