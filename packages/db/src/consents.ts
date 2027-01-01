@@ -88,8 +88,8 @@ export async function takeBackEverything(
 }
 
 /**
- * Ends the consents to photographs that have been deleted, so that their proof goes some years later as well. At most as
- * many as asked for. A photograph is always here before anybody agrees to be seen in it, so none of them is only late.
+ * Ends the consents to photographs and recordings that have been deleted, so that their proof goes some years later as
+ * well. At most as many as asked for. An item is always here before anybody agrees to be in it, so none is only late.
  * Whoever gives photographs to a member can agree before these are here, so we wait until "unused".
  */
 export async function endConsentsOfGone(
@@ -100,11 +100,11 @@ export async function endConsentsOfGone(
     INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way)
     SELECT consent.id, ${at}, 'gone' FROM consent
     WHERE NOT EXISTS (SELECT FROM consent_withdrawal WHERE consent_id = consent.id)
-      AND CASE consent.purpose
-        WHEN 'photo' THEN NOT EXISTS (
+      AND CASE
+        WHEN consent.purpose IN ('photo', 'recording', 'named', 'remembered') THEN NOT EXISTS (
           SELECT FROM archive_item WHERE id = consent.thing_id AND state <> 'removed'
         )
-        WHEN 'lent' THEN consent.given_at < ${unused}
+        WHEN consent.purpose = 'lent' THEN consent.given_at < ${unused}
           AND NOT EXISTS (SELECT FROM archive_item WHERE giver = consent.id)
         ELSE false
       END

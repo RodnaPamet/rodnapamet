@@ -75,11 +75,11 @@ async function plantItem({ admin }: TestDatabase, member: Member): Promise<strin
   await admin.query(
     `INSERT INTO archive_item (id, member_id, kind, state, title, description, dated, date_edtf, earliest,
        latest, calendar, calendar_by, holder, institution, source, rights, rights_note, language,
-       shows_living, begun_at, changed_at, sent_at)
-     VALUES ($1, $2, 'photo', 'in_review', 'Сватбата на баба Донка', 'Пред къщата в долната махала.',
+       shows_living, interview, story, begun_at, changed_at, sent_at)
+     VALUES ($1, $2, 'audio', 'in_review', 'Сватбата на баба Донка', 'Пред къщата в долната махала.',
        '3 март 1921', '1921-03-03', '1921-03-03', '1921-03-16', 'unknown', $2, 'institution',
        'Читалището в селото', 'От албума на леля', 'permission', 'Разрешено от читалището', 'bg', false,
-       now(), now(), now())`,
+       'story', 'custom', now(), now(), now())`,
     [id, member.id],
   );
   return id;
@@ -409,6 +409,34 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       `INSERT INTO person_mention (id, item_id, member_id, role, name, declared, declared_by, born_in, x, y)
        VALUES ($1, $2, $3, 'shown', 'баба Донка', 'deceased', $3, 1901, 420, 310)`,
       [randomUUID(), await plantItem(db, member), member.id],
+    );
+  },
+  speaker: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await plantSettlements(db, '1');
+    const [id, item, file] = [
+      randomUUID(),
+      await plantItem(db, member),
+      await plantFile(db, member),
+    ];
+    await db.admin.query(
+      `INSERT INTO person_mention (id, item_id, member_id, role, name, declared, declared_by, born_in)
+       VALUES ($1, $2, $3, 'speaks', 'баба Гана', 'living', $3, 1948)`,
+      [id, item, member.id],
+    );
+    await db.admin.query(
+      `INSERT INTO speaker (id, item_id, member_id, position, age, relation, home, shown_as, consent_id,
+         named_id, heard_in, heard_from, heard_to)
+       VALUES ($1, $2, $3, 1, 78, 'grandparent', '1', 'initials', $4, $5, $6, 3, 21)`,
+      [id, item, member.id, randomUUID(), randomUUID(), file],
+    );
+  },
+  recording_chapter: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO recording_chapter (file_id, second, item_id, member_id, question, title)
+       VALUES ($1, 95, $2, $3, 1, 'За седянката')`,
+      [await plantFile(db, member), await plantItem(db, member), member.id],
     );
   },
   role_grant: async (db, member) => {

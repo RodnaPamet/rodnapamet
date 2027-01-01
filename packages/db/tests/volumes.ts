@@ -359,6 +359,22 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
         pg_temp.member(1 + (item - 1) / 20), 1870 + n % 130, n % 1000, 400
       FROM generate_series(1, $1::integer) AS n, LATERAL (SELECT n + n % 2 AS item) AS part`,
   },
+  speaker: {
+    rows: 100_000,
+    why: 'One recording in twenty items, and one person who tells.',
+    sql: `INSERT INTO speaker (id, item_id, member_id, position, age, relation, home, shown_as)
+      SELECT pg_temp.new_id(20 * n), pg_temp.new_id(20 * n), pg_temp.member(1 + (20 * n - 1) / 20), 1,
+        60 + n % 35, 'grandparent', 100001 + (20 * n - 1) / 400, 'initials'
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  recording_chapter: {
+    rows: 500_000,
+    why: 'Five in each recording.',
+    sql: `INSERT INTO recording_chapter (file_id, second, item_id, member_id, title)
+      SELECT pg_temp.new_id(20 * recording), 60 * (n % 5), pg_temp.new_id(20 * recording),
+        pg_temp.member(1 + (20 * recording - 1) / 20), 'Chapter ' || n
+      FROM generate_series(1, $1::integer) AS n, LATERAL (SELECT 1 + (n - 1) / 5 AS recording) AS part`,
+  },
   role_grant: {
     rows: 10_000,
     why: 'Mostly contributors who may publish without review, and a steward for each fourth place.',

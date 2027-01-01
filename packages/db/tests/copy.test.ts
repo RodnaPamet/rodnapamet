@@ -66,7 +66,9 @@ describe('the copy of what we keep about a member', () => {
       'old_account',
       'person_mention',
       'profile',
+      'recording_chapter',
       'role_grant',
+      'speaker',
       'steward_application',
       'text_correction',
     ]);

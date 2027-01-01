@@ -286,12 +286,12 @@ describe('a photograph that is no longer there', () => {
     const gone = [
       await removed.consent(),
       await agree({ purpose: 'photo', thing_id: randomUUID() }),
+      await agree({ purpose: 'recording', thing_id: randomUUID() }),
+      await agree({ purpose: 'named', thing_id: randomUUID() }),
     ];
-    // A recording may still be on its way to us.
-    await agree({ purpose: 'recording', thing_id: randomUUID() });
     await agree();
 
-    expect(await endThose()).toBe(2);
+    expect(await endThose()).toBe(4);
 
     expect(await ended()).toEqual(new Set(gone));
     expect(await endThose()).toBe(0);
@@ -299,7 +299,7 @@ describe('a photograph that is no longer there', () => {
     expect(rows).toEqual([{ way: 'gone' }]);
     expect(
       await db.admin.query(`SELECT FROM outbox WHERE name = 'consent.withdrawn'`),
-    ).toHaveProperty('rowCount', 2);
+    ).toHaveProperty('rowCount', 4);
   });
 
   it('ends the consent to bring photographs once none has come for long', async () => {

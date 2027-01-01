@@ -129,6 +129,33 @@ export {
   type Rights,
 } from './archive/item.ts';
 export {
+  canAgree,
+  CHAPTER_TITLE,
+  DAYS_TO_RECONSIDER,
+  heardFrom,
+  initialsOf,
+  INTERVIEW_FORMS,
+  isSpokenFor,
+  missingOfInterview,
+  MOST_CHAPTERS,
+  MOST_SPEAKERS,
+  purposeFor,
+  QUESTIONS,
+  RELATIONS,
+  SHOWN_AS,
+  STORY_KINDS,
+  wrongOfInterview,
+  type Chapter,
+  type Interview,
+  type InterviewForm,
+  type Relation,
+  type ShownAs,
+  type SpeakerConsent,
+  type SpeakerPurpose,
+  type StoryKind,
+  type ToldSpeaker,
+} from './archive/interview.ts';
+export {
   DECLARED,
   MENTION_ROLES,
   MENTIONED_NAME,
@@ -336,6 +363,7 @@ export type {
 export {
   redact,
   redactMentions,
+  redactSpeakers,
   redactTree,
   type Context,
   type Looking,
@@ -343,7 +371,9 @@ export {
   type ShownParentLink,
   type ShownPartnership,
   type ShownPerson,
+  type ShownSpeaker,
   type ShownTree,
+  type Speaker,
 } from './visibility/redact.ts';
 export { countedOn, publicTotal, type CountedTree } from './visibility/public-total.ts';
 export type { Shown } from './visibility/shown.ts';

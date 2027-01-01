@@ -1,4 +1,5 @@
 import type { Age, Day } from '../access/age.ts';
+import { initialsOf, type Relation, type ShownAs } from '../archive/interview.ts';
 import {
   isGone,
   type Declared,
@@ -57,6 +58,34 @@ export interface ShownTree {
   readonly parents: readonly ShownParentLink[];
   readonly partnerships: readonly ShownPartnership[];
 }
+
+/** Somebody who speaks in a recording, with what they have agreed to. */
+export interface Speaker extends Mention {
+  /** On the day of the recording. */
+  readonly age: number | null;
+  /** What they are to the contributor. */
+  readonly relation: Relation;
+  /** Where they are from. A place beyond the border has no region. */
+  readonly home: { readonly settlement: string; readonly region: string | null } | null;
+  readonly shownAs: ShownAs;
+  /** They have agreed that everybody reads their name, and have not changed their mind. */
+  readonly isNamed: boolean;
+}
+
+export type ShownSpeaker = Shown<{
+  readonly id: string;
+  readonly name?: string;
+  readonly initials?: string;
+  readonly bornIn?: number;
+  readonly diedIn?: number;
+  readonly age?: number;
+  readonly settlement?: string;
+  readonly region?: string;
+  /** What the contributor has said, and what they have chosen. Only the contributor reads it. */
+  readonly declared?: Declared;
+  readonly relation?: Relation;
+  readonly shownAs?: ShownAs;
+}>;
 
 /** Somebody in an item of the archive. */
 export type ShownMention = Shown<{
@@ -195,6 +224,35 @@ export function redactMentions(
         ...(isTheirs && { declared }),
       }),
     );
+}
+
+/**
+ * The people who speak in a recording. A voice can be recognised, so each of them has agreed before anybody hears it,
+ * but what stands beside it is for them to choose: their initials, or how old they were and from which region. Name and
+ * settlement are for those who have agreed to that as well. Of the dead everybody reads also the years.
+ */
+export function redactSpeakers(
+  viewer: Viewer,
+  item: { readonly contributor: string | null; readonly when: Period },
+  speakers: readonly Speaker[],
+  today: Day,
+): readonly ShownSpeaker[] {
+  const isTheirs = viewer.kind === 'member' && viewer.id === item.contributor;
+  return speakers.map((speaker) => {
+    const { id, name, bornIn, diedIn, age, home, shownAs, isNamed, declared, relation } = speaker;
+    const aged = age !== null && { age };
+    const isOpen = isTheirs || isGone(speaker, item.when, today);
+    if (isOpen || isNamed)
+      return shown({
+        ...{ id, name, ...aged },
+        ...(isOpen && bornIn !== null && { bornIn }),
+        ...(isOpen && diedIn !== null && { diedIn }),
+        ...(home && { settlement: home.settlement }),
+        ...(isTheirs && { declared, relation, shownAs }),
+      });
+    if (shownAs === 'initials') return shown({ id, initials: initialsOf(name) });
+    return shown({ id, ...aged, ...(home?.region && { region: home.region }) });
+  });
 }
 
 const nameIn = ({ given, patronymic, family }: Name): Name => ({
