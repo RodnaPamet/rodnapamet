@@ -31,7 +31,7 @@ import {
   type ItemContent,
 } from './content.ts';
 import { giversFor, hasGiven, isStoodBehind, type Giver } from './givers.ts';
-import { isTheSame, keepHidden, type HiddenInFile } from './hide.ts';
+import { isLeftOut, keepHidden, type HiddenInFile } from './hide.ts';
 import { asOwnInterview, interviewOf, missingIn, type OwnInterview } from './interview.ts';
 import { holdDraft, moveItem, whyNot, type ItemTables } from './move.ts';
 import { firstFilesOf, ownFilesOf, type OwnFile } from './own-files.ts';
@@ -222,7 +222,10 @@ export const sendItem = (
     const interview = await interviewOf(tx, id);
     const files = await tx.archiveFile.findMany({
       where: { itemId: id },
-      select: { ...{ id: true, type: true, size: true, state: true }, hidden: true, veiled: true },
+      select: {
+        ...{ id: true, type: true, size: true, state: true },
+        ...{ hidden: true, veiled: true, muted: true, silenced: true },
+      },
       take: FILES_OF[item.facts.kind].most + 1,
     });
     const wrong = [
@@ -239,8 +242,8 @@ export const sendItem = (
     if (wrong.length > 0) throw refusal(wrong);
     await moveItem(tx, 'contributor', { id, to: 'uploaded', now });
     await emit(tx, { name: 'archive_item.sent', about: id });
-    for (const { id: about, hidden, veiled } of files)
-      if (!isTheSame(hidden, veiled)) await emit(tx, { name: 'archive_file.hidden', about });
+    for (const file of files)
+      if (!isLeftOut(file)) await emit(tx, { name: 'archive_file.hidden', about: file.id });
   });
 
 /** Makes a draft again of an item that has been sent or published. Nobody else sees it any more. */

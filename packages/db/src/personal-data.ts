@@ -492,6 +492,9 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         hidden:
           'Round places in a picture that others do not see. They tell nothing of the member.',
         veiled: 'Which of these places our copies hide already.',
+        muted:
+          'From when to when others hear nothing in a recording. It tells nothing of the member.',
+        silenced: 'Of which of these moments our copy is silent already.',
         reading: 'Whether a program has read what is written in it.',
       },
       withheldFromHeirs: false,

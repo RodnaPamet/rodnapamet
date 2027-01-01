@@ -4,6 +4,7 @@ import {
   containsEgn,
   isEmailAddress,
   MOST_CHAPTERS,
+  MOST_MUTED,
   MOST_SESSIONS,
   PASSWORD_LENGTH,
   QUESTIONS,
@@ -221,3 +222,10 @@ export const chapters = () =>
 
 /** Where in a recording somebody can be heard, in seconds. */
 export const heardAt = () => z.object({ file: z.uuid(), from: second(), to: second() });
+
+/** Moments of a recording that are silent for everybody but its contributor, in seconds. */
+export const mutedMoments = () =>
+  z
+    .array(z.object({ from: second(), to: second() }))
+    .max(MOST_MUTED)
+    .readonly();

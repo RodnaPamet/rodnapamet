@@ -1,6 +1,5 @@
 'use client';
 
-import type { InterviewBody } from '@rodnapamet/contracts';
 import {
   INTERVIEW_FORMS,
   STORY_KINDS,
@@ -11,7 +10,7 @@ import { Alert, Choices } from '@rodnapamet/ui';
 import { useState } from 'react';
 import { Step, type Question } from '../questions/Step.tsx';
 import { textIn } from '../questions/text-in.ts';
-import { formIn, oneOf, withForm } from './interview.ts';
+import { formIn, oneOf, withForm, type WholeInterview } from './interview.ts';
 
 export type FormTexts = Readonly<Record<'title' | 'question' | 'story', string>> & {
   readonly forms: Readonly<Record<InterviewForm, string>>;
@@ -27,7 +26,7 @@ export function Form({
   texts,
   questions,
   ...question
-}: Question<InterviewBody> & {
+}: Question<WholeInterview> & {
   readonly texts: FormTexts;
   /** The words of the questions, the first one first. */
   readonly questions: readonly string[];

@@ -518,7 +518,8 @@ describe('a file of an item', () => {
     const { db, member, file, asSystem, plant } = await withFile('ready', 'published');
     const seen = (id: string, as?: string) =>
       db.withViewer(as ? { kind: 'member', id: as } : VISITOR, (tx) => fileToShow(tx, id));
-    const measures = { width: 900, height: 600, seconds: null, hidden: [], pages: null };
+    const empty = { seconds: null, hidden: [], muted: [], pages: null };
+    const measures = { width: 900, height: 600, ...empty };
     await db.admin.query('UPDATE archive_file SET width = 900, height = 600');
 
     expect(await seen(file)).toEqual({ ...measures, isOwn: false });
@@ -562,7 +563,7 @@ describe('a file of an item', () => {
 
     await count(2);
     await expect(draw(asSystem, 3), 'once it is ready').rejects.toMatchObject({ code: '42501' });
-    const whole = { seconds: null, hidden: [], pages: 2 };
+    const whole = { seconds: null, hidden: [], muted: [], pages: 2 };
     expect(await seen()).toEqual({ ...whole, width: 901, height: 1200, isOwn: false });
     expect(await seen(2)).toEqual({ ...whole, width: 902, height: 1200, isOwn: false });
     expect(await seen(2, member.id)).toMatchObject({ width: 902, isOwn: true });
@@ -729,6 +730,68 @@ describe('a file of an item', () => {
 
       expect(await shown('published', false)).toEqual([500, 300, 40]);
       expect(await shown('hidden', false)).toBeUndefined();
+    });
+  });
+
+  describe('with something that nobody else shall hear', () => {
+    /** One of our recordings, of ten minutes. */
+    async function withSound(state: ItemState = 'draft') {
+      const all = await withFile('ready', state);
+      await all.db.admin.query(`UPDATE archive_file SET seconds = 600, wave = '\\x01'`);
+      const mute = (moments: string, run = all.asMember, column = 'muted') =>
+        run(`UPDATE archive_file SET ${column} = '{${moments}}'`);
+      return { ...all, mute };
+    }
+
+    it('is told by the member, and we tell where our copy is silent', async () => {
+      const { asSystem, db, mute } = await withSound();
+
+      expect((await mute('0,5,20,601')).rowCount).toBe(1);
+      expect((await mute('20,30', asSystem, 'silenced')).rowCount).toBe(1);
+      const { rows } = await db.admin.query('SELECT muted, silenced FROM archive_file');
+      expect(rows).toEqual([{ muted: [0, 5, 20, 601], silenced: [20, 30] }]);
+
+      await expect(mute('1,2', asSystem)).rejects.toMatchObject({ code: '42501' });
+      await expect(mute('1,2', undefined, 'silenced')).rejects.toMatchObject({ code: '42501' });
+    });
+
+    it('is told only of a draft of theirs, but we mute as long as there is a copy', async () => {
+      const { asMember, mute } = await withSound();
+      const as = (sql: string) => asMember(sql, newMember().id);
+      expect((await mute('1,2', as)).rowCount, 'another member').toBe(0);
+
+      for (const state of ['uploaded', 'processing', 'in_review', 'published', 'hidden'] as const) {
+        const later = await withSound(state);
+        expect((await later.mute('1,2')).rowCount, state).toBe(0);
+        expect((await later.mute('1,2', later.asSystem, 'silenced')).rowCount, state).toBe(1);
+      }
+    });
+
+    it('is only in a recording that we have listened to, and in whole moments', async () => {
+      const { db, mute } = await withSound();
+      const many = Array.from({ length: 202 }, (_, second) => second).join();
+      for (const wrong of ['1', '1,2,3', '1,NULL', '-1,2', '1,602', many])
+        await expect(mute(wrong), wrong).rejects.toThrow('archive_file_mutes_moments');
+
+      await db.admin.query('UPDATE archive_file SET seconds = NULL, wave = NULL');
+      await expect(mute('1,2')).rejects.toThrow('archive_file_mutes_in_recordings');
+      expect((await mute('')).rowCount).toBe(1);
+    });
+
+    it('is told to whoever may hear it, once others may listen', async () => {
+      const told = async (state: ItemState, isOwn = true) => {
+        const { db, file, member } = await withSound(state);
+        await db.admin.query(`UPDATE archive_file SET muted = '{20,30}'`);
+        const id = isOwn ? member.id : newMember().id;
+        return (await db.withViewer({ kind: 'member', id }, (tx) => fileToShow(tx, file)))?.muted;
+      };
+      for (const state of ['draft', 'uploaded', 'processing'] as const)
+        expect(await told(state), state).toEqual([]);
+      for (const state of ['in_review', 'published', 'hidden'] as const)
+        expect(await told(state), state).toEqual([20, 30]);
+
+      expect(await told('published', false)).toEqual([20, 30]);
+      expect(await told('hidden', false)).toBeUndefined();
     });
   });
 

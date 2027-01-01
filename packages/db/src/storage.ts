@@ -36,6 +36,8 @@ export interface ShownFile {
   readonly isOwn: boolean;
   /** Which places of a picture the viewer may not see, as numbersOf() writes them. */
   readonly hidden: readonly number[];
+  /** Which moments of a recording the viewer may not hear, as numbersOfMoments() writes them. */
+  readonly muted: readonly number[];
 }
 
 /**
@@ -48,7 +50,7 @@ export async function fileToShow(
   page = 1,
 ): Promise<ShownFile | undefined> {
   const [row] = await (tx as unknown as RawSql).$queryRaw<ShownFile[]>`
-    SELECT width, height, seconds, is_own AS "isOwn", hidden, pages
+    SELECT width, height, seconds, is_own AS "isOwn", hidden, muted, pages
     FROM file_to_show(${id}::uuid, ${page}::integer) LIMIT 1`;
   return row;
 }

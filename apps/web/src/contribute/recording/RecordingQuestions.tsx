@@ -1,6 +1,6 @@
 'use client';
 
-import type { DraftWish, InterviewBody, OwnItemPage } from '@rodnapamet/contracts';
+import type { DraftWish, OwnItemPage } from '@rodnapamet/contracts';
 import { MOST_SPEAKERS } from '@rodnapamet/domain';
 import { Alert, type Moment, Player, type PlayerControl, type PlayerWords } from '@rodnapamet/ui';
 import { type ComponentProps, type ReactNode, Suspense, useRef, useState } from 'react';
@@ -31,7 +31,9 @@ import {
   inTheirOrder,
   type OwnInterview,
   type Part,
+  type WholeInterview,
 } from './interview.ts';
+import { Muting, type MutingTexts } from './Muting.tsx';
 import { Speakers, type SpeakersTexts } from './Speakers.tsx';
 
 export interface RecordingTexts extends StepTexts {
@@ -46,6 +48,7 @@ export interface RecordingTexts extends StepTexts {
   readonly rights: RightsTexts;
   readonly whom: WhomTexts;
   readonly living: LivingTexts;
+  readonly muted: MutingTexts & { readonly count: string };
   readonly send: SendTexts;
   readonly dates: DateTexts;
   /** The words of the questions that we propose, the first one first. */
@@ -60,7 +63,7 @@ export interface RecordingTexts extends StepTexts {
 
 const QUESTIONS = [
   ...(['what', 'form', 'chapters', 'when', 'where', 'speakers', 'consent'] as const),
-  ...(['who', 'rights', 'whom', 'living'] as const),
+  ...(['who', 'rights', 'whom', 'living', 'muted'] as const),
 ] as const;
 type Name = (typeof QUESTIONS)[number];
 
@@ -83,6 +86,7 @@ const FIELDS: Readonly<Record<Name, readonly string[]>> = {
   rights: ['holder', 'institution', 'rights', 'rightsNote'],
   whom: ['giver'],
   living: ['showsLiving'],
+  muted: [],
 };
 
 /** Nobody has given the contributor what they have recorded themselves. */
@@ -126,7 +130,7 @@ export function RecordingQuestions({
   readonly onChanged: () => void;
 }) {
   const [draft, setDraft] = useState<DraftWish>(() => draftOf(item));
-  const [interview, setInterview] = useState<InterviewBody>(() => interviewOf(told));
+  const [interview, setInterview] = useState<WholeInterview>(() => interviewOf(told, item.files));
   const [places, setPlaces] = useState<ComponentProps<typeof Where>['places']>(item.places);
   const [homes, setHomes] = useState<ComponentProps<typeof Speakers>['homes']>(told.homes);
   const [givers, setGivers] = useState(item.givers);
@@ -137,7 +141,9 @@ export function RecordingQuestions({
 
   const questions = QUESTIONS.filter(
     (one) =>
-      (one !== 'living' || !isLongAgo(draft)) && (one !== 'whom' || draft.rights !== 'own_work'),
+      (one !== 'living' || !isLongAgo(draft)) &&
+      (one !== 'whom' || draft.rights !== 'own_work') &&
+      (one !== 'muted' || draft.showsLiving === true || interview.muted.length > 0),
   );
   const order = QUESTIONS.findIndex((one) => one === turn);
   /** An answer can make the question after it needless. */
@@ -163,7 +169,7 @@ export function RecordingQuestions({
     onBack: place === 0 ? undefined : go(place - 1),
   };
   const question: Question = { ...way, draft, keep: keeperOf(paths.keep, draft, setDraft) };
-  const asking: Question<InterviewBody> = {
+  const asking: Question<WholeInterview> = {
     ...{ ...way, draft: interview },
     keep: interviewKeeperOf(paths.interview, interview, setInterview),
   };
@@ -233,11 +239,20 @@ export function RecordingQuestions({
       />
     ),
     living: () => <Named {...question} texts={texts.living} />,
+    muted: () => (
+      <Muting
+        {...{ ...asking, parts, now, texts: texts.muted }}
+        onListen={listen}
+        onMuted={(muted) => {
+          setInterview({ ...interview, muted });
+        }}
+      />
+    ),
   };
 
   const ready = () => {
     const giver = givers.find(({ id }) => id === draft.giver);
-    const { form, story, chapters, speakers } = interview;
+    const { form, story, chapters, speakers, muted } = interview;
     const agreed = told.speakers.filter(({ consent }) => consent?.worth === 'stands').length;
     const said: Readonly<Record<Name, string | null>> = {
       what: draft.title,
@@ -256,6 +271,9 @@ export function RecordingQuestions({
           : null,
       living:
         draft.showsLiving === null ? null : draft.showsLiving ? texts.living.yes : texts.living.no,
+      muted: filled(texts.muted.count, {
+        count: muted.reduce((sum, { moments }) => sum + moments.length, 0),
+      }),
     };
     const answers: readonly Answered[] = questions.map((one, where) => ({
       ...{ title: texts[one].title, answer: said[one], fields: FIELDS[one], onChange: go(where) },

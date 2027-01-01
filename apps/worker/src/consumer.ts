@@ -15,7 +15,7 @@ import {
 } from '@rodnapamet/core/accounts/texts';
 import {
   checkFile,
-  hidePlaces,
+  leaveOut,
   readFileText,
   removeKept,
   settleItem,
@@ -181,7 +181,7 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'hide-places',
     events: ['archive_file.hidden'],
     isSlow: true,
-    handle: ({ about }, context) => hidePlaces(about, context),
+    handle: ({ about }, context) => leaveOut(about, context),
   },
   {
     name: 'read-file',

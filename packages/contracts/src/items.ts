@@ -34,7 +34,16 @@ import {
 } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
-import { chapters, heardAt, ITEMS_AT_ONCE, line, lines, settlement, year } from './fields.ts';
+import {
+  chapters,
+  heardAt,
+  ITEMS_AT_ONCE,
+  line,
+  lines,
+  mutedMoments,
+  settlement,
+  year,
+} from './fields.ts';
 import { aboutPerson } from './person.ts';
 
 /** Everything of an item may be missing while it is a draft. */
@@ -140,6 +149,8 @@ const file = z.object({
   wave: z.array(z.int().min(0).max(255)).max(WAVE_POINTS).optional(),
   /** What nobody but the contributor shall see in it. */
   hidden: hiddenPlaces,
+  /** What nobody but the contributor shall hear in it. */
+  muted: mutedMoments(),
 });
 
 const state = z.enum(ITEM_STATES).exclude(['removed']);

@@ -16,7 +16,7 @@ import {
 } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
 import { contentOf, type ItemContent } from './content.ts';
-import { isTheSame } from './hide.ts';
+import { isLeftOut } from './hide.ts';
 import { moveItem } from './move.ts';
 
 export interface SettleTools {
@@ -47,7 +47,7 @@ export const settleItem = (id: string, { database, clock }: SettleTools): Promis
       where: { itemId: id },
       select: {
         ...{ id: true, state: true, fingerprint: true },
-        ...{ hidden: true, veiled: true, reading: true },
+        ...{ hidden: true, veiled: true, muted: true, silenced: true, reading: true },
       },
       take: MOST_FILES,
     });
@@ -55,9 +55,7 @@ export const settleItem = (id: string, { database, clock }: SettleTools): Promis
 
     if (item.state === 'uploaded') await move('processing');
     if (files.some(({ state }) => state === 'refused')) await move('draft');
-    else if (
-      files.every(({ state, hidden, veiled }) => state === 'ready' && isTheSame(hidden, veiled))
-    ) {
+    else if (files.every((file) => file.state === 'ready' && isLeftOut(file))) {
       if (WRITTEN.includes(content.facts.kind) && !(await areRead(tx, files))) return;
       const reasons = await reasonsFor(tx, { ...item, content, files }, now);
       await move(reasons.length > 0 ? 'in_review' : 'published');

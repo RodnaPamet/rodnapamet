@@ -76,7 +76,7 @@ describe('the questions about a talk', () => {
     await choose('Легенда');
     await next(CHAPTERS);
     expect(told()).toEqual({
-      ...{ form: 'story', story: 'legend', chapters: [], speakers: [] },
+      ...{ form: 'story', story: 'legend', chapters: [], speakers: [], muted: [] },
     });
     press('Назад');
     await choose(/^Друг разговор/u);
@@ -192,8 +192,9 @@ describe('the questions about a talk', () => {
     await next('Говори ли се за друг жив човек?');
     expect(kept().giver).toEqual(expect.any(String));
     await choose('Да, или може би');
-    await next(END);
+    await next('Какво да не се чува?');
     expect(kept().showsLiving).toBe(true);
+    await next(END);
     expect(screen.getByText('дядо Петко')).toBeTruthy();
     press('Промени: Кога е записан?');
     press('Назад');

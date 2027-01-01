@@ -1131,9 +1131,38 @@
                                       },
                                       "required": ["x", "y", "radius"]
                                     }
+                                  },
+                                  "muted": {
+                                    "readOnly": true,
+                                    "maxItems": 100,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "from": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 1000000
+                                        },
+                                        "to": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 1000000
+                                        }
+                                      },
+                                      "required": ["from", "to"]
+                                    }
                                   }
                                 },
-                                "required": ["id", "type", "size", "state", "views", "hidden"]
+                                "required": [
+                                  "id",
+                                  "type",
+                                  "size",
+                                  "state",
+                                  "views",
+                                  "hidden",
+                                  "muted"
+                                ]
                               },
                               {
                                 "type": "null"
@@ -1509,9 +1538,30 @@
                               },
                               "required": ["x", "y", "radius"]
                             }
+                          },
+                          "muted": {
+                            "readOnly": true,
+                            "maxItems": 100,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "from": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 1000000
+                                },
+                                "to": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 1000000
+                                }
+                              },
+                              "required": ["from", "to"]
+                            }
                           }
                         },
-                        "required": ["id", "type", "size", "state", "views", "hidden"]
+                        "required": ["id", "type", "size", "state", "views", "hidden", "muted"]
                       }
                     },
                     "consents": {
@@ -3925,6 +3975,43 @@
                         "home",
                         "shownAs"
                       ]
+                    }
+                  },
+                  "muted": {
+                    "readOnly": true,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "moments": {
+                          "readOnly": true,
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "from": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1000000
+                              },
+                              "to": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 1000000
+                              }
+                            },
+                            "required": ["from", "to"]
+                          }
+                        }
+                      },
+                      "required": ["file", "moments"]
                     }
                   }
                 },

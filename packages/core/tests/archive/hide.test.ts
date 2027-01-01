@@ -1,10 +1,12 @@
-import { randomUUID } from 'node:crypto';
-import { VISITOR, type HiddenPlace } from '@rodnapamet/domain';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { VISITOR, type HiddenPlace, type MutedMoment } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import {
   checkFile,
-  hidePlaces,
+  finishFile,
+  keepInterview,
   keptKey,
+  leaveOut,
   linkTo,
   removeFile,
   sendItem,
@@ -12,8 +14,9 @@ import {
   takeItemBack,
   type HideTools,
 } from '../../src/archive/index.ts';
+import { agreeToRecording } from '../../src/consent/index.ts';
 import { madeUpPhoto, testLinks } from '../../src/testing/index.ts';
-import { fileArchive } from './tools.ts';
+import { fileArchive, granny, TALK } from './tools.ts';
 
 const { signal } = new AbortController();
 const FACE: HiddenPlace = { x: 500, y: 300, radius: 40 };
@@ -39,7 +42,7 @@ async function world() {
   const stateOf = async () => (await all.row(item))?.['state'];
   /** What our copy of the picture is, with some places hidden or with none. */
   const copy = async (hidden: readonly number[] = []) => {
-    const found = await tools.files.read(keptKey(file, 'small', { hidden }));
+    const found = await tools.files.read(keptKey(file, 'small', { without: hidden }));
     return found && Buffer.from(found.bytes).toString();
   };
   const events = async () => {
@@ -49,6 +52,56 @@ async function world() {
     return rows.map(({ about }) => about);
   };
   return { ...all, tools, item, file, hide, send, places, stateOf, copy, events };
+}
+
+/** A draft with a recording of a minute that we have looked at. */
+async function recorded() {
+  const all = await fileArchive();
+  const item = await all.draft('audio');
+  await all.keep(item, TALK);
+  const song = Buffer.from('ID3 a song');
+  const { id: file } = await all.announce(item, song, { type: 'audio/mpeg' });
+  await all.deliver(file, song, [1]);
+  await finishFile(all.ana, file, all.tools);
+  const linkSecret = randomBytes(16).toString('hex');
+  const tools = { ...all.tools, signal, linkSecret, links: testLinks };
+  await checkFile(file, tools);
+
+  const speaker = granny({ relation: 'self' });
+  const mute = (...moments: readonly MutedMoment[]) =>
+    keepInterview(
+      all.ana,
+      item,
+      {
+        ...{ form: 'talk', story: null, chapters: [], speakers: [speaker] },
+        muted: [{ file, moments }],
+      },
+      tools,
+    );
+  const moments = async () => {
+    const { muted, silenced } = (await all.fileRow(file)) ?? {};
+    return { muted, silenced };
+  };
+  /** Where the storage has what somebody hears of it. */
+  const heard = async (viewer: Parameters<typeof linkTo>[0] = all.ana) =>
+    (await linkTo(viewer, { id: file, name: 'sound' }, tools)).address;
+  /** What is in our copy of it, with some moments muted or with none. */
+  const copy = async (muted: readonly number[] = []) => {
+    const found = await tools.files.read(keptKey(file, 'sound', { without: muted }));
+    return found && Buffer.from(found.bytes).toString();
+  };
+  const send = async () => {
+    await agreeToRecording(
+      all.ana,
+      {
+        ...{ item, speaker: speaker.id, id: randomUUID(), purpose: 'recording', textVersion: 2 },
+        ...{ language: 'bg', way: 'tap', named: null, heard: null },
+      },
+      tools,
+    );
+    await sendItem(all.ana, item, tools);
+  };
+  return { ...all, tools, item, file, mute, moments, heard, copy, send };
 }
 
 describe('a place in a picture', () => {
@@ -110,7 +163,7 @@ describe('a picture with hidden places', () => {
     await settleItem(item, tools);
     expect(await stateOf()).toBe('processing');
 
-    await hidePlaces(file, tools);
+    await leaveOut(file, tools);
 
     expect(await copy(NUMBERS.face)).toBe('a made-up copy: small without 500,300,40');
     expect(await copy()).toBe('a made-up copy: small');
@@ -123,11 +176,11 @@ describe('a picture with hidden places', () => {
     const { ana, item, file, hide, send, tools, move } = await world();
     const seen = async (viewer: Parameters<typeof linkTo>[0] = ana) =>
       (await linkTo(viewer, { id: file, name: 'small' }, tools)).address;
-    const withoutFace = keptKey(file, 'small', { hidden: NUMBERS.face });
+    const withoutFace = keptKey(file, 'small', { without: NUMBERS.face });
     await hide(FACE);
     await send();
     expect(await seen()).toContain(keptKey(file, 'small'));
-    await hidePlaces(file, tools);
+    await leaveOut(file, tools);
     await settleItem(item, tools);
 
     expect(await seen()).toContain(withoutFace);
@@ -151,7 +204,7 @@ describe('a picture with hidden places', () => {
       return made;
     };
 
-    await hidePlaces(file, { ...tools, converters: { convert } });
+    await leaveOut(file, { ...tools, converters: { convert } });
 
     expect(await places()).toEqual({ hidden: NUMBERS.both, veiled: NUMBERS.both });
     expect(await copy(NUMBERS.both)).toBe(
@@ -162,14 +215,14 @@ describe('a picture with hidden places', () => {
   it('needs no new copies when nothing is hidden any more', async () => {
     const { file, item, hide, keep, send, tools, places, events } = await world();
     await hide(FACE);
-    await hidePlaces(file, tools);
+    await leaveOut(file, tools);
     await keep(item, { hidden: [] });
     const convert = () => Promise.reject(new Error('Nothing is drawn.'));
 
     await send();
     expect(await events()).toEqual([file]);
-    await hidePlaces(file, { ...tools, converters: { convert } });
-    await hidePlaces(file, { ...tools, converters: { convert } });
+    await leaveOut(file, { ...tools, converters: { convert } });
+    await leaveOut(file, { ...tools, converters: { convert } });
 
     expect(await places()).toEqual({ hidden: [], veiled: [] });
   });
@@ -182,7 +235,7 @@ describe('a picture with hidden places', () => {
       return tools.converters.convert(task);
     };
 
-    await hidePlaces(file, { ...tools, converters: { convert } });
+    await leaveOut(file, { ...tools, converters: { convert } });
 
     expect(await copy(NUMBERS.face)).toBeUndefined();
     expect(await copy()).toBeUndefined();
@@ -193,10 +246,60 @@ describe('a picture with hidden places', () => {
     await hide(FACE);
 
     const convert = () => Promise.resolve({ fault: 'broken' as const });
-    await expect(hidePlaces(file, { ...tools, converters: { convert } })).rejects.toThrow('broken');
+    await expect(leaveOut(file, { ...tools, converters: { convert } })).rejects.toThrow('broken');
     await tools.files.remove(keptKey(file, 'original'));
-    await expect(hidePlaces(file, tools)).rejects.toThrow('is not in the storage');
+    await expect(leaveOut(file, tools)).rejects.toThrow('is not in the storage');
 
     expect(await places()).toEqual({ hidden: NUMBERS.face, veiled: [] });
+  });
+});
+
+describe('a recording with muted moments', () => {
+  const NAME: MutedMoment = { from: 12, to: 15 };
+  const MUTED = [12, 15];
+
+  it('has a copy of its own in which nobody hears them', async () => {
+    const { file, mute, moments, copy, tools } = await recorded();
+    await mute(NAME);
+    expect(await moments()).toEqual({ muted: MUTED, silenced: [] });
+
+    await leaveOut(file, tools);
+
+    expect(await copy(MUTED)).toBe('a made-up copy: sound silent 12-15');
+    expect(await copy()).toBe('a made-up copy: sound');
+    expect(await moments()).toEqual({ muted: MUTED, silenced: MUTED });
+  });
+
+  it('is heard as a whole by the contributor only, and only until others hear it', async () => {
+    const { clock, file, item, mute, move, heard, send, tools } = await recorded();
+    await mute(NAME);
+    await leaveOut(file, tools);
+    const whole = keptKey(file, 'sound');
+    const without = keptKey(file, 'sound', { without: MUTED });
+    expect(await heard()).toContain(whole);
+
+    await send();
+    await move(item, 'server', 'processing');
+    expect(await heard()).toContain(whole);
+    await move(item, 'server', 'in_review');
+    expect(await heard()).toContain(without);
+    clock.advance(14 * 24 * 60 * 60 * 1000);
+    await move(item, 'team', 'published');
+    expect(await heard()).toContain(without);
+    expect(await heard(VISITOR)).toContain(without);
+  });
+
+  it('is decided about only once nobody hears them any more', async () => {
+    const { file, item, mute, row, send, tools } = await recorded();
+    const state = async () => (await row(item))?.['state'];
+    await mute(NAME);
+    await send();
+    await settleItem(item, tools);
+    expect(await state()).toBe('processing');
+
+    await leaveOut(file, tools);
+    await settleItem(item, tools);
+
+    expect(await state()).toBe('in_review');
   });
 });

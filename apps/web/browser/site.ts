@@ -336,7 +336,7 @@ const RECORDING: OwnItemPage = {
   interview: { form: null, story: null, chapters: [], speakers: [], homes: [] },
   files: [1840, 655].map((seconds, part) => ({
     ...{ id: `018f0000-0000-7000-8000-00000000050${part}`, type: 'audio/mpeg', size: 9_000_000 },
-    ...{ state: 'ready', views: ['original', 'sound'], hidden: [], seconds },
+    ...{ state: 'ready', views: ['original', 'sound'], hidden: [], muted: [], seconds },
     wave: Array.from({ length: 400 }, (_, at) => 90 + Math.round(80 * Math.sin(at * at))),
   })),
 };

@@ -139,9 +139,61 @@ describe('an interview', () => {
     expect(await count(all, 'recording_chapter')).toBe(MOST_CHAPTERS);
   });
 
+  it('has moments that nobody else shall hear, as long as they are told with it', async () => {
+    const { file, item, keep, open, plantSound, tell } = await recordingArchive();
+    const second = await plantSound(2);
+    const muted = async () => (await open(item)).files.map(({ muted: moments }) => moments);
+    expect(await muted()).toEqual([[], []]);
+
+    const moments = [
+      { from: 300, to: 312 },
+      { from: 20, to: 25 },
+      { from: 24, to: 30 },
+    ];
+    await tell({ muted: [{ file: second, moments }] });
+    const inOrder = [
+      { from: 20, to: 30 },
+      { from: 300, to: 312 },
+    ];
+    expect(await muted()).toEqual([[], inOrder]);
+    // What is told like a photograph says nothing about it.
+    await keep(item, { ...TALK, title: 'Друго име' });
+    expect(await muted()).toEqual([[], inOrder]);
+    // An app from before there were such moments does not know that it should tell them.
+    await tell({ muted: undefined });
+    expect(await muted()).toEqual([[], inOrder]);
+
+    await tell({ muted: [{ file, moments: [{ from: 0, to: 601 }] }] });
+    expect(await muted()).toEqual([[{ from: 0, to: 601 }], []]);
+  });
+
+  it('has no muted moments where there is no recording', async () => {
+    const { file, item, open, plantFile, tell } = await recordingArchive();
+    const waiting = await plantFile(item, 'arrived', 2);
+    const moment = { from: 1, to: 2 };
+    const late = { from: 600, to: 601 };
+    for (const [muted, part] of [
+      [[{ file: randomUUID(), moments: [moment] }], 'muted.0.file'],
+      [[{ file: waiting, moments: [moment] }], 'muted.0.file'],
+      [
+        [
+          { file, moments: [moment] },
+          { file, moments: [] },
+        ],
+        'muted.1.file',
+      ],
+      [[{ file, moments: [moment, late] }], 'muted.0.moments'],
+    ] as const)
+      await expect(tell({ muted }), part).rejects.toMatchObject({
+        code: 'bad_request',
+        details: { fields: [`body.${part}`] },
+      });
+    expect((await open(item)).files[0]?.muted).toEqual([]);
+  });
+
   it('is told only by whoever brings it, of a recording that they have not sent', async () => {
     const { ana, boyan, begin, tools, item, tell } = await recordingArchive();
-    const wish = { form: null, story: null, chapters: [], speakers: [granny()] };
+    const wish = { form: null, story: null, chapters: [], speakers: [granny()], muted: [] };
     await expect(tell({}, boyan)).rejects.toMatchObject({ code: 'not_found' });
     await expect(keepInterview(ana, await begin(), wish, tools)).rejects.toMatchObject({
       code: 'not_found',
@@ -155,7 +207,7 @@ describe('an interview', () => {
     const { ana, boyan, item, keep, open, tools, tell } = all;
     const theirs = granny();
     const other = await beginItem(boyan, { kind: 'audio' }, tools);
-    const wish = { form: null, story: null, chapters: [], speakers: [theirs] };
+    const wish = { form: null, story: null, chapters: [], speakers: [theirs], muted: [] };
     await keepInterview(boyan, other, wish, tools);
     await keep(item, { ...TALK, mentions: [{ ...DONKA, role: 'named', position: null }] }, ana);
     const named = (await open(item)).mentions[0]?.id ?? '';

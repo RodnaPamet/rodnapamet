@@ -12,7 +12,14 @@ const PROFILE = {
   ...{ broughtOver: null, leavesAt: null, suspension: null },
 };
 const PHOTO: OwnItemPage['files'][number] = {
-  ...{ id: FILE, type: 'image/jpeg', size: 10, hidden: [], views: ['small', 'medium', 'large'] },
+  ...{
+    id: FILE,
+    type: 'image/jpeg',
+    size: 10,
+    hidden: [],
+    muted: [],
+    views: ['small', 'medium', 'large'],
+  },
   state: 'ready',
 };
 

@@ -1,6 +1,7 @@
 import {
   CONSENT_WAYS,
   DECLARED,
+  FILES_OF,
   INTERVIEW_FORMS,
   MENTIONED_NAME,
   MOST_SPEAKERS,
@@ -10,7 +11,16 @@ import {
 } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
-import { chapters, heardAt, language, line, settlement, textVersion, year } from './fields.ts';
+import {
+  chapters,
+  heardAt,
+  language,
+  line,
+  mutedMoments,
+  settlement,
+  textVersion,
+  year,
+} from './fields.ts';
 
 export const keepInterview = defineContract({
   method: 'PUT',
@@ -44,6 +54,15 @@ export const keepInterview = defineContract({
       )
       .max(MOST_SPEAKERS)
       .readonly(),
+    /**
+     * What nobody but you shall hear. In a recording that is not in this list nothing is muted. Without the list all
+     * stays as it is.
+     */
+    muted: z
+      .array(z.object({ file: z.uuid(), moments: mutedMoments() }))
+      .max(FILES_OF.audio.most)
+      .readonly()
+      .optional(),
   }),
   response: z.object({}),
 });
