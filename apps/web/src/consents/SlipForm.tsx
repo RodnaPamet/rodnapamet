@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { ask } from '../forms/ask.ts';
+import { behindHash } from '../forms/behind-hash.ts';
 import { useFirstMistake, useWorks } from '../forms/hooks.ts';
 import { ConsentList } from './ConsentList.tsx';
 
@@ -168,7 +169,7 @@ const LINK = /^#(?<digits>\d{12})$/u;
 
 /** Takes the code out of the address, because it works for years and others may use this browser too. */
 function takeCode(): string | undefined {
-  const digits = LINK.exec(location.hash)?.groups?.['digits'];
+  const digits = LINK.exec(behindHash())?.groups?.['digits'];
   if (digits) history.replaceState(null, '', location.pathname);
   return digits;
 }
