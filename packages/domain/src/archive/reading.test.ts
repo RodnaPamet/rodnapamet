@@ -12,6 +12,14 @@ describe('what a program has read on a page', () => {
     });
   });
 
+  it('begins a line at each sign that programs use for it', () => {
+    const signs = ['\n', '\u000b', '\f', '\r\n', '\u2028', '\u2029'];
+
+    expect(signs.map((sign) => readingOf(`Бели${sign}ца`).text)).toEqual(
+      signs.map(() => 'Бели\nца'),
+    );
+  });
+
   it('loses signs that nobody sees', () => {
     expect(readingOf('сел\u0000о\u202e Бели\u00ad\ufeff\u200bца').text).toBe('село Белица');
   });
