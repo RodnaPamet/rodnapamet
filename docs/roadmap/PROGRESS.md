@@ -44,7 +44,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.2  | Uploads                 | #73, #74        |
 | 5.3  | Checking files          | #80 to #82      |
 | 5.4  | Bringing photographs    | #83-#91         |
-| 5.5  | Books (part)            | #92-#94         |
+| 5.5  | Books (part)            | #92-#95         |
 
 What the steps marked "part" still need:
 
@@ -147,6 +147,10 @@ What later steps must not forget:
 - 5.7: a photograph with living people is taken when a face is covered in one picture of its item. Whoever reviews it
   looks at the others too ([ADR 0042](../adr/0042-hidden-places.md)).
 - Before the public launch: the page "Лични данни" says that originals can show people whom nobody else sees.
+- 5.8: only texts that somebody has checked go into the search over everything and to search engines
+  ([ADR 0048](../adr/0048-correcting-what-a-program-has-read.md)).
+- 5.10: members see all corrections of texts that they have sent. Today they see their last one of the page that they
+  are looking at.
 - 5.8: "Who is second from the left?" A mark in a picture needs a name today. Answers go to the contributor first.
 - 5.7: a report "this person is alive" writes the doubt `reported_alive` at once, before the review.
 - 8.1: the database refuses a second link between the same child and parent, ids are random, and version, size

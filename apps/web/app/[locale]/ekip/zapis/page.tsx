@@ -8,7 +8,7 @@ import { MemberShell } from '../../../../src/accounts/MemberShell.tsx';
 import { OUR_EMAIL } from '../../../../src/contact/our-email.ts';
 import { MESSAGES } from '../../../../src/i18n/messages.ts';
 import { addressOf } from '../../../../src/shell/places.ts';
-import { allSettled } from '../../../../src/shell/site-map.ts';
+import { allSettled, itemPage } from '../../../../src/shell/site-map.ts';
 import { Acts } from '../../../../src/team/Acts.tsx';
 import { unlisted } from '../../../../src/shell/unlisted.ts';
 
@@ -42,6 +42,7 @@ export default function Page() {
             team,
             requests: addressOf('/ekip/iskaniya', language),
             village: addressOf(allSettled('village'), language),
+            archive: addressOf(itemPage(''), language),
           }}
           home={addressOf('/', language)}
           language={language}

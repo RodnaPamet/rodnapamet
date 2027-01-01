@@ -19,12 +19,14 @@ const OPENED = {
   to: BOYAN,
   request: null,
   settlement: null,
+  item: null,
   purpose: 'recovery',
   reason: 'Искане 3F2A-91BC, нов телефон',
 };
 const BY_ITSELF = {
   ...{ id: id(4), at: '2026-12-21T03:00:00.000Z', action: 'roles_changed' },
-  ...{ by: null, to: RADA, request: null, settlement: null, purpose: null, reason: null },
+  ...{ by: null, to: RADA, request: null, settlement: null, item: null },
+  ...{ purpose: null, reason: null },
 };
 const UNKNOWN = {
   ...BY_ITSELF,
@@ -35,11 +37,13 @@ const ANSWERED = {
   ...{ by: { id: RADA, name: 'Рада' }, to: null, purpose: null, reason: null },
   request: { id: '3f2a91bc-5b6d-4e8f-9a0b-1c2d3e4f5b05', number: '3F2A-91BC' },
   settlement: null,
+  item: null,
 };
 const ACCEPTED = {
   ...{ id: id(7), at: '2026-12-20T08:00:00.000Z', action: 'correction_accepted' },
   ...{ by: { id: RADA, name: 'Рада' }, to: BOYAN, request: null, purpose: null, reason: null },
   settlement: { id: '12', name: 'Белица' },
+  item: null,
 };
 const REASON = 'Защо: връщане на изгубен профил. Искане 3F2A-91BC, нов телефон';
 const OLDER = `/api/v1/staff/acts?&after=${OPENED.id}`;
@@ -68,6 +72,19 @@ it('names the place whose page was corrected, and leads to it', async () => {
   const place = await screen.findByRole('link', { name: 'Белица' });
   expect(place.getAttribute('href')).toBe('/selo/12');
   expect(screen.getByText('Приета поправка')).toBeDefined();
+});
+
+it('names the item whose text was corrected, and leads to it, also when it is gone', async () => {
+  const item = '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a81';
+  const about = { ...ACCEPTED, to: null, settlement: null, action: 'text_accepted' };
+  enter([
+    { ...about, item: { id: item, title: 'Летописна книга' } },
+    { ...about, id: id(8), item: { id: item, title: null } },
+  ]);
+  const link = await screen.findByRole('link', { name: 'Летописна книга' });
+  expect(link.getAttribute('href')).toBe(`/arhiv/${item}`);
+  expect(screen.getByRole('link', { name: item }).getAttribute('href')).toBe(`/arhiv/${item}`);
+  expect(screen.getAllByText('Приета поправка в прочетен текст')).toHaveLength(2);
 });
 
 it('names the request that it was about, and leads to it', async () => {
