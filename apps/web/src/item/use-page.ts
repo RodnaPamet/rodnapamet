@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useBehindHash } from '../forms/hooks.ts';
 
 /** Safari refuses to write the address more often than a hundred times in thirty seconds. */
@@ -20,6 +20,14 @@ export function usePage(count: number) {
   const isOurs = useRef(false);
   const writing = useRef<ReturnType<typeof setTimeout>>(undefined);
   const at = turned?.since === behind ? turned.page : pageIn(behind, count);
+
+  useEffect(
+    () => () => {
+      // The address is that of another page by then, which may be one with pictures too.
+      clearTimeout(writing.current);
+    },
+    [],
+  );
 
   const turnTo = (page: number | undefined) => {
     clearTimeout(writing.current);
