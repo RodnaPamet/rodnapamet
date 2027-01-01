@@ -795,6 +795,55 @@ describe('a file of an item', () => {
     });
   });
 
+  describe('with what is said in it', () => {
+    async function withSound(state: ItemState = 'draft') {
+      const all = await withFile('ready', state);
+      await all.db.admin.query(`UPDATE archive_file SET seconds = 600, wave = '\\x01'`);
+      const tell = (text: string, run = all.asMember) =>
+        run(`UPDATE archive_file SET transcript = ${text}`);
+      return { ...all, tell };
+    }
+
+    it('is written down by the member, in a draft of theirs', async () => {
+      const { asMember, asSystem, db, tell } = await withSound();
+      expect((await tell(`'0:07 Жънехме.'`)).rowCount).toBe(1);
+      const { rows } = await asSystem('SELECT transcript FROM archive_file');
+      expect(rows).toEqual([{ transcript: '0:07 Жънехме.' }]);
+      expect((await tell('NULL')).rowCount).toBe(1);
+
+      await expect(tell(`'Друго'`, asSystem)).rejects.toMatchObject({ code: '42501' });
+      const another = await tell(`'Друго'`, (sql) => asMember(sql, newMember().id));
+      expect(another.rowCount).toBe(0);
+      for (const state of ['uploaded', 'processing', 'in_review', 'published', 'hidden'] as const)
+        expect((await (await withSound(state)).tell(`'Друго'`)).rowCount, state).toBe(0);
+      expect((await db.admin.query('SELECT transcript FROM archive_file')).rows).toEqual([
+        { transcript: null },
+      ]);
+    });
+
+    it('is only in a recording that we have listened to, and not too long', async () => {
+      const { db, tell } = await withSound();
+      expect((await tell(`repeat('а', 700000)`)).rowCount).toBe(1);
+      for (const wrong of [`''`, `repeat('а', 700001)`])
+        await expect(tell(wrong), wrong).rejects.toThrow('archive_file_says_what_is_heard');
+
+      await tell('NULL');
+      await db.admin.query('UPDATE archive_file SET seconds = NULL, wave = NULL');
+      await expect(tell(`'0:07 Жънехме.'`)).rejects.toThrow('archive_file_says_what_is_heard');
+    });
+
+    it('goes to its pages through us, and only of a recording', async () => {
+      const { asMember, asSystem, db, file } = await withSound('uploaded');
+      const write = (page: number) =>
+        `INSERT INTO archive_text (file_id, page, body, hides_number) VALUES ('${file}', ${page}, 'Жънехме', false)`;
+      expect((await asSystem(write(1))).rowCount).toBe(1);
+      await expect(asMember(write(2))).rejects.toMatchObject({ code: '42501' });
+
+      await db.admin.query('UPDATE archive_file SET seconds = NULL, wave = NULL');
+      await expect(asSystem(write(2))).rejects.toMatchObject({ code: '42501' });
+    });
+  });
+
   it('has a sum of its own once it is ready, and only of the right length', async () => {
     const { asSystem, plant } = await withFile('ready');
     const write = async (state: FileState, sum: string) =>

@@ -30,7 +30,10 @@ export {
 } from './sessions.ts';
 export {
   countPages,
+  filesToRead,
+  fileWithPage,
   isForLibraries,
+  isWrittenDown,
   itemToShow,
   mentionsToJudge,
   pagesToShow,
@@ -38,6 +41,7 @@ export {
   picturesToShow,
   pictureWithPage,
   textToShow,
+  type FileToRead,
   type FoundPage,
   type MentionToJudge,
   type PublishedFile,

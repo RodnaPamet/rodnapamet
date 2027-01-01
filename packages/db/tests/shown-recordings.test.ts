@@ -1,12 +1,17 @@
 // Asks as a visitor for recordings in every state, and looks at what the database lets out.
 
 import { randomUUID } from 'node:crypto';
-import { ITEM_STATES, VISITOR, type Viewer } from '@rodnapamet/domain';
+import { ITEM_STATES, pagesOfSound, VISITOR, type Viewer } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import {
   chaptersToShow,
+  countPages,
+  filesToRead,
+  fileWithPage,
   interviewToShow,
+  isWrittenDown,
   mentionsToJudge,
+  pagesWithWords,
   soundsToShow,
   soundWithNumber,
   speakersToJudge,
@@ -169,6 +174,66 @@ describe('a recording that everybody can hear', () => {
     ];
     expect(await read((tx) => chaptersToShow(tx, item, 9))).toEqual(chapters);
     expect(await read((tx) => chaptersToShow(tx, item, 2))).toEqual(chapters.slice(0, 2));
+  });
+});
+
+describe('what is said in it', () => {
+  it('has a page for each ten minutes, counted through all its parts', async () => {
+    const { read, run, plantItem, plantSound } = await world();
+    const item = await plantItem();
+    const [third, first, second] = [
+      await plantSound(item, 3),
+      await plantSound(item, 1),
+      await plantSound(item, 2),
+    ];
+    const lasts = (file: string, seconds: number) =>
+      run('UPDATE archive_file SET seconds = $2 WHERE id = $1', file, seconds);
+    await lasts(first, 1201);
+    await lasts(second, 0);
+    await lasts(third, 600);
+
+    const sound = { width: null, height: null, reading: null };
+    const files = [
+      { ...sound, file: first, part: 1, first: 1, pages: 3, seconds: 1201 },
+      { ...sound, file: second, part: 2, first: 4, pages: 1, seconds: 0 },
+      { ...sound, file: third, part: 3, first: 5, pages: 1, seconds: 600 },
+    ];
+    expect(await read((tx) => filesToRead(tx, item, 9))).toEqual(files);
+    expect(await read((tx) => countPages(tx, item))).toBe(5);
+    for (const [page, file] of [[0], [1, first], [3, first], [4, second], [5, third], [6]] as const)
+      expect((await read((tx) => fileWithPage(tx, item, page)))?.file, `${page}`).toBe(file);
+    // As many as pagesOfSound() says.
+    for (const seconds of [1, 599, 600, 601, 1200, 43_200]) {
+      await lasts(first, seconds);
+      const [told] = await read((tx) => filesToRead(tx, item, 1));
+      expect(told?.pages, `${seconds}`).toBe(pagesOfSound(seconds));
+    }
+  });
+
+  it('is found by its words', async () => {
+    const { read, run, plantItem, plantSound } = await world();
+    const item = await plantItem();
+    const [first, second] = [await plantSound(item, 1), await plantSound(item, 2)];
+    await run('UPDATE archive_file SET seconds = 900 WHERE id = $1', first);
+    expect(await read((tx) => isWrittenDown(tx, item))).toBe(false);
+    for (const [file, page] of [
+      ...([
+        [first, 2],
+        [second, 1],
+      ] as const),
+    ])
+      await run(
+        `INSERT INTO archive_text (file_id, page, body, hides_number, words) VALUES ($1, $2, '0:07 Хоро', false, ' хоро ')`,
+        ...[file, page],
+      );
+    const found = await read((tx) =>
+      pagesWithWords(tx, { item, words: [[' хор']], after: 0, most: 9 }),
+    );
+    expect(found).toEqual({
+      count: 2,
+      pages: [2, 3].map((number) => ({ number, body: '0:07 Хоро' })),
+    });
+    expect(await read((tx) => isWrittenDown(tx, item))).toBe(true);
   });
 });
 

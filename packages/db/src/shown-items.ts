@@ -102,15 +102,62 @@ export async function pictureWithPage(
   return row;
 }
 
-/** How many pages a published item has: all its pictures and books together. */
+/** A file of a published item that has a text, or can have one. */
+export interface FileToRead {
+  readonly file: string;
+  /** Which one of the item it is, from 1. */
+  readonly part: number;
+  /** The number of its first page in the whole item. */
+  readonly first: number;
+  /** A picture is one page, and a recording has one for each ten minutes: see pagesOfSound(). */
+  readonly pages: number;
+  /** Of the picture, or of the first page of a book. Nothing of a recording. */
+  readonly width: number | null;
+  readonly height: number | null;
+  /** How long a recording is. */
+  readonly seconds: number | null;
+  /** Whether a program still reads what is written on it. Nothing if nobody has asked for that. */
+  readonly reading: 'asked' | 'done' | null;
+}
+
+/** The files of a published item in which there is something to read, one after another. */
+export const filesToRead = (
+  tx: ViewerTransaction | SystemTransaction,
+  item: string,
+  most: number,
+): Promise<readonly FileToRead[]> =>
+  (tx as unknown as RawSql).$queryRaw<FileToRead[]>`
+    SELECT file, part, first, pages, width, height, seconds, reading
+    FROM files_to_read(${item}::uuid) ORDER BY first LIMIT ${most}`;
+
+/** The one that has this page of the whole item. Nothing if it has not so many. */
+export async function fileWithPage(
+  tx: ViewerTransaction | SystemTransaction,
+  item: string,
+  page: number,
+): Promise<FileToRead | undefined> {
+  const [row] = await (tx as unknown as RawSql).$queryRaw<FileToRead[]>`
+    SELECT file, part, first, pages, width, height, seconds, reading
+    FROM files_to_read(${item}::uuid)
+    WHERE ${page}::integer BETWEEN first AND first + pages - 1 LIMIT 1`;
+  return row;
+}
+
+/** How many pages a published item has: all its files together. */
 export async function countPages(
   tx: ViewerTransaction | SystemTransaction,
   item: string,
 ): Promise<number> {
   const [row] = await (tx as unknown as RawSql).$queryRaw<{ pages: number }[]>`
-    SELECT coalesce(sum(coalesce(pages, 1)), 0)::integer AS pages
-    FROM pictures_to_show(${item}::uuid) LIMIT 1`;
+    SELECT coalesce(sum(pages), 0)::integer AS pages FROM files_to_read(${item}::uuid) LIMIT 1`;
   return row?.pages ?? 0;
+}
+
+/** Whether there is anything to read on any page of it. */
+export async function isWrittenDown(tx: ViewerTransaction, item: string): Promise<boolean> {
+  const [row] = await (tx as unknown as RawSql).$queryRaw<{ is: boolean }[]>`
+    SELECT is_written_down(${item}::uuid) AS "is" LIMIT 1`;
+  return row?.is === true;
 }
 
 /** A page of a published item, counted through the whole item, and how large it is as it was sent. */
@@ -132,11 +179,11 @@ export const pagesToShow = (
 /** The text of a page as it is now. */
 export interface PublishedText {
   readonly body: string;
-  /** Whether somebody has compared all of it with the picture. Before that it may be full of mistakes. */
+  /** Whether somebody has compared all of it with the picture or the sound. Before that it may be full of mistakes. */
   readonly isChecked: boolean;
 }
 
-/** What is written on a page of a file. Nothing if no program has read it, or if nobody may see it. */
+/** What is written on a page of a file. Nothing if it has no text yet, or if nobody may see it. */
 export async function textToShow(
   tx: ViewerTransaction,
   file: string,
