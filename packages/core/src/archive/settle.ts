@@ -18,6 +18,7 @@ import type { Clock } from '../clock.ts';
 import { contentOf, type ItemContent } from './content.ts';
 import { isLeftOut } from './hide.ts';
 import { moveItem } from './move.ts';
+import { writeDownSpeech } from './speech.ts';
 
 export interface SettleTools {
   readonly database: Pick<Database, 'withSystem'>;
@@ -48,6 +49,7 @@ export const settleItem = (id: string, { database, clock }: SettleTools): Promis
       select: {
         ...{ id: true, state: true, fingerprint: true },
         ...{ hidden: true, veiled: true, muted: true, silenced: true, reading: true },
+        ...{ seconds: true, transcript: true },
       },
       take: MOST_FILES,
     });
@@ -57,6 +59,7 @@ export const settleItem = (id: string, { database, clock }: SettleTools): Promis
     if (files.some(({ state }) => state === 'refused')) await move('draft');
     else if (files.every((file) => file.state === 'ready' && isLeftOut(file))) {
       if (WRITTEN.includes(content.facts.kind) && !(await areRead(tx, files))) return;
+      if (content.facts.kind === 'audio') await writeDownSpeech(tx, files);
       const reasons = await reasonsFor(tx, { ...item, content, files }, now);
       await move(reasons.length > 0 ? 'in_review' : 'published');
     }

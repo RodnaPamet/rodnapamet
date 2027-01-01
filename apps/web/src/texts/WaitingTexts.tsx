@@ -75,7 +75,7 @@ export function WaitingTexts({
 }
 
 function One({
-  correction: { id, item, number, sentAt, changes, isWhole, fits, isYours, member },
+  correction: { id, item, number, sentAt, changes, isWhole, fits, isYours, member, sound },
   paths,
   pages,
   texts,
@@ -95,15 +95,17 @@ function One({
       <span>{withDay(texts.sent, sentAt, language)}</span>
       <TextChanges changes={changes} />
       {isWhole && <p>{texts.whole}</p>}
-      <Fold title={texts.picture}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- Our copies have the right size already. */}
-        <img
-          src={filled(paths.picture, { ...page, name: 'medium' })}
-          // Whoever opens it is the first for whom it is loaded.
-          loading="lazy"
-          alt={name}
-        />
-      </Fold>
+      {sound === null && (
+        <Fold title={texts.picture}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- Our copies have the right size already. */}
+          <img
+            src={filled(paths.picture, { ...page, name: 'medium' })}
+            // Whoever opens it is the first for whom it is loaded.
+            loading="lazy"
+            alt={name}
+          />
+        </Fold>
+      )}
       {isYours && <p>{texts.yours}</p>}
       {member !== null && !isYours && (
         <p>

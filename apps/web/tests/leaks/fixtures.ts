@@ -53,6 +53,7 @@ import {
   joinNews,
   keepDraft,
   keepInterview,
+  keepTranscript,
   leave,
   liftSuspension,
   listActs,
@@ -80,6 +81,7 @@ import {
   openRecovery,
   openSlip,
   openText,
+  openTranscript,
   playPart,
   removeAuthenticator,
   removeContact,
@@ -228,6 +230,11 @@ const UNFINISHED = "UPDATE archive_item SET state = 'draft' WHERE member_id = $1
 /** The planted item is a recording. Some acts are only for what can be seen. */
 const AS_PICTURE = "kind = 'photo', interview = NULL, story = NULL";
 const PICTURED = `UPDATE archive_item SET ${AS_PICTURE} WHERE member_id = $1`;
+/** With a sound in its file, and with what its contributor has written down of it: their id, to be found in an answer. */
+const HEARD = `UPDATE archive_file SET width = NULL, height = NULL, seconds = 60, wave = '\\x01',
+    transcript = '0:01 Тя каза ' || member_id
+  WHERE member_id = $1`;
+
 /** Its file, before it was there. */
 const EXPECTED = `UPDATE archive_file SET state = 'awaited', arrived_at = NULL, checked_at = NULL,
     width = NULL, height = NULL, checksum = NULL
@@ -341,6 +348,13 @@ export const FIXTURES: readonly Fixture[] = [
   target(keepInterview, { does: 'owner', given: [UNFINISHED] }, (about) => ({
     params: { id: row(about, 'archive_item') },
     body: { form: 'talk', story: null, chapters: [], speakers: [], muted: [] },
+  })),
+  target(openTranscript, { shows: 'owner', given: [HEARD] }, (about) => ({
+    params: { id: row(about, 'archive_item'), file: row(about, 'archive_file') },
+  })),
+  target(keepTranscript, { does: 'owner', given: [UNFINISHED, HEARD] }, (about) => ({
+    params: { id: row(about, 'archive_item'), file: row(about, 'archive_file') },
+    body: { text: '0:01 Тя каза друго.' },
   })),
   target(agreeToRecording, { does: 'owner', given: [UNFINISHED] }, (about) => ({
     params: { id: row(about, 'archive_item'), speaker: row(about, 'speaker') },

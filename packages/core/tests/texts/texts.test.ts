@@ -84,7 +84,7 @@ describe('the text of a page', () => {
     const { open, daria, mira, boyan, iva } = await library();
     expect(await open(daria)).toEqual({
       item: { id: EXAMPLES.book, title: 'Песни от нашия край', language: 'bg', pages: 120 },
-      size: { width: 1700, height: 2400 },
+      ...{ size: { width: 1700, height: 2400 }, sound: null },
       ...{ number: 1, version: 1, text: AS_READ, isChecked: false },
       ...{ takesEffect: false, canDecide: false, own: null },
     });
@@ -128,7 +128,7 @@ describe('a correction of a text', () => {
     expect(next).toBeNull();
     expect(corrections).toEqual([
       {
-        ...{ id: expect.any(String) as string, number: 1, sentAt },
+        ...{ id: expect.any(String) as string, number: 1, sound: null, sentAt },
         item: { id: EXAMPLES.book, title: 'Песни от нашия край' },
         changes: [{ at: 0, before: [TITLE], after: ['НАРОДНИ ПѢСНИ'] }],
         ...{ isWhole: false, fits: true, isYours: false, member: null },
@@ -360,5 +360,55 @@ describe('the versions of a text', () => {
     expect((await record(ana)).acts[0]).toMatchObject({
       ...{ action: 'text_restored', by: { id: boyan.id }, item: { id: EXAMPLES.book } },
     });
+  });
+});
+
+describe('the text of a recording', () => {
+  const SECOND = { item: EXAMPLES.talk, number: 2 };
+  const SPOKEN = { part: 2, seconds: 245, from: 0, to: 245 };
+  const SONG = 'Мащерка бера, мале ле, мащерка бера за чая.';
+  /** With the second word of the song put right. */
+  const sungIn = (text: string) =>
+    text.replace(SONG, 'Мащерка брах, мале ле, мащерка бера за чая.');
+
+  it('opens with the part in which one hears it, and has no picture', async () => {
+    const { open, daria } = await library();
+    expect(await open(daria, SECOND)).toMatchObject({
+      item: { id: EXAMPLES.talk, title: 'Билки и песни от село', language: 'bg', pages: 2 },
+      ...{ size: null, sound: SPOKEN, number: 2, version: 1, isChecked: false },
+      text: expect.stringContaining(SONG) as string,
+    });
+    expect(await open(daria, { ...SECOND, number: 1 })).toMatchObject({
+      sound: { part: 1, seconds: 600, from: 0, to: 600 },
+      text: expect.stringContaining('4:55 […]') as string,
+    });
+  });
+
+  it('waits for somebody to hear it, also if we trust who corrects it', async () => {
+    const all = await library();
+    const { open, correct, waiting, only, decide, run, mira, iva, database } = all;
+    const { text } = await open(mira, SECOND);
+
+    expect(await correct(mira, sungIn(text), { isWhole: true }, SECOND)).toEqual({
+      state: 'waiting',
+    });
+    expect((await waiting(iva)).corrections).toMatchObject([
+      { number: 2, sound: SPOKEN, item: { id: EXAMPLES.talk } },
+    ]);
+    await decide(iva, await only());
+
+    expect(await textOnPage(SECOND, database)).toMatchObject({
+      ...{ text: sungIn(text), isChecked: true },
+    });
+    // Nobody looks for the times.
+    const { rows } = await run('SELECT words FROM text_version');
+    expect(rows).toEqual([{ words: expect.stringMatching(/ мащерка брах мале /u) as string }]);
+    expect(rows).toEqual([{ words: expect.not.stringMatching(/[0-9]/u) as string }]);
+  });
+
+  it('is corrected at once by whoever looks after the village', async () => {
+    const { open, correct, boyan } = await library();
+    const { text } = await open(boyan, SECOND);
+    expect(await correct(boyan, sungIn(text), {}, SECOND)).toMatchObject({ state: 'accepted' });
   });
 });

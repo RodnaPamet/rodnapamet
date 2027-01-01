@@ -33,10 +33,10 @@ export const openText = (
     const page = await mustFindPage(tx, asked);
     const text = await mustHaveText(tx, page);
     const standing = await standingNow(tx, who, now);
-    const { language, size } = page;
+    const { language, size, sound } = page;
     return {
       item: { ...page.item, language, pages: await countPages(tx, asked.item) },
-      ...{ number: asked.number, size },
+      ...{ number: asked.number, size, sound },
       ...{ version: text.number, text: text.body, isChecked: text.isChecked },
       takesEffect: await takesEffect(tx, standing, page, now),
       canDecide: mayDecideOn(standing, page.settlements),

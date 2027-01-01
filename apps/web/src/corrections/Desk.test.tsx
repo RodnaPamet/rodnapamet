@@ -83,7 +83,7 @@ const BOOK = { id: id(7), title: 'Песни от нашия край' };
 const textWaits = (number: number, more: Partial<TextCorrection> = {}): TextCorrection => ({
   ...{ id: id(number), item: BOOK, number: 12, sentAt: '2026-12-02T10:00:00.000Z' },
   changes: [{ at: 3, before: ['огъ нашия край'], after: ['отъ нашия край'] }],
-  ...{ isWhole: false, fits: true, isYours: false, member: null },
+  ...{ sound: null, isWhole: false, fits: true, isYours: false, member: null },
   ...more,
 });
 const waitingTexts = (
@@ -393,6 +393,11 @@ describe('the texts that wait', () => {
     expect(picture?.getAttribute('src')).toBe(`/api/v1/items/${BOOK.id}/pages/12/views/medium`);
     expect(picture?.getAttribute('loading')).toBe('lazy');
     expect(picture?.getAttribute('alt')).toBe('Песни от нашия край, страница 12');
+  });
+
+  test('have no picture if they are from a recording', async () => {
+    await openTexts(textWaits(1, { sound: { part: 2, seconds: 700, from: 600, to: 700 } }));
+    expect(itemsBelow(TEXTS)[0]?.querySelector('img')).toBeNull();
   });
 
   test('say whether all of the page was compared, and from whom it is', async () => {

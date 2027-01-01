@@ -107,6 +107,8 @@ export {
 export {
   agreeToRecording,
   keepInterview,
+  keepTranscript,
+  openTranscript,
   type InterviewBody,
   type RecordingConsent,
 } from './interviews.ts';

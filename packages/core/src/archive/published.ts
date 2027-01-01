@@ -1,6 +1,8 @@
 import { PAGES_FOUND_AT_ONCE, Refusal } from '@rodnapamet/contracts';
 import {
+  filesToRead,
   fileToShow,
+  fileWithPage,
   isForLibraries,
   itemToShow,
   mentionsToJudge,
@@ -10,6 +12,7 @@ import {
   picturesToShow,
   textToShow,
   type Database,
+  type FileToRead,
   type PublishedFile,
   type PublishedItem,
   type PublishedPage,
@@ -19,10 +22,12 @@ import {
   dayInBulgaria,
   extractOf,
   FILES_OF,
+  MOST_FILES,
   MOST_IN_MANIFEST,
   MOST_MENTIONS,
   periodOf,
   redactMentions,
+  spokenExtractOf,
   VISITOR,
   wordsAsked,
   type ExtractPart,
@@ -31,6 +36,7 @@ import {
   type Mention,
   type PictureName,
   type ShownMention,
+  type WordsAsked,
 } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
 import type { Links } from '../links.ts';
@@ -78,7 +84,7 @@ export interface TextOfPage {
   readonly text: string | null;
   /** Whether a program is still going to read it. */
   readonly isAwaited: boolean;
-  /** Whether somebody has compared all of it with the picture. If not, there can be mistakes in it. */
+  /** Whether somebody has compared all of it with the picture or the recording. If not, there can be mistakes in it. */
   readonly isChecked: boolean;
 }
 
@@ -90,10 +96,24 @@ export interface PagesAsked {
   readonly after: number;
 }
 
+/** Where something is said in a recording. */
+export interface MomentOfSound {
+  /** Which part of the recording, from 1. */
+  readonly part: number;
+  readonly second: number;
+}
+
+export interface PageFound {
+  readonly number: number;
+  readonly extract: ExtractPart[];
+  /** From where one hears it, if it is a recording. */
+  readonly moment: MomentOfSound | null;
+}
+
 export interface PagesFound {
   /** On how many pages of the whole item all the words stand. */
   readonly count: number;
-  readonly pages: { readonly number: number; readonly extract: ExtractPart[] }[];
+  readonly pages: PageFound[];
   /** After which page the rest comes, or nothing if this is all. */
   readonly next: number | null;
   /** Whether a program is still going to read some of it, so there may be more one day. */
@@ -206,11 +226,13 @@ export async function wayToPage(
   return linkFor(file, { id, page: picture.page, name: file ? viewFor(file, name) : name }, tools);
 }
 
-/** What is written on a page: what a program has read, with the corrections of people. */
+/** What is written on a page, or said in ten minutes of a recording, with the corrections of people. */
 export const textOnPage = (asked: PageOfItem, database: Reading): Promise<TextOfPage> =>
   database.withViewer(VISITOR, async (tx) => {
-    const { file, page, reading } = await pictureOn(tx, asked);
-    const text = await textToShow(tx, file, page);
+    const found = await fileWithPage(tx, asked.item, asked.number);
+    if (!found) throw new Refusal('not_found');
+    const { file, first, reading } = found;
+    const text = await textToShow(tx, file, asked.number - first + 1);
     return {
       text: text?.body ?? null,
       isAwaited: text === undefined && reading === 'asked',
@@ -224,11 +246,10 @@ export const pagesWith = (
   database: Reading,
 ): Promise<PagesFound> =>
   database.withViewer(VISITOR, async (tx) => {
-    const item = await pictured(tx, id);
-    if (!item) throw new Refusal('not_found');
+    const files = await filesToRead(tx, id, MOST_FILES);
+    if (files.length === 0) throw new Refusal('not_found');
     const words = wordsAsked(typed);
-    const pictures = await picturesToShow(tx, id, FILES_OF[item.kind].most);
-    const isAwaited = pictures.some(({ reading }) => reading === 'asked');
+    const isAwaited = files.some(({ reading }) => reading === 'asked');
     // Without a word there is nothing to look for, and all pages would be found.
     if (words.length === 0) return { count: 0, pages: [], next: null, isAwaited };
     // One more than we tell of, to know whether there are more.
@@ -241,8 +262,22 @@ export const pagesWith = (
     const pages = found.pages.slice(0, PAGES_FOUND_AT_ONCE);
     return {
       count: found.count,
-      pages: pages.map(({ number, body }) => ({ number, extract: [...extractOf(body, words)] })),
+      pages: pages.map((page) => foundOn(page, files, words)),
       next: found.pages.length > pages.length ? (pages.at(-1)?.number ?? null) : null,
       isAwaited,
     };
   });
+
+/** What somebody reads of a page on which their words stand. */
+function foundOn(
+  { number, body }: { readonly number: number; readonly body: string },
+  files: readonly FileToRead[],
+  words: WordsAsked,
+): PageFound {
+  const file = files.findLast(({ first }) => first <= number);
+  if (!file || file.seconds === null)
+    return { number, extract: [...extractOf(body, words)], moment: null };
+  const { part, first, pages } = file;
+  const { second, extract } = spokenExtractOf(body, number - first + 1, pages, words);
+  return { number, extract: [...extract], moment: { part, second } };
+}

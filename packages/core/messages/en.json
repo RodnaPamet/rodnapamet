@@ -643,7 +643,8 @@
           "pages": "Number of pages",
           "seconds": "Length in seconds",
           "arrived_at": "Arrived on",
-          "checked_at": "Checked on"
+          "checked_at": "Checked on",
+          "transcript": "What is said in the recording"
         },
         "words": {
           "state": {

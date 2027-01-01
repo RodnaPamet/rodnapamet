@@ -3,6 +3,7 @@ import {
   chaptersToShow,
   fileToShow,
   interviewToShow,
+  isWrittenDown,
   soundsToShow,
   soundWithNumber,
   speakersToJudge,
@@ -49,6 +50,8 @@ export interface Heard {
   readonly chapters: readonly PublishedChapter[];
   /** Whether there is silence in it on purpose. Else people would think that their device is broken. */
   readonly isMuted: boolean;
+  /** Whether somebody has written down what is said in it. */
+  readonly isWritten: boolean;
 }
 
 interface About {
@@ -90,6 +93,7 @@ export async function heardIn(
     })),
     chapters: await chaptersToShow(tx, id, MOST_CHAPTERS),
     isMuted: sounds.some(({ muted }) => muted.length > 0),
+    isWritten: await isWrittenDown(tx, id),
   };
 }
 

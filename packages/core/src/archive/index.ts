@@ -24,6 +24,7 @@ export {
   type SpeakerAgreement,
   type SpeakerWish,
 } from './interview.ts';
+export { keepTranscript, openTranscript, type FileOfItem } from './speech.ts';
 export { moveItem, type ItemTables } from './move.ts';
 export {
   beginItem,
@@ -48,6 +49,8 @@ export {
   wayToPage,
   type ItemWithPages,
   type PageOfItem,
+  type MomentOfSound,
+  type PageFound,
   type PagesAsked,
   type PagesFound,
   type PublicFacts,

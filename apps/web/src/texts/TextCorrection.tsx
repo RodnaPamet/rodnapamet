@@ -117,13 +117,15 @@ function OfPage({
       {isChecked && <p>{texts.checked}</p>}
       <p>{takesEffect ? texts.atOnce : texts.later}</p>
       <div className={css['beside']}>
-        <PagePicture
-          page={which}
-          path={paths.picture}
-          size={size}
-          name={name}
-          texts={texts.picture}
-        />
+        {size && (
+          <PagePicture
+            page={which}
+            path={paths.picture}
+            size={size}
+            name={name}
+            texts={texts.picture}
+          />
+        )}
         <TextForm
           // What stands in it is another text afterwards.
           key={`${String(version)} ${own?.sentAt ?? ''} ${own?.state ?? ''}`}

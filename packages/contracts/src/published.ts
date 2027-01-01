@@ -32,18 +32,22 @@ export const playPart = defineContract({
   status: 307,
 });
 
-/** A program has read it, and people have put right what they have found. */
+/**
+ * A program has read it, or the contributor of a recording has written it down, and people have put right what they
+ * have found. A page of a recording is ten minutes of it, and its lines can begin with when they are said.
+ */
 export const readPage = defineContract({
   method: 'GET',
   path: '/api/v1/archive/items/{id}/pages/{number}/text',
-  summary: 'Gives what is written on a page of a published item',
+  summary:
+    'Gives what is written on a page of a published item, or said in ten minutes of a recording',
   params: pageOfItem(),
   response: z.object({
     /** Null if nobody has read the page yet. Empty if nothing is written on it. */
     text: z.string().max(MOST_READ).nullable(),
     /** Whether a program is still going to read it. */
     isAwaited: z.boolean(),
-    /** Whether somebody has compared all of it with the picture. If not, there can be mistakes in it. */
+    /** Whether somebody has compared all of it with the picture or the recording. If not, it can have mistakes. */
     isChecked: z.boolean(),
   }),
 });
@@ -69,6 +73,10 @@ export const searchPages = defineContract({
           number: z.number().int().min(1),
           /** The place where most of the words stand together, one part after another. */
           extract: z.array(z.object({ text: z.string(), isFound: z.boolean() })),
+          /** From where one hears it in a recording: in which part, and at which second. */
+          moment: z
+            .object({ part: z.number().int().min(1), second: z.number().int().min(0) })
+            .nullable(),
         }),
       )
       .max(PAGES_FOUND_AT_ONCE),

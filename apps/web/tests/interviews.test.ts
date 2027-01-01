@@ -108,3 +108,24 @@ it('writes down that a speaker agrees, and what they get for it', async () => {
   // Whoever is not grown up cannot bring the voice of a living person.
   await expect(says(await join(ANA))).rejects.toMatchObject({ code: 'forbidden' });
 });
+
+it('is written down, in lines that say when they are said', async () => {
+  const of = { ...params, file: await recorded() };
+  expect(await boyan.ask(api.openTranscript, { params: of })).toEqual({ text: null });
+
+  const text = '0:05   Ще ви разкажа за чешмата.\r\n9:59 Това беше.\r\n\r\n';
+  await boyan.ask(api.keepTranscript, { params: of, body: { text } });
+
+  expect(await boyan.ask(api.openTranscript, { params: of })).toEqual({
+    text: '0:05 Ще ви разкажа за чешмата.\n9:59 Това беше.',
+  });
+  for (const wrong of ['10:01 След края.', 'ЕГН 7523169263'])
+    await expect(
+      boyan.ask(api.keepTranscript, { params: of, body: { text: wrong } }),
+    ).rejects.toMatchObject({ details: { fields: ['body.text'] } });
+  // Ana has not filled in her profile yet, so she may not bring anything.
+  const ana = await join(ANA);
+  await expect(ana.ask(api.openTranscript, { params: of })).rejects.toMatchObject({
+    code: 'forbidden',
+  });
+});
