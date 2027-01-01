@@ -19,7 +19,8 @@ export function onKeyboard(page: Page): Hand {
     }
   };
   const goTo = async (what: Locator) => {
-    await expect(what).toBeVisible();
+    // Fields wait until the page can send. Nobody steps through it again and again until then.
+    await expect(what).toBeEnabled();
     await reach(() => isAt(what));
   };
   return {
