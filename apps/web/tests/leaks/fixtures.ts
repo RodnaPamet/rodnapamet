@@ -29,6 +29,7 @@ import {
   correctText,
   decideCorrection,
   decideMissingPlace,
+  decideReview,
   decideStewardApplication,
   decideTextCorrection,
   dismissSteward,
@@ -47,6 +48,7 @@ import {
   getHealth,
   getProfile,
   getReadiness,
+  giveBackReview,
   giveConsent,
   giveRole,
   goToProvider,
@@ -68,6 +70,7 @@ import {
   listOwnStewardships,
   listPlacePoints,
   listRecoveries,
+  listReviews,
   listSessions,
   listStewardApplications,
   listTextCorrections,
@@ -80,11 +83,13 @@ import {
   openOwnItem,
   openPlacePage,
   openRecovery,
+  openReview,
   openSlip,
   openText,
   openTranscript,
   playPart,
   readPage,
+  readReviewedPage,
   removeAuthenticator,
   removeContact,
   removeFile,
@@ -103,6 +108,7 @@ import {
   setNewPassword,
   showFile,
   showPage,
+  showReviewedFile,
   signIn,
   signInWithApp,
   signInWithCode,
@@ -121,6 +127,7 @@ import {
   takeBackForCaller,
   takeBackWithSlip,
   takeItemBack,
+  takeReview,
   takeRole,
   tellOfMissingPlace,
   type Contract,
@@ -142,6 +149,8 @@ export interface Fixture extends Target {
   readonly contract: Contract;
   /** Puts the owner ($1) into the state that the question is about. */
   readonly given: readonly string[];
+  /** Hands it to whoever asks ($2), also to those who have no right to it. */
+  readonly taken: readonly string[];
   readonly ask: (about: Whose, asker: Whose) => Parts;
 }
 
@@ -149,16 +158,19 @@ type Ask<C extends Contract> = (about: Whose, asker: Whose) => Question<C>;
 
 const target = <C extends Contract>(
   contract: C,
-  how: Rule & Pick<Target, 'leaves' | 'refusedWith' | 'knownBy'> & { given?: readonly string[] },
+  how: Rule &
+    Pick<Target, 'leaves' | 'refusedWith' | 'knownBy'> &
+    Partial<Pick<Fixture, 'given' | 'taken'>>,
   ...[ask]: Partial<Question<C>> extends Question<C> ? [ask?: Ask<C>] : [ask: Ask<C>]
 ): Fixture => {
-  const { given = [], leaves, refusedWith, knownBy, ...rule } = how;
+  const { given = [], taken = [], leaves, refusedWith, knownBy, ...rule } = how;
   const name = `${contract.method} ${contract.path}`;
   return {
     name,
     contract,
     rule,
     given,
+    taken,
     leaves,
     refusedWith,
     knownBy,
@@ -246,6 +258,14 @@ const soundHeard = (until: number | null) =>
 const EXPECTED = `UPDATE archive_file SET state = 'awaited', arrived_at = NULL, checked_at = NULL,
     width = NULL, height = NULL, checksum = NULL
   WHERE member_id = $1`;
+
+/** Whoever asks has taken the planted item to review it. */
+const TAKEN = `UPDATE item_review SET reviewer = $2, taken_at = now(), until = now() + interval '1 day'
+  WHERE member_id = $1`;
+
+/** What is written on the page says whose it is, or nobody could tell it from another one. */
+const WRITTEN = `UPDATE text_version SET body = '0:01 Тя каза ' || archive_file.member_id FROM archive_file
+  WHERE archive_file.id = text_version.file_id AND archive_file.member_id = $1`;
 
 const LETTER = 'whoever asks gets the same answer, and the owner a letter or a message';
 const CHOSEN = 'the id is random, and only the browser that asked for the code has it';
@@ -512,6 +532,47 @@ export const FIXTURES: readonly Fixture[] = [
   })),
   target(listCorrections, { shows: 'decide_correction', given: [UNDECIDED] }, () => ({
     query: {},
+  })),
+  target(listReviews, { shows: 'review_item' }, () => ({ query: {} })),
+  target(
+    takeReview,
+    { does: 'review_item', given: ['DELETE FROM item_review WHERE member_id = $1'] },
+    (about) => ({ params: { id: row(about, 'archive_item') } }),
+  ),
+  target(giveBackReview, { does: 'review_item', taken: [TAKEN] }, (about) => ({
+    params: { id: row(about, 'archive_item') },
+  })),
+  target(openReview, { shows: 'review_item', taken: [TAKEN] }, (about) => ({
+    params: { id: row(about, 'archive_item') },
+  })),
+  target(
+    showReviewedFile,
+    {
+      nobody: 'it leads to the storage, which is not there, and says nothing else about the file',
+      ...{ given: [PICTURED], taken: [TAKEN] },
+      knownBy: 'the id is random, and only whoever has taken the item learns it',
+    },
+    (about) => ({
+      params: {
+        ...{ id: row(about, 'archive_item'), file: row(about, 'archive_file') },
+        name: 'medium',
+      },
+      query: {},
+    }),
+  ),
+  target(
+    readReviewedPage,
+    { shows: 'review_item', given: [HEARD, WRITTEN], taken: [TAKEN] },
+    (about) => ({
+      params: {
+        ...{ id: row(about, 'archive_item'), file: row(about, 'archive_file') },
+        page: '1',
+      },
+    }),
+  ),
+  target(decideReview, { does: 'review_item', taken: [TAKEN] }, (about) => ({
+    params: { id: row(about, 'archive_item') },
+    body: { decision: 'send_back', reasons: ['facts_unclear'], words: null },
   })),
   target(decideCorrection, { does: 'decide_correction', given: [UNDECIDED] }, (about) => ({
     params: { id: row(about, 'correction') },

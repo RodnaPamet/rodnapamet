@@ -69,8 +69,10 @@ function isAllowed(rule: Rule, standing: Standing | undefined): boolean {
   const allowed = 'shows' in rule ? rule.shows : rule.does;
   if (allowed === 'owner') return false;
   if (allowed === 'see_consent') return may(standing, allowed, null);
-  // The planted corrections are about the settlement of our stewards.
-  return allowed === 'decide_correction' ? may(standing, allowed, HOME) : may(standing, allowed);
+  // What is planted is about the settlement of our stewards.
+  return allowed === 'decide_correction' || allowed === 'review_item'
+    ? may(standing, allowed, HOME)
+    : may(standing, allowed);
 }
 
 /** Sites with a database of their own, so that several targets can be asked at the same time. */
@@ -83,7 +85,7 @@ interface Place {
 
 /** Everybody asks this one target, those who may before the others and, if it changes something, after. */
 async function crawl({ database, site }: Place, fixture: Fixture): Promise<readonly Asked[]> {
-  const { rule, given } = fixture;
+  const { rule, given, taken } = fixture;
   await empty(database);
   const plant = async () => {
     const planted = await owner(database);
@@ -94,8 +96,11 @@ async function crawl({ database, site }: Place, fixture: Fixture): Promise<reado
     const { whose } = planted;
     // How often somebody may ask is tested elsewhere.
     await database.admin.query('DELETE FROM rate_limit');
-    const before = await snapshot(database, whose);
     const asker = who === OWNER ? planted : await viewer(database, who);
+    for (const state of taken) {
+      await database.admin.query(state, [whose.id, asker.whose.id]);
+    }
+    const before = await snapshot(database, whose);
     const { question, reply } = await askOnce(site, fixture, whose, asker);
     const changed = changesIn(before, await snapshot(database, whose), isTheirs ? {} : fixture);
     const asked = { about: whose, who, may: isTheirs, question, reply, changed };

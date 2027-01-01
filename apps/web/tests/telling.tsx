@@ -21,7 +21,7 @@ export const TOLD: OwnItemPage['facts'] = {
 export const DRAFT = {
   ...{ state: 'draft', changedAt: '2026-12-20T10:00:00.000Z', facts: EMPTY, places: [] },
   mentions: [],
-  ...{ consents: [], giver: null, givers: [], interview: null },
+  ...{ consents: [], giver: null, givers: [], interview: null, decision: null },
   files: [
     {
       id: FILE,

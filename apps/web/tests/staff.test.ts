@@ -245,6 +245,12 @@ it('no answer to the team signs anybody in as somebody else', async () => {
     '/api/v1/staff/recoveries/{id}/end',
     '/api/v1/staff/recoveries/{id}',
     '/api/v1/staff/recoveries',
+    '/api/v1/staff/reviews/{id}/decision',
+    '/api/v1/staff/reviews/{id}/files/{file}/pages/{page}',
+    '/api/v1/staff/reviews/{id}/files/{file}/views/{name}',
+    '/api/v1/staff/reviews/{id}',
+    '/api/v1/staff/reviews/{id}/taking',
+    '/api/v1/staff/reviews',
     '/api/v1/staff/steward-applications/{id}/decision',
     '/api/v1/staff/steward-applications',
   ]);
