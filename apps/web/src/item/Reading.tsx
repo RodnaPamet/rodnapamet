@@ -20,6 +20,7 @@ export function Reading({
   isBook,
   language,
   under,
+  toCorrect,
   nameOf,
   sizeOf,
   picture,
@@ -34,6 +35,8 @@ export function Reading({
   readonly language: string | undefined;
   /** The address below which our server has the pages. */
   readonly under: string;
+  /** The address below which the texts of the pages are corrected. */
+  readonly toCorrect: string;
   readonly nameOf: (page: number) => string;
   readonly sizeOf: (page: number) => Extent;
   readonly picture: (page: number, sizes: string, name: string) => ReactNode;
@@ -63,6 +66,7 @@ export function Reading({
           <PageText
             key={page}
             address={`${under}/${String(page)}/text`}
+            toCorrect={`${toCorrect}/${String(page)}`}
             language={language}
             words={words}
           />

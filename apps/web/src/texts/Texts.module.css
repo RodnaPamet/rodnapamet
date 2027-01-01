@@ -1,0 +1,62 @@
+/* The page and what is written on it: beside each other, or on a narrow screen one below the other. */
+.beside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px 24px;
+  margin-block: 1.33em;
+}
+
+.beside form {
+  max-width: none;
+  margin: 0;
+}
+
+.beside form > fieldset > div {
+  width: 100%;
+}
+
+/* Both windows are so high that a telephone shows them at the same time. */
+.beside form textarea,
+.beside .picture > div {
+  height: 40vh;
+  min-height: 200px;
+}
+
+.picture {
+  margin: 0;
+  text-align: left;
+}
+
+.picture > div {
+  overflow: auto;
+  border: 2px solid var(--rp-colour-ink);
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.picture img[data-close] {
+  width: 200%;
+  max-width: none;
+}
+
+/* To the page before, and to the one after. */
+.ways {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+@media (width >= 992px) {
+  .beside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .beside form textarea,
+  .beside .picture > div {
+    height: 66vh;
+  }
+}

@@ -7,16 +7,30 @@ import { useEffect, useState } from 'react';
 import { ask } from '../forms/ask.ts';
 
 export type PageTextTexts = Readonly<
-  Record<'readBy' | 'loading' | 'awaited' | 'unread' | 'empty' | 'failed' | 'again', string>
+  Record<
+    | 'readBy'
+    | 'checkedBy'
+    | 'correct'
+    | 'loading'
+    | 'awaited'
+    | 'unread'
+    | 'empty'
+    | 'failed'
+    | 'again',
+    string
+  >
 >;
 
 /** What a program has read on a page, for whoever can not see it or would like it in larger letters. */
 export function PageText({
   address,
+  toCorrect,
   language,
   words,
 }: {
   readonly address: string;
+  /** Where somebody can correct it. */
+  readonly toCorrect: string;
   /** In which language it is written, so that it is read aloud as it should. */
   readonly language: string | undefined;
   readonly words: PageTextTexts;
@@ -50,12 +64,18 @@ export function PageText({
       </>
     );
   }
-  const { text, isAwaited } = found;
+  const { text, isAwaited, isChecked } = found;
   if (text === null) return <p>{isAwaited ? words.awaited : words.unread}</p>;
-  if (text === '') return <p>{words.empty}</p>;
   return (
     <>
-      <p>{words.readBy}</p>
+      {text === '' && !isChecked ? (
+        <p>{words.empty}</p>
+      ) : (
+        <p>{isChecked ? words.checkedBy : words.readBy}</p>
+      )}
+      <p>
+        <a href={toCorrect}>{words.correct}</a>
+      </p>
       <div lang={language}>
         {paragraphsOf(text).map((paragraph, place) => (
           <p key={place}>{paragraph}</p>

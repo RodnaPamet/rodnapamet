@@ -16,6 +16,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as layout from '../app/[locale]/layout.tsx';
 import * as correction from '../app/[locale]/popravka/page.tsx';
 import * as applications from '../app/[locale]/ekip/paziteli/page.tsx';
+import * as text from '../app/[locale]/popravka/tekst/page.tsx';
 import * as corrections from '../app/[locale]/popravki/page.tsx';
 import * as steward from '../app/[locale]/pazitel/page.tsx';
 import * as missingPlace from '../app/[locale]/lipsva-myasto/page.tsx';
@@ -224,6 +225,7 @@ describe('the other pages', () => {
     [ownData, 'Данните ми', '/moyat-profil/danni', 'My data', '/en/my-profile/my-data'],
     [team, 'За екипа', '/ekip', 'For our team', '/en/team'],
     [correction, 'Предложи поправка', '/popravka', 'Suggest a correction', '/en/correction'],
+    [text, 'Поправи текста', '/popravka/tekst', 'Correct the text', '/en/correction/text'],
     [corrections, 'Поправки и версии', '/popravki', 'Corrections and versions', '/en/corrections'],
     [steward, 'Пазители на архива', '/pazitel', 'Stewards of the archive', '/en/steward'],
     [

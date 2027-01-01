@@ -257,6 +257,8 @@
       "two": "Two pages",
       "text": "Text",
       "readBy": "A program has read this, so it may contain mistakes. What you see on the page is right.",
+      "checkedBy": "Somebody has compared the text with the page.",
+      "correct": "Correct the text",
       "loading": "The text is on its way…",
       "awaited": "The program has not read this page yet. Try again tomorrow.",
       "unread": "This page has not been read yet.",
@@ -397,7 +399,7 @@
   },
   "corrections": {
     "title": "Corrections and versions",
-    "about": "Here our team and the stewards accept or decline what people suggest for the pages of towns and villages. What is accepted is on the page within about an hour.",
+    "about": "Here our team and the stewards accept or decline what people suggest for the pages of towns and villages and for the texts of books. What is accepted is on the page within about an hour, and in the texts at once.",
     "notYours": "This page is for our team and for the stewards of places. If you are one of the team, sign in again with both steps.",
     "notYou": "This page is for our team and for stewards, and your profile is not open in this browser.",
     "loading": "Loading the page…",
@@ -426,7 +428,8 @@
         "reasonHint": "At least {count} characters. Whoever sent it reads this.",
         "wrongReason": "Write the reason, without a personal number.",
         "done": "The correction for {name} is declined. Whoever sent it sees the reason in their profile."
-      }
+      },
+      "ofPlaces": "For towns and villages"
     },
     "answers": {
       "sending": "Sending…",
@@ -453,6 +456,84 @@
         "title": "Bring back version {number}",
         "submit": "Bring it back",
         "done": "The page says again what version {number} said. It shows that within about an hour."
+      }
+    },
+    "texts": {
+      "title": "For the texts of books and documents",
+      "none": "No corrections of texts are waiting.",
+      "picture": "Look at the page",
+      "whole": "Whoever sent it has compared the whole page with the picture.",
+      "outdated": "Somebody has already changed the same lines. So it can only be declined.",
+      "accept": {
+        "done": "The correction for {name} is accepted. The text is corrected now."
+      },
+      "decline": {
+        "done": "The correction for {name} is declined. Whoever sent it sees the reason when they open the same page to correct it."
+      }
+    }
+  },
+  "text": {
+    "title": "Correct the text",
+    "about": "A program has read this page, and sometimes it gets things wrong. Compare the text with the picture and correct what is not right.",
+    "rules": "Write exactly what stands on the page, with the old spelling and the same lines. If something can not be read, leave it as it is. Your name does not appear anywhere. <privacy>What we keep about corrections</privacy>",
+    "choose": "First open a page of a book or document, press “Text” and then “Correct the text”.",
+    "toChoose": "Find a book from your village or town",
+    "notYou": "Texts are corrected by people with a profile, and your profile is not open in this browser.",
+    "notLoaded": "The page did not load. It may no longer be in the archive, or the program has not read it yet. Texts are corrected by people of 14 or older who have filled in their profile.",
+    "page": "{title}, page {number}",
+    "back": "Previous page",
+    "on": "Next page",
+    "leave": "What you wrote is not sent yet and would be lost. Shall we open the other page?",
+    "decide": "All corrections that wait",
+    "picture": {
+      "name": "The picture of the page",
+      "closer": "Closer"
+    },
+    "checked": "Somebody has already compared the whole page with the picture.",
+    "atOnce": "What you correct appears at once.",
+    "later": "One of us reads your correction before it appears.",
+    "own": {
+      "waiting": "Your correction of {day} is waiting for an answer. This is the text with it. If you send a new one, it takes its place.",
+      "overtaken": "Your correction of {day} is waiting for an answer, but meanwhile somebody has changed the same lines. If there is still something to correct, send a new one.",
+      "accepted": "Your correction of {day} is accepted.",
+      "declined": "Your correction of {day} is declined. Our answer: {reason}"
+    },
+    "form": {
+      "title": "Correction of the text",
+      "text": "The text of the page",
+      "whole": "Have you compared the whole page?",
+      "wholeYes": "Yes, every line",
+      "wholeHint": "Then we say beside the text that somebody has checked it.",
+      "wrong": "Change at least one word, or say that every line is right. Do not write a personal number, even if it stands on the page.",
+      "submit": "Send",
+      "sending": "Sending…",
+      "failed": "We could not send the correction. Please try again.",
+      "gone": "This page is no longer in the archive.",
+      "taken": "Somebody changed the same lines while you were writing. Keep a copy of what you wrote, load the page again and try once more.",
+      "tooMany": "We have not yet looked at your other corrections. Send this one when we have answered one of them."
+    },
+    "done": {
+      "accepted": "Thank you! The text is corrected now.",
+      "waiting": "Thank you! The correction waits until we have read it. You will find the answer on this page."
+    },
+    "versions": {
+      "title": "How the text has changed",
+      "loading": "Loading the versions…",
+      "notLoaded": "We could not load the versions.",
+      "more": "Show older ones",
+      "now": "Version {number}, beside the page now",
+      "older": "Version {number}",
+      "made": "From {day}",
+      "read": "This is how the program read it.",
+      "checked": "Somebody has compared the whole page with the picture.",
+      "restored": "Version {number} was brought back.",
+      "member": "The account that the correction came from",
+      "restore": {
+        "open": "Bring back version {number}",
+        "about": "What was corrected after it will not be seen, but it stays in this list.",
+        "title": "Bring back version {number}",
+        "submit": "Bring it back",
+        "done": "The text is again as in version {number}."
       }
     }
   },
@@ -1153,9 +1234,9 @@
     },
     "corrections": {
       "title": "Corrections and new places",
-      "kept": "When you suggest a correction for the page of a town or village, or tell us of a place that is missing, we keep what you suggest, how you know it and when you sent it. We also keep our answer, when it was given and which of us gave it.",
+      "kept": "When you suggest a correction for the page of a town or village or for the text of a book, or tell us of a place that is missing, we keep what you suggest, how you know it and when you sent it. We also keep our answer, when it was given and which of us gave it.",
       "seenBy": "Your correction is seen by those who decide about it: the team, and whoever looks after the place. Only the team decides about a new place. It also sees the number of your profile. Whoever looks after the place sees nothing about you.",
-      "stays": "We show what was accepted on the page of the place, without your name. It stays there after you delete your profile too. Your suggestions are deleted together with the profile.",
+      "stays": "We show what was accepted on the page of the place or beside the text of the book, without your name. It stays there after you delete your profile too. Your suggestions are deleted together with the profile.",
       "basis": "The legal basis is the contract between us about your profile (Article 6(1)(b) of the General Data Protection Regulation)."
     },
     "stewards": {
