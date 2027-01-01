@@ -26,6 +26,7 @@
   "record": { "address": "/ekip/zapis", "perSecond": 1, "limit": 100 },
   "correction": { "address": "/popravka", "perSecond": 1, "limit": 100 },
   "corrections": { "address": "/popravki", "perSecond": 1, "limit": 100 },
+  "text": { "address": "/popravka/tekst", "perSecond": 1, "limit": 100 },
   "stewardship": { "address": "/pazitel", "perSecond": 1, "limit": 100 },
   "applications": { "address": "/ekip/paziteli", "perSecond": 1, "limit": 100 },
   "contribute": { "address": "/prinos", "perSecond": 1, "limit": 100 },

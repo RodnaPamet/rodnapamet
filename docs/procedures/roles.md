@@ -50,6 +50,16 @@ A steward who no longer wants to do it steps down by themselves. When the role h
 them first, except when they do harm on the page. Then open their profile on `/ekip`: a moderator can take this one
 role away too. Older versions of the page can be brought back on `/popravki`.
 
+## Corrections that wait
+
+Both kinds wait on `/popravki`: what members say about a place, and what they correct in the text of a book or document.
+Stewards see those of their own places, the team sees all.
+
+A correction of a text shows the lines before and after. Open "Виж страницата" and compare them with the picture. The
+old spelling stays as it is printed, and so do the mistakes of the printer. If the same lines have changed in the
+meantime, a correction can only be declined; say so, and its writer can send it again. Why it works this way is in
+[ADR 0048](../adr/0048-correcting-what-a-program-has-read.md).
+
 ## Places that are missing
 
 Members tell us of quarters, huts and vanished villages on `/lipsva-myasto`. A moderator or an admin accepts or
