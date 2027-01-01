@@ -42,12 +42,17 @@ export interface PlayerControl {
 
 const STEP = 15;
 
-/** The outline of the sound: along its upper side, and back along the lower one. */
+/**
+ * The upper half of the sound, above the line in the middle. It is written in steps from one point to the next, which
+ * makes a page with a long recording much smaller.
+ */
 function outlineOf(wave: readonly number[]): string {
-  const heights = wave.map((height) => 1 + (height / 255) * 47);
-  const upper = heights.map((height, place) => `${String(place)} ${(50 - height).toFixed(1)}`);
-  const lower = heights.map((height, place) => `${String(place)} ${(50 + height).toFixed(1)}`);
-  return `M${[...upper, ...lower.toReversed()].join('L')}Z`;
+  const heights = wave.map((height) => 1 + Math.round((height / 255) * 47));
+  const steps = heights.map((height, place) => {
+    const last = heights[place - 1];
+    return last === undefined ? `v${String(-height)}l0 0` : `1 ${String(last - height)}`;
+  });
+  return `M0 0${steps.join(' ')}V0z`;
 }
 
 /**
@@ -131,6 +136,7 @@ export function Player({
     const second = Math.min(Math.max(0, at.second + seconds), part.seconds);
     goTo({ part: at.part, second }, { plays: false });
   };
+  const outline = outlineOf(part.wave);
   const played = part.seconds === 0 ? 0 : Math.min(1, at.second / part.seconds);
   return (
     <div role="group" aria-label={label} className={css['player']}>
@@ -152,7 +158,7 @@ export function Player({
       )}
       <div className={css['line']}>
         <svg
-          viewBox={`0 0 ${String(Math.max(1, part.wave.length - 1))} 100`}
+          viewBox={`0 -50 ${String(Math.max(1, part.wave.length - 1))} 100`}
           preserveAspectRatio="none"
           aria-hidden="true"
         >
@@ -160,7 +166,8 @@ export function Player({
             <stop offset={played} className={css['played']} />
             <stop offset={played} className={css['ahead']} />
           </linearGradient>
-          <path d={outlineOf(part.wave)} fill={`url(#${colours})`} />
+          <path d={outline} fill={`url(#${colours})`} />
+          <path d={outline} fill={`url(#${colours})`} transform="scale(1 -1)" />
         </svg>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {marks

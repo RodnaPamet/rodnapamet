@@ -37,6 +37,7 @@ export { Rows, Table, Pager, type Row } from './components/Lists.tsx';
 export { Parchment, Lead } from './components/Parchment.tsx';
 export { PhotoSection } from './components/PhotoSection.tsx';
 export { Reader, type BookWords, type ReaderPage, type ReaderWords } from './components/Reader.tsx';
+export { Chapters, type Chapter } from './components/Chapters.tsx';
 export { LargeTextSwitch, ToolLink } from './components/ReadingTools.tsx';
 export { LargeMap, type LargeMapWords } from './components/LargeMap.tsx';
 export type { MapContent } from './map/draw.ts';
