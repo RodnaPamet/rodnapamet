@@ -57,6 +57,8 @@ export interface TextOfPage {
   readonly text: string | null;
   /** Whether a program is still going to read it. */
   readonly isAwaited: boolean;
+  /** Whether somebody has compared all of it with the picture. If not, there can be mistakes in it. */
+  readonly isChecked: boolean;
 }
 
 type Reading = Pick<Database, 'withViewer'>;
@@ -127,10 +129,14 @@ export async function wayToPage(
   return linkFor(file, { id, page: picture.page, name: file ? viewFor(file, name) : name }, tools);
 }
 
-/** What a program has read on a page. */
+/** What is written on a page: what a program has read, with the corrections of people. */
 export const textOnPage = (asked: PageOfItem, database: Reading): Promise<TextOfPage> =>
   database.withViewer(VISITOR, async (tx) => {
     const { file, page, reading } = await pictureOn(tx, asked);
     const text = await textToShow(tx, file, page);
-    return { text: text ?? null, isAwaited: text === undefined && reading === 'asked' };
+    return {
+      text: text?.body ?? null,
+      isAwaited: text === undefined && reading === 'asked',
+      isChecked: text?.isChecked === true,
+    };
   });

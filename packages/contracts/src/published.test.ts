@@ -15,9 +15,12 @@ it('asks for one page by its number, and for a picture that everybody may see', 
   }
 });
 
-it('says whether somebody still has to read a page', () => {
-  const answers = (answer: object) => readPage.response.safeParse(answer).success;
+it('says whether somebody still has to read a page, and whether anybody has checked it', () => {
+  const answers = (answer: object) =>
+    readPage.response.safeParse({ text: '', isAwaited: false, isChecked: false, ...answer })
+      .success;
   expect(answers({ text: null, isAwaited: true })).toBe(true);
-  expect(answers({ text: '', isAwaited: false })).toBe(true);
-  expect(answers({ text: 'a'.repeat(100_001), isAwaited: false })).toBe(false);
+  expect(answers({ isChecked: true })).toBe(true);
+  expect(answers({ isChecked: undefined })).toBe(false);
+  expect(answers({ text: 'a'.repeat(100_001) })).toBe(false);
 });

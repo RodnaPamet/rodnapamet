@@ -2,7 +2,7 @@ import type { NameFact } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import bg from '../../messages/bg.json' with { type: 'json' };
 import en from '../../messages/en.json' with { type: 'json' };
-import { changesInWords } from '../../src/accounts/changes.ts';
+import { changesInWords, linesInWords } from '../../src/accounts/changes.ts';
 
 const FORMER: NameFact = {
   ...{ language: 'bg', name: 'Башкьой', kind: 'former', since: null, until: 1878 },
@@ -61,5 +61,23 @@ describe('what somebody suggested for a page, in words', () => {
       'История: Тук е имало {мелници}. (източник: Летописна книга)',
     );
     expect(inBulgarian({ history: { before: history, after: null } })).toBe('Без историята');
+  });
+});
+
+describe('what somebody has put right in a text, in words', () => {
+  it('names the lines', () => {
+    const changes = [
+      { at: 0, before: ['Протоколь'], after: ['Протоколъ {отъ}'] },
+      { at: 3, before: [], after: ['събранието', 'на селото'] },
+      { at: 5, before: ['~'], after: [] },
+    ];
+    expect(linesInWords(changes, bg.copy.lines)).toBe(
+      '„Протоколъ {отъ}“ вместо „Протоколь“; Ново: „събранието / на селото“; Без „~“',
+    );
+    expect(linesInWords(changes.slice(2), en.copy.lines)).toBe('Without “~”');
+  });
+
+  it('says so if the text was right', () => {
+    expect(linesInWords([], bg.copy.lines)).toBe('Нищо, само потвърждение, че текстът е верен');
   });
 });

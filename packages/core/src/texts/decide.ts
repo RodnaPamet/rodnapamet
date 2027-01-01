@@ -1,0 +1,136 @@
+import {
+  CORRECTIONS_AT_ONCE,
+  Refusal,
+  type CorrectionDecision,
+  type TextCorrectionsWish,
+  type WaitingTextCorrections,
+} from '@rodnapamet/contracts';
+import {
+  lockTexts,
+  picturesToShow,
+  standingNow,
+  type SignedIn,
+  type SystemTransaction,
+} from '@rodnapamet/db';
+import { may, MOST_FILES, type Standing } from '@rodnapamet/domain';
+import { writeDown } from '../audit.ts';
+import { firstOf, mayDecide } from '../corrections/page.ts';
+import { mustBeAllowed } from '../policies/allowed.ts';
+import type { StaffTools } from '../staff.ts';
+import { withCorrection } from './correct.ts';
+import { changesInAnswer, ITEM, mayDecideOn, mustHaveText, rewriteText, textNow } from './page.ts';
+
+/**
+ * What waits for whoever asks, the oldest first. As with the pages of settlements, only our team sees who wrote it.
+ * What is about an item that nobody can see at the moment waits until it comes back.
+ */
+export const listTextCorrections = (
+  who: SignedIn,
+  { after }: TextCorrectionsWish,
+  { database, clock }: StaffTools,
+): Promise<WaitingTextCorrections> =>
+  database.withSystem('List the corrections of texts that wait for a decision', async (tx) => {
+    const standing = await standingNow(tx, who, clock.now());
+    const homes = homesOf(standing);
+    if (homes?.length === 0) throw new Refusal('forbidden');
+    const found = await tx.textCorrection.findMany({
+      where: {
+        state: 'waiting',
+        text: {
+          file: {
+            item: {
+              state: 'published',
+              ...(homes && { settlements: { some: { settlement: { in: homes } } } }),
+            },
+          },
+        },
+      },
+      include: { text: { select: { file: { select: { item: { select: ITEM } } } } } },
+      orderBy: [{ sentAt: 'asc' }, { id: 'asc' }],
+      ...(after !== undefined && { cursor: { id: after }, skip: 1 }),
+      take: CORRECTIONS_AT_ONCE + 1,
+    });
+    const { shown, next } = firstOf(found, CORRECTIONS_AT_ONCE);
+    const corrections: WaitingTextCorrections['corrections'] = [];
+    for (const correction of shown) {
+      const { id, memberId, fileId, page, sentAt, isWhole, changes } = correction;
+      const { item } = correction.text.file;
+      const at = { file: fileId, page };
+      const text = await textNow(tx, at);
+      corrections.push({
+        ...{ id, item: { id: item.id, title: item.title ?? '' } },
+        number: await numberIn(tx, item.id, at),
+        ...{ sentAt: sentAt.toISOString(), changes: changesInAnswer(changes), isWhole },
+        fits: text !== undefined && (await withCorrection(tx, at, text, correction)) !== undefined,
+        isYours: memberId === who.member.id,
+        member: may(standing, 'see_member') ? memberId : null,
+      });
+    }
+    return { corrections, next };
+  });
+
+/** The settlements for which somebody may decide, or undefined if that is all of them. */
+const homesOf = (standing: Standing | undefined): string[] | undefined =>
+  may(standing, 'decide_correction', null)
+    ? undefined
+    : (standing?.stewardOf ?? []).filter((home) => mayDecide(standing, home));
+
+/** The number of a page in the whole item. */
+async function numberIn(
+  tx: SystemTransaction,
+  item: string,
+  { file, page }: { readonly file: string; readonly page: number },
+): Promise<number> {
+  const files = await picturesToShow(tx, item, MOST_FILES);
+  return (files.find((picture) => picture.file === file)?.first ?? 1) + page - 1;
+}
+
+/** Puts what somebody has corrected into the text, or declines it. Of two who decide at once one is late. */
+export const decideTextCorrection = (
+  who: SignedIn,
+  id: string,
+  decision: CorrectionDecision,
+  { database, clock }: StaffTools,
+): Promise<void> =>
+  database.withSystem('Decide about a correction of a text', async (tx) => {
+    const now = clock.now();
+    const about = await tx.textCorrection.findUnique({ where: { id }, select: ABOUT });
+    if (about) await lockTexts(tx, about.fileId);
+    const settlements = about?.text.file.item.settlements ?? [];
+    // Whoever may not decide about it does not learn whether there is such a correction.
+    await mustBeAllowed(tx, who, now, (standing) =>
+      mayDecideOn(
+        standing,
+        settlements.map(({ settlement }) => settlement),
+      ),
+    );
+    // Read again, because somebody else can have held the page until now.
+    const correction = await tx.textCorrection.findUnique({
+      where: { id },
+      include: { text: { select: { file: { select: { item: { select: ITEM } } } } } },
+    });
+    const item = correction?.text.file.item;
+    if (!correction || item?.state !== 'published') throw new Refusal('not_found');
+    if (correction.state !== 'waiting') throw new Refusal('conflict');
+
+    const at = { file: correction.fileId, page: correction.page };
+    const decided = { decidedAt: now, decidedBy: who.member.id };
+    if (decision.decision === 'accept') {
+      const current = await mustHaveText(tx, at);
+      const next = await withCorrection(tx, at, current, correction);
+      if (!next) throw new Refusal('conflict');
+      const became = await rewriteText(tx, at, current, { ...next, now });
+      const data = { ...decided, state: 'accepted', became } as const;
+      await tx.textCorrection.updateMany({ where: { id }, data });
+    } else {
+      const data = { ...decided, state: 'declined', reason: decision.reason } as const;
+      await tx.textCorrection.updateMany({ where: { id }, data });
+    }
+    const action = decision.decision === 'accept' ? 'text_accepted' : 'text_declined';
+    await writeDown(database, who.member, { action, item: item.id });
+  });
+
+const ABOUT = {
+  fileId: true,
+  text: { select: { file: { select: { item: { select: ITEM } } } } },
+} as const;

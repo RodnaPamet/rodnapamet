@@ -18,6 +18,7 @@ import * as requestDesk from './request-desk.ts';
 import * as secondStep from './second-step.ts';
 import * as staff from './staff.ts';
 import * as stewards from './stewards.ts';
+import * as texts from './texts.ts';
 
 /** Every address of the API. One that is missing here has no documentation and fails the tests. */
 export const API: readonly Contract[] = [
@@ -28,6 +29,7 @@ export const API: readonly Contract[] = [
   ...Object.values(archive),
   ...Object.values(items),
   ...Object.values(published),
+  ...Object.values(texts),
   ...Object.values(consents),
   ...Object.values(dataRequests),
   ...Object.values(ownAccount),
