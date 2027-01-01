@@ -42,6 +42,19 @@ describe('R20 changes to the API', () => {
     expect(change(answers(TEXT), now)).toEqual(['answer 200: gone']);
   });
 
+  it('compares answers of every media type, and finds one that is written differently now', () => {
+    const written = (type: string, schema: Schema) =>
+      api({ responses: { 200: { content: { [type]: { schema } } } } });
+    const manifest = written('application/ld+json', object({ id: TEXT }, 'id'));
+    expect(change(manifest, manifest)).toEqual([]);
+    expect(change(manifest, written('application/ld+json', object({ id: TEXT })))).toEqual([
+      'answer 200.id: may now be missing',
+    ]);
+    expect(change(manifest, written('application/json', object({ id: TEXT }, 'id')))).toEqual([
+      'answer 200: is application/json instead of application/ld+json',
+    ]);
+  });
+
   describe('in a question', () => {
     it.each<[string, Schema, Schema, string[]]>([
       ['a new field', object({}), object({ a: TEXT }), []],
