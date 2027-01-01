@@ -485,6 +485,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         seconds: 'number',
         arrived_at: 'moment',
         checked_at: 'moment',
+        transcript: 'text',
       },
       leftOut: {
         upload: 'Under which number our storage waits for the file.',

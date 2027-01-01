@@ -3,9 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   openPublicItem,
   openWithPages,
-  pagesWith,
   sendItem,
-  textOnPage,
   wayToPage,
   wayToSound,
   whetherPublic,
@@ -131,16 +129,12 @@ describe('the page of a recording', () => {
     await expect(way(1)).rejects.toMatchObject({ code: 'not_found' });
   });
 
-  it('has no pages to look at, to read, to search or to share with other libraries', async () => {
-    const { bring, database, item, tools } = await world(granny());
+  it('has no pages to look at or to share with other libraries', async () => {
+    const { bring, item, tools } = await world(granny());
     await bring();
     const page = { item, number: 1 };
-    for (const ask of [
-      () => wayToPage({ ...page, name: 'small' }, tools),
-      () => textOnPage(page, database),
-      () => pagesWith({ item, typed: 'хляб', after: 0 }, database),
-    ])
-      await expect(ask()).rejects.toMatchObject({ code: 'not_found' });
+    const way = wayToPage({ ...page, name: 'small' }, tools);
+    await expect(way).rejects.toMatchObject({ code: 'not_found' });
     expect(await openWithPages(item, tools)).toBeUndefined();
   });
 });

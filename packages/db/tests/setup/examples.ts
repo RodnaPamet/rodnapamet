@@ -1,3 +1,4 @@
+import { spokenWords } from '@rodnapamet/domain';
 import pg from 'pg';
 import { LOCAL } from './server.ts';
 
@@ -7,7 +8,7 @@ export const EXAMPLES = {
   photo: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a80',
   /** A book of 120 pages, of which a program has read the first. */
   book: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a81',
-  /** Two people who tell of herbs and songs, in two parts. One of them shows their name, the other does not. */
+  /** Two people who tell of herbs and songs, in two parts, all written down. One of them shows their name, the other does not. */
   talk: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a90',
 };
 
@@ -96,6 +97,24 @@ export async function plantExamples(admin: pg.Client, settlement: string): Promi
   await plantTalk(run, settlement);
 }
 
+/** What is said in the two parts of the recording, as its contributor has written it down. */
+const SPOKEN = [
+  `0:04 Съгласна съм да ме запишете и да ме чуват.
+0:15 Най-важното за здравото семейство е да се храним заедно.
+И да не си лягаме скарани.
+2:05 От билките най обичам мащерката.
+2:40 Баба ми я сушеше на тавана, върху стари вестници.
+4:55 Съседът ни беше болен и тя му вареше чай.
+5:24 Най-хубавата расте над селото, по каменливото.
+6:50 Бере се, докато цъфти, и то преди пладне.
+7:30 Никога с корена, за да я има и догодина.`,
+  `0:03 Тази песен я пеехме на седенките.
+0:18 Мащерка бера, мале ле, мащерка бера за чая.
+2:10 Майка ми знаеше и края ѝ, но аз вече не го помня.`,
+] as const;
+/** In the first part twenty seconds are muted from 5:00, so nobody reads what is said then. */
+const READ = [SPOKEN[0].replace(/4:55 .*/u, '4:55 […]'), SPOKEN[1]] as const;
+
 /** A recording for which everybody in it has agreed, and its contributor has muted twenty seconds. */
 async function plantTalk(
   run: (sql: string, ...values: readonly string[]) => Promise<unknown>,
@@ -119,13 +138,20 @@ async function plantTalk(
   );
   await run(
     `INSERT INTO archive_file (id, item_id, member_id, position, type, size, fingerprint, state, upload,
-       begun_at, touched_at, arrived_at, checked_at, seconds, wave, muted, checksum)
+       begun_at, touched_at, arrived_at, checked_at, seconds, wave, muted, transcript, checksum)
      VALUES
        ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a91', $1, $2, 1, 'audio/mpeg', 4000000, sha256('first'), 'ready', '1',
-         now(), now(), now(), now(), 600, ${wave(0.031)}, '{300,320}', sha256('first')),
+         now(), now(), now(), now(), 600, ${wave(0.031)}, '{300,320}', $3, sha256('first')),
        ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a92', $1, $2, 2, 'audio/mpeg', 4000000, sha256('second'), 'ready',
-         '2', now(), now(), now(), now(), 245, ${wave(0.047)}, '{}', sha256('second'))`,
-    ...[talk, MEMBER],
+         '2', now(), now(), now(), now(), 245, ${wave(0.047)}, '{}', $4, sha256('second'))`,
+    ...[talk, MEMBER, ...SPOKEN],
+  );
+  await run(
+    `INSERT INTO archive_text (file_id, page, body, hides_number, words)
+     VALUES
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a91', 1, $1, false, $2),
+       ('0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a92', 1, $3, false, $4)`,
+    ...READ.flatMap((text) => [text, spokenWords(text, 1, 1)]),
   );
   await run(
     `INSERT INTO recording_chapter (file_id, second, item_id, member_id, question, title)

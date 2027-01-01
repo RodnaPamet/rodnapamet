@@ -93,6 +93,23 @@ export {
   type MutedMoment,
 } from './archive/muting.ts';
 export { clockOf } from './archive/second.ts';
+export { speechFrom } from './archive/captions.ts';
+export {
+  MOST_SPOKEN,
+  NOT_HEARD,
+  pagesOfSound,
+  pagesOfSpeech,
+  SECONDS_ON_PAGE,
+  secondsOfPage,
+  spokenExtractOf,
+  spokenLines,
+  spokenWords,
+  withoutMuted,
+  wrongOfSpeech,
+  type SpokenExtract,
+  type SpokenLine,
+  type WrongSpeech,
+} from './archive/transcript.ts';
 export { WAVE_POINTS, waveOf, type Wave } from './archive/wave.ts';
 export { readDate } from './archive/words.ts';
 export {

@@ -22,6 +22,9 @@ type Tools = Pick<StaffTools, 'clock'> & {
   readonly database: Pick<StaffTools['database'], 'withSystem'>;
 };
 
+/** Who asks for a page always gets a size, so a recording has one as well. */
+const NO_PICTURE = { width: 1, height: 1 } as const;
+
 /** The text of a page for a member who wants to correct it, with what became of their last correction. */
 export const openText = (
   who: SignedIn,
@@ -33,10 +36,10 @@ export const openText = (
     const page = await mustFindPage(tx, asked);
     const text = await mustHaveText(tx, page);
     const standing = await standingNow(tx, who, now);
-    const { language, size } = page;
+    const { language, size, sound } = page;
     return {
       item: { ...page.item, language, pages: await countPages(tx, asked.item) },
-      ...{ number: asked.number, size },
+      ...{ number: asked.number, size: size ?? NO_PICTURE, sound },
       ...{ version: text.number, text: text.body, isChecked: text.isChecked },
       takesEffect: await takesEffect(tx, standing, page, now),
       canDecide: mayDecideOn(standing, page.settlements),

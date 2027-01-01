@@ -1,8 +1,9 @@
+import { readPage, searchPages } from '@rodnapamet/contracts';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { EXAMPLES, plantExamples } from '@rodnapamet/db/testing/examples';
 import { plantAreas } from '@rodnapamet/db/testing/planters';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { bring, useDatabase } from './connect.ts';
+import { bring, connect, useDatabase } from './connect.ts';
 
 const { photo, talk } = EXAMPLES;
 let database: TestDatabase;
@@ -33,4 +34,13 @@ it('leads nowhere when there is no such part, when it is a photograph, or when i
   for (const answer of [...wrong, await hear(talk, 1)]) {
     expect([answer.status, answer.headers.get('location')]).toEqual([404, null]);
   }
+});
+
+it('can be read and searched, and says from when one hears what is found', async () => {
+  const visitor = connect();
+  const second = { id: talk, number: '2' };
+  expect(await visitor.ask(readPage, { params: second })).toMatchObject({ isChecked: false });
+  expect(
+    await visitor.ask(searchPages, { params: { id: talk }, query: { typed: 'мащерка чая' } }),
+  ).toMatchObject({ count: 1, pages: [{ number: 2, moment: { part: 2, second: 18 } }] });
 });

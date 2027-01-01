@@ -6,8 +6,8 @@ import {
   type WaitingTextCorrections,
 } from '@rodnapamet/contracts';
 import {
+  filesToRead,
   lockTexts,
-  picturesToShow,
   standingNow,
   type SignedIn,
   type SystemTransaction,
@@ -18,7 +18,16 @@ import { firstOf, mayDecide } from '../corrections/page.ts';
 import { mustBeAllowed } from '../policies/allowed.ts';
 import type { StaffTools } from '../staff.ts';
 import { withCorrection } from './correct.ts';
-import { changesInAnswer, ITEM, mayDecideOn, mustHaveText, rewriteText, textNow } from './page.ts';
+import {
+  changesInAnswer,
+  ITEM,
+  mayDecideOn,
+  mustHaveText,
+  rewriteText,
+  soundOf,
+  textNow,
+  type PartOfSound,
+} from './page.ts';
 
 /**
  * What waits for whoever asks, the oldest first. As with the pages of settlements, only our team sees who wrote it.
@@ -59,7 +68,7 @@ export const listTextCorrections = (
       const text = await textNow(tx, at);
       corrections.push({
         ...{ id, item: { id: item.id, title: item.title ?? '' } },
-        number: await numberIn(tx, item.id, at),
+        ...(await placeIn(tx, item.id, at)),
         ...{ sentAt: sentAt.toISOString(), changes: changesInAnswer(changes), isWhole },
         fits: text !== undefined && (await withCorrection(tx, at, text, correction)) !== undefined,
         isYours: memberId === who.member.id,
@@ -75,14 +84,15 @@ const homesOf = (standing: Standing | undefined): string[] | undefined =>
     ? undefined
     : (standing?.stewardOf ?? []).filter((home) => mayDecide(standing, home));
 
-/** The number of a page in the whole item. */
-async function numberIn(
+/** The number of a page in the whole item, and where one hears it if that is a recording. */
+async function placeIn(
   tx: SystemTransaction,
   item: string,
   { file, page }: { readonly file: string; readonly page: number },
-): Promise<number> {
-  const files = await picturesToShow(tx, item, MOST_FILES);
-  return (files.find((picture) => picture.file === file)?.first ?? 1) + page - 1;
+): Promise<{ readonly number: number; readonly sound: PartOfSound | null }> {
+  const files = await filesToRead(tx, item, MOST_FILES);
+  const found = files.find((each) => each.file === file);
+  return { number: (found?.first ?? 1) + page - 1, sound: found ? soundOf(found, page) : null };
 }
 
 /** Puts what somebody has corrected into the text, or declines it. Of two who decide at once one is late. */

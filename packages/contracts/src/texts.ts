@@ -28,6 +28,16 @@ const item = z.object({ id: z.uuid(), title: z.string() });
 /** Counted through all the pictures and books of the item. */
 const number = z.number().int().min(1);
 
+/** Where one hears what stands on the page: in which part of a recording, from when to when. Null if it is none. */
+const sound = () =>
+  z.object({
+    part: z.number().int().min(1),
+    /** How long all of this part is. */
+    seconds: z.number().int().min(0),
+    from: z.number().int().min(0),
+    to: z.number().int().min(0),
+  });
+
 export const openText = defineContract({
   method: 'GET',
   path: '/api/v1/archive/items/{id}/pages/{number}/correction',
@@ -41,12 +51,13 @@ export const openText = defineContract({
       pages: number,
     }),
     number,
-    /** Of the picture of the page. Of a book it is that of its first page. */
+    /** Of the picture of the page. Of a book it is that of its first page. Of a recording it is 1 by 1, for no picture. */
     size: z.object({ width: z.number().int().min(1), height: z.number().int().min(1) }),
+    sound: sound().nullable(),
     /** Grows with every change. */
     version: version(),
     text: text(),
-    /** Whether somebody has compared all of it with the picture. */
+    /** Whether somebody has compared all of it with the picture or the recording. */
     isChecked: z.boolean(),
     /** Whether a correction by whoever asks takes effect at once. If not, somebody reads it first. */
     takesEffect: z.boolean(),
@@ -79,7 +90,7 @@ export const correctText = defineContract({
     /** The version that was on the screen. */
     version: version(),
     text: writtenText(),
-    /** Whether whoever sends it has compared the whole page with its picture. */
+    /** Whether whoever sends it has compared the whole page with its picture or with the recording. */
     isWhole: z.boolean(),
   }),
   response: z.object({ state: z.enum(['waiting', 'accepted']) }),
@@ -101,9 +112,10 @@ export const listTextCorrections = defineContract({
           id: z.uuid(),
           item,
           number,
+          sound: sound().nullable(),
           sentAt: z.iso.datetime(),
           changes: z.array(change),
-          /** Whether the member has compared the whole page with its picture. */
+          /** Whether the member has compared the whole page with its picture or with the recording. */
           isWhole: z.boolean(),
           /** Whether these lines still are as they were. If not, it can only be declined. */
           fits: z.boolean(),

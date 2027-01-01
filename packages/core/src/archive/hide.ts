@@ -9,11 +9,13 @@ import {
   type HiddenPlace,
   type MutedInFile,
 } from '@rodnapamet/domain';
+import type { Clock } from '../clock.ts';
 import type { Converters } from '../converters/index.ts';
 import type { FileStore } from '../files.ts';
 import { inFolder } from '../folder.ts';
 import { keep, keptKey, removeKept } from './kept.ts';
 import type { ItemTables } from './move.ts';
+import { muteSpeech } from './speech.ts';
 
 /** What the contributor does not want anybody else to see in one of the pictures of an item. */
 export interface HiddenInFile {
@@ -25,6 +27,7 @@ export interface HideTools {
   readonly database: Pick<Database, 'withSystem'>;
   readonly converters: Pick<Converters, 'convert'>;
   readonly files: FileStore;
+  readonly clock: Clock;
   readonly signal: AbortSignal;
 }
 
@@ -53,12 +56,12 @@ export const isLeftOut = ({ hidden, veiled, muted, silenced }: LeftOut): boolean
  * the contributor gets. Whoever asks a second time changes nothing.
  */
 export async function leaveOut(id: string, tools: HideTools): Promise<void> {
-  const { database, files } = tools;
+  const { database, files, clock } = tools;
   const file = await database.withSystem('Reads what nobody else shall see or hear', (tx) =>
     tx.archiveFile.findUnique({
       where: { id },
       select: {
-        ...{ itemId: true, type: true },
+        ...{ itemId: true, type: true, seconds: true },
         ...{ hidden: true, veiled: true, muted: true, silenced: true },
       },
     }),
@@ -66,7 +69,7 @@ export async function leaveOut(id: string, tools: HideTools): Promise<void> {
   // Somebody has taken it out, perhaps while we made these copies.
   if (!file) return removeKept(id, files);
   if (isLeftOut(file)) return;
-  const { itemId, hidden, muted } = file;
+  const { itemId, hidden, muted, seconds } = file;
 
   const type = file.type as FileType;
   if (hidden.length + muted.length > 0) await makeCopies(id, { type, hidden, muted }, tools);
@@ -75,10 +78,12 @@ export async function leaveOut(id: string, tools: HideTools): Promise<void> {
       where: { id, hidden: { equals: hidden }, muted: { equals: muted } },
       data: { veiled: hidden, silenced: muted, reading: null },
     });
+    if (count !== 1) return false;
+    if (seconds !== null) await muteSpeech(tx, { id, muted }, clock.now());
     // It was read from a picture that showed something else.
-    if (count === 1) await tx.archiveText.deleteMany({ where: { fileId: id } });
-    if (count === 1) await emit(tx, { name: 'archive_item.file_checked', about: itemId });
-    return count === 1;
+    else await tx.archiveText.deleteMany({ where: { fileId: id } });
+    await emit(tx, { name: 'archive_item.file_checked', about: itemId });
+    return true;
   });
   // By now somebody has hidden something else, or has taken the file out.
   if (!isWritten) await leaveOut(id, tools);

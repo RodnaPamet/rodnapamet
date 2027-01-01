@@ -96,6 +96,10 @@ export const keepDraft = (member: Member, id: string, draft: archive.ItemDraft) 
 
 export const keepInterview = (member: Member, id: string, interview: archive.InterviewWish) =>
   archive.keepInterview(member, id, interview, papers());
+export const openTranscript = (member: Member, of: archive.FileOfItem) =>
+  archive.openTranscript(member, of, papers());
+export const keepTranscript = (member: Member, of: archive.FileOfItem, text: string) =>
+  archive.keepTranscript(member, of, text, papers());
 
 export const sendItem = (member: Member, id: string) => archive.sendItem(member, id, papers());
 

@@ -358,6 +358,7 @@ const TEXT_PAGE: OpenedText = {
   item: { id: EXAMPLES.book, title: 'Песни от нашия край', language: 'bg', pages: 120 },
   number: 1,
   size: { width: 1700, height: 2400 },
+  sound: null,
   version: 2,
   text: 'ПѢСНИ\nотъ нашия край\n\nСъбрани отъ единъ учитель',
   isChecked: false,
@@ -386,7 +387,7 @@ const WAITING_TEXTS: WaitingTextCorrections['corrections'] = [
     item: { id: EXAMPLES.book, title: 'Песни от нашия край' },
     ...{ number: 12, sentAt: '2026-12-21T10:00:00.000Z' },
     changes: [{ at: 3, before: ['Хубава си, моя торо,'], after: ['Хубава си, моя горо,'] }],
-    ...{ isWhole: true, fits: true, isYours: false, member: null },
+    ...{ sound: null, isWhole: true, fits: true, isYours: false, member: null },
   },
 ];
 

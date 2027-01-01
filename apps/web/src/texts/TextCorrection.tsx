@@ -85,7 +85,7 @@ function OfPage({
       </NotThere>
     );
   }
-  const { item, number, size, version, isChecked, takesEffect, canDecide, own } = page;
+  const { item, number, size, sound, version, isChecked, takesEffect, canDecide, own } = page;
   const name = filled(texts.page, { title: item.title, number });
   const onStale = () => {
     setOwn('notYou');
@@ -117,13 +117,15 @@ function OfPage({
       {isChecked && <p>{texts.checked}</p>}
       <p>{takesEffect ? texts.atOnce : texts.later}</p>
       <div className={css['beside']}>
-        <PagePicture
-          page={which}
-          path={paths.picture}
-          size={size}
-          name={name}
-          texts={texts.picture}
-        />
+        {!sound && (
+          <PagePicture
+            page={which}
+            path={paths.picture}
+            size={size}
+            name={name}
+            texts={texts.picture}
+          />
+        )}
         <TextForm
           // What stands in it is another text afterwards.
           key={`${String(version)} ${own?.sentAt ?? ''} ${own?.state ?? ''}`}

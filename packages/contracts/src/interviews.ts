@@ -5,6 +5,8 @@ import {
   INTERVIEW_FORMS,
   MENTIONED_NAME,
   MOST_SPEAKERS,
+  MOST_SPOKEN,
+  pageText,
   RELATIONS,
   SHOWN_AS,
   STORY_KINDS,
@@ -19,6 +21,7 @@ import {
   mutedMoments,
   settlement,
   textVersion,
+  withoutEgn,
   year,
 } from './fields.ts';
 
@@ -89,6 +92,32 @@ export const agreeToRecording = defineContract({
   /** The code is for the slip of whoever has agreed. With it they can take their consent back. */
   response: z.object({ code: z.string().nullable() }),
   status: 201,
+});
+
+const transcript = () => z.string().max(MOST_SPOKEN);
+const ofFile = { params: z.object({ id: z.uuid(), file: z.uuid() }) };
+
+export const openTranscript = defineContract({
+  method: 'GET',
+  path: '/api/v1/archive/items/{id}/files/{file}/transcript',
+  summary: 'What its contributor has written down of a recording',
+  ...ofFile,
+  /** Null if they have written nothing. */
+  response: z.object({ text: transcript().nullable() }),
+});
+
+/**
+ * A line can begin with when it is said, as 2:35 or 1:02:35. Those who listen can then read along, and find it. A
+ * page holds ten minutes, and without the times everything would have to fit onto the first one.
+ */
+export const keepTranscript = defineContract({
+  method: 'PUT',
+  path: '/api/v1/archive/items/{id}/files/{file}/transcript',
+  summary: 'Keeps what somebody has written down of a recording that they have not sent yet',
+  ...ofFile,
+  /** With an empty text there is none. */
+  body: z.object({ text: transcript().overwrite(pageText).refine(withoutEgn) }),
+  response: z.object({}),
 });
 
 export type InterviewBody = z.input<(typeof keepInterview)['body']>;

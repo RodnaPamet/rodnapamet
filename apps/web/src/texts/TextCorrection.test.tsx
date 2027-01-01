@@ -26,6 +26,7 @@ const PAGE: OpenedText = {
   item: { id: ITEM, title: 'Песни от нашия край', language: 'bg', pages: 120 },
   number: 12,
   size: { width: 1700, height: 2400 },
+  sound: null,
   version: 1,
   text: 'ПѢСНИ\nогъ нашия край',
   isChecked: false,
@@ -212,6 +213,16 @@ describe('the picture', () => {
     press('Отблизо');
     expect(isClose()).toBe(false);
   });
+});
+
+test('the text of a recording has no picture', async () => {
+  await open({
+    ...PAGE,
+    size: { width: 1, height: 1 },
+    sound: { part: 1, seconds: 245, from: 0, to: 245 },
+  });
+  expect(screen.queryByRole('img')).toBeNull();
+  expect(written().value).toBe(PAGE.text);
 });
 
 describe('a correction', () => {

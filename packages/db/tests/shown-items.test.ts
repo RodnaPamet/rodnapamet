@@ -4,7 +4,10 @@ import { randomUUID } from 'node:crypto';
 import { FILE_STATES, ITEM_STATES, VISITOR, type Viewer } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import {
+  filesToRead,
+  fileWithPage,
   isForLibraries,
+  isWrittenDown,
   itemToShow,
   mentionsToJudge,
   pagesToShow,
@@ -80,11 +83,13 @@ describe('an item that everybody can see', () => {
         (await read((tx) => pictureWithPage(tx, item, 1), viewer))?.file,
         (await read((tx) => pagesToShow(tx, item, 9), viewer))[0]?.width,
         await read((tx) => isForLibraries(tx, item), viewer),
+        (await read((tx) => filesToRead(tx, item, 9), viewer))[0]?.file,
+        (await read((tx) => fileWithPage(tx, item, 1), viewer))?.file,
       ];
       const expected =
         state === 'published'
-          ? [expect.objectContaining({ title: 'Жътва' }), file, file, 900, true]
-          : [undefined, undefined, undefined, undefined, false];
+          ? [expect.objectContaining({ title: 'Жътва' }), file, file, 900, true, file, file]
+          : [undefined, undefined, undefined, undefined, false, undefined, undefined];
       expect(await seen(), state).toEqual(expected);
       expect(await seen(member), `${state}, for the contributor`).toEqual(expected);
     }
@@ -161,9 +166,17 @@ describe('the pages of an item', () => {
     expect(await read((tx) => picturesToShow(tx, item, 1))).toEqual(pictures.slice(0, 1));
     expect(await read((tx) => countPages(tx, item))).toBe(42);
     expect(await read((tx) => countPages(tx, randomUUID()))).toBe(0);
+    const files = pictures.map((picture, before) => ({
+      ...{ ...picture, pages: picture.pages ?? 1, part: before + 1, seconds: null },
+    }));
+    expect(await read((tx) => filesToRead(tx, item, 9))).toEqual(files);
+    expect(await read((tx) => filesToRead(tx, item, 2))).toEqual(files.slice(0, 2));
 
-    const fileOf = async (page: number) =>
-      (await read((tx) => pictureWithPage(tx, item, page)))?.file;
+    const fileOf = async (page: number) => {
+      const file = (await read((tx) => pictureWithPage(tx, item, page)))?.file;
+      expect((await read((tx) => fileWithPage(tx, item, page)))?.file, `${page}`).toBe(file);
+      return file;
+    };
     for (const [page, file] of [
       ...([[0], [1, cover], [2, book], [41, book], [42, last], [43]] as const),
     ])
@@ -220,6 +233,32 @@ describe('the pages of an item', () => {
     expect(await text(2)).toEqual({ body: '', isChecked: true });
     await database.admin.query(`UPDATE archive_item SET state = 'hidden'`);
     expect(await text(2)).toBeUndefined();
+  });
+
+  it('tell whether there is anything to read, as it is now and while everybody can see it', async () => {
+    const { database, plantItem, plantFile, read } = await world();
+    const item = await plantItem();
+    const book = await plantFile(item, { pages: 2 });
+    const isWritten = () => read((tx) => isWrittenDown(tx, item));
+    expect(await isWritten(), 'before a program has read it').toBe(false);
+
+    await database.admin.query(
+      `INSERT INTO archive_text (file_id, page, body, hides_number) VALUES ($1, 1, '', false), ($1, 2, 'Мамо', false)`,
+      [book],
+    );
+    expect(await isWritten()).toBe(true);
+    const correct = (number: number, body: string) =>
+      database.admin.query(
+        `INSERT INTO text_version (file_id, page, number, body, is_checked, made_at) VALUES ($1, 2, $2, $3, true, now())`,
+        [book, number, body],
+      );
+    await correct(2, '');
+    expect(await isWritten()).toBe(false);
+    await correct(3, 'Мамо!');
+    expect(await isWritten()).toBe(true);
+
+    await database.admin.query(`UPDATE archive_item SET state = 'hidden'`);
+    expect(await isWritten()).toBe(false);
   });
 
   it('are found by the words of the text as it is now, through all its files', async () => {

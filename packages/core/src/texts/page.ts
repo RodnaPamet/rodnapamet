@@ -1,10 +1,13 @@
 import { Refusal, type WaitingTextCorrections } from '@rodnapamet/contracts';
-import { lockTexts, pictureWithPage, type SystemTransaction } from '@rodnapamet/db';
+import { fileWithPage, lockTexts, type FileToRead, type SystemTransaction } from '@rodnapamet/db';
 import {
   dayInBulgaria,
   isCorrectedFreely,
   may,
   MOST_READ,
+  pagesOfSound,
+  secondsOfPage,
+  spokenWords,
   textWith,
   wordsToFind,
   type Extent,
@@ -22,22 +25,34 @@ export interface PageOfFile {
   readonly page: number;
 }
 
+/** Where in a recording one hears something, in seconds. */
+export interface PartOfSound {
+  /** Which of the files of the item it is, from 1. */
+  readonly part: number;
+  /** How long all of this file is. */
+  readonly seconds: number;
+  readonly from: number;
+  readonly to: number;
+}
+
 /** A page of an item that everybody can see. */
 export interface FoundPage extends PageOfFile {
   readonly item: { readonly id: string; readonly title: string };
   readonly language: string | null;
   /** The places that the item is about. */
   readonly settlements: readonly string[];
-  /** Of the picture, or of the first page of a book. */
-  readonly size: Extent;
+  /** Of the picture, or of the first page of a book. Nothing of a recording. */
+  readonly size: Extent | null;
+  /** Where one hears what stands on the page. Nothing if it is not of a recording. */
+  readonly sound: PartOfSound | null;
 }
 
 /** A text as it was at some time. */
 export interface TextVersion {
-  /** The first one is what a program has read. */
+  /** The first one is what a program has read, or what the contributor has written down of a recording. */
   readonly number: number;
   readonly body: string;
-  /** Whether somebody has compared all of it with the picture. */
+  /** Whether somebody has compared all of it with the picture or with the recording. */
   readonly isChecked: boolean;
 }
 
@@ -52,13 +67,16 @@ export async function mustFindPage(
   tx: SystemTransaction,
   { item: id, number }: PageOfItem,
 ): Promise<FoundPage> {
-  const picture = await pictureWithPage(tx, id, number);
+  const found = await fileWithPage(tx, id, number);
   const select = { ...ITEM, language: true };
-  const item = picture && (await tx.archiveItem.findUnique({ where: { id }, select }));
-  if (!picture || !item) throw new Refusal('not_found');
-  const { file, first, width, height } = picture;
+  const item = found && (await tx.archiveItem.findUnique({ where: { id }, select }));
+  if (!found || !item) throw new Refusal('not_found');
+  const { file, first, width, height } = found;
+  const page = number - first + 1;
   return {
-    ...{ file, page: number - first + 1, size: { width, height } },
+    ...{ file, page },
+    size: width === null || height === null ? null : { width, height },
+    sound: soundOf(found, page),
     ...{ item: { id, title: item.title ?? '' }, language: item.language },
     settlements: item.settlements.map(({ settlement }) => settlement),
   };
@@ -92,7 +110,17 @@ export async function textAt(
 }
 const VERSION = { number: true, body: true, isChecked: true } as const;
 
-/** The text as it is now. Nothing if no program has read the page. */
+/** Where one hears what stands on a page of a recording. Nothing if the file is something else. */
+export function soundOf(
+  { part, pages, seconds }: Pick<FileToRead, 'part' | 'pages' | 'seconds'>,
+  page: number,
+): PartOfSound | null {
+  if (seconds === null) return null;
+  const [from, to] = secondsOfPage(page, pages);
+  return { part, seconds, from, to: Math.min(to, seconds) };
+}
+
+/** The text as it is now. Nothing if nobody has read the page yet. */
 export async function textNow(
   tx: SystemTransaction,
   at: PageOfFile,
@@ -127,7 +155,13 @@ export async function rewriteText(
   const { now, ...text } = next;
   if (text.body === current.body && text.isChecked === current.isChecked) return current.number;
   const number = current.number + 1;
-  const words = wordsToFind(text.body);
+  const file = await tx.archiveFile.findUnique({
+    where: { id: fileId },
+    select: { seconds: true },
+  });
+  const seconds = file?.seconds ?? null;
+  const words =
+    seconds === null ? wordsToFind(text.body) : spokenWords(text.body, page, pagesOfSound(seconds));
   await tx.textVersion.createMany({ data: { fileId, page, number, ...text, words, madeAt: now } });
   return number;
 }

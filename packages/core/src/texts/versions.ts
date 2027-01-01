@@ -59,7 +59,7 @@ export const listTextVersions = (
     };
   });
 
-/** One more than is shown, to say what the last one has changed. The first one is what a program has read. */
+/** One more than is shown, to say what the last one has changed. The first one is what nobody has corrected yet. */
 async function versionsOf(tx: SystemTransaction, at: PageOfFile, before: number | undefined) {
   const later = await tx.textVersion.findMany({
     where: {
