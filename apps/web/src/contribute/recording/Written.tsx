@@ -1,22 +1,22 @@
 'use client';
 
 import { clockOf, MOST_SPOKEN, type WrongSpeech } from '@rodnapamet/domain';
-import { Alert, FileField, Loading, TextArea, TextButton } from '@rodnapamet/ui';
+import { Alert, FileField, TextArea, TextButton } from '@rodnapamet/ui';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { useOwn } from '../../accounts/own.tsx';
 import { filled } from '../../forms/filled.ts';
 import { type Question, Step } from '../questions/Step.tsx';
 import type { Heard, Muted, Part } from './interview.ts';
+import { type KeptTexts, KeptText } from './KeptText.tsx';
 import { mistakeIn, putTime, speechIn, type Spoken } from './speech.ts';
 import type { Speech } from './use-speech.ts';
-import css from './Written.module.css';
 
 type Words =
   | ('title' | 'about' | 'how' | 'muted' | 'waiting' | 'label' | 'of' | 'time' | 'again' | 'file')
-  | ('fileHint' | 'brought' | 'noText' | 'kept' | 'notKept' | 'loading' | 'notLoaded' | 'retry');
+  | ('fileHint' | 'brought' | 'noText' | 'kept' | 'notKept');
 
 export type WrittenTexts = Readonly<Record<Words, string>> & {
   readonly wrong: Readonly<Record<WrongSpeech['why'] | 'other', string>>;
+  readonly program: KeptTexts;
 };
 
 /** A recording has ten files at most. */
@@ -131,11 +131,12 @@ export function Written({
           {parts.length === 0 && <p>{texts.waiting}</p>}
           {parts.length > 0 && <p>{texts.how}</p>}
           {muted.some(({ moments }) => moments.length > 0) && <p>{texts.muted}</p>}
-          {parts.map(({ file, name }) => {
-            const field = (text: string) => (
+          {parts.map(({ file, name, seconds }) => {
+            const label = parts.length > 1 ? filled(texts.of, { part: name }) : texts.label;
+            const field = (text: string, program: ReactNode) => (
               <Lines
                 name={fieldOf(file)}
-                label={parts.length > 1 ? filled(texts.of, { part: name }) : texts.label}
+                {...{ label, program }}
                 error={mistakes[file]}
                 text={text}
                 second={now?.file === file ? now.second : undefined}
@@ -149,44 +150,19 @@ export function Written({
               />
             );
             return (
-              <Once
+              <KeptText
                 key={file}
-                known={speech.spoken[file] ?? (speech.has(file) ? undefined : '')}
+                {...{ file, seconds, label, speech }}
                 path={path.replace('{file}', file)}
-                texts={texts}
+                texts={texts.program}
               >
                 {field}
-              </Once>
+              </KeptText>
             );
           })}
         </>
       )}
     </Step>
-  );
-}
-
-interface Before {
-  readonly path: string;
-  readonly texts: WrittenTexts;
-  readonly children: (text: string) => ReactNode;
-}
-
-/** What was known when the field came stays so. Otherwise it would start afresh under the fingers of who is writing. */
-function Once({ known, ...before }: Before & { readonly known: string | undefined }) {
-  const [text] = useState(known);
-  return text === undefined ? <Before {...before} /> : before.children(text);
-}
-
-/** Asks for what has been written down before. */
-function Before({ path, texts, children }: Before) {
-  const { own, refresh } = useOwn<{ readonly text: string | null }>(path);
-  if (own === 'loading') return <Loading label={texts.loading} />;
-  if (typeof own !== 'string') return children(own.text ?? '');
-  return (
-    <>
-      <Alert tone="error">{texts.notLoaded}</Alert>
-      <TextButton onClick={refresh}>{texts.retry}</TextButton>
-    </>
   );
 }
 
@@ -198,6 +174,7 @@ function Lines({
   text,
   second,
   texts,
+  program,
   onType,
   onAgain,
 }: {
@@ -209,6 +186,8 @@ function Lines({
   /** Where the player is, if it plays this file. */
   readonly second: number | undefined;
   readonly texts: WrittenTexts;
+  /** Writes it instead of whoever is here. */
+  readonly program: ReactNode;
   readonly onType: (text: string) => void;
   readonly onAgain: (second: number) => void;
 }) {
@@ -237,7 +216,7 @@ function Lines({
   }
 
   return (
-    <div className={css['written']}>
+    <>
       <TextArea
         ref={field}
         {...{ name, label, error }}
@@ -273,17 +252,20 @@ function Lines({
         </>
       )}
       {isEmpty && (
-        <FileField
-          label={texts.file}
-          hint={texts.fileHint}
-          accept=".srt,.vtt,.txt,text/plain"
-          onChange={({ currentTarget }) => {
-            const file = currentTarget.files?.[0];
-            if (file) void bring(file);
-          }}
-        />
+        <>
+          {program}
+          <FileField
+            label={texts.file}
+            hint={texts.fileHint}
+            accept=".srt,.vtt,.txt,text/plain"
+            onChange={({ currentTarget }) => {
+              const file = currentTarget.files?.[0];
+              if (file) void bring(file);
+            }}
+          />
+        </>
       )}
       {brought && <Alert>{texts[brought]}</Alert>}
-    </div>
+    </>
   );
 }

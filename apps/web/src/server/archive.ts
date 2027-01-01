@@ -81,6 +81,7 @@ export const openOwnItem = async (member: Member, id: string) => {
     ...item,
     interview: item.interview && {
       ...item.interview,
+      hasProgram: settings().isHeard,
       speakers: item.interview.speakers.map(({ who, consent }) => ({
         ...{ who, consent: consent && written(consent) },
       })),
@@ -100,6 +101,13 @@ export const openTranscript = (member: Member, of: archive.FileOfItem) =>
   archive.openTranscript(member, of, papers());
 export const keepTranscript = (member: Member, of: archive.FileOfItem, text: string) =>
   archive.keepTranscript(member, of, text, papers());
+
+export async function askToHear(member: Member, of: archive.FileOfItem): Promise<void> {
+  if (!settings().isHeard) throw new Refusal('unavailable');
+  await archive.askToHear(member, of, papers());
+}
+export const stopHearing = (member: Member, of: archive.FileOfItem) =>
+  archive.stopHearing(member, of, papers());
 
 export const sendItem = (member: Member, id: string) => archive.sendItem(member, id, papers());
 

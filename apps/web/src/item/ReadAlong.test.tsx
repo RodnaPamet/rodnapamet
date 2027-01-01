@@ -39,8 +39,8 @@ const show = (parts: Parameters<typeof Listening>[0]['parts'] = PARTS) =>
       }}
     />,
   );
-const page = (text: string | null, isChecked = false) => {
-  answer(200, { text, isAwaited: false, isChecked });
+const page = (text: string | null, by: { isChecked?: true; isByProgram?: true } = {}) => {
+  answer(200, { text, isAwaited: false, isChecked: false, isByProgram: false, ...by });
 };
 const read1 = '0:01 Баба ме учеше.\nНа билки.\n0:18 Мащерка бера.\n9:58 После […] ми каза.';
 const sound = () => {
@@ -96,7 +96,7 @@ it('turns the page by itself while somebody listens, also to the next part', asy
   expect(button(spoken.before)).toBeNull();
   expect(button(spoken.follow)).toBeNull();
 
-  page('10:03 Втора страница.', true);
+  page('10:03 Втора страница.', { isChecked: true });
   comesTo(604);
   expect(await screen.findByText('Част 1, от 10:00 до 20:00')).toBeTruthy();
   await line('10:03');
@@ -115,6 +115,14 @@ it('turns the page by itself while somebody listens, also to the next part', asy
   expect(await screen.findByText(spoken.empty)).toBeTruthy();
   expect(screen.queryByRole('link', { name: spoken.correct })).toBeNull();
   expect(button(spoken.after)).toBeNull();
+});
+
+it('says when a program has written it', async () => {
+  show();
+  page(read1, { isByProgram: true });
+  press(spoken.show);
+  expect(await screen.findByText(new RegExp(spoken.programBy))).toBeTruthy();
+  expect(screen.queryByText(new RegExp(spoken.writtenBy))).toBeNull();
 });
 
 it('lets somebody read on their own, and takes them back to what is heard', async () => {

@@ -1,6 +1,7 @@
 import {
   addGiver,
   agreeToRecording,
+  askToHear,
   keepDraft,
   keepInterview,
   openOwnItem,
@@ -58,7 +59,7 @@ export default function Page() {
           paths={{
             ...{ open: openOwnItem.path, keep: keepDraft.path, send: sendItem.path },
             ...{ interview: keepInterview.path, agree: agreeToRecording.path, give: addGiver.path },
-            written: openTranscript.path,
+            ...{ written: openTranscript.path, program: askToHear.path },
             ...{ takeBack: takeItemBack.path, remove: removeItem.path },
             ...{ removeFile: removeFile.path, search: searchPlaces.path, view: showFile.path },
           }}

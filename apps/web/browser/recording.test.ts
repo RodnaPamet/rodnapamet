@@ -56,7 +56,15 @@ async function archive(page: Page) {
   const item: OwnItemPage = {
     ...{ state: 'draft', changedAt: '2026-12-22T07:00:00.000Z', places: [], mentions: [] },
     ...{ consents: [], giver: null, givers: [] },
-    interview: { form: null, story: null, chapters: [], speakers: [], homes: [], written: [] },
+    interview: {
+      form: null,
+      story: null,
+      chapters: [],
+      speakers: [],
+      homes: [],
+      written: [],
+      hasProgram: false,
+    },
     files: [
       {
         ...{ id: FILE, type: 'audio/wav', size: 10, state: 'ready', hidden: [], muted: [] },
