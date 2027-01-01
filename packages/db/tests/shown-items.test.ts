@@ -7,6 +7,7 @@ import {
   itemToShow,
   mentionsToJudge,
   picturesToShow,
+  countPages,
   pictureWithPage,
   textToShow,
 } from '../src/index.ts';
@@ -153,6 +154,8 @@ describe('the pages of an item', () => {
       { file: last, first: 42, pages: null, width: 900, height: 600, reading: null },
     ]);
     expect(await read((tx) => picturesToShow(tx, item, 1))).toEqual(pictures.slice(0, 1));
+    expect(await read((tx) => countPages(tx, item))).toBe(42);
+    expect(await read((tx) => countPages(tx, randomUUID()))).toBe(0);
 
     const fileOf = async (page: number) =>
       (await read((tx) => pictureWithPage(tx, item, page)))?.file;
