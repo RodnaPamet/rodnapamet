@@ -44,7 +44,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.2  | Uploads                 | #73, #74        |
 | 5.3  | Checking files          | #80 to #82      |
 | 5.4  | Bringing photographs    | #83-#91         |
-| 5.5  | Books (part)            | #92-#98         |
+| 5.5  | Books (part)            | #92-#99         |
 
 What the steps marked "part" still need:
 
@@ -142,7 +142,9 @@ What later steps must not forget:
 - 5.x: old addresses of pictures and films (`/images`, `/uploads`, `/video`) get their new places when the
   archive has them. Until then they are "not found".
 - 5.x: a source proves a death only once one of us has looked at the item in the archive.
-- 5.5: a document or a book can be brought for somebody else too. The question and the text are the ones of 5.4.
+- 5.5: a book of 300 pages is brought, read and searched on the test site, once there is one.
+- 5.5: old maps cannot be brought on the site yet. The archive takes them, but the form does not ask for them.
+- 5.10: pages that were photographed one by one follow the names of their files. Nobody can change their order later.
 - 5.7: our team sees that something was brought for somebody else, and whether that person still agrees.
 - 5.7: a photograph with living people is taken when a face is covered in one picture of its item. Whoever reviews it
   looks at the others too ([ADR 0042](../adr/0042-hidden-places.md)).

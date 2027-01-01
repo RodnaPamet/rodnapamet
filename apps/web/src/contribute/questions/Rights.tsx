@@ -21,6 +21,8 @@ export type RightsTexts = Readonly<
     string
   >
 > & {
+  /** What we say first to whoever has something written. */
+  readonly about?: string;
   readonly holders: Readonly<Record<OriginalHolder, string>>;
   readonly choices: Readonly<Record<Right, string>>;
   readonly wrong: Readonly<Record<Field, string>>;
@@ -54,6 +56,7 @@ export function Rights({ texts, ...question }: Question & { readonly texts: Righ
     >
       {(wrong) => (
         <>
+          {texts.about && <p>{texts.about}</p>}
           <Choices
             question={texts.holder}
             name="holder"

@@ -1,6 +1,7 @@
 'use client';
 
 import type { OwnItemPage } from '@rodnapamet/contracts';
+import { WRITTEN } from '@rodnapamet/domain';
 import { TextButton } from '@rodnapamet/ui';
 import {
   useEffect,
@@ -18,8 +19,10 @@ import { useBehindHash, useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { Picture } from './Picture.tsx';
 import { spotOf } from './spot.ts';
+import { picturesOf } from './pictures.ts';
 import { Questions, type Agreements, type QuestionTexts } from './Questions.tsx';
 import type { Agreement } from './questions/Asking.tsx';
+import { useWords } from './use-words.ts';
 
 export interface TellTexts extends QuestionTexts {
   /** What a photograph is called that has no title yet. */
@@ -103,7 +106,7 @@ function Item({
   id,
   paths,
   home,
-  texts,
+  texts: asked,
   whenSent,
   words,
   consents: { photo, lent, page },
@@ -113,24 +116,16 @@ function Item({
   const path = paths.open.replace('{id}', id);
   const { own, setOwn, refresh } = useOwn<OwnItemPage>(path);
   useChecked(path, own, setOwn);
+  const isWritten = typeof own === 'object' && WRITTEN.includes(own.facts.kind);
+  const { texts, again } = useWords(asked, isWritten, language);
   const [isRemoved, setIsRemoved] = useState(false);
-  if (isRemoved) return <Done>{texts.sent.removed}</Done>;
-  if (typeof own === 'string') {
-    return (
-      <NotThere reason={own} home={home} onAgain={refresh} texts={missing}>
-        {null}
-      </NotThere>
-    );
+  if (isRemoved) return <Done>{asked.sent.removed}</Done>;
+  if (typeof own === 'string' || typeof texts === 'string') {
+    const [reason, onAgain] = typeof own === 'string' ? [own, refresh] : [texts as Missing, again];
+    return <NotThere {...{ reason, home, onAgain, texts: missing }}>{null}</NotThere>;
   }
   const of = (one: string) => one.replace('{id}', id);
-  const seen = own.files.filter(({ views }) => views.includes('small'));
-  const pictures = seen.map((file) => ({
-    id: file.id,
-    src: paths.view
-      .replace('{id}', file.id)
-      .replace('{name}', file.views.includes('medium') ? 'medium' : 'small'),
-    alt: own.facts.title ?? texts.photo,
-  }));
+  const pictures = picturesOf(own, paths.view, own.facts.title ?? texts.photo);
   return (
     <>
       {own.state === 'draft' ? (
@@ -152,11 +147,8 @@ function Item({
         />
       ) : (
         <>
-          {pictures.slice(0, 1).map(({ id: file, src, alt }) => (
-            <Picture
-              key={file}
-              {...{ src, alt, marks: own.mentions.map(spotOf), veils: seen[0]?.hidden ?? [] }}
-            />
+          {pictures.slice(0, 1).map(({ id: file, src, alt, hidden }) => (
+            <Picture key={file} {...{ src, alt, marks: own.mentions.map(spotOf), veils: hidden }} />
           ))}
           <Sent of={of} paths={paths} texts={texts.sent} onChanged={refresh}>
             {whenSent}
