@@ -4,6 +4,7 @@ import {
   momentsFrom,
   MOST_MUTED,
   numbersOfMoments,
+  waveWithout,
   wrongOfMuted,
   type MutedMoment,
 } from './muting.ts';
@@ -88,4 +89,67 @@ test.each<[string, readonly MutedMoment[], boolean]>([
 ])('in a minute somebody mutes %s', (_, moments, isPossible) => {
   const wrong = wrongOfMuted([{ file: 'one', moments }], new Map([['one', 60]]));
   expect(wrong).toEqual(isPossible ? [] : ['muted.0.moments']);
+});
+
+// Ten points of ten seconds each.
+const LOUD = new Uint8Array(10).fill(200);
+const flatIn = (seconds: number, ...moments: readonly (readonly [number, number])[]) =>
+  waveWithout(
+    LOUD,
+    seconds,
+    moments.map(([from, to]) => ({ from, to })),
+  ).flatMap((loudness, at) => (loudness === 0 ? [at] : []));
+
+test.each<[string, readonly (readonly [number, number])[], readonly number[]]>([
+  ['nothing', [], []],
+  ['a moment in the middle of a point', [[13, 17]], [1]],
+  ['a moment that ends a second before the next point', [[13, 19]], [1]],
+  ['a moment that may reach into the next point', [[13, 20]], [1, 2]],
+  ['a moment that begins just after a second of the next point', [[11, 17]], [1]],
+  ['a moment that may begin in the point before', [[10, 17]], [0, 1]],
+  ['the first second', [[0, 1]], [0]],
+  ['the last second, which has begun when it ends', [[99, 101]], [9]],
+  [
+    'two moments',
+    [
+      [3, 5],
+      [44, 62],
+    ],
+    [0, 4, 5, 6],
+  ],
+  ['all of it', [[0, 100]], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]],
+])('the wave is flat where %s is muted', (_what, moments, flat) => {
+  expect(flatIn(100, ...moments)).toEqual(flat);
+});
+
+test('a short recording has many points in a second, and they are all flat', () => {
+  expect(flatIn(5, [3, 4])).toEqual([4, 5, 6, 7, 8, 9]);
+  expect(flatIn(5, [0, 1])).toEqual([0, 1, 2, 3]);
+});
+
+test('the wave is as loud as before everywhere else', () => {
+  const wave = new Uint8Array([0, 9, 255, 31]);
+  expect(waveWithout(wave, 400, [])).toEqual([0, 9, 255, 31]);
+  expect(waveWithout(wave, 400, [{ from: 150, to: 160 }])).toEqual([0, 0, 255, 31]);
+  expect(waveWithout(new Uint8Array(), 0, [{ from: 0, to: 1 }])).toEqual([]);
+});
+
+test('however long it really is, no point of the wave shows what nobody hears', async () => {
+  const moment = fc.tuple(fc.nat(600), fc.integer({ min: 1, max: 60 }));
+  await fc.assert(
+    fc.property(
+      fc.double({ min: 1, max: 700, noNaN: true }),
+      fc.integer({ min: 1, max: 400 }),
+      moment,
+      (length, points, [from, lasts]) => {
+        const wave = new Uint8Array(points).fill(7);
+        const shown = waveWithout(wave, Math.round(length), [{ from, to: from + lasts }]);
+        const isHeardIn = (at: number) => {
+          const [begins, ends] = [(at * length) / points, ((at + 1) * length) / points];
+          return ends <= from || begins >= from + lasts;
+        };
+        expect(shown.every((loudness, at) => loudness === 0 || isHeardIn(at))).toBe(true);
+      },
+    ),
+  );
 });

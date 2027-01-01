@@ -87,6 +87,7 @@ export {
   momentsFrom,
   MOST_MUTED,
   numbersOfMoments,
+  waveWithout,
   wrongOfMuted,
   type MutedInFile,
   type MutedMoment,

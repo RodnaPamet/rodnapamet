@@ -300,15 +300,17 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
   },
   archive_file: {
     rows: 2_000_000,
-    why: 'Nearly every item is one photograph.',
+    why: 'One for each item: nearly always a photograph, and a sound for the recordings.',
     sql: `INSERT INTO archive_file (id, item_id, member_id, position, type, size, fingerprint, state, upload,
-        begun_at, touched_at, arrived_at, checked_at, width, height)
-      SELECT pg_temp.new_id(n), pg_temp.new_id(n), pg_temp.member(1 + (n - 1) / 20), 1, 'image/jpeg',
-        1000000 + n % 9000000, sha256(int4send(n)), CASE WHEN is_new THEN 'awaited' ELSE 'ready' END::file_state,
+        begun_at, touched_at, arrived_at, checked_at, width, height, seconds, wave)
+      SELECT pg_temp.new_id(n), pg_temp.new_id(n), pg_temp.member(1 + (n - 1) / 20), 1,
+        CASE WHEN is_heard THEN 'audio/mp4' ELSE 'image/jpeg' END, 1000000 + n % 9000000, sha256(int4send(n)), CASE WHEN is_new THEN 'awaited' ELSE 'ready' END::file_state,
         'upload ' || n, at, at, CASE WHEN NOT is_new THEN at END, CASE WHEN NOT is_new THEN at END,
-        CASE WHEN NOT is_new THEN 2400 END, CASE WHEN NOT is_new THEN 1800 END
+        CASE WHEN NOT is_new AND NOT is_heard THEN 2400 END,
+        CASE WHEN NOT is_new AND NOT is_heard THEN 1800 END,
+        CASE WHEN is_heard THEN 1800 END, CASE WHEN is_heard THEN decode(repeat('20406080', 100), 'hex') END
       FROM generate_series(1, $1::integer) AS n,
-        LATERAL (SELECT n % 100 = 1 AS is_new,
+        LATERAL (SELECT n % 100 = 1 AS is_new, n % 50 = 0 AS is_heard,
           now() - interval '3 years' * (1 - n / $1::float) AS at) AS part`,
   },
   archive_page: {

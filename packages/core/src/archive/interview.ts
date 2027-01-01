@@ -8,7 +8,6 @@ import {
   MOST_CHAPTERS,
   MOST_SPEAKERS,
   redactSpeakers,
-  regionOf,
   wrongOfInterview,
   wrongOfMuted,
   type Chapter,
@@ -27,6 +26,7 @@ import { MENTION, mentionIn } from './content.ts';
 import { keepMuted } from './hide.ts';
 import { holdDraft, type ItemTables } from './move.ts';
 import type { ArchiveTools } from './own.ts';
+import { REGION, regionIn } from './region.ts';
 import { refusal } from './refusal.ts';
 
 /** Somebody who speaks in a recording. The sender chooses the number, so that the same interview can be sent twice. */
@@ -172,7 +172,7 @@ const SPEAKER = {
   ...{ age: true, relation: true, home: true, shownAs: true },
   ...{ consentId: true, namedId: true, heardIn: true, heardFrom: true, heardTo: true },
   mention: { select: MENTION },
-  place: { select: { municipality: true } },
+  place: { select: REGION },
 } as const;
 
 /** What is told of the interview in this item. Nothing if it is not a recording. */
@@ -228,7 +228,7 @@ export async function interviewOf(
       const stands = isSpokenFor(who, agreement, { isHeard: heard !== null, lastFile });
       return {
         ...who,
-        home: home === null ? null : { settlement: home, region: regionIn(place?.municipality) },
+        home: home === null ? null : { settlement: home, region: regionIn(place) },
         consent: agreement
           ? {
               ...{ way: agreement.way, givenAt: agreement.givenAt, isNamed, heard },
@@ -239,9 +239,6 @@ export async function interviewOf(
     }),
   };
 }
-
-const regionIn = (municipality: string | null | undefined): string | null =>
-  municipality ? regionOf(municipality) : null;
 
 const worthFor = (stands: boolean, endedAt: Date | null): Worth => {
   if (stands) return 'stands';

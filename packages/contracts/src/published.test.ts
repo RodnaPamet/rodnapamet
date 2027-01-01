@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { readPage, searchPages, showPage } from './published.ts';
+import { playPart, readPage, searchPages, showPage } from './published.ts';
 
 const id = '0b6e2c1e-7a65-4c0b-9a5e-3f0d7f4f2a11';
 
@@ -13,6 +13,12 @@ it('asks for one page by its number, and for a picture that everybody may see', 
   for (const name of ['original', 'sound', 'huge']) {
     expect(showPage.params.safeParse({ id, number: '1', name }).success, name).toBe(false);
   }
+});
+
+it('asks for a part of a recording by its number too', () => {
+  expect(playPart.params.parse({ id, number: '2' })).toEqual({ id, number: 2 });
+  for (const number of ['0', '-1', 'one'])
+    expect(playPart.params.safeParse({ id, number }).success, number).toBe(false);
 });
 
 it('says whether somebody still has to read a page, and whether anybody has checked it', () => {

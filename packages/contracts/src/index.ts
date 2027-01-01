@@ -134,6 +134,7 @@ export {
 } from './archive.ts';
 export {
   openManifest,
+  playPart,
   readPage,
   searchPages,
   showPage,

@@ -22,6 +22,16 @@ export const showPage = defineContract({
   status: 307,
 });
 
+/** Leads to what everybody can hear. The parts are counted from 1, as the page of the recording names them. */
+export const playPart = defineContract({
+  method: 'GET',
+  path: '/api/v1/archive/items/{id}/parts/{number}/sound',
+  summary: 'Leads to the sound of a part of a published recording',
+  params: pageOfItem(),
+  response: wayToFile,
+  status: 307,
+});
+
 /** A program has read it, and people have put right what they have found. */
 export const readPage = defineContract({
   method: 'GET',

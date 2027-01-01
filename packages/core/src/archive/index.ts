@@ -50,12 +50,15 @@ export {
   type PageOfItem,
   type PagesAsked,
   type PagesFound,
+  type PublicFacts,
   type PublicItem,
   type PublicKind,
   type PublicPicture,
+  type PublicRecording,
   type TextOfPage,
 } from './published.ts';
 export { readFileText, type ReadTools } from './read.ts';
+export { wayToSound, type PartOfRecording, type PublicSound } from './recordings.ts';
 export { settleItem, type SettleTools } from './settle.ts';
 export { LINK_SECONDS, linkTo, type FileLink, type ShownPart } from './show.ts';
 export { tidyArchive } from './tidy.ts';

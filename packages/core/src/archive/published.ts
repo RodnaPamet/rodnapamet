@@ -28,6 +28,7 @@ import {
   type ExtractPart,
   type ItemFacts,
   type ItemKind,
+  type Mention,
   type PictureName,
   type ShownMention,
 } from '@rodnapamet/domain';
@@ -35,6 +36,7 @@ import type { Clock } from '../clock.ts';
 import type { Links } from '../links.ts';
 import { mentionIn } from './content.ts';
 import { viewFor } from './kept.ts';
+import { heardIn, type Heard } from './recordings.ts';
 import { linkFor, type FileLink } from './show.ts';
 
 /** A picture of an item, which counts as one page, or a book, whose measures are those of its cover. */
@@ -42,19 +44,28 @@ export type PublicPicture = Pick<PublishedFile, 'first' | 'height' | 'width'> & 
   readonly pages: number;
 };
 
-/** Recordings have no page yet: they need a consent of their own, see step 5.6. */
+/** What everybody can look at. A recording is for listening: see PublicRecording. */
 export type PublicKind = Exclude<ItemKind, 'audio'>;
 
-/** All that there is on the page of an item. It is the same for everybody, also for its contributor. */
-export interface PublicItem
+/** What is told of each item on its page. It is the same for everybody, also for its contributor. */
+export interface PublicFacts
   extends Omit<PublishedItem, 'calendar' | 'edtf' | 'kind'>, Pick<ItemFacts, 'date'> {
-  readonly kind: PublicKind;
   /** Those of whom everybody may read. Nothing says that there are others. */
   readonly mentions: readonly ShownMention[];
+}
+
+/** All that there is on the page of an item with pictures. */
+export interface PublicItem extends PublicFacts {
+  readonly kind: PublicKind;
   /** One after another, never without any. */
   readonly pictures: readonly PublicPicture[];
   /** Whether the programs of other libraries can show it too. Living people agreed only to the archive of the place. */
   readonly isForLibraries: boolean;
+}
+
+/** All that there is on the page of a recording. Those who speak in it are not among its mentions. */
+export interface PublicRecording extends PublicFacts, Heard {
+  readonly kind: 'audio';
 }
 
 export interface PageOfItem {
@@ -91,7 +102,8 @@ export interface PagesFound {
 
 type Reading = Pick<Database, 'withViewer'>;
 
-const publishedItem = async (tx: ViewerTransaction, id: string) => {
+/** An item that is published and has pictures. */
+const pictured = async (tx: ViewerTransaction, id: string) => {
   const item = await itemToShow(tx, id);
   if (!item) return undefined;
   const { kind, ...rest } = item;
@@ -100,7 +112,7 @@ const publishedItem = async (tx: ViewerTransaction, id: string) => {
 
 /** Whether an item has a page at this moment. */
 export const whetherPublic = (id: string, database: Reading): Promise<boolean> =>
-  database.withViewer(VISITOR, async (tx) => (await publishedItem(tx, id)) !== undefined);
+  database.withViewer(VISITOR, async (tx) => (await itemToShow(tx, id)) !== undefined);
 
 interface Opening {
   readonly database: Reading;
@@ -111,22 +123,27 @@ async function openIn(
   tx: ViewerTransaction,
   id: string,
   clock: Clock,
-): Promise<PublicItem | undefined> {
-  const found = await publishedItem(tx, id);
+): Promise<PublicItem | PublicRecording | undefined> {
+  const found = await itemToShow(tx, id);
   if (!found) return undefined;
-  const { edtf, calendar, ...item } = found;
+  const { edtf, calendar, kind, ...item } = found;
   const date = edtf === null ? null : { edtf, calendar };
-  const mentions = await mentionsToJudge(tx, id, MOST_MENTIONS);
-  const pictures = await picturesToShow(tx, id, FILES_OF[item.kind].most);
+  const when = date ? periodOf(date) : {};
+  const today = dayInBulgaria(clock.now());
+  const people = (await mentionsToJudge(tx, id, MOST_MENTIONS)).map(mentionIn);
+  const factsWith = (mentions: readonly Mention[]): PublicFacts => ({
+    ...{ ...item, date },
+    mentions: redactMentions(VISITOR, { contributor: null, when }, mentions, today),
+  });
+  if (kind === 'audio') {
+    const heard = await heardIn(tx, id, { people, when, today });
+    const others = people.filter(({ role }) => role !== 'speaks');
+    return heard && { ...factsWith(others), ...heard, kind };
+  }
+  const pictures = await picturesToShow(tx, id, FILES_OF[kind].most);
   if (pictures.length === 0) return undefined;
   return {
-    ...{ ...item, date },
-    mentions: redactMentions(
-      VISITOR,
-      { contributor: null, when: date ? periodOf(date) : {} },
-      mentions.map(mentionIn),
-      dayInBulgaria(clock.now()),
-    ),
+    ...{ ...factsWith(people), kind },
     pictures: pictures.map(({ first, pages, width, height }) => ({
       first,
       pages: pages ?? 1,
@@ -137,11 +154,12 @@ async function openIn(
   };
 }
 
-/** What everybody can see of an item, or nothing if it is not published at this moment. */
+/** What everybody can see or hear of an item, or nothing if it is not published at this moment. */
 export const openPublicItem = (
   id: string,
   { database, clock }: Opening,
-): Promise<PublicItem | undefined> => database.withViewer(VISITOR, (tx) => openIn(tx, id, clock));
+): Promise<PublicItem | PublicRecording | undefined> =>
+  database.withViewer(VISITOR, (tx) => openIn(tx, id, clock));
 
 export interface ItemWithPages {
   readonly item: PublicItem;
@@ -160,12 +178,12 @@ export const openWithPages = (
     const pages = await pagesToShow(tx, id, MOST_IN_MANIFEST + 1);
     if (pages.length === 0 || pages.length > MOST_IN_MANIFEST) return undefined;
     const item = await openIn(tx, id, clock);
-    return item && { item, pages };
+    return item && item.kind !== 'audio' ? { item, pages } : undefined;
   });
 
 /** The picture with a page. Whoever may not see it hears the same as if there were none. */
 async function pictureOn(tx: ViewerTransaction, { item, number }: PageOfItem) {
-  const isThere = await publishedItem(tx, item);
+  const isThere = await pictured(tx, item);
   const picture = isThere && (await pictureWithPage(tx, item, number));
   if (!picture) throw new Refusal('not_found');
   return { ...picture, page: number - picture.first + 1 };
@@ -206,7 +224,7 @@ export const pagesWith = (
   database: Reading,
 ): Promise<PagesFound> =>
   database.withViewer(VISITOR, async (tx) => {
-    const item = await publishedItem(tx, id);
+    const item = await pictured(tx, id);
     if (!item) throw new Refusal('not_found');
     const words = wordsAsked(typed);
     const pictures = await picturesToShow(tx, id, FILES_OF[item.kind].most);
