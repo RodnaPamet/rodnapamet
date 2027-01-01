@@ -33,6 +33,8 @@ pages as a whole:
   place of the server.
 - `contributing.test.ts` signs in, sends a photograph for a village and answers every question about it, with a
   keyboard alone or with a finger. The connection breaks twice, and the page is closed in the middle.
+- `recording.test.ts` does the same with a talk: reads how one is recorded, sends it, listens, marks where a theme
+  begins, writes down who speaks and where in the recording she agrees, and gets her slip.
 - `passkeys.test.ts` makes a passkey and signs in with it. The browser believes that a reader for fingers is
   attached, and what comes out of it goes through the checks of our server. Only Chromium offers this.
 - `journey.test.ts` opens one page after another without a single error, and breaks a page to see that it

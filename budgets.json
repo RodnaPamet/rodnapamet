@@ -136,6 +136,14 @@
     "image": 255,
     "fetch": 2
   },
+  "interview": {
+    "document": 14,
+    "stylesheet": 8,
+    "script": 170,
+    "font": 195,
+    "image": 255,
+    "fetch": 4
+  },
   "missing-place": {
     "document": 7,
     "stylesheet": 7,

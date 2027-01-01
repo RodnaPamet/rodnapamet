@@ -31,6 +31,7 @@
   "applications": { "address": "/ekip/paziteli", "perSecond": 1, "limit": 100 },
   "contribute": { "address": "/prinos", "perSecond": 1, "limit": 100 },
   "tell": { "address": "/prinos/zapis", "perSecond": 1, "limit": 100 },
+  "interview": { "address": "/prinos/interviu", "perSecond": 1, "limit": 100 },
   "missing-place": { "address": "/lipsva-myasto", "perSecond": 1, "limit": 100 },
   "missing-places": { "address": "/ekip/lipsvashti-mesta", "perSecond": 1, "limit": 100 },
   "requests": { "address": "/ekip/iskaniya", "perSecond": 1, "limit": 100 },

@@ -21,6 +21,7 @@ import * as corrections from '../app/[locale]/popravki/page.tsx';
 import * as steward from '../app/[locale]/pazitel/page.tsx';
 import * as missingPlace from '../app/[locale]/lipsva-myasto/page.tsx';
 import * as contribute from '../app/[locale]/prinos/page.tsx';
+import * as interview from '../app/[locale]/prinos/interviu/page.tsx';
 import * as tell from '../app/[locale]/prinos/zapis/page.tsx';
 import * as missingPlaces from '../app/[locale]/ekip/lipsvashti-mesta/page.tsx';
 import * as requests from '../app/[locale]/ekip/iskaniya/page.tsx';
@@ -61,7 +62,7 @@ const never = Promise.resolve({ locale: '' });
 
 /** These show a stranger nothing, so neither search engines nor other sites are told about them. */
 const UNLISTED = new Set<unknown>([
-  ...[confirm, confirmNews, confirmRequest, stop, newPassword, arrival, tell],
+  ...[confirm, confirmNews, confirmRequest, stop, newPassword, arrival, tell, interview],
   ...[profile, ways, consents, ownData],
   ...[team, record, requests, recoveries, callers, applications, missingPlaces],
 ]);
@@ -238,6 +239,13 @@ describe('the other pages', () => {
     [missingPlace, 'Липсващо място', '/lipsva-myasto', 'A missing place', '/en/missing-place'],
     [contribute, 'Дай на архива', '/prinos', 'Give to the archive', '/en/contribute'],
     [tell, 'Разкажи какво знаеш', '/prinos/zapis', 'Tell us what you know', '/en/contribute/item'],
+    [
+      interview,
+      'Разговор с близък',
+      '/prinos/interviu',
+      'A talk with someone dear',
+      '/en/contribute/interview',
+    ],
     [
       missingPlaces,
       'Липсващи места',

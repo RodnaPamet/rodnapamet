@@ -62,9 +62,13 @@ export default function Page() {
           pages={{
             home: addressOf('/', language),
             tell: addressOf('/prinos/zapis', language),
+            interview: addressOf('/prinos/interviu', language),
             shown: addressOf(itemPage(''), language),
           }}
           texts={{ choose, items, toPlace }}
+          guide={t.rich('guide', {
+            way: (words) => <a href={addressOf('/prinos/interviu', language)}>{words}</a>,
+          })}
           missing={{
             loading: t('loading'),
             notLoaded: t('notLoaded'),
