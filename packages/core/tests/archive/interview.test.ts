@@ -27,7 +27,7 @@ describe('an interview', () => {
     const { item, open } = await recordingArchive();
     expect(await open(item)).toMatchObject({
       interview: { form: null, story: null, chapters: [], speakers: [] },
-      files: [{ seconds: 600 }],
+      files: [{ seconds: 600, wave: [1] }],
     });
   });
 

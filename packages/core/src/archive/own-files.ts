@@ -22,26 +22,41 @@ export interface OwnFile {
   readonly pages?: number;
   /** How long it is, if it is a recording. */
   readonly seconds?: number;
+  /** How loud it is from its beginning to its end, if it is a recording: points from 0 to 255. */
+  readonly wave?: number[];
   /** What nobody else shall see in it, if it is a picture. */
   readonly hidden: readonly HiddenPlace[];
 }
 
 const SEEN = {
   ...{ id: true, type: true, size: true, state: true, fault: true },
-  ...{ width: true, height: true, seconds: true, hidden: true, pages: true },
+  ...{ width: true, height: true, seconds: true, wave: true },
+  ...{ hidden: true, pages: true },
 } as const;
 
-type Seen = Omit<OwnFile, 'fault' | 'hidden' | 'pages' | 'seconds' | 'views'> & {
+type Seen = Omit<OwnFile, 'fault' | 'hidden' | 'pages' | 'seconds' | 'views' | 'wave'> & {
   readonly fault: FileFault | null;
   readonly hidden: readonly number[];
   readonly pages: number | null;
+  readonly wave: Uint8Array | null;
 } & Parameters<typeof viewsOf>[0];
 
-const asSeen = ({ id, type, size, state, fault, hidden, pages, ...measures }: Seen): OwnFile => ({
+const asSeen = ({
+  id,
+  type,
+  size,
+  state,
+  fault,
+  hidden,
+  pages,
+  wave,
+  ...measures
+}: Seen): OwnFile => ({
   ...{ id, type, size, state },
   ...(fault && { fault }),
   ...(pages !== null && { pages }),
   ...(measures.seconds !== null && { seconds: measures.seconds }),
+  ...(wave && { wave: [...wave] }),
   views: state === 'ready' ? [...viewsOf(measures), 'original'] : [],
   hidden: placesFrom(hidden),
 });

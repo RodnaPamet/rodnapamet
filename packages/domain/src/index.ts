@@ -83,6 +83,7 @@ export {
   type Disc,
   type HiddenPlace,
 } from './archive/hiding.ts';
+export { clockOf } from './archive/second.ts';
 export { WAVE_POINTS, waveOf, type Wave } from './archive/wave.ts';
 export { readDate } from './archive/words.ts';
 export {

@@ -1,0 +1,122 @@
+.player {
+  width: 100%;
+  text-align: start;
+}
+
+.parts,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+}
+
+.player button {
+  min-width: var(--rp-space-target);
+  min-height: var(--rp-space-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rp-colour-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.parts button[aria-pressed='true'] {
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+
+.line {
+  position: relative;
+  height: 84px;
+  background: var(--rp-colour-paper-light);
+  box-shadow: inset 0 0 0 1px var(--rp-colour-paper-dark);
+}
+
+.line svg,
+.line input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.played {
+  stop-color: var(--rp-colour-red-cloth);
+}
+
+.ahead {
+  stop-color: #8d6a2c;
+}
+
+.mark {
+  stroke: var(--rp-colour-green-cloth);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The line of the browser would hide the picture. Its handle is a line across it. */
+.line input {
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.line input::-webkit-slider-thumb {
+  width: 4px;
+  height: 84px;
+  border: 0;
+  border-radius: 0;
+  background: var(--rp-colour-ink);
+  appearance: none;
+}
+
+.line input::-moz-range-thumb {
+  width: 4px;
+  height: 84px;
+  border: 0;
+  border-radius: 0;
+  background: var(--rp-colour-ink);
+}
+
+.line input:focus-visible {
+  outline: 3px solid var(--rp-colour-gold);
+}
+
+.player .play {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 8.5rem;
+  padding: 8px 20px;
+  background: var(--rp-colour-red);
+  color: var(--rp-colour-white);
+  font-size: var(--rp-text-menu);
+  box-shadow: var(--rp-shadow-pill);
+}
+
+.player .play:hover {
+  background: var(--rp-colour-link-on-pill);
+}
+
+.play svg {
+  width: 0.8em;
+  height: 0.8em;
+  fill: currentColor;
+}
+
+.tools {
+  padding-block: 12px;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+}
+
+.failed {
+  margin: 0;
+  font-weight: 700;
+}
