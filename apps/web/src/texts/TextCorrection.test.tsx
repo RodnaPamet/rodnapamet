@@ -216,7 +216,11 @@ describe('the picture', () => {
 });
 
 test('the text of a recording has no picture', async () => {
-  await open({ ...PAGE, size: null, sound: { part: 1, seconds: 245, from: 0, to: 245 } });
+  await open({
+    ...PAGE,
+    size: { width: 1, height: 1 },
+    sound: { part: 1, seconds: 245, from: 0, to: 245 },
+  });
   expect(screen.queryByRole('img')).toBeNull();
   expect(written().value).toBe(PAGE.text);
 });

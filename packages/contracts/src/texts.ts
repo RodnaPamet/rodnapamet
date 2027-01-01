@@ -51,8 +51,8 @@ export const openText = defineContract({
       pages: number,
     }),
     number,
-    /** Of the picture of the page. Of a book it is that of its first page. Null if it is a recording. */
-    size: z.object({ width: z.number().int().min(1), height: z.number().int().min(1) }).nullable(),
+    /** Of the picture of the page. Of a book it is that of its first page. Of a recording it is 1 by 1, for no picture. */
+    size: z.object({ width: z.number().int().min(1), height: z.number().int().min(1) }),
     sound: sound().nullable(),
     /** Grows with every change. */
     version: version(),

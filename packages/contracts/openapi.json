@@ -4787,27 +4787,20 @@
                       "maximum": 9007199254740991
                     },
                     "size": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "width": {
-                              "type": "integer",
-                              "minimum": 1,
-                              "maximum": 9007199254740991
-                            },
-                            "height": {
-                              "type": "integer",
-                              "minimum": 1,
-                              "maximum": 9007199254740991
-                            }
-                          },
-                          "required": ["width", "height"]
+                      "type": "object",
+                      "properties": {
+                        "width": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
                         },
-                        {
-                          "type": "null"
+                        "height": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
                         }
-                      ]
+                      },
+                      "required": ["width", "height"]
                     },
                     "sound": {
                       "anyOf": [

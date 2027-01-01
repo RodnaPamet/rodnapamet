@@ -375,7 +375,7 @@ describe('the text of a recording', () => {
     const { open, daria } = await library();
     expect(await open(daria, SECOND)).toMatchObject({
       item: { id: EXAMPLES.talk, title: 'Билки и песни от село', language: 'bg', pages: 2 },
-      ...{ size: null, sound: SPOKEN, number: 2, version: 1, isChecked: false },
+      ...{ size: { width: 1, height: 1 }, sound: SPOKEN, number: 2, version: 1, isChecked: false },
       text: expect.stringContaining(SONG) as string,
     });
     expect(await open(daria, { ...SECOND, number: 1 })).toMatchObject({
