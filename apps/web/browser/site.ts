@@ -9,6 +9,7 @@ import type {
   OwnMissingPlaces,
   OwnStewardships,
   PlaceVersions,
+  ReviewQueue,
   StewardApplications,
   TextVersions,
   WaitingCorrections,
@@ -69,6 +70,7 @@ export const PAGES = {
   'own-data': { bg: '/moyat-profil/danni', en: '/en/my-profile/my-data' },
   team: { bg: '/ekip', en: '/en/team' },
   record: { bg: '/ekip/zapis', en: '/en/team/record' },
+  review: { bg: '/ekip/pregled', en: '/en/team/review' },
   requests: { bg: '/ekip/iskaniya', en: '/en/team/requests' },
   recoveries: { bg: '/ekip/izgubeni-profili', en: '/en/team/lost-accounts' },
   callers: { bg: '/ekip/saglasiya', en: '/en/team/consents' },
@@ -167,6 +169,22 @@ export const REQUESTS = [
     isExtended: true,
     closedAt: null,
     outcome: null,
+  },
+];
+
+/** What waits for a look: a photograph that nobody has, and a recording that one of us has taken. */
+export const REVIEWS: ReviewQueue['items'] = [
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b11',
+    ...{ kind: 'photo', title: 'Жътва край реката', sentAt: '2026-12-20T08:10:00.000Z' },
+    places: [{ id: '12', name: 'Белица', kind: 'village', municipality: 'Трявна' }],
+    ...{ reasons: ['new_contributor', 'living'], notBefore: null, taken: null },
+  },
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b12',
+    ...{ kind: 'audio', title: null, sentAt: '2026-12-21T17:45:00.000Z', places: [] },
+    ...{ reasons: ['recording'], notBefore: '2027-01-04T17:40:00.000Z' },
+    taken: { until: '2026-12-23T06:00:00.000Z', isYours: true },
   },
 ];
 
@@ -542,6 +560,7 @@ const MISSING: MissingPlaces['places'] = [
 const TEAM_PAGES: readonly string[] = [
   PAGES.team,
   PAGES.record,
+  PAGES.review,
   PAGES.requests,
   PAGES.recoveries,
   PAGES.callers,
@@ -641,6 +660,9 @@ export const test = plain.extend({
     );
     await page.route('/api/v1/staff/steward-applications?*', (route) =>
       route.fulfill({ json: { applications: APPLICATIONS, next: null } }),
+    );
+    await page.route('/api/v1/staff/reviews?*', (route) =>
+      route.fulfill({ json: { items: REVIEWS, next: null } }),
     );
     await page.route('/api/v1/staff/acts*', (route) =>
       route.fulfill({ json: { acts: ACTS, next: null } }),
