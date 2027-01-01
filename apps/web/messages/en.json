@@ -900,7 +900,7 @@
         "processing": "We are checking the files",
         "in_review": "Waits for one of us to look at it",
         "published": "It is on the site",
-        "hidden": "Hidden by us"
+        "hidden": "Hidden from the site"
       }
     }
   },
@@ -1612,6 +1612,24 @@
       "gone": "This link is too old. Make <again>a new request</again>."
     }
   },
+  "receipt": {
+    "title": "Your report",
+    "how": "Only somebody who has the link to this page can see it. Keep the link.",
+    "noScript": "The page works only with JavaScript. If you need help, write to us at {email}.",
+    "loading": "Opening the report…",
+    "number": "Number",
+    "sent": "Sent on",
+    "kind": "What is wrong",
+    "item": "The page in the archive",
+    "hidden": "Cannot be seen now",
+    "visible": "Can be seen",
+    "waiting": "We have not decided yet what to do. Once we have, you will read it here.",
+    "noLink": "Open the whole link that you received when you sent the report.",
+    "gone": "There is no such report. We may have deleted it, because the page has been gone for a year.",
+    "tooMany": "Too many attempts. Try again in an hour.",
+    "failed": "Something went wrong. Try again, or write to us at {email}.",
+    "again": "Try again"
+  },
   "supporters": {
     "title": "Companions",
     "call": "Share the love for this undertaking and be one of us.",
@@ -1630,7 +1648,7 @@
   "privacy": {
     "title": "Personal data",
     "only": "The site collects personal data only if you write to us, ask for our news or make a profile.",
-    "contact": "From the page \"<link>Write to us</link>\" we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering you (Article 6(1)(f) of the General Data Protection Regulation).",
+    "contact": "From the page \"<link>Write to us</link>\" and from the reports about something in the archive we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the reports for up to a year after the page has gone. They stay in the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering you (Article 6(1)(f) of the General Data Protection Regulation).",
     "account": "For your profile we keep what it needs to work. All of it is listed in \"<link>The data in your profile</link>\".",
     "news": "To send you news without a profile we keep your e-mail address and your consent: with which text, in which language and when it was given. An address that you do not confirm is deleted within two days. You can <link>take the consent back</link> at any time with the code from our letter. Of the code we keep only a fingerprint. Within one hour after that we delete the address, and only the record remains that the consent was given and when it was taken back. After {years} years we delete that too. The legal basis is your consent (Article 6(1)(a) of the Regulation), and for the record our duty to prove it (Article 7(1)).",
     "requests": "If you make a request about personal data, we keep your name, your e-mail address and the request in order to carry it out. A request that you do not confirm is deleted within ten days. We keep the others for {years} years after our answer, so that we can prove what we did. The legal basis is our duty by law (Article 6(1)(c) of the Regulation), and for those years our legitimate interest (point (f)).",

@@ -85,6 +85,7 @@ import {
   openPlacePage,
   openRecovery,
   openReview,
+  openReceipt,
   openSlip,
   openText,
   openTranscript,
@@ -105,6 +106,7 @@ import {
   searchPlaces,
   sendContactMessage,
   sendDataRequest,
+  sendReport,
   sendItem,
   setNewPassword,
   showFile,
@@ -868,5 +870,27 @@ export const FIXTURES: readonly Fixture[] = [
   ),
   target(confirmDataRequest, { nobody: 'only our own link is good' }, (about) => ({
     body: { token: forgedLink(about, 'data_request') },
+  })),
+  target(
+    sendReport,
+    {
+      nobody: 'we only say that we have got it, and the letter to the contributor names nobody',
+      given: [PUBLISHED],
+      leaves: { rowsIn: ['report'], because: 'anybody may say that something is wrong' },
+      knownBy: PUBLIC_ID,
+    },
+    (about) => ({
+      body: {
+        id: newId(),
+        item: row(about, 'archive_item'),
+        kind: 'mistake',
+        explanation: REASON,
+        language: 'bg',
+        isTrue: true,
+      },
+    }),
+  ),
+  target(openReceipt, { nobody: 'only our own link is good' }, (about) => ({
+    body: { token: forgedLink(about, 'report') },
   })),
 ];

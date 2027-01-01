@@ -9,6 +9,7 @@ import type {
   OwnMissingPlaces,
   OwnStewardships,
   PlaceVersions,
+  Receipt,
   ReviewQueue,
   StewardApplications,
   TextVersions,
@@ -17,6 +18,11 @@ import type {
 } from '@rodnapamet/contracts';
 import { EXAMPLES } from '@rodnapamet/db/testing/examples';
 import { MEDIA } from '../src/media.ts';
+
+const REPORT: Receipt = {
+  ...{ number: '3F2A-91BC', sentAt: '2026-12-21T09:30:00.000Z', kind: 'mistake' as const },
+  isHidden: false,
+};
 
 /** Opens a page as a letter does. No server here knows this link, but the page can not tell. */
 const LINK = `#${'a'.repeat(64)}`;
@@ -61,6 +67,7 @@ export const PAGES = {
   stop: { bg: `/spri-promyanata${LINK}`, en: `/en/stop-change${LINK}` },
   'confirm-news': { bg: `/potvardi-novini${LINK}`, en: `/en/confirm-news${LINK}` },
   'confirm-request': { bg: `/potvardi-iskane${LINK}`, en: `/en/confirm-request${LINK}` },
+  receipt: { bg: `/signal${LINK}`, en: `/en/report${LINK}` },
   slip: { bg: '/ottegli-saglasie', en: '/en/withdraw-consent' },
   arrival: { bg: `/vhod-s-profil${VISIT}`, en: `/en/sign-in-with-profile${VISIT}` },
   profile: { bg: '/moyat-profil', en: '/en/my-profile' },
@@ -657,6 +664,7 @@ export const test = plain.extend({
     await page.route('/api/v1/account/takedowns', (route) =>
       route.fulfill({ json: { takedowns: [] } }),
     );
+    await page.route('/api/v1/reports/receipts', (route) => route.fulfill({ json: REPORT }));
     await page.route('/api/v1/account/missing-places', (route) =>
       route.fulfill({ json: { places: TOLD } }),
     );

@@ -3,7 +3,7 @@
     "title": "Why it is not seen",
     "yours": "You have taken it down.",
     "others": "Somebody else of the team has taken it down.",
-    "nobody": "None of us has taken it down. Mostly somebody has taken back their consent. Then it cannot be published until there is a new one."
+    "nobody": "None of us has taken it down. Either somebody has reported that a person in it is alive, or a consent was taken back. If a consent is missing, it cannot be published until there is a new one."
   },
   "takeDown": {
     "title": "Take it down",
