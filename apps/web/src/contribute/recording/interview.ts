@@ -16,10 +16,15 @@ import type { Keep } from '../questions/Step.tsx';
 export type OwnInterview = NonNullable<OwnItemPage['interview']>;
 export type OwnConsent = NonNullable<OwnInterview['speakers'][number]['consent']>;
 
-export type Told = InterviewBody['speakers'][number];
-export type Chapter = InterviewBody['chapters'][number];
+/** What this form tells. An app from before there were muted moments says nothing of them, but the form always does. */
+export interface WholeInterview extends InterviewBody {
+  readonly muted: NonNullable<InterviewBody['muted']>;
+}
+
+export type Told = WholeInterview['speakers'][number];
+export type Chapter = WholeInterview['chapters'][number];
 /** What nobody else shall hear in one of the files. */
-export type Muted = InterviewBody['muted'][number];
+export type Muted = WholeInterview['muted'][number];
 
 /** A place in one of the files. */
 export type Heard = Pick<Chapter, 'file' | 'second'>;
@@ -28,7 +33,7 @@ export type Heard = Pick<Chapter, 'file' | 'second'>;
 export const interviewOf = (
   { form, story, chapters, speakers }: OwnInterview,
   files: readonly Pick<OwnItemPage['files'][number], 'id' | 'muted'>[],
-): InterviewBody => ({
+): WholeInterview => ({
   ...{ form, story, chapters },
   muted: files.flatMap(({ id, muted }) => (muted.length > 0 ? [{ file: id, moments: muted }] : [])),
   speakers: speakers.map(({ who }) => ({
@@ -42,9 +47,9 @@ export const interviewOf = (
 export const interviewKeeperOf =
   (
     path: string,
-    interview: InterviewBody,
-    onKept: (interview: InterviewBody) => void,
-  ): Keep<InterviewBody> =>
+    interview: WholeInterview,
+    onKept: (interview: WholeInterview) => void,
+  ): Keep<WholeInterview> =>
   (changes) =>
     Object.keys(changes).length === 0
       ? Promise.resolve('kept')
