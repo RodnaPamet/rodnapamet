@@ -2,11 +2,11 @@ import { EXAMPLES } from '@rodnapamet/db/testing/examples';
 import { expect, type Page, type Request } from '@playwright/test';
 import type {
   DraftWish,
-  InterviewBody,
   OpenedText,
   OwnItemPage,
   RecordingConsent,
 } from '@rodnapamet/contracts';
+import type { WholeInterview } from '../src/contribute/recording/interview.ts';
 import { onKeyboard, onPhone } from './hands.ts';
 import { open, PAGES, test } from './site.ts';
 import { obstacles } from './tools.ts';
@@ -107,7 +107,7 @@ async function archive(page: Page) {
       return {};
     },
     'PUT /archive/items/item/interview': (request) => {
-      const { speakers, muted, ...told } = request.postDataJSON() as InterviewBody;
+      const { speakers, muted, ...told } = request.postDataJSON() as WholeInterview;
       const agreed = new Map(talk().speakers.map(({ who, consent }) => [who.id, consent]));
       Object.assign(talk(), told, {
         speakers: speakers.map((who) => ({ who, consent: agreed.get(who.id) ?? null })),

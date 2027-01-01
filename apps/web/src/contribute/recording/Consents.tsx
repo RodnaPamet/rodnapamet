@@ -1,6 +1,5 @@
 'use client';
 
-import type { InterviewBody } from '@rodnapamet/contracts';
 import { canAgree } from '@rodnapamet/domain';
 import { TextButton } from '@rodnapamet/ui';
 import { useState } from 'react';
@@ -13,7 +12,14 @@ import { Step, type Question, type Told } from '../questions/Step.tsx';
 import { ToGive, type ToGiveTexts } from '../questions/ToGive.tsx';
 import { textIn } from '../questions/text-in.ts';
 import { Agreeing, type Agreements, type AgreeingTexts } from './Agreeing.tsx';
-import { type Heard, oneOf, type OwnConsent, type OwnInterview, type Part } from './interview.ts';
+import {
+  type Heard,
+  oneOf,
+  type OwnConsent,
+  type OwnInterview,
+  type Part,
+  type WholeInterview,
+} from './interview.ts';
 
 export type ConsentsTexts = Readonly<
   Record<
@@ -55,7 +61,7 @@ export function Consents({
   onListen,
   onGiven,
   ...question
-}: Question<InterviewBody> & {
+}: Question<WholeInterview> & {
   readonly texts: ConsentsTexts;
   /** Of the paper that whoever has no account takes home. */
   readonly slip: ToGiveTexts;
@@ -108,7 +114,7 @@ export function Consents({
       onChange={(entries) => {
         setSaid(oneOf(['spoken', 'signed'] as const, textIn(entries, 'agreedWay')));
       }}
-      read={(): Told<InterviewBody> => {
+      read={(): Told<WholeInterview> => {
         setIsOpen(asked !== undefined);
         return asked === undefined ? {} : { wrong: ['agreed'] };
       }}

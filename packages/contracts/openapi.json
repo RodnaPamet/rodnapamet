@@ -4153,7 +4153,7 @@
                     }
                   }
                 },
-                "required": ["form", "story", "chapters", "speakers", "muted"]
+                "required": ["form", "story", "chapters", "speakers"]
               }
             }
           }

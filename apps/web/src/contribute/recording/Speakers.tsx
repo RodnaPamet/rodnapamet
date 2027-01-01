@@ -1,6 +1,6 @@
 'use client';
 
-import type { FoundPlace, InterviewBody } from '@rodnapamet/contracts';
+import type { FoundPlace } from '@rodnapamet/contracts';
 import {
   DECLARED,
   type Declared,
@@ -20,7 +20,7 @@ import type { Locale } from '../../i18n/routing.ts';
 import { PlacePicker } from '../../places/PlacePicker.tsx';
 import { Step, type Question, type Told as Answer } from '../questions/Step.tsx';
 import { textIn, yearIn } from '../questions/text-in.ts';
-import { oneOf, type Told } from './interview.ts';
+import { oneOf, type Told, type WholeInterview } from './interview.ts';
 
 type Words =
   | ('title' | 'about' | 'list' | 'none' | 'full' | 'change' | 'changing' | 'remove' | 'removes')
@@ -93,7 +93,7 @@ export function Speakers({
   onHome,
   onKept,
   ...question
-}: Question<InterviewBody> & {
+}: Question<WholeInterview> & {
   readonly texts: SpeakersTexts;
   /** The places where they live, by name. */
   readonly homes: readonly Home[];
@@ -122,7 +122,7 @@ export function Speakers({
   const canWrite = chosen !== undefined || speakers.length < MOST_SPEAKERS;
   const nameOf = (id: string) => homes.find((one) => one.id === id)?.name ?? '';
 
-  function read(entries: FormData, isMore: boolean): Answer<InterviewBody> {
+  function read(entries: FormData, isMore: boolean): Answer<WholeInterview> {
     if (!canWrite) return { speakers };
     const told = speakerIn(entries, { before: chosen, home });
     if (told === null) return isMore ? { wrong: ['relation', 'name'] } : { speakers };
