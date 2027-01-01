@@ -17,6 +17,7 @@ export { passkeySite, readMade, readShown } from '../accounts/passkey-proof.ts';
 export { sealedApp, shownByApp } from './authenticator.ts';
 export { memoryQuarantine, type MemoryQuarantine } from './quarantine.ts';
 export { testLinks } from './links.ts';
+export { recordConsents, type Heard } from './slips.ts';
 export { scannerServer, testScanner } from './scanner.ts';
 export { madeUpPhoto } from './photo.ts';
 export { testConverters } from './converters.ts';

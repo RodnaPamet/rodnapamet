@@ -42,5 +42,4 @@ export function refuseOtherText(purpose: Purpose, language: Language, version: n
   if (version !== newestText(purpose, language)?.version) throw wrongText();
 }
 
-export const wrongText = (): Refusal =>
-  new Refusal('bad_request', { fields: ['body.textVersion'] });
+const wrongText = (): Refusal => new Refusal('bad_request', { fields: ['body.textVersion'] });

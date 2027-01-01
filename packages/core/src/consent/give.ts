@@ -1,12 +1,12 @@
 import { Refusal, type NewConsent } from '@rodnapamet/contracts';
 import { emit, type SystemTransaction } from '@rodnapamet/db';
-import type { Member, Purpose } from '@rodnapamet/domain';
+import { MOST_CONSENTS, type Member, type Purpose } from '@rodnapamet/domain';
 import { hold } from '../accounts/own-account.ts';
 import { hashSlipCode } from '../accounts/hash.ts';
 import { slipCodeFor } from '../accounts/tokens.ts';
-import { codeOf, type ConsentTools, type SlipTools } from './slip.ts';
+import type { ConsentTools } from './slip.ts';
 import { ofMember } from './take-back.ts';
-import { refuseOtherText, textOf, wrongText } from './texts.ts';
+import { refuseOtherText } from './texts.ts';
 
 /**
  * Writes down that a member agrees. Only what we ask today counts: with an older text they have agreed to
@@ -35,48 +35,39 @@ export async function agree(
   });
 }
 
-/** What somebody without an account agrees to, in front of a member. */
-export interface Heard {
-  /** The sender chooses it, so that the same request sent twice makes one slip. */
-  readonly slipId: string;
+interface Tap {
+  /** The sender chooses it, so that the same request sent twice is one consent. */
+  readonly id: string;
+  readonly memberId: string;
+  readonly purpose: Purpose;
+  readonly thingId: string;
+  readonly textVersion: number;
   readonly language: 'bg' | 'en';
-  /** They have said it in the recording, or have signed it on paper. */
+  readonly givenAt: Date;
+}
+
+/** Writes down what a member agrees to for themselves, about one thing. */
+export async function writeTap(tx: SystemTransaction, tap: Tap): Promise<void> {
+  const { count } = await tx.consent.createMany({
+    data: { ...tap, way: 'tap' },
+    skipDuplicates: true,
+  });
+  if (count === 1) return;
+  const { id, memberId, purpose, thingId } = tap;
+  // The id comes from outside. If it belongs to another consent, that one stays as it is.
+  if ((await tx.consent.count({ where: { id, memberId, purpose, thingId } })) === 0)
+    throw new Refusal('conflict');
+}
+
+/** What somebody without an account agrees to, in front of a member. */
+export interface NewSlip {
+  /** The sender chooses it, so that the same request sent twice makes one slip. */
+  readonly id: string;
+  readonly language: 'bg' | 'en';
+  /** They have said it in the recording or to the member, or have signed it on paper. */
   readonly way: 'spoken' | 'signed';
   /** To which the code goes as a text message, if they want that. It is forgotten once it is sent. */
   readonly phone: string | null;
-  readonly consents: readonly {
-    readonly id: string;
-    readonly purpose: 'recording' | 'photo';
-    readonly thingId: string;
-    readonly textVersion: number;
-  }[];
-}
-
-/**
- * Writes down what somebody without an account agrees to, and answers with the code for their slip. With
- * it they can change their mind for as long as we have what they agreed to. The text may be an older one,
- * because some interviews are recorded where there is no internet and arrive later.
- */
-export async function recordConsents(
-  { id: takenBy }: Member,
-  { slipId, language, way, phone, consents }: Heard,
-  { database, clock, linkSecret }: SlipTools,
-): Promise<string> {
-  const known = consents.every(
-    ({ purpose, textVersion }) => textOf(purpose, language, textVersion) !== undefined,
-  );
-  if (!known) throw wrongText();
-  const codeHash = await hashFor(slipId, linkSecret);
-  const slip = await database.withSystem('Write down what somebody agrees to', (tx) =>
-    writeSlip(tx, {
-      ...{ id: slipId, codeHash, language, way, phone, takenBy, consents, now: clock.now() },
-    }),
-  );
-  return codeOf(slip, linkSecret);
-}
-
-interface NewSlip extends Omit<Heard, 'consents' | 'slipId'> {
-  readonly id: string;
   readonly consents: readonly {
     readonly id: string;
     readonly purpose: Purpose;
@@ -127,4 +118,10 @@ async function slipOf(
   });
   if (!slip) throw new Refusal('conflict');
   return slip;
+}
+
+/** Nobody needs so many consents to one item, also together with those that have ended. */
+export async function refuseTooMany(tx: SystemTransaction, item: string): Promise<void> {
+  if ((await tx.consent.count({ where: { thingId: item } })) > MOST_CONSENTS)
+    throw new Refusal('rate_limited');
 }

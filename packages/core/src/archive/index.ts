@@ -16,6 +16,14 @@ export {
 } from './files.ts';
 export { hidePlaces, type HiddenInFile, type HideTools } from './hide.ts';
 export { fingerprintOf, type Fingerprint } from './fingerprint.ts';
+export {
+  keepInterview,
+  type Heard,
+  type InterviewWish,
+  type OwnInterview,
+  type SpeakerAgreement,
+  type SpeakerWish,
+} from './interview.ts';
 export { moveItem, type ItemTables } from './move.ts';
 export {
   beginItem,

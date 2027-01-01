@@ -1,6 +1,7 @@
 import {
   MOST_MENTIONS,
   MOST_SETTLEMENTS,
+  MOST_SPEAKERS,
   periodOf,
   type Day,
   type ItemFacts,
@@ -29,7 +30,7 @@ const FACTS = {
   ...{ language: true, showsLiving: true },
 } as const;
 
-const MENTION = {
+export const MENTION = {
   ...{ id: true, role: true, name: true, declared: true, declaredBy: true, confirmedBy: true },
   ...{ bornIn: true, diedIn: true, x: true, y: true, second: true },
 } as const;
@@ -65,7 +66,7 @@ export async function mentionsOf(tx: ItemTables, itemId: string): Promise<readon
     where: { itemId },
     select: MENTION,
     orderBy: { id: 'asc' },
-    take: MOST_MENTIONS,
+    take: MOST_MENTIONS + MOST_SPEAKERS,
   });
   return found.map(mentionIn);
 }

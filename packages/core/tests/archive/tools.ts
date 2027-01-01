@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { newMember, testDatabase } from '@rodnapamet/db/testing';
 import { PLANTERS, plantAreas } from '@rodnapamet/db/testing/planters';
 import {
@@ -18,12 +18,15 @@ import {
   fingerprintOf,
   finishFile,
   keepDraft,
+  keepInterview,
   keptKey,
   moveItem,
   openOwnItem,
   sendItem,
+  type InterviewWish,
   type ItemDraft,
   type MentionWish,
+  type SpeakerWish,
 } from '../../src/archive/index.ts';
 import {
   memoryFiles,
@@ -117,6 +120,47 @@ export async function archive() {
     ...{ ana, boyan, database, clock, tools },
     ...{ open, keep, begin, plantFile, move, published, row, rest },
   };
+}
+
+/** A made-up interview, as far as it is told like a photograph. */
+export const TALK: ItemDraft = {
+  ...PHOTO,
+  ...{ kind: 'audio', title: 'Как се месеше хляб', description: null, dated: null, date: null },
+  ...{ rights: 'own_work', language: 'bg', showsLiving: true },
+};
+
+/** Somebody made up whom Ana has asked. */
+export const granny = (changes: Partial<SpeakerWish> = {}): SpeakerWish => ({
+  ...{ id: randomUUID(), name: 'Донка Примерова', declared: 'living', bornIn: 1940, diedIn: null },
+  ...{ age: 86, relation: 'grandparent', home: TRYAVNA, shownAs: 'initials' },
+  ...changes,
+});
+
+/** The archive with an interview of Ana that she has not sent yet: one recording of ten minutes. */
+export async function recordingArchive() {
+  const all = await archive();
+  const { ana, database, keep, plantFile } = all;
+  const tools = { ...all.tools, linkSecret: randomBytes(16).toString('hex') };
+  const item = await beginItem(ana, { kind: 'audio' }, tools);
+  await keep(item, TALK);
+  const plantSound = async (position = 1, id = item) => {
+    const file = await plantFile(id, 'arrived', position);
+    await database.admin.query(
+      `UPDATE archive_file SET state = 'ready', checked_at = touched_at, type = 'audio/mpeg', seconds = 600,
+         wave = '\\x01' WHERE id = $1`,
+      [file],
+    );
+    return file;
+  };
+  const file = await plantSound();
+  const tell = (changes: Partial<InterviewWish> = {}, member = ana) =>
+    keepInterview(
+      member,
+      item,
+      { ...{ form: 'talk', story: null, chapters: [], speakers: [] }, ...changes },
+      tools,
+    );
+  return { ...all, tools, item, file, plantSound, tell };
 }
 
 /** The archive with a storage in which files wait, and what a browser does to send one. */

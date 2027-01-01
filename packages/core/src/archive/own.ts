@@ -32,8 +32,10 @@ import {
 } from './content.ts';
 import { giversFor, hasGiven, isStoodBehind, type Giver } from './givers.ts';
 import { isTheSame, keepHidden, type HiddenInFile } from './hide.ts';
-import { moveItem, whyNot, type ItemTables } from './move.ts';
+import { asOwnInterview, interviewOf, missingIn, type OwnInterview } from './interview.ts';
+import { holdDraft, moveItem, whyNot, type ItemTables } from './move.ts';
 import { firstFilesOf, ownFilesOf, type OwnFile } from './own-files.ts';
+import { refusal } from './refusal.ts';
 
 export interface ArchiveTools {
   readonly database: Pick<Database, 'withViewer'>;
@@ -60,6 +62,7 @@ export interface ItemDraft extends ItemFacts {
 }
 
 export interface OwnItem extends Omit<ItemContent, 'mentions' | 'when'> {
+  /** Whoever speaks in a recording is in the interview. */
   readonly mentions: readonly ShownMention[];
   /** The settlements of the facts, with what people call them. */
   readonly places: readonly PlaceOfPage[];
@@ -68,6 +71,8 @@ export interface OwnItem extends Omit<ItemContent, 'mentions' | 'when'> {
   readonly consents: readonly PictureConsent[];
   /** Whom the contributor can name as the one who has given it. If its giver is not here, they agree no more. */
   readonly givers: readonly Giver[];
+  /** Nothing if it is not a recording. */
+  readonly interview: (OwnInterview & { readonly homes: readonly PlaceOfPage[] }) | null;
 }
 
 /** One line of the list of a member's items. */
@@ -110,23 +115,30 @@ export const openOwnItem = (
     const { when, mentions, ...rest } = item;
     const now = clock.now();
     const { kind, settlements } = item.facts;
-    const places = await tx.settlement.findMany({
-      where: { id: { in: [...settlements] } },
-      select: PLACE,
-      take: MOST_SETTLEMENTS,
-    });
+    const interview = await interviewOf(tx, id);
+    const homes = interview?.speakers.flatMap(({ home }) => home?.settlement ?? []) ?? [];
+    const placesOf = async (ids: readonly string[]) => {
+      const where = { id: { in: [...ids] } };
+      return (await tx.settlement.findMany({ where, select: PLACE, take: ids.length })).map(
+        placeOf,
+      );
+    };
     return {
       ...rest,
-      places: places.map(placeOf),
+      places: await placesOf(settlements),
       files: await ownFilesOf(tx, id, FILES_OF[kind].most),
       consents: await consentsTo(tx, id),
       givers: await giversFor(tx, member, { giver: item.giver, now }),
       mentions: redactMentions(
         member,
         { contributor: member.id, when },
-        mentions,
+        mentions.filter(({ role }) => !(interview && role === 'speaks')),
         dayInBulgaria(now),
       ),
+      interview: interview && {
+        ...asOwnInterview(member, interview, { when, now }),
+        homes: await placesOf(homes),
+      },
     };
   });
 
@@ -171,17 +183,23 @@ export const keepDraft = (
       ...((await mayName(tx, member, id, { giver, now })) ? [] : ['giver']),
       ...(facts.date && wrongOfDate(facts.date, today) ? ['date'] : []),
       ...((await areThere(tx, facts.settlements)) ? [] : ['settlements']),
-      ...wrongMentions(mentions, today),
+      ...wrongMentions(mentions, facts.kind, today),
     ];
     if (wrong.length > 0) throw refusal(wrong);
     // This also makes everybody else wait who changes the same item, until we have finished.
-    const { count } = await tx.archiveItem.updateMany({
-      where: { id, state: 'draft' },
-      data: { ...columnsOf(facts), ...(giver !== undefined && { giver }), changedAt: now },
+    await holdDraft(tx, { id }, now);
+    const isAudio = facts.kind === 'audio';
+    await tx.archiveItem.updateMany({
+      where: { id },
+      data: {
+        ...columnsOf(facts),
+        ...(giver !== undefined && { giver }),
+        ...(!isAudio && { interview: null, story: null }),
+      },
     });
-    if (count === 0) throw await whyNot(tx, { id });
+    if (!isAudio) await tx.recordingChapter.deleteMany({ where: { itemId: id } });
     await keepSettlements(tx, member, id, facts.settlements);
-    await keepMentions(tx, member, id, mentions);
+    await keepMentions(tx, member, id, { mentions, isAudio });
     const most = FILES_OF[facts.kind].most;
     if (hidden && !(await keepHidden(tx, id, { hidden, most }))) throw refusal(['hidden']);
   });
@@ -201,6 +219,7 @@ export const sendItem = (
     });
     const item = count === 0 ? undefined : await contentOf(tx, { id });
     if (!item) throw await whyNot(tx, { id });
+    const interview = await interviewOf(tx, id);
     const files = await tx.archiveFile.findMany({
       where: { itemId: id },
       select: { ...{ id: true, type: true, size: true, state: true }, hidden: true, veiled: true },
@@ -215,6 +234,7 @@ export const sendItem = (
       !(await consentsTo(tx, id)).some(({ worth }) => worth === 'stands')
         ? ['hidden']
         : []),
+      ...(interview ? missingIn(interview) : []),
     ];
     if (wrong.length > 0) throw refusal(wrong);
     await moveItem(tx, 'contributor', { id, to: 'uploaded', now });
@@ -238,9 +258,6 @@ const move = (
   { database, clock }: ArchiveTools,
 ): Promise<void> =>
   database.withViewer(member, (tx) => moveItem(tx, 'contributor', { id, to, now: clock.now() }));
-
-const refusal = (parts: readonly string[]) =>
-  new Refusal('bad_request', { fields: parts.map((part) => `body.${part}`) });
 
 /**
  * Whether the contributor can say that this person has given them the item. What was said before stays possible, so that
@@ -270,10 +287,14 @@ async function areThere(
   return there === settlements.length;
 }
 
-function wrongMentions(mentions: readonly MentionWish[], today: Day): string[] {
+/** Who speaks in a recording is told with keepInterview(), because more is asked about them. */
+function wrongMentions(mentions: readonly MentionWish[], kind: ItemKind, today: Day): string[] {
   if (mentions.length > MOST_MENTIONS) return ['mentions'];
   return mentions.flatMap((mention, place) =>
-    wrongOfYears(mention, today).map((part) => `mentions.${String(place)}.${part}`),
+    [
+      ...(kind === 'audio' && mention.role === 'speaks' ? ['role'] : []),
+      ...wrongOfYears(mention, today),
+    ].map((part) => `mentions.${String(place)}.${part}`),
   );
 }
 
@@ -296,15 +317,20 @@ const TOLD = ['name', 'declared', 'bornIn', 'diedIn'] as const;
 
 /**
  * Somebody of whom nothing else is told than before stays, with whatever others have confirmed. Everybody
- * else is written anew, because nobody has confirmed what they have not read.
+ * else is written anew, because nobody has confirmed what they have not read. Whoever speaks in a recording is left alone.
  */
 async function keepMentions(
   tx: ItemTables,
   { id: memberId }: Member,
   itemId: string,
-  wishes: readonly MentionWish[],
+  {
+    mentions: wishes,
+    isAudio,
+  }: { readonly mentions: readonly MentionWish[]; readonly isAudio: boolean },
 ): Promise<void> {
-  const kept = new Map((await mentionsOf(tx, itemId)).map((mention) => [mention.id, mention]));
+  const there = await mentionsOf(tx, itemId);
+  const others = there.filter(({ role }) => !(isAudio && role === 'speaks'));
+  const kept = new Map(others.map((mention) => [mention.id, mention]));
   const [stay, begin] = [new Map<string, MentionWish>(), [] as MentionWish[]];
   for (const wish of wishes) {
     const before = kept.get(wish.id ?? '');
@@ -313,7 +339,9 @@ async function keepMentions(
     if (isSame) stay.set(before.id, wish);
     else begin.push(wish);
   }
-  await tx.personMention.deleteMany({ where: { itemId, id: { notIn: [...stay.keys()] } } });
+  await tx.personMention.deleteMany({
+    where: { itemId, id: { notIn: [...stay.keys()] }, ...(isAudio && { speaker: null }) },
+  });
   for (const [id, { role, position }] of stay) {
     await tx.personMention.updateMany({
       where: { id },

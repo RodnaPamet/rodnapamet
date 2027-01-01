@@ -1,9 +1,12 @@
 import {
   bulgarianMobile,
+  CHAPTER_TITLE,
   containsEgn,
   isEmailAddress,
+  MOST_CHAPTERS,
   MOST_SESSIONS,
   PASSWORD_LENGTH,
+  QUESTIONS,
   readSlipCode,
   REASON_LENGTH,
   SUSPENSION_CAUSES,
@@ -188,3 +191,33 @@ export const openSessions = () =>
       }),
     )
     .max(MOST_SESSIONS);
+
+export const settlement = () => z.string().regex(/^[1-9]\d{0,8}$/u);
+
+export const year = () => z.int().min(1).max(9999);
+
+/** Which wording of a consent somebody has read. It grows by one whenever we have to ask in other words. */
+export const textVersion = () => z.number().int().min(1).max(1000);
+
+/** The largest file that we take is shorter in any case. */
+const second = () => z.int().min(0).max(1_000_000);
+
+/** From each of these places on, a recording is about something else. */
+export const chapters = () =>
+  z
+    .array(
+      z.object({
+        /** An interview can come in several files. */
+        file: z.uuid(),
+        second: second(),
+        /** Which question is answered here, from 1. Only when somebody answers the questions about values. */
+        question: z.int().min(1).max(QUESTIONS).nullable(),
+        /** Needed without a question. */
+        title: line(CHAPTER_TITLE).min(1).nullable(),
+      }),
+    )
+    .max(MOST_CHAPTERS)
+    .readonly();
+
+/** Where in a recording somebody can be heard, in seconds. */
+export const heardAt = () => z.object({ file: z.uuid(), from: second(), to: second() });

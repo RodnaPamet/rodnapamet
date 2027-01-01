@@ -20,6 +20,8 @@ export interface OwnFile {
   readonly views: readonly KeptName[];
   /** How many it has, if it is a book. Each of them can be seen like a picture. */
   readonly pages?: number;
+  /** How long it is, if it is a recording. */
+  readonly seconds?: number;
   /** What nobody else shall see in it, if it is a picture. */
   readonly hidden: readonly HiddenPlace[];
 }
@@ -29,7 +31,7 @@ const SEEN = {
   ...{ width: true, height: true, seconds: true, hidden: true, pages: true },
 } as const;
 
-type Seen = Omit<OwnFile, 'fault' | 'hidden' | 'pages' | 'views'> & {
+type Seen = Omit<OwnFile, 'fault' | 'hidden' | 'pages' | 'seconds' | 'views'> & {
   readonly fault: FileFault | null;
   readonly hidden: readonly number[];
   readonly pages: number | null;
@@ -39,6 +41,7 @@ const asSeen = ({ id, type, size, state, fault, hidden, pages, ...measures }: Se
   ...{ id, type, size, state },
   ...(fault && { fault }),
   ...(pages !== null && { pages }),
+  ...(measures.seconds !== null && { seconds: measures.seconds }),
   views: state === 'ready' ? [...viewsOf(measures), 'original'] : [],
   hidden: placesFrom(hidden),
 });

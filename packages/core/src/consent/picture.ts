@@ -1,10 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { Refusal } from '@rodnapamet/contracts';
-import type { SystemTransaction } from '@rodnapamet/db';
-import { MOST_CONSENTS, PICTURED, type ConsentGiven, type Member } from '@rodnapamet/domain';
+import { PICTURED, type ConsentGiven, type Member } from '@rodnapamet/domain';
 import { hold } from '../accounts/own-account.ts';
-import { whyNot } from '../archive/move.ts';
-import { hashFor, writeSlip } from './give.ts';
+import { holdDraft } from '../archive/move.ts';
+import { hashFor, refuseTooMany, writeSlip, writeTap } from './give.ts';
 import { codeOf, type SlipTools } from './slip.ts';
 import { refuseOtherText } from './texts.ts';
 
@@ -36,53 +34,17 @@ export async function agreeToPicture(
     const now = clock.now();
     // Before the item, as everywhere: whoever leaves us takes their consents and their items along.
     if (codeHash === null) await hold(tx, memberId);
-    await holdDraft(tx, { item, memberId, now });
+    await holdDraft(tx, { id: item, memberId, kind: { in: [...PICTURED] } }, now);
+    if (codeHash === null) await writeTap(tx, { ...said, id, memberId, language, givenAt: now });
     const made =
-      codeHash === null
-        ? await writeTap(tx, { ...said, id, memberId, language, way: 'tap', givenAt: now })
-        : await writeSlip(tx, {
-            ...{ id, codeHash, language, phone: null, now },
-            ...{ way: way === 'signed' ? way : 'spoken', takenBy: memberId },
-            consents: [{ ...said, id: randomUUID() }],
-          });
-    // Together with those that have ended.
-    if ((await tx.consent.count({ where: { thingId: item } })) > MOST_CONSENTS)
-      throw new Refusal('rate_limited');
+      codeHash &&
+      (await writeSlip(tx, {
+        ...{ id, codeHash, language, phone: null, now },
+        ...{ way: way === 'signed' ? way : 'spoken', takenBy: memberId },
+        consents: [{ ...said, id: randomUUID() }],
+      }));
+    await refuseTooMany(tx, item);
     return made;
   });
   return slip && codeOf(slip, linkSecret);
-}
-
-/** Nobody sends or changes the draft until we have finished. */
-async function holdDraft(
-  tx: SystemTransaction,
-  { item, memberId, now }: { readonly item: string; readonly memberId: string; readonly now: Date },
-): Promise<void> {
-  const own = { id: item, memberId, kind: { in: [...PICTURED] } };
-  const { count } = await tx.archiveItem.updateMany({
-    where: { ...own, state: 'draft' },
-    data: { changedAt: now },
-  });
-  if (count === 0) throw await whyNot(tx, own);
-}
-
-interface Tap {
-  readonly id: string;
-  readonly memberId: string;
-  readonly purpose: 'photo';
-  readonly thingId: string;
-  readonly textVersion: number;
-  readonly language: 'bg' | 'en';
-  readonly way: 'tap';
-  readonly givenAt: Date;
-}
-
-async function writeTap(tx: SystemTransaction, tap: Tap): Promise<null> {
-  const { count } = await tx.consent.createMany({ data: tap, skipDuplicates: true });
-  if (count === 1) return null;
-  const { id, memberId, purpose, thingId } = tap;
-  // The id comes from outside. If it belongs to another consent, that one stays as it is.
-  if ((await tx.consent.count({ where: { id, memberId, purpose, thingId } })) === 0)
-    throw new Refusal('conflict');
-  return null;
 }

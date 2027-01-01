@@ -8,10 +8,10 @@ import {
   consentsOfCaller,
   joinNews,
   openSlip,
-  recordConsents,
   takeBackByTelephone,
   wishForNews,
 } from '../../src/consent/index.ts';
+import { recordConsents } from '../../src/testing/index.ts';
 import { NUMBER } from '../accounts/tools.ts';
 import { BOYAN, team } from '../console/tools.ts';
 

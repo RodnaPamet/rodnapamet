@@ -1092,6 +1092,11 @@
                                     "minimum": -9007199254740991,
                                     "maximum": 9007199254740991
                                   },
+                                  "seconds": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
                                   "hidden": {
                                     "readOnly": true,
                                     "maxItems": 150,
@@ -1456,6 +1461,11 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "seconds": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "hidden": {
                             "readOnly": true,
                             "maxItems": 150,
@@ -1551,6 +1561,242 @@
                         },
                         "required": ["id", "way", "givenAt"]
                       }
+                    },
+                    "interview": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "form": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": ["values", "story", "talk"]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "story": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "tale",
+                                    "legend",
+                                    "village",
+                                    "custom",
+                                    "song",
+                                    "craft",
+                                    "life",
+                                    "other"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "chapters": {
+                              "readOnly": true,
+                              "maxItems": 200,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "file": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "second": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 1000000
+                                  },
+                                  "question": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 13
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "title": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 150,
+                                        "pattern": "^[^\\p{Cc}\\p{Zl}\\p{Zp}]+$"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": ["file", "second", "question", "title"]
+                              }
+                            },
+                            "speakers": {
+                              "readOnly": true,
+                              "maxItems": 6,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "who": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "declared": {
+                                        "type": "string",
+                                        "enum": ["living", "deceased", "unknown"]
+                                      },
+                                      "bornIn": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "diedIn": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "age": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "relation": {
+                                        "type": "string",
+                                        "enum": [
+                                          "self",
+                                          "parent",
+                                          "grandparent",
+                                          "great_grandparent",
+                                          "spouse",
+                                          "sibling",
+                                          "kin",
+                                          "neighbour",
+                                          "friend",
+                                          "other"
+                                        ]
+                                      },
+                                      "settlement": {
+                                        "type": "string"
+                                      },
+                                      "shownAs": {
+                                        "type": "string",
+                                        "enum": ["initials", "age"]
+                                      }
+                                    },
+                                    "required": ["id"]
+                                  },
+                                  "consent": {
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "way": {
+                                            "type": "string",
+                                            "enum": ["tap", "spoken", "signed"]
+                                          },
+                                          "givenAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                          },
+                                          "worth": {
+                                            "type": "string",
+                                            "enum": ["stands", "overtaken", "ended"]
+                                          },
+                                          "isNamed": {
+                                            "type": "boolean"
+                                          },
+                                          "heard": {
+                                            "anyOf": [
+                                              {
+                                                "type": "object",
+                                                "properties": {
+                                                  "file": {
+                                                    "type": "string",
+                                                    "format": "uuid",
+                                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                                  },
+                                                  "from": {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 1000000
+                                                  },
+                                                  "to": {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 1000000
+                                                  }
+                                                },
+                                                "required": ["file", "from", "to"]
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "required": ["way", "givenAt", "worth", "isNamed", "heard"]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": ["who", "consent"]
+                              }
+                            },
+                            "homes": {
+                              "readOnly": true,
+                              "maxItems": 6,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "type": "string"
+                                  },
+                                  "municipality": {
+                                    "type": ["string", "null"]
+                                  }
+                                },
+                                "required": ["id", "name", "kind", "municipality"]
+                              }
+                            }
+                          },
+                          "required": ["form", "story", "chapters", "speakers", "homes"]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -1562,7 +1808,8 @@
                     "files",
                     "consents",
                     "giver",
-                    "givers"
+                    "givers",
+                    "interview"
                   ]
                 }
               }
@@ -3461,6 +3708,238 @@
         }
       }
     },
+    "/api/v1/archive/items/{id}/interview": {
+      "put": {
+        "summary": "Keeps what has been told of a recorded interview so far. What is missing is deleted",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "form": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["values", "story", "talk"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "story": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "tale",
+                          "legend",
+                          "village",
+                          "custom",
+                          "song",
+                          "craft",
+                          "life",
+                          "other"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "chapters": {
+                    "readOnly": true,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "second": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000
+                        },
+                        "question": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 13
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "title": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 150,
+                              "pattern": "^[^\\p{Cc}\\p{Zl}\\p{Zp}]+$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["file", "second", "question", "title"]
+                    }
+                  },
+                  "speakers": {
+                    "readOnly": true,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 150,
+                          "pattern": "^[^\\p{Cc}\\p{Zl}\\p{Zp}]+$"
+                        },
+                        "declared": {
+                          "type": "string",
+                          "enum": ["living", "deceased", "unknown"]
+                        },
+                        "bornIn": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9999
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "diedIn": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9999
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "age": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 130
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "relation": {
+                          "type": "string",
+                          "enum": [
+                            "self",
+                            "parent",
+                            "grandparent",
+                            "great_grandparent",
+                            "spouse",
+                            "sibling",
+                            "kin",
+                            "neighbour",
+                            "friend",
+                            "other"
+                          ]
+                        },
+                        "home": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[1-9]\\d{0,8}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "shownAs": {
+                          "type": "string",
+                          "enum": ["initials", "age"]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "declared",
+                        "bornIn",
+                        "diedIn",
+                        "age",
+                        "relation",
+                        "home",
+                        "shownAs"
+                      ]
+                    }
+                  }
+                },
+                "required": ["form", "story", "chapters", "speakers"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/archive/items/{id}/manifest": {
       "get": {
         "summary": "Gives the IIIF manifest of a published item, for viewers of other libraries",
@@ -4811,6 +5290,147 @@
                 "schema": {
                   "type": "object",
                   "properties": {}
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/archive/items/{id}/speakers/{speaker}/consent": {
+      "post": {
+        "summary": "Writes down that somebody agrees that others hear the recording in which they speak",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "speaker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "enum": ["recording", "remembered"]
+                  },
+                  "textVersion": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  "named": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "textVersion": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000
+                          }
+                        },
+                        "required": ["id", "textVersion"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": ["bg", "en"]
+                  },
+                  "way": {
+                    "type": "string",
+                    "enum": ["tap", "spoken", "signed"]
+                  },
+                  "heard": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "file": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "from": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000
+                          },
+                          "to": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000
+                          }
+                        },
+                        "required": ["file", "from", "to"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": ["id", "purpose", "textVersion", "named", "language", "way", "heard"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["code"]
                 }
               }
             }
