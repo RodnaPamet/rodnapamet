@@ -299,7 +299,11 @@ test('somebody finds a song by its words, listens to it and corrects what is wri
   const text = '0:18 Мащерка бера, мале ле';
   const opened: OpenedText = {
     item: { id: EXAMPLES.talk, title: 'За билките', language: 'bg', pages: 2 },
-    ...{ number: 2, size: null, sound: { part: 2, seconds: 90, from: 0, to: 90 } },
+    ...{
+      number: 2,
+      size: { width: 1, height: 1 },
+      sound: { part: 2, seconds: 90, from: 0, to: 90 },
+    },
     ...{ version: 1, text, isChecked: false, takesEffect: false, canDecide: false, own: null },
   };
   await page.route('/api/v1/archive/items/*/pages/2/correction', (route) =>

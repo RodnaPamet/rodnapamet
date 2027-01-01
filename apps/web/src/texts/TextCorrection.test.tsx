@@ -223,7 +223,7 @@ const TALK: OpenedText = {
   ...PAGE,
   item: { ...PAGE.item, title: 'За мащерката' },
   number: 5,
-  size: null,
+  size: { width: 1, height: 1 },
   sound: { part: 2, seconds: 1500, from: 600, to: 1200 },
   text: '10:05 Мащерка бера\n10:40 за чая.',
 };

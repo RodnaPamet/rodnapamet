@@ -117,22 +117,21 @@ function OfPage({
       {isChecked && <p>{words.checked}</p>}
       <p>{takesEffect ? texts.atOnce : texts.later}</p>
       <div className={css['beside']}>
-        {size && (
-          <PagePicture
-            page={which}
-            path={paths.picture}
-            size={size}
-            name={name}
-            texts={texts.picture}
-          />
-        )}
-        {sound && (
+        {sound ? (
           <PageSoundLater
             item={item.id}
             sound={sound}
             path={paths.sound}
             name={name}
             words={texts.player}
+          />
+        ) : (
+          <PagePicture
+            page={which}
+            path={paths.picture}
+            size={size}
+            name={name}
+            texts={texts.picture}
           />
         )}
         <TextForm

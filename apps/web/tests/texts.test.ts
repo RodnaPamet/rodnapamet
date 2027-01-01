@@ -76,6 +76,10 @@ it('opens the text of a recording with the part in which one hears it', async ()
   const { boyan } = await library();
   const second = { id: EXAMPLES.talk, number: '2' };
   expect(await boyan.ask(api.openText, { params: second })).toMatchObject({
-    ...{ size: null, sound: { part: 2, seconds: 245, from: 0, to: 245 }, takesEffect: false },
+    ...{
+      size: { width: 1, height: 1 },
+      sound: { part: 2, seconds: 245, from: 0, to: 245 },
+      takesEffect: false,
+    },
   });
 });
