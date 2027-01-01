@@ -30,6 +30,13 @@ export async function itemToShow(
   return row;
 }
 
+/** Whether the programs of other libraries may show it too: not if there are living people on it. */
+export async function isForLibraries(tx: ViewerTransaction, item: string): Promise<boolean> {
+  const [row] = await (tx as unknown as RawSql).$queryRaw<{ isFor: boolean }[]>`
+    SELECT is_for_libraries(${item}::uuid) AS "isFor" LIMIT 1`;
+  return row?.isFor === true;
+}
+
 /** Somebody in a published item, as the database has them. */
 export interface MentionToJudge {
   readonly id: string;
@@ -105,6 +112,22 @@ export async function countPages(
     FROM pictures_to_show(${item}::uuid) LIMIT 1`;
   return row?.pages ?? 0;
 }
+
+/** A page of a published item, counted through the whole item, and how large it is as it was sent. */
+export interface PublishedPage {
+  readonly number: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** Every page of an item that is for other libraries, and none of the others. */
+export const pagesToShow = (
+  tx: ViewerTransaction | SystemTransaction,
+  item: string,
+  most: number,
+): Promise<PublishedPage[]> =>
+  (tx as unknown as RawSql).$queryRaw<PublishedPage[]>`
+    SELECT number, width, height FROM pages_to_show(${item}::uuid) ORDER BY number LIMIT ${most}`;
 
 /** The text of a page as it is now. */
 export interface PublishedText {

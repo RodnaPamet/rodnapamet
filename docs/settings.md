@@ -50,7 +50,9 @@ files, and everything else works.
 `DOWNLOADS` leads visitors to pictures and recordings. The site has to be built with
 `NEXT_PUBLIC_DOWNLOADS_URL=<address>/<bucket>/`, or no page can show one, and if the two addresses differ, the site
 does not start. That address must not be a part of our own site: what lies there comes from strangers. Without the
-setting pages show no files, and everything else works. The bucket keeps what was deleted from `originals/` for 30
+setting pages show no files, and everything else works. The bucket has to let the pages of every site read from it
+(CORS: `GET` from `*`), so that the programs of other libraries can show our pictures
+([ADR 0050](adr/0050-items-for-other-libraries.md)). It keeps what was deleted from `originals/` for 30
 days, and nothing longer than 35: [ADR 0040](adr/0040-originals-and-links.md).
 
 The scanner has to have the limits of `deploy/scanner/clamd.conf`, because ClamAV passes a file above its limits as

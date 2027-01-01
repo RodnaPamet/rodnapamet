@@ -44,7 +44,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.2  | Uploads                 | #73, #74        |
 | 5.3  | Checking files          | #80 to #82      |
 | 5.4  | Bringing photographs    | #83-#91         |
-| 5.5  | Books (part)            | #92-#97         |
+| 5.5  | Books (part)            | #92-#98         |
 
 What the steps marked "part" still need:
 

@@ -126,7 +126,15 @@ export {
   type FileOnItsWay,
   type PartAddresses,
 } from './archive.ts';
-export { readPage, searchPages, showPage, type PagesFound, type PageText } from './published.ts';
+export {
+  openManifest,
+  readPage,
+  searchPages,
+  showPage,
+  type Manifest,
+  type PagesFound,
+  type PageText,
+} from './published.ts';
 export {
   correctText,
   decideTextCorrection,

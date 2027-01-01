@@ -14,6 +14,8 @@ export interface Contract {
   readonly query?: z.ZodObject;
   readonly body?: z.ZodType;
   readonly response: z.ZodType;
+  /** What kind of JSON the answer is, if other programs know a name for it. */
+  readonly type?: `application/${string}`;
   /**
    * A page of another site sends it, as a form, by leading the browser of its visitor here. It is
    * answered like the question of a stranger, whoever has signed in, and leads on to the next page.

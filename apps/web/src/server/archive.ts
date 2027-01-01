@@ -51,6 +51,7 @@ export const textOnPage = (page: archive.PageOfItem) => archive.textOnPage(page,
 export const pagesWith = (asked: archive.PagesAsked) => archive.pagesWith(asked, openedDatabase());
 
 export const openPublicItem = (id: string) => archive.openPublicItem(id, papers());
+export const openWithPages = (id: string) => archive.openWithPages(id, papers());
 
 export const whetherPublic = (id: string) => archive.whetherPublic(id, openedDatabase());
 

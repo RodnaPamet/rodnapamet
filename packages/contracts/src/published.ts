@@ -1,4 +1,10 @@
-import { LONGEST_SEARCH, MOST_READ, PICTURE_NAMES } from '@rodnapamet/domain';
+import {
+  LONGEST_SEARCH,
+  MOST_IN_MANIFEST,
+  MOST_READ,
+  PICTURE_NAMES,
+  TYPE_OF_MANIFEST,
+} from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract, wayToFile } from './contract.ts';
 import { line, pageOfItem, PAGES_FOUND_AT_ONCE } from './fields.ts';
@@ -63,5 +69,67 @@ export const searchPages = defineContract({
   }),
 });
 
+const words = z.object({
+  bg: z.array(z.string()).optional(),
+  en: z.array(z.string()).optional(),
+  /** In whatever language somebody wrote it. */
+  none: z.array(z.string()).optional(),
+});
+const labelled = z.object({ label: words, value: words });
+const measure = z.number().int().min(1);
+const picture = z.object({
+  ...{ id: z.url(), type: z.literal('Image'), format: z.literal('image/webp') },
+  ...{ width: measure, height: measure },
+});
+const webPage = z.object({
+  ...{ id: z.url(), type: z.literal('Text'), format: z.literal('text/html'), label: words },
+  language: z.array(z.string()).optional(),
+});
+
+/**
+ * An item as the programs of libraries and archives read it, version 3.0 of the Presentation API of IIIF:
+ * https://iiif.io/api/presentation/3.0/. Pages of other sites may ask for it.
+ */
+export const openManifest = defineContract({
+  method: 'GET',
+  path: '/api/v1/archive/items/{id}/manifest',
+  summary: 'Gives the IIIF manifest of a published item, for viewers of other libraries',
+  params: pageOfItem().pick({ id: true }),
+  type: TYPE_OF_MANIFEST,
+  response: z.object({
+    '@context': z.string(),
+    ...{ id: z.url(), type: z.literal('Manifest'), label: words, summary: words.optional() },
+    ...{ metadata: z.array(labelled), requiredStatement: labelled, rights: z.url() },
+    provider: z.array(
+      z.object({
+        ...{ id: z.url(), type: z.literal('Agent'), label: words, homepage: z.array(webPage) },
+      }),
+    ),
+    ...{ homepage: z.array(webPage), thumbnail: z.array(picture) },
+    behavior: z.array(z.enum(['paged', 'individuals'])),
+    /** One for each page, in the order of the item. */
+    items: z
+      .array(
+        z.object({
+          ...{ id: z.url(), type: z.literal('Canvas'), label: words },
+          ...{ width: measure, height: measure, thumbnail: z.array(picture) },
+          items: z.array(
+            z.object({
+              ...{ id: z.url(), type: z.literal('AnnotationPage') },
+              items: z.array(
+                z.object({
+                  ...{ id: z.url(), type: z.literal('Annotation') },
+                  ...{ motivation: z.literal('painting'), body: picture, target: z.url() },
+                }),
+              ),
+            }),
+          ),
+        }),
+      )
+      .max(MOST_IN_MANIFEST),
+  }),
+});
+
+export type Manifest = z.infer<(typeof openManifest)['response']>;
 export type PagesFound = z.infer<(typeof searchPages)['response']>;
 export type PageText = z.infer<(typeof readPage)['response']>;

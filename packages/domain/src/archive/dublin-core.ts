@@ -33,11 +33,11 @@ const TYPES: Readonly<Record<ItemKind, string>> = {
   map: 'StillImage',
 };
 
-/** "In copyright", "public domain" and "no known copyright", as machines read them. */
-const RIGHTS_FOR_MACHINES: Readonly<Record<Rights, string>> = {
+/** "In copyright", "public domain" and "no known copyright", as machines read them. They want "http" and not "https". */
+export const RIGHTS_FOR_MACHINES: Readonly<Record<Rights, string>> = {
   own_work: 'http://rightsstatements.org/vocab/InC/1.0/',
   permission: 'http://rightsstatements.org/vocab/InC/1.0/',
-  expired: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  expired: 'http://creativecommons.org/publicdomain/mark/1.0/',
   author_unknown: 'http://rightsstatements.org/vocab/NKC/1.0/',
 };
 

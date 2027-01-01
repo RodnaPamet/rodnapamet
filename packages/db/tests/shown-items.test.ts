@@ -4,8 +4,10 @@ import { randomUUID } from 'node:crypto';
 import { FILE_STATES, ITEM_STATES, VISITOR, type Viewer } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import {
+  isForLibraries,
   itemToShow,
   mentionsToJudge,
+  pagesToShow,
   pagesWithWords,
   picturesToShow,
   countPages,
@@ -25,7 +27,7 @@ async function world() {
     const id = randomUUID();
     const columns = {
       ...{ kind: `'photo'`, title: `'Жътва'`, holder: `'relative'`, rights: `'own_work'` },
-      ...{ shows_living: 'true', begun_at: 'now()', changed_at: 'now()', sent_at: 'now()' },
+      ...{ shows_living: 'false', begun_at: 'now()', changed_at: 'now()', sent_at: 'now()' },
       ...{ published_at: 'now()', ...more },
     };
     const known = state === 'removed' ? ['kind', 'begun_at', 'changed_at'] : Object.keys(columns);
@@ -76,11 +78,13 @@ describe('an item that everybody can see', () => {
         await read((tx) => itemToShow(tx, item), viewer),
         (await read((tx) => picturesToShow(tx, item, 9), viewer))[0]?.file,
         (await read((tx) => pictureWithPage(tx, item, 1), viewer))?.file,
+        (await read((tx) => pagesToShow(tx, item, 9), viewer))[0]?.width,
+        await read((tx) => isForLibraries(tx, item), viewer),
       ];
       const expected =
         state === 'published'
-          ? [expect.objectContaining({ title: 'Жътва' }), file, file]
-          : [undefined, undefined, undefined];
+          ? [expect.objectContaining({ title: 'Жътва' }), file, file, 900, true]
+          : [undefined, undefined, undefined, undefined, false];
       expect(await seen(), state).toEqual(expected);
       expect(await seen(member), `${state}, for the contributor`).toEqual(expected);
     }
@@ -164,6 +168,35 @@ describe('the pages of an item', () => {
       ...([[0], [1, cover], [2, book], [41, book], [42, last], [43]] as const),
     ])
       expect(await fileOf(page), `${page}`).toBe(file);
+  });
+
+  it('each have a size of their own', async () => {
+    const { database, plantItem, plantFile, read } = await world();
+    const item = await plantItem();
+    await plantFile(item);
+    const book = await plantFile(item, { position: 2, pages: 2 });
+    await database.admin.query(
+      `INSERT INTO archive_page (file_id, number, width, height) VALUES ($1, 2, 2400, 1700), ($1, 1, 1700, 2400)`,
+      [book],
+    );
+
+    const pages = await read((tx) => pagesToShow(tx, item, 9));
+    expect(pages).toEqual([
+      { number: 1, width: 900, height: 600 },
+      { number: 2, width: 1700, height: 2400 },
+      { number: 3, width: 2400, height: 1700 },
+    ]);
+    expect(await read((tx) => pagesToShow(tx, item, 2))).toEqual(pages.slice(0, 2));
+  });
+
+  it('are not for other libraries when there are living people on them', async () => {
+    const { plantItem, plantFile, read } = await world();
+    const item = await plantItem('published', { shows_living: 'true' });
+    const file = await plantFile(item);
+
+    expect((await read((tx) => pictureWithPage(tx, item, 1)))?.file).toBe(file);
+    expect(await read((tx) => isForLibraries(tx, item))).toBe(false);
+    expect(await read((tx) => pagesToShow(tx, item, 9))).toEqual([]);
   });
 
   it('have the text that a program has read and people have corrected, while everybody can see them', async () => {

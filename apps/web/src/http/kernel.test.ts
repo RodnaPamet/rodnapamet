@@ -317,6 +317,35 @@ describe('a form that another site sends here', () => {
     expect(answer.headers.get('cache-control')).toBe('private, max-age=240');
   });
 
+  it('lets the pages of other sites read what is for them, with the name of its kind', async () => {
+    const lend = (isForOtherSites?: true) =>
+      defineRoute({
+        contract: defineContract({
+          method: 'GET',
+          path: '/api/v1/calendar',
+          summary: 'Gives the calendar',
+          query: z.object({ year: z.string() }),
+          type: 'application/calendar+json',
+          response: z.object({ days: z.number() }),
+        }),
+        access: EVERYONE,
+        rateLimit: perMinute(5),
+        ...(isForOtherSites && { isForOtherSites }),
+        handler: () => ({ days: 365 }),
+      });
+    const headers = async (route: ReturnType<typeof lend>, query: string) => {
+      const answer = await route(new Request(`https://example.test/api/v1/calendar${query}`));
+      return ['content-type', 'access-control-allow-origin'].map((name) =>
+        answer.headers.get(name),
+      );
+    };
+
+    expect(await headers(lend(true), '?year=1899')).toEqual(['application/calendar+json', '*']);
+    // Also what is wrong with the question, because else the page learns nothing at all.
+    expect(await headers(lend(true), '')).toEqual(['application/json', '*']);
+    expect(await headers(lend(), '?year=1899')).toEqual(['application/calendar+json', null]);
+  });
+
   it('does nothing in the name of whoever is signed in here', async () => {
     signedIn = HER_SESSION;
     await arrive('village=1');

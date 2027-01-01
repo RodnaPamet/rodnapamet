@@ -33,6 +33,7 @@ const DESCRIPTIONS: Readonly<Record<NonNullable<Contract['status']>, string>> = 
 
 function operation(contract: Contract): Schema {
   const { summary, params, query, body, response, isFromElsewhere, status = 200 } = contract;
+  const { type = JSON_TYPE } = contract;
   const parameters = [...parametersOf(params, 'path'), ...parametersOf(query, 'query')];
   return {
     summary,
@@ -51,7 +52,7 @@ function operation(contract: Contract): Schema {
         ...(status >= 300 && {
           headers: { location: { required: true, schema: { type: 'string' } } },
         }),
-        content: { [JSON_TYPE]: { schema: schemaOf(response, 'output') } },
+        content: { [type]: { schema: schemaOf(response, 'output') } },
       },
       default: {
         description: 'Refused',
