@@ -36,6 +36,7 @@ import type { FileStore } from '@rodnapamet/core/files';
 import { noteErased, noteWithdrawn } from '@rodnapamet/core/gone';
 import type { Post } from '@rodnapamet/core/mail';
 import type { Quarantine } from '@rodnapamet/core/quarantine';
+import { acknowledgeReport, handOverReport } from '@rodnapamet/core/reports/letters';
 import type { Scanner } from '@rodnapamet/core/scanner';
 import type { Sms } from '@rodnapamet/core/sms';
 import type { Database, DeliveredEvent, EventName } from '@rodnapamet/db';
@@ -234,5 +235,16 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'bring-answer',
     events: ['data_request.closed'],
     handle: ({ about }, context) => bringAnswer(about, context),
+  },
+  {
+    name: 'hand-over-report',
+    events: ['report.sent'],
+    handle: ({ about }, context) => handOverReport(about, context),
+  },
+  {
+    // The receipt stands on the page already. The letter is for whoever wants to find it again.
+    name: 'acknowledge-report',
+    events: ['report.sent'],
+    handle: ({ about }, context) => acknowledgeReport(about, context),
   },
 ];

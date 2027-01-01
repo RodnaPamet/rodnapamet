@@ -74,6 +74,11 @@ export interface AskedAboutData {
   readonly createdAt: Date;
 }
 
+export interface SentReport {
+  readonly id: string;
+  readonly createdAt: Date;
+}
+
 /** What stands in the link with which they say that the address is theirs. */
 export const requestToken = (secret: string, { id, email, createdAt }: AskedAboutData): string =>
   Buffer.concat([
@@ -83,6 +88,15 @@ export const requestToken = (secret: string, { id, email, createdAt }: AskedAbou
 
 export const isRequestToken = (secret: string, asked: AskedAboutData, token: string): boolean =>
   isSame(token, requestToken(secret, asked));
+
+/** In the link to the page about a report. Whoever has it needs no account. */
+export const reportToken = (secret: string, { id, createdAt }: SentReport): string =>
+  Buffer.concat([bytesOf(id), seal(secret, ['report', id, createdAt.getTime()])]).toString(
+    'base64url',
+  );
+
+export const isReportToken = (secret: string, sent: SentReport, token: string): boolean =>
+  isSame(token, reportToken(secret, sent));
 
 const bytesOf = (id: string) => Buffer.from(id.replaceAll('-', ''), 'hex');
 

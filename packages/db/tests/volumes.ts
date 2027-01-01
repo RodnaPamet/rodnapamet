@@ -321,6 +321,17 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
         CASE WHEN n % 20 > 0 THEN now() - interval '1 day' END
       FROM generate_series(1, $1::integer) AS n`,
   },
+  report: {
+    rows: 10_000,
+    why: 'One item in 200, and about half of those who report leave an address.',
+    sql: `INSERT INTO report (id, created_at, item_id, member_id, kind, explanation, name, email, language, hid_at)
+      SELECT pg_temp.new_id(n), now() - n * interval '1 hour', pg_temp.new_id(n * 200),
+        pg_temp.member(1 + (n * 200 - 1) / 20), part.kind::report_kind, 'The girl on the left is alive.',
+        CASE WHEN n % 2 = 0 THEN 'Visitor ' || n END, CASE WHEN n % 2 = 0 THEN 'visitor' || n || '@example.org' END,
+        'bg', CASE WHEN part.kind = 'alive' THEN now() - n * interval '1 hour' END
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT CASE WHEN n % 3 = 0 THEN 'alive' ELSE 'mistake' END AS kind) AS part`,
+  },
   archive_item_settlement: {
     rows: 2_000_000,
     why: 'Nearly every item is about one place.',

@@ -56,6 +56,26 @@
       }
     }
   },
+  "report": {
+    "received": {
+      "subject": "We have report {number}",
+      "text": "Hello!\n\nSomebody, probably you, has sent us a report about something in the archive and left this address.\n\nThe number of the report is {number}. What becomes of it stands here:\n\n{link}\n\nKeep the link and do not give it to anybody. Whoever has it sees the page.\n\nIf you want to add something, just answer this letter. If it was not you, you do not have to do anything.\n\nRodnaPamet\n"
+    },
+    "team": {
+      "subject": "Report about something in the archive {number}",
+      "text": "A new report about something in the archive.\n\nNumber: {number}\nAbout: {kind}\n{state}\n\nLook at it here:\n{link}\n",
+      "hidden": "The site has hidden it by itself. It waits among what we have taken down.",
+      "visible": "Everybody can still see it.",
+      "kinds": {
+        "alive": "a person in it is alive",
+        "privacy": "personal data",
+        "rights": "rights of somebody else",
+        "mistake": "something is not true",
+        "unlawful": "something against the law",
+        "other": "something else"
+      }
+    }
+  },
   "account": {
     "newAccount": {
       "subject": "Confirm your address",
@@ -200,6 +220,10 @@
     "recoveryReady": {
       "subject": "Your account is yours again",
       "text": "Hello!\n\nYou can now sign in to your account at RodnaPamet with this e-mail address. Every earlier way in is gone, so choose a new password first:\n{forgotten}\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
+    },
+    "itemReported": {
+      "subject": "Important: we have hidden something of yours until we look at it",
+      "text": "Hello!\n\nWe have hidden from the archive something that you sent us. Nobody can see it on the site now.\n\nWhat it is: {what}\nWhen you sent it: {sent}\n\nWe got a report that it names or shows a person who is alive. When such a report comes, the site hides the item by itself. None of us has looked at it yet, and nobody has decided that something is wrong.\n\nYou do not have to do anything. We will check it and write to you what we have decided and why.\n\nIf you know something that can help us, answer this letter. For example when and where the person died.\n\nEverything that you send us is here:\n{brought}\n\nIf you do not remember your password, choose a new one:\n{forgotten}\n\nRodnaPamet\n"
     }
   },
   "phone": {
@@ -225,7 +249,8 @@
     "recoveryGranted": "On {day} your account at RodnaPamet moves to another e-mail or phone. Stop it: {stop}",
     "recoveryMoved": "Your account at RodnaPamet now opens only with another e-mail or phone. Not what you wanted? Write to us: {team}",
     "recoveryWaits": "If nobody objects before {day}, your account at RodnaPamet is yours again. Not you? Write to us: {team}",
-    "recoveryReady": "You can now sign in to your account at RodnaPamet with this number: {home}"
+    "recoveryReady": "You can now sign in to your account at RodnaPamet with this number: {home}",
+    "itemReported": "We have hidden something of yours from the RodnaPamet archive: a report says that a person in it is alive. Help us: {team}"
   },
   "news": {
     "noRole": "none",
@@ -924,7 +949,8 @@
             "item_published": "published in the archive",
             "item_sent_back": "sent back from the archive for a change",
             "item_taken_down": "taken down from the archive",
-            "item_removed": "removed from the archive for good"
+            "item_removed": "removed from the archive for good",
+            "item_reported": "hidden after a report that a person is alive"
           },
           "purpose": {
             "help": "to help the member",

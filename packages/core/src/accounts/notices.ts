@@ -36,6 +36,7 @@ export const NOTICES = {
   roles_changed: 'rolesChanged',
   item_taken_down: 'itemTakenDown',
   item_removed: 'itemRemoved',
+  item_reported: 'itemReported',
 } as const;
 
 /** What our team did. Of these it stands written down who did it, so they are not noted once more. */
@@ -105,6 +106,8 @@ export async function wordsOf(
       return aboutTakedown(tx, { memberId, takenDownAt: createdAt, endedAt: null }, language);
     case 'item_removed':
       return aboutTakedown(tx, { memberId, endedAt: createdAt }, language);
+    case 'item_reported':
+      return aboutReport(tx, { memberId, hidAt: createdAt }, language);
     case 'app_added':
     case 'app_removed':
     case 'code_used':
@@ -150,6 +153,20 @@ async function aboutTakedown(
     cause: NEWS[language].takedown.cause[cause],
     explanation,
   };
+}
+
+/** What a report has hidden. That somebody reported it is said, but nothing of who or what they wrote. */
+async function aboutReport(
+  tx: SystemTransaction,
+  which: { memberId: string; hidAt: Date },
+  language: Language,
+) {
+  const found = await tx.report.findFirst({
+    where: which,
+    select: { item: { select: { kind: true, sentAt: true } } },
+  });
+  if (!found?.item.sentAt) return undefined;
+  return { what: ITEMS[language][found.item.kind], sent: dayIn(language, found.item.sentAt) };
 }
 
 async function rolesOf(tx: SystemTransaction, memberId: string, language: Language) {

@@ -234,6 +234,7 @@ export {
   type RecoveryApproval,
   type RecoveryWish,
 } from './recoveries.ts';
+export { openReceipt, sendReport, type Receipt, type Report, type SentReport } from './reports.ts';
 export {
   decideReview,
   giveBackReview,

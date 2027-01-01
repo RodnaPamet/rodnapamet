@@ -84,7 +84,7 @@ const PROOF_DAYS = 1;
 const RECOVERY_RECORD_DAYS = 365;
 /** The same for a role that somebody had, and for a decision about somebody who applied for one. */
 const ROLE_RECORD_DAYS = 365;
-/** The same for why an account was suspended or an item taken down, so that a second time is not taken for the first. */
+/** The same for why an account was suspended, an item taken down or reported, so that a second time is not taken for the first. */
 const REASONS_RECORD_DAYS = 365;
 
 export function openDeliveries(system: PrismaClient): Deliveries {
@@ -204,8 +204,11 @@ export function openDeliveries(system: PrismaClient): Deliveries {
         where: { OR: [{ endedAt: longOver }, { until: longOver }] },
       });
       // Contributors can remove what we have taken down, and then nobody decides about it any more.
-      const isGone = { endedAt: null, item: { state: 'removed', changedAt: longOver } } as const;
-      await system.itemTakedown.deleteMany({ where: { OR: [{ endedAt: longOver }, isGone] } });
+      const isGone = { item: { state: 'removed', changedAt: longOver } } as const;
+      await system.itemTakedown.deleteMany({
+        where: { OR: [{ endedAt: longOver }, { endedAt: null, ...isGone }] },
+      });
+      await system.report.deleteMany({ where: isGone });
       // The text message with the code has gone long ago, or it never will.
       await system.consentSlip.updateMany({
         where: { phone: { not: null }, ...oldProof },
