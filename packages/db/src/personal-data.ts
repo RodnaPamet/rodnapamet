@@ -497,6 +497,14 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'Why our team has taken down something of a member. The copy leaves out who did it. Gone a year after its end.',
   },
+  report: {
+    personal: true,
+    member: 'email',
+    exported: false,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'What somebody without an account says about an item. Nobody has proved that the address is theirs, and the contributor of the item must not learn who it was. Name and address go with the account that has the address, all of it with the item.',
+  },
   archive_item_settlement: {
     personal: true,
     member: 'member_id',

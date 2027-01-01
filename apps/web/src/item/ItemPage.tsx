@@ -1,3 +1,4 @@
+import { CONTACT_LIMITS, sendReport } from '@rodnapamet/contracts';
 import { paragraphsOf, TYPE_OF_MANIFEST } from '@rodnapamet/domain';
 import { Facts, Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
@@ -8,6 +9,7 @@ import { MESSAGES } from '../i18n/messages.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { nameIn } from '../places/names.ts';
 import { withSmallStart, type Settled } from '../places/whereabouts.ts';
+import { ReportLink } from '../reports/ReportLink.tsx';
 import { addressesFor, addressOf } from '../shell/places.ts';
 import { Shell } from '../shell/Shell.tsx';
 import { itemPage, settlementPage } from '../shell/site-map.ts';
@@ -68,9 +70,16 @@ export function ItemPage({ id, item, places, homes }: ItemShown) {
           paragraphsOf(description).map((part, place) => <Lead key={place}>{part}</Lead>)}
         <Facts facts={[...factsOf({ item, places, homes }, t, locale), termsOf(item, t)]} />
         <Share title={title} words={MESSAGES[locale].item.share} />
-        <p>
-          <a href={addressOf('/pishi-ni', locale)}>{t('item.report')}</a>
-        </p>
+        <ReportLink
+          item={id}
+          href={addressOf('/pishi-ni', locale)}
+          to={sendReport.path}
+          receipts={addressOf('/signal', locale)}
+          language={locale}
+          limits={CONTACT_LIMITS}
+        >
+          {t('item.report')}
+        </ReportLink>
       </Parchment>
     </Shell>
   );

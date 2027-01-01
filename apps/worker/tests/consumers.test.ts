@@ -24,6 +24,7 @@ import {
 } from '@rodnapamet/core/archive';
 import { receiveContactMessage } from '@rodnapamet/core/contact';
 import { confirmRequest, receiveRequest } from '@rodnapamet/core/data-requests';
+import { sendReport } from '@rodnapamet/core/reports';
 import { openProviders } from '@rodnapamet/core/providers';
 import {
   madeUpPhoto,
@@ -121,6 +122,8 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
         answer: 'Готово.',
       }),
     ),
+  'hand-over-report': async (db) => example(await report(db)),
+  'acknowledge-report': async (db) => example(await report(db)),
 };
 
 async function consentSlip(database: TestDatabase) {
@@ -186,6 +189,22 @@ async function sentItem(database: TestDatabase) {
     [id],
   );
   return item;
+}
+
+/** Somebody without an account says that something is wrong with an item that everybody sees. */
+async function report(database: TestDatabase) {
+  const item = await sentItem(database);
+  for (const state of ['processing', 'in_review', 'published']) {
+    await database.admin.query(
+      `UPDATE archive_item SET state = $2::item_state, published_at = now() WHERE id = $1`,
+      [item, state],
+    );
+  }
+  const id = randomUUID();
+  const said = { kind: 'mistake', explanation: 'Селото на снимката е друго.' } as const;
+  const sender = { email: 'vera@example.org', language: 'bg' } as const;
+  await sendReport({ id, item, ...said, ...sender, isTrue: true }, { ...testTools(), database });
+  return id;
 }
 
 /** A picture with somebody in it whom others shall not see. */

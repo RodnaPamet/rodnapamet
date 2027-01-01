@@ -1,0 +1,50 @@
+{
+  "title": "Report this page",
+  "how": "Anybody can write to us, also without an account. We tell nobody who has reported it.",
+  "kind": "What is wrong",
+  "kinds": {
+    "alive": {
+      "text": "A person in it is alive",
+      "hint": "Then we take it down at once and check afterwards."
+    },
+    "privacy": {
+      "text": "It shows something private"
+    },
+    "rights": {
+      "text": "It breaks a copyright or another right"
+    },
+    "mistake": {
+      "text": "There is a mistake in it"
+    },
+    "unlawful": {
+      "text": "It is unlawful for another reason"
+    },
+    "other": {
+      "text": "Something else"
+    }
+  },
+  "explanation": "Tell us more",
+  "explanationHint": "What exactly is wrong, and how you know it. Please do not write a personal number (ЕГН).",
+  "name": "Your name (if you wish)",
+  "email": "Your e-mail address (if you wish)",
+  "emailHint": "We will write to it what we have decided. Without it you still get a link where you can see that.",
+  "isTrue": "Before you send it",
+  "true": "What I write is true, as far as I know.",
+  "trap": "Leave this field empty",
+  "submit": "Send",
+  "sending": "Sending…",
+  "sent": "Thank you! We have your report. Its number is {number}.",
+  "hidden": "Nobody can see the page in the archive now, until we have checked it.",
+  "visible": "We will check it and decide what to do. Until then it can be seen.",
+  "keep": "Keep this link. It is the only way to see what has become of your report:",
+  "receipt": "Report {number}",
+  "wrong": {
+    "explanation": "Write at least {min} characters.",
+    "name": "There is something here that we cannot read.",
+    "email": "Check the e-mail address.",
+    "egn": "There is a personal number (ЕГН) here. Please take it out."
+  },
+  "gone": "This page cannot be seen in the archive any more.",
+  "tooMany": "Too many reports at once. Try again in an hour, or write to us at {email}.",
+  "failed": "Something went wrong and the report was not sent. Try again, or write to us at {email}."
+}

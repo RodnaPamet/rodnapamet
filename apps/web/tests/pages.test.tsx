@@ -45,6 +45,7 @@ import * as ownData from '../app/[locale]/moyat-profil/danni/page.tsx';
 import * as consents from '../app/[locale]/moyat-profil/saglasiya/page.tsx';
 import * as slip from '../app/[locale]/ottegli-saglasie/page.tsx';
 import * as confirmRequest from '../app/[locale]/potvardi-iskane/page.tsx';
+import * as receipt from '../app/[locale]/signal/page.tsx';
 import * as confirmNews from '../app/[locale]/potvardi-novini/page.tsx';
 import * as stop from '../app/[locale]/spri-promyanata/page.tsx';
 import * as home from '../app/[locale]/page.tsx';
@@ -63,7 +64,8 @@ const never = Promise.resolve({ locale: '' });
 
 /** These show a stranger nothing, so neither search engines nor other sites are told about them. */
 const UNLISTED = new Set<unknown>([
-  ...[confirm, confirmNews, confirmRequest, stop, newPassword, arrival, tell, interview],
+  ...[confirm, confirmNews, confirmRequest, receipt, stop, newPassword, arrival],
+  ...[tell, interview],
   ...[profile, ways, consents, ownData],
   ...[team, record, reviews, requests, recoveries, callers, applications, missingPlaces],
 ]);
@@ -222,6 +224,7 @@ describe('the other pages', () => {
       'Confirm your request',
       '/en/confirm-request',
     ],
+    [receipt, 'Вашият сигнал', '/signal', 'Your report', '/en/report'],
     [slip, 'Оттегли съгласие', '/ottegli-saglasie', 'Take a consent back', '/en/withdraw-consent'],
     [consents, 'Съгласия', '/moyat-profil/saglasiya', 'Consents', '/en/my-profile/consents'],
     [ownData, 'Данните ми', '/moyat-profil/danni', 'My data', '/en/my-profile/my-data'],

@@ -53,6 +53,8 @@ export async function eraseMember(
     await tx.dataRequest.deleteMany({
       where: { email, OR: [{ confirmedAt: null }, { closedAt: { not: null } }] },
     });
+    // What they said about an item counts, whoever said it.
+    await tx.report.updateMany({ where: { email }, data: { name: null, email: null } });
     await tx.addressProof.deleteMany({ where: { email } });
     await tx.identityCode.deleteMany({ where: { email } });
   }

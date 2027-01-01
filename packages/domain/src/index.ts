@@ -254,6 +254,7 @@ export {
   type ReviewReason,
   type Sent,
 } from './archive/review.ts';
+export { hidesAtOnce, REPORT_KINDS, REPORT_WORDS, type ReportKind } from './archive/report.ts';
 export {
   canMove,
   isMove,

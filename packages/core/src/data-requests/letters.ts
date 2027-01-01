@@ -26,7 +26,7 @@ export const REQUEST_PAGES = { bg: '/potvardi-iskane', en: '/en/confirm-request'
 
 const DAY = 86_400_000;
 /** So many letters about new requests an address gets in a day. Others can write in its name. */
-const MOST_LETTERS = 5;
+export const MOST_LETTERS = 5;
 /** From then on the team hears every day that the time for an answer runs out. */
 const REMINDER_DAYS = 10;
 const MOST_IN_REMINDER = 100;

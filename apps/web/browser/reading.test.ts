@@ -148,6 +148,7 @@ test.describe('without JavaScript', () => {
     'stop',
     'confirm-news',
     'confirm-request',
+    'receipt',
     'slip',
   ] as const;
   for (const type of [...forms, ...personal]) {

@@ -46,7 +46,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.4  | Bringing photographs    | #83-#91         |
 | 5.5  | Books (part)            | #92-#99         |
 | 5.6  | Interviews (part)       | #100-#107       |
-| 5.7  | Review, reports (part)  | #108-#110       |
+| 5.7  | Review, reports (part)  | #108-#111       |
 
 What the steps marked "part" still need:
 
@@ -147,7 +147,6 @@ What later steps must not forget:
 - 5.5: a book of 300 pages is brought, read and searched on the test site, once there is one.
 - 5.5: old maps cannot be brought on the site yet. The archive takes them, but the form does not ask for them.
 - 5.10: pages that were photographed one by one follow the names of their files. Nobody can change their order later.
-- 5.7: our team sees that something was brought for somebody else, and whether that person still agrees.
 - 5.7: a photograph with living people is taken when a face is covered in one picture of its item. Whoever reviews it
   looks at the others too ([ADR 0042](../adr/0042-hidden-places.md)).
 - Before the public launch: the page "Лични данни" says that originals can show people whom nobody else sees.
@@ -156,7 +155,8 @@ What later steps must not forget:
 - 5.10: members see all corrections of texts that they have sent. Today they see their last one of the page that they
   are looking at.
 - 5.8: "Who is second from the left?" A mark in a picture needs a name today. Answers go to the contributor first.
-- 5.7: a report "this person is alive" writes the doubt `reported_alive` at once, before the review.
+- 8.1: a report "this person is alive" about somebody in a tree writes the doubt `reported_alive` at once, before the
+  review, as the archive does with an item ([ADR 0060](../adr/0060-anybody-can-report-an-item.md)).
 - 8.1: the database refuses a second link between the same child and parent, ids are random, and version, size
   and pages of an answer are made from what `redactTree()` returns. It needs the whole tree in memory.
 - 8.3: more than two parents may tell of an adoption. To be decided with the page for relatives. What a living
