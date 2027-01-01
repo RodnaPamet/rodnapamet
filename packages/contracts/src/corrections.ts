@@ -10,7 +10,7 @@ import {
 } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
-import { CORRECTIONS_AT_ONCE, line, lines, reason, VERSIONS_AT_ONCE } from './fields.ts';
+import { CORRECTIONS_AT_ONCE, decision, line, lines, VERSIONS_AT_ONCE } from './fields.ts';
 
 /** A number in an address, where everything is text. */
 const numberInAddress = () => z.string().regex(/^[1-9]\d{0,8}$/u);
@@ -179,11 +179,7 @@ export const decideCorrection = defineContract({
   path: '/api/v1/corrections/{id}/decision',
   summary: 'Puts a correction on the page, or declines it, for those who may decide',
   params: z.object({ id: z.uuid() }),
-  body: z.discriminatedUnion('decision', [
-    z.object({ decision: z.literal('accept') }),
-    /** The member reads why. */
-    z.object({ decision: z.literal('decline'), reason: reason() }),
-  ]),
+  body: decision(),
   response: nothing,
 });
 

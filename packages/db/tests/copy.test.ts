@@ -68,6 +68,7 @@ describe('the copy of what we keep about a member', () => {
       'profile',
       'role_grant',
       'steward_application',
+      'text_correction',
     ]);
     const given = EXPORTED.filter(({ withheldFromHeirs }) => withheldFromHeirs === false);
     expect(new Set(found)).toEqual(new Set(given.map(({ table }) => table)));

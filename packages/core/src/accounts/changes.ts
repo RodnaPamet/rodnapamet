@@ -1,4 +1,4 @@
-import type { Change, NameFact, PlaceChanges, Point } from '@rodnapamet/domain';
+import type { Change, NameFact, PlaceChanges, Point, TextChange } from '@rodnapamet/domain';
 import { fill } from '../fill.ts';
 import type { Language } from './day.ts';
 
@@ -49,3 +49,21 @@ function nameInWords({ before, after }: Change<NameFact>, texts: ChangeTexts, la
   if (after) return fill(texts.added, { name: written(after) });
   return before ? fill(texts.removed, { name: written(before) }) : undefined;
 }
+
+/** How the copy says what somebody suggested for a text. */
+export interface LineTexts {
+  readonly changed: string;
+  readonly added: string;
+  readonly removed: string;
+  readonly nothing: string;
+}
+
+/** Everything that somebody has put right in the text of a page, as one reads it. */
+export const linesInWords = (changes: readonly TextChange[], texts: LineTexts): string =>
+  changes
+    .map(({ before: gone, after: come }) => {
+      const [before, after] = [gone.join(' / '), come.join(' / ')];
+      const text = before ? (after ? texts.changed : texts.removed) : texts.added;
+      return fill(text, { before, after });
+    })
+    .join('; ') || texts.nothing;

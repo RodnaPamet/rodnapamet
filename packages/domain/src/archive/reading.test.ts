@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeEgn } from '../testing/egn.ts';
-import { MOST_READ, readingOf } from './reading.ts';
+import { MOST_READ, pageText, readingOf } from './reading.ts';
 
 describe('what a program has read on a page', () => {
   it('keeps its lines and at most one empty one between them', () => {
@@ -49,4 +49,10 @@ describe('what a program has read on a page', () => {
   it('has an end', () => {
     expect(readingOf('а'.repeat(MOST_READ + 1)).text).toHaveLength(MOST_READ);
   });
+});
+
+it('keeps what somebody has typed as it is, also words that a program would have misread', () => {
+  expect(pageText('  цвЪта на\u0000   младъ \r\n\n\n\nчовѣкъ  \n')).toBe(
+    'цвЪта на младъ\n\nчовѣкъ',
+  );
 });

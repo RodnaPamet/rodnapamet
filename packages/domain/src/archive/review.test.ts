@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Mention } from './mention.ts';
-import { reviewReasons, type Sent } from './review.ts';
+import { isCorrectedFreely, reviewReasons, type Sent } from './review.ts';
 
 const TODAY = '2026-12-25';
 
@@ -122,5 +122,22 @@ describe('one of us looks at an item first', () => {
       'rights',
       'double',
     ]);
+  });
+});
+
+describe('a correction by somebody whom we trust', () => {
+  const isFree = (sent: Partial<Sent>) => isCorrectedFreely({ ...PHOTO, ...sent }, TODAY);
+
+  it('takes effect at once on what they could publish without us', () => {
+    expect(isFree({})).toBe(true);
+    // By which right we show it, one of us has read already.
+    expect(isFree({ rights: 'permission' })).toBe(true);
+  });
+
+  it('waits where one of us always looks first', () => {
+    expect(isFree({ showsLiving: true })).toBe(false);
+    expect(isFree({ isWatched: true })).toBe(false);
+    expect(isFree({ holdsNumber: true })).toBe(false);
+    expect(isFree({ kind: 'document', when: {} })).toBe(false);
   });
 });

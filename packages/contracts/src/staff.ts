@@ -186,6 +186,8 @@ export const listActs = defineContract({
           request: z.object({ id: z.uuid(), number: z.string() }).nullable(),
           /** The town or village whose page it was about. */
           settlement: z.object({ id: z.string(), name: z.string() }).nullable(),
+          /** The item in the archive to which it was done. Its title is null once it is gone. */
+          item: z.object({ id: z.uuid(), title: z.string().nullable() }).nullable(),
           purpose: z.enum(OPENING_PURPOSES).nullable(),
           reason: z.string().nullable(),
         }),

@@ -149,9 +149,11 @@ export {
   type Part,
 } from './archive/parts.ts';
 export { paragraphsOf } from './archive/paragraphs.ts';
-export { MOST_READ, readingOf, TWO_WORDS } from './archive/reading.ts';
+export { MOST_READ, pageText, readingOf, TWO_WORDS } from './archive/reading.ts';
+export { textWith, textChanges, type TextChange } from './archive/text-changes.ts';
 export {
   REVIEW_REASONS,
+  isCorrectedFreely,
   reviewReasons,
   WRITTEN,
   type ReviewReason,

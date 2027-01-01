@@ -6,13 +6,13 @@ import {
   type Database,
   type SignedIn,
 } from '@rodnapamet/db';
-import type { PlaceChanges, Purpose } from '@rodnapamet/domain';
+import type { PlaceChanges, Purpose, TextChange } from '@rodnapamet/domain';
 import bg from '../../messages/bg.json' with { type: 'json' };
 import en from '../../messages/en.json' with { type: 'json' };
 import { writeDown } from '../audit.ts';
 import type { Clock } from '../clock.ts';
 import { textOf } from '../consent/texts.ts';
-import { changesInWords, type ChangeTexts } from './changes.ts';
+import { changesInWords, linesInWords, type ChangeTexts, type LineTexts } from './changes.ts';
 import { dayIn, minuteIn, type Language } from './day.ts';
 import { refuseStale } from './fresh.ts';
 import { hold } from './own-account.ts';
@@ -27,6 +27,7 @@ export interface CopyTexts {
   readonly yes: string;
   readonly no: string;
   readonly changes: ChangeTexts;
+  readonly lines: LineTexts;
   /** In the order in which they stand in the copy. */
   readonly tables: Readonly<Record<string, TableTexts>>;
 }
@@ -86,7 +87,7 @@ function readable(field: CopiedField, row: readonly CopiedField[], language: Lan
 
 function wordsFor({ table, column, as, value }: CopiedField, language: Language): string {
   const text = String(value);
-  const { yes, no, changes, tables } = TEXTS[language];
+  const { yes, no, changes, lines, tables } = TEXTS[language];
   switch (as) {
     case 'text':
     case 'number':
@@ -101,6 +102,8 @@ function wordsFor({ table, column, as, value }: CopiedField, language: Language)
       return tables[table]?.words?.[column]?.[text] ?? text;
     case 'changes':
       return changesInWords(JSON.parse(text) as PlaceChanges, changes, language);
+    case 'lines':
+      return linesInWords(JSON.parse(text) as TextChange[], lines);
   }
 }
 

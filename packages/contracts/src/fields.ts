@@ -118,6 +118,24 @@ export const reason = () =>
     .min(REASON_LENGTH.min)
     .refine((text) => !namesContact(text));
 
+/** What becomes of a correction. */
+export const decision = () =>
+  z.discriminatedUnion('decision', [
+    z.object({ decision: z.literal('accept') }),
+    /** The member reads why. */
+    z.object({ decision: z.literal('decline'), reason: reason() }),
+  ]);
+
+/** The pages of all books and all pictures of an item are counted together. No item comes near to this number. */
+const MOST_NUMBER = 1_000_000;
+
+/** Where a page of an item is. */
+export const pageOfItem = () =>
+  z.object({
+    id: z.uuid(),
+    number: z.coerce.number<string>().int().min(1).max(MOST_NUMBER),
+  });
+
 /** From the link in a letter. It stands behind the # of the address, which browsers send nowhere. */
 export const letterToken = () => z.string().regex(/^[\w-]{64}$/u);
 

@@ -32,7 +32,9 @@ export function Acts({
   missing,
   ...about
 }: {
-  readonly paths: Readonly<Record<'profile' | 'acts' | 'team' | 'requests' | 'village', string>>;
+  readonly paths: Readonly<
+    Record<'profile' | 'acts' | 'team' | 'requests' | 'village' | 'archive', string>
+  >;
   readonly home: string;
   readonly language: Locale;
   readonly texts: TeamTexts['record'];
@@ -76,7 +78,7 @@ function List({
   onStale,
 }: {
   readonly path: string;
-  readonly paths: Readonly<Record<'team' | 'requests' | 'village', string>>;
+  readonly paths: Readonly<Record<'team' | 'requests' | 'village' | 'archive', string>>;
   readonly again: string;
   readonly language: Locale;
   readonly texts: TeamTexts['record'];
@@ -123,6 +125,11 @@ function List({
                 {act.settlement !== null && (
                   <Line name={texts.subject}>
                     <a href={`${paths.village}/${act.settlement.id}`}>{act.settlement.name}</a>
+                  </Line>
+                )}
+                {act.item !== null && (
+                  <Line name={texts.subject}>
+                    <a href={`${paths.archive}/${act.item.id}`}>{act.item.title ?? act.item.id}</a>
                   </Line>
                 )}
                 {act.purpose !== null && (

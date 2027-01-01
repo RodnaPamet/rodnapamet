@@ -37,6 +37,8 @@ export {
   type MentionToJudge,
   type PublishedFile,
   type PublishedItem,
+  type PublishedText,
 } from './shown-items.ts';
 export { stewardsOf } from './stewards.ts';
 export { fileToShow, holdStorage, publishedItemWith, type ShownFile } from './storage.ts';
+export { lockTexts } from './texts.ts';

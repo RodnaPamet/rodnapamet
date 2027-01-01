@@ -76,6 +76,18 @@ export function reviewReasons(sent: Sent, today: Day): readonly ReviewReason[] {
   return REVIEW_REASONS.filter((reason) => holds[reason]);
 }
 
+/**
+ * Whether what somebody whom we trust corrects on an item takes effect before one of us has read it. That is so
+ * where they could publish such an item without us. By which right we show it has been read already.
+ */
+export const isCorrectedFreely = (
+  item: Omit<Sent, 'isDouble' | 'isTrusted'>,
+  today: Day,
+): boolean =>
+  reviewReasons({ ...item, isDouble: false, isTrusted: true }, today).every(
+    (reason) => reason === 'rights',
+  );
+
 /** Without a year of birth or a date the contributor's word about living people has to be enough. */
 function wasChild({ bornIn, role }: Mention, { earliest }: Period): boolean {
   if (bornIn === null || !earliest || role === 'made') return false;

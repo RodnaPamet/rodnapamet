@@ -24,9 +24,11 @@ import {
   copyAccount,
   copyForHeirs,
   correctAge,
+  correctText,
   decideCorrection,
   decideMissingPlace,
   decideStewardApplication,
+  decideTextCorrection,
   dismissSteward,
   dropRecovery,
   endOtherSessions,
@@ -64,6 +66,8 @@ import {
   listRecoveries,
   listSessions,
   listStewardApplications,
+  listTextCorrections,
+  listTextVersions,
   listVersions,
   objectToRecovery,
   openDataRequest,
@@ -72,6 +76,7 @@ import {
   openPlacePage,
   openRecovery,
   openSlip,
+  openText,
   removeAuthenticator,
   removeContact,
   readPage,
@@ -80,6 +85,7 @@ import {
   removePasskey,
   renewRecoveryCodes,
   reportDeath,
+  restoreText,
   restoreVersion,
   returnFromProvider,
   searchPlaces,
@@ -219,6 +225,17 @@ const LETTER = 'whoever asks gets the same answer, and the owner a letter or a m
 const CHOSEN = 'the id is random, and only the browser that asked for the code has it';
 const TRIES = 'a wrong code is counted, so that nobody can try them all';
 
+/** The planted item as everybody sees it, with the text that a program has read. */
+const PUBLISHED = `UPDATE archive_item SET state = 'published', published_at = now()
+  WHERE member_id = $1`;
+const TEXT_WAITS = `UPDATE text_correction SET state = 'waiting', decided_at = NULL, decided_by = NULL,
+  reason = NULL WHERE member_id = $1`;
+/** The planted version of the text holds their correction. */
+const TEXT_IS_THEIRS = `UPDATE text_correction SET state = 'accepted', reason = NULL, became = 2
+  WHERE member_id = $1`;
+const PUBLIC_ID =
+  'the id is random, and everybody can see the item from the moment it is published';
+
 /** One or more for each address of the API: what is asked, and who may get something for it. */
 export const FIXTURES: readonly Fixture[] = [
   // What members see of themselves.
@@ -349,7 +366,7 @@ export const FIXTURES: readonly Fixture[] = [
     {
       nobody:
         'it leads to the storage, which is not there, and says nothing else about the picture',
-      knownBy: 'the id is random, and everybody can see the item from the moment it is published',
+      knownBy: PUBLIC_ID,
     },
     (about) => ({ params: { id: row(about, 'archive_item'), number: '1', name: 'small' } }),
   ),
@@ -357,9 +374,23 @@ export const FIXTURES: readonly Fixture[] = [
     readPage,
     {
       nobody: 'it only answers for an item that everybody can see',
-      knownBy: 'the id is random, and everybody can see the item from the moment it is published',
+      knownBy: PUBLIC_ID,
     },
     (about) => ({ params: { id: row(about, 'archive_item'), number: '1' } }),
+  ),
+  target(
+    openText,
+    { nobody: 'what everybody can read', given: [PUBLISHED], knownBy: PUBLIC_ID },
+    (about) => ({ params: { id: row(about, 'archive_item'), number: '1' } }),
+  ),
+  // There never was such a version. Otherwise the text would be another one for whoever asks next.
+  target(
+    correctText,
+    { nobody: 'says only whether it waits', given: [PUBLISHED], knownBy: PUBLIC_ID },
+    (about) => ({
+      params: { id: row(about, 'archive_item'), number: '1' },
+      body: { version: 99, text: REASON, isWhole: false },
+    }),
   ),
   target(removeFile, { does: 'owner', given: [UNFINISHED] }, (about) => ({
     params: { id: row(about, 'archive_file') },
@@ -420,6 +451,33 @@ export const FIXTURES: readonly Fixture[] = [
     params: { id: row(about, 'correction') },
     body: { decision: 'decline', reason: REASON },
   })),
+  target(
+    listTextCorrections,
+    { shows: 'decide_correction', given: [PUBLISHED, TEXT_WAITS] },
+    () => ({ query: {} }),
+  ),
+  target(
+    decideTextCorrection,
+    { does: 'decide_correction', given: [PUBLISHED, TEXT_WAITS] },
+    (about) => ({
+      params: { id: row(about, 'text_correction') },
+      body: { decision: 'decline', reason: REASON },
+    }),
+  ),
+  target(
+    listTextVersions,
+    { shows: 'see_member', given: [PUBLISHED, TEXT_IS_THEIRS], knownBy: PUBLIC_ID },
+    (about) => ({ params: { id: row(about, 'archive_item'), number: '1' }, query: {} }),
+  ),
+  // The text has changed since they saw it, as above.
+  target(
+    restoreText,
+    { nobody: 'changes the text of an item', given: [PUBLISHED], knownBy: PUBLIC_ID },
+    (about) => ({
+      params: { id: row(about, 'archive_item'), number: '1' },
+      body: { number: 1, version: 99 },
+    }),
+  ),
   target(listMissingPlaces, { shows: 'add_place', given: [MISSED] }, () => ({ query: {} })),
   target(decideMissingPlace, { does: 'add_place', given: [MISSED] }, (about) => ({
     params: { id: row(about, 'missing_place') },

@@ -270,6 +270,7 @@ model Member {
   roles          RoleGrant[]
   suspensions    Suspension[]
   corrections    Correction[]
+  textFixes      TextCorrection[]
   applications   StewardApplication[]
   missingPlaces  MissingPlace[]
   items          ArchiveItem[]
@@ -1233,10 +1234,60 @@ model ArchiveText {
   /// Whether there is a personal number on the page that we have left out of the text.
   hidesNumber Boolean @map("hides_number")
 
-  file ArchiveFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  file        ArchiveFile      @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  versions    TextVersion[]
+  corrections TextCorrection[]
 
   @@id([fileId, page])
   @@map("archive_text")
+}
+
+/// What people have put right in the text of a page. Version 1 is what the program has read: ArchiveText.
+model TextVersion {
+  fileId    String   @map("file_id") @db.Uuid
+  page      Int      @db.SmallInt
+  number    Int
+  body      String
+  /// Whether somebody has compared the whole page with its picture.
+  isChecked Boolean  @map("is_checked")
+  /// The version that came back with this one.
+  restored  Int?
+  madeAt    DateTime @map("made_at") @db.Timestamptz(3)
+
+  text ArchiveText @relation(fields: [fileId, page], references: [fileId, page], onDelete: Cascade)
+
+  @@id([fileId, page, number])
+  @@map("text_version")
+}
+
+/// What a member suggests for the text of a page.
+model TextCorrection {
+  id        String          @id @db.Uuid
+  memberId  String          @map("member_id") @db.Uuid
+  fileId    String          @map("file_id") @db.Uuid
+  page      Int             @db.SmallInt
+  /// The version in which these lines were changed.
+  version   Int
+  /// A list of TextChange in packages/domain.
+  changes   Json
+  /// Whether the member has compared the whole page with its picture.
+  isWhole   Boolean         @map("is_whole")
+  sentAt    DateTime        @map("sent_at") @db.Timestamptz(3)
+  state     CorrectionState @default(waiting)
+  decidedAt DateTime?       @map("decided_at") @db.Timestamptz(3)
+  /// This id stays when somebody leaves us.
+  decidedBy String?         @map("decided_by") @db.Uuid
+  /// Why it was declined, as the member reads it.
+  reason    String?
+  /// The version that holds it.
+  became    Int?
+
+  member Member      @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  text   ArchiveText @relation(fields: [fileId, page], references: [fileId, page], onDelete: Cascade)
+
+  @@index([memberId, sentAt])
+  @@index([fileId, page])
+  @@map("text_correction")
 }
 
 /// Somebody who can be seen on an item, is named in it, speaks in it or made it.

@@ -36,6 +36,12 @@ export const listActs = (
       tx,
       shown.flatMap(({ settlement }) => settlement ?? []),
     );
+    const items = await itemsOf(
+      tx,
+      shown.flatMap(({ subjectType, subjectId }) =>
+        subjectType === 'item' && subjectId !== null ? [subjectId] : [],
+      ),
+    );
     return {
       acts: shown.map(
         ({
@@ -43,6 +49,7 @@ export const listActs = (
           createdAt,
           action,
           memberId,
+          subjectType,
           subjectId,
           requestId,
           settlement,
@@ -53,15 +60,26 @@ export const listActs = (
           at: createdAt.toISOString(),
           action,
           by: memberId === null ? null : { id: memberId, name: names.get(memberId) ?? null },
-          to: subjectId,
+          to: subjectType === 'item' ? null : subjectId,
           request: requestId === null ? null : { id: requestId, number: requestNumber(requestId) },
           settlement: places.find((place) => place.id === settlement) ?? null,
+          item:
+            subjectType === 'item' && subjectId !== null
+              ? { id: subjectId, title: items.find(({ id }) => id === subjectId)?.title ?? null }
+              : null,
           purpose,
           reason,
         }),
       ),
       next: found.length > shown.length ? (shown.at(-1)?.id ?? null) : null,
     };
+  });
+
+const itemsOf = (tx: SystemTransaction, ids: string[]) =>
+  tx.archiveItem.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, title: true },
+    take: ACTS_AT_ONCE,
   });
 
 const placesOf = (tx: SystemTransaction, ids: string[]) =>

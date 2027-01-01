@@ -127,6 +127,22 @@ export {
 } from './archive.ts';
 export { readPage, showPage, type PageText } from './published.ts';
 export {
+  correctText,
+  decideTextCorrection,
+  listTextCorrections,
+  listTextVersions,
+  openText,
+  restoreText,
+  type OpenedText,
+  type TextAnswer,
+  type TextCorrectionsWish,
+  type TextRestoration,
+  type TextVersions,
+  type TextVersionsWish,
+  type TextWish,
+  type WaitingTextCorrections,
+} from './texts.ts';
+export {
   decideMissingPlace,
   listMissingPlaces,
   listOwnMissingPlaces,

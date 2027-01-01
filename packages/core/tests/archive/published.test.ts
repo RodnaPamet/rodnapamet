@@ -188,14 +188,14 @@ describe('the picture of a page', () => {
 it('gives what a program has read on a page, or says that it still will', async () => {
   const { album, books, text, tools } = await world();
   const { item, files } = await books('book', 2, 1);
-  expect(await text(item, 1)).toEqual({ text: null, isAwaited: true });
+  expect(await text(item, 1)).toEqual({ text: null, isAwaited: true, isChecked: false });
 
   await readFileText(files[0] ?? '', { ...tools });
   expect(await text(item, 2)).toEqual({
-    ...{ text: 'a made-up copy: medium of page 2', isAwaited: false },
+    ...{ text: 'a made-up copy: medium of page 2', isAwaited: false, isChecked: false },
   });
-  expect(await text(item, 3)).toEqual({ text: null, isAwaited: true });
+  expect(await text(item, 3)).toEqual({ text: null, isAwaited: true, isChecked: false });
 
   const { item: photographs } = await album(1);
-  expect(await text(photographs, 1)).toEqual({ text: null, isAwaited: false });
+  expect(await text(photographs, 1)).toEqual({ text: null, isAwaited: false, isChecked: false });
 });

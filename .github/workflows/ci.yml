@@ -87,6 +87,13 @@ jobs:
       - run: node packages/db/scripts/set-up.ts
       - run: pnpm build
       - run: pnpm test:browser --shard=${{ matrix.quarter }}/4
+      # What the browser showed where a test failed. The pictures below clear it.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: failures-${{ matrix.quarter }}
+          path: apps/web/test-results/
+          retention-days: 7
       # docs/browser-tests.md says how these pictures become the approved ones.
       - if: failure()
         run: pnpm golden

@@ -325,6 +325,30 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       SELECT pg_temp.new_id(1 + (n - 1) / 200), 1 + (n - 1) % 200, 'What is on page ' || n, n % 1000 = 0
       FROM generate_series(1, $1::integer) AS n`,
   },
+  text_version: {
+    rows: 100_000,
+    why: 'People have put right each tenth page.',
+    sql: `INSERT INTO text_version (file_id, page, number, body, is_checked, made_at)
+      SELECT pg_temp.new_id(1 + (n - 1) / 20), 1 + (n - 1) % 20 * 10, 2, 'What is on page ' || n, n % 2 = 0,
+        now() - interval '2 years' * (1 - n / $1::float)
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  text_correction: {
+    rows: 100_000,
+    why: 'Those behind the versions. Members stay longer than most of them, and some were declined or still wait.',
+    sql: `INSERT INTO text_correction (id, member_id, file_id, page, version, changes, is_whole, sent_at, state,
+        decided_at, decided_by, reason, became)
+      SELECT pg_temp.new_id(n), pg_temp.member(n), pg_temp.new_id(1 + (n - 1) / 20), 1 + (n - 1) % 20 * 10, 1,
+        '[{"at": 0, "before": ["What ls on page"], "after": ["What is on page"]}]', n % 2 = 0, at,
+        kind::correction_state, CASE WHEN kind <> 'waiting' THEN at + interval '2 days' END,
+        CASE WHEN kind <> 'waiting' THEN gen_random_uuid() END,
+        CASE WHEN kind = 'declined' THEN 'The picture says something else.' END,
+        CASE WHEN kind = 'accepted' THEN 2 END
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT CASE WHEN n % 100 = 0 THEN 'waiting' WHEN n % 20 = 1 THEN 'declined'
+            ELSE 'accepted' END AS kind,
+          now() - interval '2 years' * (1 - n / $1::float) AS at) AS part`,
+  },
   person_mention: {
     rows: 2_000_000,
     why: 'Two people in each second item.',
