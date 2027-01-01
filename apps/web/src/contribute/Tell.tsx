@@ -12,6 +12,7 @@ import { spotOf } from './spot.ts';
 import { picturesOf } from './pictures.ts';
 import { Questions, type Agreements, type QuestionTexts } from './Questions.tsx';
 import type { Agreement } from './questions/Asking.tsx';
+import { Returned } from './returned/Returned.tsx';
 import { Remove, Sent, type SentTexts } from './Sent.tsx';
 import { useChecked } from './use-checked.ts';
 import { useWords } from './use-words.ts';
@@ -91,6 +92,9 @@ function Item({
   const pictures = picturesOf(own, paths.view, own.facts.title ?? texts.photo);
   return (
     <>
+      {own.state === 'draft' && (
+        <Returned {...{ decision: own.decision, home, missing, language }} />
+      )}
       {own.state === 'draft' ? (
         <Questions
           key={own.changedAt}

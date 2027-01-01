@@ -8,6 +8,7 @@ import { filled } from '../../forms/filled.ts';
 import { useBehindHash, useWorks } from '../../forms/hooks.ts';
 import type { Locale } from '../../i18n/routing.ts';
 import type { Agreement } from '../questions/Asking.tsx';
+import { Returned } from '../returned/Returned.tsx';
 import { Remove, Sent, type SentTexts } from '../Sent.tsx';
 import { useChecked } from '../use-checked.ts';
 import type { Agreements } from './Agreeing.tsx';
@@ -88,6 +89,9 @@ function Item({
   const nameOf = (number: number) => filled(texts.part, { number });
   return (
     <>
+      {own.state === 'draft' && (
+        <Returned {...{ decision: own.decision, home, missing, language }} />
+      )}
       {own.state === 'draft' ? (
         <RecordingQuestions
           key={own.changedAt}
