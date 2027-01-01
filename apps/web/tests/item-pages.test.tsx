@@ -83,12 +83,14 @@ it('shows a photograph with everything that is known about it', async () => {
   ]);
   expect(linkOf('Белица')).toBe('/selo/belitsa-12#archive');
   expect(pictures()).toEqual(['Разгледайте: Снимка 1 от 2', 'Разгледайте: Снимка 2 от 2']);
+  expect(screen.queryByRole('search')).toBeNull();
 });
 
 it('shows only the cover of a book, and says how many pages there are', async () => {
   await open(book);
   expect(pictures()).toEqual(['Разгледайте: Песни от нашия край']);
   expect(written()).toContain('Натиснете корицата, за да разлистите книгата. Има 120 страници.');
+  expect(screen.getByRole('search').textContent).toBe('Търсене в текстаТърсете');
   expect(facts()).toEqual([
     ['Кога', '1903 г.'],
     ['Къде', 'Белица, село в община Трявна, област Габрово'],

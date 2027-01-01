@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { readPage, showPage } from './published.ts';
+import { readPage, searchPages, showPage } from './published.ts';
 
 const id = '0b6e2c1e-7a65-4c0b-9a5e-3f0d7f4f2a11';
 
@@ -23,4 +23,18 @@ it('says whether somebody still has to read a page, and whether anybody has chec
   expect(answers({ isChecked: true })).toBe(true);
   expect(answers({ isChecked: undefined })).toBe(false);
   expect(answers({ text: 'a'.repeat(100_001) })).toBe(false);
+});
+
+it('looks for a line of words, from the beginning or behind a page', () => {
+  const asks = (query: object) => searchPages.query.safeParse(query);
+  expect(asks({ typed: '  бял кон ', after: '12' }).data).toEqual({ typed: 'бял кон', after: 12 });
+  expect(asks({ typed: 'кон' }).data).toEqual({ typed: 'кон' });
+  for (const wrong of [
+    {},
+    { typed: ' ' },
+    { typed: 'а'.repeat(101) },
+    { typed: 'а', after: '0' },
+  ]) {
+    expect(asks(wrong).success, JSON.stringify(wrong)).toBe(false);
+  }
 });

@@ -4,12 +4,13 @@ import type { Extent } from '@rodnapamet/domain';
 import { Notice, Reader, type ReaderWords } from '@rodnapamet/ui';
 import type { ReactNode } from 'react';
 import { filled } from '../forms/filled.ts';
+import { FIND } from './find.ts';
 import { PageText, type PageTextTexts } from './PageText.tsx';
 import { type ShareTexts, useShare } from './use-share.ts';
 
 export type ReadingTexts = PageTextTexts &
   ReaderWords &
-  Readonly<Record<'number' | 'of' | 'two' | 'text', string>>;
+  Readonly<Record<'number' | 'of' | 'two' | 'text' | 'find', string>>;
 
 /** The pictures of an item on the whole screen, or a book with the text of its pages. */
 export function Reading({
@@ -81,6 +82,8 @@ export function Reading({
       >
         {shareWords.action}
       </button>
+      {/* It lies on the page, so this closes the reader as well. */}
+      {isBook && count > 1 && <a href={`#${FIND}`}>{words.find}</a>}
       {/* The one of the page would lie under the reader. */}
       <Notice>{said}</Notice>
     </Reader>

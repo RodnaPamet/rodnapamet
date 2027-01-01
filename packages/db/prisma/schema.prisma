@@ -1233,6 +1233,8 @@ model ArchiveText {
   body        String
   /// Whether there is a personal number on the page that we have left out of the text.
   hidesNumber Boolean @map("hides_number")
+  /// By which the page is found: wordsToFind() in packages/domain.
+  words       String  @default("")
 
   file        ArchiveFile      @relation(fields: [fileId], references: [id], onDelete: Cascade)
   versions    TextVersion[]
@@ -1253,6 +1255,8 @@ model TextVersion {
   /// The version that came back with this one.
   restored  Int?
   madeAt    DateTime @map("made_at") @db.Timestamptz(3)
+  /// As in ArchiveText.
+  words     String   @default("")
 
   text ArchiveText @relation(fields: [fileId, page], references: [fileId, page], onDelete: Cascade)
 

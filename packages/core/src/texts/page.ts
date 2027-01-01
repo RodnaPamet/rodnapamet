@@ -6,6 +6,7 @@ import {
   may,
   MOST_READ,
   textWith,
+  wordsToFind,
   type Extent,
   type Standing,
   type TextChange,
@@ -126,7 +127,8 @@ export async function rewriteText(
   const { now, ...text } = next;
   if (text.body === current.body && text.isChecked === current.isChecked) return current.number;
   const number = current.number + 1;
-  await tx.textVersion.createMany({ data: { fileId, page, number, ...text, madeAt: now } });
+  const words = wordsToFind(text.body);
+  await tx.textVersion.createMany({ data: { fileId, page, number, ...text, words, madeAt: now } });
   return number;
 }
 

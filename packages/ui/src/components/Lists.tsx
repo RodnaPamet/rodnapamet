@@ -1,23 +1,27 @@
+import type { ReactNode } from 'react';
 import css from './Lists.module.css';
 
 export interface Row {
   readonly href: string;
   readonly name: string;
-  /** Tells it apart from others with this name. */
+  /** Tells it apart from others with this name, or says what one finds there. */
   readonly about?: string;
   /** Stands at the end of the line, such as a number of recordings. */
   readonly end?: string;
+  /** Stands on a line of its own, such as the words around those that somebody looked for. */
+  readonly below?: ReactNode;
 }
 
 /** A long list in which one looks for a name: villages, families, people. */
 export function Rows({ label, rows }: { readonly label: string; readonly rows: readonly Row[] }) {
   return (
     <ul className={css['rows']} aria-label={label}>
-      {rows.map(({ href, name, about, end }) => (
+      {rows.map(({ href, name, about, end, below }) => (
         <li key={href}>
           <a href={href}>{name}</a>
           {about !== undefined && <span>{about}</span>}
           {end !== undefined && <span className={css['end']}>{end}</span>}
+          {below !== undefined && <div style={{ flexBasis: '100%' }}>{below}</div>}
         </li>
       ))}
     </ul>

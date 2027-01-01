@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   itemToShow,
   mentionsToJudge,
+  pagesWithWords,
   picturesToShow,
   countPages,
   pictureWithPage,
@@ -186,5 +187,56 @@ describe('the pages of an item', () => {
     expect(await text(2)).toEqual({ body: '', isChecked: true });
     await database.admin.query(`UPDATE archive_item SET state = 'hidden'`);
     expect(await text(2)).toBeUndefined();
+  });
+
+  it('are found by the words of the text as it is now, through all its files', async () => {
+    const { database, plantItem, plantFile, read } = await world();
+    const item = await plantItem();
+    await plantFile(item);
+    const book = await plantFile(item, { position: 2, pages: 3 });
+    const letter = await plantFile(item, { position: 3 });
+    const other = await plantFile(await plantItem());
+    const waiting = await plantFile(item, { position: 4, state: 'refused' });
+    const write = (file: string, page: number, body: string, words: string) =>
+      database.admin.query(
+        `INSERT INTO archive_text (file_id, page, body, hides_number, words) VALUES ($1, $2, $3, false, $4)`,
+        [file, page, body, words],
+      );
+    await write(book, 1, 'Бѣлъ конь', ' бял бел кон ');
+    await write(book, 2, 'Вранъ конь', ' вран кон ');
+    await write(book, 3, '', '');
+    await write(letter, 1, 'Конь!', ' кон ');
+    await write(other, 1, 'Конь', ' кон ');
+    await write(waiting, 1, 'Конь', ' кон ');
+    const find = (words: readonly (readonly string[])[], after = 0, most = 10) =>
+      read((tx) => pagesWithWords(tx, { item, words, after, most }));
+
+    const [white, black, last] = [
+      { number: 2, body: 'Бѣлъ конь' },
+      { number: 3, body: 'Вранъ конь' },
+      { number: 5, body: 'Конь!' },
+    ];
+    expect(await find([[' кон']])).toEqual({ count: 3, pages: [white, black, last] });
+    expect(await find([[' кон']], 0, 2)).toEqual({ count: 3, pages: [white, black] });
+    expect(await find([[' кон']], 3)).toEqual({ count: 3, pages: [last] });
+    expect(await find([[' кон']], 5)).toEqual({ count: 3, pages: [] });
+    // In one of its ways each, and all of them.
+    expect(await find([[' бял', ' бял '], [' кон ']])).toEqual({ count: 1, pages: [white] });
+    expect(await find([[' бял', ' вран']])).toEqual({ count: 2, pages: [white, black] });
+    expect(await find([[' бял'], [' вран']])).toEqual({ count: 0, pages: [] });
+    expect(await find([['%']])).toEqual({ count: 0, pages: [] });
+
+    // What a correction took away is not found any more.
+    await database.admin.query(
+      `INSERT INTO text_version (file_id, page, number, body, is_checked, made_at, words)
+       VALUES ($1, 2, 2, 'Вранъ', true, now(), ' вран '), ($1, 3, 2, 'Конь', true, now(), ' кон '),
+         ($1, 3, 3, 'Конникъ', true, now(), ' конник ')`,
+      [book],
+    );
+    expect(await find([[' кон ']])).toEqual({ count: 2, pages: [white, last] });
+    expect((await find([[' кон']])).pages.map(({ number }) => number)).toEqual([2, 4, 5]);
+
+    await database.admin.query(`UPDATE archive_item SET state = 'hidden'`);
+    expect(await find([[' кон']])).toEqual({ count: 0, pages: [] });
   });
 });

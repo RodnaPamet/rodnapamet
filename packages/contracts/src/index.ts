@@ -101,6 +101,7 @@ export {
   RECOVERIES_AT_ONCE,
   REQUEST_LIMITS,
   VERSIONS_AT_ONCE,
+  PAGES_FOUND_AT_ONCE,
   visitOf,
 } from './fields.ts';
 export {
@@ -125,7 +126,7 @@ export {
   type FileOnItsWay,
   type PartAddresses,
 } from './archive.ts';
-export { readPage, showPage, type PageText } from './published.ts';
+export { readPage, searchPages, showPage, type PagesFound, type PageText } from './published.ts';
 export {
   correctText,
   decideTextCorrection,

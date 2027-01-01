@@ -5,6 +5,7 @@ import {
   checkFile,
   finishFile,
   openPublicItem,
+  pagesWith,
   readFileText,
   removeFile,
   sendItem,
@@ -76,7 +77,9 @@ async function world() {
   const way = async (item: string, number: number, name: PictureName = 'small') =>
     (await wayToPage({ item, number, name }, tools)).address;
   const text = (item: string, number: number) => textOnPage({ item, number }, tools.database);
-  return { ...all, tools, album, books, open, isPublic, way, text };
+  const find = (item: string, typed: string, after = 0) =>
+    pagesWith({ item, typed, after }, tools.database);
+  return { ...all, tools, album, books, open, isPublic, way, text, find };
 }
 
 describe('the page of an item', () => {
@@ -198,4 +201,40 @@ it('gives what a program has read on a page, or says that it still will', async 
 
   const { item: photographs } = await album(1);
   expect(await text(photographs, 1)).toEqual({ text: null, isAwaited: false, isChecked: false });
+});
+
+describe('the words in a book', () => {
+  it('lead to its pages, ten at a time', async () => {
+    const { books, find, files, tools } = await world();
+    const { item, files: read } = await books('book', 12, 2);
+    expect(await find(item, 'made')).toEqual({ count: 0, pages: [], next: null, isAwaited: true });
+
+    await readFileText(read[0] ?? '', { ...tools, files });
+    const first = await find(item, 'PAGE made-up');
+    expect(first).toMatchObject({ count: 12, next: 10, isAwaited: true });
+    expect(first.pages.map(({ number }) => number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+
+    await readFileText(read[1] ?? '', { ...tools, files });
+    expect(await find(item, 'page', 12)).toMatchObject({ count: 14, next: null, isAwaited: false });
+    const [found, ...others] = (await find(item, 'page 12')).pages;
+    expect([found?.number, others]).toEqual([12, []]);
+    expect(found?.extract).toEqual([
+      { text: 'a made-up copy: medium of ', isFound: false },
+      { text: 'page', isFound: true },
+      { text: ' ', isFound: false },
+      { text: '12', isFound: true },
+    ]);
+  });
+
+  it('are not looked for if nobody may see it, or if there is no word', async () => {
+    const { books, find, move, tools } = await world();
+    const { item, files } = await books('book', 2);
+    await readFileText(files[0] ?? '', tools);
+    for (const typed of ['?', 'of horses']) {
+      expect(await find(item, typed), typed).toMatchObject({ count: 0, pages: [], next: null });
+    }
+    await expect(find(randomUUID(), 'page')).rejects.toMatchObject({ code: 'not_found' });
+    await move(item, 'team', 'hidden');
+    await expect(find(item, 'page')).rejects.toMatchObject({ code: 'not_found' });
+  });
 });

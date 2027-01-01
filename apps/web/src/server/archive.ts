@@ -48,6 +48,7 @@ export const wayToPage = (page: Parameters<typeof archive.wayToPage>[0]) =>
   archive.wayToPage(page, { ...papers(), links: links() });
 
 export const textOnPage = (page: archive.PageOfItem) => archive.textOnPage(page, openedDatabase());
+export const pagesWith = (asked: archive.PagesAsked) => archive.pagesWith(asked, openedDatabase());
 
 export const openPublicItem = (id: string) => archive.openPublicItem(id, papers());
 
