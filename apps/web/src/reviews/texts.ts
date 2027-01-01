@@ -1,10 +1,11 @@
 import type { RETURNED } from '../contribute/returned/words.ts';
 import type { Messages } from '../i18n/messages.ts';
+import type { RecordWords } from '../team/texts.ts';
 
 type Desk = Messages['reviewDesk'];
 
 /** Every text of the page where our team looks at what was brought, with the words of the forms that it was told in. */
-export interface ReviewTexts extends Desk {
+export interface ReviewTexts extends Desk, Pick<RecordWords, 'grounds' | 'causes'> {
   readonly kinds: Messages['item']['kinds'];
   readonly calendar: Messages['item']['calendar'];
   readonly dates: Messages['tell']['dates'];
@@ -19,5 +20,5 @@ export interface ReviewTexts extends Desk {
 
 /** Where everything of a review is asked for and sent to, and our page about a member. */
 export type ReviewPaths = Readonly<
-  Record<'list' | 'taking' | 'review' | 'view' | 'page' | 'decision' | 'team', string>
+  Record<'list' | 'taking' | 'review' | 'view' | 'page' | 'decision' | 'takedown' | 'team', string>
 >;

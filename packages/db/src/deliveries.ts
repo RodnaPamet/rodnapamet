@@ -84,8 +84,8 @@ const PROOF_DAYS = 1;
 const RECOVERY_RECORD_DAYS = 365;
 /** The same for a role that somebody had, and for a decision about somebody who applied for one. */
 const ROLE_RECORD_DAYS = 365;
-/** The same for how long an account was suspended, so that a second time is not taken for the first. */
-const SUSPENSION_RECORD_DAYS = 365;
+/** The same for why an account was suspended or an item taken down, so that a second time is not taken for the first. */
+const REASONS_RECORD_DAYS = 365;
 
 export function openDeliveries(system: PrismaClient): Deliveries {
   /** Says when it may be taken again, by the clock of the database, which all workers share. */
@@ -199,10 +199,13 @@ export function openDeliveries(system: PrismaClient): Deliveries {
       const oldRole = { lt: before(ROLE_RECORD_DAYS) };
       await system.roleGrant.deleteMany({ where: { endedAt: oldRole } });
       await system.stewardApplication.deleteMany({ where: { decidedAt: oldRole } });
-      const longOver = { lt: before(SUSPENSION_RECORD_DAYS) };
+      const longOver = { lt: before(REASONS_RECORD_DAYS) };
       await system.suspension.deleteMany({
         where: { OR: [{ endedAt: longOver }, { until: longOver }] },
       });
+      // Contributors can remove what we have taken down, and then nobody decides about it any more.
+      const isGone = { endedAt: null, item: { state: 'removed', changedAt: longOver } } as const;
+      await system.itemTakedown.deleteMany({ where: { OR: [{ endedAt: longOver }, isGone] } });
       // The text message with the code has gone long ago, or it never will.
       await system.consentSlip.updateMany({
         where: { phone: { not: null }, ...oldProof },

@@ -13,7 +13,8 @@ const BELITSA = { id: '12', name: 'Белица', kind: 'village', municipality:
 
 export const WAITING: Waiting = {
   ...{ id: ID, kind: 'photo', title: 'Жътва край реката', sentAt: '2026-12-14T08:10:00.000Z' },
-  ...{ places: [BELITSA], reasons: ['new_contributor', 'living'], notBefore: null, taken: null },
+  ...{ places: [BELITSA], reasons: ['new_contributor', 'living'], notBefore: null },
+  ...{ hiddenAt: null, taken: null },
 };
 export const OTHER: Waiting = { ...WAITING, id: OTHER_ID, kind: 'audio', title: null, places: [] };
 
@@ -25,7 +26,8 @@ const file = (id: string) => ({
 /** A photograph of somebody who may be alive, just as it was sent. */
 export const PHOTO: OpenedReview = {
   ...{ until: '2026-12-23T07:00:00.000Z', sentAt: WAITING.sentAt, reasons: WAITING.reasons },
-  ...{ notBefore: null, checks: ['words', 'pictures', 'living', 'rights'] },
+  ...{ notBefore: null, hiddenAt: null, takedown: null },
+  checks: ['words', 'pictures', 'living', 'rights'],
   ...{ member: null, given: null, interview: null, numbers: [], decisions: [] },
   facts: {
     ...{ kind: 'photo', title: 'Жътва край реката', description: 'Първият ред.\n\nВторият ред.' },

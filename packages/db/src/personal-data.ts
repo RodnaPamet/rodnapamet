@@ -480,6 +480,23 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'What our team has decided about an item of a member, and why it went back. The copy leaves out who decided it.',
   },
+  item_takedown: {
+    personal: true,
+    member: 'member_id',
+    exported: {
+      columns: {
+        taken_down_at: 'moment',
+        ground: 'word',
+        cause: 'word',
+        explanation: 'text',
+        ended_at: 'moment',
+      },
+      withheldFromHeirs: 'It is between the member and our team.',
+    },
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'Why our team has taken down something of a member. The copy leaves out who did it. Gone a year after its end.',
+  },
   archive_item_settlement: {
     personal: true,
     member: 'member_id',

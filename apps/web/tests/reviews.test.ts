@@ -111,4 +111,35 @@ describe('reviewing', () => {
       reviewer.ask(api.decideReview, { params, body: { decision: 'publish', checked: ['words'] } }),
     ).rejects.toMatchObject({ code: 'bad_request', details: { fields: ['body.checked'] } });
   });
+
+  it('takes down what should not be there, and whoever has brought it reads why', async () => {
+    const { iva: reviewer, boyan: contributor, params } = members();
+    const why = { ground: 'rules', cause: 'team', explanation: 'В записа се чува чужд разговор.' };
+    const body = { item, ...why } as api.TakedownWish;
+    await expect(contributor.ask(api.takeDownItem, { body })).rejects.toMatchObject({
+      code: 'forbidden',
+    });
+    await reviewer.ask(api.takeDownItem, { body });
+
+    const { takedowns } = await contributor.ask(api.listTakedowns);
+    const takenDownAt = expect.stringMatching(/^\d{4}-.*Z$/u) as string;
+    expect(takedowns).toEqual([
+      {
+        ...{ item, kind: 'audio', title: 'Как се копае кладенец', removedAt: null },
+        ...{ sentAt: takenDownAt, takenDownAt, ...why },
+      },
+    ]);
+    expect((await reviewer.ask(api.listReviews, { query: {} })).items).toEqual([]);
+    const hidden = await reviewer.ask(api.listReviews, { query: { which: 'hidden' } });
+    expect(hidden.items).toMatchObject([{ id: item, hiddenAt: takenDownAt }]);
+
+    await reviewer.ask(api.takeReview, { params });
+    expect(await reviewer.ask(api.openReview, { params })).toMatchObject({
+      hiddenAt: takenDownAt,
+      takedown: { takenDownAt: takedowns[0]?.takenDownAt, isYours: true, ...why },
+    });
+    await expect(
+      reviewer.ask(api.decideReview, { params, body: { decision: 'remove' } }),
+    ).rejects.toMatchObject({ code: 'forbidden' });
+  });
 });

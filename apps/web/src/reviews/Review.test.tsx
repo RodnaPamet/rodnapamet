@@ -1,8 +1,18 @@
 // @vitest-environment jsdom
+import { takeDownItem } from '@rodnapamet/contracts';
 import { accessibilityProblems, teachDialogs } from '@rodnapamet/ui/testing';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addresses, alert, answer, dialog, fill, press, startAfresh } from '../../tests/answers.ts';
+import {
+  addresses,
+  alert,
+  answer,
+  dialog,
+  fill,
+  press,
+  startAfresh,
+  unfold,
+} from '../../tests/answers.ts';
 import { playsAt } from '../../tests/recordings.tsx';
 import { BOOK, FILE, ID, LIST, MEMBER, PHOTO, SECOND_FILE, TALK } from '../../tests/reviewed.ts';
 import { openReview } from '../../tests/reviewing.tsx';
@@ -280,6 +290,81 @@ describe('what becomes of it', () => {
     });
     expect(JSON.parse(String(sent()))).toEqual({
       ...{ decision: 'send_back', reasons: ['personal_number'], words: null },
+    });
+  });
+});
+
+const HIDDEN = '2026-12-20T10:00:00.000Z';
+const TAKEN_DOWN = {
+  ...{ takenDownAt: HIDDEN, ground: 'law' as const, cause: 'report' as const, isYours: false },
+  explanation: 'Вижда се детето на съседите.\n\nТе не са съгласни.',
+};
+const AGREED = 'Прочетени са причините, разгледано е всичко и причините са верни.';
+
+describe('something that nobody can see any more', () => {
+  const taken = { ...PHOTO, hiddenAt: HIDDEN, takedown: TAKEN_DOWN };
+
+  it('shows the reasons, and goes for good once a second person agrees', async () => {
+    await openReview(taken);
+    expect(screen.getByText(/^Не се вижда от 20 декември 2026/u)).toBeTruthy();
+    expect(screen.getByText('Свалено е от друг от екипа.')).toBeTruthy();
+    expect(screen.getByText('Основание: нарушение на закона')).toBeTruthy();
+    expect(screen.getByText('Как разбрахме: от сигнал')).toBeTruthy();
+    expect(screen.getByText('Вижда се детето на съседите.')).toBeTruthy();
+    expect(screen.getByText('Те не са съгласни.')).toBeTruthy();
+    expect(await accessibilityProblems(document.body)).toEqual([]);
+
+    press('Махни го завинаги');
+    expect(await alert()).toMatch(/^Отбележи го, ако е така\./u);
+    tick(AGREED);
+    answer(200);
+    answer(200, NOTHING_WAITS);
+    press('Махни го завинаги');
+    expect(await screen.findByText('Махнато е завинаги.')).toBeTruthy();
+    expect(JSON.parse(String(sent()))).toEqual({ decision: 'remove' });
+  });
+
+  it('can still go back or come out again', async () => {
+    await openReview(taken);
+    expect(screen.getByRole('button', { name: 'Публикувай' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Върни го' })).toBeTruthy();
+  });
+
+  it('says so when it cannot go now', async () => {
+    await openReview(taken);
+    tick(AGREED);
+    answer(409);
+    press('Махни го завинаги');
+    expect(await alert()).toMatch(/^Не може да се махне сега\./u);
+  });
+
+  it('is not removed by whoever has taken it down', async () => {
+    await openReview({ ...taken, takedown: { ...TAKEN_DOWN, isYours: true } });
+    expect(screen.getByText('Свалено е от теб.')).toBeTruthy();
+    expect(screen.getByText(/друг от екипа решава дали да се махне/u)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Махни го завинаги' })).toBeNull();
+  });
+
+  it('may have gone because somebody does not agree any more', async () => {
+    await openReview({ ...PHOTO, hiddenAt: HIDDEN });
+    expect(screen.getByText(/^Никой от нас не го е свалил\./u)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Махни го завинаги' })).toBeNull();
+  });
+
+  it('gets its reasons here, and then somebody else decides', async () => {
+    await openReview(PHOTO);
+    expect(screen.queryByText('Защо не се вижда')).toBeNull();
+    expect(screen.getByText(/^Първо някой трябва да напише причините/u)).toBeTruthy();
+    unfold('Напиши причините');
+    expect(screen.queryByLabelText('Адрес на страницата')).toBeNull();
+    fill('Какво не е наред', 'Вижда се детето на съседите.');
+    answer(200);
+    answer(200, NOTHING_WAITS);
+    press('Изпрати причините');
+    expect(await screen.findByText(/^Причините са изпратени\./u)).toBeTruthy();
+    const wish = calls().find(([to]) => to === takeDownItem.path)?.[1]?.body;
+    expect(JSON.parse(wish as string)).toEqual({
+      ...{ item: ID, ground: 'law', cause: 'report', explanation: 'Вижда се детето на съседите.' },
     });
   });
 });

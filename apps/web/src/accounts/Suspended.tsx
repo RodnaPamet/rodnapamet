@@ -1,6 +1,7 @@
 import type { Suspension } from '@rodnapamet/contracts';
 import { Alert } from '@rodnapamet/ui';
 import type { Locale } from '../i18n/routing.ts';
+import { Lines } from '../texts/Lines.tsx';
 import { withDay } from './day.ts';
 
 export type SuspensionText =
@@ -20,9 +21,7 @@ export function Suspended({
   return (
     <>
       <Alert tone="error">{`${end} ${texts[ground]} ${texts[cause]}`}</Alert>
-      {explanation.split(/\s*\n\s*/u).map((part, at) => (
-        <p key={at}>{part}</p>
-      ))}
+      <Lines of={explanation} />
       <p>{withDay(texts.objection, since, language)}</p>
     </>
   );

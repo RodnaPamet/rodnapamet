@@ -72,6 +72,17 @@ export const listOwnItems = async (member: Member, after?: string) => {
   return { items: lines, next };
 };
 
+export const listTakedowns = async (member: Member) => {
+  const found = await archive.listTakedowns(member, { database: openedDatabase() });
+  const takedowns = found.map((takedown) => ({
+    ...takedown,
+    sentAt: takedown.sentAt.toISOString(),
+    takenDownAt: takedown.takenDownAt.toISOString(),
+    removedAt: takedown.removedAt?.toISOString() ?? null,
+  }));
+  return { takedowns };
+};
+
 export const openOwnItem = async (member: Member, id: string) => {
   const item = await archive.openOwnItem(member, id, papers());
   return {

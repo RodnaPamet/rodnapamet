@@ -25,6 +25,9 @@ const change = (before: string, now: string) =>
 
 const TEXT = { type: 'string' };
 const NUMBER = { type: 'number' };
+/** One of several things to do, which a constant tells apart. */
+const does = (act: string, more: Schema = {}) =>
+  object({ act: { const: act }, ...more }, 'act', ...Object.keys(more));
 
 describe('R20 changes to the API', () => {
   it('waits until there is an API, and has nothing to say about the first one', () => {
@@ -62,6 +65,7 @@ describe('R20 changes to the API', () => {
       ['one more choice', { enum: ['a'] }, { enum: ['a', 'b'] }, []],
       ['any text instead of a choice', { type: 'string', enum: ['a'] }, TEXT, []],
       ['one more kind', TEXT, { anyOf: [TEXT, NUMBER] }, []],
+      ['one more thing to do', { oneOf: [does('a')] }, { oneOf: [does('a'), does('b')] }, []],
       ['whole numbers, then all', { type: 'integer' }, NUMBER, []],
       ['a wider limit', { ...TEXT, maxLength: 5 }, { ...TEXT, maxLength: 9 }, []],
       ['another description', { ...TEXT, title: 'a' }, { ...TEXT, title: 'b' }, []],
@@ -88,6 +92,24 @@ describe('R20 changes to the API', () => {
         TEXT,
         { ...TEXT, enum: ['a'] },
         ['question.body: "any other value" does not fit'],
+      ],
+      [
+        'one thing less to do',
+        { oneOf: [does('a'), does('b')] },
+        { oneOf: [does('a')] },
+        ['question.body: a choice is gone or new'],
+      ],
+      [
+        'more that is wanted for one thing to do',
+        { oneOf: [does('a'), does('b')] },
+        { oneOf: [does('a'), does('b', { why: TEXT })] },
+        ['question.body: a choice is gone or new'],
+      ],
+      [
+        'choices that may overlap, so that what fitted one could fit two',
+        { oneOf: [does('a')] },
+        { oneOf: [does('a'), object({ b: TEXT })] },
+        ['question.body: oneOf has changed', 'question.body.act: is no longer read'],
       ],
       ['another kind', TEXT, NUMBER, ['question.body: string does not fit']],
       ['a kind less', { type: ['string', 'null'] }, TEXT, ['question.body: null does not fit']],
@@ -140,6 +162,13 @@ describe('R20 changes to the API', () => {
         'a third kind',
         { anyOf: [TEXT, NUMBER] },
         { anyOf: [TEXT, { type: 'null' }] },
+        ['answer 200: a choice is gone or new'],
+      ],
+      ['one thing less', { oneOf: [does('a'), does('b')] }, { oneOf: [does('b')] }, []],
+      [
+        'one more thing',
+        { oneOf: [does('a')] },
+        { oneOf: [does('a'), does('b')] },
         ['answer 200: a choice is gone or new'],
       ],
       [

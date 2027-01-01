@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReviewQueue } from '@rodnapamet/contracts';
-import { Notice } from '@rodnapamet/ui';
+import { Fold, Notice, TextButton } from '@rodnapamet/ui';
 import { useRef, useState, type ComponentProps } from 'react';
 import { flushSync } from 'react-dom';
 import { withDay, withMoment } from '../accounts/day.ts';
@@ -11,9 +11,12 @@ import type { Locale } from '../i18n/locales.ts';
 import { OnlyTeam } from '../team/OnlyTeam.tsx';
 import { Open } from '../team/Open.tsx';
 import { Rest, usePages } from '../team/Pages.tsx';
-import { ReviewLater } from './later.tsx';
+import { ReviewLater, TakeDownLater } from './later.tsx';
 import { sayPlace } from './say.ts';
 import type { ReviewPaths, ReviewTexts } from './texts.ts';
+
+/** What has never been published, or what nobody can see any more. */
+type Which = 'new' | 'hidden';
 
 interface About {
   readonly home: string;
@@ -34,22 +37,60 @@ export function Reviews({ profile, ...about }: About & { readonly profile: strin
 }
 
 function Desk(about: About & { readonly onStale: () => void }) {
+  const [which, setWhich] = useState<Which>('new');
   const [opened, setOpened] = useState<string>();
+  const [takingDown, setTakingDown] = useState(false);
+  /** A new list whenever something has happened, because it may hold something else now. */
+  const [visit, setVisit] = useState(0);
   const [said, setSaid] = useState<string>();
   const place = useRef<HTMLDivElement>(null);
 
   const show = (id: string | undefined, words?: string) => {
     flushSync(() => {
       setOpened(id);
+      setVisit((last) => last + 1);
     });
     // The button that asked for this goes away, and the focus would go with it.
     place.current?.focus();
     setSaid(words);
   };
+  const { waiting } = about.texts;
+  const other = which === 'new' ? 'hidden' : 'new';
   return (
     <div ref={place} tabIndex={-1}>
       {opened === undefined ? (
-        <List onOpened={show} {...about} />
+        <>
+          <h2>{waiting[which].title}</h2>
+          <p>
+            <TextButton
+              onClick={() => {
+                setWhich(other);
+              }}
+            >
+              {waiting[other].show}
+            </TextButton>
+          </p>
+          <List key={`${which} ${String(visit)}`} which={which} onOpened={show} {...about} />
+          <Fold
+            key={visit}
+            title={waiting.elsewhere}
+            onOpen={() => {
+              setTakingDown(true);
+            }}
+          >
+            {takingDown && (
+              <TakeDownLater
+                path={about.paths.takedown}
+                language={about.language}
+                texts={about.texts}
+                onDone={(words) => {
+                  show(undefined, words);
+                }}
+                onStale={about.onStale}
+              />
+            )}
+          </Fold>
+        </>
       ) : (
         <ReviewLater
           id={opened}
@@ -66,27 +107,42 @@ function Desk(about: About & { readonly onStale: () => void }) {
 }
 
 function List({
+  which,
   paths,
   language,
   texts,
   missing,
   onStale,
   onOpened,
-}: About & { readonly onStale: () => void; readonly onOpened: (id: string) => void }) {
-  const pages = usePages<ReviewQueue>(`${paths.list}?`, onStale);
+}: About & {
+  readonly which: Which;
+  readonly onStale: () => void;
+  readonly onOpened: (id: string) => void;
+}) {
+  const pages = usePages<ReviewQueue>(
+    `${paths.list}?${which === 'hidden' ? 'which=hidden' : ''}`,
+    onStale,
+  );
   const items = pages.parts.flatMap((part) => part.items);
   return (
     <>
-      {pages.state === 'resting' && items.length === 0 && <p>{texts.none}</p>}
+      {which === 'hidden' && <p>{texts.waiting.about}</p>}
+      {pages.state === 'resting' && items.length === 0 && (
+        <p>{which === 'hidden' ? texts.waiting.none : texts.none}</p>
+      )}
       <ul className={css['devices']}>
-        {items.map(({ id, kind, title, sentAt, places, reasons, notBefore, taken }) => {
+        {items.map(({ id, kind, title, sentAt, hiddenAt, places, reasons, notBefore, taken }) => {
           const name = title ?? texts.untitled;
           return (
             <li key={id}>
               <div>
                 <b>{name}</b>
                 <span>{[texts.kinds[kind], ...places.map(sayPlace)].join(', ')}</span>
-                <span>{withDay(texts.since, sentAt, language)}</span>
+                <span>
+                  {hiddenAt === null
+                    ? withDay(texts.since, sentAt, language)
+                    : withDay(texts.waiting.since, hiddenAt, language)}
+                </span>
                 {reasons.map((reason) => (
                   <span key={reason}>{texts.reasons[reason]}</span>
                 ))}

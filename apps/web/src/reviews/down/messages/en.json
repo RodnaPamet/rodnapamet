@@ -1,0 +1,47 @@
+{
+  "hidden": {
+    "title": "Why it is not seen",
+    "yours": "You have taken it down.",
+    "others": "Somebody else of the team has taken it down.",
+    "nobody": "None of us has taken it down. Mostly somebody has taken back their consent. Then it cannot be published until there is a new one."
+  },
+  "takeDown": {
+    "title": "Take it down",
+    "about": "It leaves the site at once. The person who brought it gets the reasons. Then somebody else of the team decides what becomes of it.",
+    "address": "Address of the page",
+    "addressHint": "Open its page on the site and copy the whole address here.",
+    "ground": "Ground",
+    "cause": "How we found out",
+    "explanation": "What is wrong",
+    "explanationHint": "At least {count} characters. The person reads exactly this. Name the law or the rule that was broken, but not who wrote to us.",
+    "submit": "Take it down",
+    "sending": "Taking it down…",
+    "failed": "That did not work. If you have brought it, or if it is from a place that you look after, leave it to somebody else of the team. Otherwise try again.",
+    "taken": "This is not in the archive. Perhaps the person has taken it back.",
+    "wrong": {
+      "address": "There is no address of something from the archive here. Copy the whole address of its page.",
+      "explanation": "Check the explanation. No ЕГН, please."
+    },
+    "done": "It is taken down. We have written to the person why. Now somebody else of the team decides what becomes of it.",
+    "reasons": {
+      "title": "Write the reasons",
+      "about": "They go to the person who brought it. If there are reasons already, the new ones take their place, and somebody else of the team decides by them.",
+      "submit": "Send the reasons",
+      "sending": "Sending…",
+      "done": "The reasons are sent. Now somebody else of the team decides what becomes of it."
+    }
+  },
+  "remove": {
+    "title": "Remove it for good",
+    "about": "Its files go, and everything that was told about them. We cannot bring them back. The person who brought it gets the reasons that stand above.",
+    "first": "First somebody has to write the reasons, so that the person can read them. Then somebody else of the team can remove it.",
+    "own": "You have taken it down, so somebody else of the team decides whether it is removed for good.",
+    "question": "Before you remove it:",
+    "agreed": "I have read the reasons and looked at everything, and the reasons are right.",
+    "wrong": "Tick it if it is so. If not, send the item back or publish it again.",
+    "submit": "Remove it for good",
+    "sending": "Removing…",
+    "taken": "It cannot be removed now. The time for the review is over, or the reasons have changed. Open it again from the list.",
+    "done": "It is removed for good."
+  }
+}

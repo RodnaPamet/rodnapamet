@@ -1,4 +1,4 @@
-import type { ReviewDecision, ReviewsWish } from '@rodnapamet/contracts';
+import type { ReviewDecision, ReviewsWish, TakedownWish } from '@rodnapamet/contracts';
 import { systemClock } from '@rodnapamet/core/clock';
 import * as reviews from '@rodnapamet/core/reviews';
 import type { SignedIn } from '@rodnapamet/db';
@@ -28,6 +28,11 @@ export const openReview = async (staff: SignedIn, id: string) => {
     until: item.until.toISOString(),
     sentAt: item.sentAt.toISOString(),
     notBefore: written(item.notBefore),
+    hiddenAt: written(item.hiddenAt),
+    takedown: item.takedown && {
+      ...item.takedown,
+      takenDownAt: item.takedown.takenDownAt.toISOString(),
+    },
     consents: item.consents.map(withGivenAt),
     interview: item.interview && { ...item.interview, speakers: speakersOf(item.interview) },
     decisions: item.decisions.map(withDecidedAt),
@@ -42,3 +47,6 @@ export const readReviewed = (staff: SignedIn, page: reviews.PageInReview) =>
 
 export const decideReview = (staff: SignedIn, id: string, decision: ReviewDecision) =>
   reviews.decideReview(staff, id, decision, tools());
+
+export const takeDown = (staff: SignedIn, wish: TakedownWish) =>
+  reviews.takeDown(staff, wish, tools());

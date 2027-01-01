@@ -311,6 +311,16 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT CASE WHEN n % 10 = 0 THEN 'sent_back' ELSE 'published' END AS kind) AS part`,
   },
+  item_takedown: {
+    rows: 4_000,
+    why: 'One item in 500, most of them decided already.',
+    sql: `INSERT INTO item_takedown (id, item_id, member_id, ground, cause, explanation, taken_down_at, taken_down_by,
+        ended_at)
+      SELECT pg_temp.new_id(n), pg_temp.new_id(n * 500), pg_temp.member(1 + (n * 500 - 1) / 20), 'law', 'report',
+        'The photograph comes from a book that is still protected.', now() - interval '2 days', gen_random_uuid(),
+        CASE WHEN n % 20 > 0 THEN now() - interval '1 day' END
+      FROM generate_series(1, $1::integer) AS n`,
+  },
   archive_item_settlement: {
     rows: 2_000_000,
     why: 'Nearly every item is about one place.',

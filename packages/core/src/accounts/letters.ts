@@ -56,6 +56,7 @@ export const LETTER_PAGES = {
     join: '/potvardi-novini',
     profile: '/moyat-profil',
     data: '/moyat-profil/danni',
+    brought: '/prinos',
   },
   en: {
     home: '/en',
@@ -66,6 +67,7 @@ export const LETTER_PAGES = {
     join: '/en/confirm-news',
     profile: '/en/my-profile',
     data: '/en/my-profile/my-data',
+    brought: '/en/contribute',
   },
 } as const;
 
@@ -250,7 +252,10 @@ export async function tellOfNotice(id: string, tools: LetterTools): Promise<void
   const news = await database.withSystem('Read who hears of their account', async (tx) => {
     const notice = await tx.accountNotice.findUnique({
       where: { id, toldAt: null },
-      select: { kind: true, memberId: true, member: { select: { email: true, language: true } } },
+      select: {
+        ...{ kind: true, createdAt: true, memberId: true },
+        member: { select: { email: true, language: true } },
+      },
     });
     if (!notice?.member.email) return undefined;
     const words = await wordsOf(tx, notice, clock.now());
@@ -279,11 +284,12 @@ export async function write(
   { id, to, language, kind, words }: AccountLetter,
 ): Promise<void> {
   const { subject, text } = LETTERS[language][kind];
-  const { home, forgotten, profile, data } = LETTER_PAGES[language];
+  const { home, forgotten, profile, data, brought } = LETTER_PAGES[language];
   const usual = {
     home: siteUrl + home,
     profile: siteUrl + profile,
     data: siteUrl + data,
+    brought: siteUrl + brought,
     forgotten: siteUrl + forgotten,
     days: String(TAKE_BACK_DAYS),
   };

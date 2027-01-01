@@ -178,12 +178,14 @@ export const REVIEWS: ReviewQueue['items'] = [
     id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b11',
     ...{ kind: 'photo', title: 'Жътва край реката', sentAt: '2026-12-20T08:10:00.000Z' },
     places: [{ id: '12', name: 'Белица', kind: 'village', municipality: 'Трявна' }],
-    ...{ reasons: ['new_contributor', 'living'], notBefore: null, taken: null },
+    ...{ reasons: ['new_contributor', 'living'], notBefore: null },
+    ...{ hiddenAt: null, taken: null },
   },
   {
     id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b12',
     ...{ kind: 'audio', title: null, sentAt: '2026-12-21T17:45:00.000Z', places: [] },
     ...{ reasons: ['recording'], notBefore: '2027-01-04T17:40:00.000Z' },
+    hiddenAt: null,
     taken: { until: '2026-12-23T06:00:00.000Z', isYours: true },
   },
 ];
@@ -651,6 +653,9 @@ export const test = plain.extend({
     );
     await page.route('/api/v1/account/items?*', (route) =>
       route.fulfill({ json: { items: ITEMS, next: null } }),
+    );
+    await page.route('/api/v1/account/takedowns', (route) =>
+      route.fulfill({ json: { takedowns: [] } }),
     );
     await page.route('/api/v1/account/missing-places', (route) =>
       route.fulfill({ json: { places: TOLD } }),

@@ -35,12 +35,19 @@ export function Facts({
 export function Fold({
   title,
   children,
+  onOpen,
 }: {
   readonly title: ReactNode;
   readonly children: ReactNode;
+  /** For what is fetched only once somebody wants to see it. */
+  readonly onOpen?: () => void;
 }) {
   return (
-    <details>
+    <details
+      onToggle={({ currentTarget }) => {
+        if (currentTarget.open) onOpen?.();
+      }}
+    >
       <summary style={TITLE}>{title}</summary>
       {children}
     </details>

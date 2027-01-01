@@ -5,6 +5,7 @@ import {
   fileHasArrived,
   getProfile,
   listOwnItems,
+  listTakedowns,
   openPlacePage,
   removeItem,
 } from '@rodnapamet/contracts';
@@ -52,7 +53,8 @@ export default function Page() {
         </p>
         <Bring
           paths={{
-            ...{ profile: getProfile.path, list: listOwnItems.path, place: openPlacePage.path },
+            ...{ profile: getProfile.path, place: openPlacePage.path },
+            ...{ list: listOwnItems.path, takedowns: listTakedowns.path },
             ...{ begin: beginItem.path, remove: removeItem.path },
             paths: {
               ...{ announce: announceFile.path, addresses: askForAddresses.path },

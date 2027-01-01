@@ -2392,6 +2392,20 @@
       "submit": "Send it back",
       "sending": "Sending…",
       "done": "It was sent back."
+    },
+    "waiting": {
+      "new": {
+        "title": "New items",
+        "show": "See the new items"
+      },
+      "hidden": {
+        "title": "Items taken down",
+        "show": "See what was taken down"
+      },
+      "about": "Nobody can see these on the site now. Whoever opens one decides whether we publish it again, send it back or remove it for good.",
+      "none": "Nothing is taken down.",
+      "since": "Not seen since {day}",
+      "elsewhere": "Take something down from the site"
     }
   },
   "requestDesk": {

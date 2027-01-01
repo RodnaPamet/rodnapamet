@@ -1,5 +1,11 @@
 import { Refusal } from '@rodnapamet/contracts';
-import { lockItem, standingNow, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
+import {
+  holdMember,
+  lockItem,
+  standingNow,
+  type SignedIn,
+  type SystemTransaction,
+} from '@rodnapamet/db';
 import { heardFrom, may, type Standing } from '@rodnapamet/domain';
 import type { KeptInterview } from '../archive/interview.ts';
 
@@ -15,9 +21,11 @@ const readItem = (tx: SystemTransaction, id: string) =>
 
 type Row = NonNullable<Awaited<ReturnType<typeof readItem>>>;
 
-/** An item that waits for a review, and whoever wants to review it. */
-export interface WaitingItem extends Pick<Row, 'id' | 'memberId' | 'watched'> {
+/** An item that somebody has sent to the archive, and whoever of us wants to do something with it. */
+export interface SentItem extends Pick<Row, 'id' | 'memberId' | 'state' | 'watched'> {
   readonly sentAt: Date;
+  /** Since when nobody sees it any more, if somebody could before. */
+  readonly hiddenAt: Date | null;
   /** Who has taken it, if anybody has. */
   readonly taken: { readonly by: string; readonly until: Date } | null;
   readonly standing: Standing | undefined;
@@ -39,25 +47,43 @@ export const mayReview = (
   );
 };
 
+/** Where an item can be once somebody has sent it. */
+const IN_ARCHIVE: readonly Row['state'][] = ['in_review', 'published', 'hidden'];
+
+type Waiting = Pick<Row, 'changedAt' | 'sentAt' | 'state'>;
+
+/** Since when nobody sees an item that everybody could see, or that was taken down before. */
+export const hiddenSince = ({ state, changedAt }: Waiting): Date | null =>
+  state === 'hidden' ? changedAt : null;
+
 /**
  * Somebody has taken an item until a certain moment. If it went back to its contributor in the meantime and has been
- * sent again, it is another one, and nobody has taken that.
+ * sent again, or if it has been taken down, it is another one, and nobody has taken that.
  */
-export const takenIn = (
-  { review, sentAt }: Pick<Row, 'review' | 'sentAt'>,
-  now: Date,
-): WaitingItem['taken'] =>
-  review && sentAt && review.until > now && review.takenAt >= sentAt
+export function takenIn(item: Waiting & Pick<Row, 'review'>, now: Date): SentItem['taken'] {
+  const { review } = item;
+  const since = hiddenSince(item) ?? item.sentAt;
+  return review && since && review.until > now && review.takenAt >= since
     ? { by: review.reviewer, until: review.until }
     : null;
+}
 
-/** An item that waits for a review, for somebody who may review it. Whoever may not does not learn whether it is there. */
-export async function findWaiting(
+/** With whatever belongs to a profile, we begin at its member. Whoever deletes the profile does the same. */
+export async function holdContributor(tx: SystemTransaction, id: string): Promise<void> {
+  const item = await tx.archiveItem.findUnique({ where: { id }, select: { memberId: true } });
+  if (item) await holdMember(tx, { id: item.memberId });
+}
+
+/**
+ * An item that has been sent to the archive, for somebody who may review it. Whoever may not does not learn whether it
+ * is there.
+ */
+export async function findInArchive(
   tx: SystemTransaction,
   who: SignedIn,
   id: string,
   now: Date,
-): Promise<WaitingItem> {
+): Promise<SentItem> {
   const standing = await standingNow(tx, who, now);
   const item = await readItem(tx, id);
   const settlements = item?.settlements.map(({ settlement }) => settlement) ?? [];
@@ -65,9 +91,19 @@ export async function findWaiting(
     throw new Refusal('forbidden');
   }
   if (!item || item.state === 'removed') throw new Refusal('not_found');
-  const { memberId, watched, sentAt } = item;
-  if (item.state !== 'in_review' || !sentAt) throw new Refusal('conflict');
-  return { id, memberId, watched, sentAt, standing, taken: takenIn(item, now) };
+  const { memberId, state, watched, sentAt } = item;
+  if (!sentAt || !IN_ARCHIVE.includes(state)) throw new Refusal('conflict');
+  const taken = takenIn(item, now);
+  return { id, memberId, state, watched, sentAt, hiddenAt: hiddenSince(item), taken, standing };
+}
+
+/** The same for an item that waits for a review, either because it is new or because nobody sees it any more. */
+export async function findWaiting(
+  ...[tx, who, id, now]: Parameters<typeof findInArchive>
+): Promise<SentItem> {
+  const item = await findInArchive(tx, who, id, now);
+  if (item.state === 'published') throw new Refusal('conflict');
+  return item;
 }
 
 /** The same for an item that this member of our team has taken. Only then do they read it. */
@@ -76,7 +112,7 @@ export async function findTaken(
   who: SignedIn,
   id: string,
   now: Date,
-): Promise<WaitingItem & { readonly until: Date }> {
+): Promise<SentItem & { readonly until: Date }> {
   const item = await findWaiting(tx, who, id, now);
   if (item.taken?.by !== who.member.id) throw new Refusal('conflict');
   return { ...item, until: item.taken.until };
@@ -88,7 +124,7 @@ export async function holdWaiting(
   who: SignedIn,
   id: string,
   now: Date,
-): Promise<WaitingItem> {
+): Promise<SentItem> {
   await lockItem(tx, id);
   return await findWaiting(tx, who, id, now);
 }

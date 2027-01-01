@@ -94,6 +94,9 @@ export const ITEMS_AT_ONCE = 20;
 /** How many items that wait for a review our team sees at once, and how many decisions about one of them. */
 export const REVIEWS_AT_ONCE = 20;
 
+/** What waits for a review: what is new, and what nobody sees any more until we have decided about it. */
+export const WAITING = ['new', 'hidden'] as const;
+
 /** How many pages of an item with somebody's personal number on them come in one answer. */
 export const PAGES_WITH_NUMBERS = 100;
 

@@ -29,6 +29,7 @@ beforeEach(() => {
 async function open(number = '') {
   history.replaceState(null, '', `/prinos${number}`);
   answer(200, { name: 'Боян' });
+  answer(200, { takedowns: [] });
   list(HARVEST);
   show(<Page />);
   await screen.findByText('Жътва край реката');
@@ -54,6 +55,7 @@ describe('what a member gives', () => {
 
   it('leads to its page once it is on the site, and only then', async () => {
     answer(200, { name: 'Боян' });
+    answer(200, { takedowns: [] });
     list(HARVEST, { ...HARVEST, id: 'b', title: 'Седянка', state: 'published' });
     show(<Page />);
     await screen.findByText('Седянка');
@@ -92,7 +94,7 @@ describe('what a member gives', () => {
     press('Изпрати снимките');
 
     await screen.findByText(/Снимките са при нас/u);
-    const [, begun] = answers.mock.calls[2] ?? [];
+    const [, begun] = answers.mock.calls.find(([, how]) => how?.method === 'POST') ?? [];
     expect(begun?.body).toBe('{"kind":"album"}');
   });
 
@@ -233,11 +235,13 @@ describe('what a member gives', () => {
 describe('whoever comes from the page of a place', () => {
   const PLACE = '/api/v1/settlements/12/content';
   const SENTENCE = /отива в архива на Белица/u;
-  /** The page asks for the member, for what they gave and for the place all at once. */
+  /** The page asks for the member, for what they gave, for what we took down and for the place all at once. */
   const comeFor = async (place: Response) => {
     answers.mockImplementation((to) =>
       Promise.resolve(
-        to === PLACE ? place : Response.json({ id: 'n', items: [HARVEST], next: null }),
+        to === PLACE
+          ? place
+          : Response.json({ id: 'n', items: [HARVEST], next: null, takedowns: [] }),
       ),
     );
     history.replaceState(null, '', '/prinos#12');

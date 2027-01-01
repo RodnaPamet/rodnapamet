@@ -58,6 +58,7 @@ async function archive(page: Page) {
       return {};
     },
     'GET /profile': () => PROFILE,
+    'GET /account/takedowns': () => ({ takedowns: [] }),
     'GET /account/items': () => {
       const { state, changedAt, facts } = item;
       const line = { id: ITEM, kind: 'photo', title: facts.title, first: null, state, changedAt };

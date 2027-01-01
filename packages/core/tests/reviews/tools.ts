@@ -1,12 +1,13 @@
-import type { ReviewDecision } from '@rodnapamet/contracts';
+import type { ReviewDecision, TakedownWish } from '@rodnapamet/contracts';
 import type { ReturnReason, ReviewCheck, ReviewName } from '@rodnapamet/domain';
-import { sendItem, type ItemDraft } from '../../src/archive/index.ts';
+import { listTakedowns, sendItem, type ItemDraft } from '../../src/archive/index.ts';
 import {
   decideReview,
   giveBackReview,
   listReviews,
   openReview,
   readReviewed,
+  takeDown,
   takeReview,
   wayToReviewed,
 } from '../../src/reviews/index.ts';
@@ -15,6 +16,12 @@ import { archive, recordingArchive, type World } from '../archive/tools.ts';
 import { team } from '../console/tools.ts';
 
 export const FACES: readonly number[] = [400, 200, 300];
+
+/** Why one of us takes something down. */
+export const WHY: Omit<TakedownWish, 'item'> = {
+  ...{ ground: 'law', cause: 'report' },
+  explanation: 'Снимката е от книга, която още не е свободна. {Виж стр. 12}',
+};
 
 /** Our team, and Boyan, who brings things to the archive. */
 async function desk<Archive extends Awaited<ReturnType<typeof archive>>>(
@@ -64,6 +71,11 @@ async function desk<Archive extends Awaited<ReturnType<typeof archive>>>(
     ...{ ana, iva, boyan, member, staff, shelf, tools, database, clock },
     ...{ send, waiting, take, decide, publish, sendBack },
     list: async (who: Somebody, after?: string) => listReviews(await who.now(), { after }, tools),
+    hidden: async (who: Somebody) => listReviews(await who.now(), { which: 'hidden' }, tools),
+    takeDown: async (who: Somebody, item: string, why: Partial<TakedownWish> = {}) =>
+      takeDown(await who.now(), { item, ...WHY, ...why }, tools),
+    remove: async (who: Somebody, id: string) => decide(who, id, { decision: 'remove' }),
+    takedowns: async (of = member) => listTakedowns(of, tools),
     giveBack: async (who: Somebody, id: string) => giveBackReview(await who.now(), id, tools),
     open: async (who: Somebody, id: string) => openReview(await who.now(), id, tools),
     look: async (who: Somebody, id: string, file: string, name: ReviewName, page?: number) =>
@@ -75,7 +87,7 @@ async function desk<Archive extends Awaited<ReturnType<typeof archive>>>(
       (
         await database.admin.query<{ action: string; item: string; by: string }>(
           `SELECT action, subject_id AS item, member_id AS by FROM audit_log
-           WHERE action IN ('review_begun', 'item_published', 'item_sent_back') ORDER BY created_at, id`,
+           WHERE action LIKE 'item\\_%' OR action = 'review_begun' ORDER BY created_at, id`,
         )
       ).rows,
     stateOf: async (id: string) => (await shelf.row(id))?.['state'],

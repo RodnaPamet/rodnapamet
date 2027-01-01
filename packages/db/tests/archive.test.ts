@@ -19,18 +19,18 @@ import { newMember, testDatabase, type TestDatabase } from './setup/database.ts'
 const WHOLE = `title = 'Жътва', holder = 'contributor', rights = 'own_work', shows_living = false,
   sent_at = now()`;
 const COLUMNS = `id, member_id, kind, state, title, holder, rights, shows_living, begun_at, changed_at,
-  sent_at, published_at`;
+  sent_at, published_at, watched`;
 
 const FILE_COLUMNS = 'id, item_id, member_id, position, type, size, fingerprint';
 
-/** An item in any state, written past all rules. */
+/** An item in any state, written past all rules. What we have hidden is looked at again, as all that we take down. */
 async function itemOf(db: TestDatabase, member: Member, state: ItemState): Promise<string> {
   const id = randomUUID();
   const content =
     state === 'removed' ? 'NULL, NULL, NULL, NULL' : `'Жътва', 'relative', 'own_work', false`;
   await db.admin.query(
     `INSERT INTO archive_item (${COLUMNS})
-     VALUES ($1, $2, 'photo', $3, ${content}, now(), now(), now(), now())`,
+     VALUES ($1, $2, 'photo', $3, ${content}, now(), now(), now(), now(), ${String(state === 'hidden')})`,
     [id, member.id, state],
   );
   return id;

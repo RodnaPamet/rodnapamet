@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Refusal, type ReviewDecision } from '@rodnapamet/contracts';
-import { holdMember, lockItem, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
+import { lockItem, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
 import { ACCEPTED_BEFORE_TRUST, checksFor, isExplained } from '@rodnapamet/domain';
 import { contentOf } from '../archive/content.ts';
 import { isStoodBehind } from '../archive/givers.ts';
@@ -11,16 +11,24 @@ import { refusal } from '../archive/refusal.ts';
 import { writeDown } from '../audit.ts';
 import { give } from '../grants.ts';
 import type { StaffTools } from '../staff.ts';
-import { findTaken, notBefore, type WaitingItem } from './item.ts';
+import { findTaken, holdContributor, notBefore, type SentItem } from './item.ts';
+import { endTakedown, remove } from './takedown.ts';
 
 type Wish<Decision extends ReviewDecision['decision']> = Extract<
   ReviewDecision,
   { readonly decision: Decision }
 >;
 
+const ACTS = {
+  publish: 'item_published',
+  send_back: 'item_sent_back',
+  remove: 'item_removed',
+} as const;
+
 /**
  * Publishes an item that this member of our team has taken, or sends it back to its contributor, who reads why. What our
- * team sends back is looked at again when it comes the next time, whoever sends it.
+ * team sends back is looked at again when it comes the next time, whoever sends it. What another one of us has taken
+ * down can also be removed for good.
  */
 export async function decideReview(
   who: SignedIn,
@@ -28,11 +36,19 @@ export async function decideReview(
   wish: ReviewDecision,
   { database, clock }: StaffTools,
 ): Promise<void> {
+  const act = { action: ACTS[wish.decision], item: id } as const;
   await database.withSystem('Decide about an item that waits for a review', async (tx) => {
     const now = clock.now();
     await holdContributor(tx, id);
     await lockItem(tx, id);
     const item = await findTaken(tx, who, id, now);
+    await tx.itemReview.deleteMany({ where: { itemId: id } });
+    if (wish.decision === 'remove') {
+      await remove(tx, who, item, now);
+      // What cannot be written down does not happen, because nobody can undo it.
+      await writeDown(database, who.member, act);
+      return;
+    }
     const decided = { decidedBy: who.member.id, decidedAt: now };
     const what =
       wish.decision === 'publish'
@@ -41,21 +57,14 @@ export async function decideReview(
     await tx.itemDecision.createMany({
       data: { id: randomUUID(), itemId: id, memberId: item.memberId, ...decided, ...what },
     });
-    await tx.itemReview.deleteMany({ where: { itemId: id } });
+    await endTakedown(tx, id, now);
   });
-  const action = wish.decision === 'publish' ? 'item_published' : 'item_sent_back';
-  await writeDown(database, who.member, { action, item: id });
-}
-
-/** Before the item, in the order in which a profile is deleted with all that belongs to it. */
-async function holdContributor(tx: SystemTransaction, id: string): Promise<void> {
-  const item = await tx.archiveItem.findUnique({ where: { id }, select: { memberId: true } });
-  if (item) await holdMember(tx, { id: item.memberId });
+  if (wish.decision !== 'remove') await writeDown(database, who.member, act);
 }
 
 async function publish(
   tx: SystemTransaction,
-  { id, memberId, watched }: WaitingItem,
+  { id, memberId, watched }: SentItem,
   { checked }: Wish<'publish'>,
   now: Date,
 ) {
@@ -90,7 +99,7 @@ async function isAgreed(
 
 async function sendBack(
   tx: SystemTransaction,
-  { id }: WaitingItem,
+  { id }: SentItem,
   { reasons, words }: Wish<'send_back'>,
   now: Date,
 ) {

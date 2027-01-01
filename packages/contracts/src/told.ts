@@ -27,6 +27,8 @@ import {
   RIGHTS,
   SHOWN_AS,
   STORY_KINDS,
+  SUSPENSION_CAUSES,
+  SUSPENSION_GROUNDS,
   TITLE_LENGTH,
   WAVE_POINTS,
   WORTHS,
@@ -172,6 +174,13 @@ export const decided = z.object({
   reasons: z.array(z.enum(RETURN_REASONS)).max(RETURN_REASONS.length).readonly(),
   words: z.string().nullable(),
 });
+
+/** Why we have taken an item down. Its contributor reads all of it. */
+export const takenDown = {
+  ...{ takenDownAt: z.iso.datetime(), explanation: z.string() },
+  ground: z.enum(SUSPENSION_GROUNDS),
+  cause: z.enum(SUSPENSION_CAUSES),
+};
 
 /** What is told of a recording. Nothing else has an interview. */
 export const interview = z.object({

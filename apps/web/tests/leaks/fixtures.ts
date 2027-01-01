@@ -73,6 +73,7 @@ import {
   listReviews,
   listSessions,
   listStewardApplications,
+  listTakedowns,
   listTextCorrections,
   listTextVersions,
   listVersions,
@@ -126,6 +127,7 @@ import {
   takeBackConsent,
   takeBackForCaller,
   takeBackWithSlip,
+  takeDownItem,
   takeItemBack,
   takeReview,
   takeRole,
@@ -274,6 +276,7 @@ const TRIES = 'a wrong code is counted, so that nobody can try them all';
 /** The planted item as everybody sees it, with the text that a program has read. */
 const PUBLISHED = `UPDATE archive_item SET state = 'published', published_at = now(), ${AS_PICTURE}
   WHERE member_id = $1`;
+const HIDDEN = `UPDATE archive_item SET state = 'hidden' WHERE member_id = $1`;
 const TEXT_WAITS = `UPDATE text_correction SET state = 'waiting', decided_at = NULL, decided_by = NULL,
   reason = NULL WHERE member_id = $1`;
 /** The planted version of the text holds their correction. */
@@ -293,6 +296,7 @@ export const FIXTURES: readonly Fixture[] = [
   target(listOwnStewardships, { shows: 'owner' }),
   target(listOwnMissingPlaces, { shows: 'owner' }),
   target(listOwnItems, { shows: 'owner' }, () => ({ query: {} })),
+  target(listTakedowns, { shows: 'owner', given: [HIDDEN] }),
   target(openOwnItem, { shows: 'owner' }, (about) => ({
     params: { id: row(about, 'archive_item') },
   })),
@@ -534,6 +538,9 @@ export const FIXTURES: readonly Fixture[] = [
     query: {},
   })),
   target(listReviews, { shows: 'review_item' }, () => ({ query: {} })),
+  target(listReviews, { shows: 'review_item', given: [HIDDEN] }, () => ({
+    query: { which: 'hidden' },
+  })),
   target(
     takeReview,
     { does: 'review_item', given: ['DELETE FROM item_review WHERE member_id = $1'] },
@@ -573,6 +580,12 @@ export const FIXTURES: readonly Fixture[] = [
   target(decideReview, { does: 'review_item', taken: [TAKEN] }, (about) => ({
     params: { id: row(about, 'archive_item') },
     body: { decision: 'send_back', reasons: ['facts_unclear'], words: null },
+  })),
+  target(takeDownItem, { does: 'review_item' }, (about) => ({
+    body: {
+      ...{ item: row(about, 'archive_item'), ground: 'rules', cause: 'team' },
+      explanation: REASON,
+    },
   })),
   target(decideCorrection, { does: 'decide_correction', given: [UNDECIDED] }, (about) => ({
     params: { id: row(about, 'correction') },

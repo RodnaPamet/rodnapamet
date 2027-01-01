@@ -47,6 +47,7 @@ async function archive(page: Page) {
     ...{ id: FILE, state: hasArrived ? 'arrived' : 'awaited', missing: hasArrived ? [] : [1] },
   });
   const answers: Readonly<Record<string, (request: Request) => object>> = {
+    'GET /account/takedowns': () => ({ takedowns: [] }),
     'GET /account/items': () => {
       const { state, changedAt, facts } = item;
       const line = { id: ITEM, kind: 'audio', title: facts.title, first: null, state, changedAt };

@@ -9,8 +9,8 @@ import {
 } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract, wayToFile } from './contract.ts';
-import { PAGES_WITH_NUMBERS, returnWords, REVIEWS_AT_ONCE } from './fields.ts';
-import { decided, facts, interview, place, told } from './told.ts';
+import { PAGES_WITH_NUMBERS, returnWords, REVIEWS_AT_ONCE, WAITING } from './fields.ts';
+import { decided, facts, interview, place, takenDown, told } from './told.ts';
 
 const item = z.object({ id: z.uuid() });
 const file = item.extend({ file: z.uuid() });
@@ -19,6 +19,9 @@ const page = () => z.coerce.number<string>().int().min(1).max(MOST_PAGES);
 /** Why somebody has to look at the item before everybody can see it. */
 const reasons = z.array(z.enum(REVIEW_REASONS)).max(REVIEW_REASONS.length).readonly();
 
+/** Since when nobody sees an item, if it is not a new one. It waits for a review as well. */
+const hiddenAt = z.iso.datetime().nullable();
+
 /** Not before this moment can everybody hear a recording. Nothing for all else. */
 const notBefore = z.iso.datetime().nullable();
 
@@ -26,7 +29,11 @@ export const listReviews = defineContract({
   method: 'GET',
   path: '/api/v1/staff/reviews',
   summary: 'Lists the items that wait for a review by this member of our team, the longest first',
-  query: z.object({ after: z.uuid().optional() }),
+  query: z.object({
+    after: z.uuid().optional(),
+    /** New ones, if it is not said. The others are those that nobody sees any more. */
+    which: z.enum(WAITING).optional(),
+  }),
   response: z.object({
     items: z
       .array(
@@ -34,7 +41,7 @@ export const listReviews = defineContract({
           ...{ id: z.uuid(), kind: facts.kind, title: z.string().nullable() },
           sentAt: z.iso.datetime(),
           places: z.array(place).max(MOST_SETTLEMENTS),
-          ...{ reasons, notBefore },
+          ...{ reasons, notBefore, hiddenAt },
           /** Until when somebody has taken it. Nobody else can take it before that. */
           taken: z.object({ until: z.iso.datetime(), isYours: z.boolean() }).nullable(),
         }),
@@ -68,7 +75,9 @@ export const openReview = defineContract({
   response: z.object({
     until: z.iso.datetime(),
     sentAt: z.iso.datetime(),
-    ...{ reasons, notBefore },
+    ...{ reasons, notBefore, hiddenAt },
+    /** Why one of us has taken it down. Whoever did can put it back, but somebody else has to remove it. */
+    takedown: z.object({ ...takenDown, isYours: z.boolean() }).nullable(),
     /** What has to be looked at before everybody can see it. */
     checks: z.array(z.enum(REVIEW_CHECKS)).max(REVIEW_CHECKS.length).readonly(),
     /** Whoever has brought it, for those who may look them up. */
@@ -112,7 +121,7 @@ export const readReviewedPage = defineContract({
 export const decideReview = defineContract({
   method: 'POST',
   path: '/api/v1/staff/reviews/{id}/decision',
-  summary: 'Publishes an item that one has taken, or sends it back to its contributor',
+  summary: 'Publishes an item that one has taken, sends it back to its contributor or removes it',
   params: item,
   body: z.discriminatedUnion('decision', [
     z.object({
@@ -126,6 +135,8 @@ export const decideReview = defineContract({
       /** The contributor reads them. */
       words: returnWords().nullable(),
     }),
+    /** For good, and only what another one of us has taken down. */
+    z.object({ decision: z.literal('remove') }),
   ]),
   response: z.object({}),
 });
