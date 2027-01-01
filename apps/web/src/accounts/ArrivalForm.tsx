@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { ask, type Refused } from '../forms/ask.ts';
+import { behindHash } from '../forms/behind-hash.ts';
 import { Done } from '../forms/Done.tsx';
 import { useFirstMistake } from '../forms/hooks.ts';
 import { pageAfterSignIn } from './came-from.ts';
@@ -36,7 +37,7 @@ export interface ArrivalTexts {
 
 /** Takes what somebody brings from Google or Apple out of the address, where nobody should copy it. */
 function takeVisit() {
-  const brought = new URLSearchParams(location.hash.slice(1));
+  const brought = new URLSearchParams(behindHash().slice(1));
   history.replaceState(null, '', location.pathname);
   const [code, state] = [brought.get('code'), brought.get('state')];
   return code && state ? { code, state } : undefined;

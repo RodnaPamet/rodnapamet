@@ -53,6 +53,12 @@ The automatic checks run them in a container whose browsers and fonts never chan
 computer, letters can come out slightly different, and then the comparison of pictures fails there
 although nothing is wrong. Its answer counts only in the automatic checks.
 
+## When a test fails only in the automatic checks
+
+The page of the job offers "failures-1" to "failures-4" for download: what the browser showed at the moment
+each test failed. A test that fails once in a hundred times has found something that also happens to people on
+a slow connection. Make it happen each time, for example by holding back the scripts, and correct it then.
+
 ## When a page is meant to look different
 
 1. Push the change. The job "Look, accessibility and size in real browsers" fails and offers new
