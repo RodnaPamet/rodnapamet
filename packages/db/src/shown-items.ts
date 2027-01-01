@@ -1,6 +1,6 @@
 import type { Calendar, Declared, ItemKind, MentionRole, Rights } from '@rodnapamet/domain';
 import type { RawSql } from './corrections.ts';
-import type { ViewerTransaction } from './database.ts';
+import type { SystemTransaction, ViewerTransaction } from './database.ts';
 
 /** What is kept of an item that everybody can see. The people in it are apart: see mentionsToJudge(). */
 export interface PublishedItem {
@@ -74,7 +74,7 @@ export interface PublishedFile {
 
 /** The pictures of a published item, one after another. */
 export const picturesToShow = (
-  tx: ViewerTransaction,
+  tx: ViewerTransaction | SystemTransaction,
   item: string,
   most: number,
 ): Promise<readonly PublishedFile[]> =>
@@ -84,7 +84,7 @@ export const picturesToShow = (
 
 /** The one that has this page of the whole item. Nothing if it has not so many. */
 export async function pictureWithPage(
-  tx: ViewerTransaction,
+  tx: ViewerTransaction | SystemTransaction,
   item: string,
   page: number,
 ): Promise<PublishedFile | undefined> {
@@ -95,13 +95,21 @@ export async function pictureWithPage(
   return row;
 }
 
-/** What a program has read on a page of a file. Nothing if there is nothing, or if nobody may see it. */
+/** The text of a page as it is now. */
+export interface PublishedText {
+  readonly body: string;
+  /** Whether somebody has compared all of it with the picture. Before that it may be full of mistakes. */
+  readonly isChecked: boolean;
+}
+
+/** What is written on a page of a file. Nothing if no program has read it, or if nobody may see it. */
 export async function textToShow(
   tx: ViewerTransaction,
   file: string,
   page: number,
-): Promise<string | undefined> {
-  const [row] = await (tx as unknown as RawSql).$queryRaw<{ readonly body: string | null }[]>`
-    SELECT text_to_show(${file}::uuid, ${page}::integer) AS body LIMIT 1`;
-  return row?.body ?? undefined;
+): Promise<PublishedText | undefined> {
+  const [row] = await (tx as unknown as RawSql).$queryRaw<PublishedText[]>`
+    SELECT body, text_is_checked(${file}::uuid, ${page}::integer) AS "isChecked"
+    FROM text_to_show(${file}::uuid, ${page}::integer) AS shown(body) WHERE body IS NOT NULL LIMIT 1`;
+  return row;
 }

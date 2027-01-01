@@ -103,6 +103,17 @@ async function plantFile(db: TestDatabase, member: Member): Promise<string> {
   return id;
 }
 
+/** What a program has read in that file. */
+async function plantText(db: TestDatabase, member: Member): Promise<string> {
+  const file = await plantFile(db, member);
+  await db.admin.query(
+    `INSERT INTO archive_text (file_id, page, body, hides_number)
+     VALUES ($1, 1, 'Протоколь отъ сьбранието', false) ON CONFLICT DO NOTHING`,
+    [file],
+  );
+  return file;
+}
+
 /**
  * Puts a row that belongs to this member into each table. The same rows can be there already, because
  * some tables need another one first. Rule R5 tries to reach these rows as
@@ -370,10 +381,26 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
   },
   archive_text: async (db, member) => {
     await PLANTERS['member']?.(db, member);
+    await plantText(db, member);
+  },
+  text_version: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
     await db.admin.query(
-      `INSERT INTO archive_text (file_id, page, body, hides_number)
-       VALUES ($1, 1, 'Протоколъ отъ събранието', false)`,
-      [await plantFile(db, member)],
+      `INSERT INTO text_version (file_id, page, number, body, is_checked, made_at)
+       VALUES ($1, 1, 2, 'Протоколъ отъ събранието', true, now())`,
+      [await plantText(db, member)],
+    );
+  },
+  text_correction: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    const changes = [
+      { at: 0, before: ['Протоколь отъ сьбранието'], after: ['Протоколъ отъ събранието'] },
+    ];
+    await db.admin.query(
+      `INSERT INTO text_correction (id, member_id, file_id, page, version, changes, is_whole, sent_at, state,
+         decided_at, decided_by, reason)
+       VALUES ($1, $2, $3, 1, 1, $4, true, now(), 'declined', now(), $5, 'На снимката е друго.')`,
+      [randomUUID(), member.id, await plantText(db, member), JSON.stringify(changes), randomUUID()],
     );
   },
   person_mention: async (db, member) => {

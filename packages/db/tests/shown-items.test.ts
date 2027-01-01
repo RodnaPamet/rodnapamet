@@ -162,7 +162,7 @@ describe('the pages of an item', () => {
       expect(await fileOf(page), `${page}`).toBe(file);
   });
 
-  it('have the text that a program has read, while everybody can see the item', async () => {
+  it('have the text that a program has read and people have corrected, while everybody can see them', async () => {
     const { database, plantItem, plantFile, read } = await world();
     const item = await plantItem();
     const book = await plantFile(item, { pages: 2 });
@@ -173,8 +173,14 @@ describe('the pages of an item', () => {
     const text = (page: number, file = book) => read((tx) => textToShow(tx, file, page));
 
     expect([await text(1), await text(2), await text(2, randomUUID())]).toEqual([
-      ...[undefined, 'Мила мамо', undefined],
+      ...[undefined, { body: 'Мила мамо', isChecked: false }, undefined],
     ]);
+    await database.admin.query(
+      `INSERT INTO text_version (file_id, page, number, body, is_checked, made_at)
+       VALUES ($1, 2, 2, 'Мила мамо!', false, now()), ($1, 2, 3, '', true, now())`,
+      [book],
+    );
+    expect(await text(2)).toEqual({ body: '', isChecked: true });
     await database.admin.query(`UPDATE archive_item SET state = 'hidden'`);
     expect(await text(2)).toBeUndefined();
   });

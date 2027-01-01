@@ -19,9 +19,10 @@ export type DataHandling =
 
 /**
  * How to read the values of a column. A "word" is one of a few that stand in our own code, and
- * "changes" are what somebody suggested for the page of a settlement.
+ * "changes" are what somebody suggested for the page of a settlement, and "lines" for a text.
  */
-export type CopiedAs = 'text' | 'number' | 'moment' | 'day' | 'word' | 'yesOrNo' | 'changes';
+export type CopiedAs =
+  'text' | 'number' | 'moment' | 'day' | 'word' | 'yesOrNo' | 'changes' | 'lines';
 
 /** Columns with ids and hashes tell a member nothing, and are left out without a word. */
 interface Copied {
@@ -504,6 +505,33 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
   archive_text: {
     personal: false,
     why: 'What a program has read in a file. The contributor gets the file itself, and the text goes with it.',
+  },
+  text_version: {
+    personal: false,
+    why: 'What people have made of such a text together. Who put what right is in "text_correction". The text stays without them.',
+  },
+  text_correction: {
+    personal: true,
+    member: 'member_id',
+    exported: {
+      columns: {
+        sent_at: 'moment',
+        page: 'number',
+        changes: 'lines',
+        is_whole: 'yesOrNo',
+        state: 'word',
+        decided_at: 'moment',
+        reason: 'text',
+      },
+      leftOut: {
+        version: 'Which version of the text the member had before them.',
+        became: 'Which version of the text has it now.',
+      },
+      withheldFromHeirs: false,
+    },
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'What a member suggested for the text of a page. If accepted, the text keeps it without the name. The copy leaves out who decided it.',
   },
   person_mention: {
     personal: true,

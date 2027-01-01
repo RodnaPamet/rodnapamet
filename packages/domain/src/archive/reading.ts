@@ -14,11 +14,11 @@ export interface Reading {
 }
 
 /**
- * The text of a page from what a program has read on it. Each line stays a line, as on the page, so that both can be
- * read side by side.
+ * The text of a page as we keep it, whoever wrote it down. Each line stays a line, as on the page, so that both can be
+ * read side by side. No line begins or ends with a space, and no more than one empty line follows another.
  */
-export function readingOf(raw: string): Reading {
-  const lines = raw
+export const pageText = (raw: string): string =>
+  raw
     .normalize('NFC')
     .split(/\r?\n|[\u2028\u2029\f\v]/u)
     .map((line) =>
@@ -26,11 +26,14 @@ export function readingOf(raw: string): Reading {
         .replace(/(?!\t)[\p{Cc}\p{Cf}]/gu, '')
         .replace(/\s+/gu, ' ')
         .trim(),
-    );
-  const clean = lines
+    )
     .join('\n')
     .replace(/\n{3,}/gu, '\n\n')
     .trim();
+
+/** The text of a page from what a program has read on it. */
+export function readingOf(raw: string): Reading {
+  const clean = pageText(raw);
   const safe = withoutEgn(clean);
   return { text: withOldLetters(safe).slice(0, MOST_READ), hidesNumber: safe !== clean };
 }
