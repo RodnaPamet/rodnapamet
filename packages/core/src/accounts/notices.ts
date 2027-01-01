@@ -10,6 +10,10 @@ import { suspensionOf } from '../suspension.ts';
 import { dayIn, type Language } from './day.ts';
 
 const NEWS = { bg: bg.news, en: en.news };
+const ITEMS = {
+  bg: bg.copy.tables.archive_item.words.kind,
+  en: en.copy.tables.archive_item.words.kind,
+};
 const ROLE_NAMES = {
   bg: bg.copy.tables.role_grant.words.role,
   en: en.copy.tables.role_grant.words.role,
@@ -30,6 +34,8 @@ export const NOTICES = {
   suspended: 'suspended',
   suspension_lifted: 'suspensionLifted',
   roles_changed: 'rolesChanged',
+  item_taken_down: 'itemTakenDown',
+  item_removed: 'itemRemoved',
 } as const;
 
 /** What our team did. Of these it stands written down who did it, so they are not noted once more. */
@@ -38,6 +44,8 @@ const DONE_BY_TEAM: readonly (keyof typeof NOTICES)[] = [
   'suspended',
   'suspension_lifted',
   'roles_changed',
+  'item_taken_down',
+  'item_removed',
 ];
 
 /** What is heard of a recovery, by the member and by whoever asks for the account. */
@@ -64,6 +72,7 @@ export async function notify(
 
 interface Notice {
   readonly kind: keyof typeof NOTICES;
+  readonly createdAt: Date;
   readonly memberId: string;
   readonly member: { readonly language: Language };
 }
@@ -73,7 +82,7 @@ type Words = Readonly<Record<string, string>>;
 /** What stands in what a member hears, as it is now. Nothing if it is no longer true. */
 export async function wordsOf(
   tx: SystemTransaction,
-  { kind, memberId, member: { language } }: Notice,
+  { kind, createdAt, memberId, member: { language } }: Notice,
   now: Date,
 ): Promise<Words | undefined> {
   switch (kind) {
@@ -92,6 +101,10 @@ export async function wordsOf(
       return (await suspensionOf(tx, memberId, now)) ? undefined : {};
     case 'roles_changed':
       return { roles: await rolesOf(tx, memberId, language) };
+    case 'item_taken_down':
+      return aboutTakedown(tx, { memberId, takenDownAt: createdAt, endedAt: null }, language);
+    case 'item_removed':
+      return aboutTakedown(tx, { memberId, endedAt: createdAt }, language);
     case 'app_added':
     case 'app_removed':
     case 'code_used':
@@ -110,6 +123,33 @@ function aboutSuspension({ until, ground, cause, explanation }: Suspension, lang
   const end =
     until === null ? texts.open : fill(texts.until, { day: dayIn(language, new Date(until)) });
   return { until: end, ground: texts.ground[ground], cause: texts.cause[cause], explanation };
+}
+
+/**
+ * The statement of reasons for an item. The reasons and the letter about them were written down at the same moment.
+ * Only the kind and the day say which item it is: its title may hold names, and a removed item has none.
+ */
+async function aboutTakedown(
+  tx: SystemTransaction,
+  which: { memberId: string; takenDownAt?: Date; endedAt: Date | null },
+  language: Language,
+) {
+  const found = await tx.itemTakedown.findFirst({
+    where: which,
+    select: {
+      ...{ ground: true, cause: true, explanation: true },
+      item: { select: { kind: true, sentAt: true } },
+    },
+  });
+  if (!found?.item.sentAt) return undefined;
+  const { ground, cause, explanation, item } = found;
+  return {
+    what: ITEMS[language][item.kind],
+    sent: dayIn(language, found.item.sentAt),
+    ground: NEWS[language].suspension.ground[ground],
+    cause: NEWS[language].takedown.cause[cause],
+    explanation,
+  };
 }
 
 async function rolesOf(tx: SystemTransaction, memberId: string, language: Language) {

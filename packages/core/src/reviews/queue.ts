@@ -11,7 +11,13 @@ import { interviewOf } from '../archive/interview.ts';
 import { reasonsFor, type ItemToReview } from '../archive/reasons.ts';
 import { firstOf, PLACE, placeOf } from '../corrections/page.ts';
 import type { StaffTools } from '../staff.ts';
-import { notBefore, takenIn } from './item.ts';
+import { hiddenSince, notBefore, takenIn } from './item.ts';
+
+/** What is new waits since it was sent, and what nobody sees any more since then. */
+const QUEUES = {
+  new: { state: 'in_review', orderBy: [{ sentAt: 'asc' }, { id: 'asc' }] },
+  hidden: { state: 'hidden', orderBy: [{ changedAt: 'asc' }, { id: 'asc' }] },
+} as const;
 
 /**
  * What waits for a review by whoever asks, the longest first. It leaves out what they may not review, as mayReview() in
@@ -19,22 +25,23 @@ import { notBefore, takenIn } from './item.ts';
  */
 export const listReviews = (
   who: SignedIn,
-  { after }: ReviewsWish,
+  { which = 'new', after }: ReviewsWish,
   { database, clock }: StaffTools,
 ): Promise<ReviewQueue> =>
   database.withSystem('List the items that wait for a review', async (tx) => {
     const now = clock.now();
     const standing = await standingNow(tx, who, now);
     if (!may(standing, 'review_item', null)) throw new Refusal('forbidden');
+    const { state, orderBy } = QUEUES[which];
     const found = await tx.archiveItem.findMany({
       where: {
-        ...{ state: 'in_review', memberId: { not: who.member.id } },
+        ...{ state, memberId: { not: who.member.id } },
         settlements: { none: { settlement: { in: [...(standing?.stewardOf ?? [])] } } },
       },
-      orderBy: [{ sentAt: 'asc' }, { id: 'asc' }],
+      orderBy: [...orderBy],
       select: {
         ...{ id: true, memberId: true, kind: true, title: true, watched: true },
-        ...{ sentAt: true, changedAt: true },
+        ...{ state: true, sentAt: true, changedAt: true },
         review: { select: { reviewer: true, takenAt: true, until: true } },
         settlements: { select: { place: { select: PLACE } }, take: MOST_SETTLEMENTS },
       },
@@ -51,6 +58,7 @@ export const listReviews = (
         sentAt: (sentAt ?? changedAt).toISOString(),
         places: settlements.map(({ place }) => placeOf(place)),
         ...(await whatOf(tx, item, now)),
+        hiddenAt: hiddenSince(item)?.toISOString() ?? null,
         taken: taken && {
           until: taken.until.toISOString(),
           isYours: taken.by === who.member.id,

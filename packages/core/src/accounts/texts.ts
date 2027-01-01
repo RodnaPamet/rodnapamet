@@ -89,7 +89,10 @@ export async function textOfNotice(
   const news = await database.withSystem(reason, async (tx) => {
     const notice = await tx.accountNotice.findUnique({
       where: { id, toldAt: null, member: { email: null } },
-      select: { kind: true, memberId: true, member: { select: { phone: true, language: true } } },
+      select: {
+        ...{ kind: true, createdAt: true, memberId: true },
+        member: { select: { phone: true, language: true } },
+      },
     });
     if (!notice?.member.phone) return undefined;
     const words = await wordsOf(tx, notice, clock.now());

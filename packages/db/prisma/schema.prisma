@@ -791,6 +791,10 @@ enum AccountNoticeKind {
   suspended
   suspension_lifted
   roles_changed
+  /// One of us has taken down something of theirs.
+  item_taken_down
+  /// Somebody else of us has removed it.
+  item_removed
 
   @@map("account_notice_kind")
 }
@@ -1151,6 +1155,7 @@ model ArchiveItem {
   chapters    RecordingChapter[]
   review      ItemReview?
   decisions   ItemDecision[]
+  takedowns   ItemTakedown[]
 
   @@unique([id, memberId])
   @@index([memberId, changedAt])
@@ -1196,6 +1201,32 @@ model ItemDecision {
   @@index([itemId, decidedAt])
   @@index([memberId])
   @@map("item_decision")
+}
+
+/// Why one of us has taken an item down. Somebody else of us may remove it. ADR 0059.
+model ItemTakedown {
+  id          String           @id @db.Uuid
+  itemId      String           @map("item_id") @db.Uuid
+  /// The contributor, as in the item.
+  memberId    String           @map("member_id") @db.Uuid
+  ground      SuspensionGround
+  cause       SuspensionCause
+  /// In the words of our team, and as the contributor reads it.
+  explanation String
+  takenDownAt DateTime         @map("taken_down_at") @db.Timestamptz(3)
+  /// This id and the one below stay when somebody leaves us.
+  takenDownBy String           @map("taken_down_by") @db.Uuid
+  /// When one of us has decided about the item, or has written other reasons.
+  endedAt     DateTime?        @map("ended_at") @db.Timestamptz(3)
+  /// Who has removed the item. Without it, it went back to the archive or to its contributor, or has other reasons now.
+  removedBy   String?          @map("removed_by") @db.Uuid
+
+  item ArchiveItem @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+
+  @@index([itemId, takenDownAt])
+  @@index([memberId])
+  @@index([endedAt])
+  @@map("item_takedown")
 }
 
 /// REVIEW_CHECKS in packages/domain.

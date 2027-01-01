@@ -24,6 +24,7 @@ import type { Links } from '../links.ts';
 import type { StaffTools } from '../staff.ts';
 import { textNow } from '../texts/page.ts';
 import { findTaken, notBefore } from './item.ts';
+import { takedownFor, type TakedownInReview } from './takedown.ts';
 
 type Told = 'consents' | 'facts' | 'files' | 'interview' | 'mentions' | 'places';
 
@@ -31,6 +32,9 @@ type Told = 'consents' | 'facts' | 'files' | 'interview' | 'mentions' | 'places'
 export interface ReviewedItem extends Pick<ToldItem, Told> {
   readonly until: Date;
   readonly sentAt: Date;
+  /** Since when nobody sees it any more, and why one of us has taken it down. */
+  readonly hiddenAt: Date | null;
+  readonly takedown: TakedownInReview | null;
   readonly reasons: readonly ReviewReason[];
   readonly checks: readonly ReviewCheck[];
   readonly notBefore: Date | null;
@@ -53,7 +57,8 @@ export const openReview = (
 ): Promise<ReviewedItem> =>
   database.withSystem('Open an item to review it', async (tx) => {
     const now = clock.now();
-    const { memberId, watched, sentAt, until, standing } = await findTaken(tx, who, id, now);
+    const item = await findTaken(tx, who, id, now);
+    const { memberId, watched, sentAt, hiddenAt, until, standing } = item;
     const content = await contentOf(tx, { id });
     if (!content) throw new Refusal('not_found');
     const people = { id, contributor: memberId, reviewer: who.member.id };
@@ -62,8 +67,9 @@ export const openReview = (
     );
     const reasons = await reasonsFor(tx, { id, memberId, watched, content }, now);
     return {
-      ...{ until, sentAt, reasons, checks: checksFor(facts.kind, reasons) },
+      ...{ until, sentAt, hiddenAt, reasons, checks: checksFor(facts.kind, reasons) },
       notBefore: notBefore(await interviewOf(tx, id)),
+      takedown: await takedownFor(tx, who, id),
       member: may(standing, 'see_member') ? memberId : null,
       given: giver === null ? null : { isAgreed: await isStoodBehind(tx, giver) },
       ...{ facts, places, mentions, consents, interview },

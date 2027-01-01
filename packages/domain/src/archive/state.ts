@@ -44,6 +44,8 @@ const MOVES: Readonly<Record<ItemState, Partial<Record<ItemState, readonly Mover
   in_review: {
     draft: ['contributor', 'server', 'team'],
     published: ['team'],
+    // So that nobody sends it again before a second one of us has decided about it.
+    hidden: ['team'],
     removed: ['contributor', 'server', 'team'],
   },
   published: {
@@ -53,7 +55,9 @@ const MOVES: Readonly<Record<ItemState, Partial<Record<ItemState, readonly Mover
     removed: ['contributor', 'server', 'team'],
   },
   hidden: {
-    // Not to "draft": a trusted member could publish again what we have just hidden.
+    // Only we send it back, and then somebody looks at it again. Otherwise a trusted member could publish what we have
+    // just hidden.
+    draft: ['team'],
     published: ['team'],
     removed: ['contributor', 'server', 'team'],
   },

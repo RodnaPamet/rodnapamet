@@ -35,7 +35,9 @@ export type ActName =
   | 'place_declined'
   | 'review_begun'
   | 'item_published'
-  | 'item_sent_back';
+  | 'item_sent_back'
+  | 'item_taken_down'
+  | 'item_removed';
 
 /** What happens to an account that has to be written down, whoever did it. */
 export type EventNoted =

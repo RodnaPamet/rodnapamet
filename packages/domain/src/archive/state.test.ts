@@ -17,10 +17,12 @@ const ALLOWED: readonly (readonly [ItemState, ItemState, readonly string[]])[] =
   ['processing', 'removed', [C, S]],
   ['in_review', 'draft', [C, S, T]],
   ['in_review', 'published', [T]],
+  ['in_review', 'hidden', [T]],
   ['in_review', 'removed', [C, S, T]],
   ['published', 'draft', [C]],
   ['published', 'hidden', [S, T]],
   ['published', 'removed', [C, S, T]],
+  ['hidden', 'draft', [T]],
   ['hidden', 'published', [T]],
   ['hidden', 'removed', [C, S, T]],
 ];

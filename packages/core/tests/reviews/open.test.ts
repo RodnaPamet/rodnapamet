@@ -53,6 +53,7 @@ describe('whoever reviews an item', () => {
     const opened = await open(iva, item);
     expect(opened).toMatchObject({
       ...{ until, sentAt: clock.now(), notBefore: null, member: boyan.id, given: null },
+      ...{ hiddenAt: null, takedown: null },
       reasons: ['new_contributor', 'living'],
       checks: ['words', 'pictures', 'living'],
       facts: { title: 'Жътва край реката', source: 'Албумът на баба', showsLiving: true },

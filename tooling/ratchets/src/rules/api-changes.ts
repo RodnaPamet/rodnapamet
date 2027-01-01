@@ -112,10 +112,9 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
  */
 function misfits(wide: Json, narrow: Json, at: string, isQuestion: boolean): string[] {
   if (same(wide, narrow)) return [];
-  const choices = (schema: Json) => schema['anyOf'] as Json[] | undefined;
-  const narrowChoices = choices(narrow);
+  const narrowChoices = choicesOf(narrow);
   if (narrowChoices) return narrowChoices.flatMap((one) => misfits(wide, one, at, isQuestion));
-  const wideChoices = choices(wide);
+  const wideChoices = choicesOf(wide);
   if (wideChoices) {
     const fits = wideChoices.some((one) => misfits(one, narrow, at, isQuestion).length === 0);
     return fits ? [] : [`${at}: a choice is gone or new`];
@@ -131,6 +130,28 @@ function misfits(wide: Json, narrow: Json, at: string, isQuestion: boolean): str
       ? misfits(wide['items'] as Json, narrow['items'] as Json, `${at}[]`, isQuestion)
       : []),
   ];
+}
+
+/**
+ * A value must fit one choice of "oneOf" and no other. So these count as choices only when a
+ * constant tells them apart; otherwise a new one could take in what belonged to another.
+ */
+function choicesOf(schema: Json): Json[] | undefined {
+  const one = schema['oneOf'] as Json[] | undefined;
+  return one && areApart(one) ? one : (schema['anyOf'] as Json[] | undefined);
+}
+
+function areApart(choices: readonly Json[]): boolean {
+  const constant = (choice: Json, name: string) =>
+    (choice['properties'] as Record<string, Json> | undefined)?.[name]?.['const'];
+  const wanted = (choices[0]?.['required'] ?? []) as string[];
+  return wanted.some((name) => {
+    const values = choices
+      .filter((choice) => ((choice['required'] ?? []) as string[]).includes(name))
+      .map((choice) => constant(choice, name))
+      .filter((value) => value !== undefined);
+    return new Set(values).size === choices.length;
+  });
 }
 
 function typesOf(schema: Json): string[] {
