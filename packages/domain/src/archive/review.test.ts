@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Mention } from './mention.ts';
-import { isCorrectedFreely, reviewReasons, type Sent } from './review.ts';
+import { checksFor, isCorrectedFreely, isExplained, reviewReasons, type Sent } from './review.ts';
 
 const TODAY = '2026-12-25';
 
@@ -139,5 +139,48 @@ describe('a correction by somebody whom we trust', () => {
     expect(isFree({ isWatched: true })).toBe(false);
     expect(isFree({ holdsNumber: true })).toBe(false);
     expect(isFree({ kind: 'document', when: {} })).toBe(false);
+  });
+});
+
+describe('what one of us does before everybody sees an item', () => {
+  it('is to read all of it and to look at each picture', () => {
+    expect(checksFor('photo', [])).toEqual(['words', 'pictures']);
+    expect(checksFor('book', ['recent_document', 'watched', 'new_contributor'])).toEqual([
+      'words',
+      'pictures',
+    ]);
+  });
+
+  it('is to listen to a recording, and to how everybody in it agrees', () => {
+    const heard = ['words', 'sound', 'consent'];
+    expect(checksFor('audio', ['recording'])).toEqual(heard);
+    // Whoever speaks has agreed to it. Nobody's face is in it.
+    expect(checksFor('audio', ['recording', 'living', 'child'])).toEqual(heard);
+  });
+
+  it('is more if living people, rights or a second copy are the reason', () => {
+    expect(checksFor('photo', ['living'])).toEqual(['words', 'pictures', 'living']);
+    expect(checksFor('photo', ['child'])).toEqual(['words', 'pictures', 'living']);
+    expect(checksFor('map', ['rights', 'double'])).toEqual([
+      'words',
+      'pictures',
+      'rights',
+      'double',
+    ]);
+    expect(checksFor('audio', ['rights', 'double'])).toEqual([
+      'words',
+      'sound',
+      'consent',
+      'rights',
+      'double',
+    ]);
+  });
+});
+
+describe('the reasons for sending an item back', () => {
+  it('tell the contributor what to do, or words do', () => {
+    expect(isExplained(['living_person'], null)).toBe(true);
+    expect(isExplained(['living_person', 'other'], null)).toBe(false);
+    expect(isExplained(['other'], 'На снимката няма нищо.')).toBe(true);
   });
 });

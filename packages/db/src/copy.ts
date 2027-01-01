@@ -99,12 +99,13 @@ async function read(
   return rows.map(({ row }) =>
     from.columns.flatMap((column, place) => {
       const value = row[place] ?? null;
-      if (value === null) return [];
+      if (value === null || (Array.isArray(value) && column.as === 'words' && !value.length))
+        return [];
       return [{ ...column, value: typeof value === 'object' ? JSON.stringify(value) : value }];
     }),
   );
 }
-/** Only what somebody suggested for a page is kept as an object. */
+/** What somebody suggested for a page is kept as an object, and several words as a list. */
 type Kept = CopiedField['value'] | object | null;
 
 /**

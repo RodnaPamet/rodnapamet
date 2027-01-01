@@ -403,6 +403,22 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [randomUUID(), member.id, await plantText(db, member), JSON.stringify(changes), randomUUID()],
     );
   },
+  item_review: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO item_review (item_id, member_id, reviewer, taken_at, until)
+       VALUES ($1, $2, $3, now(), now() + interval '1 day')`,
+      [await plantItem(db, member), member.id, randomUUID()],
+    );
+  },
+  item_decision: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO item_decision (id, item_id, member_id, decided_at, decided_by, outcome, reasons, words)
+       VALUES ($1, $2, $3, now(), $4, 'sent_back', '{facts_unclear,other}', 'Напиши кой е снимал.')`,
+      [randomUUID(), await plantItem(db, member), member.id, randomUUID()],
+    );
+  },
   person_mention: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(

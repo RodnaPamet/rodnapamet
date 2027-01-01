@@ -1,23 +1,10 @@
-import {
-  emit,
-  publishedItemWith,
-  standingOfMember,
-  type Database,
-  type SystemTransaction,
-} from '@rodnapamet/db';
-import {
-  dayInBulgaria,
-  may,
-  MOST_FILES,
-  reviewReasons,
-  WRITTEN,
-  type ItemState,
-  type ReviewReason,
-} from '@rodnapamet/domain';
+import { emit, type Database, type SystemTransaction } from '@rodnapamet/db';
+import { MOST_FILES, WRITTEN, type ItemState } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
-import { contentOf, type ItemContent } from './content.ts';
+import { contentOf } from './content.ts';
 import { isLeftOut } from './hide.ts';
 import { moveItem } from './move.ts';
+import { reasonsFor } from './reasons.ts';
 import { writeDownSpeech } from './speech.ts';
 
 export interface SettleTools {
@@ -60,7 +47,7 @@ export const settleItem = (id: string, { database, clock }: SettleTools): Promis
     else if (files.every((file) => file.state === 'ready' && isLeftOut(file))) {
       if (WRITTEN.includes(content.facts.kind) && !(await areRead(tx, files))) return;
       if (content.facts.kind === 'audio') await writeDownSpeech(tx, files);
-      const reasons = await reasonsFor(tx, { ...item, content, files }, now);
+      const reasons = await reasonsFor(tx, { id, ...item, content }, now);
       await move(reasons.length > 0 ? 'in_review' : 'published');
     }
   });
@@ -76,49 +63,4 @@ async function areRead(
       await emit(tx, { name: 'archive_file.to_read', about: id });
     }
   return files.every(({ reading }) => reading === 'done');
-}
-
-/** Why somebody has to look at the item before everybody can see it. */
-async function reasonsFor(
-  tx: SystemTransaction,
-  item: {
-    readonly content: ItemContent;
-    readonly memberId: string;
-    readonly watched: boolean;
-    readonly files: readonly { readonly id: string; readonly fingerprint: Uint8Array }[];
-  },
-  now: Date,
-): Promise<readonly ReviewReason[]> {
-  const { facts, when, mentions } = item.content;
-  const standing = await standingOfMember(tx, item.memberId, now);
-  return reviewReasons(
-    {
-      ...{ kind: facts.kind, rights: facts.rights, showsLiving: facts.showsLiving, when, mentions },
-      isWatched: item.watched,
-      isDouble: await isPublished(tx, item.files),
-      holdsNumber: await holdsNumber(tx, item.files),
-      isTrusted: standing !== undefined && may(standing, 'publish_unreviewed'),
-    },
-    dayInBulgaria(now),
-  );
-}
-
-/** Whether everybody can see one of these very files already, in another item. */
-async function isPublished(
-  tx: SystemTransaction,
-  files: readonly { readonly fingerprint: Uint8Array }[],
-): Promise<boolean> {
-  for (const { fingerprint } of files)
-    if ((await publishedItemWith(tx, fingerprint)) !== undefined) return true;
-  return false;
-}
-
-/** Whether somebody's ЕГН is written in one of them. Its text does not show it, but the picture does. */
-async function holdsNumber(
-  tx: SystemTransaction,
-  files: readonly { readonly id: string }[],
-): Promise<boolean> {
-  const ids = files.map(({ id }) => id);
-  const found = await tx.archiveText.count({ where: { fileId: { in: ids }, hidesNumber: true } });
-  return found > 0;
 }

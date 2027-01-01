@@ -15,7 +15,7 @@ import {
   type Interview,
   type Member,
   type MutedInFile,
-  type Period,
+  type ToldOf,
   type ShownSpeaker,
   type Speaker,
   type SpeakerConsent,
@@ -245,14 +245,14 @@ const worthFor = (stands: boolean, endedAt: Date | null): Worth => {
   return endedAt === null ? 'overtaken' : 'ended';
 };
 
-/** The same for the contributor, who reads all that they have told. */
-export const asOwnInterview = (
-  member: Member,
+/** The same for the contributor and for whoever reviews it, who read all that has been told. */
+export const asTold = (
+  viewer: Member,
+  item: ToldOf,
   { form, story, chapters, speakers }: KeptInterview,
-  { when, now }: { readonly when: Period; readonly now: Date },
+  now: Date,
 ): OwnInterview => {
-  const item = { contributor: member.id, when };
-  const seen = redactSpeakers(member, item, speakers, dayInBulgaria(now));
+  const seen = redactSpeakers(viewer, item, speakers, dayInBulgaria(now));
   return {
     ...{ form, story, chapters },
     speakers: speakers.flatMap(({ consent }, place) => {

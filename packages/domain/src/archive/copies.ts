@@ -26,6 +26,14 @@ export const KEPT_NAMES = ['original', 'sound', ...PICTURE_NAMES] as const;
 
 export type KeptName = (typeof KEPT_NAMES)[number];
 
+/**
+ * What whoever reviews an item gets of its files: what everybody will get, never the original, and "whole", which is a
+ * recording with the moments in it that nobody else hears.
+ */
+export const REVIEW_NAMES = ['whole', 'sound', ...PICTURE_NAMES] as const;
+
+export type ReviewName = (typeof REVIEW_NAMES)[number];
+
 /** More than any camera or scanner makes today, and less than what our programs could not hold. */
 export const MOST_POINTS = 400_000_000;
 

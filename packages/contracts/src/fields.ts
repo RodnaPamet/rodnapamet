@@ -10,6 +10,7 @@ import {
   QUESTIONS,
   readSlipCode,
   REASON_LENGTH,
+  RETURN_WORDS,
   SUSPENSION_CAUSES,
   SUSPENSION_GROUNDS,
 } from '@rodnapamet/domain';
@@ -90,6 +91,12 @@ export const PAGES_FOUND_AT_ONCE = 10;
 /** How many of their items a member sees at once. */
 export const ITEMS_AT_ONCE = 20;
 
+/** How many items that wait for a review our team sees at once, and how many decisions about one of them. */
+export const REVIEWS_AT_ONCE = 20;
+
+/** How many pages of an item with somebody's personal number on them come in one answer. */
+export const PAGES_WITH_NUMBERS = 100;
+
 /** How many of those who want to become a steward come in one answer. */
 export const APPLICATIONS_AT_ONCE = 20;
 
@@ -123,6 +130,12 @@ const namesContact = (text: string) =>
 export const reason = () =>
   line(REASON_LENGTH.max)
     .min(REASON_LENGTH.min)
+    .refine((text) => !namesContact(text));
+
+/** What whoever has looked at an item tells its contributor, when it goes back to them. */
+export const returnWords = () =>
+  lines(RETURN_WORDS.max)
+    .min(RETURN_WORDS.min)
     .refine((text) => !namesContact(text));
 
 /** What becomes of a correction. */

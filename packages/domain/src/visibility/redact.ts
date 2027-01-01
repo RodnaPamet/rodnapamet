@@ -199,18 +199,31 @@ function mayReadName(sight: Sight, { kind, enteredBy }: OtherName): boolean {
   return sight.member !== undefined && sight.mayRead(enteredBy);
 }
 
+/** Of whom an item tells, and to whom all of it is told. */
+export interface ToldOf {
+  /** Without one it is for everybody, on a page that is the same for all. */
+  readonly contributor: string | null;
+  /** The one of us who looks at it at this moment, before anybody else may. */
+  readonly reviewer?: string;
+  readonly when: Period;
+}
+
+/** Nobody can judge what stands in an item without reading whom it names. That is for one of us, and for a day. */
+const readsAll = (viewer: Viewer, { contributor, reviewer }: ToldOf): boolean =>
+  viewer.kind === 'member' && (viewer.id === contributor || viewer.id === reviewer);
+
 /**
  * The people in an item whom this viewer may read about. The contributor reads what they have written
- * themselves. Everybody else reads only about the dead, and nothing tells that somebody is left out. Whoever asks
- * without a contributor gets what everybody may read, for a page that is the same for all.
+ * themselves, and so does whoever of us looks at it. Everybody else reads only about the dead, and nothing tells
+ * that somebody is left out.
  */
 export function redactMentions(
   viewer: Viewer,
-  item: { readonly contributor: string | null; readonly when: Period },
+  item: ToldOf,
   mentions: readonly Mention[],
   today: Day,
 ): readonly ShownMention[] {
-  const isTheirs = viewer.kind === 'member' && viewer.id === item.contributor;
+  const isTheirs = readsAll(viewer, item);
   return mentions
     .filter((mention) => isTheirs || isGone(mention, item.when, today))
     .map(({ id, role, name, bornIn, diedIn, position, declared }) =>
@@ -233,11 +246,11 @@ export function redactMentions(
  */
 export function redactSpeakers(
   viewer: Viewer,
-  item: { readonly contributor: string | null; readonly when: Period },
+  item: ToldOf,
   speakers: readonly Speaker[],
   today: Day,
 ): readonly ShownSpeaker[] {
-  const isTheirs = viewer.kind === 'member' && viewer.id === item.contributor;
+  const isTheirs = readsAll(viewer, item);
   return speakers.map((speaker) => {
     const { id, name, bornIn, diedIn, age, home, shownAs, isNamed, declared, relation } = speaker;
     const aged = age !== null && { age };

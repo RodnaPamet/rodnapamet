@@ -9,6 +9,7 @@ import {
   type ItemFacts,
   type ItemKind,
   type ItemState,
+  type Member,
   type Mover,
 } from '@rodnapamet/domain';
 import {
@@ -28,6 +29,7 @@ import {
   type MentionWish,
   type SpeakerWish,
 } from '../../src/archive/index.ts';
+import { agreeToRecording, type RecordingWish } from '../../src/consent/index.ts';
 import {
   memoryFiles,
   memoryQuarantine,
@@ -54,12 +56,19 @@ export const DONKA: MentionWish = {
   position: { x: 500, y: 300 },
 };
 
+/** Another test may bring its own database, and somebody who is a member in it already and stands for Ana. */
+export interface World {
+  readonly ana: Member;
+  readonly clock: ReturnType<typeof testClock>;
+  readonly database: Awaited<ReturnType<typeof testDatabase>>;
+}
+
 /** Ana and Boyan, who bring things to the archive. */
-export async function archive() {
-  const [database, clock] = [await testDatabase(), testClock()];
+export async function archive(world?: World) {
+  const { database, clock } = world ?? { database: await testDatabase(), clock: testClock() };
   await plantAreas(database);
-  const [ana, boyan] = [newMember(), newMember()];
-  for (const member of [ana, boyan]) await PLANTERS['member']?.(database, member);
+  const [ana, boyan] = [world?.ana ?? newMember(), newMember()];
+  for (const member of world ? [boyan] : [ana, boyan]) await PLANTERS['member']?.(database, member);
   const tools = { database, clock };
 
   const open = (id: string, member = ana) => openOwnItem(member, id, tools);
@@ -137,8 +146,8 @@ export const granny = (changes: Partial<SpeakerWish> = {}): SpeakerWish => ({
 });
 
 /** The archive with an interview of Ana that she has not sent yet: one recording of ten minutes. */
-export async function recordingArchive() {
-  const all = await archive();
+export async function recordingArchive(world?: World) {
+  const all = await archive(world);
   const { ana, database, keep, plantFile } = all;
   const tools = { ...all.tools, linkSecret: randomBytes(16).toString('hex') };
   const item = await beginItem(ana, { kind: 'audio' }, tools);
@@ -160,7 +169,18 @@ export async function recordingArchive() {
       { ...{ form: 'talk', story: null, chapters: [], speakers: [], muted: [] }, ...changes },
       tools,
     );
-  return { ...all, tools, item, file, plantSound, tell };
+  /** What one who speaks in it says at its beginning. */
+  const agree = (speaker: string, changes: Partial<RecordingWish> = {}) =>
+    agreeToRecording(
+      ana,
+      {
+        ...{ item, speaker, id: randomUUID(), purpose: 'recording', textVersion: 2 },
+        ...{ language: 'bg', way: 'spoken', named: null, heard: { file, from: 4, to: 31 } },
+        ...changes,
+      },
+      tools,
+    );
+  return { ...all, tools, item, file, plantSound, tell, agree };
 }
 
 /** The archive with a storage in which files wait, and what a browser does to send one. */

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ITEMS_AT_ONCE, Refusal, type PlaceOfPage } from '@rodnapamet/contracts';
+import { ITEMS_AT_ONCE, Refusal } from '@rodnapamet/contracts';
 import { emit, holdGiver, type Database, type ViewerTransaction } from '@rodnapamet/db';
 import {
   areFilesOf,
@@ -8,7 +8,6 @@ import {
   MOST_DRAFTS,
   MOST_MENTIONS,
   MOST_SETTLEMENTS,
-  redactMentions,
   showsPeopleOfToday,
   wrongOfDate,
   wrongOfItem,
@@ -18,26 +17,21 @@ import {
   type ItemKind,
   type Member,
   type Mention,
-  type ShownMention,
 } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
-import { firstOf, PLACE, placeOf } from '../corrections/page.ts';
-import { consentsTo, type PictureConsent } from './agreed.ts';
-import {
-  columnsOf,
-  columnsOfPosition,
-  contentOf,
-  mentionsOf,
-  type ItemContent,
-} from './content.ts';
+import { firstOf } from '../corrections/page.ts';
+import { consentsTo } from './agreed.ts';
+import { columnsOf, columnsOfPosition, contentOf, mentionsOf } from './content.ts';
 import { giversFor, hasGiven, isStoodBehind, type Giver } from './givers.ts';
+import { decisionsOf, type Decision } from './decisions.ts';
 import { endHearing } from './hear.ts';
 import { isLeftOut, keepHidden, type HiddenInFile } from './hide.ts';
-import { asOwnInterview, interviewOf, missingIn, type OwnInterview } from './interview.ts';
+import { interviewOf, missingIn } from './interview.ts';
 import { holdDraft, moveItem, whyNot, type ItemTables } from './move.ts';
-import { firstFilesOf, ownFilesOf, type OwnFile } from './own-files.ts';
+import { firstFilesOf, type OwnFile } from './own-files.ts';
 import { refusal } from './refusal.ts';
 import { filesWithSpeech } from './speech.ts';
+import { toldOf, type ToldInterview, type ToldItem } from './told.ts';
 
 export interface ArchiveTools {
   readonly database: Pick<Database, 'withViewer'>;
@@ -63,22 +57,15 @@ export interface ItemDraft extends ItemFacts {
   readonly giver?: string | null | undefined;
 }
 
-export interface OwnItem extends Omit<ItemContent, 'mentions' | 'when'> {
-  /** Whoever speaks in a recording is in the interview. */
-  readonly mentions: readonly ShownMention[];
-  /** The settlements of the facts, with what people call them. */
-  readonly places: readonly PlaceOfPage[];
-  readonly files: readonly OwnFile[];
-  /** Who has agreed to be seen, if it is a photograph. */
-  readonly consents: readonly PictureConsent[];
+export interface OwnItem extends ToldItem {
   /** Whom the contributor can name as the one who has given it. If its giver is not here, they agree no more. */
   readonly givers: readonly Giver[];
-  /** Nothing if it is not a recording. */
   readonly interview: InterviewOnPage | null;
+  /** What we have decided about it last. */
+  readonly decision: Decision | null;
 }
 
-interface InterviewOnPage extends OwnInterview {
-  readonly homes: readonly PlaceOfPage[];
+interface InterviewOnPage extends ToldInterview {
   /** The files of which the contributor has written down what is said. */
   readonly written: readonly string[];
 }
@@ -118,34 +105,17 @@ export const openOwnItem = (
   { database, clock }: ArchiveTools,
 ): Promise<OwnItem> =>
   database.withViewer(member, async (tx) => {
-    const item = await contentOf(tx, { id, memberId: member.id });
-    if (!item) throw new Refusal('not_found');
-    const { when, mentions, ...rest } = item;
+    const content = await contentOf(tx, { id, memberId: member.id });
+    if (!content) throw new Refusal('not_found');
     const now = clock.now();
-    const { kind, settlements } = item.facts;
-    const interview = await interviewOf(tx, id);
-    const homes = interview?.speakers.flatMap(({ home }) => home?.settlement ?? []) ?? [];
-    const placesOf = async (ids: readonly string[]) => {
-      const where = { id: { in: [...ids] } };
-      return (await tx.settlement.findMany({ where, select: PLACE, take: ids.length })).map(
-        placeOf,
-      );
-    };
+    const told = await toldOf(tx, member, { id, contributor: member.id }, content, now);
+    const [decision] = await decisionsOf(tx, id, 1);
     return {
-      ...rest,
-      places: await placesOf(settlements),
-      files: await ownFilesOf(tx, id, FILES_OF[kind].most),
-      consents: await consentsTo(tx, id),
-      givers: await giversFor(tx, member, { giver: item.giver, now }),
-      mentions: redactMentions(
-        member,
-        { contributor: member.id, when },
-        mentions.filter(({ role }) => !(interview && role === 'speaks')),
-        dayInBulgaria(now),
-      ),
-      interview: interview && {
-        ...asOwnInterview(member, interview, { when, now }),
-        homes: await placesOf(homes),
+      ...told,
+      decision: decision ?? null,
+      givers: await giversFor(tx, member, { giver: content.giver, now }),
+      interview: told.interview && {
+        ...told.interview,
         written: await filesWithSpeech(tx, id),
       },
     };

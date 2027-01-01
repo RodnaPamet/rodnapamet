@@ -67,10 +67,12 @@ export {
   MOST_PAGES,
   MOST_POINTS,
   PICTURE_NAMES,
+  REVIEW_NAMES,
   type Extent,
   type KeptName,
   type PictureCopy,
   type PictureName,
+  type ReviewName,
 } from './archive/copies.ts';
 export {
   discIn,
@@ -234,10 +236,21 @@ export { paragraphsOf } from './archive/paragraphs.ts';
 export { MOST_READ, pageText, readingOf, TWO_WORDS } from './archive/reading.ts';
 export { textWith, textChanges, type TextChange } from './archive/text-changes.ts';
 export {
-  REVIEW_REASONS,
+  ACCEPTED_BEFORE_TRUST,
+  checksFor,
+  HOURS_TO_REVIEW,
   isCorrectedFreely,
+  isExplained,
+  ITEM_OUTCOMES,
+  RETURN_REASONS,
+  RETURN_WORDS,
+  REVIEW_CHECKS,
+  REVIEW_REASONS,
   reviewReasons,
   WRITTEN,
+  type ItemOutcome,
+  type ReturnReason,
+  type ReviewCheck,
   type ReviewReason,
   type Sent,
 } from './archive/review.ts';
@@ -413,6 +426,7 @@ export {
   type ShownSpeaker,
   type ShownTree,
   type Speaker,
+  type ToldOf,
 } from './visibility/redact.ts';
 export { countedOn, publicTotal, type CountedTree } from './visibility/public-total.ts';
 export type { Shown } from './visibility/shown.ts';

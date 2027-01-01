@@ -2,6 +2,7 @@ export type { PictureConsent } from './agreed.ts';
 export type { Giver } from './givers.ts';
 export { keptKey, removeKept } from './kept.ts';
 export { contentOf, type ItemContent } from './content.ts';
+export { type Decision } from './decisions.ts';
 export { checkFile, type CheckTools } from './check.ts';
 export {
   addressesOf,
@@ -66,3 +67,4 @@ export { wayToSound, type PartOfRecording, type PublicSound } from './recordings
 export { settleItem, type SettleTools } from './settle.ts';
 export { LINK_SECONDS, linkTo, type FileLink, type ShownPart } from './show.ts';
 export { tidyArchive } from './tidy.ts';
+export { type ToldInterview } from './told.ts';

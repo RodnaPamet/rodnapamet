@@ -88,6 +88,7 @@ function readable(field: CopiedField, row: readonly CopiedField[], language: Lan
 function wordsFor({ table, column, as, value }: CopiedField, language: Language): string {
   const text = String(value);
   const { yes, no, changes, lines, tables } = TEXTS[language];
+  const named = (word: string) => tables[table]?.words?.[column]?.[word] ?? word;
   switch (as) {
     case 'text':
     case 'number':
@@ -99,7 +100,9 @@ function wordsFor({ table, column, as, value }: CopiedField, language: Language)
     case 'yesOrNo':
       return value === true ? yes : no;
     case 'word':
-      return tables[table]?.words?.[column]?.[text] ?? text;
+      return named(text);
+    case 'words':
+      return (JSON.parse(text) as string[]).map(named).join(', ');
     case 'changes':
       return changesInWords(JSON.parse(text) as PlaceChanges, changes, language);
     case 'lines':

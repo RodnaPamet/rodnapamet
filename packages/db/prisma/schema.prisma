@@ -1149,11 +1149,88 @@ model ArchiveItem {
   speakers    Speaker[]
   files       ArchiveFile[]
   chapters    RecordingChapter[]
+  review      ItemReview?
+  decisions   ItemDecision[]
 
   @@unique([id, memberId])
   @@index([memberId, changedAt])
   @@index([giver])
   @@map("archive_item")
+}
+
+/// Who of us is looking at an item, and until when nobody else decides about it. ADR 0058.
+model ItemReview {
+  itemId   String   @id @map("item_id") @db.Uuid
+  /// The contributor, as in the item. Nobody looks at what they have brought themselves.
+  memberId String   @map("member_id") @db.Uuid
+  /// This id stays when somebody leaves us, and counts for a day at most.
+  reviewer String   @db.Uuid
+  takenAt  DateTime @map("taken_at") @db.Timestamptz(3)
+  until    DateTime @db.Timestamptz(3)
+
+  item ArchiveItem @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+
+  @@unique([itemId, memberId])
+  @@index([memberId])
+  @@map("item_review")
+}
+
+/// What one of us has decided about an item.
+model ItemDecision {
+  id        String         @id @db.Uuid
+  itemId    String         @map("item_id") @db.Uuid
+  /// The contributor, as in the item.
+  memberId  String         @map("member_id") @db.Uuid
+  decidedAt DateTime       @map("decided_at") @db.Timestamptz(3)
+  /// This id stays when somebody leaves us.
+  decidedBy String         @map("decided_by") @db.Uuid
+  outcome   ItemOutcome
+  /// What they have looked at, if everybody sees the item now.
+  checks    ReviewCheck[]  @default([])
+  /// Why it went back, for the contributor to read.
+  reasons   ReturnReason[] @default([])
+  words     String?
+
+  item ArchiveItem @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+
+  @@index([itemId, decidedAt])
+  @@index([memberId])
+  @@map("item_decision")
+}
+
+/// REVIEW_CHECKS in packages/domain.
+enum ReviewCheck {
+  words
+  pictures
+  living
+  sound
+  consent
+  rights
+  double
+
+  @@map("review_check")
+}
+
+/// RETURN_REASONS in packages/domain.
+enum ReturnReason {
+  living_person
+  consent_doubtful
+  personal_number
+  rights_unclear
+  facts_unclear
+  poor_quality
+  double
+  not_for_archive
+  other
+
+  @@map("return_reason")
+}
+
+enum ItemOutcome {
+  published
+  sent_back
+
+  @@map("item_outcome")
 }
 
 /// A settlement that an item is about.

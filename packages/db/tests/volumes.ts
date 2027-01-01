@@ -291,6 +291,26 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
         LATERAL (SELECT 1880 + n % 140 AS year,
           now() - interval '3 years' * (1 - n / $1::float) AS at) AS part`,
   },
+  item_review: {
+    rows: 1_000,
+    why: 'What our team is looking at now.',
+    sql: `INSERT INTO item_review (item_id, member_id, reviewer, taken_at, until)
+      SELECT pg_temp.new_id(n * 1000), pg_temp.member(1 + (n * 1000 - 1) / 20), gen_random_uuid(), now(),
+        now() + interval '1 day'
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  item_decision: {
+    rows: 400_000,
+    why: 'A fifth of the items was looked at: those with living people, recordings and the first ones of each member.',
+    sql: `INSERT INTO item_decision (id, item_id, member_id, decided_at, decided_by, outcome, checks, reasons, words)
+      SELECT pg_temp.new_id(n), pg_temp.new_id(n * 5), pg_temp.member(1 + (n * 5 - 1) / 20), now(),
+        gen_random_uuid(), kind::item_outcome,
+        CASE WHEN kind = 'published' THEN '{words,pictures,living}' ELSE '{}' END::review_check[],
+        CASE WHEN kind = 'sent_back' THEN '{facts_unclear}' ELSE '{}' END::return_reason[],
+        CASE WHEN kind = 'sent_back' THEN 'Please write who is in the picture.' END
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT CASE WHEN n % 10 = 0 THEN 'sent_back' ELSE 'published' END AS kind) AS part`,
+  },
   archive_item_settlement: {
     rows: 2_000_000,
     why: 'Nearly every item is about one place.',

@@ -60,6 +60,7 @@ describe('the copy of what we keep about a member', () => {
       'consent_withdrawal',
       'correction',
       'extra_allowance',
+      'item_decision',
       'member',
       'missing_place',
       'news_reader',
@@ -127,6 +128,31 @@ describe('the copy of what we keep about a member', () => {
         ?.rows.flat()
         .map(({ column }) => column),
     ).not.toContain('email');
+  });
+
+  it('has several words together, and leaves them out when there are none', async () => {
+    const ana = newMember();
+    await PLANTERS['item_decision']?.(db, ana);
+    await db.admin.query(
+      `INSERT INTO item_decision (id, item_id, member_id, decided_at, decided_by, outcome, checks)
+       SELECT gen_random_uuid(), item_id, member_id, now() + interval '1 day', decided_by, 'published', '{words}'
+       FROM item_decision`,
+    );
+
+    const decisions = part(await copy(ana), 'item_decision')?.rows;
+
+    expect(decisions?.map((row) => row.map(({ column, value }) => [column, value]))).toEqual([
+      [
+        ['decided_at', expect.any(String)],
+        ['outcome', 'published'],
+      ],
+      [
+        ['decided_at', expect.any(String)],
+        ['outcome', 'sent_back'],
+        ['reasons', '["facts_unclear","other"]'],
+        ['words', 'Напиши кой е снимал.'],
+      ],
+    ]);
   });
 
   it('has the latest first, and says when there is more than it can hold', async () => {

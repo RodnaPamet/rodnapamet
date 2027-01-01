@@ -88,6 +88,81 @@ export const isCorrectedFreely = (
     (reason) => reason === 'rights',
   );
 
+/**
+ * What one of us has to have done before everybody sees an item. They tick each of them, and it stays written down
+ * beside the decision.
+ *
+ * - "words": to read all that was told of it. Nobody living is named there, and no ЕГН stands there.
+ * - "pictures": to look at each picture and each page. No ЕГН, no address of today and nobody's papers are on them.
+ * - "living": to see that whoever can be recognised and may be alive has agreed, or that their face is covered.
+ * - "sound": to listen to all of it. Whoever does not speak themselves and may be alive is muted.
+ * - "consent": to hear or read how each speaker agrees. If it is doubtful that they have understood, nobody hears them.
+ * - "rights": to read why we may show it.
+ * - "double": to compare it with the item that has the very same file.
+ */
+export const REVIEW_CHECKS = [
+  'words',
+  'pictures',
+  'living',
+  'sound',
+  'consent',
+  'rights',
+  'double',
+] as const;
+
+export type ReviewCheck = (typeof REVIEW_CHECKS)[number];
+
+/** Which of them an item needs. A voice is covered by its consent, a face by its own. */
+export function checksFor(
+  kind: ItemKind,
+  reasons: readonly ReviewReason[],
+): readonly ReviewCheck[] {
+  const isHeard = kind === 'audio';
+  const needed: Readonly<Record<ReviewCheck, boolean>> = {
+    words: true,
+    pictures: !isHeard,
+    living: !isHeard && (reasons.includes('living') || reasons.includes('child')),
+    sound: isHeard,
+    consent: isHeard,
+    rights: reasons.includes('rights'),
+    double: reasons.includes('double'),
+  };
+  return REVIEW_CHECKS.filter((check) => needed[check]);
+}
+
+/** What becomes of an item once somebody has looked at it. */
+export const ITEM_OUTCOMES = ['published', 'sent_back'] as const;
+
+export type ItemOutcome = (typeof ITEM_OUTCOMES)[number];
+
+/** Why an item goes back to its contributor, who reads it and can send the item again. "other" says it in words. */
+export const RETURN_REASONS = [
+  'living_person',
+  'consent_doubtful',
+  'personal_number',
+  'rights_unclear',
+  'facts_unclear',
+  'poor_quality',
+  'double',
+  'not_for_archive',
+  'other',
+] as const;
+
+export type ReturnReason = (typeof RETURN_REASONS)[number];
+
+/** What one of us adds in their own words. */
+export const RETURN_WORDS = { min: 10, max: 1000 } as const;
+
+/** Whether the reasons alone tell somebody what to do. */
+export const isExplained = (reasons: readonly ReturnReason[], words: string | null): boolean =>
+  words !== null || !reasons.includes('other');
+
+/** For how long nobody else can decide about an item that one of us has begun to look at. */
+export const HOURS_TO_REVIEW = 24;
+
+/** After so many items that everybody can see we trust a member with the next ones (decision D4). */
+export const ACCEPTED_BEFORE_TRUST = 5;
+
 /** Without a year of birth or a date the contributor's word about living people has to be enough. */
 function wasChild({ bornIn, role }: Mention, { earliest }: Period): boolean {
   if (bornIn === null || !earliest || role === 'made') return false;
