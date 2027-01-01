@@ -24,7 +24,8 @@ export {
   type SpeakerAgreement,
   type SpeakerWish,
 } from './interview.ts';
-export { keepTranscript, openTranscript, type FileOfItem } from './speech.ts';
+export { askToHear, hearFile, stopHearing, type HearTools } from './hear.ts';
+export { keepTranscript, openTranscript, type FileOfItem, type Transcript } from './speech.ts';
 export { moveItem, type ItemTables } from './move.ts';
 export {
   beginItem,

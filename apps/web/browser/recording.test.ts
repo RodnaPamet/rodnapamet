@@ -58,6 +58,7 @@ async function archive(page: Page) {
       speakers: [],
       homes: [],
       written: [],
+      hasProgram: false,
     },
     files: [
       {

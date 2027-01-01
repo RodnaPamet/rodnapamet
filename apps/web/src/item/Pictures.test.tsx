@@ -248,7 +248,12 @@ describe('a book', () => {
   });
 
   it('says so when somebody has compared it with the page', async () => {
-    answer(200, { text: 'Хубава си, моя горо.', isAwaited: false, isChecked: true });
+    answer(200, {
+      text: 'Хубава си, моя горо.',
+      isAwaited: false,
+      isChecked: true,
+      isByProgram: false,
+    });
     await read();
     expect(await reader().findByText(words.checkedBy)).toBeTruthy();
     expect(reader().queryByText(words.readBy)).toBeNull();

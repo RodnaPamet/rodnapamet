@@ -84,6 +84,8 @@ export interface TextOfPage {
   readonly text: string | null;
   /** Whether a program is still going to read it. */
   readonly isAwaited: boolean;
+  /** Whether a program has written it. People may have put something right in it since. */
+  readonly isByProgram: boolean;
   /** Whether somebody has compared all of it with the picture or the recording. If not, there can be mistakes in it. */
   readonly isChecked: boolean;
 }
@@ -236,6 +238,7 @@ export const textOnPage = (asked: PageOfItem, database: Reading): Promise<TextOf
     return {
       text: text?.body ?? null,
       isAwaited: text === undefined && reading === 'asked',
+      isByProgram: text !== undefined && reading !== null,
       isChecked: text?.isChecked === true,
     };
   });

@@ -146,6 +146,11 @@ const optional = {
   SCANNER_URL: address('tcp:')
     .refine(({ port }) => port !== '', { error: 'does not end with the number of a port' })
     .optional(),
+  /** The folder with the program that writes down recordings. */
+  SPEECH_PROGRAM: z
+    .string()
+    .regex(/^\/[^\s]*[^\s/]$/u, { error: 'is not the whole path of a folder' })
+    .optional(),
 };
 
 const secret = required.min(32, { error: 'is shorter than 32 characters' });
@@ -179,6 +184,7 @@ const worker = z.object({
   FILES_ACCESS_KEY_ID: required,
   FILES_SECRET_ACCESS_KEY: required,
   UPLOADS: optional.UPLOADS,
+  SPEECH_PROGRAM: optional.SPEECH_PROGRAM,
   SCANNER_URL,
   // More after the host could switch off checks of the mail library, so it is refused.
   SMTP_URL: address('smtps:', 'smtp:').refine(
@@ -211,6 +217,8 @@ function problemOnServer(name: Name, value: string): string | undefined {
   // The scanner may well live on the same server, and hears nothing that others may not hear.
   if (name !== 'SCANNER_URL' && url && isThisComputer(url)) return 'leads to the server itself';
   if (name.endsWith('_DATABASE_URL') && !url?.password) return 'has no password';
+  // Programs that are locked in can read nothing else of the computer: converters/run.ts.
+  if (name === 'SPEECH_PROGRAM' && !value.startsWith('/usr/')) return 'is not below /usr';
   const isAddress = ['FILES_URL', 'SITE_URL', 'UPLOADS', 'DOWNLOADS'].includes(name);
   if (isAddress && url?.protocol !== 'https:') {
     return 'is not encrypted';
@@ -261,6 +269,8 @@ export interface SiteSettings {
   readonly uploads: S3Options | undefined;
   /** Where the files are that pages show. Without it they show none. */
   readonly downloads: S3Options | undefined;
+  /** Whether the worker has a program that writes down recordings. Without one nobody is offered it. */
+  readonly isHeard: boolean;
 }
 
 /** What the site needs. It has no password for mail: the worker sends the letters. */
@@ -276,6 +286,7 @@ export function siteSettings(environment: Environment): SiteSettings {
     stagingPassword: values.STAGING_PASSWORD,
     uploads: values.UPLOADS,
     downloads: values.DOWNLOADS,
+    isHeard: values.SPEECH_PROGRAM !== undefined,
   };
 }
 
@@ -286,6 +297,8 @@ export interface WorkerSettings {
   readonly uploads: S3Options | undefined;
   /** Who looks for harmful programs in them. */
   readonly scanner: URL | undefined;
+  /** The folder with the program that writes down recordings. Without it people write them down. */
+  readonly speech: string | undefined;
   readonly mail: SmtpOptions;
   /** Where the team reads what visitors write. */
   readonly teamMailbox: string;
@@ -317,6 +330,7 @@ export function workerSettings(environment: Environment): WorkerSettings {
     },
     uploads: values.UPLOADS,
     scanner: values.SCANNER_URL,
+    speech: values.SPEECH_PROGRAM,
     mail: {
       host: hostname,
       port: Number(port) || (isEncryptedFromTheStart ? 465 : 587),

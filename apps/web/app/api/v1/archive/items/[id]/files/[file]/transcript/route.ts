@@ -8,9 +8,7 @@ export const GET = defineRoute({
   contract: openTranscript,
   access: whoMay('contribute'),
   rateLimit: perHour(600),
-  handler: async ({ params: { id, file }, viewer }) => ({
-    text: await archive.openTranscript(viewer, { item: id, file }),
-  }),
+  handler: ({ params: { id, file }, viewer }) => archive.openTranscript(viewer, { item: id, file }),
 });
 
 /** The page keeps what somebody types a moment after they stop. */

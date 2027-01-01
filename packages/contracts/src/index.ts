@@ -106,9 +106,11 @@ export {
 } from './fields.ts';
 export {
   agreeToRecording,
+  askToHear,
   keepInterview,
   keepTranscript,
   openTranscript,
+  stopHearing,
   type InterviewBody,
   type RecordingConsent,
 } from './interviews.ts';

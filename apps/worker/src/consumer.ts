@@ -16,6 +16,7 @@ import {
 import {
   checkFile,
   leaveOut,
+  hearFile,
   readFileText,
   removeKept,
   settleItem,
@@ -46,6 +47,8 @@ export interface Consumer {
   readonly events: readonly EventName[];
   /** It may need half an hour, for example with a book. One hand of the worker never takes such a task. */
   readonly isSlow?: true;
+  /** It needs a gigabyte of memory. Only one hand of the worker takes such tasks, so it never does two at once. */
+  readonly isHeavy?: true;
   /**
    * May run more than once for one event, for example when a server dies right after the work is done.
    * Twice must leave the same as once: tests/consumers.test.ts tries it for every consumer.
@@ -188,6 +191,13 @@ export const CONSUMERS: readonly Consumer[] = [
     events: ['archive_file.to_read'],
     isSlow: true,
     handle: ({ about }, context) => readFileText(about, context),
+  },
+  {
+    name: 'hear-file',
+    events: ['archive_file.to_hear'],
+    isSlow: true,
+    isHeavy: true,
+    handle: ({ about }, context) => hearFile(about, context),
   },
   {
     name: 'remove-file',

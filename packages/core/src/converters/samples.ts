@@ -94,8 +94,60 @@ const WORDS = Buffer.from(
   'base64',
 );
 
+/** "Здравейте, казвам се Мария." The program espeak-ng has said it for us. */
+const VOICE = Buffer.from(
+  [
+    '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',
+    'GBoWFRYcFRcUFBMQFQ8QEg8VFBMJCAgICAgICAgICAgICAhIuExnrplKHPJkZ+zNUY9dA7xItpHcnUOlnAVbJSSsv3GfoBvjNbpF0r1R',
+    'QkitpWQURKOX9rC2OocgR+tKAVad4ROh0osZSzxIuF4lBVDQ05VTI4RUKX4JKIETaahUCxBItyX84hrru9TIc4L9O3NghxBFfibNuFj6',
+    'gEi1l+yXiFs5cu73hbN9Qvzu2Jv0h8BIrkJ5jTZY4mPxyhtemyimU/glCtFIq9KWPV7nchs/a0VHypCwQK83+6E4SLCg90x4PP8APe+x',
+    'txp96Bmx1/NvTn48It4YwEixCedYlgay1I0HEaN9v4wPDiswQEi3dwC+P4sRQ0vK55lUREH7bNkJYHaASLavu/6S59GI1AYsu+rJiFza',
+    'T3BItTVxTwSz8CceeNLudBlXZQLpqkizfXknVZALGMK/7q7/rBwDQVBIsdn/2LzqyPNP4lWv1h6ISLFnr2NSbQIDtAiEfm19ShfQnMTg',
+    'SAYoQAS58aINock4J3l4SCjAwR1NEgU2zEarnyeFykgJc+er1vNJRcECnjJ21BPQVEgItqTFJdIa405GBAX3QEgItqTFJekvu+xC8i9P',
+    'TQu/8pXfcEgItqTFI1byDxcZNBEadnGgY+4dSAi7GXe8fLslNTi4UMoo/WML4EgIr3In4UTqUEgIr3nIyVfASAivecjJV8BICK95yMlX',
+    'wEgIr3nIyVfASAivecjJV8BICK95yMlXwEgIr3nIyVfASAivecjJV8BICK95yMlXwEgIr3nIyVfASAivecjJV8BICK95yMlXwEgIr3nI',
+    'yVfASAivecjJV8A=',
+  ].join(''),
+  'base64',
+);
+
 /** What somebody who reads well finds in it. */
 export const READABLE = { bytes: WORDS, says: TWO_WORDS } as const;
+
+/** Three seconds in which somebody speaks. The voice is made up, so nobody has to understand every word of it. */
+export const AUDIBLE = { bytes: VOICE, seconds: 3 } as const;
 
 /** With them the worker finds out whether its own programs work. */
 export const SAMPLES: readonly { readonly type: FileType; readonly bytes: Buffer }[] = [

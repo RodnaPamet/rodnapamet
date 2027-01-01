@@ -356,6 +356,7 @@
       "before": "The 10 minutes before",
       "after": "The next 10 minutes",
       "writtenBy": "Whoever brought the recording has written this down, so it may contain mistakes. What you hear is right.",
+      "programBy": "A program that listens to the recording has written this down, so it may contain mistakes. What you hear is right.",
       "checkedBy": "Somebody has compared the text with the recording.",
       "notHeard": "Where it says […], the recording is silent on purpose.",
       "correct": "Correct the text",
@@ -369,7 +370,7 @@
         "page": "{time}",
         "inPart": "Part {part}, {time}",
         "none": "We found no place with these words.",
-        "readBy": "We search the text that people have written down, so we may have missed something.",
+        "readBy": "We search in what is written down of the recording, so we may have missed something.",
         "awaited": "Some of the text is still being prepared. Try again tomorrow.",
         "loading": "We are searching…",
         "notLoaded": "The search did not work.",
@@ -577,7 +578,7 @@
       "whole": "Have you listened to the whole piece?",
       "wrong": "Change at least one word, or say that every line is right. Do not write a personal number, even if somebody says it.",
       "stray": "The time in the line “{line}” is not in its place. This piece goes from {from} to {to}, and time only goes forward.",
-      "read": "This is how whoever gave the recording wrote it."
+      "read": "This is how it was before anybody corrected it."
     },
     "leave": "What you wrote is not sent yet and would be lost. Shall we open the other page?",
     "decide": "All corrections that wait",
@@ -1442,9 +1443,6 @@
       "noText": "We found no text in this file.",
       "kept": "The text is kept.",
       "notKept": "We could not keep the last thing that you wrote. We will try again as soon as you go on.",
-      "loading": "Loading the text…",
-      "notLoaded": "The text did not load.",
-      "retry": "Try again",
       "count": "Files with a text: {count} of {all}",
       "wrong": {
         "back": "The time in the line “{line}” is earlier than the time before it.",
@@ -1452,6 +1450,19 @@
         "full": "Up to the line “{line}” there is too much text without a time. Put the time before more lines.",
         "long": "The text is too long.",
         "other": "We cannot keep this text. Please check that there is no personal number (ЕГН) in it."
+      },
+      "program": {
+        "begin": "Let a program write it",
+        "about": "The program runs on our side and sends the recording to nobody. It makes mistakes, above all with quiet voices and dialects, so read the text afterwards.",
+        "going": "The program is listening to the recording. It has got to {heard} of {all}.",
+        "meanwhile": "You do not have to wait here. If you send the recording before the program is ready, what it has written until then stays.",
+        "stop": "Stop the program and keep what it has written",
+        "done": "A program wrote this text. Read it while you listen, and correct the mistakes.",
+        "nothing": "The program heard no words in this recording.",
+        "notDone": "That did not work. Load the page again and try once more.",
+        "loading": "Loading the text…",
+        "notLoaded": "The text did not load.",
+        "retry": "Try again"
       }
     },
     "send": {

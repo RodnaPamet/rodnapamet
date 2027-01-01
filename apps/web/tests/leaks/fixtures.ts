@@ -1,7 +1,7 @@
 import {
   addAuthenticator,
-  addPasskey,
   addGiver,
+  addPasskey,
   agreeToPicture,
   agreeToRecording,
   announceFile,
@@ -14,6 +14,7 @@ import {
   askForNewPassword,
   askForNews,
   askPasskey,
+  askToHear,
   beginItem,
   beginPasskey,
   changeContact,
@@ -83,10 +84,9 @@ import {
   openText,
   openTranscript,
   playPart,
+  readPage,
   removeAuthenticator,
   removeContact,
-  readPage,
-  searchPages,
   removeFile,
   removeItem,
   removePasskey,
@@ -95,6 +95,7 @@ import {
   restoreText,
   restoreVersion,
   returnFromProvider,
+  searchPages,
   searchPlaces,
   sendContactMessage,
   sendDataRequest,
@@ -113,6 +114,7 @@ import {
   signUp,
   stay,
   stepDown,
+  stopHearing,
   suggestCorrection,
   suspendMember,
   takeBackConsent,
@@ -235,6 +237,11 @@ const HEARD = `UPDATE archive_file SET width = NULL, height = NULL, seconds = 60
     transcript = '0:01 Тя каза ' || member_id
   WHERE member_id = $1`;
 
+/** With a sound of which a program may have written down the beginning. */
+const soundHeard = (until: number | null) =>
+  `UPDATE archive_file SET width = NULL, height = NULL, seconds = 60, wave = '\\x01',
+     heard_until = ${until ?? 'NULL'} WHERE member_id = $1`;
+
 /** Its file, before it was there. */
 const EXPECTED = `UPDATE archive_file SET state = 'awaited', arrived_at = NULL, checked_at = NULL,
     width = NULL, height = NULL, checksum = NULL
@@ -355,6 +362,12 @@ export const FIXTURES: readonly Fixture[] = [
   target(keepTranscript, { does: 'owner', given: [UNFINISHED, HEARD] }, (about) => ({
     params: { id: row(about, 'archive_item'), file: row(about, 'archive_file') },
     body: { text: '0:01 Тя каза друго.' },
+  })),
+  target(askToHear, { does: 'owner', given: [UNFINISHED, soundHeard(null)] }, (about) => ({
+    params: { id: row(about, 'archive_item'), file: row(about, 'archive_file') },
+  })),
+  target(stopHearing, { does: 'owner', given: [UNFINISHED, soundHeard(0)] }, (about) => ({
+    params: { id: row(about, 'archive_item'), file: row(about, 'archive_file') },
   })),
   target(agreeToRecording, { does: 'owner', given: [UNFINISHED] }, (about) => ({
     params: { id: row(about, 'archive_item'), speaker: row(about, 'speaker') },

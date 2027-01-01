@@ -811,7 +811,6 @@ describe('a file of an item', () => {
       expect(rows).toEqual([{ transcript: '0:07 Жънехме.' }]);
       expect((await tell('NULL')).rowCount).toBe(1);
 
-      await expect(tell(`'Друго'`, asSystem)).rejects.toMatchObject({ code: '42501' });
       const another = await tell(`'Друго'`, (sql) => asMember(sql, newMember().id));
       expect(another.rowCount).toBe(0);
       for (const state of ['uploaded', 'processing', 'in_review', 'published', 'hidden'] as const)
@@ -830,6 +829,22 @@ describe('a file of an item', () => {
       await tell('NULL');
       await db.admin.query('UPDATE archive_file SET seconds = NULL, wave = NULL');
       await expect(tell(`'0:07 Жънехме.'`)).rejects.toThrow('archive_file_says_what_is_heard');
+    });
+
+    it('can come from a program, which says how far it has got', async () => {
+      const { asMember, asSystem, db } = await withSound();
+      const heard = (until: string) => `UPDATE archive_file SET heard_until = ${until}`;
+      const write = `UPDATE archive_file SET transcript = '0:07 Жънехме.', heard_until = 300`;
+      for (const run of [asMember, asSystem]) expect((await run(write)).rowCount).toBe(1);
+      for (const until of ['0', '600', 'NULL'])
+        expect((await asMember(heard(until))).rowCount, until).toBe(1);
+
+      for (const wrong of ['-1', '601'])
+        await expect(asSystem(heard(wrong)), wrong).rejects.toThrow('is_heard_to_its_end');
+      await db.admin.query(
+        'UPDATE archive_file SET seconds = NULL, wave = NULL, transcript = NULL',
+      );
+      await expect(asSystem(heard('0'))).rejects.toThrow('archive_file_is_heard_to_its_end');
     });
 
     it('goes to its pages through us, and only of a recording', async () => {

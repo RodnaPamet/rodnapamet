@@ -21,28 +21,35 @@ export interface FileOfItem {
   readonly file: string;
 }
 
-/** What the contributor has written down of a recording. Nothing if they have not. */
+/** What has been written down of a recording, by its contributor or by a program that they have asked. */
+export interface Transcript {
+  readonly text: string | null;
+  /** To how many seconds the program has listened. Nothing if they have not asked it. */
+  readonly heardUntil: number | null;
+}
+
+/** What has been written down of a recording of a member. */
 export const openTranscript = (
   member: Member,
   { item: itemId, file: id }: FileOfItem,
   { database }: Pick<ArchiveTools, 'database'>,
-): Promise<string | null> =>
+): Promise<Transcript> =>
   database.withViewer(member, async (tx) => {
     const file = await tx.archiveFile.findFirst({
       where: { id, itemId, memberId: member.id },
-      select: { transcript: true },
+      select: { transcript: true, heardUntil: true },
     });
     if (!file) throw new Refusal('not_found');
-    return file.transcript;
+    return { text: file.transcript, heardUntil: file.heardUntil };
   });
 
-/** The files of a recording of which its contributor has written something down. */
+/** The files of a recording of which something has been written down, or is being written down by a program. */
 export async function filesWithSpeech(
   tx: Pick<ViewerTransaction, 'archiveFile'>,
   itemId: string,
 ): Promise<string[]> {
   const files = await tx.archiveFile.findMany({
-    where: { itemId, transcript: { not: null } },
+    where: { itemId, OR: [{ transcript: { not: null } }, { heardUntil: { not: null } }] },
     orderBy: { position: 'asc' },
     select: { id: true },
     take: FILES_OF.audio.most,
@@ -50,7 +57,10 @@ export async function filesWithSpeech(
   return files.map(({ id }) => id);
 }
 
-/** Keeps what the contributor writes down of a recording while it is a draft. Without a letter in it there is none. */
+/**
+ * Keeps what the contributor writes down of a recording while it is a draft. Without a letter in it there is none. A
+ * program that was writing it stops, and it counts as written by the program only if there was something of it.
+ */
 export const keepTranscript = (
   member: Member,
   { item: itemId, file: id }: FileOfItem,
@@ -61,13 +71,17 @@ export const keepTranscript = (
     await holdDraft(tx, { id: itemId, kind: { in: ['audio'] } }, clock.now());
     const file = await tx.archiveFile.findFirst({
       where: { id, itemId },
-      select: { seconds: true },
+      select: { seconds: true, transcript: true, heardUntil: true },
     });
     if (!file) throw new Refusal('not_found');
     // Until somebody has looked at the file we do not know whether there is anything to hear in it.
     if (text !== '' && (file.seconds === null || wrongOfSpeech(text, file.seconds)))
       throw refusal(['text']);
-    await tx.archiveFile.updateMany({ where: { id }, data: { transcript: text || null } });
+    const isOfProgram = text !== '' && file.transcript !== null && file.heardUntil !== null;
+    await tx.archiveFile.updateMany({
+      where: { id },
+      data: { transcript: text || null, heardUntil: isOfProgram ? file.seconds : null },
+    });
   });
 
 /** A recording, and what nobody shall hear of it. */

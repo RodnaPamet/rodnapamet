@@ -22,6 +22,7 @@ never belong in this repository. `packages/core/src/settings.ts` has the rules.
 | `UPLOADS`                 | maybe | maybe  | Where files of members arrive before they are checked: `<address> <region> <bucket> <key id> <secret>`, with a space between                                                                                                                        |
 | `DOWNLOADS`               | maybe |        | Where the files are that pages show, in the same words as `UPLOADS`. It is the bucket behind `FILES_BUCKET`, with a key that can only read                                                                                                          |
 | `SCANNER_URL`             |       | maybe  | The virus scanner that looks at those files, ClamAV: `tcp://<host>:<port>`. The worker needs it as soon as it has `UPLOADS`                                                                                                                         |
+| `SPEECH_PROGRAM`          | maybe | maybe  | The folder with the program that writes down what is said in a recording. The same on both, see below                                                                                                                                               |
 | `SMTP_URL`                |       | yes    | The mail server: `smtps://<user>:<password>@<host>`, or `smtp://` if it encrypts only after a greeting. Nothing behind                                                                                                                              |
 | `MAIL_FROM`               |       | yes    | Whose name letters carry, such as `Родна Памет <letters@…>`                                                                                                                                                                                         |
 | `TEAM_MAILBOX`            |       | yes    | The mailbox that the team reads. Messages from the contact form go there, and answers to our letters too                                                                                                                                            |
@@ -54,6 +55,14 @@ setting pages show no files, and everything else works. The bucket has to let th
 (CORS: `GET` from `*`), so that the programs of other libraries can show our pictures
 ([ADR 0050](adr/0050-items-for-other-libraries.md)). It keeps what was deleted from `originals/` for 30
 days, and nothing longer than 35: [ADR 0040](adr/0040-originals-and-links.md).
+
+`SPEECH_PROGRAM` is the whole path of a folder, and the image of the worker brings both, the folder and the setting:
+`/usr/local/lib/speech`. It has to lie below `/usr`, because programs that read strangers' files see nothing else of
+the server. The site never opens it. It only asks whether there is one, and without the setting nobody is offered that
+a program writes. In the folder stand `bin/sherpa-onnx-vad-with-offline-asr`, `lib/libonnxruntime.so`,
+`silero_vad.onnx`, `encoder.int8.onnx`, `decoder.int8.onnx`, `joiner.int8.onnx` and `tokens.txt`. The program needs
+about one gigabyte of memory while it listens, and the worker lets only one listen at a time: [ADR
+0057](adr/0057-a-program-writes-down-a-recording.md).
 
 The scanner has to have the limits of `deploy/scanner/clamd.conf`, because ClamAV passes a file above its limits as
 if it were harmless. It encrypts nothing, so it belongs on the same server as the worker or in a network of our

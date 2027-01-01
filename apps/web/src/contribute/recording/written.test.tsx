@@ -271,3 +271,114 @@ describe('a file with the text', () => {
     expect(sent()).toEqual([]);
   });
 });
+
+describe('a program that writes', () => {
+  const words = {
+    begin: 'Нека програма да го напише',
+    stop: 'Спри програмата и остави написаното',
+    done: 'Този текст го написа програма. Прочети го, докато слушаш, и поправи грешките.',
+    failed: 'Това не стана. Презареди страницата и опитай пак.',
+  };
+  const PROGRAM = `${address(FILE)}/program`;
+  const withProgram = (...written: string[]) => ({
+    ...aOnePart(),
+    interview: { ...TALK, written, hasProgram: true },
+  });
+  const LABEL = 'Текст на записа';
+  const calls = () =>
+    answers.mock.calls.map(([to, init]) => `${init?.method ?? 'GET'} ${to as string}`);
+  const look = () => act(() => vi.advanceTimersByTimeAsync(15_000));
+  /** What is there of the first file when its question opens. */
+  async function with1(known: { text: string | null; heardUntil: number | null }) {
+    await openRecording(withProgram(...(known.text === null ? [] : [FILE])), END);
+    answer(200, known);
+    press(`Промени: ${HEADING}`);
+    await screen.findByRole('heading', { name: HEADING });
+  }
+
+  it('is offered only where we have one, and only while there is no text', async () => {
+    await openIt(aOnePart());
+    expect(screen.queryByRole('button', { name: words.begin })).toBeNull();
+    press('Назад');
+    await with1({ text: null, heardUntil: null });
+    await screen.findByRole('button', { name: words.begin });
+    fill(LABEL, '0:01 Сама.');
+    expect(screen.queryByRole('button', { name: words.begin })).toBeNull();
+  });
+
+  it('tells how far it is, until its text is there', async () => {
+    await with1({ text: null, heardUntil: null });
+    const begin = await screen.findByRole('button', { name: words.begin });
+    answer(202);
+    answer(200, { text: null, heardUntil: 0 });
+    fireEvent.click(begin);
+    const progress = await screen.findByRole('progressbar', {
+      name: 'Програмата слуша записа. Стигна до 0:00 от 10:00.',
+    });
+    expect(calls().slice(-2)).toEqual([`POST ${PROGRAM}`, `GET ${address(FILE)}`]);
+    expect(progress.getAttribute('value')).toBe('0');
+    expect(document.activeElement?.contains(progress)).toBe(true);
+    expect(document.activeElement).not.toBe(document.body);
+    expect(screen.queryByLabelText(LABEL)).toBeNull();
+
+    answer(200, { text: '0:02 Добър ден.', heardUntil: 300 });
+    await look();
+    expect(screen.getByRole('progressbar', { name: /5:00 от 10:00/ })).toBeTruthy();
+    answer(200, { text: '0:02 Добър ден.\n9:50 Довиждане.', heardUntil: 600 });
+    await look();
+    expect(field(LABEL).value).toBe('0:02 Добър ден.\n9:50 Довиждане.');
+    expect(screen.getByText(words.done)).toBeTruthy();
+    const before = answers.mock.calls.length;
+    await look();
+    expect(answers.mock.calls.length).toBe(before);
+
+    press('Напред');
+    expect(await screen.findByText('Файлове с текст: 1 от 1')).toBeTruthy();
+    expect(sent()).toEqual([]);
+  });
+
+  it('can be stopped, and what it has written stays', async () => {
+    await with1({ text: '0:02 Добър ден.', heardUntil: 300 });
+    const stop = await screen.findByRole('button', { name: words.stop });
+    answer(500);
+    fireEvent.click(stop);
+    expect(await alert()).toBe(words.failed);
+    answer(200);
+    answer(200, { text: '0:02 Добър ден.', heardUntil: 600 });
+    press(words.stop);
+    await vi.waitFor(() => {
+      expect(field(LABEL).value).toBe('0:02 Добър ден.');
+    });
+    expect(calls().slice(-2)).toEqual([`DELETE ${PROGRAM}`, `GET ${address(FILE)}`]);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('may hear nothing, and can be asked again', async () => {
+    await with1({ text: null, heardUntil: 600 });
+    expect(await screen.findByText('Програмата не чу думи в този запис.')).toBeTruthy();
+    expect(field(LABEL).value).toBe('');
+    answer(503);
+    press(words.begin);
+    expect(await alert()).toBe(words.failed);
+    expect(field(LABEL).value).toBe('');
+  });
+
+  it('begins only after an emptied text is kept', async () => {
+    await with1({ text: '0:01 Това не е вярно.', heardUntil: null });
+    await vi.waitFor(() => {
+      expect(field(LABEL).value).not.toBe('');
+    });
+    fill(LABEL, '');
+    answer(200);
+    answer(202);
+    answer(200, { text: null, heardUntil: 0 });
+    press(words.begin);
+    await screen.findByRole('progressbar');
+    expect(calls().slice(-3)).toEqual([
+      `PUT ${address(FILE)}`,
+      `POST ${PROGRAM}`,
+      `GET ${address(FILE)}`,
+    ]);
+    expect(sent()).toEqual([[FILE, '']]);
+  });
+});

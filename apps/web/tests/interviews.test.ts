@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import * as api from '@rodnapamet/contracts';
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ANA, BOYAN, join, theDatabase } from './people.ts';
 
 let boyan: Awaited<ReturnType<typeof join>>;
@@ -56,7 +56,7 @@ it('is told with its chapters and its speakers, and read again', async () => {
 
   const { interview, files, mentions } = await boyan.ask(api.openOwnItem, { params });
   expect(interview).toEqual({
-    ...{ form: 'story', story: 'legend', chapters, homes: [], written: [] },
+    ...{ form: 'story', story: 'legend', chapters, homes: [], written: [], hasProgram: false },
     speakers: [
       {
         who: {
@@ -111,13 +111,16 @@ it('writes down that a speaker agrees, and what they get for it', async () => {
 
 it('is written down, in lines that say when they are said', async () => {
   const of = { ...params, file: await recorded() };
-  expect(await boyan.ask(api.openTranscript, { params: of })).toEqual({ text: null });
+  expect(await boyan.ask(api.openTranscript, { params: of })).toEqual({
+    ...{ text: null, heardUntil: null },
+  });
 
   const text = '0:05   Ще ви разкажа за чешмата.\r\n9:59 Това беше.\r\n\r\n';
   await boyan.ask(api.keepTranscript, { params: of, body: { text } });
 
   expect(await boyan.ask(api.openTranscript, { params: of })).toEqual({
     text: '0:05 Ще ви разкажа за чешмата.\n9:59 Това беше.',
+    heardUntil: null,
   });
   for (const wrong of ['10:01 След края.', 'ЕГН 7523169263'])
     await expect(
@@ -127,5 +130,36 @@ it('is written down, in lines that say when they are said', async () => {
   const ana = await join(ANA);
   await expect(ana.ask(api.openTranscript, { params: of })).rejects.toMatchObject({
     code: 'forbidden',
+  });
+});
+
+describe('a program that writes down a recording', () => {
+  const opened = async () => (await boyan.ask(api.openOwnItem, { params })).interview?.hasProgram;
+
+  it('is told to begin and to stop', async () => {
+    vi.stubEnv('SPEECH_PROGRAM', '/usr/local/lib/speech');
+    // The settings have been read before, when Boyan came.
+    vi.resetModules();
+    const of = { ...params, file: await recorded() };
+    expect(await opened()).toBe(true);
+
+    expect(await boyan.ask(api.askToHear, { params: of })).toEqual({});
+    expect(await boyan.ask(api.openTranscript, { params: of })).toEqual({
+      ...{ text: null, heardUntil: 0 },
+    });
+    expect(await boyan.ask(api.stopHearing, { params: of })).toEqual({});
+    expect(await boyan.ask(api.openTranscript, { params: of })).toEqual({
+      ...{ text: null, heardUntil: null },
+    });
+  });
+
+  it('is offered to nobody where we have none', async () => {
+    const of = { ...params, file: await recorded() };
+    expect(await opened()).toBe(false);
+    await expect(boyan.ask(api.askToHear, { params: of })).rejects.toMatchObject({
+      code: 'unavailable',
+    });
+    // One that was at it before we lost it can still be stopped.
+    expect(await boyan.ask(api.stopHearing, { params: of })).toEqual({});
   });
 });

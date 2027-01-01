@@ -288,7 +288,7 @@ describe('the text of a recording', () => {
 
   test('its versions tell who wrote the first one', async () => {
     await openWithVersions(versions([MENDED, READ]), { ...TALK, canDecide: true, version: 2 });
-    expect(screen.getByText('Така го е написал човекът, който е дал записа.')).toBeTruthy();
+    expect(screen.getByText('Така беше, преди някой да го поправи.')).toBeTruthy();
     expect(screen.getByText('Човек е сравнил целия откъс със записа.')).toBeTruthy();
   });
 });

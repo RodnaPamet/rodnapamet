@@ -34,6 +34,11 @@ const SCANNER = {
   missing: 'There is no scanner, because no files can arrive here: docs/settings.md.',
 };
 
+const HEARING = {
+  works: 'The one that writes down recordings has understood our voice.',
+  missing: 'None of them writes down recordings: docs/settings.md.',
+};
+
 const NEW_ADMIN = {
   done: 'They are an admin from now on, whenever they sign in with both steps.',
   nobody: 'No member has this e-mail address.',
@@ -98,6 +103,7 @@ export async function run(
   if (command === 'converters') {
     const leaks = await tools.converters.leaks(stop);
     print('The converters work: one picture and one recording came out as they should.');
+    print(tools.converters.hears ? HEARING.works : HEARING.missing);
     for (const leak of leaks) print(`They are not locked in. A hostile file could ${leak}.`);
     if (leaks.length === 0) print('They are locked in.');
     return leaks.length === 0 ? 0 : 1;

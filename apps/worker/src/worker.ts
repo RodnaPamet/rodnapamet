@@ -48,6 +48,8 @@ export function startWorker({
   );
   /** Somebody waits for a code while others send books, so the first hand takes only what does not last. */
   const quick = consumers.filter(({ isSlow }) => !isSlow);
+  const light = consumers.filter(({ isHeavy }) => !isHeavy);
+  const takenBy = (hand: number) => (hand === hands - 1 ? consumers : hand === 0 ? quick : light);
   const stopping = new AbortController();
   const hurry = new AbortController();
 
@@ -131,7 +133,7 @@ export function startWorker({
     repeat('clean', HOUR, () => tidyArchive({ ...tools, database })),
     repeat('remind', HOUR, () => remindOfRequests({ ...tools, database }).then(() => false)),
     ...Array.from({ length: hands }, (_, hand) =>
-      repeat('take', pauseMs, () => takeOne(hand > 0 || hands === 1 ? consumers : quick)),
+      repeat('take', pauseMs, () => takeOne(takenBy(hand))),
     ),
   ]);
 

@@ -26,6 +26,7 @@ export type ReadAlongTexts = NotHereTexts &
       | 'before'
       | 'after'
       | 'writtenBy'
+      | 'programBy'
       | 'checkedBy'
       | 'notHeard'
       | 'correct'
@@ -157,7 +158,7 @@ function OnePage({
       </>
     );
   }
-  const { text, isChecked } = found;
+  const { text, isChecked, isByProgram } = found;
   const correct = <a href={`${toCorrect}/${number}`}>{words.correct}</a>;
   if (!text) {
     return (
@@ -197,7 +198,7 @@ function OnePage({
         }}
       />
       <p>
-        {isChecked ? words.checkedBy : words.writtenBy}
+        {isChecked ? words.checkedBy : isByProgram ? words.programBy : words.writtenBy}
         {text.includes(NOT_HEARD) && ` ${words.notHeard}`} {correct}
       </p>
     </>

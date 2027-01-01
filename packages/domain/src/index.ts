@@ -95,6 +95,13 @@ export {
 export { clockOf } from './archive/second.ts';
 export { speechFrom } from './archive/captions.ts';
 export {
+  type Heard,
+  HEARD_AT_ONCE,
+  type PartToHear,
+  partToHear,
+  writeHeard,
+} from './archive/hearing.ts';
+export {
   MOST_SPOKEN,
   NOT_HEARD,
   pageHeardAt,

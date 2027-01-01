@@ -34,7 +34,14 @@ describe('an interview that the server tells', () => {
     const { settlement, ...rest } = who;
     expect(
       interviewOf(
-        { ...INTERVIEW, chapters: [], homes: [], written: [], speakers: [{ who, consent: null }] },
+        {
+          ...INTERVIEW,
+          chapters: [],
+          homes: [],
+          written: [],
+          hasProgram: false,
+          speakers: [{ who, consent: null }],
+        },
         [
           { id: 'a', muted: [{ from: 1, to: 2 }] },
           { id: 'b', muted: [] },
@@ -49,7 +56,7 @@ describe('an interview that the server tells', () => {
   it('claims nothing of a speaker of whom it knows nothing', () => {
     const speaker = { who: { id: 'd' }, consent: null };
     const { speakers } = interviewOf(
-      { ...INTERVIEW, homes: [], written: [], speakers: [speaker] },
+      { ...INTERVIEW, homes: [], written: [], hasProgram: false, speakers: [speaker] },
       [],
     );
     expect(speakers).toEqual([

@@ -1210,6 +1210,9 @@ model ArchiveFile {
   silenced    Int[]         @default(dbgenerated())
   /// What is said in a recording, as its contributor wrote it down: see spokenLines(). Everybody reads ArchiveText.
   transcript  String?
+  /// How far a program has listened that writes this down, in seconds. To the end once it has ended or was told to.
+  /// Nothing if a person has written it.
+  heardUntil  Int?          @map("heard_until")
   /// Nothing before its item is sent, and never anything of a photograph or a recording.
   reading     ReadingState?
   /// Under which number the storage waits for the parts.

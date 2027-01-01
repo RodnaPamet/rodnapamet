@@ -96,6 +96,32 @@ describe('a worker', () => {
     });
   });
 
+  it('does one heavy thing at a time, and other slow ones beside it', async () => {
+    const db = await testDatabase();
+    for (let count = 0; count < 3; count += 1) await rename(db, randomUUID());
+    const { promise: heard, resolve: finish } = Promise.withResolvers<undefined>();
+    const heavy = vi.fn(() => heard);
+    const slow = vi.fn<Consumer['handle']>().mockResolvedValue();
+    const events = ['village.renamed'] as const;
+    const { outcomes } = start(db, heavy, {
+      hands: 3,
+      consumers: [
+        { name: 'recordings', events, isSlow: true, isHeavy: true, handle: heavy },
+        { name: 'books', events, isSlow: true, handle: slow },
+      ],
+    });
+    await vi.waitFor(() => {
+      expect(slow).toHaveBeenCalledTimes(3);
+      expect(heavy).toHaveBeenCalledOnce();
+    });
+
+    finish(undefined);
+    await vi.waitFor(() => {
+      expect(outcomes()).toHaveLength(6);
+    });
+    expect(heavy).toHaveBeenCalledTimes(3);
+  });
+
   it('does everything with its only hand', async () => {
     const db = await testDatabase();
     await rename(db, randomUUID());

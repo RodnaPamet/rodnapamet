@@ -31,6 +31,7 @@ import {
   type ItemContent,
 } from './content.ts';
 import { giversFor, hasGiven, isStoodBehind, type Giver } from './givers.ts';
+import { endHearing } from './hear.ts';
 import { isLeftOut, keepHidden, type HiddenInFile } from './hide.ts';
 import { asOwnInterview, interviewOf, missingIn, type OwnInterview } from './interview.ts';
 import { holdDraft, moveItem, whyNot, type ItemTables } from './move.ts';
@@ -232,7 +233,7 @@ export const sendItem = (
       where: { itemId: id },
       select: {
         ...{ id: true, type: true, size: true, state: true },
-        ...{ hidden: true, veiled: true, muted: true, silenced: true },
+        ...{ hidden: true, veiled: true, muted: true, silenced: true, seconds: true },
       },
       take: FILES_OF[item.facts.kind].most + 1,
     });
@@ -248,6 +249,7 @@ export const sendItem = (
       ...(interview ? missingIn(interview) : []),
     ];
     if (wrong.length > 0) throw refusal(wrong);
+    for (const file of files) await endHearing(tx, file);
     await moveItem(tx, 'contributor', { id, to: 'uploaded', now });
     await emit(tx, { name: 'archive_item.sent', about: id });
     for (const file of files)

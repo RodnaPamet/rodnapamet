@@ -121,7 +121,10 @@ export function RecordingQuestions({
   readonly nameOf: (number: number) => string;
   /** With the number of the item in them already. */
   readonly paths: Readonly<
-    Record<'keep' | 'interview' | 'agree' | 'written' | 'send' | 'removeFile' | 'search', string>
+    Record<
+      'keep' | 'interview' | 'agree' | 'written' | 'program' | 'send' | 'removeFile' | 'search',
+      string
+    >
   >;
   readonly texts: RecordingTexts;
   readonly words: ComponentProps<typeof Where>['words'];
@@ -140,7 +143,11 @@ export function RecordingQuestions({
   const [givers, setGivers] = useState(item.givers);
   /** Whoever comes back to an answered draft begins at its end. */
   const [turn, setTurn] = useState<Name | 'send'>(item.facts.title === null ? 'what' : 'send');
-  const speech = useSpeech(paths.written, told.written);
+  const speech = useSpeech({
+    path: paths.written,
+    program: told.hasProgram ? paths.program : undefined,
+    written: told.written,
+  });
   const player = useRef<PlayerControl>(null);
   const [moment, setMoment] = useState<Moment>({ part: 0, second: 0 });
 

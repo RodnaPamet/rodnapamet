@@ -45,3 +45,17 @@ These are not in the repository, but the site serves them.
 
 - `@fontsource-variable/alegreya`: Alegreya, by The Alegreya Project Authors, OFL-1.1.
 - `@fontsource/ponomar`: Ponomar, by The Ponomar Project Authors, OFL-1.1.
+
+## Files that the image of the worker brings
+
+These are not in the repository either, and nobody gets them from us: only our worker uses them
+([ADR 0057](adr/0057-a-program-writes-down-a-recording.md)). `deploy/Dockerfile` names the address, the version and
+the checksum of each.
+
+- [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), by NVIDIA, CC BY 4.0: the model that
+  understands speech. We use the
+  [smaller copy](https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8) that the authors of
+  sherpa-onnx have made of it, under the same licence.
+- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 2.0.4, by its authors, Apache-2.0, with
+  [ONNX Runtime](https://github.com/microsoft/onnxruntime), by Microsoft, MIT: the program that runs the model.
+- [Silero VAD](https://github.com/snakers4/silero-vad) 5, by the Silero Team, MIT: says where somebody speaks.

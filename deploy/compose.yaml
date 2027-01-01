@@ -49,6 +49,8 @@ services:
       SECOND_STEP_KEYS: ${SECOND_STEP_KEYS:?}
       SITE_URL: https://site.invalid
       STAGING_PASSWORD: ${STAGING_PASSWORD:?}
+      # The image of the worker has the program itself.
+      SPEECH_PROGRAM: /usr/local/lib/speech
     tmpfs: /srv/apps/web/.next/cache:uid=1000
     ports: ['127.0.0.1::3000']
     depends_on:

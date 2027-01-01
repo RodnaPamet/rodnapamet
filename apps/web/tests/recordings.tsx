@@ -22,7 +22,15 @@ export const ana: Who = {
 };
 
 export const SILENT: OwnInterview = {
-  ...{ form: null, story: null, chapters: [], speakers: [], homes: [], written: [] },
+  ...{
+    form: null,
+    story: null,
+    chapters: [],
+    speakers: [],
+    homes: [],
+    written: [],
+    hasProgram: false,
+  },
 };
 /** An interview along our questions in which two speak, and neither has agreed. */
 export const TALK: OwnInterview = {
