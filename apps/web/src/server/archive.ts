@@ -76,6 +76,12 @@ export const openOwnItem = async (member: Member, id: string) => {
   });
   return {
     ...item,
+    interview: item.interview && {
+      ...item.interview,
+      speakers: item.interview.speakers.map(({ who, consent }) => ({
+        ...{ who, consent: consent && written(consent) },
+      })),
+    },
     consents: item.consents.map(written),
     givers: item.givers.map(written),
     changedAt: item.changedAt.toISOString(),
@@ -84,6 +90,9 @@ export const openOwnItem = async (member: Member, id: string) => {
 
 export const keepDraft = (member: Member, id: string, draft: archive.ItemDraft) =>
   archive.keepDraft(member, id, draft, papers());
+
+export const keepInterview = (member: Member, id: string, interview: archive.InterviewWish) =>
+  archive.keepInterview(member, id, interview, papers());
 
 export const sendItem = (member: Member, id: string) => archive.sendItem(member, id, papers());
 

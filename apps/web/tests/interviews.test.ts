@@ -1,0 +1,98 @@
+import { randomUUID } from 'node:crypto';
+import * as api from '@rodnapamet/contracts';
+import { beforeEach, expect, it } from 'vitest';
+import { ANA, BOYAN, join, theDatabase } from './people.ts';
+
+let boyan: Awaited<ReturnType<typeof join>>;
+let params: { id: string };
+
+beforeEach(async () => {
+  boyan = await join(BOYAN);
+  await boyan.ask(api.fillInProfile, { body: { name: 'Боян Примеров', bornOn: '1980-05-24' } });
+  params = await boyan.ask(api.beginItem, { body: { kind: 'audio' } });
+});
+
+const granny = (): api.InterviewBody['speakers'][number] => ({
+  ...{ id: randomUUID(), name: 'Донка Примерова', declared: 'living', bornIn: 1940, diedIn: null },
+  ...{ age: 86, relation: 'grandparent', home: null, shownAs: 'initials' },
+});
+
+/** A recording of ten minutes that has been looked at. */
+async function recorded(): Promise<string> {
+  const id = randomUUID();
+  await theDatabase().admin.query(
+    `INSERT INTO archive_file (id, item_id, member_id, position, type, size, state, seconds, wave,
+       fingerprint, begun_at, arrived_at, checked_at, touched_at)
+     SELECT $1, id, member_id, 1, 'audio/mpeg', 9000000, 'ready', 600, '{0,40,99}', sha256('10 minutes'),
+       now(), now(), now(), now()
+     FROM archive_item WHERE id = $2`,
+    [id, params.id],
+  );
+  return id;
+}
+
+it('is told with its chapters and its speakers, and read again', async () => {
+  const file = await recorded();
+  const speaker = granny();
+  const chapters = [
+    { file, second: 0, question: null, title: 'За чешмата' },
+    { file, second: 95, question: null, title: 'Който пръв пие от нея' },
+  ];
+
+  await boyan.ask(api.keepInterview, {
+    params,
+    body: { form: 'story', story: 'legend', chapters, speakers: [speaker] },
+  });
+
+  const { interview, files, mentions } = await boyan.ask(api.openOwnItem, { params });
+  expect(interview).toEqual({
+    ...{ form: 'story', story: 'legend', chapters, homes: [] },
+    speakers: [
+      {
+        who: {
+          ...{ id: speaker.id, name: 'Донка Примерова', declared: 'living', bornIn: 1940 },
+          ...{ age: 86, relation: 'grandparent', shownAs: 'initials' },
+        },
+        consent: null,
+      },
+    ],
+  });
+  expect(files).toMatchObject([{ id: file, seconds: 600 }]);
+  expect(mentions).toEqual([]);
+  const wrong = { ...granny(), diedIn: 1999 };
+  await expect(
+    boyan.ask(api.keepInterview, {
+      params,
+      body: { form: null, story: null, chapters: [], speakers: [wrong] },
+    }),
+  ).rejects.toMatchObject({ details: { fields: ['body.speakers.0.declared'] } });
+});
+
+it('writes down that a speaker agrees, and what they get for it', async () => {
+  const file = await recorded();
+  const speaker = granny();
+  const body = { form: 'talk', story: null, chapters: [], speakers: [speaker] } as const;
+  await boyan.ask(api.keepInterview, { params, body });
+  const says = (member = boyan) =>
+    member.ask(api.agreeToRecording, {
+      params: { ...params, speaker: speaker.id },
+      body: {
+        ...{ id: randomUUID(), purpose: 'recording', textVersion: 2, language: 'bg' },
+        ...{ way: 'spoken', heard: { file, from: 2, to: 30 } },
+        named: { id: randomUUID(), textVersion: 1 },
+      },
+    });
+
+  const { code } = await says();
+
+  const { consents } = await boyan.ask(api.openSlip, { body: { code: code ?? '' } });
+  // Apps that are older than the second question hear "recording" for both.
+  expect(consents.map(({ purpose }) => purpose)).toEqual(['recording', 'recording']);
+  expect(new Set(consents.map(({ text }) => text)).size).toBe(2);
+  const { interview } = await boyan.ask(api.openOwnItem, { params });
+  expect(interview?.speakers[0]?.consent).toMatchObject({
+    ...{ way: 'spoken', worth: 'stands', isNamed: true, heard: { file, from: 2, to: 30 } },
+  });
+  // Whoever is not grown up cannot bring the voice of a living person.
+  await expect(says(await join(ANA))).rejects.toMatchObject({ code: 'forbidden' });
+});

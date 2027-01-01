@@ -3,6 +3,7 @@ import {
   addPasskey,
   addGiver,
   agreeToPicture,
+  agreeToRecording,
   announceFile,
   answerDataRequest,
   applyForStewardship,
@@ -51,6 +52,7 @@ import {
   hideStewardName,
   joinNews,
   keepDraft,
+  keepInterview,
   leave,
   liftSuspension,
   listActs,
@@ -189,6 +191,10 @@ const NEWS = {
 } as const;
 const PICTURE = { textVersion: textToAsk('photo', 'bg').version, language: 'bg' } as const;
 const LENT = { textVersion: textToAsk('lent', 'bg').version, language: 'bg' } as const;
+const SPOKEN = {
+  ...({ purpose: 'recording', language: 'bg', named: null, heard: null } as const),
+  textVersion: textToAsk('recording', 'bg').version,
+} as const;
 const newId = () => randomUUID();
 
 const NO_OPEN_RECOVERY = ['DELETE FROM account_recovery WHERE member_id = $1'];
@@ -218,6 +224,9 @@ const NO_CONSENT = `INSERT INTO consent_withdrawal (consent_id, withdrawn_at, wa
 
 /** The planted item, as it was before it was handed to our programs. */
 const UNFINISHED = "UPDATE archive_item SET state = 'draft' WHERE member_id = $1";
+/** The planted item is a recording. Some acts are only for what can be seen. */
+const AS_PICTURE = "kind = 'photo', interview = NULL, story = NULL";
+const PICTURED = `UPDATE archive_item SET ${AS_PICTURE} WHERE member_id = $1`;
 /** Its file, before it was there. */
 const EXPECTED = `UPDATE archive_file SET state = 'awaited', arrived_at = NULL, checked_at = NULL,
     width = NULL, height = NULL, checksum = NULL
@@ -228,7 +237,7 @@ const CHOSEN = 'the id is random, and only the browser that asked for the code h
 const TRIES = 'a wrong code is counted, so that nobody can try them all';
 
 /** The planted item as everybody sees it, with the text that a program has read. */
-const PUBLISHED = `UPDATE archive_item SET state = 'published', published_at = now()
+const PUBLISHED = `UPDATE archive_item SET state = 'published', published_at = now(), ${AS_PICTURE}
   WHERE member_id = $1`;
 const TEXT_WAITS = `UPDATE text_correction SET state = 'waiting', decided_at = NULL, decided_by = NULL,
   reason = NULL WHERE member_id = $1`;
@@ -321,12 +330,20 @@ export const FIXTURES: readonly Fixture[] = [
       ...{ rightsNote: null, language: null, showsLiving: null, mentions: [] },
     },
   })),
-  target(sendItem, { does: 'owner', given: [UNFINISHED] }, (about) => ({
+  target(sendItem, { does: 'owner', given: [UNFINISHED, PICTURED] }, (about) => ({
     params: { id: row(about, 'archive_item') },
   })),
-  target(agreeToPicture, { does: 'owner', given: [UNFINISHED] }, (about) => ({
+  target(agreeToPicture, { does: 'owner', given: [UNFINISHED, PICTURED] }, (about) => ({
     params: { id: row(about, 'archive_item') },
     body: { id: newId(), way: 'spoken', ...PICTURE },
+  })),
+  target(keepInterview, { does: 'owner', given: [UNFINISHED] }, (about) => ({
+    params: { id: row(about, 'archive_item') },
+    body: { form: 'talk', story: null, chapters: [], speakers: [] },
+  })),
+  target(agreeToRecording, { does: 'owner', given: [UNFINISHED] }, (about) => ({
+    params: { id: row(about, 'archive_item'), speaker: row(about, 'speaker') },
+    body: { id: newId(), way: 'signed', ...SPOKEN },
   })),
   target(addGiver, { nobody: 'answers with the code of a new consent of whoever asks' }, () => ({
     body: { id: newId(), way: 'spoken', ...LENT },
@@ -338,7 +355,7 @@ export const FIXTURES: readonly Fixture[] = [
     params: { id: row(about, 'archive_item') },
   })),
   // The very same file as the planted one, so nothing is asked of a storage, which there is not.
-  target(announceFile, { does: 'owner', given: [UNFINISHED] }, (about) => ({
+  target(announceFile, { does: 'owner', given: [UNFINISHED, PICTURED] }, (about) => ({
     params: { id: row(about, 'archive_item') },
     body: { type: 'image/jpeg', size: 4_000_000, fingerprint: digest('a photograph') },
   })),

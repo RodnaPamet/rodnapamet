@@ -20,6 +20,7 @@ const withTools =
 export const consentsOf = withTools(consents.consentsOf);
 export const agree = withTools(consents.agree);
 export const agreeToPicture = withTools(consents.agreeToPicture);
+export const agreeToRecording = withTools(consents.agreeToRecording);
 export const addGiver = withTools(consents.addGiver);
 export const takeBackOwn = withTools(consents.takeBackOwn);
 export const openSlip = withTools(consents.openSlip);
