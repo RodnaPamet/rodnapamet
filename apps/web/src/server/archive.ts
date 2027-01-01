@@ -49,6 +49,10 @@ export const wayToPage = (page: Parameters<typeof archive.wayToPage>[0]) =>
 
 export const textOnPage = (page: archive.PageOfItem) => archive.textOnPage(page, openedDatabase());
 
+export const openPublicItem = (id: string) => archive.openPublicItem(id, papers());
+
+export const whetherPublic = (id: string) => archive.whetherPublic(id, openedDatabase());
+
 export const beginItem = async (
   member: Member,
   start: { readonly kind: ItemKind; readonly settlement?: string | undefined },

@@ -62,7 +62,7 @@ describe('the questions about a photograph', () => {
     expect(kept().giver).toBeNull();
 
     await choose('У мен');
-    await choose('Аз или човек от семейството ми, който е съгласен');
+    await choose(/Аз или човек от семейството ми/u);
     await next('Може ли да се познае жив човек?');
     expect(kept()).toMatchObject({ holder: 'contributor', rights: 'own_work' });
 
@@ -174,7 +174,7 @@ describe('the questions about a photograph', () => {
     expect(await screen.findByText(/Не успяхме да запазим отговора/u)).toBeTruthy();
     answer(409, {});
     press('Напред');
-    expect(await screen.findByText(/междувременно е изпратен/u)).toBeTruthy();
+    expect(await screen.findByText(/вече е изпратен/u)).toBeTruthy();
   });
 
   it('check the years of a person before they are sent, and hear what the server says', async () => {

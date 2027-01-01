@@ -20,6 +20,7 @@ export const LAYERS = {
   'apps/web': ['domain', 'contracts', 'core', 'ui'],
   'apps/web/src/server': ['domain', 'contracts', 'db', 'core'],
   'apps/web/tests': ['domain', 'contracts', 'db', 'core', 'ui'],
+  'apps/web/browser': ['domain', 'contracts', 'db', 'core', 'ui'],
   'apps/worker': ['domain', 'contracts', 'db', 'core'],
   'apps/mobile': ['domain', 'contracts'],
   'tooling/repository': [],

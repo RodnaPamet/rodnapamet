@@ -14,21 +14,9 @@
   max-height: 60vh;
 }
 
-.marks {
+.frame > svg {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: var(--rp-colour-white);
-  stroke: var(--rp-colour-white);
-}
-
-.mark {
-  fill: var(--rp-colour-red);
-}
-
-.veil {
-  fill: var(--rp-colour-ink);
 }
 
 /* On paper there is nothing but the slip. */

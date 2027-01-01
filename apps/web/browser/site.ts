@@ -11,12 +11,16 @@ import type {
   StewardApplications,
   WaitingCorrections,
 } from '@rodnapamet/contracts';
+import { EXAMPLES } from '@rodnapamet/db/testing/examples';
 import { MEDIA } from '../src/media.ts';
 
 /** Opens a page as a letter does. No server here knows this link, but the page can not tell. */
 const LINK = `#${'a'.repeat(64)}`;
 /** The same for whoever comes back from Google. */
 const VISIT = `#code=1&state=google.bg.${'a'.repeat(43)}`;
+
+/** Ковачевица. All that the archive holds in these tests is about it. */
+export const VILLAGE = '2332';
 
 /** One page of each type. A page type that is new gets its approved pictures and its budget with it. */
 export const PAGES = {
@@ -65,6 +69,8 @@ export const PAGES = {
   // One of which nobody knows an older name, and one with many.
   settlement: { bg: '/selo/kovachevitsa-2332', en: '/en/village/kovachevitsa-2332' },
   town: { bg: '/grad/pomorie-3667', en: '/en/town/pomorie-3667' },
+  photo: { bg: `/arhiv/${EXAMPLES.photo}`, en: `/en/archive/${EXAMPLES.photo}` },
+  book: { bg: `/arhiv/${EXAMPLES.book}`, en: `/en/archive/${EXAMPLES.book}` },
   'not-found': { bg: '/nyama-takava-stranitsa', en: '/en/no-such-page' },
 } as const;
 
@@ -500,6 +506,14 @@ export const test = plain.extend({
         body: placeholder(new URL(request.url()).searchParams),
       }),
     );
+
+    await page.route('/api/v1/archive/items/*/pages/*/views/*', (route, request) => {
+      const [width, height] = request.url().includes(EXAMPLES.book) ? [1700, 2400] : [2400, 1800];
+      return route.fulfill({
+        contentType: 'image/svg+xml',
+        body: area(width, height, '#7a8a6a'),
+      });
+    });
 
     await page.route('/api/v1/profile', (route) =>
       route.fulfill({

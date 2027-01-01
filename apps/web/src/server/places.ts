@@ -2,7 +2,6 @@ import {
   listSettlements,
   listWholes,
   pastOf,
-  type PartOfWhole,
   placesOnMap,
   searchPlaces,
   whoLooksAfter,
@@ -19,6 +18,7 @@ import {
   type SettlementPlace,
   type Whole,
 } from '../shell/site-map.ts';
+import type { Settled } from '../places/whereabouts.ts';
 import { openedDatabase } from './database.ts';
 import { kept } from './kept.ts';
 
@@ -59,12 +59,6 @@ export const placesOf = (id: string) => settlementsOf(openedDatabase(), id);
 /** A settlement, and where it belongs. */
 const isOnMap = (place: SettlementInCatalogue): place is OnMap =>
   place.latitude !== null && place.longitude !== null;
-
-interface Settled {
-  readonly settlement: SettlementInCatalogue;
-  readonly whole: Whole;
-  readonly municipality: PartOfWhole;
-}
 
 type OnMap = SettlementInCatalogue & Point;
 

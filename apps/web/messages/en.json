@@ -218,6 +218,88 @@
     "nearest": "The closest places",
     "distance": "{kilometres, plural, =0 {less than 1 km} other {# km}}"
   },
+  "item": {
+    "from": {
+      "photo": "Photograph from <places>{names}</places>",
+      "album": "Album of photographs from <places>{names}</places>",
+      "document": "Document from <places>{names}</places>",
+      "book": "Book about <places>{names}</places>",
+      "map": "Map of <places>{names}</places>"
+    },
+    "kinds": {
+      "photo": "Photograph",
+      "album": "Album of photographs",
+      "document": "Document",
+      "book": "Book",
+      "map": "Map"
+    },
+    "hint": {
+      "photo": "Press the photograph to see it on the whole screen.",
+      "album": "Press a photograph to see it on the whole screen.",
+      "document": "Press the document to see it on the whole screen.",
+      "book": "Press the cover to leaf through the book.",
+      "map": "Press the map to see it on the whole screen."
+    },
+    "pages": "{count, plural, one {It has # page.} other {It has # pages.}}",
+    "reader": {
+      "open": "Look at: {name}",
+      "opening": "It is opening…",
+      "failedToOpen": "It did not open. Check your connection and try again.",
+      "close": "Close",
+      "back": "Previous",
+      "on": "Next",
+      "closer": "Closer",
+      "farther": "Farther",
+      "picture": "Photograph {at} of {count}",
+      "page": "Page {at} of {count}",
+      "number": "Page number",
+      "of": "of {count}",
+      "two": "Two pages",
+      "text": "Text",
+      "readBy": "A program has read this, so it may contain mistakes. What you see on the page is right.",
+      "loading": "The text is on its way…",
+      "awaited": "The program has not read this page yet. Try again tomorrow.",
+      "unread": "This page has not been read yet.",
+      "empty": "There is no text on this page that the program could read.",
+      "failed": "The text did not arrive.",
+      "again": "Try again"
+    },
+    "facts": {
+      "when": "When",
+      "where": "Where",
+      "shown": "In the picture",
+      "leftToRight": "In the picture, from left to right",
+      "named": "Mentioned",
+      "speaks": "Speaking",
+      "made": "Author",
+      "original": "Original",
+      "source": "Source",
+      "language": "Language",
+      "rights": "What you may do with it"
+    },
+    "calendar": {
+      "julian": "{date} by the old calendar",
+      "gregorian": "{date} by the new calendar",
+      "unknown": "{date}, we do not know by which calendar"
+    },
+    "years": {
+      "both": "{name} ({born}–{died})",
+      "born": "{name} (born {born})",
+      "died": "{name} (died {died})"
+    },
+    "rights": {
+      "own_work": "You may show and share it if you say where it comes from. It may not be sold.",
+      "expired": "The copyright has expired, so anybody may use it freely.",
+      "permission": "The author has allowed it to stand here. For anything else, write to us first.",
+      "author_unknown": "We do not know who made it. Share the link to this page, and write to us if you know the author."
+    },
+    "share": {
+      "action": "Share",
+      "copied": "The address is copied. Put it into a message or a letter.",
+      "address": "The address is {address}"
+    },
+    "report": "Report a mistake or a problem"
+  },
   "correction": {
     "title": "Suggest a correction",
     "about": "Do you know an older name of a place, its history or where exactly it is on the map? Write it down, and tell us how you know it.",
@@ -608,6 +690,7 @@
       "none": "There is nothing of yours here yet.",
       "untitled": "Without a title",
       "changed": "Last on {day}",
+      "show": "See the page",
       "more": "Show more",
       "loading": "Loading the list…",
       "notLoaded": "We could not load the list.",
@@ -731,10 +814,10 @@
       },
       "institution": "Which institution is it?",
       "source": "Where do you have it from?",
-      "sourceHint": "You may leave this out. For example: from the album of my grandfather.",
+      "sourceHint": "You may leave this out. It also stands on the site. For example: from the album of my grandfather.",
       "rights": "Who took it?",
       "choices": {
-        "own_work": "I did, or somebody of my family who agrees",
+        "own_work": "I did, or somebody of my family. We agree that others share it, but not that they sell it.",
         "expired": "A photographer who died more than 70 years ago",
         "author_unknown": "I do not know",
         "permission": "Somebody else, who has allowed us to show it"

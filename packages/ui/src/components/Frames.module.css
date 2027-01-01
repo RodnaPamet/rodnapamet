@@ -1,0 +1,33 @@
+.frames {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.frames button {
+  flex: 0 1 120px;
+  padding: 0;
+  border: 2px solid var(--rp-colour-gold);
+  background: none;
+  box-shadow: var(--rp-shadow-film);
+  cursor: zoom-in;
+}
+
+/* The first is the thing itself, the others are its back side or its details. A line of its own is left to it. */
+.frames button:first-child {
+  --wide: min(100%, 85vh * var(--ratio, 9));
+  flex-basis: var(--wide);
+  margin-inline: calc((100% - var(--wide)) / 2);
+}
+
+.frames img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.frames button:not(:first-child) img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
