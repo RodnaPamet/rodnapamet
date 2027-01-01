@@ -47,10 +47,11 @@ function compare(before: Json, now: Json): string[] {
     ...misfits(current, old, 'question', true),
     // Every answer that is given now must be one that was expected.
     ...statuses.flatMap((status) => {
-      const answer = answerOf(now, status);
-      return answer
-        ? misfits(answerOf(before, status) ?? {}, answer, `answer ${status}`, false)
-        : [`answer ${status}: gone`];
+      const [answer, expected] = [answerOf(now, status), answerOf(before, status)];
+      if (!answer) return [`answer ${status}: gone`];
+      if (expected && expected.type !== answer.type)
+        return [`answer ${status}: is ${answer.type} instead of ${expected.type}`];
+      return misfits(expected?.schema ?? {}, answer.schema, `answer ${status}`, false);
     }),
   ];
 }
@@ -58,8 +59,13 @@ function compare(before: Json, now: Json): string[] {
 const dig = (value: unknown, ...keys: string[]): unknown =>
   keys.reduce((inner, key) => (inner as Json | undefined)?.[key], value);
 
-const answerOf = (operation: Json, status: string) =>
-  dig(operation, 'responses', status, 'content', 'application/json', 'schema') as Json | undefined;
+/** What an answer holds, and how it is written. Each answer of ours is written in one way. */
+function answerOf(operation: Json, status: string) {
+  const content = dig(operation, 'responses', status, 'content') as
+    Record<string, Json> | undefined;
+  const [written] = Object.entries(content ?? {});
+  return written && { type: written[0], schema: written[1]['schema'] as Json };
+}
 
 /** Address, query and body as one object, so that they are compared in the same way. */
 function questionOf(operation: Json): Json {
