@@ -1244,14 +1244,37 @@ enum ReportKind {
   @@map("report_kind")
 }
 
+/// What has come of a report. ADR 0061.
+enum ReportOutcome {
+  /// The item is not in the archive any more, or not until it is put right.
+  not_shown
+  /// What was wrong is right now, and the item stays.
+  corrected
+  /// Nothing was wrong.
+  unfounded
+
+  @@map("report_outcome")
+}
+
+enum ReportLetter {
+  /// That we have answered.
+  answer
+  /// That we have answered an objection.
+  final
+  /// To our team, that somebody does not agree with the answer.
+  objection
+
+  @@map("report_letter")
+}
+
 /// Somebody says that something is wrong with an item in the archive. They need no account. ADR 0060.
 model Report {
   /// The page of whoever reports chooses it, so that sending twice is one report.
-  id             String     @id @db.Uuid
-  createdAt      DateTime   @map("created_at") @db.Timestamptz(3)
-  itemId         String     @map("item_id") @db.Uuid
+  id             String         @id @db.Uuid
+  createdAt      DateTime       @map("created_at") @db.Timestamptz(3)
+  itemId         String         @map("item_id") @db.Uuid
   /// The contributor, as in the item. They never read this.
-  memberId       String     @map("member_id") @db.Uuid
+  memberId       String         @map("member_id") @db.Uuid
   kind           ReportKind
   explanation    String
   /// Who reports, if they want us to know. Nobody has proved that the address is theirs.
@@ -1259,14 +1282,32 @@ model Report {
   email          String?
   language       Language
   /// When this has hidden the item, before one of us has looked.
-  hidAt          DateTime?  @map("hid_at") @db.Timestamptz(3)
+  hidAt          DateTime?      @map("hid_at") @db.Timestamptz(3)
   /// When the receipt went to their address.
-  acknowledgedAt DateTime?  @map("acknowledged_at") @db.Timestamptz(3)
+  acknowledgedAt DateTime?      @map("acknowledged_at") @db.Timestamptz(3)
   /// When our team got a letter about it.
-  handedOverAt   DateTime?  @map("handed_over_at") @db.Timestamptz(3)
+  handedOverAt   DateTime?      @map("handed_over_at") @db.Timestamptz(3)
+  /// Since when it waits for us: the database works it out from the dates below.
+  waitingSince   DateTime?      @default(dbgenerated()) @map("waiting_since") @db.Timestamptz(3)
+  /// What we have answered.
+  answeredAt     DateTime?      @map("answered_at") @db.Timestamptz(3)
+  answeredBy     String?        @map("answered_by") @db.Uuid
+  outcome        ReportOutcome?
+  answer         String?
+  /// What whoever reported says to that.
+  objectedAt     DateTime?      @map("objected_at") @db.Timestamptz(3)
+  objection      String?
+  /// What somebody else of us has answered to the objection.
+  reconsideredAt DateTime?      @map("reconsidered_at") @db.Timestamptz(3)
+  reconsideredBy String?        @map("reconsidered_by") @db.Uuid
+  finalOutcome   ReportOutcome? @map("final_outcome")
+  finalAnswer    String?        @map("final_answer")
+  /// Which letters about it have gone, so that none goes twice.
+  letters        ReportLetter[] @default([])
 
   item ArchiveItem @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
 
+  @@index([waitingSince, id])
   @@index([itemId, createdAt])
   @@index([memberId])
   @@index([email, createdAt])

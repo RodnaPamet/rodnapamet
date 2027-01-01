@@ -254,7 +254,18 @@ export {
   type ReviewReason,
   type Sent,
 } from './archive/review.ts';
-export { hidesAtOnce, REPORT_KINDS, REPORT_WORDS, type ReportKind } from './archive/report.ts';
+export {
+  ANSWER_WORDS,
+  hidesAtOnce,
+  lastDayToObject,
+  outcomesFor,
+  REPORT_KINDS,
+  REPORT_OUTCOMES,
+  REPORT_WORDS,
+  type AnsweredReport,
+  type ReportKind,
+  type ReportOutcome,
+} from './archive/report.ts';
 export {
   canMove,
   isMove,

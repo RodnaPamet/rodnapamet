@@ -19,6 +19,7 @@ import * as requestDesk from './request-desk.ts';
 import * as secondStep from './second-step.ts';
 import * as staff from './staff.ts';
 import * as stewards from './stewards.ts';
+import * as reportDesk from './report-desk.ts';
 import * as reports from './reports.ts';
 import * as reviews from './reviews.ts';
 import * as takedowns from './takedowns.ts';
@@ -44,6 +45,7 @@ export const API: readonly Contract[] = [
   ...Object.values(corrections),
   ...Object.values(missingPlaces),
   ...Object.values(recoveries),
+  ...Object.values(reportDesk),
   ...Object.values(reports),
   ...Object.values(reviews),
   ...Object.values(takedowns),

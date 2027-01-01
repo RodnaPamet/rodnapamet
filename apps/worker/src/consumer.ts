@@ -36,7 +36,12 @@ import type { FileStore } from '@rodnapamet/core/files';
 import { noteErased, noteWithdrawn } from '@rodnapamet/core/gone';
 import type { Post } from '@rodnapamet/core/mail';
 import type { Quarantine } from '@rodnapamet/core/quarantine';
-import { acknowledgeReport, handOverReport } from '@rodnapamet/core/reports/letters';
+import {
+  acknowledgeReport,
+  handOverObjection,
+  handOverReport,
+  sendAnswer,
+} from '@rodnapamet/core/reports/letters';
 import type { Scanner } from '@rodnapamet/core/scanner';
 import type { Sms } from '@rodnapamet/core/sms';
 import type { Database, DeliveredEvent, EventName } from '@rodnapamet/db';
@@ -246,5 +251,15 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'acknowledge-report',
     events: ['report.sent'],
     handle: ({ about }, context) => acknowledgeReport(about, context),
+  },
+  {
+    name: 'send-answer-to-report',
+    events: ['report.answered'],
+    handle: ({ about }, context) => sendAnswer(about, context),
+  },
+  {
+    name: 'hand-over-objection',
+    events: ['report.objected'],
+    handle: ({ about }, context) => handOverObjection(about, context),
   },
 ];

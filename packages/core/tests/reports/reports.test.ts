@@ -107,11 +107,12 @@ describe('sending a report', () => {
     await send({ ...sent, name: undefined, email: undefined });
     const { rows } = await database.admin.query('SELECT * FROM report');
     expect(rows).toEqual([
-      {
+      expect.objectContaining({
         ...{ id: sent.id, item_id: item, member_id: member.id, created_at: clock.now() },
         ...{ kind: 'rights', explanation: sent.explanation, language: 'en' },
         ...{ name: null, email: null, hid_at: null, acknowledged_at: null, handed_over_at: null },
-      },
+        ...{ waiting_since: clock.now(), answered_at: null, objected_at: null },
+      }),
     ]);
   });
 
@@ -155,7 +156,10 @@ describe('the receipt of a report', () => {
     const sentAt = clock.now().toISOString();
     const { receipt, number } = await send(sent);
     clock.advance(DAY);
-    const told = { number, sentAt, kind: 'alive' };
+    const told = {
+      ...{ number, sentAt, kind: 'alive' },
+      ...{ answers: [], objection: null, canObjectUntil: null },
+    };
     expect(await openReceipt(receipt, tools)).toEqual({ ...told, isHidden: true });
     await take(iva, item);
     await publish(iva, item);
@@ -242,7 +246,12 @@ describe('the letter to our team', () => {
     expect(letter?.to).toBe(TEAM);
     expect(letter?.subject).toContain(number);
     const text = letter?.text ?? '';
-    for (const told of [number, bg.report.team.kinds[kind], state, `${SITE}/ekip/pregled`]) {
+    for (const told of [
+      number,
+      bg.report.team.kinds[kind],
+      state,
+      `${SITE}/ekip/signali#${sent.id}`,
+    ]) {
       expect(text).toContain(told);
     }
     for (const said of ['Вера', VERA, 'леля', PHOTO.title, '{']) expect(text).not.toContain(said);

@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import type { Report } from '@rodnapamet/contracts';
+import type { Report, ReportAnswer } from '@rodnapamet/contracts';
 import type { RequestDesk } from '../../src/data-requests/letters.ts';
-import { sendReport } from '../../src/reports/index.ts';
+import { answerReport, objectToAnswer, sendReport } from '../../src/reports/index.ts';
 import { memoryPost } from '../../src/testing/index.ts';
 import { HOUR, SITE } from '../accounts/tools.ts';
 import { DONKA } from '../archive/tools.ts';
@@ -31,9 +31,10 @@ export async function published(unknownAddresses: readonly string[] = []) {
     explanation: 'Донка ми е леля и е жива.\n\nЖивее в {number}.',
     ...changes,
   });
-  const events = async () => {
+  const happened = async (name: string) => {
     const { rows } = await database.admin.query<{ about: string }>(
-      "SELECT aggregate_id AS about FROM outbox WHERE name = 'report.sent' ORDER BY position",
+      'SELECT aggregate_id AS about FROM outbox WHERE name = $1 ORDER BY position',
+      [name],
     );
     return rows.map(({ about }) => about);
   };
@@ -46,7 +47,28 @@ export async function published(unknownAddresses: readonly string[] = []) {
     return rows.map(({ is }) => is);
   };
   return {
-    ...{ ...all, item, sentAt, tools, desk, post, report, events, isConfirmed },
+    ...{ ...all, item, sentAt, tools, desk, post, report, happened, isConfirmed },
+    events: () => happened('report.sent'),
     send: (sent: Report) => sendReport(sent, tools),
+  };
+}
+
+/** A report that Iva has answered, and what Vera and Ana can do then. */
+export async function answered(
+  changes: Partial<Report>,
+  answer: ReportAnswer,
+  unknownAddresses: readonly string[] = [],
+) {
+  const all = await published(unknownAddresses);
+  const { iva, ana, tools } = all;
+  const sent = all.report(changes);
+  const { receipt } = await all.send(sent);
+  await answerReport(await iva.now(), { id: sent.id, ...answer }, tools);
+  const objection = 'Не е така. Живял съм там и помня къщата.';
+  return {
+    ...{ ...all, sent, receipt, objection },
+    object: (text = objection) => objectToAnswer({ token: receipt, objection: text }, tools),
+    reply: async (last: ReportAnswer) =>
+      answerReport(await ana.now(), { id: sent.id, ...last }, tools),
   };
 }

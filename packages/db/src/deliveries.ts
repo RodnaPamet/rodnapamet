@@ -208,7 +208,11 @@ export function openDeliveries(system: PrismaClient): Deliveries {
       await system.itemTakedown.deleteMany({
         where: { OR: [{ endedAt: longOver }, { endedAt: null, ...isGone }] },
       });
-      await system.report.deleteMany({ where: isGone });
+      const isOver = {
+        ...{ waitingSince: null, answeredAt: longOver },
+        OR: [{ reconsideredAt: null }, { reconsideredAt: longOver }],
+      };
+      await system.report.deleteMany({ where: { OR: [isGone, isOver] } });
       // The text message with the code has gone long ago, or it never will.
       await system.consentSlip.updateMany({
         where: { phone: { not: null }, ...oldProof },
