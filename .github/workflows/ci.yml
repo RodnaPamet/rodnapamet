@@ -36,19 +36,25 @@ jobs:
   test:
     name: Tests and coverage
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # On a slow computer it takes almost a quarter of an hour.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/install
-      # The worker converts pictures of iPhones, recordings and books with them.
+      # The worker converts pictures of iPhones, recordings and books with them. The servers of Ubuntu answer in half a
+      # minute, and once took ten: so a slow download begins again, where it has stopped.
       - run: |
-          sudo apt-get update --quiet=2
-          sudo apt-get install --yes --quiet=2 --no-install-recommends \
-            ffmpeg libheif-examples libheif-plugin-libde265 poppler-utils fonts-liberation \
-            tesseract-ocr tesseract-ocr-bul
+          programs=(ffmpeg libheif-examples libheif-plugin-libde265 poppler-utils fonts-liberation
+            tesseract-ocr tesseract-ocr-bul)
+          install=(apt-get install --yes --quiet=2 --no-install-recommends "${programs[@]}")
+          for _ in 1 2 3; do
+            sudo timeout 60 apt-get update --quiet=2 &&
+              sudo timeout 120 "${install[@]}" --download-only && break
+          done
+          sudo "${install[@]}"
       - run: pnpm db:start
       - run: pnpm files:start
       - run: pnpm test
