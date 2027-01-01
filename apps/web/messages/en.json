@@ -736,25 +736,47 @@
   },
   "contribute": {
     "title": "Give to the archive",
-    "about": "Choose your old photographs. Then we ask a little about each of them: what it shows, when it was, and who is in it.",
-    "rules": "Until you send us a photograph, only you can see it. We never show where or with which telephone it was taken. <privacy>What we keep about what you give</privacy>",
-    "toPlace": "The photographs go to the archive of {name}. If one of them is from somewhere else, you can change that later.",
+    "about": "Choose old photographs, documents or a book. Then we ask a little about each: what it is, when it is from, and whom it is about.",
+    "rules": "Until you send us something, only you can see it. We never show where or with which telephone it was photographed. <privacy>What we keep about what you give</privacy>",
+    "toPlace": "Everything goes to the archive of {name}. If something is from somewhere else, you can change that later.",
     "yours": "Your photographs for the archive",
     "loading": "Loading the page…",
     "notLoaded": "We could not load the page.",
     "notYou": "People with a profile give to the archive, and yours is not open in this browser.",
     "choose": {
-      "title": "Choose photographs",
-      "label": "Photographs from your telephone or computer",
-      "hint": "Several at once if you like, each up to 50 MB.",
-      "chosen": "Photographs chosen: {count}",
+      "title": "Choose what you give",
+      "what": {
+        "question": "What do you give?",
+        "photo": "Photographs",
+        "document": "A document",
+        "documentHint": "A letter, a certificate, minutes or a notebook.",
+        "book": "A book, a newspaper or a magazine"
+      },
+      "photos": {
+        "label": "Photographs from your telephone or computer",
+        "hint": "Several at once if you like, each up to 50 MB.",
+        "chosen": "Photographs chosen: {count}",
+        "send": "Send the photographs",
+        "done": "The photographs are with us. Choose them below one by one and tell about them.",
+        "nothing": "None of them arrived. Beside each one it says why."
+      },
+      "pages": {
+        "label": "Photographs of the pages or a PDF",
+        "hint": "A photograph up to 50 MB, a PDF up to 500 MB. The pages go by the names of their files.",
+        "chosen": "Files chosen: {count}",
+        "order": "The first is {first}, the last is {last}.",
+        "send": "Send the files",
+        "done": "The files are with us. Choose the item below and tell about it.",
+        "nothing": "None of them arrived. Beside each one it says why."
+      },
       "together": {
         "question": "How do they belong together?",
         "separate": "Each one is by itself",
         "album": "All are from one album",
-        "sides": "They are the front and the back of one photograph"
+        "sides": "They are the front and the back of one photograph",
+        "pages": "They are the pages of one and the same",
+        "each": "Each file is something by itself"
       },
-      "send": "Send the photographs",
       "stop": "Stop",
       "course": {
         "waits": "Waits for its turn",
@@ -765,9 +787,9 @@
       },
       "failed": {
         "film": "This is a film. For now we take only photographs and sound.",
-        "type": "We do not know this kind of file. We take JPEG, PNG, HEIC, WebP and TIFF.",
-        "size": "It is larger than 50 MB.",
-        "files": "There is no room for more photographs here.",
+        "type": "We do not know this kind of file. We take JPEG, PNG, HEIC, WebP and TIFF, and for a document or a book also PDF.",
+        "size": "It is too large. A photograph can have up to 50 MB, a PDF up to 500 MB.",
+        "files": "There is no room for more files here.",
         "allowance": "The room for your files is used up. Write to us if you have more.",
         "unreadable": "The browser cannot read it. Please choose it again.",
         "unfinished": "There was no connection for too long. Choose it again and we go on from where we were.",
@@ -777,9 +799,7 @@
         "taken": "What it was meant for has been sent already.",
         "double": "We have it already.",
         "refused": "We could not take it."
-      },
-      "done": "The photographs are with us. Choose them below one by one and tell about them.",
-      "nothing": "None of them arrived. Beside each one it says why."
+      }
     },
     "items": {
       "title": "Yours in the archive",
@@ -801,7 +821,7 @@
     }
   },
   "tell": {
-    "title": "Tell about the photograph",
+    "title": "Tell us what you know",
     "about": "Answer what you know. Every answer is kept, and you can go on another day.",
     "loading": "Opening your item…",
     "notLoaded": "We could not open it. Perhaps it is not there any more.",

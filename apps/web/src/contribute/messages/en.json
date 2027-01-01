@@ -1,0 +1,79 @@
+{
+  "photo": "A page of the item that you are telling about",
+  "what": {
+    "title": "What is it?",
+    "name": "Title",
+    "nameHint": "For example: A letter from the front. For a book, write its own title.",
+    "story": "What else do you know?"
+  },
+  "when": {
+    "title": "When is it from?"
+  },
+  "where": {
+    "title": "Which place is it about?"
+  },
+  "who": {
+    "title": "Who is it about?",
+    "list": "People it tells about",
+    "roles": {
+      "question": "Who is this?",
+      "named": "Somebody it tells about",
+      "made": "Its author"
+    }
+  },
+  "whom": {
+    "title": "For whom are you sending it?",
+    "about": "You can also send something for somebody who has no account, for example for an elderly neighbour. They have to agree.",
+    "thanks": "The consent is written down. You can now send other things from this person as well.",
+    "ended": "The person who gave it to you has withdrawn their consent. Ask them again, or choose another answer.",
+    "wrong": "Choose for whom you are sending it."
+  },
+  "rights": {
+    "title": "Whose is it?",
+    "about": "To own a book or a letter does not mean that it may be published. Its author decides that, and for 70 years after their death their heirs do.",
+    "source": "Where do you have it from?",
+    "sourceHint": "You may leave this out. It also stands on the site. For example: from the chest of my grandmother.",
+    "rights": "Who wrote it?",
+    "choices": {
+      "own_work": "I did, or somebody of my family. We agree that others share it, but not that they sell it.",
+      "expired": "Somebody who died more than 70 years ago",
+      "author_unknown": "I do not know",
+      "permission": "Somebody else, who has allowed us in writing to show it"
+    },
+    "wrong": {
+      "rights": "Choose who wrote it."
+    }
+  },
+  "living": {
+    "title": "Does it tell about somebody who is alive?",
+    "about": "If it tells about a person who may be alive, or shows them in a picture, one of us reads all of it first and decides whether it can go on the site.",
+    "question": "Is there such a person?"
+  },
+  "send": {
+    "files": "Files",
+    "file": {
+      "awaited": "Has not arrived yet. Choose it again on the page with your items.",
+      "arrived": "Has arrived, we are checking it",
+      "ready": "Checked",
+      "refused": "We cannot take it"
+    },
+    "faults": {
+      "incomplete": "it did not arrive whole",
+      "wrong_type": "it is neither a picture nor a PDF",
+      "film": "it is a film",
+      "harmful": "there is a virus in it",
+      "broken": "it is damaged",
+      "locked": "it is locked with a password",
+      "too_large": "it is too large"
+    },
+    "removeFile": "Remove it"
+  },
+  "sent": {
+    "removeSure": "It disappears for ever, with its files. Are you sure?"
+  },
+  "pictures": {
+    "which": "Page {number} of {count}",
+    "previous": "Previous page",
+    "next": "Next page"
+  }
+}

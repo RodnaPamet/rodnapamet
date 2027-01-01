@@ -2,8 +2,14 @@ import type { ItemKind } from '@rodnapamet/domain';
 import { ask } from '../forms/ask.ts';
 import { sendFile, type Course, type Sending, type Sent } from '../uploads/send.ts';
 
-/** How the chosen photographs belong together: each by itself, all in one album, or the two sides of one. */
-export type Together = 'separate' | 'album' | 'sides';
+/** What somebody gives. */
+export type What = Extract<ItemKind, 'photo' | 'document' | 'book'>;
+
+/**
+ * How the chosen files belong together: each by itself, photographs in one album, the two sides of one, or the pages
+ * of one document or book.
+ */
+export type Together = 'separate' | 'album' | 'sides' | 'pages';
 
 export interface Paths extends Pick<Sending, 'paths'> {
   readonly begin: string;
@@ -22,17 +28,24 @@ export function groupsOf(files: readonly File[], together: Together): readonly (
   return together === 'separate' ? files.map((file) => [file]) : [files];
 }
 
+/** Page 2 comes before page 10. */
+const BY_NAME = new Intl.Collator(undefined, { numeric: true });
+
+/** The pages of a document or a book go by the names of their files, as a scanner or a telephone has counted them. */
+export const inOrder = (files: readonly File[], what: What): readonly File[] =>
+  what === 'photo' ? files : files.toSorted((one, other) => BY_NAME.compare(one.name, other.name));
+
 /** After these the storage waits for the rest of a file, so its draft has to stay. */
 const WAITING: readonly Sent['outcome'][] = ['stopped', 'unfinished'];
 
 /**
  * Begins the items and sends their files, one after the other. "onFate" hears how each file fares, by its place
  * among all of them. The answer holds the numbers of the items to which something has come. Whoever chooses the same
- * photographs once more, because the connection broke or they stopped, goes on with the draft of the first time.
+ * files once more, because the connection broke or they stopped, goes on with the draft of the first time.
  */
 export async function bring(
   files: readonly File[],
-  together: Together,
+  { what, together }: { readonly what: What; readonly together: Together },
   {
     paths,
     settlement,
@@ -48,7 +61,7 @@ export async function bring(
     readonly send?: typeof sendFile;
   },
 ): Promise<readonly string[]> {
-  const kind: ItemKind = together === 'album' ? 'album' : 'photo';
+  const kind: ItemKind = together === 'album' ? 'album' : what;
   const reached = new Set<string>();
   let place = 0;
   for (const group of groupsOf(files, together)) {

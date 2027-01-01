@@ -5,20 +5,28 @@ import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { Done } from '../forms/Done.tsx';
 import { filled } from '../forms/filled.ts';
 import { useWorks } from '../forms/hooks.ts';
-import { bring, type Fate, type Paths, type Together } from './bring.ts';
+import { bring, inOrder, type Fate, type Paths, type Together, type What } from './bring.ts';
 import css from '../accounts/Devices.module.css';
 
 type Failed = Extract<Fate, { readonly now: 'failed' }>['why'];
 type Why =
   Exclude<Failed['outcome'], 'wrong'> | Extract<Failed, { readonly outcome: 'wrong' }>['wrong'];
 
-export interface ChooseTexts extends Readonly<
-  Record<'title' | 'label' | 'hint' | 'chosen' | 'send' | 'stop' | 'done' | 'nothing', string>
-> {
-  readonly together: Readonly<Record<'question' | Together, string>>;
+type GroupTexts = Readonly<
+  Record<'label' | 'hint' | 'chosen' | 'send' | 'done' | 'nothing', string>
+>;
+
+export interface ChooseTexts extends Readonly<Record<'title' | 'stop', string>> {
+  readonly what: Readonly<Record<'question' | What | 'documentHint', string>>;
+  readonly photos: GroupTexts;
+  /** "order" says which file is taken as the first page, and which as the last. */
+  readonly pages: GroupTexts & { readonly order: string };
+  readonly together: Readonly<Record<'question' | Together | 'each', string>>;
   readonly course: Readonly<Record<'waits' | 'reading' | 'sending' | 'waiting' | 'there', string>>;
   readonly failed: Readonly<Record<Why, string>>;
 }
+
+const PICTURES = 'image/*,.heic,.heif';
 
 const percentOf = (sent: number, size: number): number =>
   size === 0 ? 0 : Math.floor((sent / size) * 100);
@@ -47,7 +55,19 @@ function useWarning(isOn: boolean) {
   }, [isOn]);
 }
 
-/** Lets a member choose photographs, says how they belong together, and brings them. */
+/** The ways in which several files can belong together. The first is the usual one. */
+function waysFor(what: What, count: number, words: ChooseTexts['together']) {
+  if (what !== 'photo') {
+    return [
+      { value: 'pages', text: words.pages },
+      { value: 'separate', text: words.each },
+    ];
+  }
+  const ways = ['separate', 'album', ...(count === 2 ? ['sides' as const] : [])] as const;
+  return ways.map((value) => ({ value, text: words[value] }));
+}
+
+/** Lets a member choose photographs or the pages of something written, and brings them. */
 export function Choose({
   paths,
   settlement,
@@ -62,65 +82,106 @@ export function Choose({
   readonly onBrought: () => void;
 }) {
   const works = useWorks();
-  const [files, setFiles] = useState<readonly File[]>([]);
+  const [what, setWhat] = useState<What>('photo');
+  const [chosen, setChosen] = useState<readonly File[]>([]);
   const [fates, setFates] = useState<readonly Fate[]>([]);
   const [now, setNow] = useState<'choosing' | 'sending' | 'done' | 'nothing'>('choosing');
   const stop = useRef<AbortController>(null);
+  const files = inOrder(chosen, what);
+  const words = what === 'photo' ? texts.photos : texts.pages;
   useWarning(now === 'sending');
   // Whoever goes to another page of ours stops it as well. The next visit goes on from there.
   useEffect(() => () => stop.current?.abort(), []);
 
   async function send(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
-    const together = new FormData(event.currentTarget).get('together') as Together | null;
+    const answers = new FormData(event.currentTarget);
+    const together = (answers.get('together') as Together | null) ?? 'separate';
     setFates(files.map(() => ({ now: 'waits' })));
     setNow('sending');
     stop.current = new AbortController();
-    const items = await bring(files, together ?? 'separate', {
-      ...{ paths, settlement, signal: stop.current.signal },
-      onFate: (place, fate) => {
-        setFates((before) => before.map((one, at) => (at === place ? fate : one)));
+    const items = await bring(
+      files,
+      { what, together },
+      {
+        ...{ paths, settlement, signal: stop.current.signal },
+        onFate: (place, fate) => {
+          setFates((before) => before.map((one, at) => (at === place ? fate : one)));
+        },
       },
-    });
+    );
     setNow(items.length > 0 ? 'done' : 'nothing');
     if (items.length > 0) onBrought();
   }
 
+  /** With other files, or another word for the same ones, everything begins again. */
+  const begin = () => {
+    setFates([]);
+    setNow('choosing');
+  };
+
   const isSending = now === 'sending';
-  const options = (
-    ['separate', 'album', ...(files.length === 2 ? ['sides' as const] : [])] as const
-  ).map((value) => ({ value, text: texts.together[value] }));
+  const [first, last] = [files.at(0), files.at(-1)];
+  const ways = waysFor(what, files.length, texts.together);
   return (
     <>
-      <FormColumn aria-label={texts.title} onSubmit={(event) => void send(event)}>
+      <FormColumn
+        aria-label={texts.title}
+        onSubmit={(event) => void send(event)}
+        onChange={(event) => {
+          const answer = new FormData(event.currentTarget).get('what') as What;
+          if (answer === what) return;
+          setWhat(answer);
+          begin();
+        }}
+      >
+        {!isSending && (
+          <Choices
+            question={texts.what.question}
+            name="what"
+            options={[
+              { value: 'photo', text: texts.what.photo },
+              { value: 'document', text: texts.what.document, hint: texts.what.documentHint },
+              { value: 'book', text: texts.what.book },
+            ]}
+            chosen={[what]}
+          />
+        )}
         <FileField
-          label={texts.label}
-          hint={texts.hint}
+          label={words.label}
+          hint={words.hint}
           name="files"
-          accept="image/*,.heic,.heif"
+          accept={what === 'photo' ? PICTURES : `${PICTURES},.pdf,application/pdf`}
           multiple
           disabled={!works || isSending}
           onChange={({ currentTarget }) => {
-            setFiles([...(currentTarget.files ?? [])]);
-            setFates([]);
-            setNow('choosing');
+            setChosen([...(currentTarget.files ?? [])]);
+            begin();
           }}
         />
-        {files.length > 0 && now === 'choosing' && (
-          <p role="status">{filled(texts.chosen, { count: files.length })}</p>
+        {first && last && now === 'choosing' && (
+          <p role="status">
+            {filled(words.chosen, { count: files.length })}
+            {what !== 'photo' && first !== last && (
+              <>
+                <br />
+                {filled(texts.pages.order, { first: first.name, last: last.name })}
+              </>
+            )}
+          </p>
         )}
         {files.length > 1 && now === 'choosing' && (
           <Choices
-            key={files.length === 2 ? 'two' : 'many'}
+            key={`${what} ${String(ways.length)}`}
             question={texts.together.question}
             name="together"
-            options={options}
-            chosen={['separate']}
+            options={ways}
+            chosen={ways.slice(0, 1).map(({ value }) => value)}
           />
         )}
         {now === 'choosing' && (
           <RibbonButton type="submit" disabled={!works || files.length === 0}>
-            {texts.send}
+            {words.send}
           </RibbonButton>
         )}
       </FormColumn>
@@ -137,8 +198,8 @@ export function Choose({
         </ul>
       )}
       {isSending && <TextButton onClick={() => stop.current?.abort()}>{texts.stop}</TextButton>}
-      {now === 'done' && <Done>{texts.done}</Done>}
-      {now === 'nothing' && <Alert tone="error">{texts.nothing}</Alert>}
+      {now === 'done' && <Done>{words.done}</Done>}
+      {now === 'nothing' && <Alert tone="error">{words.nothing}</Alert>}
     </>
   );
 }

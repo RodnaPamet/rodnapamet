@@ -237,13 +237,7 @@ describe('the other pages', () => {
     ],
     [missingPlace, 'Липсващо място', '/lipsva-myasto', 'A missing place', '/en/missing-place'],
     [contribute, 'Дай на архива', '/prinos', 'Give to the archive', '/en/contribute'],
-    [
-      tell,
-      'Разкажи за снимката',
-      '/prinos/zapis',
-      'Tell about the photograph',
-      '/en/contribute/item',
-    ],
+    [tell, 'Разкажи какво знаеш', '/prinos/zapis', 'Tell us what you know', '/en/contribute/item'],
     [
       missingPlaces,
       'Липсващи места',

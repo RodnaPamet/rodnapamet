@@ -2,7 +2,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { addresses, answer, startAfresh } from '../../tests/answers.ts';
 import type { sendFile, Sent } from '../uploads/send.ts';
-import { bring, groupsOf, type Fate, type Together } from './bring.ts';
+import { bring, groupsOf, inOrder, type Fate, type Together, type What } from './bring.ts';
 
 const PATHS = {
   ...{ begin: '/items', remove: '/items/{id}' },
@@ -14,7 +14,11 @@ const FILES = [photo('one'), photo('two'), photo('three')];
 beforeEach(startAfresh);
 
 /** Brings the files, each of which fares as told, and says how. */
-async function fates(together: Together, outcomes: readonly Sent[], signal?: AbortSignal) {
+async function fates(
+  way: Together | { readonly what: What; readonly together: Together },
+  outcomes: readonly Sent[],
+  signal?: AbortSignal,
+) {
   const seen: Fate[][] = FILES.map(() => []);
   const send = vi.fn<typeof sendFile>();
   for (const outcome of outcomes) {
@@ -23,7 +27,8 @@ async function fates(together: Together, outcomes: readonly Sent[], signal?: Abo
       return Promise.resolve(outcome);
     });
   }
-  const items = await bring(FILES, together, {
+  const choice = typeof way === 'string' ? { what: 'photo' as const, together: way } : way;
+  const items = await bring(FILES, choice, {
     ...{ paths: PATHS, send, signal: signal ?? new AbortController().signal },
     onFate: (place, fate) => seen[place]?.push(fate),
   });
@@ -36,6 +41,25 @@ it('makes an item of each photograph, of all of them, or of the two sides of one
   expect(groupsOf(FILES, 'separate')).toEqual(FILES.map((file) => [file]));
   expect(groupsOf(FILES, 'album')).toEqual([FILES]);
   expect(groupsOf(FILES, 'sides')).toEqual([FILES]);
+});
+
+it('puts the pages of a book in the order of their names, and leaves photographs as they were chosen', () => {
+  const pages = ['page 10', 'page 2', 'Page 1'].map(photo);
+  expect(inOrder(pages, 'book').map(({ name }) => name)).toEqual([
+    ...['Page 1.jpg', 'page 2.jpg', 'page 10.jpg'],
+  ]);
+  expect(inOrder(pages, 'photo')).toBe(pages);
+});
+
+it.each([
+  ['pages', ['1', '1', '1']],
+  ['separate', ['1', '2', '3']],
+] as const)('makes documents of files that are %s', async (together, items) => {
+  for (const id of new Set(items)) answer(201, { id });
+  const { send } = await fates({ what: 'document', together }, [THERE, THERE, THERE]);
+  expect(send.mock.calls.map(([, { item, kind }]) => [item, kind])).toEqual(
+    items.map((item) => [item, 'document']),
+  );
 });
 
 it('begins an item for each photograph, and tells how each of them fares', async () => {

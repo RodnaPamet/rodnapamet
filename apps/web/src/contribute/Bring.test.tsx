@@ -36,6 +36,9 @@ async function open(number = '') {
 
 const choose = (...names: string[]) =>
   userEvent.upload(screen.getByLabelText(/Снимки от телефона/u), names.map(photo));
+const choosePages = (...pages: File[]) =>
+  userEvent.upload(screen.getByLabelText(/Снимки на страниците или PDF/u), pages);
+const pdf = (name: string) => new File(['%PDF'], name, { type: 'application/pdf' });
 const lineOf = (name: string) =>
   within(screen.getByText(name).closest('li') ?? expect.fail()).getByText(/.*/u, {
     selector: 'span',
@@ -63,7 +66,7 @@ describe('what a member gives', () => {
     await open();
     await choose('едно.jpg');
     expect(screen.getByText('Избрани снимки: 1')).toBeTruthy();
-    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
     answer(201, { id: '1' });
     list(HARVEST, { ...HARVEST, id: '1', title: null, state: 'draft' });
 
@@ -78,9 +81,9 @@ describe('what a member gives', () => {
   it('may be an album, or two sides of one photograph', async () => {
     await open();
     await choose('лице.jpg', 'гръб.jpg');
-    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    expect(screen.getAllByRole('radio')).toHaveLength(6);
     await choose('1.jpg', '2.jpg', '3.jpg');
-    expect(screen.getAllByRole('radio')).toHaveLength(2);
+    expect(screen.getAllByRole('radio')).toHaveLength(5);
     await userEvent.click(screen.getByLabelText('Всички са от един албум'));
     answer(201, { id: '1' });
     list();
@@ -90,6 +93,63 @@ describe('what a member gives', () => {
     await screen.findByText(/Снимките са при нас/u);
     const [, begun] = answers.mock.calls[2] ?? [];
     expect(begun?.body).toBe('{"kind":"album"}');
+  });
+
+  it('may be a book, whose pages go by the names of their files', async () => {
+    await open();
+    await userEvent.click(screen.getByLabelText('Книга, вестник или списание'));
+    await choosePages(...['стр 10.jpg', 'стр 2.jpg', 'стр 1.jpg'].map(photo));
+    expect(screen.getByText(/Първи е стр 1.jpg, последен е стр 10.jpg\./u)).toBeTruthy();
+    const sent: string[] = [];
+    here.send = ({ name }, { kind }) => {
+      sent.push(`${kind} ${name}`);
+      return Promise.resolve({ outcome: 'arrived', id: 'f' });
+    };
+    answer(201, { id: '1' });
+    list();
+
+    press('Изпрати файловете');
+
+    await screen.findByText(/Файловете са при нас/u);
+    expect(sent).toEqual(['book стр 1.jpg', 'book стр 2.jpg', 'book стр 10.jpg']);
+    expect(addresses().filter((to) => to.endsWith('/items'))).toHaveLength(1);
+  });
+
+  it('may be several documents, each in a file of its own', async () => {
+    await open();
+    await userEvent.click(screen.getByLabelText(/^Документ/u));
+    await choosePages(pdf('писмо.pdf'), pdf('акт.pdf'));
+    await userEvent.click(screen.getByLabelText('Всеки файл е нещо отделно'));
+    answer(201, { id: '1' });
+    answer(201, { id: '2' });
+    list();
+
+    press('Изпрати файловете');
+
+    await screen.findByText(/Файловете са при нас/u);
+    const begun = answers.mock.calls.filter(([, how]) => how?.method === 'POST');
+    expect(begun.map(([, how]) => how?.body)).toEqual([
+      ...['{"kind":"document"}', '{"kind":"document"}'],
+    ]);
+  });
+
+  it('can be called something else if it was refused, without choosing it again', async () => {
+    await open();
+    await userEvent.upload(screen.getByLabelText(/Снимки от телефона/u), pdf('акт.pdf'), {
+      applyAccept: false,
+    });
+    answer(201, { id: '1' });
+    answer(200, {});
+    here.send = () => Promise.resolve({ outcome: 'wrong', wrong: 'type' });
+    press('Изпрати снимките');
+    await screen.findByRole('alert');
+    expect(lineOf('акт.pdf')).toContain('за документ или книга и PDF');
+
+    await userEvent.click(screen.getByLabelText(/^Документ/u));
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('Избрани файлове: 1')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Изпрати файловете' })).toBeTruthy();
   });
 
   it('shows its way, asks before somebody leaves in the middle, and can be stopped', async () => {
@@ -118,7 +178,7 @@ describe('what a member gives', () => {
     press('Спри');
 
     expect((await screen.findByRole('alert')).textContent).toContain('Нито една не пристигна');
-    expect(lineOf('две.jpg')).toContain('Спряна е');
+    expect(lineOf('две.jpg')).toContain('Спрян е');
     const later = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(later);
     expect(later.defaultPrevented).toBe(false);
@@ -126,7 +186,7 @@ describe('what a member gives', () => {
 
   it.each<[Sent, string]>([
     [{ outcome: 'wrong', wrong: 'film' }, 'Това е филм.'],
-    [{ outcome: 'unreadable' }, 'Избери я пак.'],
+    [{ outcome: 'unreadable' }, 'Избери го пак.'],
     [{ outcome: 'gone' }, 'вече го няма'],
   ])('says beside each file why it did not arrive: %j', async (sent, words) => {
     await open();
@@ -149,7 +209,7 @@ describe('what a member gives', () => {
 
 describe('whoever comes from the page of a place', () => {
   const PLACE = '/api/v1/settlements/12/content';
-  const SENTENCE = /отиват в архива на Белица/u;
+  const SENTENCE = /отива в архива на Белица/u;
   /** The page asks for the member, for what they gave and for the place all at once. */
   const comeFor = async (place: Response) => {
     answers.mockImplementation((to) =>

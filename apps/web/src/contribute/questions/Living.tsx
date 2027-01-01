@@ -10,8 +10,8 @@ import type { HidingTexts } from '../hiding.ts';
 import { Agreed, type AgreedTexts, type Asked, type Given } from './Agreed.tsx';
 import type { Agreement } from './Asking.tsx';
 import { Step, type Question } from './Step.tsx';
-import { textIn } from './text-in.ts';
 import { ToGive, type ToGiveTexts } from './ToGive.tsx';
+import { livingIn, yesOrNo } from './yes-or-no.ts';
 
 type Words = 'title' | 'about' | 'question' | 'yes' | 'no';
 
@@ -24,13 +24,6 @@ export type LivingTexts = Readonly<Record<Words, string>> & {
 };
 
 const FIELDS = ['showsLiving', 'hidden', 'agreed'];
-
-const ANSWERS = { yes: true, no: false } as const;
-
-const answerIn = (entries: FormData): boolean | null => {
-  const said = textIn(entries, 'showsLiving') as keyof typeof ANSWERS | null;
-  return said && ANSWERS[said];
-};
 
 /**
  * Whether somebody can be recognised who may be alive. Then they have to agree, or their face is hidden before anybody
@@ -91,10 +84,10 @@ export function Living({
       wrongs={{ ...texts.wrong, agreed: texts.agree.wrong.open }}
       question={question}
       onChange={(entries) => {
-        onAnswer(answerIn(entries));
+        onAnswer(livingIn(entries));
       }}
       read={(entries) => {
-        const said = answerIn(entries);
+        const said = livingIn(entries);
         if (said !== true) return { showsLiving: said, hidden: [] };
         setIsOpen(asked !== undefined);
         if (asked) return { wrong: ['agreed'] };
@@ -108,15 +101,7 @@ export function Living({
       {(wrong) => (
         <>
           <p>{texts.about}</p>
-          <Choices
-            question={texts.question}
-            name="showsLiving"
-            options={[
-              { value: 'yes', text: texts.yes },
-              { value: 'no', text: texts.no },
-            ]}
-            chosen={showsLiving === null ? [] : [showsLiving ? 'yes' : 'no']}
-          />
+          <Choices question={texts.question} {...yesOrNo(texts, showsLiving)} />
           {showsLiving === true && !veils && <Alert>{texts.hide.waits}</Alert>}
           {showsLiving === true && veils && (
             <>

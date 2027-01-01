@@ -1,6 +1,7 @@
 'use client';
 
 import type { DraftWish, OwnItemPage } from '@rodnapamet/contracts';
+import { WRITTEN, type HiddenPlace } from '@rodnapamet/domain';
 import { Suspense, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import type { Locale } from '../i18n/routing.ts';
 import { withMoment } from '../accounts/day.ts';
@@ -13,6 +14,7 @@ import { middle, waysOf } from './placed.ts';
 import { spotOf, type Spot } from './spot.ts';
 import type { Agreement } from './questions/Asking.tsx';
 import { Living, type LivingTexts } from './questions/Living.tsx';
+import { Named } from './questions/Named.tsx';
 import { Placing } from './questions/Placing.tsx';
 import { Rights, type RightsTexts } from './questions/Rights.tsx';
 import { Send, type Answered, type SendTexts } from './questions/Send.tsx';
@@ -46,11 +48,12 @@ export interface Agreements {
   readonly page: string;
 }
 
-/** One of our copies of a photograph of the item. */
+/** One of our copies of a photograph or of a page of the item. */
 export interface Seen {
   readonly id: string;
   readonly src: string;
   readonly alt: string;
+  readonly hidden: readonly HiddenPlace[];
 }
 
 const QUESTIONS = ['what', 'when', 'where', 'who', 'whom', 'rights', 'living'] as const;
@@ -100,12 +103,17 @@ export function Questions({
   const questions = isLongAgo(draft) ? QUESTIONS.filter((one) => one !== 'living') : QUESTIONS;
   const name = questions[step];
 
+  /** Then nobody is in one place of it, neither to be named nor to be hidden. */
+  const isWritten = WRITTEN.includes(item.facts.kind);
+
   /** The places of the people are places in the first one. */
   const [leaf, setLeaf] = useState(0);
-  const at = name === 'who' || leaf >= pictures.length ? 0 : leaf;
+  const isOnFirst = name === 'who' && !isWritten;
+  const at = isOnFirst || leaf >= pictures.length ? 0 : leaf;
   const picture = pictures[at];
   const hiding = useHiding(picture?.id, draft, setDraft, texts.living.hide);
-  const isHiding = name === 'living' && draft.showsLiving === true && picture !== undefined;
+  const isHiding =
+    name === 'living' && !isWritten && draft.showsLiving === true && picture !== undefined;
 
   /** Who is being pointed at, and the button that began it. */
   const [pointed, setPointed] = useState<number>();
@@ -183,11 +191,12 @@ export function Questions({
             setPointed(undefined);
           }}
           onPoint={
-            picture &&
-            ((place, button) => {
-              opener.current = button;
-              setPointed(place);
-            })
+            picture && !isWritten
+              ? (place, button) => {
+                  opener.current = button;
+                  setPointed(place);
+                }
+              : undefined
           }
         />
       );
@@ -205,6 +214,7 @@ export function Questions({
       );
     }
     if (name === 'rights') return <Rights {...question} texts={texts.rights} />;
+    if (name === 'living' && isWritten) return <Named {...question} texts={texts.living} />;
     if (name === 'living') {
       return (
         <Living
@@ -257,7 +267,7 @@ export function Questions({
             {...(isHiding ? hiding.onPicture : { veils: hiding.shown, onPoint: person && onSpot })}
           />
         )}
-        {name !== 'who' && (
+        {!isOnFirst && (
           <Leaf
             {...{ seen: at, count: pictures.length, texts: texts.pictures }}
             onSee={(to) => {

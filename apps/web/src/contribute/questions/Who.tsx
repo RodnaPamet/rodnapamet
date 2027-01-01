@@ -12,12 +12,16 @@ import { textIn } from './text-in.ts';
 
 type Person = DraftWish['mentions'][number];
 
+const ROLES = ['named', 'made'] as const satisfies Person['role'][];
+
 type Words = 'title' | 'about' | 'list' | 'none' | 'name' | 'nameHint' | 'declared' | Declared;
 type MoreWords = 'bornIn' | 'diedIn' | 'yearHint' | 'add' | 'remove' | 'years';
 
 export type WhoTexts = Readonly<Record<Words | MoreWords, string>> & {
   readonly point: PlacingTexts & Readonly<Record<'show' | 'touch' | 'unmark', string>>;
   readonly wrong: Readonly<Record<'name' | 'bornIn' | 'diedIn', string>>;
+  /** What somebody can be to something written. In a photograph everybody is shown. */
+  readonly roles?: Readonly<Record<'question' | (typeof ROLES)[number], string>>;
 };
 
 const FIELDS = ['name', 'bornIn', 'diedIn'];
@@ -45,11 +49,12 @@ function withPerson(people: readonly Person[], entries: FormData): Told {
   const said = textIn(entries, 'declared') as Declared | null;
   // Whoever has a year of death is not alive, whatever was chosen before it was typed.
   const declared = diedIn === null ? (said ?? 'unknown') : 'deceased';
-  const person: Person = { role: 'shown', name, declared, bornIn, diedIn, position: null };
+  const role = (textIn(entries, 'role') ?? 'shown') as Person['role'];
+  const person: Person = { role, name, declared, bornIn, diedIn, position: null };
   return { mentions: [...people, person] };
 }
 
-/** The people in the picture, one after another. */
+/** The people in the picture, or those of whom something written tells, one after another. */
 export function Who({
   texts,
   onPeople,
@@ -96,6 +101,7 @@ export function Who({
                       {person.name}
                     </b>
                     <small>{yearsOf(person)}</small>
+                    {texts.roles && person.role === 'made' && <small>{texts.roles.made}</small>}
                   </div>
                   {onPoint && (
                     <TextButton
@@ -125,6 +131,14 @@ export function Who({
             autoComplete="off"
             error={wrong['name']}
           />
+          {texts.roles && (
+            <Choices
+              question={texts.roles.question}
+              name="role"
+              options={ROLES.map((value) => ({ value, text: texts.roles?.[value] ?? value }))}
+              chosen={['named']}
+            />
+          )}
           <Choices
             question={texts.declared}
             name="declared"
