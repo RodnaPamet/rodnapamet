@@ -13,6 +13,7 @@ import { whereIs, withSmallStart, type Settled } from '../places/whereabouts.ts'
 import { addressesFor, addressOf } from '../shell/places.ts';
 import { Shell } from '../shell/Shell.tsx';
 import { itemPage, settlementPage } from '../shell/site-map.ts';
+import { FindWords } from './FindWords.tsx';
 import { Pictures } from './Pictures.tsx';
 import { Share } from './Share.tsx';
 
@@ -51,6 +52,7 @@ export function ItemPage({ id, item, places }: ItemShown) {
   const words = MESSAGES[locale].item;
   const isBook = WRITTEN.includes(kind);
   const count = pictures.reduce((sum, { pages }) => sum + pages, 0);
+  const hasPages = isBook && count > 1;
   const language = item.language ?? undefined;
 
   return (
@@ -76,8 +78,16 @@ export function ItemPage({ id, item, places }: ItemShown) {
         />
         <p>
           {t(`item.hint.${kind}`)}
-          {isBook && count > 1 && ` ${t('item.pages', { count })}`}
+          {hasPages && ` ${t('item.pages', { count })}`}
         </p>
+        {hasPages && (
+          <FindWords
+            address={`/api/v1/archive/items/${id}`}
+            language={language}
+            words={words.find}
+            again={words.reader.again}
+          />
+        )}
         {description !== null &&
           paragraphsOf(description).map((part, place) => <Lead key={place}>{part}</Lead>)}
         <Facts

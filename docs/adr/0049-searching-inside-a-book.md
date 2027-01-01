@@ -24,7 +24,7 @@ write today, often without capital letters and in one form of a word, while the 
   places that write a text write them too. A correction can therefore be found at once, and what it has replaced
   can no longer.
 - **A function of the database looks through the pages** (`pages_with_words`), and only of an item that everybody
-  may see. It reads the whole book. With 2,000 pages, the most that an item may have, that takes a tenth of a
+  may see. It reads the whole book. With 2,000 pages, the most that one PDF may have, that takes a tenth of a
   second, so there is no index that has to be kept up to date.
 - **The extract is made from the text as it was printed**, and shows the place where most of the words stand
   together.

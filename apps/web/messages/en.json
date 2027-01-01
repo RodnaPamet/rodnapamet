@@ -264,7 +264,8 @@
       "unread": "This page has not been read yet.",
       "empty": "There is no text on this page that the program could read.",
       "failed": "The text did not arrive.",
-      "again": "Try again"
+      "again": "Try again",
+      "find": "Search"
     },
     "facts": {
       "when": "When",
@@ -300,7 +301,21 @@
       "copied": "The address is copied. Put it into a message or a letter.",
       "address": "The address is {address}"
     },
-    "report": "Report a mistake or a problem"
+    "report": "Report a mistake or a problem",
+    "find": {
+      "label": "Search the text",
+      "action": "Search",
+      "missing": "Write at least one word.",
+      "found": "Pages that we found",
+      "count": "Pages with these words: {count}",
+      "page": "Page {at}",
+      "none": "We found no page with these words.",
+      "readBy": "A program has read the text, so we may have missed something.",
+      "awaited": "The program is still reading, so some pages are missing. Try again tomorrow.",
+      "loading": "We are searching…",
+      "notLoaded": "The search did not work.",
+      "more": "More pages"
+    }
   },
   "correction": {
     "title": "Suggest a correction",
