@@ -11,5 +11,7 @@ export const GET = defineRoute({
   rateLimit: perMinute(2000),
   // Shorter than an address works, so that a browser never follows one that has ended.
   keepFor: 4 * 60,
+  // The viewers of other libraries show our pictures beside theirs.
+  isForOtherSites: true,
   handler: ({ params: { id, ...page } }) => archive.wayToPage({ item: id, ...page }),
 });

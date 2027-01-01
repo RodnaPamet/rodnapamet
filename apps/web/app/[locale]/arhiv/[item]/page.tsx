@@ -1,8 +1,9 @@
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { describeItem, ItemPage, type ItemShown } from '../../../../src/item/ItemPage.tsx';
+import type { ItemShown } from '../../../../src/item/facts.ts';
+import { describeItem, ItemPage } from '../../../../src/item/ItemPage.tsx';
 import { openPublicItem } from '../../../../src/server/archive.ts';
-import { findSettlement } from '../../../../src/server/places.ts';
+import { findSettlements } from '../../../../src/server/places.ts';
 
 /** Made when somebody first asks for it, because the images of the site are built without a database. */
 export const generateStaticParams = () => [];
@@ -23,11 +24,5 @@ const read = async (params: Props['params']) => (await find((await params).item)
 const find = cache(async (id: string): Promise<ItemShown | undefined> => {
   const item = await openPublicItem(id);
   if (!item) return undefined;
-  const places: Record<string, ItemShown['places'][number]> = {};
-  for (const number of item.settlements) {
-    const settled = await findSettlement(number);
-    // Two villages may be one today.
-    if (settled) places[settled.settlement.id] = settled;
-  }
-  return { id, item, places: Object.values(places) };
+  return { id, item, places: await findSettlements(item.settlements) };
 });

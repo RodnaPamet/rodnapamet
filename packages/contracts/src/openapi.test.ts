@@ -23,6 +23,22 @@ const addVillage = defineContract({
 });
 
 describe('describeApi', () => {
+  it('names the kind of JSON that other programs know', () => {
+    const { paths } = describeApi([
+      defineContract({
+        method: 'GET',
+        path: '/api/v1/calendar',
+        summary: 'Gives the calendar',
+        type: 'application/calendar+json',
+        response: z.object({ days: z.number() }),
+      }),
+    ]);
+    const known = { 'application/calendar+json': expect.anything() as unknown };
+    expect(paths).toMatchObject({
+      '/api/v1/calendar': { get: { responses: { 200: { content: known } } } },
+    });
+  });
+
   it('says what to send and what comes back', () => {
     const { paths } = describeApi([addVillage]) as { paths: object };
     const json = (schema: object) => ({ 'application/json': { schema } });

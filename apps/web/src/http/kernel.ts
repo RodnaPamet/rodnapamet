@@ -76,6 +76,11 @@ export interface Declaration<C extends Contract, V extends Viewer> {
    * may be a little old. Every other answer is kept nowhere.
    */
   readonly keepFor?: number;
+  /**
+   * Programs on the pages of other sites may read the answer too. Only for what is the same for everybody, and a
+   * browser sends nothing with such a question that says who has signed in here.
+   */
+  readonly isForOtherSites?: true;
   readonly handler: (question: Asked<C, V>) => Promise<Answer<C>> | Answer<C>;
   /** Largest body that is read. 100 KB if left out. Files do not come this way. */
   readonly maxBytes?: number;
@@ -158,6 +163,8 @@ export function createKernel(ports: Ports) {
           'cache-control': keepFor ? `private, max-age=${keepFor}` : 'no-store',
           'server-timing': `total;dur=${milliseconds}`,
           'x-request-id': requestId,
+          ...(contract.type && !refusal && { 'content-type': contract.type }),
+          ...(declaration.isForOtherSites && { 'access-control-allow-origin': '*' }),
           ...(wait !== undefined && { 'retry-after': `${wait}` }),
           ...(outcome.status === 303 && { location: nextPage.parse(outcome.body).address }),
           ...(outcome.status === 307 && { location: wayToFile.parse(outcome.body).address }),

@@ -141,6 +141,15 @@ describe('what other sites and search engines are told', () => {
     });
     expect((await about(book, 'en')).title).toBe('Песни от нашия край, book about Belitsa');
   });
+
+  it('is also where the programs of libraries find it, unless there are living people on it', async () => {
+    const forLibraries = async () => (await about(photo)).alternates?.types;
+    expect(Object.values((await forLibraries()) ?? {})).toEqual([
+      `/api/v1/archive/items/${photo}/manifest`,
+    ]);
+    await change('UPDATE archive_item SET shows_living = true WHERE id = $1', photo);
+    expect(await forLibraries()).toBeUndefined();
+  });
 });
 
 describe('there is no page', () => {

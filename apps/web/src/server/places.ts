@@ -97,6 +97,16 @@ export async function findSettlement(id: string): Promise<Settled | undefined> {
   return found?.settlement.mergedInto ? byNumber.get(found.settlement.mergedInto) : found;
 }
 
+/** Several at once. Two villages may be one today, which then stands there once. */
+export async function findSettlements(ids: readonly string[]): Promise<Settled[]> {
+  const found: Record<string, Settled> = {};
+  for (const id of ids) {
+    const settled = await findSettlement(id);
+    if (settled) found[settled.settlement.id] = settled;
+  }
+  return Object.values(found);
+}
+
 /** Those that have a page, which are all that did not become a part of another. */
 export const settlementsWithPage = async () => (await allSettlements()).withPage;
 

@@ -71,6 +71,7 @@ import {
   listVersions,
   objectToRecovery,
   openDataRequest,
+  openManifest,
   openMember,
   openOwnItem,
   openPlacePage,
@@ -370,6 +371,11 @@ export const FIXTURES: readonly Fixture[] = [
       knownBy: PUBLIC_ID,
     },
     (about) => ({ params: { id: row(about, 'archive_item'), number: '1', name: 'small' } }),
+  ),
+  target(
+    openManifest,
+    { nobody: 'what the page of the item shows to everybody', knownBy: PUBLIC_ID },
+    (about) => ({ params: { id: row(about, 'archive_item') } }),
   ),
   target(
     searchPages,
