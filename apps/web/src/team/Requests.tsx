@@ -61,7 +61,14 @@ function Desk({ again, ...about }: About & { readonly again: string }) {
     place.current?.focus();
     setSaid(words);
   };
-  const open = { path: paths.open, texts, onOpened: show, onStale };
+  const open = {
+    path: paths.open,
+    texts,
+    onOpened: (request: unknown) => {
+      show(request as OpenedRequest);
+    },
+    onStale,
+  };
 
   return (
     <div ref={place} tabIndex={-1}>

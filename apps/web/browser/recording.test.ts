@@ -4,46 +4,11 @@ import type { DraftWish, OpenedText, OwnItemPage, RecordingConsent } from '@rodn
 import type { WholeInterview } from '../src/contribute/recording/interview.ts';
 import { onKeyboard, onPhone } from './hands.ts';
 import { open, PAGES, test } from './site.ts';
+import { piece, SECONDS, silence } from './sound.ts';
 import { obstacles } from './tools.ts';
 
 const ITEM = '018f0000-0000-7000-8000-000000000407';
 const FILE = '018f0000-0000-7000-8000-000000000408';
-const SECONDS = 90;
-const RATE = 8000;
-
-/** A minute and a half in which nobody says anything, as a WAV file. */
-function silence(): Buffer {
-  const samples = SECONDS * RATE;
-  const head = Buffer.alloc(44);
-  head.write('RIFF', 0);
-  head.writeUInt32LE(36 + samples, 4);
-  head.write('WAVEfmt ', 8);
-  head.writeUInt32LE(16, 16);
-  head.writeUInt16LE(1, 20);
-  head.writeUInt16LE(1, 22);
-  head.writeUInt32LE(RATE, 24);
-  head.writeUInt32LE(RATE, 28);
-  head.writeUInt16LE(1, 32);
-  head.writeUInt16LE(8, 34);
-  head.write('data', 36);
-  head.writeUInt32LE(samples, 40);
-  return Buffer.concat([head, Buffer.alloc(samples, 128)]);
-}
-
-/** As a storage answers. Without pieces a browser can not go to another place in a sound. */
-function piece(sound: Buffer, range = 'bytes=0-') {
-  const [from = 0, to = sound.length - 1] = (range.match(/\d+/gu) ?? []).map(Number);
-  return {
-    status: 206,
-    contentType: 'audio/wav',
-    headers: {
-      'Accept-Ranges': 'bytes',
-      'Content-Range': `bytes ${String(from)}-${String(to)}/${String(sound.length)}`,
-    },
-    body: sound.subarray(from, to + 1),
-  };
-}
-
 /** Takes the place of our server and its storage, and keeps what one member gives: a single recording. */
 async function archive(page: Page) {
   let hasArrived = false;

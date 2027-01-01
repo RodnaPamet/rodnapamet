@@ -141,6 +141,7 @@ export const OWN_PLACES = [
   '/lipsva-myasto',
   '/ekip',
   '/ekip/zapis',
+  '/ekip/pregled',
   '/ekip/iskaniya',
   '/ekip/paziteli',
   '/ekip/lipsvashti-mesta',

@@ -55,6 +55,7 @@ export default function Page() {
             dismiss: dismissSteward.path,
             village: addressOf(allSettled('village'), language),
             record,
+            reviews: addressOf('/ekip/pregled', language),
             requests: addressOf('/ekip/iskaniya', language),
             recoveries: addressOf('/ekip/izgubeni-profili', language),
             consents: addressOf('/ekip/saglasiya', language),

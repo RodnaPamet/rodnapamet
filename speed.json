@@ -34,6 +34,7 @@
   "interview": { "address": "/prinos/interviu", "perSecond": 1, "limit": 100 },
   "missing-place": { "address": "/lipsva-myasto", "perSecond": 1, "limit": 100 },
   "missing-places": { "address": "/ekip/lipsvashti-mesta", "perSecond": 1, "limit": 100 },
+  "review": { "address": "/ekip/pregled", "perSecond": 1, "limit": 100 },
   "requests": { "address": "/ekip/iskaniya", "perSecond": 1, "limit": 100 },
   "recoveries": { "address": "/ekip/izgubeni-profili", "perSecond": 1, "limit": 100 },
   "callers": { "address": "/ekip/saglasiya", "perSecond": 1, "limit": 100 },

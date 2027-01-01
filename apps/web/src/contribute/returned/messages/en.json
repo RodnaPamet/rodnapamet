@@ -1,0 +1,16 @@
+{
+  "title": "We sent this back to you on {day}",
+  "about": "Mend what is needed and send it again.",
+  "reasons": {
+    "living_person": "Somebody who may be alive can be seen or is named, and there is no consent.",
+    "consent_doubtful": "We are not sure that everybody who speaks has understood what they agree to.",
+    "personal_number": "A personal number (ЕГН) can be seen. Cover it.",
+    "rights_unclear": "It is not clear whether we may show it. Write who made it and when.",
+    "facts_unclear": "Something that you told us is not clear or does not fit.",
+    "poor_quality": "It cannot be seen or heard well. Try again if you can.",
+    "double": "This is already in the archive.",
+    "not_for_archive": "This is not for the archive of a town or a village.",
+    "other": "Something else"
+  },
+  "words": "We write to you:"
+}
