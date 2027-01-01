@@ -20,7 +20,7 @@ export interface Reading {
 export const pageText = (raw: string): string =>
   raw
     .normalize('NFC')
-    .split(/\r?\n|[\u2028\u2029\f\v]/u)
+    .split(/[\n-\f\u2028\u2029]/u)
     .map((line) =>
       line
         .replace(/(?!\t)[\p{Cc}\p{Cf}]/gu, '')
