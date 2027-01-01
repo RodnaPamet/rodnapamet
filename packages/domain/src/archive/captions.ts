@@ -13,7 +13,10 @@ const ARROW = '-->';
 const BEGIN = /(?:(\d+):)?(\d{1,2}):(\d{2})[.,]\d{1,3}\s*-->/u;
 /** Who speaks, as WebVTT tells it. */
 const VOICE = /<v(?:\.[^\s>]*)?\s+([^>]*)>/u;
-const MARKS = /<[^>]*>|\{\\[^}]*\}/gu;
+/** Where the words stand on the screen. It goes first, or a mark could come together when it is gone. */
+const PLACES = /\{\\[^}]*\}/gu;
+/** Somebody has forgotten to end the last one: it goes up to the end of the line, as in WebVTT. */
+const MARKS = /<[^>]*>|<\/?[a-z][^>]*$/giu;
 /** In a caption with what two people say, each begins with it. */
 const DASH = /^\s*[-–—]\s*/u;
 const SIGNS: Readonly<Record<string, string>> = {
@@ -30,6 +33,7 @@ const END = /[.!?…]["“”»)]?$/u;
 
 const onlyText = (line: string): string =>
   line
+    .replace(PLACES, '')
     .replace(MARKS, '')
     .replace(/&(?:amp|lt|gt|quot|nbsp);/gu, (sign) => SIGNS[sign] ?? sign)
     .trim();
