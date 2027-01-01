@@ -1,6 +1,7 @@
 import { Refusal } from '@rodnapamet/contracts';
-import { lockTexts, type SystemTransaction } from '@rodnapamet/db';
+import { lockTexts, type SystemTransaction, type ViewerTransaction } from '@rodnapamet/db';
 import {
+  FILES_OF,
   momentsFrom,
   MOST_PAGES,
   pagesOfSpeech,
@@ -34,6 +35,20 @@ export const openTranscript = (
     if (!file) throw new Refusal('not_found');
     return file.transcript;
   });
+
+/** The files of a recording of which its contributor has written something down. */
+export async function filesWithSpeech(
+  tx: Pick<ViewerTransaction, 'archiveFile'>,
+  itemId: string,
+): Promise<string[]> {
+  const files = await tx.archiveFile.findMany({
+    where: { itemId, transcript: { not: null } },
+    orderBy: { position: 'asc' },
+    select: { id: true },
+    take: FILES_OF.audio.most,
+  });
+  return files.map(({ id }) => id);
+}
 
 /** Keeps what the contributor writes down of a recording while it is a draft. Without a letter in it there is none. */
 export const keepTranscript = (

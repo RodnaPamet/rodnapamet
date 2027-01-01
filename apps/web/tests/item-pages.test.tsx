@@ -125,6 +125,7 @@ describe('a recording', () => {
       'Билки и песни от село',
       'Запис от Белица',
       'На места в записа нарочно е тихо, за да не се чуват хора, които не са дали съгласие. Устройството ви е наред.',
+      'Прочетете какво се казва',
       'Изберете от списъка, за да слушате оттам.',
       'Записано на двора, под асмата.',
       'Съобщете за грешка или нередност',
@@ -138,6 +139,16 @@ describe('a recording', () => {
     expect(document.querySelector('audio')?.getAttribute('src')).toBe(
       `/api/v1/archive/items/${talk}/parts/1/sound`,
     );
+  });
+
+  it('can be read and searched once somebody has written down what is said', async () => {
+    await open(talk);
+    expect(screen.getByLabelText('Търсене в казаното')).toBeTruthy();
+    await change(`DELETE FROM archive_text`);
+    await open(talk);
+    expect(screen.queryByText('Прочетете какво се казва')).toBeNull();
+    expect(screen.queryByLabelText('Търсене в казаното')).toBeNull();
+    expect(screen.getByText('На места в записа', { exact: false })).toBeTruthy();
   });
 
   it('says who speaks as far as they have agreed to it', async () => {

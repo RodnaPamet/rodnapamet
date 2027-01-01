@@ -1,0 +1,16 @@
+/* Whoever writes down an interview sees more than a few words of it at once. */
+.written {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.written > div {
+  width: 100%;
+}
+
+.written textarea {
+  height: 40vh;
+  min-height: 200px;
+}

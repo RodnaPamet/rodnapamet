@@ -7,6 +7,7 @@ import {
   listVersions,
   openPlacePage,
   restoreVersion,
+  playPart,
   showPage,
 } from '@rodnapamet/contracts';
 import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
@@ -36,7 +37,7 @@ export default function Page() {
   const t = useTranslations('corrections');
   const profile = useTranslations('profile');
   const language = useLocale();
-  const { corrections, correction, settlement, text } = MESSAGES[language];
+  const { corrections, correction, interview, settlement, text } = MESSAGES[language];
   const { answers, waiting, versions, texts } = corrections;
   return (
     <MemberShell here={HERE}>
@@ -59,6 +60,7 @@ export default function Page() {
             listTexts: listTextCorrections.path,
             decideText: decideTextCorrection.path,
             picture: showPage.path,
+            sound: playPart.path,
           }}
           pages={{
             home: addressOf('/', language),
@@ -82,7 +84,8 @@ export default function Page() {
             ofTexts: {
               ...waiting,
               ...texts,
-              page: text.page,
+              names: { page: text.page.name, sound: text.sound.name },
+              player: interview.player,
               sent: correction.own.sent,
               accept: { ...answers, ...waiting.accept, ...texts.accept },
               decline: { ...answers, ...waiting.decline, ...texts.decline },

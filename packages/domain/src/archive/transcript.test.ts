@@ -7,13 +7,16 @@ import { clockOf } from './second.ts';
 import {
   MOST_SPOKEN,
   NOT_HEARD,
+  pageHeardAt,
   pagesOfSound,
+  pagesOfSounds,
   pagesOfSpeech,
   secondsOfPage,
   spokenExtractOf,
   spokenLines,
   spokenWords,
   withoutMuted,
+  strayTimeIn,
   wrongOfSpeech,
 } from './transcript.ts';
 
@@ -90,6 +93,34 @@ describe('secondsOfPage', () => {
     expect(secondsOfPage(1, 3)).toEqual([0, 600]);
     expect(secondsOfPage(2, 3)).toEqual([600, 1200]);
     expect(secondsOfPage(3, 3)).toEqual([1200, Infinity]);
+  });
+});
+
+describe('pagesOfSounds', () => {
+  const pages = pagesOfSounds([600, 1201, 5]);
+
+  it('counts the pages of all recordings one after another', () => {
+    expect(pages).toEqual([
+      { part: 0, from: 0, to: Infinity },
+      { part: 1, from: 0, to: 600 },
+      { part: 1, from: 600, to: 1200 },
+      { part: 1, from: 1200, to: Infinity },
+      { part: 2, from: 0, to: Infinity },
+    ]);
+    expect(pagesOfSounds([])).toEqual([]);
+  });
+
+  it.each([
+    [0, 0, 0],
+    [0, 600, 0],
+    [1, 0, 1],
+    [1, 599.9, 1],
+    [1, 600, 2],
+    [1, 1201, 3],
+    [2, 3, 4],
+    [3, 0, 0],
+  ])('finds the page of what is heard in part %i at second %f', (part, second, place) => {
+    expect(pageHeardAt(pages, { part, second })).toBe(place);
   });
 });
 
@@ -178,6 +209,29 @@ describe('withoutMuted', () => {
         },
       ),
     );
+  });
+});
+
+describe('strayTimeIn', () => {
+  const MIDDLE = { seconds: 1500, from: 600, to: 1200 };
+  const LAST = { seconds: 1500, from: 1200, to: 1500 };
+
+  it.each([
+    ['', MIDDLE],
+    ['Без времена.\nВ 9:00 тръгнахме.', MIDDLE],
+    ['10:00 Едно.\n10:00 Две.\nОще.\n19:59 Три.', MIDDLE],
+    ['20:00 Едно.\n25:00 Край.', LAST],
+  ])('finds none in "%s"', (text, page) => {
+    expect(strayTimeIn(text, page)).toBeUndefined();
+  });
+
+  it.each([
+    ['9:59 Едно.\n10:00 Две.', MIDDLE, 1],
+    ['10:00 Едно.\n20:00 Две.', MIDDLE, 2],
+    ['10:05 Едно.\nОще.\n10:04 Две.\n10:03 Три.', MIDDLE, 3],
+    ['20:00 Едно.\n25:01 Две.', LAST, 2],
+  ])('finds the first in "%s"', (text, page, line) => {
+    expect(strayTimeIn(text, page)).toBe(line);
   });
 });
 

@@ -35,6 +35,8 @@ import {
 } from './interview.ts';
 import { Muting, type MutingTexts } from './Muting.tsx';
 import { Speakers, type SpeakersTexts } from './Speakers.tsx';
+import { useSpeech } from './use-speech.ts';
+import { Written, type WrittenTexts } from './Written.tsx';
 
 export interface RecordingTexts extends StepTexts {
   readonly what: WhatTexts;
@@ -49,6 +51,7 @@ export interface RecordingTexts extends StepTexts {
   readonly whom: WhomTexts;
   readonly living: LivingTexts;
   readonly muted: MutingTexts & { readonly count: string };
+  readonly written: WrittenTexts & { readonly count: string };
   readonly send: SendTexts;
   readonly dates: DateTexts;
   /** The words of the questions that we propose, the first one first. */
@@ -63,7 +66,7 @@ export interface RecordingTexts extends StepTexts {
 
 const QUESTIONS = [
   ...(['what', 'form', 'chapters', 'when', 'where', 'speakers', 'consent'] as const),
-  ...(['who', 'rights', 'whom', 'living', 'muted'] as const),
+  ...(['who', 'rights', 'whom', 'living', 'muted', 'written'] as const),
 ] as const;
 type Name = (typeof QUESTIONS)[number];
 
@@ -87,6 +90,7 @@ const FIELDS: Readonly<Record<Name, readonly string[]>> = {
   whom: ['giver'],
   living: ['showsLiving'],
   muted: [],
+  written: [],
 };
 
 /** Nobody has given the contributor what they have recorded themselves. */
@@ -117,7 +121,7 @@ export function RecordingQuestions({
   readonly nameOf: (number: number) => string;
   /** With the number of the item in them already. */
   readonly paths: Readonly<
-    Record<'keep' | 'interview' | 'agree' | 'send' | 'removeFile' | 'search', string>
+    Record<'keep' | 'interview' | 'agree' | 'written' | 'send' | 'removeFile' | 'search', string>
   >;
   readonly texts: RecordingTexts;
   readonly words: ComponentProps<typeof Where>['words'];
@@ -136,6 +140,7 @@ export function RecordingQuestions({
   const [givers, setGivers] = useState(item.givers);
   /** Whoever comes back to an answered draft begins at its end. */
   const [turn, setTurn] = useState<Name | 'send'>(item.facts.title === null ? 'what' : 'send');
+  const speech = useSpeech(paths.written, told.written);
   const player = useRef<PlayerControl>(null);
   const [moment, setMoment] = useState<Moment>({ part: 0, second: 0 });
 
@@ -248,6 +253,13 @@ export function RecordingQuestions({
         }}
       />
     ),
+    written: () => (
+      <Written
+        {...{ ...way, parts, now, speech, texts: texts.written }}
+        {...{ muted: interview.muted, path: paths.written }}
+        onListen={listen}
+      />
+    ),
   };
 
   const ready = () => {
@@ -273,6 +285,9 @@ export function RecordingQuestions({
         draft.showsLiving === null ? null : draft.showsLiving ? texts.living.yes : texts.living.no,
       muted: filled(texts.muted.count, {
         count: muted.reduce((sum, { moments }) => sum + moments.length, 0),
+      }),
+      written: filled(texts.written.count, {
+        ...{ count: item.files.filter(({ id }) => speech.has(id)).length, all: item.files.length },
       }),
     };
     const answers: readonly Answered[] = questions.map((one, where) => ({

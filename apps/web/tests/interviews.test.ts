@@ -56,7 +56,7 @@ it('is told with its chapters and its speakers, and read again', async () => {
 
   const { interview, files, mentions } = await boyan.ask(api.openOwnItem, { params });
   expect(interview).toEqual({
-    ...{ form: 'story', story: 'legend', chapters, homes: [] },
+    ...{ form: 'story', story: 'legend', chapters, homes: [], written: [] },
     speakers: [
       {
         who: {

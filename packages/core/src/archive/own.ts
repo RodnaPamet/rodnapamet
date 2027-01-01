@@ -36,6 +36,7 @@ import { asOwnInterview, interviewOf, missingIn, type OwnInterview } from './int
 import { holdDraft, moveItem, whyNot, type ItemTables } from './move.ts';
 import { firstFilesOf, ownFilesOf, type OwnFile } from './own-files.ts';
 import { refusal } from './refusal.ts';
+import { filesWithSpeech } from './speech.ts';
 
 export interface ArchiveTools {
   readonly database: Pick<Database, 'withViewer'>;
@@ -72,7 +73,13 @@ export interface OwnItem extends Omit<ItemContent, 'mentions' | 'when'> {
   /** Whom the contributor can name as the one who has given it. If its giver is not here, they agree no more. */
   readonly givers: readonly Giver[];
   /** Nothing if it is not a recording. */
-  readonly interview: (OwnInterview & { readonly homes: readonly PlaceOfPage[] }) | null;
+  readonly interview: InterviewOnPage | null;
+}
+
+interface InterviewOnPage extends OwnInterview {
+  readonly homes: readonly PlaceOfPage[];
+  /** The files of which the contributor has written down what is said. */
+  readonly written: readonly string[];
 }
 
 /** One line of the list of a member's items. */
@@ -138,6 +145,7 @@ export const openOwnItem = (
       interview: interview && {
         ...asOwnInterview(member, interview, { when, now }),
         homes: await placesOf(homes),
+        written: await filesWithSpeech(tx, id),
       },
     };
   });

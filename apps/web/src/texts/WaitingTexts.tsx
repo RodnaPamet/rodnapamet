@@ -4,7 +4,7 @@ import type {
   CorrectionDecision,
   WaitingTextCorrections as WaitingOnes,
 } from '@rodnapamet/contracts';
-import { Fold } from '@rodnapamet/ui';
+import { Fold, type PlayerWords } from '@rodnapamet/ui';
 import { useState } from 'react';
 import list from '../accounts/Devices.module.css';
 import { withDay } from '../accounts/day.ts';
@@ -13,8 +13,10 @@ import { filled } from '../forms/filled.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { Decide, type DecideTexts } from '../team/Decide.tsx';
 import { Rest, usePages } from '../team/Pages.tsx';
+import { PageSoundLater } from './later.tsx';
 import { TextChanges } from './TextChanges.tsx';
 import { behindFor } from './which-page.ts';
+import { nameOf } from './words.ts';
 
 export interface WaitingTextsTexts extends Readonly<
   Record<
@@ -23,9 +25,9 @@ export interface WaitingTextsTexts extends Readonly<
     | 'loading'
     | 'notLoaded'
     | 'more'
-    | 'page'
     | 'sent'
     | 'picture'
+    | 'sound'
     | 'whole'
     | 'yours'
     | 'member'
@@ -33,13 +35,16 @@ export interface WaitingTextsTexts extends Readonly<
     string
   >
 > {
+  /** What a page of a book is called, and a part of a recording. */
+  readonly names: Parameters<typeof nameOf>[0];
+  readonly player: PlayerWords;
   readonly accept: DecideTexts['accept'] & { readonly done: string };
   readonly decline: DecideTexts['decline'] & { readonly done: string };
 }
 
 interface About {
-  /** Of the API. "decide" names the correction, "picture" the page and the size. */
-  readonly paths: Readonly<Record<'decide' | 'picture', string>>;
+  /** Of the API. "decide" names the correction, "picture" the page and the size, "sound" the part. */
+  readonly paths: Readonly<Record<'decide' | 'picture' | 'sound', string>>;
   /** The page on which a text is corrected, and that of our team. */
   readonly pages: Readonly<Record<'text' | 'team', string>>;
   readonly texts: WaitingTextsTexts;
@@ -47,7 +52,7 @@ interface About {
   readonly onStale: () => void;
 }
 
-/** The corrections of what a program has read that wait for an answer. */
+/** The corrections of texts that wait for an answer. */
 export function WaitingTexts({
   path,
   again,
@@ -83,7 +88,7 @@ function One({
   onStale,
 }: About & { readonly correction: WaitingOnes['corrections'][number] }) {
   const [answer, setAnswer] = useState<CorrectionDecision['decision']>();
-  const name = filled(texts.page, { title: item.title, number });
+  const name = nameOf(texts.names, item.title, { number, sound });
   // The answer stands where the correction stood, so that the others keep their places.
   if (answer !== undefined) return <Done>{filled(texts[answer].done, { name })}</Done>;
   const page = { id: item.id, number };
@@ -95,7 +100,17 @@ function One({
       <span>{withDay(texts.sent, sentAt, language)}</span>
       <TextChanges changes={changes} />
       {isWhole && <p>{texts.whole}</p>}
-      {sound === null && (
+      {sound ? (
+        <Fold title={texts.sound}>
+          <PageSoundLater
+            item={item.id}
+            sound={sound}
+            path={paths.sound}
+            name={name}
+            words={texts.player}
+          />
+        </Fold>
+      ) : (
         <Fold title={texts.picture}>
           {/* eslint-disable-next-line @next/next/no-img-element -- Our copies have the right size already. */}
           <img

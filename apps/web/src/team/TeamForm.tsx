@@ -36,8 +36,8 @@ export function TeamForm({
   readonly read: (entries: FormData) => object | readonly string[];
   /** The field that the server means, if it calls it something else. */
   readonly meant?: (name: string) => string;
-  /** What to say about each field. */
-  readonly wrongs: Readonly<Record<string, string>>;
+  /** What to say about each field, or how to say it about what stands in it. */
+  readonly wrongs: Readonly<Record<string, string | ((entry: string) => string)>>;
   readonly texts: TeamFormTexts;
   readonly onDone: (answer: unknown) => void;
   /** Nobody is signed in any more. */
@@ -49,18 +49,23 @@ export function TeamForm({
   >('writing');
   const [wrong, setWrong] = useState<Wrong>({});
   const form = useFirstMistake(fields, wrong);
-  const mark = (names: readonly string[]) => {
+  const mark = (names: readonly string[], entries: FormData) => {
     const known = fields.filter((field) => names.includes(field));
-    setWrong(Object.fromEntries(known.map((field) => [field, wrongs[field]])));
+    const said = known.map((field) => {
+      const words = wrongs[field];
+      return [field, typeof words === 'function' ? words(entries.get(field) as string) : words];
+    });
+    setWrong(Object.fromEntries(said) as Wrong);
     setState(known.length > 0 ? 'writing' : 'failed');
   };
 
   const submit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (state === 'sending') return;
-    const wish = read(new FormData(event.currentTarget));
+    const entries = new FormData(event.currentTarget);
+    const wish = read(entries);
     if (Array.isArray(wish)) {
-      mark(wish as readonly string[]);
+      mark(wish as readonly string[], entries);
       return;
     }
     setWrong({});
@@ -72,7 +77,7 @@ export function TeamForm({
         onDone(answer.body);
         break;
       case 'wrong':
-        mark(answer.fields.map(meant));
+        mark(answer.fields.map(meant), entries);
         break;
       case 'notYou':
         onStale();

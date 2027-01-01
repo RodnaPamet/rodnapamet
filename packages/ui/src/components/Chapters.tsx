@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import css from './Chapters.module.css';
+import css from './Player.module.css';
 import type { Moment } from './Player.tsx';
 
 /** A question or a story in a recording. */

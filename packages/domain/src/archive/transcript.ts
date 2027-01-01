@@ -60,6 +60,33 @@ export const secondsOfPage = (page: number, pages: number): readonly [from: numb
   page < pages ? page * SECONDS_ON_PAGE : Infinity,
 ];
 
+/** A page of what is said in several recordings, which are counted from 0. The last page of each has no end. */
+export interface PageOfSounds {
+  readonly part: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+/** The pages of recordings that one hears one after another, as our server counts them: the first is at 0. */
+export const pagesOfSounds = (seconds: readonly number[]): readonly PageOfSounds[] =>
+  seconds.flatMap((end, part) => {
+    const length = pagesOfSound(end);
+    return Array.from({ length }, (_, page) => {
+      const [from, to] = secondsOfPage(page + 1, length);
+      return { part, from, to };
+    });
+  });
+
+/** At which place among these pages stands what one hears at a second of a part. */
+export const pageHeardAt = (
+  pages: readonly PageOfSounds[],
+  heard: { readonly part: number; readonly second: number },
+): number =>
+  Math.max(
+    0,
+    pages.findLastIndex(({ part, from }) => part === heard.part && from <= heard.second),
+  );
+
 /**
  * The pages of a text, each with the lines that begin in its ten minutes. Nothing tells when a line without a time is
  * said, so it stays behind the one before.
@@ -148,6 +175,27 @@ export function wrongOfSpeech(text: string, seconds: number | null): WrongSpeech
     last = second;
   }
   return undefined;
+}
+
+/** What one hears on a page of a recording that lasts so many seconds. */
+export interface HeardOnPage {
+  readonly seconds: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+/**
+ * The first line on a page whose time does not belong there, counted from 1: it is earlier than the one before, or of
+ * another page. Everybody would read such a time as a part of what somebody says.
+ */
+export function strayTimeIn(text: string, { seconds, from, to }: HeardOnPage): number | undefined {
+  // Something may begin in the last second of all.
+  const end = to < seconds ? to : seconds + 1;
+  const times = spokenLines(text, from, end);
+  const stray = text
+    .split('\n')
+    .findIndex((line, place) => timed(line).second !== (times[place]?.second ?? null));
+  return stray === -1 ? undefined : stray + 1;
 }
 
 /** The words of a page of it, as wordsToFind() gives them. Nobody looks for the times. */

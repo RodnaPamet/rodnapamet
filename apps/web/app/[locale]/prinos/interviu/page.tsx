@@ -4,6 +4,7 @@ import {
   keepDraft,
   keepInterview,
   openOwnItem,
+  openTranscript,
   removeFile,
   removeItem,
   searchPlaces,
@@ -57,6 +58,7 @@ export default function Page() {
           paths={{
             ...{ open: openOwnItem.path, keep: keepDraft.path, send: sendItem.path },
             ...{ interview: keepInterview.path, agree: agreeToRecording.path, give: addGiver.path },
+            written: openTranscript.path,
             ...{ takeBack: takeItemBack.path, remove: removeItem.path },
             ...{ removeFile: removeFile.path, search: searchPlaces.path, view: showFile.path },
           }}

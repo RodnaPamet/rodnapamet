@@ -1,7 +1,7 @@
 'use client';
 
 import type { PagesFound } from '@rodnapamet/contracts';
-import { LONGEST_SEARCH } from '@rodnapamet/domain';
+import { clockOf, LONGEST_SEARCH } from '@rodnapamet/domain';
 import { FormColumn, RibbonButton, Rows, TextField } from '@rodnapamet/ui';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { filled } from '../forms/filled.ts';
@@ -9,6 +9,7 @@ import { takeFocus } from '../forms/focus.ts';
 import { useBehindHash } from '../forms/hooks.ts';
 import { Rest, usePages } from '../team/Pages.tsx';
 import { FIND } from './find.ts';
+import { wayTo } from './moment.ts';
 
 export type FindTexts = Readonly<
   Record<
@@ -28,16 +29,19 @@ export type FindTexts = Readonly<
   >
 >;
 
-/** Looks for words in a book that a program has read, and leads to the pages on which they stand. */
+/**
+ * Looks for words in a book that a program has read, or in what is said in a recording, and leads to the pages or to the
+ * moments at which they stand.
+ */
 export function FindWords({
   address,
   language,
   words,
   again,
 }: {
-  /** Of the book on our server. */
+  /** Of the book or of the recording on our server. */
   readonly address: string;
-  /** In which language it is written. */
+  /** In which language it is written or spoken. */
   readonly language: string | undefined;
   readonly words: FindTexts;
   readonly again: string;
@@ -115,9 +119,15 @@ function Found({
             label={words.found}
             rows={list.parts
               .flatMap(({ pages }) => pages)
-              .map(({ number, extract }) => ({
-                href: `#p${String(number)}`,
-                name: filled(words.page, { at: number }),
+              .map(({ number, moment, extract }) => ({
+                ...(moment
+                  ? {
+                      href: wayTo({ part: moment.part - 1, second: moment.second }),
+                      name: filled(words.page, {
+                        ...{ part: moment.part, time: clockOf(moment.second) },
+                      }),
+                    }
+                  : { href: `#p${String(number)}`, name: filled(words.page, { at: number }) }),
                 below: (
                   <span lang={language}>
                     {extract.map(({ text, isFound }, place) =>

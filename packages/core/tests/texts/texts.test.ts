@@ -406,6 +406,17 @@ describe('the text of a recording', () => {
     expect(rows).toEqual([{ words: expect.not.stringMatching(/[0-9]/u) as string }]);
   });
 
+  it('takes no time that is not heard on the page', async () => {
+    const { open, correct, boyan } = await library();
+    const { text } = await open(boyan, SECOND);
+    for (const wrong of [`${text}\n0:01 Край.`, `${text}\n4:06 Край.`]) {
+      await expect(correct(boyan, wrong, {}, SECOND)).rejects.toMatchObject({
+        ...{ code: 'bad_request', details: { fields: ['body.text'] } },
+      });
+    }
+    expect(await correct(boyan, `${text}\n4:05 Край.`, {}, SECOND)).toEqual({ state: 'accepted' });
+  });
+
   it('is corrected at once by whoever looks after the village', async () => {
     const { open, correct, boyan } = await library();
     const { text } = await open(boyan, SECOND);

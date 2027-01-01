@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Refusal, type OpenedText, type TextAnswer, type TextWish } from '@rodnapamet/contracts';
 import { countPages, standingNow, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
-import { MOST_WAITING_CORRECTIONS, textChanges } from '@rodnapamet/domain';
+import { MOST_WAITING_CORRECTIONS, strayTimeIn, textChanges } from '@rodnapamet/domain';
 import type { PageOfItem } from '../archive/published.ts';
 import type { StaffTools } from '../staff.ts';
 import {
@@ -100,7 +100,8 @@ export const correctText = (
     const next = await withCorrection(tx, page, current, wish);
     if (!next) throw new Refusal('conflict');
     const changes = textChanges(current.body, next.body);
-    if (changes.length === 0 && next.isChecked === current.isChecked)
+    const isSame = changes.length === 0 && next.isChecked === current.isChecked;
+    if (isSame || (page.sound && strayTimeIn(next.body, page.sound)))
       throw new Refusal('bad_request', { fields: ['body.text'] });
 
     const { member } = who;

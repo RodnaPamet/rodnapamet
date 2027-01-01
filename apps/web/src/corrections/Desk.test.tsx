@@ -20,6 +20,7 @@ import {
   focusWhen,
   press,
   startAfresh,
+  unfold,
 } from '../../tests/answers.ts';
 import { show } from '../../tests/show.tsx';
 import { MESSAGES } from '../i18n/messages.ts';
@@ -115,7 +116,7 @@ const THIRD: Version = {
 const versions = (list: Version[] = [], next: number | null = null) => ({ versions: list, next });
 
 const desk = (language: Locale = 'bg') => {
-  const { corrections, correction, settlement, text } = MESSAGES[language];
+  const { corrections, correction, interview, settlement, text } = MESSAGES[language];
   const { answers: common, waiting: ofWaiting, versions: ofVersions, texts } = corrections;
   return (
     <Desk
@@ -129,6 +130,7 @@ const desk = (language: Locale = 'bg') => {
         listTexts: '/api/v1/texts',
         decideText: '/api/v1/texts/{id}/decision',
         picture: '/api/v1/items/{id}/pages/{number}/views/{name}',
+        sound: '/api/v1/items/{id}/parts/{number}/sound',
       }}
       pages={{
         ...{ home: '/', here: '/popravki', team: '/ekip' },
@@ -148,7 +150,8 @@ const desk = (language: Locale = 'bg') => {
         ofTexts: {
           ...ofWaiting,
           ...texts,
-          page: text.page,
+          names: { page: text.page.name, sound: text.sound.name },
+          player: interview.player,
           sent: correction.own.sent,
           accept: { ...common, ...ofWaiting.accept, ...texts.accept },
           decline: { ...common, ...ofWaiting.decline, ...texts.decline },
@@ -217,7 +220,7 @@ const itemsBelow = (title: string) => {
 };
 const WAIT = 'Чакат отговор';
 const ALL = 'За градовете и селата';
-const TEXTS = 'За текстовете на книги и документи';
+const TEXTS = 'За текстовете на книги, документи и записи';
 const PAST = 'Как се е променяла страницата';
 
 beforeEach(startAfresh);
@@ -382,7 +385,7 @@ describe('the texts that wait', () => {
     );
     expect(item?.querySelector('del')?.textContent).toBe('огъ нашия край');
     expect(item?.querySelector('ins')?.textContent).toBe('отъ нашия край');
-    expect(item?.textContent).not.toContain('сравнил цялата страница');
+    expect(item?.textContent).not.toContain('проверил всеки ред');
     const link = first().getByRole('link', { name: 'Песни от нашия край, страница 12' });
     expect(link.getAttribute('href')).toBe(`/popravka/tekst#${BOOK.id}/12`);
   });
@@ -395,9 +398,18 @@ describe('the texts that wait', () => {
     expect(picture?.getAttribute('alt')).toBe('Песни от нашия край, страница 12');
   });
 
-  test('have no picture if they are from a recording', async () => {
+  test('can be heard instead if they are from a recording', async () => {
     await openTexts(textWaits(1, { sound: { part: 2, seconds: 700, from: 600, to: 700 } }));
-    expect(itemsBelow(TEXTS)[0]?.querySelector('img')).toBeNull();
+    const [first] = itemsBelow(TEXTS);
+    expect(first?.querySelector('img')).toBeNull();
+    unfold('Чуй записа');
+    const name = 'Песни от нашия край, част 2, от 10:00 до 11:40';
+    expect(screen.getByRole('link', { name })).toBeTruthy();
+    const player = within(await screen.findByRole('group', { name }));
+    expect(player.getByRole('slider').getAttribute('aria-valuetext')).toBe('10:00 от 11:40');
+    expect(first?.querySelector('audio')?.getAttribute('src')).toBe(
+      `/api/v1/items/${id(7)}/parts/2/sound`,
+    );
   });
 
   test('say whether all of the page was compared, and from whom it is', async () => {
@@ -406,7 +418,7 @@ describe('the texts that wait', () => {
       textWaits(2, { member: id(9), isYours: true }),
     );
     const [one, two] = itemsBelow(TEXTS);
-    expect(one?.textContent).toContain('е сравнил цялата страница с картината');
+    expect(one?.textContent).toContain('е проверил всеки ред');
     const link = first().getByRole('link', { name: 'Профилът, от който е пратена' });
     expect(link.getAttribute('href')).toBe(`/ekip#${id(8)}`);
     expect(two?.textContent).toContain('Тази поправка е от теб.');

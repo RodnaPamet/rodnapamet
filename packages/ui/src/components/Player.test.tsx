@@ -125,6 +125,13 @@ describe('Player', () => {
     expect(played).toHaveBeenCalledExactlyOnceWith('/1', 120);
   });
 
+  it('can begin later than at the beginning', async () => {
+    render(<Player label="Разговор" parts={[FIRST]} from={300} words={WORDS} />);
+    expect(screen.getByText('5:00 от 10:00')).toBeDefined();
+    await press('Пусни');
+    expect(played).toHaveBeenCalledExactlyOnceWith('/1', 300);
+  });
+
   it('goes on with the next part, and stops after the last', async () => {
     render(<Player label="Разговор" parts={[FIRST, SECOND]} words={WORDS} />);
     await press('Пусни');

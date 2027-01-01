@@ -5,6 +5,7 @@ import {
   keepTranscript,
   keptKey,
   leaveOut,
+  openOwnItem,
   openPublicItem,
   openTranscript,
   pagesWith,
@@ -86,6 +87,19 @@ async function world() {
 }
 
 describe('what the contributor writes down of a recording', () => {
+  it('is mentioned with the files of the recording, in their order', async () => {
+    const { ana, file, item, plantSound, tools, write } = await world();
+    const second = await plantSound(2);
+    const written = async () => (await openOwnItem(ana, item, tools)).interview?.written;
+    expect(await written()).toEqual([]);
+
+    await write('0:05 Да.', { item, file: second });
+    expect(await written()).toEqual([second]);
+
+    await write(TOLD);
+    expect(await written()).toEqual([file, second]);
+  });
+
   it('is kept for them until they take it away again', async () => {
     const { write, written } = await world();
     expect(await written()).toBeNull();

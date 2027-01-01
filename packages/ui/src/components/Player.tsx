@@ -38,6 +38,8 @@ export interface PlayerWords {
 export interface PlayerControl {
   /** Goes there and plays. */
   readonly playFrom: (moment: Moment) => void;
+  /** For whoever can not see it, when something led there. */
+  readonly focus: () => void;
 }
 
 const STEP = 15;
@@ -62,6 +64,7 @@ export function Player({
   label,
   parts,
   marks = [],
+  from = 0,
   words,
   control,
   onMove,
@@ -69,17 +72,20 @@ export function Player({
   readonly label: string;
   readonly parts: readonly [PlayerPart, ...PlayerPart[]];
   readonly marks?: readonly Moment[];
+  /** The second at which it begins, in the first part. */
+  readonly from?: number;
   readonly words: PlayerWords;
   readonly control?: Ref<PlayerControl>;
   /** It is at another second now. */
   readonly onMove?: (moment: Moment) => void;
 }) {
+  const whole = useRef<HTMLDivElement>(null);
   const sound = useRef<HTMLAudioElement>(null);
-  const [at, setAt] = useState<Moment>({ part: 0, second: 0 });
+  const [at, setAt] = useState<Moment>({ part: 0, second: from });
   const [isPlaying, setPlaying] = useState(false);
   const [hasFailed, setFailed] = useState(false);
   /** Where it shall go on once the browser knows the file. */
-  const wanted = useRef<number>(undefined);
+  const wanted = useRef<number | undefined>(from === 0 ? undefined : from);
   /** Where a link had to be asked for again. */
   const asked = useRef<number>(undefined);
   const colours = useId();
@@ -116,6 +122,9 @@ export function Player({
     playFrom: (moment) => {
       goTo(moment, { plays: true });
     },
+    focus: () => {
+      whole.current?.focus();
+    },
   }));
 
   /** A link to the storage is good for some minutes only. Whoever goes on after a rest needs a new one. */
@@ -139,7 +148,7 @@ export function Player({
   const outline = outlineOf(part.wave);
   const played = part.seconds === 0 ? 0 : Math.min(1, at.second / part.seconds);
   return (
-    <div role="group" aria-label={label} className={css['player']}>
+    <div ref={whole} role="group" aria-label={label} tabIndex={-1} className={css['player']}>
       {parts.length > 1 && (
         <div className={css['parts']}>
           {parts.map(({ name, src }, place) => (
