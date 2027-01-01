@@ -1332,8 +1332,24 @@
     },
     "living": {
       "title": "Is another living person talked about?",
-      "about": "If the recording is about somebody who may be alive and has not agreed, one of us first listens to all of it and decides whether it can appear on the site.",
+      "about": "If the recording is about somebody who may be alive and has not agreed, you can mute those moments in the next step. One of us first listens to all of it and decides whether it can appear on the site.",
       "question": "Is there such a person?"
+    },
+    "muted": {
+      "title": "What should others not hear?",
+      "about": "Play the recording and mark from where to where somebody is talked about who has not agreed. It will be silent there on the site. Your own file stays whole. You may also skip this, because we listen to everything first.",
+      "waiting": "You can mute moments as soon as we have checked the recording.",
+      "full": "There is no room for more moments in this recording.",
+      "begins": "The silence begins at {place}",
+      "from": "Beginning: {place}.",
+      "goOn": "Now move the recording to where the silence ends.",
+      "add": "Mute from {from} to {to}",
+      "list": "Muted moments",
+      "none": "Nothing is muted yet.",
+      "listen": "Listen to the moment at {from}",
+      "remove": "Take away the silence at {from}",
+      "count": "Muted moments: {count}",
+      "wrong": "We cannot mute this moment. Please open the page again and try once more."
     },
     "send": {
       "about": "Look at your answers once more. After you send the recording we listen to it, and it appears in the archive 14 days after the last consent at the earliest.",

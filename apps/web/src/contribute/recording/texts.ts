@@ -6,11 +6,11 @@ export function ofRecordings(language: Locale) {
   const { tell, interview } = MESSAGES[language];
   const { step, next, back, saving, failed, tooMany, moved, dates } = tell;
   const { what, when, where, who, whom, rights, living, send, sent } = interview;
-  const { form, chapters, speakers, consent, questions, player, recording, part, waiting } =
-    interview;
+  const { form, chapters, speakers, consent, muted, questions, player } = interview;
+  const { recording, part, waiting } = interview;
   return {
     ...{ step, next, back, saving, failed, tooMany, moved, dates },
-    ...{ form, chapters, speakers, consent, player, recording, part, waiting },
+    ...{ form, chapters, speakers, consent, muted, player, recording, part, waiting },
     questions: Object.values(questions),
     what: { ...tell.what, ...what },
     when: { ...tell.when, ...when },

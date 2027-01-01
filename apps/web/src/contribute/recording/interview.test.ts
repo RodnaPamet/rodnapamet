@@ -13,6 +13,8 @@ import {
   placeIn,
   titleOf,
   withForm,
+  withMoment,
+  withoutMoment,
 } from './interview.ts';
 
 const QUESTIONS = ['Тайната на здравото семейство е…', 'Любимата ми билка е…'];
@@ -20,7 +22,7 @@ const at = (file: string, second: number, question: number | null = null): Chapt
   ...{ file, second, question, title: question === null ? `на ${String(second)}` : null },
 });
 const INTERVIEW: InterviewBody = {
-  ...{ form: 'values', story: null, chapters: [at('a', 5, 1)], speakers: [] },
+  ...{ form: 'values', story: null, chapters: [at('a', 5, 1)], speakers: [], muted: [] },
 };
 
 describe('an interview that the server tells', () => {
@@ -31,14 +33,19 @@ describe('an interview that the server tells', () => {
     };
     const { settlement, ...rest } = who;
     expect(
-      interviewOf({ ...INTERVIEW, chapters: [], homes: [], speakers: [{ who, consent: null }] }),
-    ).toEqual({ ...INTERVIEW, chapters: [], speakers: [{ ...rest, home: settlement }] });
+      interviewOf({ ...INTERVIEW, chapters: [], homes: [], speakers: [{ who, consent: null }] }, [
+        { id: 'a', muted: [{ from: 1, to: 2 }] },
+        { id: 'b', muted: [] },
+      ]),
+    ).toEqual({
+      ...{ ...INTERVIEW, chapters: [], speakers: [{ ...rest, home: settlement }] },
+      muted: [{ file: 'a', moments: [{ from: 1, to: 2 }] }],
+    });
   });
 
   it('claims nothing of a speaker of whom it knows nothing', () => {
-    const { speakers } = interviewOf({
-      ...{ ...INTERVIEW, chapters: [], homes: [], speakers: [{ who: { id: 'd' }, consent: null }] },
-    });
+    const speaker = { who: { id: 'd' }, consent: null };
+    const { speakers } = interviewOf({ ...INTERVIEW, homes: [], speakers: [speaker] }, []);
     expect(speakers).toEqual([
       {
         ...{ id: 'd', name: '', declared: 'unknown', bornIn: null, diedIn: null, age: null },
@@ -64,7 +71,7 @@ describe('the keeper of an interview', () => {
 });
 
 describe('the parts of a recording', () => {
-  const file = { type: 'audio/mpeg', size: 1, state: 'ready', hidden: [] } as const;
+  const file = { type: 'audio/mpeg', size: 1, state: 'ready', hidden: [], muted: [] } as const;
 
   it('are those that can be heard already, each with the number that it has among all', () => {
     const parts = partsOf(
@@ -123,6 +130,29 @@ describe('chapters', () => {
     expect(withForm(chapters, 'talk', QUESTIONS)).toEqual([
       { file: 'a', second: 1, question: null, title: 'Любимата ми билка е…' },
       at('a', 9),
+    ]);
+  });
+});
+
+describe('the silence in a recording', () => {
+  const moment = { from: 5, to: 8 };
+  const muted = [
+    { file: 'a', moments: [moment, { from: 20, to: 30 }] },
+    { file: 'b', moments: [] },
+  ];
+
+  it('grows by a moment, and is one where two of them touch', () => {
+    expect(withMoment([], { file: 'a', moment })).toEqual([{ file: 'a', moments: [moment] }]);
+    expect(withMoment(muted, { file: 'a', moment: { from: 8, to: 21 } })).toEqual([
+      { file: 'b', moments: [] },
+      { file: 'a', moments: [{ from: 5, to: 30 }] },
+    ]);
+  });
+
+  it('shrinks by a moment, and remembers that it was asked about', () => {
+    expect(withoutMoment(muted, { file: 'a', moment })).toEqual([
+      { file: 'a', moments: [{ from: 20, to: 30 }] },
+      { file: 'b', moments: [] },
     ]);
   });
 });

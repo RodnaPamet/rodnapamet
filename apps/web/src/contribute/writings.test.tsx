@@ -18,7 +18,7 @@ import {
 
 const PDF = {
   ...{ id: FILE, type: 'application/pdf', size: 9, state: 'ready' },
-  ...{ views: ['original'], pages: 3, hidden: [] },
+  ...{ views: ['original'], pages: 3, hidden: [], muted: [] },
 };
 const BOOK = { ...DRAFT, facts: { ...EMPTY, kind: 'book' }, files: [PDF] };
 const WHOLE_BOOK = { ...WHOLE, facts: { ...TOLD, kind: 'book' }, files: [PDF] };

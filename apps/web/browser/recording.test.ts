@@ -56,7 +56,7 @@ async function archive(page: Page) {
     interview: { form: null, story: null, chapters: [], speakers: [], homes: [] },
     files: [
       {
-        ...{ id: FILE, type: 'audio/wav', size: 10, state: 'ready', hidden: [] },
+        ...{ id: FILE, type: 'audio/wav', size: 10, state: 'ready', hidden: [], muted: [] },
         ...{ views: ['original', 'sound'], seconds: SECONDS, wave: [20, 250, 120] },
       },
     ],
@@ -104,11 +104,14 @@ async function archive(page: Page) {
       return {};
     },
     'PUT /archive/items/item/interview': (request) => {
-      const { speakers, ...told } = request.postDataJSON() as InterviewBody;
+      const { speakers, muted, ...told } = request.postDataJSON() as InterviewBody;
       const agreed = new Map(talk().speakers.map(({ who, consent }) => [who.id, consent]));
       Object.assign(talk(), told, {
         speakers: speakers.map((who) => ({ who, consent: agreed.get(who.id) ?? null })),
       });
+      for (const file of item.files) {
+        Object.assign(file, { muted: muted.find((one) => one.file === file.id)?.moments ?? [] });
+      }
       return {};
     },
     'POST /archive/items/item/speakers/speaker/consent': (request) => {
@@ -227,7 +230,17 @@ test('somebody sends a talk with their grandmother and writes down that she agre
   await choose(main.getByLabel(/^Аз или човек от семейството ми/u));
   await press(button('Напред'));
   await question('Говори ли се за друг жив човек?');
-  await choose(main.getByLabel('Не', { exact: true }));
+  await choose(main.getByLabel('Да, или може би'));
+  await press(button('Напред'));
+
+  // A neighbour is talked about, and nobody else hears that.
+  await question('Какво да не се чува?');
+  await press(button('15 секунди назад'));
+  await press(button(/^Тишината започва на/u));
+  await press(button('15 секунди напред'));
+  await press(button(/^Заглуши от/u));
+  await expect(main.getByRole('list', { name: 'Заглушени места' })).toBeVisible();
+  await question('Какво да не се чува?');
   await press(button('Напред'));
   await question('Готово ли е?');
   await press(button('Изпрати в архива'));
@@ -237,4 +250,5 @@ test('somebody sends a talk with their grandmother and writes down that she agre
     facts: { title: 'Баба Донка разказва за седянките', rights: 'own_work' },
     interview: { form: 'values', chapters: [{ question: 1 }], speakers: [{ who: { age: 84 } }] },
   });
+  expect(item.files[0]?.muted).toHaveLength(1);
 });

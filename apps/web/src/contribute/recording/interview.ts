@@ -1,5 +1,13 @@
 import type { InterviewBody, OwnItemPage } from '@rodnapamet/contracts';
-import { clockOf, INTERVIEW_FORMS, type InterviewForm, QUESTIONS } from '@rodnapamet/domain';
+import {
+  clockOf,
+  INTERVIEW_FORMS,
+  type InterviewForm,
+  momentsFrom,
+  type MutedMoment,
+  numbersOfMoments,
+  QUESTIONS,
+} from '@rodnapamet/domain';
 import type { PlayerPart } from '@rodnapamet/ui';
 import { put } from '../draft.ts';
 import type { Keep } from '../questions/Step.tsx';
@@ -10,13 +18,19 @@ export type OwnConsent = NonNullable<OwnInterview['speakers'][number]['consent']
 
 export type Told = InterviewBody['speakers'][number];
 export type Chapter = InterviewBody['chapters'][number];
+/** What nobody else shall hear in one of the files. */
+export type Muted = InterviewBody['muted'][number];
 
 /** A place in one of the files. */
 export type Heard = Pick<Chapter, 'file' | 'second'>;
 
-/** What the server tells of an interview, in the form in which it wants to hear it again. */
-export const interviewOf = ({ form, story, chapters, speakers }: OwnInterview): InterviewBody => ({
+/** What the server tells of an interview and its files, in the form in which it wants to hear it again. */
+export const interviewOf = (
+  { form, story, chapters, speakers }: OwnInterview,
+  files: readonly Pick<OwnItemPage['files'][number], 'id' | 'muted'>[],
+): InterviewBody => ({
   ...{ form, story, chapters },
+  muted: files.flatMap(({ id, muted }) => (muted.length > 0 ? [{ file: id, moments: muted }] : [])),
   speakers: speakers.map(({ who }) => ({
     ...{ id: who.id, name: who.name ?? '', declared: who.declared ?? 'unknown' },
     ...{ bornIn: who.bornIn ?? null, diedIn: who.diedIn ?? null, age: who.age ?? null },
@@ -109,3 +123,24 @@ export const oneOf = <Value extends string>(
 ): Value | null => values.find((value) => value === said) ?? null;
 
 export const formIn = (said: string | null) => oneOf(INTERVIEW_FORMS, said);
+
+interface InFile {
+  readonly file: string;
+  readonly moment: MutedMoment;
+}
+
+/** With one more moment that is silent. Those that touch each other become one. */
+export function withMoment(muted: readonly Muted[], { file, moment }: InFile): readonly Muted[] {
+  const before = muted.find((one) => one.file === file)?.moments ?? [];
+  const moments = momentsFrom(numbersOfMoments([...before, moment]));
+  return [...muted.filter((one) => one.file !== file), { file, moments }];
+}
+
+/** Without it. Its file stays in the list, so the question does not disappear under somebody's hands. */
+export const withoutMoment = (
+  muted: readonly Muted[],
+  { file, moment }: InFile,
+): readonly Muted[] =>
+  muted.map((one) =>
+    one.file === file ? { file, moments: one.moments.filter((other) => other !== moment) } : one,
+  );
