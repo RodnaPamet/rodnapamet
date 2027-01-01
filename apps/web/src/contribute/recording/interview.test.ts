@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import type { InterviewBody } from '@rodnapamet/contracts';
 import { describe, expect, it, vi } from 'vitest';
 import { answer, asked, startAfresh } from '../../../tests/answers.ts';
 import {
@@ -15,13 +14,14 @@ import {
   withForm,
   withMoment,
   withoutMoment,
+  type WholeInterview,
 } from './interview.ts';
 
 const QUESTIONS = ['Тайната на здравото семейство е…', 'Любимата ми билка е…'];
 const at = (file: string, second: number, question: number | null = null): Chapter => ({
   ...{ file, second, question, title: question === null ? `на ${String(second)}` : null },
 });
-const INTERVIEW: InterviewBody = {
+const INTERVIEW: WholeInterview = {
   ...{ form: 'values', story: null, chapters: [at('a', 5, 1)], speakers: [], muted: [] },
 };
 

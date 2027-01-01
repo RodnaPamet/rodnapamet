@@ -1,6 +1,5 @@
 'use client';
 
-import type { InterviewBody } from '@rodnapamet/contracts';
 import { clockOf, MOST_MUTED } from '@rodnapamet/domain';
 import { Alert, TextButton } from '@rodnapamet/ui';
 import { useState } from 'react';
@@ -14,6 +13,7 @@ import {
   placeIn,
   withMoment,
   withoutMoment,
+  type WholeInterview,
 } from './interview.ts';
 
 type Words =
@@ -32,7 +32,7 @@ export function Muting({
   onListen,
   onMuted,
   ...question
-}: Question<InterviewBody> & {
+}: Question<WholeInterview> & {
   readonly texts: MutingTexts;
   readonly parts: readonly Part[];
   /** Where the player is. Nothing while there is nothing to play. */
@@ -54,7 +54,7 @@ export function Muting({
     from && from.file === now?.file && from.second <= now.second && !isFull
       ? { file: from.file, moment: { from: from.second, to: now.second + 1 } }
       : undefined;
-  const read = (_entries: FormData, isMore: boolean): Told<InterviewBody> => ({
+  const read = (_entries: FormData, isMore: boolean): Told<WholeInterview> => ({
     muted: isMore && next ? withMoment(muted, next) : muted,
   });
 

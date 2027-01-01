@@ -159,6 +159,9 @@ describe('an interview', () => {
     // What is told like a photograph says nothing about it.
     await keep(item, { ...TALK, title: 'Друго име' });
     expect(await muted()).toEqual([[], inOrder]);
+    // An app from before there were such moments does not know that it should tell them.
+    await tell({ muted: undefined });
+    expect(await muted()).toEqual([[], inOrder]);
 
     await tell({ muted: [{ file, moments: [{ from: 0, to: 601 }] }] });
     expect(await muted()).toEqual([[{ from: 0, to: 601 }], []]);

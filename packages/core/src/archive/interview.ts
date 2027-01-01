@@ -38,8 +38,8 @@ export interface SpeakerWish extends ToldSpeaker {
 /** All that the contributor tells of an interview. What is missing here is deleted, also the consent of a speaker. */
 export interface InterviewWish extends Omit<Interview, 'speakers'> {
   readonly speakers: readonly SpeakerWish[];
-  /** What nobody else shall hear. */
-  readonly muted: readonly MutedInFile[];
+  /** What nobody else shall hear. Nothing changes if an app does not know of it, and so does not say. */
+  readonly muted?: readonly MutedInFile[] | undefined;
 }
 
 /** Where in the recording somebody can be heard agreeing, in seconds. */
@@ -89,7 +89,7 @@ export const keepInterview = (
       ...(speakers.length > MOST_SPEAKERS ? ['speakers'] : []),
       ...(chapters.length > MOST_CHAPTERS ? ['chapters'] : []),
       ...wrongOfInterview(told, lengths, dayInBulgaria(now)),
-      ...wrongOfMuted(muted, lengths),
+      ...wrongOfMuted(muted ?? [], lengths),
       ...(await wrongHomes(tx, speakers)),
     ];
     if (wrong.length > 0) throw refusal(wrong);
@@ -101,7 +101,7 @@ export const keepInterview = (
         ...{ ...chapter, fileId: file, itemId, memberId },
       })),
     });
-    await keepMuted(tx, files, muted);
+    if (muted) await keepMuted(tx, files, muted);
   });
 
 /** A settlement that has become a part of another is not one where somebody is from. */
