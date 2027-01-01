@@ -74,6 +74,23 @@ STYLE
     expect(speechFrom(file)).toBe('101:02:03 Билки <бели>\n101:02:03 – "Роза-мара"');
   });
 
+  it.each([
+    ['a mark without an end', 'Билки <v Ганка', 'Билки'],
+    ['an end without an end', 'Билки </v', 'Билки'],
+    ['a mark inside a mark', 'Билки <<b>script>', 'Билки script>'],
+    ['a mark that only comes together when another one goes', '<{\\an8}v Ганка', ''],
+  ])('leaves out %s', (_, said, left) => {
+    const file = `00:01.000 --> 00:02.000\n${said}\nи песни`;
+    expect(speechFrom(file)).toBe(['0:01', left, 'и песни'].filter(Boolean).join(' '));
+  });
+
+  it.each(['за деца < 7 години', 'обичам ги <3', 'двама <и никой друг'])(
+    'keeps a sign that begins no mark: "%s"',
+    (said) => {
+      expect(speechFrom(`00:01.000 --> 00:02.000\n${said}`)).toBe(`0:01 ${said}`);
+    },
+  );
+
   it.each(['Тя каза: „Ела!“', 'Тя каза (тихо.)', 'Защо?', 'И тогава…'])(
     'begins a new line after "%s"',
     (said) => {
