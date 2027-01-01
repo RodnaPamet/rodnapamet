@@ -21,7 +21,7 @@ describe('a draft', () => {
     expect(await open(id)).toEqual({
       ...{ state: 'draft', changedAt: clock.now(), mentions: [], places: [], files: [] },
       ...{ consents: [], giver: null, givers: [] },
-      interview: { form: null, story: null, chapters: [], speakers: [], homes: [] },
+      interview: { form: null, story: null, chapters: [], speakers: [], homes: [], written: [] },
       facts: {
         ...{ kind: 'audio', title: null, description: null, dated: null, date: null },
         ...{ settlements: [], holder: null, institution: null, source: null, rights: null },

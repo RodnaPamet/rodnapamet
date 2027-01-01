@@ -120,3 +120,75 @@
   margin: 0;
   font-weight: 700;
 }
+
+/* What leads to a moment: the chapters, and the lines of what is said. */
+.chapters {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapters li + li {
+  border-top: 1px solid var(--rp-colour-paper-dark);
+}
+
+.chapters button {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--rp-space-target);
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--rp-colour-link);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chapters button[aria-current='true'] {
+  background: var(--rp-colour-paper-light);
+  color: var(--rp-colour-ink);
+  font-weight: 700;
+}
+
+.chapters small {
+  font-size: inherit;
+}
+
+.spoken {
+  position: relative;
+  height: max(50vh, 220px);
+  overflow-y: auto;
+  border: 1px solid var(--rp-colour-paper-dark);
+  background: var(--rp-colour-paper-light);
+  text-align: start;
+}
+
+.spoken p {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 12px;
+}
+
+.spoken p > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+/* Not in bold: longer words would move all lines behind them. */
+.spoken p[aria-current='true'] {
+  background: var(--rp-colour-white);
+  box-shadow: inset 4px 0 var(--rp-colour-red-cloth);
+}
+
+.chapters small,
+.spoken a {
+  flex-shrink: 0;
+  max-width: 50%;
+  font-variant-numeric: tabular-nums;
+}

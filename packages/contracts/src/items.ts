@@ -1,4 +1,5 @@
 import {
+  FILES_OF,
   CALENDARS,
   CONSENT_WAYS,
   DECLARED,
@@ -261,6 +262,8 @@ export const openOwnItem = defineContract({
           .readonly(),
         /** The settlements that the speakers are from, with what people call them. */
         homes: z.array(place).max(MOST_SPEAKERS).readonly(),
+        /** The files of which you have written down what is said. */
+        written: z.array(z.uuid()).max(FILES_OF.audio.most).readonly(),
       })
       .nullable(),
   }),
