@@ -1,11 +1,6 @@
 import { EXAMPLES } from '@rodnapamet/db/testing/examples';
 import { expect, type Page, type Request } from '@playwright/test';
-import type {
-  DraftWish,
-  OpenedText,
-  OwnItemPage,
-  RecordingConsent,
-} from '@rodnapamet/contracts';
+import type { DraftWish, OpenedText, OwnItemPage, RecordingConsent } from '@rodnapamet/contracts';
 import type { WholeInterview } from '../src/contribute/recording/interview.ts';
 import { onKeyboard, onPhone } from './hands.ts';
 import { open, PAGES, test } from './site.ts';
