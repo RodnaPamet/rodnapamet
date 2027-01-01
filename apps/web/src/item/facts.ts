@@ -1,16 +1,20 @@
-import type { PublicItem } from '@rodnapamet/core/archive';
+import type { PublicItem, PublicRecording } from '@rodnapamet/core/archive';
 import { mayBeOldStyle, MENTION_ROLES } from '@rodnapamet/domain';
 import { sayDate } from '../contribute/say-date.ts';
 import type { Locale } from '../i18n/locales.ts';
 import { MESSAGES } from '../i18n/messages.ts';
 import { nameIn, type Texts } from '../places/names.ts';
 import { whereIs, withSmallStart, type Settled } from '../places/whereabouts.ts';
+import { sayForm, saySpeaker, type Homes } from './speaking.ts';
+import { sayYears } from './years.ts';
 
 export interface ItemShown {
   readonly id: string;
-  readonly item: PublicItem;
+  readonly item: PublicItem | PublicRecording;
   /** The villages and towns that it is about, as they are today. */
   readonly places: readonly Settled[];
+  /** Where those come from who speak in it. */
+  readonly homes?: Homes | undefined;
 }
 
 export interface Fact {
@@ -21,21 +25,34 @@ export interface Fact {
 type Mention = PublicItem['mentions'][number];
 
 /** What is not known is not mentioned either. */
-export function factsOf({ item, places }: Omit<ItemShown, 'id'>, t: Texts, locale: Locale): Fact[] {
+export function factsOf(
+  { item, places, homes }: Omit<ItemShown, 'id'>,
+  t: Texts,
+  locale: Locale,
+): Fact[] {
   const { mentions, institution, source, language } = item;
   const people = MENTION_ROLES.map((role) => {
     const those = mentions.filter((mention) => mention.role === role);
     const inOrder = role === 'shown' && item.kind === 'photo' && fromLeftToRight(those);
+    const name = item.kind === 'audio' && role === 'made' ? 'recorded' : role;
     return {
-      name: t(`item.facts.${inOrder ? 'leftToRight' : role}`),
-      value: (inOrder || those).map((mention) => fullName(mention, t)).join(', '),
+      name: t(`item.facts.${inOrder ? 'leftToRight' : name}`),
+      value: (inOrder || those).map((mention) => sayYears(mention, t)).join(', '),
     };
   });
   const where = places.map((settled) => {
     const around = withSmallStart(whereIs(t, locale, settled));
     return `${nameIn(locale, settled.settlement)}, ${around}`;
   });
+  const heard = item.kind === 'audio' && [
+    {
+      name: t(`item.facts.${item.speakers.length > 1 ? 'speakers' : 'speaks'}`),
+      value: item.speakers.map((speaker) => saySpeaker(speaker, homes, t, locale)).join('; '),
+    },
+    { name: t('item.facts.form'), value: sayForm(item, t) },
+  ];
   return [
+    ...(heard || []),
     { name: t('item.facts.when'), value: whenIs(item, t, locale) },
     { name: t('item.facts.where'), value: where.join('; ') },
     ...people,
@@ -49,12 +66,12 @@ export function factsOf({ item, places }: Omit<ItemShown, 'id'>, t: Texts, local
 }
 
 /** What one may do with it. */
-export const termsOf = ({ rights }: PublicItem, t: Texts): Fact => ({
+export const termsOf = ({ rights }: ItemShown['item'], t: Texts): Fact => ({
   name: t('item.facts.rights'),
   value: t(`item.rights.${rights}`),
 });
 
-function whenIs({ date, dated }: PublicItem, t: Texts, locale: Locale): string | null {
+function whenIs({ date, dated }: ItemShown['item'], t: Texts, locale: Locale): string | null {
   if (!date) return dated;
   const said = sayDate(date.edtf, MESSAGES[locale].tell.dates, locale);
   if (!mayBeOldStyle(date.edtf)) return said;
@@ -68,12 +85,4 @@ function fromLeftToRight(people: readonly Mention[]): readonly Mention[] | false
   );
   if (known.length < 2 || known.length < people.length) return false;
   return known.toSorted((one, other) => one.x - other.x);
-}
-
-function fullName({ name, bornIn, diedIn }: Mention, t: Texts): string {
-  const born = bornIn === undefined ? undefined : String(bornIn);
-  const died = diedIn === undefined ? undefined : String(diedIn);
-  if (born !== undefined && died !== undefined) return t('item.years.both', { name, born, died });
-  if (born !== undefined) return t('item.years.born', { name, born });
-  return died === undefined ? name : t('item.years.died', { name, died });
 }

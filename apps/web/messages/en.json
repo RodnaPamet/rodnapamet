@@ -224,14 +224,16 @@
       "album": "Album of photographs from <places>{names}</places>",
       "document": "Document from <places>{names}</places>",
       "book": "Book about <places>{names}</places>",
-      "map": "Map of <places>{names}</places>"
+      "map": "Map of <places>{names}</places>",
+      "audio": "Recording from <places>{names}</places>"
     },
     "kinds": {
       "photo": "Photograph",
       "album": "Album of photographs",
       "document": "Document",
       "book": "Book",
-      "map": "Map"
+      "map": "Map",
+      "audio": "Recording"
     },
     "hint": {
       "photo": "Press the photograph to see it on the whole screen.",
@@ -278,7 +280,10 @@
       "original": "Original",
       "source": "Source",
       "language": "Language",
-      "rights": "What you may do with it"
+      "rights": "What you may do with it",
+      "recorded": "Recorded by",
+      "form": "Kind",
+      "speakers": "Speakers"
     },
     "calendar": {
       "julian": "{date} by the old calendar",
@@ -315,6 +320,30 @@
       "loading": "We are searching…",
       "notLoaded": "The search did not work.",
       "more": "More pages"
+    },
+    "forms": {
+      "values": "Answers to the questions of RodnaPamet",
+      "story": "A story",
+      "talk": "A talk"
+    },
+    "speaker": {
+      "age": "aged {age, plural, one {#} other {#}}",
+      "from": "from {place}",
+      "person": "Somebody",
+      "nobody": "Somebody whose name we do not show"
+    },
+    "listen": {
+      "play": "Play",
+      "pause": "Pause",
+      "back": "15 seconds back",
+      "on": "15 seconds on",
+      "place": "Place in the recording",
+      "of": "of",
+      "failed": "The recording did not start. Check your connection and try again.",
+      "part": "Part {number}",
+      "chapters": "What is in the recording",
+      "choose": "Choose from the list to listen from there.",
+      "silent": "In some places the recording is silent on purpose, so that nobody is heard who has not agreed to it. Your device works as it should."
     }
   },
   "correction": {

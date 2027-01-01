@@ -39,6 +39,9 @@ const FORMS: readonly (readonly [end: string, extra?: Readonly<Record<string, st
 const NEVER = '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5aff';
 /** What the page of the example says about it. */
 const OF_THE_ITEM = ['баба Донка', 'долната махала', 'леля Стана', '3 март 1911'];
+/** Two speak in the recording, and only one of them has agreed to her name. */
+const OF_THE_TALK = ['Ганка Примерова', 'от област Габрово'];
+const NOT_OF_THE_TALK = ['Стоян', 'Тайнев'];
 /** Drawn for us, and only there on the test site. */
 const NOT_THERE = ['/missing', '/obraztsi'];
 /** Next.js shows these in place of a page. They have no address. */
@@ -134,6 +137,11 @@ it('gives everybody the same pages and files, with nothing about anybody', async
 
   const [shown = ''] = addressesOf('/[locale]/arhiv/[item]');
   expect(seenIn(await look(shown, 200), OF_THE_ITEM, '')).toEqual(OF_THE_ITEM);
+  const talk = shown.replace(ITEMS.photo, ITEMS.talk);
+  expect(seenIn(await look(talk, 200), OF_THE_TALK, '')).toEqual(OF_THE_TALK);
+  for (const [end, extra] of FORMS) {
+    expect(seenIn(await look(talk + end, 'any', extra), NOT_OF_THE_TALK, '')).toEqual([]);
+  }
 
   // An item that only its owner may see answers like one that never was, also to the owner. So does
   // one that is hidden after everybody has seen it, although its page still lies ready.

@@ -9,8 +9,8 @@ each as a wide window and as a phone. They answer three questions about every ty
 | Does anything keep out people who can not see well? | R10  | Nothing that [axe](https://github.com/dequelabs/axe-core) finds |
 | Does it stay light enough for a slow connection?    | R9   | `budgets.json`, in thousands of bytes                           |
 
-The database knows every village, but the archive of a new one is empty. So `plant.ts` first puts one photograph
-and one book into it, with made-up people.
+The database knows every village, but the archive of a new one is empty. So `plant.ts` first puts a photograph,
+a book and a recording into it, with made-up people.
 
 `faults.test.ts` plants a fault for each question and expects it to be found. More files ask about the
 pages as a whole:
