@@ -334,7 +334,7 @@ const ITEM: OwnItemPage = {
 const RECORDING: OwnItemPage = {
   ...ITEM,
   facts: { ...ITEM.facts, kind: 'audio' },
-  interview: { form: null, story: null, chapters: [], speakers: [], homes: [] },
+  interview: { form: null, story: null, chapters: [], speakers: [], homes: [], written: [] },
   files: [1840, 655].map((seconds, part) => ({
     ...{ id: `018f0000-0000-7000-8000-00000000050${part}`, type: 'audio/mpeg', size: 9_000_000 },
     ...{ state: 'ready', views: ['original', 'sound'], hidden: [], muted: [], seconds },
