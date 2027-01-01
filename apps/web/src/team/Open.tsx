@@ -1,13 +1,24 @@
 'use client';
 
-import type { OpenedRequest } from '@rodnapamet/contracts';
 import { Alert, TextButton } from '@rodnapamet/ui';
 import { useState, type ReactNode } from 'react';
 import { ask } from '../forms/ask.ts';
-import type { DeskTexts } from './texts.ts';
 
-/** Opens one request. It never opens by itself, because every opening is written down. */
+interface OpenTexts {
+  readonly opening: string;
+  readonly failed: string;
+  readonly gone: string;
+  readonly tooMany: string;
+  /** Somebody else was faster. */
+  readonly taken?: string;
+}
+
+/**
+ * Opens something for one of us, such as a request. It never opens by itself, because every opening
+ * is written down.
+ */
 export function Open({
+  method = 'POST',
   path,
   id,
   name,
@@ -16,34 +27,41 @@ export function Open({
   onStale,
   children,
 }: {
+  readonly method?: 'POST' | 'DELETE';
   readonly path: string;
   readonly id: string;
   /** For screen readers, where the words on the button do not say which one. */
   readonly name?: string;
-  readonly texts: DeskTexts;
-  readonly onOpened: (request: OpenedRequest) => void;
+  readonly texts: OpenTexts;
+  /** What the server has answered, in the shape of its contract. */
+  readonly onOpened: (answer: unknown) => void;
   readonly onStale: () => void;
   readonly children: ReactNode;
 }) {
-  const [state, setState] = useState<'resting' | 'sending' | 'failed' | 'gone' | 'tooMany'>(
-    'resting',
-  );
+  const [state, setState] = useState<
+    'resting' | 'sending' | 'failed' | 'gone' | 'tooMany' | 'taken'
+  >('resting');
   const open = async () => {
     if (state === 'sending') return;
     setState('sending');
-    const answer = await ask('POST', path.replace('{id}', id));
+    const answer = await ask(method, path.replace('{id}', id));
     if (answer.outcome === 'done') {
-      onOpened(answer.body as OpenedRequest);
+      // Some of what it opens leaves the button where it is.
+      setState('resting');
+      onOpened(answer.body);
     } else if (answer.outcome === 'notYou') {
       onStale();
     } else {
-      const isKnown = answer.outcome === 'gone' || answer.outcome === 'tooMany';
-      setState(isKnown ? answer.outcome : 'failed');
+      const { outcome } = answer;
+      const isKnown = outcome === 'gone' || outcome === 'tooMany' || outcome === 'taken';
+      setState(isKnown ? outcome : 'failed');
     }
   };
   return (
     <>
-      {state !== 'resting' && state !== 'sending' && <Alert tone="error">{texts[state]}</Alert>}
+      {state !== 'resting' && state !== 'sending' && (
+        <Alert tone="error">{texts[state] ?? texts.failed}</Alert>
+      )}
       <TextButton aria-label={state === 'sending' ? undefined : name} onClick={() => void open()}>
         {state === 'sending' ? texts.opening : children}
       </TextButton>

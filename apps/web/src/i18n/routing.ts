@@ -42,6 +42,7 @@ export const routing = defineRouting({
     '/moyat-profil/danni': { bg: '/moyat-profil/danni', en: '/my-profile/my-data' },
     '/ekip': { bg: '/ekip', en: '/team' },
     '/ekip/zapis': { bg: '/ekip/zapis', en: '/team/record' },
+    '/ekip/pregled': { bg: '/ekip/pregled', en: '/team/review' },
     '/ekip/iskaniya': { bg: '/ekip/iskaniya', en: '/team/requests' },
     '/ekip/paziteli': { bg: '/ekip/paziteli', en: '/team/stewards' },
     '/ekip/lipsvashti-mesta': { bg: '/ekip/lipsvashti-mesta', en: '/team/missing-places' },
