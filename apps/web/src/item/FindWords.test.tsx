@@ -63,6 +63,28 @@ it('leads to the pages on which the words stand, and shows how they stand there'
   expect(screen.getByText(words.readBy)).toBeTruthy();
 });
 
+it('leads to the moments of a recording at which the words are said', async () => {
+  const places = { ...messages.item.spoken.find, page: messages.item.spoken.find.inPart };
+  render(<FindWords address={ADDRESS} language="bg" words={places} again={reader.again} />);
+  const [first] = pages([1]).pages;
+  answer(200, {
+    ...pages([1, 8]),
+    pages: [
+      { ...first, moment: { part: 1, second: 18 } },
+      { ...first, number: 8, moment: { part: 2, second: 3725 } },
+    ],
+  });
+  fill(places.label, 'Неда');
+  press(places.action);
+  expect(await screen.findByText('Места с тези думи: 2')).toBeTruthy();
+  expect(
+    screen.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')]),
+  ).toEqual([
+    ['Част 1, 0:18', '#1-18'],
+    ['Част 2, 1:02:05', '#2-3725'],
+  ]);
+});
+
 it('shows ten at a time', async () => {
   show();
   answer(200, pages([3, 57], { count: 3, next: 57 }));

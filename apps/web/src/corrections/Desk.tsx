@@ -37,7 +37,8 @@ interface About {
       | 'restore'
       | 'listTexts'
       | 'decideText'
-      | 'picture',
+      | 'picture'
+      | 'sound',
       string
     >
   >;
@@ -90,7 +91,7 @@ function OfAll({ paths, pages, texts, words, missing, language }: About) {
       />
       <WaitingTexts
         path={paths.listTexts}
-        paths={{ decide: paths.decideText, picture: paths.picture }}
+        paths={{ decide: paths.decideText, picture: paths.picture, sound: paths.sound }}
         pages={pages}
         texts={texts.ofTexts}
         {...about}

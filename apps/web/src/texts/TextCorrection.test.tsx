@@ -53,7 +53,7 @@ const versions = (list: Version[], next: number | null = null): TextVersions => 
 });
 
 const correction = (language: Locale = 'bg') => {
-  const { text, corrections } = MESSAGES[language];
+  const { text, corrections, interview } = MESSAGES[language];
   const { versions: ofVersions, ...texts } = text;
   return (
     <TextCorrection
@@ -63,10 +63,12 @@ const correction = (language: Locale = 'bg') => {
         versions: '/api/v1/items/{id}/pages/{number}/versions',
         restore: '/api/v1/items/{id}/pages/{number}/restorations',
         picture: '/api/v1/items/{id}/pages/{number}/views/{name}',
+        sound: '/api/v1/items/{id}/parts/{number}/sound',
       }}
       pages={{ home: '/', places: '/mesta', decide: '/popravki', item: '/arhiv', team: '/ekip' }}
       texts={{
         ...texts,
+        player: interview.player,
         versions: { ...ofVersions, restore: { ...corrections.answers, ...ofVersions.restore } },
       }}
       missing={{
@@ -82,7 +84,8 @@ const correction = (language: Locale = 'bg') => {
 };
 
 const TEXT = 'Текстът на страницата';
-const written = () => screen.getByLabelText<HTMLTextAreaElement>(TEXT);
+const SAID = 'Какво се казва';
+const written = (label = TEXT) => screen.getByLabelText<HTMLTextAreaElement>(label);
 
 /** Opens the page for somebody who wants to correct it. */
 const open = async (page = PAGE) => {
@@ -98,7 +101,7 @@ const openWithVersions = async (past: TextVersions, page: OpenedText = DECIDES) 
   answer(200, page);
   answer(200, past);
   const shown = show(correction());
-  await screen.findByText(/^Версия \d+, сега при страницата$/u);
+  await screen.findByText(/^Версия \d+, сега на сайта$/u);
   return shown;
 };
 const past = () => within(screen.getByRole('list')).getAllByRole('listitem');
@@ -122,7 +125,7 @@ beforeEach(startAfresh);
 describe('which page it is', () => {
   test('without one, people learn how to come here from a book', () => {
     show(correction());
-    expect(screen.getByText(/^Първо отвори страница на книга/u)).toBeTruthy();
+    expect(screen.getByText(/^Първо отвори книга, документ или запис/u)).toBeTruthy();
     expect(screen.getByRole('link').getAttribute('href')).toBe('/mesta');
     expect(answers).not.toHaveBeenCalled();
   });
@@ -132,7 +135,7 @@ describe('which page it is', () => {
     (behind) => {
       location.hash = behind;
       show(correction());
-      expect(screen.getByText(/^Първо отвори страница на книга/u)).toBeTruthy();
+      expect(screen.getByText(/^Първо отвори книга, документ или запис/u)).toBeTruthy();
       expect(answers).not.toHaveBeenCalled();
     },
   );
@@ -215,10 +218,79 @@ describe('the picture', () => {
   });
 });
 
-test('the text of a recording has no picture', async () => {
-  await open({ ...PAGE, size: null, sound: { part: 1, seconds: 245, from: 0, to: 245 } });
-  expect(screen.queryByRole('img')).toBeNull();
-  expect(written().value).toBe(PAGE.text);
+/** The second ten minutes of the second part of a recording. */
+const TALK: OpenedText = {
+  ...PAGE,
+  item: { ...PAGE.item, title: 'За мащерката' },
+  number: 5,
+  size: null,
+  sound: { part: 2, seconds: 1500, from: 600, to: 1200 },
+  text: '10:05 Мащерка бера\n10:40 за чая.',
+};
+
+describe('the text of a recording', () => {
+  const name = 'За мащерката, част 2, от 10:00 до 20:00';
+
+  test('stands beside a player that begins where the text does', async () => {
+    const { container } = await open(TALK);
+    expect(screen.queryByRole('img')).toBeNull();
+    const player = within(await screen.findByRole('group', { name }));
+    expect(player.getByRole('slider').getAttribute('aria-valuetext')).toBe('10:00 от 25:00');
+    expect(container.querySelector('audio')?.getAttribute('src')).toBe(
+      `/api/v1/items/${ITEM}/parts/2/sound`,
+    );
+    expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(`/arhiv/${ITEM}#2-600`);
+    expect(screen.getByText(/^Пиши точно каквото се чува/u)).toBeTruthy();
+    expect(written(SAID).value).toBe(TALK.text);
+    expect(await accessibilityProblems(container)).toEqual([]);
+  });
+
+  test('leads to what is said before and after it', async () => {
+    await open(TALK);
+    expect(screen.getByRole('link', { name: 'Предишен откъс' }).getAttribute('href')).toBe(
+      `#${ITEM}/4`,
+    );
+    expect(screen.getByRole('link', { name: 'Следващ откъс' }).getAttribute('href')).toBe(
+      `#${ITEM}/6`,
+    );
+  });
+
+  test.each([
+    ['9:59 Мащерка бера', 'Времето в реда „9:59 Мащерка бера“ не е на мястото си.'],
+    ['10:40 за чая.\n 10:05  Мащерка', 'Времето в реда „10:05 Мащерка“ не е на мястото си.'],
+  ])('a time that does not belong there is not sent: %j', async (wrong, said) => {
+    await open(TALK);
+    fill(SAID, wrong);
+    press('Изпрати');
+    await expect.poll(() => written(SAID).getAttribute('aria-invalid')).toBe('true');
+    const why = document.getElementById(written(SAID).getAttribute('aria-describedby') ?? '');
+    expect(why?.textContent).toBe(
+      `${said} Този откъс е от 10:00 до 20:00, а времето върви само напред.`,
+    );
+    expect(answers).toHaveBeenCalledTimes(1);
+  });
+
+  test('a page of a book may begin with a time', async () => {
+    await open();
+    fill(TEXT, '9:59 часа\n8:00 часа');
+    answer(200, { state: 'waiting' });
+    answer(200, PAGE);
+    press('Изпрати');
+    expect(await screen.findByText(/^Благодарим!/u)).toBeTruthy();
+  });
+
+  test('what the server refuses is explained', async () => {
+    await open(TALK);
+    answer(400, { error: { code: 'bad_request', fields: ['body.text'] } });
+    press('Изпрати');
+    expect(await screen.findByText(/ЕГН не пиши, дори да се чува\.$/u)).toBeTruthy();
+  });
+
+  test('its versions tell who wrote the first one', async () => {
+    await openWithVersions(versions([MENDED, READ]), { ...TALK, canDecide: true, version: 2 });
+    expect(screen.getByText('Така го е написал човекът, който е дал записа.')).toBeTruthy();
+    expect(screen.getByText('Човек е сравнил целия откъс със записа.')).toBeTruthy();
+  });
 });
 
 describe('a correction', () => {
@@ -254,9 +326,7 @@ describe('a correction', () => {
       ...{ text: PAGE.text, isWhole: true },
     });
     // Nobody is asked again whether all of it was compared.
-    expect(
-      await screen.findByText('Човек вече е сравнил цялата страница с картината.'),
-    ).toBeTruthy();
+    expect(await screen.findByText('Човек е сравнил цялата страница с картината.')).toBeTruthy();
     expect(screen.queryByLabelText(/^Да, всеки ред/u)).toBeNull();
   });
 
@@ -272,7 +342,7 @@ describe('a correction', () => {
   test.each([
     [409, /^Докато пишеше, някой промени същите редове/u],
     [429, /^Още не сме прегледали другите ти поправки/u],
-    [404, 'Тази страница вече я няма в архива.'],
+    [404, 'Този текст вече го няма в архива.'],
     [500, 'Не успяхме да изпратим поправката. Опитай пак.'],
   ])('answered with %i is not lost', async (status, said) => {
     await open();
@@ -356,7 +426,7 @@ describe('for whoever decides', () => {
     expect(way.getAttribute('href')).toBe('/popravki');
     expect(addresses().at(-1)).toBe(`/api/v1/items/${ITEM}/pages/12/versions?`);
     const [mended, read] = past();
-    expect(mended?.textContent).toMatch(/^Версия 2, сега при страницатаОт 3 декември 2026 г\./u);
+    expect(mended?.textContent).toMatch(/^Версия 2, сега на сайтаОт 3 декември 2026 г\./u);
     expect(mended?.textContent).toContain('Човек е сравнил цялата страница с картината.');
     expect(mended?.querySelector('del')?.textContent).toBe('огъ нашия край');
     const member = within(mended ?? expect.fail()).getByRole('link');
@@ -391,7 +461,7 @@ describe('for whoever decides', () => {
     const [, , restoring] = answers.mock.calls;
     expect(restoring?.[0]).toBe(`/api/v1/items/${ITEM}/pages/12/restorations`);
     expect(JSON.parse(restoring?.[1]?.body as string)).toEqual({ number: 1, version: 2 });
-    await screen.findByText('Версия 3, сега при страницата');
+    await screen.findByText('Версия 3, сега на сайта');
     expect(past()[0]?.textContent).toContain('Върната е версия 1.');
   });
 

@@ -9,20 +9,11 @@ import type { Locale } from '../i18n/routing.ts';
 import { Rest, usePages } from '../team/Pages.tsx';
 import { TeamForm, type TeamFormTexts } from '../team/TeamForm.tsx';
 import { TextChanges } from './TextChanges.tsx';
+import type { PageWords } from './words.ts';
 
 export interface TextVersionsTexts extends Readonly<
   Record<
-    | 'title'
-    | 'loading'
-    | 'notLoaded'
-    | 'more'
-    | 'now'
-    | 'older'
-    | 'made'
-    | 'read'
-    | 'checked'
-    | 'restored'
-    | 'member',
+    'title' | 'loading' | 'notLoaded' | 'more' | 'now' | 'older' | 'made' | 'restored' | 'member',
     string
   >
 > {
@@ -38,6 +29,7 @@ export function TextVersions({
   restore,
   team,
   texts,
+  words,
   again,
   language,
   onRestored,
@@ -51,6 +43,8 @@ export function TextVersions({
   /** The page of our team, which finds a member by the number behind the "#". */
   readonly team: string;
   readonly texts: TextVersionsTexts;
+  /** About this page. */
+  readonly words: PageWords;
   readonly again: string;
   readonly language: Locale;
   readonly onRestored: (number: number) => void;
@@ -67,10 +61,10 @@ export function TextVersions({
             <li key={number}>
               <div>
                 <b>{filled(number === version ? texts.now : texts.older, { number })}</b>
-                <span>{madeAt === null ? texts.read : withDay(texts.made, madeAt, language)}</span>
+                <span>{madeAt === null ? words.read : withDay(texts.made, madeAt, language)}</span>
                 <TextChanges changes={changes} />
                 {restored !== null && <span>{filled(texts.restored, { number: restored })}</span>}
-                {isChecked && <span>{texts.checked}</span>}
+                {isChecked && <span>{words.checked}</span>}
                 {member !== null && (
                   <p>
                     <a href={`${team}#${member}`}>{texts.member}</a>

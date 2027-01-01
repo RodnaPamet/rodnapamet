@@ -344,6 +344,37 @@
       "chapters": "What is in the recording",
       "choose": "Choose from the list to listen from there.",
       "silent": "In some places the recording is silent on purpose, so that nobody is heard who has not agreed to it. Your device works as it should."
+    },
+    "spoken": {
+      "show": "Read what is said",
+      "hide": "Hide the text",
+      "label": "What is said",
+      "from": "Listen from {time}",
+      "within": "From {from} to {to}",
+      "withinPart": "{part}, from {from} to {to}",
+      "follow": "Follow the recording",
+      "before": "The 10 minutes before",
+      "after": "The next 10 minutes",
+      "writtenBy": "Whoever brought the recording has written this down, so it may contain mistakes. What you hear is right.",
+      "checkedBy": "Somebody has compared the text with the recording.",
+      "notHeard": "Where it says […], the recording is silent on purpose.",
+      "correct": "Correct the text",
+      "empty": "There are no words here.",
+      "find": {
+        "label": "Search what is said",
+        "action": "Search",
+        "missing": "Write at least one word.",
+        "found": "Places that we found",
+        "count": "Places with these words: {count}",
+        "page": "{time}",
+        "inPart": "Part {part}, {time}",
+        "none": "We found no place with these words.",
+        "readBy": "We search the text that people have written down, so we may have missed something.",
+        "awaited": "Some of the text is still being prepared. Try again tomorrow.",
+        "loading": "We are searching…",
+        "notLoaded": "The search did not work.",
+        "more": "More places"
+      }
     }
   },
   "correction": {
@@ -503,10 +534,11 @@
       }
     },
     "texts": {
-      "title": "For the texts of books and documents",
+      "title": "For the texts of books, documents and recordings",
       "none": "No corrections of texts are waiting.",
       "picture": "Look at the page",
-      "whole": "Whoever sent it has compared the whole page with the picture.",
+      "sound": "Hear the recording",
+      "whole": "Whoever sent it has checked every line.",
       "outdated": "Somebody has already changed the same lines. So it can only be declined.",
       "accept": {
         "done": "The correction for {name} is accepted. The text is corrected now."
@@ -518,22 +550,41 @@
   },
   "text": {
     "title": "Correct the text",
-    "about": "A program has read this page, and sometimes it gets things wrong. Compare the text with the picture and correct what is not right.",
-    "rules": "Write exactly what stands on the page, with the old spelling and the same lines. If something can not be read, leave it as it is. Your name does not appear anywhere. <privacy>What we keep about corrections</privacy>",
-    "choose": "First open a page of a book or document, press “Text” and then “Correct the text”.",
-    "toChoose": "Find a book from your village or town",
+    "about": "Compare the text with the picture or with the recording, and correct what is not right.",
+    "rules": "Your name does not appear anywhere. <privacy>What we keep about corrections</privacy>",
+    "choose": "First open a book, a document or a recording of the archive. Beside its text there is a link “Correct the text”.",
+    "toChoose": "Find something from your village or town",
     "notYou": "Texts are corrected by people with a profile, and your profile is not open in this browser.",
-    "notLoaded": "The page did not load. It may no longer be in the archive, or the program has not read it yet. Texts are corrected by people of 14 or older who have filled in their profile.",
-    "page": "{title}, page {number}",
-    "back": "Previous page",
-    "on": "Next page",
+    "notLoaded": "The text did not load. It may no longer be in the archive, or the program has not read the page yet. Texts are corrected by people of 14 or older who have filled in their profile.",
+    "page": {
+      "name": "{title}, page {number}",
+      "rules": "A program has read this page, and sometimes it gets things wrong. Write exactly what stands on it, with the old spelling and the same lines. If something can not be read, leave it as it is.",
+      "back": "Previous page",
+      "on": "Next page",
+      "checked": "Somebody has compared the whole page with the picture.",
+      "text": "The text of the page",
+      "whole": "Have you compared the whole page?",
+      "wrong": "Change at least one word, or say that every line is right. Do not write a personal number, even if it stands on the page.",
+      "read": "This is how the program read it."
+    },
+    "sound": {
+      "name": "{title}, part {part}, from {from} to {to}",
+      "rules": "Write exactly what is heard, word for word, also in dialect. New lines begin with the time, for example 2:35. If something can not be understood, leave it as it is.",
+      "back": "The piece before",
+      "on": "The next piece",
+      "checked": "Somebody has compared the whole piece with the recording.",
+      "text": "What is said",
+      "whole": "Have you listened to the whole piece?",
+      "wrong": "Change at least one word, or say that every line is right. Do not write a personal number, even if somebody says it.",
+      "stray": "The time in the line “{line}” is not in its place. This piece goes from {from} to {to}, and time only goes forward.",
+      "read": "This is how whoever gave the recording wrote it."
+    },
     "leave": "What you wrote is not sent yet and would be lost. Shall we open the other page?",
     "decide": "All corrections that wait",
     "picture": {
       "name": "The picture of the page",
       "closer": "Closer"
     },
-    "checked": "Somebody has already compared the whole page with the picture.",
     "atOnce": "What you correct appears at once.",
     "later": "One of us reads your correction before it appears.",
     "own": {
@@ -544,15 +595,12 @@
     },
     "form": {
       "title": "Correction of the text",
-      "text": "The text of the page",
-      "whole": "Have you compared the whole page?",
       "wholeYes": "Yes, every line",
       "wholeHint": "Then we say beside the text that somebody has checked it.",
-      "wrong": "Change at least one word, or say that every line is right. Do not write a personal number, even if it stands on the page.",
       "submit": "Send",
       "sending": "Sending…",
       "failed": "We could not send the correction. Please try again.",
-      "gone": "This page is no longer in the archive.",
+      "gone": "This text is no longer in the archive.",
       "taken": "Somebody changed the same lines while you were writing. Keep a copy of what you wrote, load the page again and try once more.",
       "tooMany": "We have not yet looked at your other corrections. Send this one when we have answered one of them."
     },
@@ -565,11 +613,9 @@
       "loading": "Loading the versions…",
       "notLoaded": "We could not load the versions.",
       "more": "Show older ones",
-      "now": "Version {number}, beside the page now",
+      "now": "Version {number}, on the site now",
       "older": "Version {number}",
       "made": "From {day}",
-      "read": "This is how the program read it.",
-      "checked": "Somebody has compared the whole page with the picture.",
       "restored": "Version {number} was brought back.",
       "member": "The account that the correction came from",
       "restore": {
@@ -1379,6 +1425,34 @@
       "remove": "Take away the silence at {from}",
       "count": "Muted moments: {count}",
       "wrong": "We cannot mute this moment. Please open the page again and try once more."
+    },
+    "written": {
+      "title": "What is said in the recording?",
+      "about": "If you have time, write down what you hear. Then the recording can be found by its words, and those who do not hear well can read it. You may also skip this.",
+      "how": "Begin new lines with the time, for example: 2:35 We lived in Tryavna then. The button below the field writes it for you. We keep the text while you write.",
+      "muted": "For the moments that are muted the site will say […], whatever stands here.",
+      "waiting": "You can write as soon as we have checked the recording.",
+      "label": "Text of the recording",
+      "of": "Text of the recording: {part}",
+      "time": "Put the time {place}",
+      "again": "Hear the last 5 seconds again",
+      "file": "Do you have the text in a file?",
+      "fileHint": "Subtitles (SRT or VTT) or plain text (TXT).",
+      "brought": "The text of the file is in the field now. Please look through it.",
+      "noText": "We found no text in this file.",
+      "kept": "The text is kept.",
+      "notKept": "We could not keep the last thing that you wrote. We will try again as soon as you go on.",
+      "loading": "Loading the text…",
+      "notLoaded": "The text did not load.",
+      "retry": "Try again",
+      "count": "Files with a text: {count} of {all}",
+      "wrong": {
+        "back": "The time in the line “{line}” is earlier than the time before it.",
+        "late": "The time in the line “{line}” is after the end of the recording.",
+        "full": "Up to the line “{line}” there is too much text without a time. Put the time before more lines.",
+        "long": "The text is too long.",
+        "other": "We cannot keep this text. Please check that there is no personal number (ЕГН) in it."
+      }
     },
     "send": {
       "about": "Look at your answers once more. After you send the recording we listen to it, and it appears in the archive 14 days after the last consent at the earliest.",

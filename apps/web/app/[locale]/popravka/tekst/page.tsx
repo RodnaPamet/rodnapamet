@@ -2,6 +2,7 @@ import {
   correctText,
   listTextVersions,
   openText,
+  playPart,
   restoreText,
   showPage,
 } from '@rodnapamet/contracts';
@@ -54,6 +55,7 @@ export default function Page() {
             versions: listTextVersions.path,
             restore: restoreText.path,
             picture: showPage.path,
+            sound: playPart.path,
           }}
           pages={{
             home: addressOf('/', language),
@@ -80,12 +82,13 @@ export default function Page() {
 
 /** Only what the form needs travels to the browser. */
 function texts(language: ReturnType<typeof useLocale>) {
-  const { answers } = MESSAGES[language].corrections;
-  const { versions, picture, own, form, done, ...words } = MESSAGES[language].text;
-  const { choose, toChoose, page, back, on, leave, decide, checked, atOnce, later } = words;
+  const { corrections, interview, text } = MESSAGES[language];
+  const { answers } = corrections;
+  const { choose, toChoose, leave, decide, atOnce, later, ...words } = text;
+  const { page, sound, picture, own, form, done, versions } = words;
   return {
-    ...{ choose, toChoose, page, back, on, leave, decide, checked, atOnce, later },
-    ...{ picture, own, form, done },
+    ...{ choose, toChoose, leave, decide, atOnce, later },
+    ...{ page, sound, picture, own, form, done, player: interview.player },
     versions: { ...versions, restore: { ...answers, ...versions.restore } },
   };
 }

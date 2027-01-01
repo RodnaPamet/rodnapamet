@@ -9,6 +9,7 @@ import {
   donka,
   moveTo,
   named,
+  nextToEnd,
   openRecording,
   playsAt,
   RECORDED,
@@ -194,7 +195,7 @@ describe('the questions about a talk', () => {
     await choose('Да, или може би');
     await next('Какво да не се чува?');
     expect(kept().showsLiving).toBe(true);
-    await next(END);
+    await nextToEnd();
     expect(screen.getByText('дядо Петко')).toBeTruthy();
     press('Промени: Кога е записан?');
     press('Назад');
@@ -213,7 +214,7 @@ describe('the questions about a talk', () => {
     await next('Говори ли се за друг жив човек?');
     expect(kept()).toMatchObject({ rights: 'own_work', giver: null });
     await choose('Не');
-    await next(END);
+    await nextToEnd();
     expect(screen.queryByText('За кого изпращаш записа?')).toBeNull();
     press('Промени: Чий е записът?');
     await choose('Човек, починал преди повече от 70 години');

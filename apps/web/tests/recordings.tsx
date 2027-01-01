@@ -1,9 +1,9 @@
 import type { InterviewBody, OwnItemPage } from '@rodnapamet/contracts';
 import { fireEvent, screen } from '@testing-library/react';
 import Page from '../app/[locale]/prinos/interviu/page.tsx';
-import { answer, answers } from './answers.ts';
+import { answer, answers, press } from './answers.ts';
 import { show } from './show.tsx';
-import { DRAFT, EMPTY, FILE, ID } from './telling.tsx';
+import { DRAFT, EMPTY, FILE, ID, next } from './telling.tsx';
 
 export const SECOND_FILE = '018f0000-0000-7000-8000-000000000404';
 export const DONKA = '018f0000-0000-7000-8000-000000000405';
@@ -21,7 +21,7 @@ export const ana: Who = {
 };
 
 export const SILENT: OwnInterview = {
-  ...{ form: null, story: null, chapters: [], speakers: [], homes: [] },
+  ...{ form: null, story: null, chapters: [], speakers: [], homes: [], written: [] },
 };
 /** An interview along our questions in which two speak, and neither has agreed. */
 export const TALK: OwnInterview = {
@@ -76,3 +76,10 @@ export const playsAt = (second: number) => {
   sound.currentTime = second;
   fireEvent.timeUpdate(sound);
 };
+
+/** Goes on to the end, past the question for what is said, where nothing is to be kept. */
+export async function nextToEnd() {
+  await next('Какво се казва в записа?');
+  press('Напред');
+  await screen.findByRole('heading', { name: 'Готово ли е?' });
+}

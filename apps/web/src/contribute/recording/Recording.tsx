@@ -22,6 +22,7 @@ interface Around {
       | 'keep'
       | 'interview'
       | 'agree'
+      | 'written'
       | 'give'
       | 'send'
       | 'takeBack'
@@ -94,7 +95,8 @@ function Item({
           parts={partsOf(own, paths.view, nameOf)}
           paths={{
             ...{ keep: of(paths.keep), interview: of(paths.interview), agree: of(paths.agree) },
-            ...{ send: of(paths.send), removeFile: paths.removeFile, search: paths.search },
+            ...{ written: of(paths.written), send: of(paths.send) },
+            ...{ removeFile: paths.removeFile, search: paths.search },
           }}
           agreements={{ ...consents, lent: { ...lent, path: paths.give } }}
           {...{ nameOf, texts, words, language }}

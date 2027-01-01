@@ -2,7 +2,15 @@
 import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { alert, answer, press, startAfresh } from '../../../tests/answers.ts';
-import { moveTo, named, openRecording, playsAt, TALK, told } from '../../../tests/recordings.tsx';
+import {
+  moveTo,
+  named,
+  nextToEnd,
+  openRecording,
+  playsAt,
+  TALK,
+  told,
+} from '../../../tests/recordings.tsx';
 import { choose, FILE, next } from '../../../tests/telling.tsx';
 
 const HEADING = 'Какво да не се чува?';
@@ -42,12 +50,12 @@ describe('what others shall not hear', () => {
     await choose('Да, или може би');
     await next(HEADING);
     expect(screen.getByText('Още нищо не е заглушено.')).toBeTruthy();
-    await next(END);
+    await nextToEnd();
     expect(told().muted).toEqual([]);
     expect(screen.getByText('Заглушени места: 0')).toBeTruthy();
     press(`Промени: ${LIVING}`);
     await choose('Не');
-    await next(END);
+    await nextToEnd();
   });
 
   it('is from one place of the player to another, whose second is silent as well', async () => {
@@ -65,7 +73,7 @@ describe('what others shall not hear', () => {
     expect(told().muted).toEqual([{ file: FILE, moments: [{ from: 12, to: 21 }] }]);
     expect(entries()).toEqual(['Част 1, 0:12 – 0:21']);
     expect(screen.queryByText(/^Начало:/u)).toBeNull();
-    await next(END);
+    await nextToEnd();
     expect(screen.getByText('Заглушени места: 1')).toBeTruthy();
   });
 
@@ -77,7 +85,7 @@ describe('what others shall not hear', () => {
     press('Махни тишината на Част 1, 0:12');
     press('Махни тишината на Част 2, 0:01');
     expect(screen.getByText('Още нищо не е заглушено.')).toBeTruthy();
-    await next(END);
+    await nextToEnd();
     expect(told().muted.flatMap(({ moments }) => moments)).toEqual([]);
   });
 
@@ -102,6 +110,6 @@ describe('what others shall not hear', () => {
     await openRecording({ ...item, files }, END);
     press(`Промени: ${HEADING}`);
     expect(await screen.findByText('Ще можеш да заглушаваш, щом проверим записа.')).toBeTruthy();
-    await next(END);
+    await nextToEnd();
   });
 });
