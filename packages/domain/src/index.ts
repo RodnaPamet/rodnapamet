@@ -156,6 +156,14 @@ export {
   type ExtractPart,
   type WordsAsked,
 } from './archive/find.ts';
+export {
+  manifestOf,
+  MOST_IN_MANIFEST,
+  TYPE_OF_MANIFEST,
+  type Labelled,
+  type Lent,
+  type Words,
+} from './archive/manifest.ts';
 export { paragraphsOf } from './archive/paragraphs.ts';
 export { MOST_READ, pageText, readingOf, TWO_WORDS } from './archive/reading.ts';
 export { textWith, textChanges, type TextChange } from './archive/text-changes.ts';

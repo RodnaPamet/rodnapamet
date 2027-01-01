@@ -30,8 +30,10 @@ export {
 } from './sessions.ts';
 export {
   countPages,
+  isForLibraries,
   itemToShow,
   mentionsToJudge,
+  pagesToShow,
   pagesWithWords,
   picturesToShow,
   pictureWithPage,
@@ -40,6 +42,7 @@ export {
   type MentionToJudge,
   type PublishedFile,
   type PublishedItem,
+  type PublishedPage,
   type PublishedText,
 } from './shown-items.ts';
 export { stewardsOf } from './stewards.ts';

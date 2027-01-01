@@ -5,6 +5,7 @@ import {
   checkFile,
   finishFile,
   openPublicItem,
+  openWithPages,
   pagesWith,
   readFileText,
   removeFile,
@@ -73,13 +74,14 @@ async function world() {
     return { item, files };
   };
   const open = (item: string) => openPublicItem(item, tools);
+  const lend = (item: string) => openWithPages(item, tools);
   const isPublic = (item: string) => whetherPublic(item, tools.database);
   const way = async (item: string, number: number, name: PictureName = 'small') =>
     (await wayToPage({ item, number, name }, tools)).address;
   const text = (item: string, number: number) => textOnPage({ item, number }, tools.database);
   const find = (item: string, typed: string, after = 0) =>
     pagesWith({ item, typed, after }, tools.database);
-  return { ...all, tools, album, books, open, isPublic, way, text, find };
+  return { ...all, tools, album, books, open, lend, isPublic, way, text, find };
 }
 
 describe('the page of an item', () => {
@@ -101,6 +103,7 @@ describe('the page of an item', () => {
         { ...picture, first: 1 },
         { ...picture, first: 2 },
       ],
+      isForLibraries: true,
     });
   });
 
@@ -125,19 +128,64 @@ describe('the page of an item', () => {
   });
 
   it('is not there for a recording, or if there is nothing to look at', async () => {
-    const { database, isPublic, move, open, published, begin, ana, tools } = await world();
+    const { database, isPublic, lend, move, open, published, begin, ana, tools } = await world();
     const song = await published();
     await database.admin.query(
       "UPDATE archive_item SET kind = 'audio', language = 'bg' WHERE id = $1",
       [song],
     );
     expect([await isPublic(song), await open(song)]).toEqual([false, undefined]);
+    expect(await lend(song)).toBeUndefined();
 
     const empty = await begin();
     await sendItem(ana, empty, tools);
     await move(empty, 'server', 'processing');
     await move(empty, 'server', 'published');
     expect(await open(empty)).toBeUndefined();
+    expect(await lend(empty)).toBeUndefined();
+  });
+});
+
+describe('an item for the programs of libraries', () => {
+  it('has the size of each page, and is otherwise what everybody may know', async () => {
+    const { books, lend, move, open } = await world();
+    const { item } = await books('document', 2, 1);
+
+    const lent = await lend(item);
+    expect(lent?.item).toEqual(await open(item));
+    expect(lent?.pages).toEqual([
+      { number: 1, width: 900, height: 600 },
+      { number: 2, width: 900, height: 600 },
+      { number: 3, width: 900, height: 600 },
+    ]);
+    await move(item, 'team', 'hidden');
+    expect(await lend(item)).toBeUndefined();
+    expect(await lend(randomUUID())).toBeUndefined();
+  });
+
+  it('is not there if living people can be seen on it', async () => {
+    const { album, database, lend, open } = await world();
+    const { item } = await album(1);
+    await database.admin.query('UPDATE archive_item SET shows_living = true WHERE id = $1', [item]);
+    expect(await open(item)).toMatchObject({ title: 'Жътва край реката', isForLibraries: false });
+    expect(await lend(item)).toBeUndefined();
+  });
+
+  it('is not there if it is longer than they can take', async () => {
+    const { books, database, lend } = await world();
+    const { item, files } = await books('book', 1, 2, 3, 4, 5, 6);
+    const grow = (file: string) =>
+      database.admin.query(
+        `WITH grown AS (UPDATE archive_file SET pages = 2000 WHERE id = $1)
+         INSERT INTO archive_page (file_id, number, width, height)
+         SELECT id, number, 300, 400 FROM archive_file, generate_series(pages + 1, 2000) AS number WHERE id = $1`,
+        [file],
+      );
+
+    for (const file of files.slice(1)) await grow(file);
+    expect(await lend(item)).toBeUndefined();
+    await database.admin.query('DELETE FROM archive_file WHERE id = $1', [files[0]]);
+    expect((await lend(item))?.pages).toHaveLength(10_000);
   });
 });
 

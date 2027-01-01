@@ -68,7 +68,7 @@ it('everything that is known stands in the field that archives use for it', () =
     source: ['Печатница в Сливен', 'Читалище'],
     language: ['bg'],
     coverage: ['Жеравна', 'Котел'],
-    rights: ['https://creativecommons.org/publicdomain/mark/1.0/'],
+    rights: ['http://creativecommons.org/publicdomain/mark/1.0/'],
   });
 });
 
@@ -85,7 +85,7 @@ it('every reason to show it has an address that machines know', () => {
   const rights = RIGHTS.map((one) => dublinCoreOf({ ...EMPTY, rights: one }).rights?.[0]);
   expect(rights).toEqual([
     'http://rightsstatements.org/vocab/InC/1.0/',
-    'https://creativecommons.org/publicdomain/mark/1.0/',
+    'http://creativecommons.org/publicdomain/mark/1.0/',
     'http://rightsstatements.org/vocab/NKC/1.0/',
     'http://rightsstatements.org/vocab/InC/1.0/',
   ]);
