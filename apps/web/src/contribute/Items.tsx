@@ -20,35 +20,34 @@ export interface ItemsTexts extends Readonly<
 /** What a member has brought or begun to bring. */
 export function Items({
   path,
-  page,
-  shown,
+  pages: { tell, interview, shown },
   texts,
   again,
   language,
   onStale,
 }: {
   readonly path: string;
-  /** On which somebody tells about one of them. */
-  readonly page: string;
-  /** Under which everybody sees those that are on the site. */
-  readonly shown: string;
+  /** On which a member tells about one of them, and under which everybody sees those that are on the site. */
+  readonly pages: Readonly<Record<'tell' | 'interview' | 'shown', string>>;
   readonly texts: ItemsTexts;
   readonly again: string;
   readonly language: Locale;
   readonly onStale: () => void;
 }) {
-  const pages = usePages<OwnItemsPage>(`${path}?`, onStale);
-  const items = pages.parts.flatMap((part) => part.items);
+  const list = usePages<OwnItemsPage>(`${path}?`, onStale);
+  const items = list.parts.flatMap((part) => part.items);
   return (
     <>
       <h2>{texts.title}</h2>
-      {pages.state === 'resting' && items.length === 0 && <p>{texts.none}</p>}
+      {list.state === 'resting' && items.length === 0 && <p>{texts.none}</p>}
       <ul className={css['devices']}>
-        {items.map(({ id, title, state, changedAt }) => (
+        {items.map(({ id, kind, title, state, changedAt }) => (
           <li key={id}>
             <div>
               <b>
-                <a href={`${page}#${id}`}>{title ?? texts.untitled}</a>
+                <a href={`${kind === 'audio' ? interview : tell}#${id}`}>
+                  {title ?? texts.untitled}
+                </a>
               </b>
               <span>{texts.states[state]}</span>
               <small>{withDay(texts.changed, changedAt, language)}</small>
@@ -57,7 +56,7 @@ export function Items({
           </li>
         ))}
       </ul>
-      <Rest of={pages} texts={texts} again={again} />
+      <Rest of={list} texts={texts} again={again} />
     </>
   );
 }

@@ -39,6 +39,7 @@ const choose = (...names: string[]) =>
 const choosePages = (...pages: File[]) =>
   userEvent.upload(screen.getByLabelText(/Снимки на страниците или PDF/u), pages);
 const pdf = (name: string) => new File(['%PDF'], name, { type: 'application/pdf' });
+const sound = (name: string) => new File(['ftyp'], name, { type: 'audio/mp4' });
 const lineOf = (name: string) =>
   within(screen.getByText(name).closest('li') ?? expect.fail()).getByText(/.*/u, {
     selector: 'span',
@@ -66,7 +67,7 @@ describe('what a member gives', () => {
     await open();
     await choose('едно.jpg');
     expect(screen.getByText('Избрани снимки: 1')).toBeTruthy();
-    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    expect(screen.getAllByRole('radio')).toHaveLength(4);
     answer(201, { id: '1' });
     list(HARVEST, { ...HARVEST, id: '1', title: null, state: 'draft' });
 
@@ -81,9 +82,9 @@ describe('what a member gives', () => {
   it('may be an album, or two sides of one photograph', async () => {
     await open();
     await choose('лице.jpg', 'гръб.jpg');
-    expect(screen.getAllByRole('radio')).toHaveLength(6);
+    expect(screen.getAllByRole('radio')).toHaveLength(7);
     await choose('1.jpg', '2.jpg', '3.jpg');
-    expect(screen.getAllByRole('radio')).toHaveLength(5);
+    expect(screen.getAllByRole('radio')).toHaveLength(6);
     await userEvent.click(screen.getByLabelText('Всички са от един албум'));
     answer(201, { id: '1' });
     list();
@@ -115,6 +116,28 @@ describe('what a member gives', () => {
     expect(addresses().filter((to) => to.endsWith('/items'))).toHaveLength(1);
   });
 
+  it('may be a talk that was recorded in several parts', async () => {
+    await open();
+    expect(screen.queryByText('как да го запишеш')).toBeNull();
+    await userEvent.click(screen.getByLabelText(/^Запис на разговор/u));
+    const how = screen.getByRole('link', { name: 'как да го запишеш' });
+    expect(how.getAttribute('href')).toBe('/prinos/interviu');
+    const field = screen.getByLabelText(/^Звукозапис от телефона/u);
+    expect(field.getAttribute('accept')).toMatch(/^audio/u);
+    await userEvent.upload(field, [sound('част 2.m4a'), sound('част 1.m4a')]);
+    expect(screen.getByText(/Първи е част 1.m4a, последен е част 2.m4a\./u)).toBeTruthy();
+    expect(screen.getByLabelText('Части от един разговор са')).toHaveProperty('checked', true);
+    answer(201, { id: '1' });
+    list({ ...HARVEST, id: '1', kind: 'audio', title: 'Седенките', state: 'draft' });
+
+    press('Изпрати файловете');
+
+    const talk = await screen.findByRole('link', { name: 'Седенките' });
+    expect(talk.getAttribute('href')).toBe('/prinos/interviu#1');
+    const begun = answers.mock.calls.filter(([, init]) => init?.method === 'POST');
+    expect(begun.map(([, init]) => init?.body)).toEqual(['{"kind":"audio"}']);
+  });
+
   it('may be several documents, each in a file of its own', async () => {
     await open();
     await userEvent.click(screen.getByLabelText(/^Документ/u));
@@ -143,7 +166,7 @@ describe('what a member gives', () => {
     here.send = () => Promise.resolve({ outcome: 'wrong', wrong: 'type' });
     press('Изпрати снимките');
     await screen.findByRole('alert');
-    expect(lineOf('акт.pdf')).toContain('за документ или книга и PDF');
+    expect(lineOf('акт.pdf')).toContain('документите и книгите могат да са и PDF');
 
     await userEvent.click(screen.getByLabelText(/^Документ/u));
 

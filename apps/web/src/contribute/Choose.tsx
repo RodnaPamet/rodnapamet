@@ -1,7 +1,7 @@
 'use client';
 
 import { Alert, Choices, FileField, FormColumn, RibbonButton, TextButton } from '@rodnapamet/ui';
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { Done } from '../forms/Done.tsx';
 import { filled } from '../forms/filled.ts';
 import { useWorks } from '../forms/hooks.ts';
@@ -16,17 +16,25 @@ type GroupTexts = Readonly<
   Record<'label' | 'hint' | 'chosen' | 'send' | 'done' | 'nothing', string>
 >;
 
-export interface ChooseTexts extends Readonly<Record<'title' | 'stop', string>> {
-  readonly what: Readonly<Record<'question' | What | 'documentHint', string>>;
+/** "order" says which file is taken as the first page or part, and which as the last. */
+export interface ChooseTexts extends Readonly<Record<'title' | 'order' | 'stop', string>> {
+  readonly what: Readonly<Record<'question' | What | 'documentHint' | 'audioHint', string>>;
   readonly photos: GroupTexts;
-  /** "order" says which file is taken as the first page, and which as the last. */
-  readonly pages: GroupTexts & { readonly order: string };
+  readonly pages: GroupTexts;
+  /** The rest is said as about pages. */
+  readonly recordings: Pick<GroupTexts, 'label' | 'hint'>;
   readonly together: Readonly<Record<'question' | Together | 'each', string>>;
   readonly course: Readonly<Record<'waits' | 'reading' | 'sending' | 'waiting' | 'there', string>>;
   readonly failed: Readonly<Record<Why, string>>;
 }
 
 const PICTURES = 'image/*,.heic,.heif';
+const WRITTEN = `${PICTURES},.pdf,application/pdf`;
+/** Browsers do not know all of them as sounds. */
+const SOUNDS = 'audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.amr';
+const ACCEPTED: Readonly<Record<What, string>> = {
+  ...{ photo: PICTURES, document: WRITTEN, book: WRITTEN, audio: SOUNDS },
+};
 
 const percentOf = (sent: number, size: number): number =>
   size === 0 ? 0 : Math.floor((sent / size) * 100);
@@ -59,7 +67,9 @@ function useWarning(isOn: boolean) {
 function waysFor(what: What, count: number, words: ChooseTexts['together']) {
   if (what !== 'photo') {
     return [
-      { value: 'pages', text: words.pages },
+      what === 'audio'
+        ? { value: 'parts', text: words.parts }
+        : { value: 'pages', text: words.pages },
       { value: 'separate', text: words.each },
     ];
   }
@@ -67,17 +77,20 @@ function waysFor(what: What, count: number, words: ChooseTexts['together']) {
   return ways.map((value) => ({ value, text: words[value] }));
 }
 
-/** Lets a member choose photographs or the pages of something written, and brings them. */
+/** Lets a member choose photographs, the pages of something written or the recording of a talk, and brings them. */
 export function Choose({
   paths,
   settlement,
   texts,
+  guide,
   onBrought,
 }: {
   readonly paths: Paths;
   /** The place to which they go, if it is known already. */
   readonly settlement: string | undefined;
   readonly texts: ChooseTexts;
+  /** For whoever has not recorded anybody yet. */
+  readonly guide: ReactNode;
   /** Some of them are there. */
   readonly onBrought: () => void;
 }) {
@@ -88,7 +101,10 @@ export function Choose({
   const [now, setNow] = useState<'choosing' | 'sending' | 'done' | 'nothing'>('choosing');
   const stop = useRef<AbortController>(null);
   const files = inOrder(chosen, what);
-  const words = what === 'photo' ? texts.photos : texts.pages;
+  const words = {
+    ...(what === 'photo' ? texts.photos : texts.pages),
+    ...(what === 'audio' && texts.recordings),
+  };
   useWarning(now === 'sending');
   // Whoever goes to another page of ours stops it as well. The next visit goes on from there.
   useEffect(() => () => stop.current?.abort(), []);
@@ -143,15 +159,17 @@ export function Choose({
               { value: 'photo', text: texts.what.photo },
               { value: 'document', text: texts.what.document, hint: texts.what.documentHint },
               { value: 'book', text: texts.what.book },
+              { value: 'audio', text: texts.what.audio, hint: texts.what.audioHint },
             ]}
             chosen={[what]}
           />
         )}
+        {!isSending && what === 'audio' && <p>{guide}</p>}
         <FileField
           label={words.label}
           hint={words.hint}
           name="files"
-          accept={what === 'photo' ? PICTURES : `${PICTURES},.pdf,application/pdf`}
+          accept={ACCEPTED[what]}
           multiple
           disabled={!works || isSending}
           onChange={({ currentTarget }) => {
@@ -165,7 +183,7 @@ export function Choose({
             {what !== 'photo' && first !== last && (
               <>
                 <br />
-                {filled(texts.pages.order, { first: first.name, last: last.name })}
+                {filled(texts.order, { first: first.name, last: last.name })}
               </>
             )}
           </p>
