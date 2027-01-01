@@ -9,6 +9,7 @@ import {
   type Period,
   type Position,
 } from '@rodnapamet/domain';
+import type { MentionToJudge } from '@rodnapamet/db';
 import type { ItemTables } from './move.ts';
 
 /** An item as it is kept, with everybody who is mentioned in it. Not for the eyes of others. */
@@ -66,11 +67,14 @@ export async function mentionsOf(tx: ItemTables, itemId: string): Promise<readon
     orderBy: { id: 'asc' },
     take: MOST_MENTIONS,
   });
-  return found.map(({ x, y, second, ...mention }) => ({
-    ...mention,
-    position: positionOf(x, y, second),
-  }));
+  return found.map(mentionIn);
 }
+
+/** Somebody in an item, from the columns that they are kept in. */
+export const mentionIn = ({ x, y, second, ...mention }: MentionToJudge): Mention => ({
+  ...mention,
+  position: positionOf(x, y, second),
+});
 
 function positionOf(x: number | null, y: number | null, second: number | null): Position | null {
   if (x !== null && y !== null) return { x, y };

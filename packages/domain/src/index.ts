@@ -66,9 +66,11 @@ export {
   LONGEST_RECORDING,
   MOST_PAGES,
   MOST_POINTS,
+  PICTURE_NAMES,
   type Extent,
   type KeptName,
   type PictureCopy,
+  type PictureName,
 } from './archive/copies.ts';
 export {
   discIn,
@@ -146,6 +148,7 @@ export {
   UPLOAD_DAYS,
   type Part,
 } from './archive/parts.ts';
+export { paragraphsOf } from './archive/paragraphs.ts';
 export { MOST_READ, readingOf, TWO_WORDS } from './archive/reading.ts';
 export {
   REVIEW_REASONS,
@@ -164,6 +167,7 @@ export {
   type Mover,
 } from './archive/state.ts';
 export {
+  mayBeOldStyle,
   needsCalendar,
   periodOf,
   saidIn,

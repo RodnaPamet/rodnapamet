@@ -125,6 +125,7 @@ export {
   type FileOnItsWay,
   type PartAddresses,
 } from './archive.ts';
+export { readPage, showPage, type PageText } from './published.ts';
 export {
   decideMissingPlace,
   listMissingPlaces,

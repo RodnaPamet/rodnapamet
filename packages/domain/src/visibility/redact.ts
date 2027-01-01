@@ -172,11 +172,12 @@ function mayReadName(sight: Sight, { kind, enteredBy }: OtherName): boolean {
 
 /**
  * The people in an item whom this viewer may read about. The contributor reads what they have written
- * themselves. Everybody else reads only about the dead, and nothing tells that somebody is left out.
+ * themselves. Everybody else reads only about the dead, and nothing tells that somebody is left out. Whoever asks
+ * without a contributor gets what everybody may read, for a page that is the same for all.
  */
 export function redactMentions(
   viewer: Viewer,
-  item: { readonly contributor: string; readonly when: Period },
+  item: { readonly contributor: string | null; readonly when: Period },
   mentions: readonly Mention[],
   today: Day,
 ): readonly ShownMention[] {

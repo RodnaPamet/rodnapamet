@@ -1,0 +1,136 @@
+import { Refusal } from '@rodnapamet/contracts';
+import {
+  fileToShow,
+  itemToShow,
+  mentionsToJudge,
+  pictureWithPage,
+  picturesToShow,
+  textToShow,
+  type Database,
+  type PublishedFile,
+  type PublishedItem,
+  type ViewerTransaction,
+} from '@rodnapamet/db';
+import {
+  dayInBulgaria,
+  FILES_OF,
+  MOST_MENTIONS,
+  periodOf,
+  redactMentions,
+  VISITOR,
+  type ItemFacts,
+  type ItemKind,
+  type PictureName,
+  type ShownMention,
+} from '@rodnapamet/domain';
+import type { Clock } from '../clock.ts';
+import type { Links } from '../links.ts';
+import { mentionIn } from './content.ts';
+import { viewFor } from './kept.ts';
+import { linkFor, type FileLink } from './show.ts';
+
+/** A picture of an item, which counts as one page, or a book, whose measures are those of its cover. */
+export type PublicPicture = Pick<PublishedFile, 'first' | 'height' | 'width'> & {
+  readonly pages: number;
+};
+
+/** Recordings have no page yet: they need a consent of their own, see step 5.6. */
+export type PublicKind = Exclude<ItemKind, 'audio'>;
+
+/** All that there is on the page of an item. It is the same for everybody, also for its contributor. */
+export interface PublicItem
+  extends Omit<PublishedItem, 'calendar' | 'edtf' | 'kind'>, Pick<ItemFacts, 'date'> {
+  readonly kind: PublicKind;
+  /** Those of whom everybody may read. Nothing says that there are others. */
+  readonly mentions: readonly ShownMention[];
+  /** One after another, never without any. */
+  readonly pictures: readonly PublicPicture[];
+}
+
+export interface PageOfItem {
+  readonly item: string;
+  /** Counted through all the pictures and books of the item. */
+  readonly number: number;
+}
+
+export interface TextOfPage {
+  readonly text: string | null;
+  /** Whether a program is still going to read it. */
+  readonly isAwaited: boolean;
+}
+
+type Reading = Pick<Database, 'withViewer'>;
+
+const publishedItem = async (tx: ViewerTransaction, id: string) => {
+  const item = await itemToShow(tx, id);
+  if (!item) return undefined;
+  const { kind, ...rest } = item;
+  return kind === 'audio' ? undefined : { ...rest, kind };
+};
+
+/** Whether an item has a page at this moment. */
+export const whetherPublic = (id: string, database: Reading): Promise<boolean> =>
+  database.withViewer(VISITOR, async (tx) => (await publishedItem(tx, id)) !== undefined);
+
+/** What everybody can see of an item, or nothing if it is not published at this moment. */
+export const openPublicItem = (
+  id: string,
+  { database, clock }: { readonly database: Reading; readonly clock: Clock },
+): Promise<PublicItem | undefined> =>
+  database.withViewer(VISITOR, async (tx) => {
+    const found = await publishedItem(tx, id);
+    if (!found) return undefined;
+    const { edtf, calendar, ...item } = found;
+    const date = edtf === null ? null : { edtf, calendar };
+    const mentions = await mentionsToJudge(tx, id, MOST_MENTIONS);
+    const pictures = await picturesToShow(tx, id, FILES_OF[item.kind].most);
+    if (pictures.length === 0) return undefined;
+    return {
+      ...{ ...item, date },
+      mentions: redactMentions(
+        VISITOR,
+        { contributor: null, when: date ? periodOf(date) : {} },
+        mentions.map(mentionIn),
+        dayInBulgaria(clock.now()),
+      ),
+      pictures: pictures.map(({ first, pages, width, height }) => ({
+        first,
+        pages: pages ?? 1,
+        width,
+        height,
+      })),
+    };
+  });
+
+/** The picture with a page. Whoever may not see it hears the same as if there were none. */
+async function pictureOn(tx: ViewerTransaction, { item, number }: PageOfItem) {
+  const isThere = await publishedItem(tx, item);
+  const picture = isThere && (await pictureWithPage(tx, item, number));
+  if (!picture) throw new Refusal('not_found');
+  return { ...picture, page: number - picture.first + 1 };
+}
+
+/**
+ * The way to the picture of a page. If it is so small that there is no copy of this name, the way to the largest one,
+ * so that a page can ask without knowing how large each picture is.
+ */
+export async function wayToPage(
+  { name, ...page }: PageOfItem & { readonly name: PictureName },
+  tools: { readonly database: Reading; readonly links: Links; readonly clock: Clock },
+): Promise<FileLink> {
+  const picture = await tools.database.withViewer(VISITOR, async (tx) => {
+    const { file: id, page: inFile } = await pictureOn(tx, page);
+    const file = await fileToShow(tx, id, inFile);
+    return { id, page: inFile, file };
+  });
+  const { id, file } = picture;
+  return linkFor(file, { id, page: picture.page, name: file ? viewFor(file, name) : name }, tools);
+}
+
+/** What a program has read on a page. */
+export const textOnPage = (asked: PageOfItem, database: Reading): Promise<TextOfPage> =>
+  database.withViewer(VISITOR, async (tx) => {
+    const { file, page, reading } = await pictureOn(tx, asked);
+    const text = await textToShow(tx, file, page);
+    return { text: text ?? null, isAwaited: text === undefined && reading === 'asked' };
+  });

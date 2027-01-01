@@ -89,6 +89,9 @@ describe('the people whom a viewer reads about', () => {
       expect(redactMentions(viewer, item, [GANA, PETAR], TODAY)).toEqual([gana]);
       expect(redactMentions(viewer, item, [PETAR], TODAY)).toEqual([]);
     }
+    const forAll = { contributor: null, when: NEW };
+    for (const viewer of [VISITOR, { kind: 'member', id: 'ana' } as const])
+      expect(redactMentions(viewer, forAll, [GANA, PETAR], TODAY)).toEqual([gana]);
   });
 
   it('are all of them for whoever has written them down, and nobody learns who else has', () => {
