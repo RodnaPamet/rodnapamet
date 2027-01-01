@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { teachDialogs } from '@rodnapamet/ui/testing';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../messages/bg.json' with { type: 'json' };
@@ -155,6 +155,18 @@ describe('the pictures of an item', () => {
       vi.advanceTimersByTime(300);
     });
     expect(location.hash).toBe('#content');
+  });
+
+  it('leave the address of another item alone, once somebody has gone there', async () => {
+    history.replaceState(null, '', '#p1');
+    photos();
+    await opened();
+    vi.useFakeTimers();
+    press('Следваща');
+    cleanup();
+    history.replaceState(null, '', '#p3');
+    vi.advanceTimersByTime(300);
+    expect(location.hash).toBe('#p3');
   });
 });
 
