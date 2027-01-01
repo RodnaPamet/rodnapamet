@@ -121,7 +121,8 @@ function onKeyboard(page: Page): Hand {
     }
   };
   const goTo = async (what: Locator) => {
-    await expect(what).toBeVisible();
+    // Fields wait until the page can send. Nobody steps through it again and again until then.
+    await expect(what).toBeEnabled();
     await reach(() => isAt(what));
   };
   return {
@@ -147,6 +148,30 @@ const onPhone: Hand = {
   press: (what) => what.tap(),
   choose: (radio) => radio.tap(),
 };
+
+test('whoever goes past the menu before the page works still brings things for that village', async ({
+  page,
+}) => {
+  await archive(page);
+  const { promise: isLate, resolve: letGo } = Promise.withResolvers<undefined>();
+  await page.route('**/*.js', async (route) => {
+    await isLate;
+    await route.continue();
+  });
+  await page.goto(`${PAGES.contribute.bg}#${PLACE.id}`, { waitUntil: 'commit' });
+  await page.getByRole('link', { name: 'Към съдържанието' }).press('Enter');
+  await expect(page).toHaveURL(/#content$/u);
+  letGo(undefined);
+  await expect(page).toHaveURL(new RegExp(`#${PLACE.id}$`, 'u'));
+
+  const main = page.getByRole('main');
+  await main.getByRole('link', { name: 'Вход' }).click();
+  const signIn = main.getByRole('form', { name: 'Вход' });
+  await signIn.getByLabel('Имейл').fill('rada@example.com');
+  await signIn.getByLabel('Тайна дума').fill('три жълти дюли на прозореца');
+  await page.keyboard.press('Enter');
+  await expect(main.getByText(`в архива на ${PLACE.name}`)).toBeVisible();
+});
 
 /** Step 5.4 of the roadmap: with a keyboard only, on a phone, and with a broken connection. */
 test('somebody signs in, sends a photograph for a village and tells about it', async ({
