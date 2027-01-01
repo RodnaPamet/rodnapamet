@@ -1,10 +1,13 @@
 import {
   decideCorrection,
+  decideTextCorrection,
   getProfile,
   listCorrections,
+  listTextCorrections,
   listVersions,
   openPlacePage,
   restoreVersion,
+  showPage,
 } from '@rodnapamet/contracts';
 import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
@@ -33,8 +36,8 @@ export default function Page() {
   const t = useTranslations('corrections');
   const profile = useTranslations('profile');
   const language = useLocale();
-  const { corrections, correction, settlement } = MESSAGES[language];
-  const { answers, waiting, versions } = corrections;
+  const { corrections, correction, settlement, text } = MESSAGES[language];
+  const { answers, waiting, versions, texts } = corrections;
   return (
     <MemberShell here={HERE}>
       <Stripe tone="red" level={1}>
@@ -53,6 +56,9 @@ export default function Page() {
             decide: decideCorrection.path,
             versions: listVersions.path,
             restore: restoreVersion.path,
+            listTexts: listTextCorrections.path,
+            decideText: decideTextCorrection.path,
+            picture: showPage.path,
           }}
           pages={{
             home: addressOf('/', language),
@@ -60,6 +66,7 @@ export default function Page() {
             team: addressOf('/ekip', language),
             town: addressOf(allSettled('town'), language),
             village: addressOf(allSettled('village'), language),
+            text: addressOf('/popravka/tekst', language),
           }}
           texts={{
             notYours: corrections.notYours,
@@ -71,6 +78,14 @@ export default function Page() {
               sent: correction.own.sent,
               accept: { ...answers, ...waiting.accept },
               decline: { ...answers, ...waiting.decline },
+            },
+            ofTexts: {
+              ...waiting,
+              ...texts,
+              page: text.page,
+              sent: correction.own.sent,
+              accept: { ...answers, ...waiting.accept, ...texts.accept },
+              decline: { ...answers, ...waiting.decline, ...texts.decline },
             },
             versions: { ...versions, restore: { ...answers, ...versions.restore } },
           }}

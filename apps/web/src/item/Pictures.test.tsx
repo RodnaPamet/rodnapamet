@@ -28,7 +28,7 @@ const photos = (count = 3, Shown = Pictures) => {
   render(
     <Shown
       {...{ item: ITEM, title: 'Сватбата', isBook: false, language: undefined }}
-      {...{ pictures, words, share }}
+      {...{ pictures, toCorrect: '/popravka/tekst', words, share }}
     />,
   );
 };
@@ -38,6 +38,7 @@ const book = () => {
   render(
     <Pictures
       {...{ item: ITEM, title: 'Песни', isBook: true, language: 'bg', words, share }}
+      toCorrect="/popravka/tekst"
       pictures={[
         { first: 1, pages: 30, width: 800, height: 1200 },
         { first: 31, pages: 10, width: 1200, height: 800 },
@@ -246,6 +247,20 @@ describe('a book', () => {
     expect(addresses()).toEqual([`${PAGES}/1/text`]);
   });
 
+  it('says so when somebody has compared it with the page', async () => {
+    answer(200, { text: 'Хубава си, моя горо.', isAwaited: false, isChecked: true });
+    await read();
+    expect(await reader().findByText(words.checkedBy)).toBeTruthy();
+    expect(reader().queryByText(words.readBy)).toBeNull();
+  });
+
+  it.each(['Хубава си', ''])('leads to where the text %j is corrected', async (text) => {
+    answer(200, { text, isAwaited: false });
+    await read();
+    const link = await reader().findByRole('link', { name: 'Поправете текста' });
+    expect(link.getAttribute('href')).toBe(`/popravka/tekst#${ITEM}/1`);
+  });
+
   it.each([
     [{ text: null, isAwaited: true }, words.awaited],
     [{ text: null, isAwaited: false }, words.unread],
@@ -254,6 +269,7 @@ describe('a book', () => {
     answer(200, body);
     await read();
     expect(await reader().findByText(said)).toBeTruthy();
+    expect(reader().queryByText(words.readBy)).toBeNull();
   });
 
   it('asks again when the text did not come', async () => {

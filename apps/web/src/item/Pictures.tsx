@@ -26,6 +26,7 @@ export function Pictures({
   isBook,
   language,
   pictures,
+  toCorrect,
   words,
   share: shareWords,
 }: {
@@ -36,6 +37,8 @@ export function Pictures({
   readonly language: string | undefined;
   /** In their order, and at least one. */
   readonly pictures: readonly Pages[];
+  /** The page on which a text is corrected. Behind its "#" it takes the item and the number of the page. */
+  readonly toCorrect: string;
   readonly words: ReaderTexts;
   readonly share: ShareTexts;
 }) {
@@ -93,6 +96,7 @@ export function Pictures({
         <Reader
           {...{ title, count, at, isBook, language, words, nameOf, sizeOf, picture }}
           {...{ under, share: shareWords, onTurn: turnTo }}
+          toCorrect={`${toCorrect}#${item}`}
         />
       )}
       <Notice>{news && words[news]}</Notice>

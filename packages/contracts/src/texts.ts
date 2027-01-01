@@ -34,8 +34,15 @@ export const openText = defineContract({
   summary: 'What is written on a page of a published item, for a member who wants to correct it',
   params,
   response: z.object({
-    item,
+    item: item.extend({
+      /** In which language it is written, as far as somebody has said. */
+      language: z.string().nullable(),
+      /** How many pages it has: all its pictures and books together. */
+      pages: number,
+    }),
     number,
+    /** Of the picture of the page. Of a book it is that of its first page. */
+    size: z.object({ width: z.number().int().min(1), height: z.number().int().min(1) }),
     /** Grows with every change. */
     version: version(),
     text: text(),

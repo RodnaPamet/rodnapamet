@@ -36,6 +36,9 @@ may be lost by it.
 - **The number of a person is refused in every text** (rule G10), also when it stands in the book.
 - **When the text goes, all of it goes.** The versions and corrections hang on the text of the page. If something in a
   picture is hidden later, the text is removed and read again, and no older version keeps what has been hidden.
+- **Correcting has a page of its own**, `/popravka/tekst#<item>/<page>`, to which the reader leads. The public page of an item
+  is the same for everybody and comes from the cache; whether somebody may correct it depends on who asks. Picture and text
+  stand side by side, on a telephone one below the other and both in sight, because correcting is comparing.
 - **Decisions stand in the record of our team**, with the item and without the text.
 
 ## Rejected

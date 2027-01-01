@@ -70,6 +70,7 @@ export function ItemPage({ id, item, places }: ItemShown) {
         <Pictures
           item={id}
           {...{ title, isBook, language, pictures }}
+          toCorrect={addressOf('/popravka/tekst', locale)}
           words={words.reader}
           share={words.share}
         />

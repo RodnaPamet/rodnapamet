@@ -9,16 +9,18 @@ import { Done } from '../forms/Done.tsx';
 import { filled } from '../forms/filled.ts';
 import { useBehindHash, useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
+import { WaitingTexts, type WaitingTextsTexts } from '../texts/WaitingTexts.tsx';
 import type { ChangesTexts } from './Changes.tsx';
 import { Versions, type VersionsTexts } from './Versions.tsx';
-import { Waiting, type WaitingTexts } from './Waiting.tsx';
+import { Waiting, type WaitingTexts as Texts } from './Waiting.tsx';
 import { isPlaceNumber, type NameWords } from './words.ts';
 
 export interface DeskTexts {
   readonly notYours: string;
   readonly place: string;
   readonly all: string;
-  readonly waiting: WaitingTexts;
+  readonly waiting: Texts & { readonly ofPlaces: string };
+  readonly ofTexts: WaitingTextsTexts;
   readonly versions: VersionsTexts;
   readonly changes: ChangesTexts;
 }
@@ -26,10 +28,21 @@ export interface DeskTexts {
 interface About {
   /** Of the API. Those about one place name it, and "decide" names the correction. */
   readonly paths: Readonly<
-    Record<'profile' | 'open' | 'list' | 'decide' | 'versions' | 'restore', string>
+    Record<
+      | 'profile'
+      | 'open'
+      | 'list'
+      | 'decide'
+      | 'versions'
+      | 'restore'
+      | 'listTexts'
+      | 'decideText'
+      | 'picture',
+      string
+    >
   >;
   /** Other pages, and this one without a place. */
-  readonly pages: Readonly<Record<'home' | 'here' | 'team' | 'town' | 'village', string>>;
+  readonly pages: Readonly<Record<'home' | 'here' | 'team' | 'town' | 'village' | 'text', string>>;
   readonly texts: DeskTexts;
   readonly words: NameWords;
   readonly missing: Readonly<Record<MissingText, string>>;
@@ -37,7 +50,7 @@ interface About {
 }
 
 /**
- * Where stewards and our team decide what goes on the pages of places. Behind its "#" the address can
+ * Where stewards and our team decide what goes on the pages of places and into the texts of books. Behind its "#" the address can
  * say of which place. The server asks for the right again with every request.
  */
 export function Desk(about: About) {
@@ -59,21 +72,30 @@ function OfAll({ paths, pages, texts, words, missing, language }: About) {
   if (!own.roles.some((role) => role === 'steward' || STAFF.includes(role))) {
     return <Alert>{texts.notYours}</Alert>;
   }
+  const onStale = () => {
+    setOwn('notYou');
+  };
+  const about = { language, again: missing.again, onStale };
   return (
-    <Waiting
-      path={`${paths.list}?`}
-      ofOnePlace={false}
-      decide={paths.decide}
-      team={pages.team}
-      texts={texts.waiting}
-      changes={texts.changes}
-      words={words}
-      again={missing.again}
-      language={language}
-      onStale={() => {
-        setOwn('notYou');
-      }}
-    />
+    <>
+      <Waiting
+        path={`${paths.list}?`}
+        ofOnePlace={false}
+        decide={paths.decide}
+        team={pages.team}
+        texts={{ ...texts.waiting, title: texts.waiting.ofPlaces }}
+        changes={texts.changes}
+        words={words}
+        {...about}
+      />
+      <WaitingTexts
+        path={paths.listTexts}
+        paths={{ decide: paths.decideText, picture: paths.picture }}
+        pages={pages}
+        texts={texts.ofTexts}
+        {...about}
+      />
+    </>
   );
 }
 

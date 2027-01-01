@@ -29,6 +29,7 @@ export {
   type SignedIn,
 } from './sessions.ts';
 export {
+  countPages,
   itemToShow,
   mentionsToJudge,
   picturesToShow,

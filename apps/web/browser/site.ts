@@ -2,6 +2,7 @@ import { expect, test as plain, type Page } from '@playwright/test';
 import type {
   MissingPlaces,
   OpenedPlacePage,
+  OpenedText,
   OwnCorrections,
   OwnItemPage,
   OwnItemsPage,
@@ -9,7 +10,9 @@ import type {
   OwnStewardships,
   PlaceVersions,
   StewardApplications,
+  TextVersions,
   WaitingCorrections,
+  WaitingTextCorrections,
 } from '@rodnapamet/contracts';
 import { EXAMPLES } from '@rodnapamet/db/testing/examples';
 import { MEDIA } from '../src/media.ts';
@@ -34,6 +37,10 @@ export const PAGES = {
   'contribution-data': { bg: '/lichni-danni/prinos', en: '/en/privacy/contributions' },
   correction: { bg: '/popravka#1847', en: '/en/correction#1847' },
   corrections: { bg: '/popravki#1847', en: '/en/corrections#1847' },
+  text: {
+    bg: `/popravka/tekst#${EXAMPLES.book}/1`,
+    en: `/en/correction/text#${EXAMPLES.book}/1`,
+  },
   stewardship: { bg: '/pazitel#1847', en: '/en/steward#1847' },
   contribute: { bg: '/prinos', en: '/en/contribute' },
   tell: {
@@ -329,6 +336,43 @@ const ITEMS: OwnItemsPage['items'] = [
   },
 ];
 
+/** A page of a book as a program has read it, and as somebody has corrected it since. */
+const TEXT_PAGE: OpenedText = {
+  item: { id: EXAMPLES.book, title: 'Песни от нашия край', language: 'bg', pages: 120 },
+  number: 1,
+  size: { width: 1700, height: 2400 },
+  version: 2,
+  text: 'ПѢСНИ\nотъ нашия край\n\nСъбрани отъ единъ учитель',
+  isChecked: false,
+  takesEffect: true,
+  canDecide: true,
+  own: {
+    ...{ state: 'accepted', sentAt: '2026-12-20T10:00:00.000Z' },
+    ...{ reason: null, text: null },
+  },
+};
+const TEXT_VERSIONS: TextVersions['versions'] = [
+  {
+    ...{ number: 2, madeAt: '2026-12-20T10:00:00.000Z', isChecked: false, restored: null },
+    changes: [{ at: 1, before: ['огъ нашия край'], after: ['отъ нашия край'] }],
+    member: null,
+  },
+  {
+    ...{ number: 1, madeAt: null, isChecked: false, restored: null },
+    ...{ changes: [], member: null },
+  },
+];
+/** What others have found in the same book, for whoever decides. */
+const WAITING_TEXTS: WaitingTextCorrections['corrections'] = [
+  {
+    id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a90',
+    item: { id: EXAMPLES.book, title: 'Песни от нашия край' },
+    ...{ number: 12, sentAt: '2026-12-21T10:00:00.000Z' },
+    changes: [{ at: 3, before: ['Хубава си, моя торо,'], after: ['Хубава си, моя горо,'] }],
+    ...{ isWhole: true, fits: true, isYours: false, member: null },
+  },
+];
+
 const CORRECTIONS: OwnCorrections['corrections'] = [
   {
     id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5c02',
@@ -541,6 +585,15 @@ export const test = plain.extend({
     );
     await page.route('/api/v1/settlements/1847/versions?*', (route) =>
       route.fulfill({ json: { versions: VERSIONS, next: null } }),
+    );
+    await page.route('/api/v1/archive/items/*/pages/*/correction', (route) =>
+      route.fulfill({ json: TEXT_PAGE }),
+    );
+    await page.route('/api/v1/archive/items/*/pages/*/versions?*', (route) =>
+      route.fulfill({ json: { versions: TEXT_VERSIONS, next: null } }),
+    );
+    await page.route('/api/v1/archive/text-corrections?*', (route) =>
+      route.fulfill({ json: { corrections: WAITING_TEXTS, next: null } }),
     );
     await page.route('/api/v1/account/corrections?*', (route) =>
       route.fulfill({ json: { corrections: CORRECTIONS, next: null } }),

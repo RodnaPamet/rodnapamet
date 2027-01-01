@@ -83,7 +83,8 @@ describe('the text of a page', () => {
   it('opens for a member who wants to correct it', async () => {
     const { open, daria, mira, boyan, iva } = await library();
     expect(await open(daria)).toEqual({
-      item: { id: EXAMPLES.book, title: 'Песни от нашия край' },
+      item: { id: EXAMPLES.book, title: 'Песни от нашия край', language: 'bg', pages: 120 },
+      size: { width: 1700, height: 2400 },
       ...{ number: 1, version: 1, text: AS_READ, isChecked: false },
       ...{ takesEffect: false, canDecide: false, own: null },
     });

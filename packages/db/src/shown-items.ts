@@ -95,6 +95,17 @@ export async function pictureWithPage(
   return row;
 }
 
+/** How many pages a published item has: all its pictures and books together. */
+export async function countPages(
+  tx: ViewerTransaction | SystemTransaction,
+  item: string,
+): Promise<number> {
+  const [row] = await (tx as unknown as RawSql).$queryRaw<{ pages: number }[]>`
+    SELECT coalesce(sum(coalesce(pages, 1)), 0)::integer AS pages
+    FROM pictures_to_show(${item}::uuid) LIMIT 1`;
+  return row?.pages ?? 0;
+}
+
 /** The text of a page as it is now. */
 export interface PublishedText {
   readonly body: string;

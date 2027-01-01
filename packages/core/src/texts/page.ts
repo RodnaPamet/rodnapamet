@@ -6,6 +6,7 @@ import {
   may,
   MOST_READ,
   textWith,
+  type Extent,
   type Standing,
   type TextChange,
 } from '@rodnapamet/domain';
@@ -23,8 +24,11 @@ export interface PageOfFile {
 /** A page of an item that everybody can see. */
 export interface FoundPage extends PageOfFile {
   readonly item: { readonly id: string; readonly title: string };
+  readonly language: string | null;
   /** The places that the item is about. */
   readonly settlements: readonly string[];
+  /** Of the picture, or of the first page of a book. */
+  readonly size: Extent;
 }
 
 /** A text as it was at some time. */
@@ -48,11 +52,13 @@ export async function mustFindPage(
   { item: id, number }: PageOfItem,
 ): Promise<FoundPage> {
   const picture = await pictureWithPage(tx, id, number);
-  const item = picture && (await tx.archiveItem.findUnique({ where: { id }, select: ITEM }));
+  const select = { ...ITEM, language: true };
+  const item = picture && (await tx.archiveItem.findUnique({ where: { id }, select }));
   if (!picture || !item) throw new Refusal('not_found');
+  const { file, first, width, height } = picture;
   return {
-    ...{ file: picture.file, page: number - picture.first + 1 },
-    item: { id, title: item.title ?? '' },
+    ...{ file, page: number - first + 1, size: { width, height } },
+    ...{ item: { id, title: item.title ?? '' }, language: item.language },
     settlements: item.settlements.map(({ settlement }) => settlement),
   };
 }

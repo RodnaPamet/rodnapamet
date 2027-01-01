@@ -134,6 +134,7 @@ export const OWN_PLACES = [
   '/prinos',
   '/prinos/zapis',
   '/popravka',
+  '/popravka/tekst',
   '/popravki',
   '/pazitel',
   '/lipsva-myasto',

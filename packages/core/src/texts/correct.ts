@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Refusal, type OpenedText, type TextAnswer, type TextWish } from '@rodnapamet/contracts';
-import { standingNow, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
+import { countPages, standingNow, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
 import { MOST_WAITING_CORRECTIONS, textChanges } from '@rodnapamet/domain';
 import type { PageOfItem } from '../archive/published.ts';
 import type { StaffTools } from '../staff.ts';
@@ -33,8 +33,10 @@ export const openText = (
     const page = await mustFindPage(tx, asked);
     const text = await mustHaveText(tx, page);
     const standing = await standingNow(tx, who, now);
+    const { language, size } = page;
     return {
-      ...{ item: page.item, number: asked.number },
+      item: { ...page.item, language, pages: await countPages(tx, asked.item) },
+      ...{ number: asked.number, size },
       ...{ version: text.number, text: text.body, isChecked: text.isChecked },
       takesEffect: await takesEffect(tx, standing, page, now),
       canDecide: mayDecideOn(standing, page.settlements),

@@ -88,6 +88,14 @@
     "image": 255,
     "fetch": 3
   },
+  "text": {
+    "document": 7,
+    "stylesheet": 7,
+    "script": 170,
+    "font": 210,
+    "image": 255,
+    "fetch": 3
+  },
   "stewardship": {
     "document": 7,
     "stylesheet": 7,

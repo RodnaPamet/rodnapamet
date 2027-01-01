@@ -15,6 +15,7 @@ export const routing = defineRouting({
     '/saratnitsi': { bg: '/saratnitsi', en: '/companions' },
     '/mesta': { bg: '/mesta', en: '/places' },
     '/popravka': { bg: '/popravka', en: '/correction' },
+    '/popravka/tekst': { bg: '/popravka/tekst', en: '/correction/text' },
     '/popravki': { bg: '/popravki', en: '/corrections' },
     '/pazitel': { bg: '/pazitel', en: '/steward' },
     '/prinos/zapis': { bg: '/prinos/zapis', en: '/contribute/item' },
