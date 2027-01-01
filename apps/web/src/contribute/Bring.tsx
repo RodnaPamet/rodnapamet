@@ -1,7 +1,7 @@
 'use client';
 
 import type { OpenedPlacePage, OwnProfile, PlaceOfPage } from '@rodnapamet/contracts';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NotThere, useOwn, type MissingText } from '../accounts/own.tsx';
 import { isPlaceNumber } from '../corrections/words.ts';
 import { ask } from '../forms/ask.ts';
@@ -13,24 +13,27 @@ import { Choose, type ChooseTexts } from './Choose.tsx';
 import { Items, type ItemsTexts } from './Items.tsx';
 
 /**
- * All of the page that belongs to one member: the form for new photographs, and what they have brought so far. The
+ * All of the page that belongs to one member: the form for something new, and what they have brought so far. The
  * address may say behind its "#" for which place the new ones are.
  */
 export function Bring({
   paths,
   pages,
   texts,
+  guide,
   missing,
   language,
 }: {
   /** Of the API. "place" names the settlement. */
   readonly paths: Paths & Readonly<Record<'profile' | 'list' | 'place', string>>;
-  readonly pages: Readonly<Record<'home' | 'tell' | 'shown', string>>;
+  readonly pages: Readonly<Record<'home' | 'tell' | 'interview' | 'shown', string>>;
   readonly texts: {
     readonly choose: ChooseTexts;
     readonly items: ItemsTexts;
     readonly toPlace: string;
   };
+  /** Leads whoever has not recorded anybody yet to how one does it. */
+  readonly guide: ReactNode;
   readonly missing: Readonly<Record<MissingText, string>>;
   readonly language: Locale;
 }) {
@@ -52,6 +55,7 @@ export function Bring({
         paths={paths}
         settlement={place?.id}
         texts={texts.choose}
+        guide={guide}
         onBrought={() => {
           setVisit((last) => last + 1);
         }}
@@ -59,8 +63,7 @@ export function Bring({
       <Items
         key={visit}
         path={paths.list}
-        page={pages.tell}
-        shown={pages.shown}
+        pages={pages}
         texts={texts.items}
         again={missing.again}
         language={language}

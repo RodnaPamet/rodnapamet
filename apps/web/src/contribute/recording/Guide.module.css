@@ -1,0 +1,12 @@
+/* What is read aloud. It stands apart from our own words, so that nobody reads too much or too little. */
+.aloud {
+  margin: 1.33em 0;
+  padding: 10px 20px;
+  border-block: 1px solid var(--rp-colour-ink-soft);
+}
+
+.prompts {
+  width: fit-content;
+  margin-inline: auto;
+  text-align: left;
+}

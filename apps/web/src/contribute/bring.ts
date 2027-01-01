@@ -3,13 +3,13 @@ import { ask } from '../forms/ask.ts';
 import { sendFile, type Course, type Sending, type Sent } from '../uploads/send.ts';
 
 /** What somebody gives. */
-export type What = Extract<ItemKind, 'photo' | 'document' | 'book'>;
+export type What = Extract<ItemKind, 'photo' | 'document' | 'book' | 'audio'>;
 
 /**
- * How the chosen files belong together: each by itself, photographs in one album, the two sides of one, or the pages
- * of one document or book.
+ * How the chosen files belong together: each by itself, photographs in one album, the two sides of one, the pages of
+ * one document or book, or the parts of one recording.
  */
-export type Together = 'separate' | 'album' | 'sides' | 'pages';
+export type Together = 'separate' | 'album' | 'sides' | 'pages' | 'parts';
 
 export interface Paths extends Pick<Sending, 'paths'> {
   readonly begin: string;
@@ -31,7 +31,7 @@ export function groupsOf(files: readonly File[], together: Together): readonly (
 /** Page 2 comes before page 10. */
 const BY_NAME = new Intl.Collator(undefined, { numeric: true });
 
-/** The pages of a document or a book go by the names of their files, as a scanner or a telephone has counted them. */
+/** Pages and parts go by the names of their files, as a scanner or a telephone has counted them. */
 export const inOrder = (files: readonly File[], what: What): readonly File[] =>
   what === 'photo' ? files : files.toSorted((one, other) => BY_NAME.compare(one.name, other.name));
 

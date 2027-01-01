@@ -47,6 +47,10 @@ export const PAGES = {
     bg: '/prinos/zapis#018f0000-0000-7000-8000-000000000402',
     en: '/en/contribute/item#018f0000-0000-7000-8000-000000000402',
   },
+  interview: {
+    bg: '/prinos/interviu#018f0000-0000-7000-8000-000000000403',
+    en: '/en/contribute/interview#018f0000-0000-7000-8000-000000000403',
+  },
   'missing-place': { bg: '/lipsva-myasto', en: '/en/missing-place' },
   'data-request': { bg: '/lichni-danni/iskane', en: '/en/privacy/request' },
   phone: { bg: '/vhod-s-telefon', en: '/en/sign-in-by-phone' },
@@ -325,6 +329,18 @@ const ITEM: OwnItemPage = {
   },
 };
 
+/** A recording in two parts of which its contributor has told nothing yet. */
+const RECORDING: OwnItemPage = {
+  ...ITEM,
+  facts: { ...ITEM.facts, kind: 'audio' },
+  interview: { form: null, story: null, chapters: [], speakers: [], homes: [] },
+  files: [1840, 655].map((seconds, part) => ({
+    ...{ id: `018f0000-0000-7000-8000-00000000050${part}`, type: 'audio/mpeg', size: 9_000_000 },
+    ...{ state: 'ready', views: ['original', 'sound'], hidden: [], seconds },
+    wave: Array.from({ length: 400 }, (_, at) => 90 + Math.round(80 * Math.sin(at * at))),
+  })),
+};
+
 const ITEMS: OwnItemsPage['items'] = [
   {
     ...{ id: '018f0000-0000-7000-8000-000000000401', kind: 'photo', title: 'Жътва край реката' },
@@ -601,7 +617,9 @@ export const test = plain.extend({
     await page.route('/api/v1/account/stewardships', (route) =>
       route.fulfill({ json: STEWARDSHIPS }),
     );
-    await page.route('/api/v1/account/items/*', (route) => route.fulfill({ json: ITEM }));
+    await page.route('/api/v1/account/items/*', (route, request) =>
+      route.fulfill({ json: request.url().endsWith('403') ? RECORDING : ITEM }),
+    );
     await page.route('/api/v1/account/items?*', (route) =>
       route.fulfill({ json: { items: ITEMS, next: null } }),
     );

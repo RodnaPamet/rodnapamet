@@ -95,6 +95,7 @@ test.describe('without JavaScript', () => {
     'missing-place',
     'contribute',
     'tell',
+    'interview',
     'requests',
     'recoveries',
     'callers',

@@ -736,8 +736,9 @@
   },
   "contribute": {
     "title": "Give to the archive",
-    "about": "Choose old photographs, documents or a book. Then we ask a little about each: what it is, when it is from, and whom it is about.",
+    "about": "Choose old photographs, documents, a book or the recording of a talk. Then we ask a little about each: what it is, when it is from, and whom it is about.",
     "rules": "Until you send us something, only you can see it. We never show where or with which telephone it was photographed. <privacy>What we keep about what you give</privacy>",
+    "guide": "If the talk is still to come, see <way>how to record it</way>.",
     "toPlace": "Everything goes to the archive of {name}. If something is from somewhere else, you can change that later.",
     "yours": "Your photographs for the archive",
     "loading": "Loading the page…",
@@ -750,7 +751,9 @@
         "photo": "Photographs",
         "document": "A document",
         "documentHint": "A letter, a certificate, minutes or a notebook.",
-        "book": "A book, a newspaper or a magazine"
+        "book": "A book, a newspaper or a magazine",
+        "audio": "A recorded talk",
+        "audioHint": "A sound recording in which someone dear to you tells a story."
       },
       "photos": {
         "label": "Photographs from your telephone or computer",
@@ -764,17 +767,22 @@
         "label": "Photographs of the pages or a PDF",
         "hint": "A photograph up to 50 MB, a PDF up to 500 MB. The pages go by the names of their files.",
         "chosen": "Files chosen: {count}",
-        "order": "The first is {first}, the last is {last}.",
         "send": "Send the files",
         "done": "The files are with us. Choose the item below and tell about it.",
         "nothing": "None of them arrived. Beside each one it says why."
       },
+      "recordings": {
+        "label": "A sound recording from your phone or computer",
+        "hint": "Up to 500 MB a file. If the talk is in several files, choose them all at once. They follow the order of their names."
+      },
+      "order": "The first is {first}, the last is {last}.",
       "together": {
         "question": "How do they belong together?",
         "separate": "Each one is by itself",
         "album": "All are from one album",
         "sides": "They are the front and the back of one photograph",
         "pages": "They are the pages of one and the same",
+        "parts": "They are parts of one talk",
         "each": "Each file is something by itself"
       },
       "stop": "Stop",
@@ -787,8 +795,8 @@
       },
       "failed": {
         "film": "This is a film. For now we take only photographs and sound.",
-        "type": "We do not know this kind of file. We take JPEG, PNG, HEIC, WebP and TIFF, and for a document or a book also PDF.",
-        "size": "It is too large. A photograph can have up to 50 MB, a PDF up to 500 MB.",
+        "type": "We do not take such a file here. Photographs are JPEG, PNG, HEIC, WebP or TIFF, documents and books can be PDF too, and recordings are MP3, M4A, AAC, WAV, OGG, FLAC or AMR.",
+        "size": "It is too large. A photograph can have up to 50 MB, a PDF or a recording up to 500 MB.",
         "files": "There is no room for more files here.",
         "allowance": "The room for your files is used up. Write to us if you have more.",
         "unreadable": "The browser cannot read it. Please choose it again.",
@@ -1067,6 +1075,289 @@
       "which": "Photograph {number} of {count}",
       "previous": "Previous photograph",
       "next": "Next photograph"
+    }
+  },
+  "interview": {
+    "title": "A talk with someone dear",
+    "about": "Stories, songs and memories, recorded from the people who remember them.",
+    "choose": "Choose your recording from <list>the list</list>.",
+    "guide": {
+      "before": {
+        "title": "Before you talk",
+        "first": "Ask the person whether they agree that the talk is kept and later published. They must be 18 or older.",
+        "second": "Find a quiet place, away from television and radio, and put the phone on the table between you.",
+        "third": "Record only sound, with the sound recorder of your phone. We do not take films for now."
+      },
+      "consent": {
+        "title": "Begin with their consent",
+        "read": "Start the recording and read this text aloud, word for word. Then ask: “Do you agree?” and wait for a clear answer.",
+        "named": "If the person wants their name beside the recording, read this too:"
+      },
+      "questions": {
+        "title": "If you do not know what to ask",
+        "about": "Ask the person to finish some of these sentences.",
+        "or": "Or to tell a tale, a legend or a memory of the village, or to sing a song."
+      },
+      "after": {
+        "title": "After the talk",
+        "send": "Send the recording from <list>the page with your items</list>. There you open it again and say who speaks and about what.",
+        "wait": "We publish it 14 days after the consent at the earliest, so that the person has time to think it over."
+      }
+    },
+    "recording": "Recording of a talk",
+    "part": "Part {number}",
+    "waiting": "We are still checking the recording. As soon as it is ready you can listen to it here. Until then, answer the questions.",
+    "player": {
+      "play": "Play",
+      "pause": "Pause",
+      "back": "15 seconds back",
+      "on": "15 seconds on",
+      "place": "Place in the recording",
+      "of": "of",
+      "failed": "We could not play the recording. Please try again."
+    },
+    "questions": {
+      "1": "The secret of a healthy family is…",
+      "2": "The secret of true love is…",
+      "3": "The secret of a strong friendship is…",
+      "4": "The secret of personal happiness is…",
+      "5": "The secret of a united people is…",
+      "6": "The secret of success at work is…",
+      "7": "The secret of a long life is…",
+      "8": "My favourite herb is…",
+      "9": "My favourite thought or saying is…",
+      "10": "My favourite Bulgarian poem is…",
+      "11": "My favourite Bulgarian song is…",
+      "12": "My advice to the young is…",
+      "13": "I want to be remembered for…"
+    },
+    "form": {
+      "title": "What kind of talk is it?",
+      "question": "Choose the nearest",
+      "forms": {
+        "values": "Answers to the questions of RodnaPamet",
+        "story": "A tale, a song or a story",
+        "talk": "Another talk"
+      },
+      "hints": {
+        "values": "The thirteen sentences that the person finishes.",
+        "story": "One story from beginning to end.",
+        "talk": "About life, the village, or whatever came up."
+      },
+      "story": "What do we hear?",
+      "stories": {
+        "tale": "A tale",
+        "legend": "A legend",
+        "village": "A story about the village",
+        "custom": "A custom or a feast",
+        "song": "A song",
+        "craft": "A craft or a recipe",
+        "life": "A memory from their life",
+        "other": "Something else"
+      },
+      "wrong": {
+        "form": "Choose what kind of talk it is.",
+        "story": "Choose what we hear."
+      }
+    },
+    "chapters": {
+      "title": "What is it about?",
+      "about": "Play the recording and mark where each subject begins, so that others find at once what interests them. You may also skip this.",
+      "list": "Marked subjects",
+      "none": "No subject is marked yet.",
+      "waiting": "You can mark subjects as soon as we have checked the recording.",
+      "full": "There is no room for more subjects.",
+      "question": "Which question begins here?",
+      "other": "Another subject",
+      "name": "What is the subject called?",
+      "nameHint": "For example: How Grandma and Grandpa met.",
+      "add": "Mark a subject at {place}",
+      "listen": "Listen to “{name}”",
+      "remove": "Remove “{name}”",
+      "count": "Marked subjects: {count}",
+      "wrong": {
+        "title": "Write the name of the subject, without a personal number (ЕГН).",
+        "second": "Another subject begins here already. Move the recording a little forward or back."
+      }
+    },
+    "speakers": {
+      "title": "Who speaks?",
+      "about": "Add everybody whose voice can be heard. If yours can be heard too, add yourself.",
+      "list": "People who speak",
+      "none": "Nobody is added yet.",
+      "full": "There is no room for more people in one recording.",
+      "change": "Change {name}",
+      "changing": "Change {name}",
+      "remove": "Remove {name}",
+      "removes": "If you remove a person, we delete their consent too.",
+      "fresh": "Add a person",
+      "relation": "How are you related?",
+      "choose": "Choose",
+      "relations": {
+        "self": "This is me",
+        "parent": "Mother or father",
+        "grandparent": "Grandmother or grandfather",
+        "great_grandparent": "Great-grandmother or great-grandfather",
+        "spouse": "Wife or husband",
+        "sibling": "Sister or brother",
+        "kin": "Another relative",
+        "neighbour": "Neighbour or from the same village",
+        "friend": "Friend",
+        "other": "Somebody else"
+      },
+      "name": "What is their name?",
+      "nameHint": "Only the team sees the name of a living person, until they agree that it stands beside the recording.",
+      "declared": "Is this person alive?",
+      "lives": {
+        "living": "Yes",
+        "deceased": "No",
+        "unknown": "I do not know"
+      },
+      "age": "How old are they in the recording?",
+      "ageHint": "If you do not know exactly, write about how old. They must be 18 or older.",
+      "bornIn": "Born in (year)",
+      "diedIn": "Died in (year)",
+      "yearHint": "You may also skip this.",
+      "home": "Which village or town are they from?",
+      "homeHint": "Begin to type the name and choose the place from the list. You may also skip this.",
+      "homeRemove": "Remove the place",
+      "shownAs": "How should they appear on the site if they do not want their name shown?",
+      "shown": {
+        "initials": "With initials, for example D. P.",
+        "age": "With age and region, for example aged 84 from the region of Gabrovo"
+      },
+      "add": "Add the person",
+      "save": "Keep the change",
+      "wrong": {
+        "relation": "Choose how you are related.",
+        "name": "Write the name, without a personal number (ЕГН).",
+        "age": "Write the age in digits. The person must be 18 or older.",
+        "bornIn": "Write a year such as 1903.",
+        "diedIn": "Write a year after the birth, for example 1978.",
+        "home": "This place is not in the list any more. Choose another one."
+      }
+    },
+    "consent": {
+      "title": "Who agrees?",
+      "about": "We publish the recording only if everybody who speaks in it agrees. People may recognise them by their voice.",
+      "none": "First add the people who speak.",
+      "list": "Consents",
+      "missing": "No consent yet",
+      "ask": "Write down the consent of {name}",
+      "again": "Write down a new consent of {name}",
+      "asking": "Consent: {name}",
+      "own": "Read the text and agree only if you really want to.",
+      "read": "This is the text that the person must agree to. They must have heard or read all of it.",
+      "withName": "Their name may be shown",
+      "listen": "Listen to the consent of {name}",
+      "given": {
+        "tap": "Your consent, {day}",
+        "spoken": "Consent said aloud, {day}",
+        "signed": "Consent with a signature, {day}"
+      },
+      "worth": {
+        "overtaken": "It does not count any more, because the recording or the answers have changed. Please ask again.",
+        "ended": "It was taken back."
+      },
+      "count": "Consents given: {count} of {all}",
+      "agree": {
+        "how": "How did they agree?",
+        "spoken": "They said “yes” in front of me",
+        "heard": "It can be heard in the recording",
+        "heardHint": "Find the place in the recording where the text is read and the person agrees.",
+        "signed": "They signed the text on paper",
+        "signedHint": "Keep the sheet. We may ask you for it.",
+        "nameQuestion": "And the name?",
+        "nameYes": "Yes, the name may be shown",
+        "begins": "The consent begins at {place}",
+        "from": "Beginning: {place}",
+        "ends": "The consent ends at {place}",
+        "to": "End: {place}",
+        "agree": "I agree",
+        "write": "Write the consent down",
+        "sending": "Writing it down…",
+        "cancel": "Cancel",
+        "failed": "We could not write the consent down. Please try again.",
+        "tooMany": "Too many consents at once. Please try again later.",
+        "moved": "Something has changed in the meantime. Please load the page again.",
+        "wrong": {
+          "way": "Choose how they agreed.",
+          "heard": "Mark where in the recording the consent begins and where it ends.",
+          "open": "Write the consent down or cancel it."
+        }
+      }
+    },
+    "what": {
+      "title": "What should the recording be called?",
+      "nameHint": "For example: Grandma Donka tells about the evening gatherings.",
+      "story": "What else do you know about it?"
+    },
+    "when": {
+      "title": "When was it recorded?"
+    },
+    "where": {
+      "title": "Which place is it about?"
+    },
+    "who": {
+      "title": "Who is talked about?",
+      "list": "People who are talked about",
+      "roles": {
+        "question": "Who is this?",
+        "named": "Somebody who is talked about",
+        "made": "The person who made the recording"
+      }
+    },
+    "rights": {
+      "title": "Whose recording is it?",
+      "holder": "Who has the original?",
+      "source": "Where do you have it from?",
+      "sourceHint": "You may also skip this. It is shown on the site too. For example: from a cassette of my grandfather.",
+      "rights": "Who made it?",
+      "choices": {
+        "own_work": "I or somebody of my family. We agree that others share it, but not that they sell it.",
+        "expired": "Somebody who died more than 70 years ago",
+        "author_unknown": "I do not know",
+        "permission": "Somebody else, who has allowed us to show it"
+      },
+      "wrong": {
+        "rights": "Choose who made the recording."
+      }
+    },
+    "whom": {
+      "title": "For whom do you send the recording?",
+      "about": "You can also send a recording for somebody without an account, for example a neighbour, if they agree.",
+      "thanks": "The consent is written down. You can now send other things of this person too.",
+      "ended": "The person who gave it to you has taken their consent back. Ask them again or choose another answer.",
+      "wrong": "Choose for whom you send the recording."
+    },
+    "living": {
+      "title": "Is another living person talked about?",
+      "about": "If the recording is about somebody who may be alive and has not agreed, one of us first listens to all of it and decides whether it can appear on the site.",
+      "question": "Is there such a person?"
+    },
+    "send": {
+      "about": "Look at your answers once more. After you send the recording we listen to it, and it appears in the archive 14 days after the last consent at the earliest.",
+      "files": "Files",
+      "file": {
+        "awaited": "It has not arrived yet. Choose it again from the list of your items.",
+        "arrived": "It has arrived, we are checking it",
+        "ready": "Checked",
+        "refused": "We cannot take it"
+      },
+      "faults": {
+        "incomplete": "it did not arrive whole",
+        "wrong_type": "it is not a sound recording",
+        "film": "this is a film",
+        "harmful": "there is a virus in it",
+        "broken": "it is damaged",
+        "locked": "it is locked with a password",
+        "too_large": "it is too large"
+      },
+      "removeFile": "Remove it"
+    },
+    "sent": {
+      "about": "We are checking the files and listening to the talk. How far it has come is written in <list>the list of your items</list>.",
+      "removeSure": "The recording and your answers disappear for good. Are you sure?"
     }
   },
   "regions": {
