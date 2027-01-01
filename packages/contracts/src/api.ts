@@ -19,6 +19,7 @@ import * as requestDesk from './request-desk.ts';
 import * as secondStep from './second-step.ts';
 import * as staff from './staff.ts';
 import * as stewards from './stewards.ts';
+import * as reviews from './reviews.ts';
 import * as texts from './texts.ts';
 
 /** Every address of the API. One that is missing here has no documentation and fails the tests. */
@@ -41,6 +42,7 @@ export const API: readonly Contract[] = [
   ...Object.values(corrections),
   ...Object.values(missingPlaces),
   ...Object.values(recoveries),
+  ...Object.values(reviews),
   ...Object.values(requestDesk),
   ...Object.values(secondStep),
   ...Object.values(staff),

@@ -275,11 +275,15 @@ describe('the speakers of a published recording', () => {
     expect(see({ ...died, confirmedBy: 'boyan', isNamed: true })).toEqual({ ...ALL, diedIn: 2026 });
   });
 
-  it('are all there for the contributor', () => {
+  it('are all there for the contributor, and for the one of us who looks at the recording', () => {
     expect(see({}, { kind: 'member', id: 'ana' })).toEqual({
       ...ALL,
       ...{ declared: 'living', relation: 'grandparent', shownAs: 'initials' },
     });
+    const looked = { ...item, reviewer: 'vera' };
+    const names = (id: string) =>
+      redactSpeakers({ kind: 'member', id }, looked, [speaker], TODAY).map(({ name }) => name);
+    expect([names('vera'), names('boyan')]).toEqual([['Донка Иванова'], [undefined]]);
     const forAll = { ...item, contributor: null };
     expect(redactSpeakers({ kind: 'member', id: 'ana' }, forAll, [speaker], TODAY)).toEqual([
       { id: 'donka', initials: 'Д. И.' },

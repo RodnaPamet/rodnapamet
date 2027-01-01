@@ -629,6 +629,32 @@
           }
         }
       },
+      "item_decision": {
+        "title": "Decisions about what you sent to the archive",
+        "columns": {
+          "decided_at": "Decided on",
+          "outcome": "Decision",
+          "reasons": "Reasons",
+          "words": "Explanation from our team"
+        },
+        "words": {
+          "outcome": {
+            "published": "published",
+            "sent_back": "sent back for a change"
+          },
+          "reasons": {
+            "living_person": "shows somebody who may be alive",
+            "consent_doubtful": "not clear whether the person agrees",
+            "personal_number": "a personal number can be seen",
+            "rights_unclear": "not clear who has the rights",
+            "facts_unclear": "the description is not clear",
+            "poor_quality": "hard to see or to hear",
+            "double": "the archive has it already",
+            "not_for_archive": "not for the archive",
+            "other": "another reason"
+          }
+        }
+      },
       "archive_file": {
         "title": "The files of what you brought",
         "columns": {
@@ -857,7 +883,10 @@
             "text_declined": "a correction of a text declined",
             "text_restored": "an older text brought back",
             "place_added": "a missing place added",
-            "place_declined": "a missing place declined, near this one"
+            "place_declined": "a missing place declined, near this one",
+            "review_begun": "a review in the archive begun",
+            "item_published": "published in the archive",
+            "item_sent_back": "sent back from the archive for a change"
           },
           "purpose": {
             "help": "to help the member",

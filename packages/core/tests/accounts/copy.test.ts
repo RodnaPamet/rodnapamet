@@ -109,6 +109,30 @@ describe('the copy of what we keep about a member', () => {
     ]);
   });
 
+  it('names each of several reasons', async () => {
+    const { copy, memberId, database } = await ana();
+    await database.admin.query(
+      `INSERT INTO archive_item (id, member_id, kind, begun_at, changed_at)
+       VALUES ($1, $1, 'photo', now(), now())`,
+      [memberId],
+    );
+    await database.admin.query(
+      `INSERT INTO item_decision (id, item_id, member_id, decided_at, decided_by, outcome, reasons, words)
+       VALUES ($1, $2, $2, now(), $1, 'sent_back', '{facts_unclear,other}', 'Напиши кой е снимал.')`,
+      [randomUUID(), memberId],
+    );
+
+    const { sections } = await copy();
+
+    const [decision] = sections.find(({ name }) => name === 'item_decision')?.entries ?? [];
+    expect(decision).toContainEqual({
+      name: 'item_decision.reasons',
+      title: 'Причини',
+      value: '["facts_unclear","other"]',
+      text: 'описанието не е ясно, друга причина',
+    });
+  });
+
   it('needs a fresh sign-in', async () => {
     const { copy, clock } = await ana();
     clock.advance(HOUR);
@@ -143,7 +167,7 @@ describe('the texts of the copy', () => {
       const { rows } = await database.admin.query<{ table: string; column: string; word: string }>(
         `SELECT table_name AS "table", column_name AS "column", enumlabel AS word
        FROM information_schema.columns
-       JOIN pg_type ON typname = udt_name JOIN pg_enum ON enumtypid = pg_type.oid
+       JOIN pg_type ON typname = ltrim(udt_name, '_') JOIN pg_enum ON enumtypid = pg_type.oid
        WHERE table_schema = 'public' AND table_name = ANY($1)`,
         [EXPORTED.map(({ table }) => table)],
       );

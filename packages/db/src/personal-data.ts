@@ -18,11 +18,11 @@ export type DataHandling =
     };
 
 /**
- * How to read the values of a column. A "word" is one of a few that stand in our own code, and
- * "changes" are what somebody suggested for the page of a settlement, and "lines" for a text.
+ * How to read the values of a column. A "word" is one of a few that stand in our own code, "words" are
+ * several of them, and "changes" are what somebody suggested for the page of a settlement, and "lines" for a text.
  */
 export type CopiedAs =
-  'text' | 'number' | 'moment' | 'day' | 'word' | 'yesOrNo' | 'changes' | 'lines';
+  'text' | 'number' | 'moment' | 'day' | 'word' | 'words' | 'yesOrNo' | 'changes' | 'lines';
 
 /** Columns with ids and hashes tell a member nothing, and are left out without a word. */
 interface Copied {
@@ -459,6 +459,26 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     erased: 'delete',
     withdrawn: 'keep',
     why: 'What a member put into the archive, with what they wrote about it. It goes when they leave. The copy leaves out who decided the calendar.',
+  },
+  item_review: {
+    personal: true,
+    member: 'member_id',
+    exported: false,
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'Who of our team looks at an item at this moment. It counts for a day, and the item itself says that it waits.',
+  },
+  item_decision: {
+    personal: true,
+    member: 'member_id',
+    exported: {
+      columns: { decided_at: 'moment', outcome: 'word', reasons: 'words', words: 'text' },
+      leftOut: { checks: 'What our team has looked at before everybody could see the item.' },
+      withheldFromHeirs: false,
+    },
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'What our team has decided about an item of a member, and why it went back. The copy leaves out who decided it.',
   },
   archive_item_settlement: {
     personal: true,

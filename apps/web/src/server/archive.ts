@@ -9,6 +9,7 @@ import type { ItemKind, Member, Viewer } from '@rodnapamet/domain';
 import { openedDatabase } from './database.ts';
 import { once } from './once.ts';
 import { settings } from './settings.ts';
+import { speakersOf, withDecidedAt, withGivenAt } from './told.ts';
 
 /** Nothing here reads a file. They go straight from the browser to the storage. */
 const quarantine = once((): Quarantine => {
@@ -32,7 +33,7 @@ export const askForAddresses = (member: Member, file: string, parts: readonly nu
 export const fileHasArrived = (member: Member, id: string) =>
   archive.finishFile(member, id, tools());
 
-const links = once((): Links => {
+export const links = once((): Links => {
   const { downloads } = settings();
   if (!downloads) throw new Refusal('unavailable');
   return s3Links(downloads);
@@ -73,21 +74,16 @@ export const listOwnItems = async (member: Member, after?: string) => {
 
 export const openOwnItem = async (member: Member, id: string) => {
   const item = await archive.openOwnItem(member, id, papers());
-  const written = <Consent extends { readonly givenAt: Date }>(consent: Consent) => ({
-    ...consent,
-    givenAt: consent.givenAt.toISOString(),
-  });
   return {
     ...item,
     interview: item.interview && {
       ...item.interview,
       hasProgram: settings().isHeard,
-      speakers: item.interview.speakers.map(({ who, consent }) => ({
-        ...{ who, consent: consent && written(consent) },
-      })),
+      speakers: speakersOf(item.interview),
     },
-    consents: item.consents.map(written),
-    givers: item.givers.map(written),
+    consents: item.consents.map(withGivenAt),
+    givers: item.givers.map(withGivenAt),
+    decision: item.decision && withDecidedAt(item.decision),
     changedAt: item.changedAt.toISOString(),
   };
 };

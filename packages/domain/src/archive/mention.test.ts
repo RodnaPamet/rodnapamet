@@ -109,6 +109,16 @@ describe('the people whom a viewer reads about', () => {
     ]);
   });
 
+  it('are all of them for the one of us who looks at the item, and for nobody else of us', () => {
+    const looked = { ...item, reviewer: 'vera' };
+    const seenBy = (id: string) =>
+      redactMentions({ kind: 'member', id }, looked, [GANA, PETAR], TODAY).map(({ name }) => name);
+    expect(seenBy('vera')).toEqual(['баба Гана', 'Петър']);
+    expect(seenBy('ana')).toEqual(['баба Гана', 'Петър']);
+    expect(seenBy('boyan')).toEqual(['баба Гана']);
+    expect(redactMentions(VISITOR, looked, [PETAR], TODAY)).toEqual([]);
+  });
+
   it('have their years and their place in the recording', () => {
     const old = { ...GANA, bornIn: 1890, diedIn: 1970, position: { second: 95 } };
     expect(redactMentions(VISITOR, item, [old], TODAY)).toEqual([

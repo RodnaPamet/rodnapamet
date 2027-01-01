@@ -99,9 +99,11 @@ export {
   memberName,
   MISSING_AT_ONCE,
   RECOVERIES_AT_ONCE,
+  REVIEWS_AT_ONCE,
   REQUEST_LIMITS,
   VERSIONS_AT_ONCE,
   PAGES_FOUND_AT_ONCE,
+  PAGES_WITH_NUMBERS,
   visitOf,
 } from './fields.ts';
 export {
@@ -232,6 +234,20 @@ export {
   type RecoveryApproval,
   type RecoveryWish,
 } from './recoveries.ts';
+export {
+  decideReview,
+  giveBackReview,
+  listReviews,
+  openReview,
+  readReviewedPage,
+  showReviewedFile,
+  takeReview,
+  type OpenedReview,
+  type ReviewDecision,
+  type ReviewedPage,
+  type ReviewQueue,
+  type ReviewsWish,
+} from './reviews.ts';
 export {
   answerDataRequest,
   copyForHeirs,

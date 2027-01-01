@@ -37,6 +37,7 @@
     "./quarantine/s3": "./src/quarantine-s3.ts",
     "./converters": "./src/converters/index.ts",
     "./converters/local": "./src/converters/local.ts",
+    "./reviews": "./src/reviews/index.ts",
     "./scanner": "./src/scanner.ts",
     "./scanner/clamd": "./src/scanner-clamd.ts",
     "./settings": "./src/settings.ts",
