@@ -115,6 +115,8 @@ export function openDeliveries(system: PrismaClient): Deliveries {
       )
       UPDATE outbox SET delivered_at = now() FROM fresh WHERE outbox.position = fresh.position`,
 
+    // The database rounds "due_at" to thousandths of a second, half of them up. So it has to round the time it compares
+    // it with too, or something that is due at once would not be due yet.
     take: async (consumers, leaseSeconds) => {
       const [row] = await system.$queryRaw<Taken[]>`
         WITH taken AS (
@@ -124,7 +126,8 @@ export function openDeliveries(system: PrismaClient): Deliveries {
             due_at = now() + make_interval(secs => ${leaseSeconds})
           WHERE (consumer, position) = (
             SELECT consumer, position FROM delivery AS free
-            WHERE consumer = ANY(${consumers}::text[]) AND failed_at IS NULL AND due_at <= now()
+            WHERE consumer = ANY(${consumers}::text[]) AND failed_at IS NULL
+              AND due_at <= now()::timestamptz(3)
               AND NOT EXISTS (
                 SELECT FROM delivery AS earlier
                 WHERE earlier.consumer = free.consumer
