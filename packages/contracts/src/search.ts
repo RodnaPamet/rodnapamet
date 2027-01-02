@@ -76,8 +76,36 @@ export const meetRecording = defineContract({
   response: z.object({ id: z.uuid().nullable() }),
 });
 
+const some = {
+  count: z.number().int().min(1),
+  /** There are more than we have counted. */
+  isMore: z.boolean(),
+};
+
+/** For looking around without words. What has nothing is left out, and nothing counts that is not public. */
+export const totalsOfArchive = defineContract({
+  method: 'GET',
+  path: '/api/v1/archive/totals',
+  summary: 'Counts the published items of each region and land, decade, kind and form of interview',
+  response: z.object({
+    areas: z.array(
+      z.object({
+        id: z.string(),
+        /** Its name in addresses. */
+        slug: z.string(),
+        ...some,
+      }),
+    ),
+    /** By their first years. An item that can be from several counts in each. */
+    decades: z.array(z.object({ from: z.number().int(), ...some })),
+    kinds: z.array(z.object({ kind: facts.kind, ...some })),
+    forms: z.array(z.object({ form: z.enum(INTERVIEW_FORMS), ...some })),
+  }),
+});
+
 /** As it stands in the address. */
 export type ArchiveSearch = z.input<typeof searchArchive.query>;
 export type ArchiveFound = z.infer<typeof searchArchive.response>;
 export type FoundInArchive = ArchiveFound['items'][number];
 export type MetRecording = z.infer<typeof meetRecording.response>;
+export type ArchiveTotals = z.infer<typeof totalsOfArchive.response>;

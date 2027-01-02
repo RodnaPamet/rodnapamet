@@ -163,6 +163,17 @@ describe('somebody who looks for something', () => {
     for (const [wish, found] of cases) expect(await ids(wish), JSON.stringify(wish)).toEqual(found);
   });
 
+  it('may type a name in Latin letters', async () => {
+    const { publish, ids, extract } = await world();
+    const harvest = await publish({ mentions: [DONKA] });
+    for (const typed of ['Primerova', 'Donka primerov', 'Belitsa', 'Belica'])
+      expect(await ids({ typed }), typed).toEqual([harvest]);
+    expect(await ids({ family: 'Primeroff' })).toEqual([harvest]);
+    expect(await ids({ typed: 'Ivanova' })).toEqual([]);
+    expect(await extract({ typed: 'Primerova' })).toEqual(['people: Донка [Примерова]']);
+    expect(await extract({ typed: 'kufar' })).toEqual(['about: Намерена в стар [куфар].']);
+  });
+
   it('reads where the words stand', async () => {
     const { publish, extract, database, work } = await world();
     const item = await publish({ mentions: [DONKA] });

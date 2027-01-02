@@ -6744,6 +6744,123 @@
         }
       }
     },
+    "/api/v1/archive/totals": {
+      "get": {
+        "summary": "Counts the published items of each region and land, decade, kind and form of interview",
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "areas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "isMore": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["id", "slug", "count", "isMore"]
+                      }
+                    },
+                    "decades": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "from": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "isMore": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["from", "count", "isMore"]
+                      }
+                    },
+                    "kinds": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": ["photo", "album", "document", "book", "audio", "map"]
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "isMore": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["kind", "count", "isMore"]
+                      }
+                    },
+                    "forms": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "form": {
+                            "type": "string",
+                            "enum": ["values", "story", "talk"]
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "isMore": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": ["form", "count", "isMore"]
+                      }
+                    }
+                  },
+                  "required": ["areas", "decades", "kinds", "forms"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/consent-slips": {
       "post": {
         "summary": "What somebody without an account has agreed to, for whoever has the code on their slip",
