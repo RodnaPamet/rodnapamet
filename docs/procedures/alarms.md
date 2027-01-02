@@ -145,7 +145,8 @@ the state of an older day.
   list of who is gone, then come `backup.database` and `backup.files`. Just before a line with `broken` stands, in the
   words of the program, what was in its way. One part that fails does not keep the others from going.
 - "AccessDenied" or "403": a key has ended, or somebody has changed what it may do. For our own files
-  `deploy/google/key.sh <project> backup new` makes a new one.
+  `deploy/google/key.sh <project> backup new` makes a new one, and for the place at Scaleway
+  `deploy/scaleway/up.sh <project> new`.
 - "max-delete": since yesterday more than 20,000 files are gone from ours. If nobody meant that, **do not let it copy
   that**: stop it with `gcloud scheduler jobs pause copier --project=<project> --location=europe-west1`, and bring the
   files back first. Google keeps what was deleted for 30 days.

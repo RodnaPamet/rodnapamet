@@ -175,6 +175,23 @@ What somebody answers to a letter reaches the mailbox of the team. What is sent 
 is lost. Scaleway stops sending to a mailbox that does not exist. Its page "Blocklists" shows which, and there one is
 freed again.
 
+**Keep a copy outside Google.** Once a day a program brings everything to Scaleway, and locks it first
+([ADR 0081](adr/0081-a-copy-with-a-second-company.md)). It needs the account at Scaleway that the letters have too. In
+the beginning it costs less than a euro a month ([capacity.md](capacity.md) says what it costs when the archive is
+large). Do it before the first real member comes:
+
+1. Make a key for yourself at [Scaleway](https://console.scaleway.com/iam/api-keys), and let it end after an hour.
+2. Run `rodnapamet/deploy/scaleway/up.sh rodnapamet-real` in Cloud Shell, and give it both halves of that key.
+3. It lists what it will make: a project with the name of ours, a bucket in Paris, and an account for the program.
+   Type `yes`.
+4. **It shows the key that opens the copies. Write it down outside Google,** on paper or in a password safe, and give
+   it to a second person. Without it nobody can read a copy, not even Scaleway. Then type it from there.
+5. It tries the place, and then goes on with Google's `up.sh`, which makes the program. That asks for `yes` once more.
+
+Within an hour the first copy is on its way. If none comes to its end for six hours, an alarm rings. Run the script again
+after a change in `deploy/scaleway`. It keeps both keys. If somebody may have seen the key of the program, write
+`new` behind the command, and at last delete the old one where the script says.
+
 **Bring a version.** On the page
 [Real site](https://github.com/RodnaPamet/rodnapamet/actions/workflows/production.yml) press "Run workflow" and
 leave the field empty. It takes the version that the test site shows at that moment, so look at it there first.
