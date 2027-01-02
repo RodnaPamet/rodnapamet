@@ -81,7 +81,7 @@ ENV VERSION=$VERSION
 FROM rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134 AS rclone
 
 # pg_dump has to know the database that it copies, so this is the one that the site has. docs/adr/0081.
-FROM postgres:18-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579 AS copier
+FROM postgres:18-trixie@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc AS copier
 WORKDIR /srv
 COPY --from=base /usr/local/bin/node /usr/local/bin/
 COPY --from=rclone /usr/local/bin/rclone /usr/local/bin/
