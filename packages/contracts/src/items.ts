@@ -46,7 +46,11 @@ export const listOwnItems = defineContract({
   method: 'GET',
   path: '/api/v1/account/items',
   summary: 'What the member has brought or begun to bring, the last change first',
-  query: z.object({ after: z.uuid().optional() }),
+  query: z.object({
+    after: z.uuid().optional(),
+    /** Only what has not been sent yet, or only what has. */
+    only: z.enum(['drafts', 'sent']).optional(),
+  }),
   response: z.object({
     items: z
       .array(
@@ -55,11 +59,29 @@ export const listOwnItems = defineContract({
           changedAt: z.iso.datetime(),
           /** The file that stands for the item. */
           first: file.nullable(),
+          /** How often somebody has looked at it since it is public. Nobody can learn who. */
+          views: z.int().min(0),
         }),
       )
       .max(ITEMS_AT_ONCE)
       .readonly(),
     next: z.uuid().nullable(),
+  }),
+});
+
+const count = z.int().min(0);
+
+export const sumUpOwnItems = defineContract({
+  method: 'GET',
+  path: '/api/v1/account/archive',
+  summary: 'How much the member has brought, and how often others have looked at it',
+  response: z.object({
+    drafts: count,
+    /** What we still have to look at. */
+    waiting: count,
+    published: count,
+    hidden: count,
+    views: count,
   }),
 });
 
@@ -145,5 +167,6 @@ export const removeItem = defineContract({
 });
 
 export type OwnItemPage = z.output<(typeof openOwnItem)['response']>;
+export type OwnItemsInSum = z.output<(typeof sumUpOwnItems)['response']>;
 export type OwnItemsPage = z.output<(typeof listOwnItems)['response']>;
 export type DraftWish = z.input<(typeof keepDraft)['body']>;

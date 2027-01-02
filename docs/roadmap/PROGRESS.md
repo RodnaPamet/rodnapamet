@@ -49,6 +49,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.7  | Review and reports      | #108-#115       |
 | 5.8  | Browse and search       | #116-#119       |
 | 5.9  | Notifications           | #120, #121      |
+| 5.10 | Member's home           | #122, #123      |
 
 What the steps marked "part" still need:
 
@@ -172,6 +173,8 @@ What later steps must not forget:
 - 8.3: more than two parents may tell of an adoption. To be decided with the page for relatives. What a living
   person allows their relatives to see is a new part of the context of `redact()`.
 - 8.4: a record that does not fit its relatives gets the doubt `unlikely` when it is saved.
+- 9.3: "Моите гербове" stands beside "Моите записи" in the member's own pages, with drafts and a link for one person,
+  as [ADR 0069](../adr/0069-showing-an-item-to-one-person.md) does it for items.
 - 10.3: the former name of somebody deceased is shown to relatives and to nobody else.
 - 7.x: passkeys in the app need two files on our site that name it, and an answer from Android names the app
   instead of the site (ADR 0012).

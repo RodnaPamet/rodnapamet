@@ -16,7 +16,10 @@ const PATHS = api.API.filter(({ method }) => method === 'GET')
 const COPIES = ['original', 'sound', 'small', 'medium', 'large'];
 
 /** Only whoever has brought the item reads what is here. */
-const OF_THE_CONTRIBUTOR = ['/api/v1/archive/items/{id}/files/{file}/transcript'];
+const OF_THE_CONTRIBUTOR = [
+  '/api/v1/archive/items/{id}/files/{file}/transcript',
+  '/api/v1/archive/items/{id}/links',
+];
 
 let [ana, iva]: [Caller?, Caller?] = [];
 

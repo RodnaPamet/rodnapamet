@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { ITEMS_AT_ONCE, Refusal } from '@rodnapamet/contracts';
+import { ITEMS_AT_ONCE, Refusal, type OwnItemsInSum } from '@rodnapamet/contracts';
 import { emit, holdGiver, type Database, type ViewerTransaction } from '@rodnapamet/db';
 import {
   areFilesOf,
   dayInBulgaria,
   FILES_OF,
+  isOpen,
+  ITEM_STATES,
   MOST_DRAFTS,
   MOST_MENTIONS,
   MOST_SETTLEMENTS,
@@ -15,6 +17,7 @@ import {
   type Day,
   type ItemFacts,
   type ItemKind,
+  type ItemState,
   type Member,
   type Mention,
 } from '@rodnapamet/domain';
@@ -77,6 +80,8 @@ export interface OwnItemLine extends Pick<ItemFacts, 'kind' | 'title'> {
   readonly changedAt: Date;
   /** The file that stands for the item. */
   readonly first: OwnFile | null;
+  /** How often others have looked at it. */
+  readonly views: number;
 }
 
 /** Begins an item with nothing but its kind, and perhaps its place. Answers with its number. */
@@ -121,17 +126,34 @@ export const openOwnItem = (
     };
   });
 
+export interface OwnItemsAsked {
+  readonly after?: string | undefined;
+  /** Only what has not been sent yet, or only what has. */
+  readonly only?: 'drafts' | 'sent' | undefined;
+}
+
+const STATES_OF = {
+  drafts: ITEM_STATES.filter(isOpen),
+  sent: ITEM_STATES.filter((state) => !isOpen(state) && state !== 'removed'),
+};
+
 /** The items of a member, the last one they have changed first. */
 export const listOwnItems = (
   member: Member,
-  after: string | undefined,
+  { after, only }: OwnItemsAsked,
   { database }: Pick<ArchiveTools, 'database'>,
 ): Promise<{ readonly items: readonly OwnItemLine[]; readonly next: string | null }> =>
   database.withViewer(member, async (tx) => {
     const found = await tx.archiveItem.findMany({
-      where: { memberId: member.id, state: { not: 'removed' } },
+      where: {
+        memberId: member.id,
+        state: only ? { in: STATES_OF[only] } : { not: 'removed' },
+      },
       orderBy: [{ changedAt: 'desc' }, { id: 'desc' }],
-      select: { id: true, kind: true, title: true, state: true, changedAt: true },
+      select: {
+        ...{ id: true, kind: true, title: true, state: true, changedAt: true },
+        views: { select: { views: true } },
+      },
       take: ITEMS_AT_ONCE + 1,
       ...(after !== undefined && { cursor: { id: after }, skip: 1 }),
     });
@@ -140,9 +162,40 @@ export const listOwnItems = (
       tx,
       shown.map(({ id }) => id),
     );
-    const items = shown.map((item) => ({ ...item, first: firsts.get(item.id) ?? null }));
+    const items = shown.map(({ views, ...item }) => ({
+      ...item,
+      first: firsts.get(item.id) ?? null,
+      views: views?.views ?? 0,
+    }));
     // The rows were read without those that are removed.
     return { items: items as readonly OwnItemLine[], next };
+  });
+
+/** How much a member has brought, and how often others have looked at it. */
+export const sumUpOwnItems = (
+  member: Member,
+  { database }: Pick<ArchiveTools, 'database'>,
+): Promise<OwnItemsInSum> =>
+  database.withViewer(member, async (tx) => {
+    const where = { memberId: member.id };
+    const counted = await tx.archiveItem.groupBy({
+      by: ['state'],
+      where,
+      orderBy: { state: 'asc' },
+      _count: { _all: true },
+      take: ITEM_STATES.length,
+    });
+    const { _sum: seen } = await tx.itemViews.aggregate({ where, _sum: { views: true } });
+    const there = new Map(counted.map(({ state, _count }) => [state, _count._all]));
+    const sum = (states: readonly ItemState[]) =>
+      states.reduce((all, state) => all + (there.get(state) ?? 0), 0);
+    return {
+      drafts: sum(['draft']),
+      waiting: sum(['uploaded', 'processing', 'in_review']),
+      published: sum(['published']),
+      hidden: sum(['hidden']),
+      views: seen.views ?? 0,
+    };
   });
 
 /**

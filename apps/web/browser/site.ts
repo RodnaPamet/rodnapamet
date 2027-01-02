@@ -460,11 +460,11 @@ const RECORDING: OwnItemPage = {
 const ITEMS: OwnItemsPage['items'] = [
   {
     ...{ id: '018f0000-0000-7000-8000-000000000401', kind: 'photo', title: 'Жътва край реката' },
-    ...{ state: 'in_review', changedAt: '2026-12-20T10:00:00.000Z', first: null },
+    ...{ state: 'in_review', changedAt: '2026-12-20T10:00:00.000Z', first: null, views: 0 },
   },
   {
     ...{ id: '018f0000-0000-7000-8000-000000000402', kind: 'album', title: null },
-    ...{ state: 'draft', changedAt: '2026-12-19T10:00:00.000Z', first: null },
+    ...{ state: 'draft', changedAt: '2026-12-19T10:00:00.000Z', first: null, views: 0 },
   },
 ];
 

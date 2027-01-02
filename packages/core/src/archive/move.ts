@@ -11,7 +11,13 @@ import {
 /** The tables of an item. Members, our programs and our team reach them with rights of their own. */
 export type ItemTables = Pick<
   ViewerTransaction,
-  'archiveFile' | 'archiveItem' | 'itemSettlement' | 'personMention' | 'recordingChapter'
+  | 'archiveFile'
+  | 'archiveItem'
+  | 'itemLink'
+  | 'itemSettlement'
+  | 'itemViews'
+  | 'personMention'
+  | 'recordingChapter'
 >;
 
 /**
@@ -34,6 +40,8 @@ export async function moveItem(
   if (to === 'removed') {
     await tx.personMention.deleteMany({ where: { itemId: id } });
     await tx.itemSettlement.deleteMany({ where: { itemId: id } });
+    await tx.itemLink.deleteMany({ where: { itemId: id } });
+    await tx.itemViews.deleteMany({ where: { itemId: id } });
     // The files themselves go with the next cleaning, see tidyArchive().
     await tx.archiveFile.deleteMany({ where: { itemId: id } });
   }

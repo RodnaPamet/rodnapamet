@@ -18,7 +18,7 @@ const OURS = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/u;
 
 /**
  * Cleans up what nobody goes on with: files that did not arrive, drafts that nobody has touched for a year,
- * consents to what is gone or has never come, and everything in the storage that no longer belongs to anything. Answers
+ * private links that nobody has opened, consents to what is gone or has never come, and everything in the storage that no longer belongs to anything. Answers
  * whether there is more.
  */
 export async function tidyArchive({ database, clock, quarantine }: TidyTools): Promise<boolean> {
@@ -31,6 +31,7 @@ export async function tidyArchive({ database, clock, quarantine }: TidyTools): P
     const announced = await announceEnd(tx, before(DRAFT_DAYS - DRAFT_ENDING_DAYS), now);
     const given = { untouched: before(DRAFT_DAYS), announced: before(DRAFT_ENDING_DAYS) };
     const drafts = await giveUpDrafts(tx, given, now);
+    await tx.itemLink.deleteMany({ where: { openedAt: null, endsAt: { lte: now } } });
     const gone = { at: now, unused: before(GIVER_DAYS), most: AT_ONCE };
     return [announced, drafts, await endConsentsOfGone(tx, gone)];
   });

@@ -43,7 +43,7 @@ import type { Links } from '../links.ts';
 import { mentionIn } from './content.ts';
 import { viewFor } from './kept.ts';
 import { heardIn, type Heard } from './recordings.ts';
-import { linkFor, type FileLink } from './show.ts';
+import { linkFor, type FileLink, type FileToLink } from './show.ts';
 
 /** A picture of an item, which counts as one page, or a book, whose measures are those of its cover. */
 export type PublicPicture = Pick<PublishedFile, 'first' | 'height' | 'width'> & {
@@ -217,16 +217,23 @@ async function pictureOn(tx: ViewerTransaction, { item, number }: PageOfItem) {
  * so that a page can ask without knowing how large each picture is.
  */
 export async function wayToPage(
-  { name, ...page }: PageOfItem & { readonly name: PictureName },
+  asked: PictureOfPage,
   tools: { readonly database: Reading; readonly links: Links; readonly clock: Clock },
 ): Promise<FileLink> {
-  const picture = await tools.database.withViewer(VISITOR, async (tx) => {
-    const { file: id, page: inFile } = await pictureOn(tx, page);
-    const file = await fileToShow(tx, id, inFile);
-    return { id, page: inFile, file };
-  });
-  const { id, file } = picture;
-  return linkFor(file, { id, page: picture.page, name: file ? viewFor(file, name) : name }, tools);
+  const { file, part } = await tools.database.withViewer(VISITOR, (tx) => pictureIn(tx, asked));
+  return linkFor(file, part, tools);
+}
+
+export type PictureOfPage = PageOfItem & { readonly name: PictureName };
+
+/** The file with the picture of a page, for whoever this transaction belongs to. */
+export async function pictureIn(
+  tx: ViewerTransaction,
+  { name, ...asked }: PictureOfPage,
+): Promise<FileToLink> {
+  const { file: id, page } = await pictureOn(tx, asked);
+  const file = await fileToShow(tx, id, page);
+  return { file, part: { id, page, name: file ? viewFor(file, name) : name } };
 }
 
 /** What is written on a page, or said in ten minutes of a recording, with the corrections of people. */

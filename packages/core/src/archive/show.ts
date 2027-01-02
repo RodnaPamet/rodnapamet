@@ -24,6 +24,12 @@ export interface ShownPart {
   readonly page?: number | undefined;
 }
 
+/** A file, and which part of it somebody wants. */
+export interface FileToLink {
+  readonly file: ShownFile | undefined;
+  readonly part: Required<ShownPart>;
+}
+
 /**
  * The way to a file, for whoever may see it at this moment: everybody if its item is published, and always the
  * member who has sent it. Only they get the original, because it tells more than its picture: ADR 0039. If they have
@@ -51,15 +57,19 @@ export async function linkTo(
 export async function linkFor(
   file: ShownFile | undefined,
   { id, name, page }: Required<ShownPart>,
-  { links, clock }: { readonly links: Links; readonly clock: Clock },
+  {
+    links,
+    clock,
+    seconds = LINK_SECONDS,
+  }: { readonly links: Links; readonly clock: Clock; readonly seconds?: number },
 ): Promise<FileLink> {
   const isThere = name === 'original' ? file?.isOwn : file && viewsOf(file).includes(name);
   if (!isThere) throw new Refusal('not_found');
-  const until = new Date(clock.now().getTime() + LINK_SECONDS * 1000);
+  const until = new Date(clock.now().getTime() + seconds * 1000);
   const asDownload = name === 'original';
   // A picture has no moments, and a recording has no places.
   const without = file && [...file.hidden, ...file.muted];
   const of = { without, page: file?.pages ? page : undefined };
-  const address = await links.to(keptKey(id, name, of), { seconds: LINK_SECONDS, asDownload });
+  const address = await links.to(keptKey(id, name, of), { seconds, asDownload });
   return { address, until: until.toISOString() };
 }

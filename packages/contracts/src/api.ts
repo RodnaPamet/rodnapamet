@@ -18,6 +18,7 @@ import * as published from './published.ts';
 import * as recoveries from './recoveries.ts';
 import * as requestDesk from './request-desk.ts';
 import * as secondStep from './second-step.ts';
+import * as sharedItems from './shared-items.ts';
 import * as staff from './staff.ts';
 import * as stewards from './stewards.ts';
 import * as reportDesk from './report-desk.ts';
@@ -61,6 +62,7 @@ export const API: readonly Contract[] = [
   ...Object.values(takedowns),
   ...Object.values(requestDesk),
   ...Object.values(secondStep),
+  ...Object.values(sharedItems),
   ...Object.values(staff),
   ...Object.values(stewards),
 ];

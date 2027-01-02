@@ -440,6 +440,21 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
     await PLANTERS['member']?.(db, member);
     await plantItem(db, member);
   },
+  item_views: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query('INSERT INTO item_views (item_id, member_id, views) VALUES ($1, $2, 3)', [
+      await plantItem(db, member),
+      member.id,
+    ]);
+  },
+  item_link: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO item_link (id, item_id, member_id, hash, made_at, ends_at)
+       VALUES (gen_random_uuid(), $1, $2, sha256(gen_random_uuid()::text::bytea), now(), now() + interval '14 days')`,
+      [await plantItem(db, member), member.id],
+    );
+  },
   archive_item_settlement: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await plantSettlements(db, '1');

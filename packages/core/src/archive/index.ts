@@ -34,6 +34,7 @@ export {
   listOwnItems,
   openOwnItem,
   removeOwnItem,
+  sumUpOwnItems,
   sendItem,
   takeItemBack,
   type ArchiveTools,
@@ -41,6 +42,7 @@ export {
   type MentionWish,
   type OwnItem,
   type OwnItemLine,
+  type OwnItemsAsked,
 } from './own.ts';
 export {
   openPublicItem,
@@ -65,6 +67,19 @@ export {
 export { readFileText, type ReadTools } from './read.ts';
 export { wayToSound, type PartOfRecording, type PublicSound } from './recordings.ts';
 export { settleItem, type SettleTools } from './settle.ts';
+export {
+  countVisit,
+  listLinks,
+  lookThrough,
+  openLink,
+  PRIVATE_SECONDS,
+  shareItem,
+  wayToSharedPage,
+  wayToSharedSound,
+  withdrawLink,
+  type NewLink,
+  type SharedItem,
+} from './share.ts';
 export { LINK_SECONDS, linkTo, type FileLink, type ShownPart } from './show.ts';
 export { listTakedowns, type OwnTakedown } from './takedown.ts';
 export { tidyArchive } from './tidy.ts';
