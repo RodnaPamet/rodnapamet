@@ -225,8 +225,8 @@ test('somebody sends a talk with their grandmother and writes down that she agre
   await press(button(/^Сложи времето 0:\d\d$/u));
   await page.keyboard.type('Добър ден, бабо!');
   await press(button('Напред'));
-  expect(said()).toMatch(/^0:\d\d Добър ден, бабо!$/u);
   await question('Готово ли е?');
+  expect(said()).toMatch(/^0:\d\d Добър ден, бабо!$/u);
   await press(button('Изпрати в архива'));
   await question('Записът е при нас');
   expect(item).toMatchObject({
