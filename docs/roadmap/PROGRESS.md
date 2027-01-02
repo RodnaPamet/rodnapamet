@@ -154,6 +154,7 @@ What later steps must not forget:
 - Before the public launch: the page "Лични данни" says that originals can show people whom nobody else sees.
 - Before the public launch: Ivaylo names who answers for urgent legal reports, and who stands in for them
   ([urgent-legal-reports.md](../procedures/urgent-legal-reports.md)).
+- 5.10: "Who is second from the left?" Rules, database and API are there, the pages come with the next pull request.
 - 8.1: a report "this person is alive" about somebody in a tree writes the doubt `reported_alive` at once, before the
   review, as the archive does with an item ([ADR 0060](../adr/0060-anybody-can-report-an-item.md)).
 - 8.1: the database refuses a second link between the same child and parent, ids are random, and version, size
