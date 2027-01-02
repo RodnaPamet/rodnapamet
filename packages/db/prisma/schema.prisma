@@ -1159,6 +1159,7 @@ model ArchiveItem {
   decisions   ItemDecision[]
   takedowns   ItemTakedown[]
   reports     Report[]
+  entry       ArchiveEntry?
 
   @@unique([id, memberId])
   @@index([memberId, changedAt])
@@ -1204,6 +1205,25 @@ model ItemDecision {
   @@index([itemId, decidedAt])
   @@index([memberId])
   @@map("item_decision")
+}
+
+/// A published item as the search in the whole archive finds it, with nothing in it that everybody cannot read. ADR 0065.
+model ArchiveEntry {
+  itemId      String                  @id @map("item_id") @db.Uuid
+  publishedAt DateTime                @map("published_at") @db.Timestamptz(3)
+  /// What one can choose, such as "kind:photo" and "place:12".
+  facets      String[]
+  /// The stems of its words.
+  words       Unsupported("tsvector")
+  /// When the worker was last asked to write it anew.
+  askedAt     DateTime                @map("asked_at") @db.Timestamptz(3)
+
+  item ArchiveItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([facets, words], type: Gin)
+  @@index([publishedAt(sort: Desc), itemId(sort: Desc)])
+  @@index([askedAt])
+  @@map("archive_entry")
 }
 
 /// Why one of us has taken an item down. Somebody else of us may remove it. ADR 0059.

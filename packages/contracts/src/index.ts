@@ -279,6 +279,13 @@ export {
 } from './deaths.ts';
 export { listFigures, type Figures } from './figures.ts';
 export { sealItem, type SealWish } from './seals.ts';
+export {
+  meetRecording,
+  searchArchive,
+  type ArchiveFound,
+  type ArchiveSearch,
+  type FoundInArchive,
+} from './search.ts';
 export { listTakedowns, takeDownItem, type Takedowns, type TakedownWish } from './takedowns.ts';
 export {
   answerDataRequest,

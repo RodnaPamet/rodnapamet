@@ -148,6 +148,13 @@ it('deletes again who had left us, after a backup', async () => {
   expect(text).toBe('Removed 0 items, ended 0 consents and deleted 0 members again.');
 });
 
+it('has the whole search written anew', async () => {
+  const db = await testDatabase();
+  const { code, text } = await command(db, 'index-again');
+  expect(code).toBe(0);
+  expect(text).toBe('Asked for 0 items. The worker writes them one after another.');
+});
+
 describe('the scanner', () => {
   const ask = async (scanner: Tools['scanner']) =>
     commandWith({ ...testTools(), scanner }, await testDatabase(), 'scanner');

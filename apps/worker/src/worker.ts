@@ -4,6 +4,7 @@ import { eraseDue } from '@rodnapamet/core/accounts';
 import { tidyArchive } from '@rodnapamet/core/archive';
 import { remindOfRequests } from '@rodnapamet/core/data-requests/letters';
 import type { Log } from '@rodnapamet/core/log';
+import { renewSearch } from '@rodnapamet/core/search';
 import type { Database, Delivery } from '@rodnapamet/db';
 import { whereItBroke, type Broken } from '@rodnapamet/domain';
 import type { Consumer, Tools } from './consumer.ts';
@@ -131,6 +132,7 @@ export function startWorker({
     repeat('tidy', HOUR, () => deliveries.tidy().then(() => false)),
     repeat('erase', HOUR, () => eraseDue({ database, clock: tools.clock })),
     repeat('clean', HOUR, () => tidyArchive({ ...tools, database })),
+    repeat('renew', HOUR, () => renewSearch({ database, clock: tools.clock })),
     repeat('remind', HOUR, () => remindOfRequests({ ...tools, database }).then(() => false)),
     ...Array.from({ length: hands }, (_, hand) =>
       repeat('take', pauseMs, () => takeOne(takenBy(hand))),

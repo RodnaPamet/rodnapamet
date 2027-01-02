@@ -662,6 +662,10 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'Who wants to look after a place, and why. The copy leaves out who decided. Gone a year after the decision.',
   },
+  archive_entry: {
+    personal: false,
+    why: 'Holds of a published item only what everybody reads on its page, and is gone in the same moment as the item.',
+  },
   yearly_figure: {
     personal: false,
     why: 'Says how often something happened in a year, and not to whom.',

@@ -44,6 +44,7 @@ import {
 } from '@rodnapamet/core/reports/letters';
 import { handOverSeal } from '@rodnapamet/core/reviews/letters';
 import type { Scanner } from '@rodnapamet/core/scanner';
+import { indexItem } from '@rodnapamet/core/search';
 import type { Sms } from '@rodnapamet/core/sms';
 import type { Database, DeliveredEvent, EventName } from '@rodnapamet/db';
 
@@ -83,7 +84,8 @@ export interface Tools {
 }
 
 export interface Context extends Tools {
-  readonly database: Pick<Database, 'withSystem'>;
+  /** The second one is for work that may only see what everybody sees. */
+  readonly database: Pick<Database, 'withSystem' | 'withViewer'>;
   /** Fires when the work has to end: somebody else may have taken over, or the server goes down. */
   readonly signal: AbortSignal;
 }
@@ -220,6 +222,11 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'hand-over-seal',
     events: ['archive_item.sealed'],
     handle: ({ about }, context) => handOverSeal(about, context),
+  },
+  {
+    name: 'index-item',
+    events: ['archive_item.to_index'],
+    handle: ({ about }, context) => indexItem(about, context),
   },
   {
     name: 'settle-item',

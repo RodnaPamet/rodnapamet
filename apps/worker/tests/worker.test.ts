@@ -5,6 +5,8 @@ import path from 'node:path';
 import { memoryPost } from '@rodnapamet/core/testing';
 import { emit } from '@rodnapamet/db';
 import { newMember, testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
+import { EXAMPLES, plantExamples } from '@rodnapamet/db/testing/examples';
+import { plantAreas } from '@rodnapamet/db/testing/planters';
 import { VISITOR } from '@rodnapamet/domain';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { LogRecord } from '@rodnapamet/core/log';
@@ -175,6 +177,22 @@ describe('a worker', () => {
       expect(await tools.files.read(`gone/members/${id}`)).toBeDefined();
     });
     expect((await db.admin.query('SELECT FROM member')).rowCount).toBe(0);
+  });
+
+  it('writes an item into the search anew when its entry is old', async () => {
+    const db = await testDatabase();
+    await plantAreas(db);
+    await plantExamples(db.admin, '12');
+    await db.admin.query(
+      `INSERT INTO archive_entry (item_id, published_at, facets, words, asked_at)
+       VALUES ($1, now(), '{kind:photo}', '', '2026-01-01')`,
+      [EXAMPLES.photo],
+    );
+    start(db, vi.fn(), { consumers: CONSUMERS });
+    await vi.waitFor(async () => {
+      const { rows } = await db.admin.query('SELECT facets FROM archive_entry');
+      expect(rows).toEqual([{ facets: expect.arrayContaining(['place:12', 'decade:1910']) as [] }]);
+    });
   });
 
   it('reminds the team of requests that have waited for long', async () => {

@@ -2,7 +2,7 @@ import { forgetAgain } from '@rodnapamet/core/gone';
 import type { Log } from '@rodnapamet/core/log';
 import { isAwake } from '@rodnapamet/core/scanner';
 import { makeAdmin, signEverybodyOut, signMemberOut } from '@rodnapamet/core/staff';
-import type { Database } from '@rodnapamet/db';
+import { askForEntries, type Database } from '@rodnapamet/db';
 import { CONSUMERS, type Tools } from './consumer.ts';
 import { oldAccounts } from './old-accounts.ts';
 import { bringOutSealed } from './sealed.ts';
@@ -28,6 +28,7 @@ sign-out <e-mail or telephone>  ends every session of a member: docs/procedures/
 sign-out everybody              ends every session there is
 forget-again                    after a backup: docs/procedures/restore.md
 sealed <item> <folder>          for the police: docs/procedures/urgent-legal-reports.md
+index-again                     writes the whole search of the archive anew: docs/adr/0065
 old-accounts <file> [--write]   from the old site: docs/procedures/old-accounts.md
 scanner                         tries whether the scanner finds harmful files
 converters                      tries whether they work, and whether they are locked in`;
@@ -95,6 +96,11 @@ export async function run(
     print(
       `Removed ${items} items, ended ${consents} consents and deleted ${members} members again.`,
     );
+    return 0;
+  }
+  if (command === 'index-again') {
+    const count = await database.withSystem('Asks for the whole search', askForEntries);
+    print(`Asked for ${count} items. The worker writes them one after another.`);
     return 0;
   }
   if (command === 'old-accounts' && args[0] && (args.length === 1 || args[1] === '--write')) {

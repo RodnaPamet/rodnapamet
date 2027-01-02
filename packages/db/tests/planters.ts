@@ -510,6 +510,14 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [randomUUID(), emailOf(member)],
     ),
   // The real name of a bucket is sealed, so that it leads to nobody.
+  archive_entry: async (db, member) => {
+    await PLANTERS['archive_item']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO archive_entry (item_id, published_at, facets, words, asked_at)
+       SELECT id, now(), '{kind:photo}', '''house'':1A'::tsvector, now() FROM archive_item WHERE member_id = $1 LIMIT 1`,
+      [member.id],
+    );
+  },
   yearly_figure: (db) =>
     db.admin.query(
       "INSERT INTO yearly_figure (year, name, count) SELECT 2027 + count(*), 'removal', 3 FROM yearly_figure",
