@@ -7,6 +7,7 @@ import {
 } from '@rodnapamet/domain';
 import type { SystemTransaction } from './database.ts';
 import type { Prisma, PrismaClient } from './generated/client.ts';
+import { measured } from './measured.ts';
 
 /** Somebody who has signed in, and the session with which they did. */
 export interface SignedIn {
@@ -34,13 +35,14 @@ interface StandingRow {
 }
 
 export const openSessions = (app: PrismaClient): Sessions => ({
-  use: async (tokenHash, now) => {
-    const [row] = await app.$queryRaw<(StandingRow & { session: string; member: string })[]>`
-      SELECT * FROM use_session(${tokenHash}, ${now}) LIMIT 1`;
-    if (!row) return undefined;
-    const { member, session } = row;
-    return { member: { kind: 'member', id: member }, session, standing: standingIn(row, now) };
-  },
+  use: (tokenHash, now) =>
+    measured('database', async () => {
+      const [row] = await app.$queryRaw<(StandingRow & { session: string; member: string })[]>`
+        SELECT * FROM use_session(${tokenHash}, ${now}) LIMIT 1`;
+      if (!row) return undefined;
+      const { member, session } = row;
+      return { member: { kind: 'member', id: member }, session, standing: standingIn(row, now) };
+    }),
 });
 
 /** What somebody may do at this moment, for work that gives power away. Nothing if the session is over. */

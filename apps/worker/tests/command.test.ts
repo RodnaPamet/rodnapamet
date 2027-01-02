@@ -492,6 +492,10 @@ describe('the program', { timeout: 20_000 }, () => {
     expect(JSON.parse(output)).toEqual({
       time: expect.any(String) as string,
       broken: expect.objectContaining({ name: expect.any(String) as string }) as unknown,
+      severity: 'ERROR',
+      '@type': expect.stringMatching(/ReportedErrorEvent$/u) as string,
+      // Its name and the places, as Google wants them.
+      message: expect.stringMatching(/^PrismaClient\w+\n(?: {4}at .+\n?)+$/u) as string,
     });
     expect(output + problems).not.toContain('db.invalid');
   });

@@ -1,3 +1,4 @@
+import { trace } from '@opentelemetry/api';
 import type { ErrorCode } from '@rodnapamet/contracts';
 import { whereItBroke, type Broken } from '@rodnapamet/domain';
 import { systemClock } from './clock.ts';
@@ -11,6 +12,10 @@ export interface LogRecord {
   readonly requestId?: string;
   /** As in the contract, so without the ids that were asked for. */
   readonly route?: string;
+  /** A page that was shown, as the folder of the site calls it, so without what was asked for. */
+  readonly page?: string;
+  /** Leads from one line to the others that were written about the same request. */
+  readonly trace?: string;
   readonly status?: number;
   readonly refusal?: ErrorCode;
   readonly consumer?: string;
@@ -22,6 +27,12 @@ export interface LogRecord {
   readonly outcome?: 'done' | 'postponed' | 'given up' | 'lost';
   readonly task?: string;
   readonly milliseconds?: number;
+  /** How often this work turned to the database, and how long that took in all. */
+  readonly databaseTimes?: number;
+  readonly databaseMilliseconds?: number;
+  /** The same for the storage of files. */
+  readonly storageTimes?: number;
+  readonly storageMilliseconds?: number;
   readonly broken?: Broken;
 }
 
@@ -49,6 +60,8 @@ const DAY = 86_400_000;
 const CHECKS: Record<Exclude<keyof LogRecord, 'broken'>, Check> = {
   requestId: matches(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u),
   route: matches(/^[A-Z]{3,7} (?:\/(?:v\d|[a-z-]{1,30}|\{[a-zA-Z]{1,30}\}))+$/u),
+  page: matches(/^(?:\/|(?:\/(?:[a-z\d._-]{1,30}|\[(?:\.{3})?[a-zA-Z]{1,30}\]))+)$/u),
+  trace: matches(/^[0-9a-f]{32}$/u),
   status: upTo(599),
   refusal: matches(/^[a-z]+(?:_[a-z]+)?$/u),
   consumer: WORD,
@@ -58,6 +71,10 @@ const CHECKS: Record<Exclude<keyof LogRecord, 'broken'>, Check> = {
   outcome: matches(/^(?:done|postponed|given up|lost)$/u),
   task: WORD,
   milliseconds: upTo(DAY),
+  databaseTimes: upTo(10_000),
+  databaseMilliseconds: upTo(DAY),
+  storageTimes: upTo(10_000),
+  storageMilliseconds: upTo(DAY),
 };
 /** The name of a class, such as "TypeError", or what else can be thrown. */
 const NAME_OF_ERROR = matches(
@@ -75,10 +92,29 @@ export function logLine(record: LogRecord, time: Date): string {
   });
   return JSON.stringify({
     time: time.toISOString(),
+    ...(record.outcome === 'postponed' && { severity: 'WARNING' }),
     ...Object.fromEntries(kept),
-    ...(record.broken && { broken: checkedBroken(record.broken) }),
+    ...(record.broken && asMistake(checkedBroken(record.broken))),
   });
 }
+
+/**
+ * In the words in which Google's Error Reporting looks for mistakes. It puts those together that broke at the
+ * same place, and tells when a new one comes. The message says no more than the field beside it.
+ */
+const asMistake = (broken: Broken) => ({
+  severity: 'ERROR',
+  '@type': 'type.googleapis.com/google.devtools.clouderrorreporting.v1beta1.ReportedErrorEvent',
+  message: stackOf(broken),
+  broken,
+});
+
+const stackOf = ({ name, at, cause }: Broken): string =>
+  [
+    name,
+    ...at.map((place) => `    ${place}`),
+    ...(cause ? [`Caused by: ${stackOf(cause)}`] : []),
+  ].join('\n');
 
 function checkedBroken({ name, at, cause }: Broken): Broken {
   return {
@@ -88,8 +124,11 @@ function checkedBroken({ name, at, cause }: Broken): Broken {
   };
 }
 
+/** Writes a line. One that belongs to a request names it, so that the lines about it are found together. */
 export const writeLog: Log = (record) => {
-  process.stdout.write(`${logLine(record, systemClock.now())}\n`);
+  const request = trace.getActiveSpan()?.spanContext().traceId;
+  const line = logLine({ ...(request && { trace: request }), ...record }, systemClock.now());
+  process.stdout.write(`${line}\n`);
 };
 
 /** Something that was printed without an error. It leads to whoever printed it. */

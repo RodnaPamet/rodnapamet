@@ -1,6 +1,7 @@
 import type { Member } from '@rodnapamet/domain';
 import type { Database } from './database.ts';
 import type { PrismaClient } from './generated/client.ts';
+import { measured } from './measured.ts';
 
 const [MINUTE, DAY] = [60_000, 86_400_000];
 
@@ -34,12 +35,13 @@ export interface RequestLedger {
 
 export function openLedger(app: PrismaClient, withViewer: Database['withViewer']): RequestLedger {
   return {
-    count: async (bucket, seconds) => {
-      const [row] = await app.$queryRaw<{ requests: number; starts_again: Date }[]>`
-        SELECT requests, starts_again FROM count_request(${bucket}, ${seconds}::integer) LIMIT 1`;
-      if (!row) throw new Error('A request was not counted.');
-      return { requests: row.requests, startsAgain: row.starts_again };
-    },
+    count: (bucket, seconds) =>
+      measured('database', async () => {
+        const [row] = await app.$queryRaw<{ requests: number; starts_again: Date }[]>`
+          SELECT requests, starts_again FROM count_request(${bucket}, ${seconds}::integer) LIMIT 1`;
+        if (!row) throw new Error('A request was not counted.');
+        return { requests: row.requests, startsAgain: row.starts_again };
+      }),
     begin: (member, key, requestHash) =>
       withViewer(member, async (tx): Promise<Earlier> => {
         const id = { memberId: member.id, key };

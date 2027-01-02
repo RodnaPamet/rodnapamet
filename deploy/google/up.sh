@@ -59,6 +59,7 @@ gcloud services enable --project="$project" "${more[@]}" \
   iam.googleapis.com \
   iamcredentials.googleapis.com \
   logging.googleapis.com \
+  observability.googleapis.com \
   run.googleapis.com \
   secretmanager.googleapis.com \
   serviceusage.googleapis.com \
