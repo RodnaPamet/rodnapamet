@@ -17,6 +17,10 @@ commands of their own: `pnpm test:browser`, `pnpm test:leaks`, `pnpm test:mutati
 | Changed limits need approval (GitHub only)      | A change to a floor, baseline, approved image, budget, time limit or allowed licence that Ivaylo has not approved                                                                                |
 | **required**                                    | A merge while any job above failed, was cancelled or did not run                                                                                                                                 |
 
+`pnpm lint` runs as two programs side by side, `packages/` and everything else. ESLint asks TypeScript
+about every file, and for that it keeps the types of each workspace that it has seen in memory. Two
+workers of one run each saw all of them, and one day that was more than they may have.
+
 ## Every night
 
 Some things vary from one computer to the next, or go wrong without a change to the code. They would
