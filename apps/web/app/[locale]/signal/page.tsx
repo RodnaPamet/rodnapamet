@@ -7,6 +7,7 @@ import { OUR_EMAIL } from '../../../src/contact/our-email.ts';
 import { Receipt } from '../../../src/reports/Receipt.tsx';
 import { REPORTING } from '../../../src/reports/words.ts';
 import { Letters } from '../../../src/shell/Letters.tsx';
+import { addressOf } from '../../../src/shell/places.ts';
 import { Shell } from '../../../src/shell/Shell.tsx';
 import { unlisted } from '../../../src/shell/unlisted.ts';
 
@@ -51,6 +52,9 @@ export default function Page() {
           }}
         />
         <Lead>{t('how')}</Lead>
+        <p>
+          <a href={addressOf('/kak-pazim-arhiva', locale)}>{t('care')}</a>
+        </p>
       </Parchment>
       <Stripe tone="green" />
       <PhotoSection backdrop={<Letters first />} />

@@ -70,6 +70,7 @@ import {
   listOwnMissingPlaces,
   listOwnStewardships,
   listPlacePoints,
+  listFigures,
   listRecoveries,
   listReports,
   listReviews,
@@ -708,6 +709,7 @@ export const FIXTURES: readonly Fixture[] = [
     { nobody: 'the map of all places, which says nothing about people' },
     () => ({ query: { language: 'bg' } }),
   ),
+  target(listFigures, { nobody: 'how often something happened, and not to whom' }),
   target(searchPlaces, { nobody: 'the names of places, which say nothing about people' }, () => ({
     query: { typed: 'Трявна' },
   })),

@@ -1232,6 +1232,17 @@ model ItemTakedown {
   @@map("item_takedown")
 }
 
+/// How often we hide, answer and remove something in a year, for everybody to read. ADR 0063.
+model YearlyFigure {
+  year  Int    @db.SmallInt
+  /// FIGURES in packages/domain.
+  name  String
+  count Int
+
+  @@id([year, name])
+  @@map("yearly_figure")
+}
+
 /// What one of us took away at once, because it may be evidence of a crime against somebody. The site writes it and
 /// cannot read "explanation" and "kept" again. ADR 0062.
 model ItemSeal {

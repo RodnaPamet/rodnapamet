@@ -4,6 +4,7 @@ import type { SignedIn } from '@rodnapamet/db';
 import { may } from '@rodnapamet/domain';
 import { notify } from '../accounts/notices.ts';
 import { writeDown } from '../audit.ts';
+import { countFigure } from '../figures.ts';
 import { lastsAt } from '../suspension.ts';
 import { holdToChange } from './hold.ts';
 import type { ConsoleTools } from './open.ts';
@@ -33,6 +34,7 @@ export async function suspend(
     await tx.suspension.createMany({
       data: { id, memberId, ...why, beganAt: now, beganBy: by, until },
     });
+    await countFigure(tx, now, `suspension.${ground}`);
     await notify(tx, memberId, 'suspended', now);
     // Last, and before the rest is kept: what cannot be written down does not happen.
     await writeDown(database, staff.member, { action: 'suspended', to: memberId });

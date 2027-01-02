@@ -266,6 +266,7 @@ export {
   type ReportKind,
   type ReportOutcome,
 } from './archive/report.ts';
+export { FIGURES, ofAnswer, ofReport, waitOf, type Figure } from './archive/figures.ts';
 export { sealedUntil } from './archive/seal.ts';
 export {
   canMove,

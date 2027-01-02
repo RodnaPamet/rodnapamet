@@ -510,6 +510,10 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [randomUUID(), emailOf(member)],
     ),
   // The real name of a bucket is sealed, so that it leads to nobody.
+  yearly_figure: (db) =>
+    db.admin.query(
+      "INSERT INTO yearly_figure (year, name, count) SELECT 2027 + count(*), 'removal', 3 FROM yearly_figure",
+    ),
   rate_limit: (db) =>
     db.admin.query(
       `INSERT INTO rate_limit (bucket, used, resets_at) VALUES ($1, 1, now() + interval '1 day')`,

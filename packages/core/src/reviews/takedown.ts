@@ -5,6 +5,7 @@ import { notify } from '../accounts/notices.ts';
 import { moveItem } from '../archive/move.ts';
 import type { Takedown } from '../archive/takedown.ts';
 import { writeDown } from '../audit.ts';
+import { countFigure } from '../figures.ts';
 import type { StaffTools } from '../staff.ts';
 import { findInArchive, holdContributor, type SentItem } from './item.ts';
 
@@ -32,6 +33,7 @@ export async function takeDown(
         ...{ takenDownAt: now, takenDownBy: who.member.id },
       },
     });
+    await countFigure(tx, now, `takedown.${why.ground}`, `takedown.${why.cause}`);
     await notify(tx, memberId, 'item_taken_down', now);
     // What cannot be written down does not happen.
     await writeDown(database, who.member, { action: 'item_taken_down', item: id });
@@ -59,6 +61,7 @@ export async function remove(
     where: { id: takedown.id },
     data: { endedAt: now, removedBy: who.member.id },
   });
+  await countFigure(tx, now, 'removal');
   await notify(tx, memberId, 'item_removed', now);
 }
 

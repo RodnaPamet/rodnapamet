@@ -1,0 +1,32 @@
+{
+  "loading": "Reading the figures…",
+  "failed": "We could not read the figures.",
+  "again": "Try again",
+  "none": "The first figures will be here in January 2028.",
+  "year": "{year}",
+  "names": {
+    "report.alive": "Reports that a person is alive",
+    "report.privacy": "Reports that something private can be seen",
+    "report.rights": "Reports about rights of others",
+    "report.mistake": "Reports of mistakes",
+    "report.unlawful": "Reports of something unlawful",
+    "report.other": "Other reports",
+    "answer.not_shown": "Answers that the page can no longer be seen",
+    "answer.corrected": "Answers that it is corrected",
+    "answer.unfounded": "Answers that it stays as it is",
+    "answered.day": "Answered within a day",
+    "answered.week": "Answered within a week",
+    "answered.month": "Answered within a month",
+    "answered.longer": "Answered later",
+    "objection": "Objections to an answer",
+    "objection.upheld": "Objections after which the answer changed",
+    "takedown.law": "Taken down because of the law",
+    "takedown.rules": "Taken down because of our rules",
+    "takedown.report": "Taken down after a report",
+    "takedown.team": "Taken down because our team saw them",
+    "removal": "Removed for good",
+    "seal": "Sealed for the police",
+    "suspension.law": "Accounts suspended because of the law",
+    "suspension.rules": "Accounts suspended because of our rules"
+  }
+}

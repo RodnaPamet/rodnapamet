@@ -1,10 +1,11 @@
 import { Refusal, type Report, type SentReport } from '@rodnapamet/contracts';
 import { emit, lockItem, type Database, type SystemTransaction } from '@rodnapamet/db';
-import { hidesAtOnce, requestNumber } from '@rodnapamet/domain';
+import { hidesAtOnce, ofReport, requestNumber } from '@rodnapamet/domain';
 import { notify } from '../accounts/notices.ts';
 import { reportToken } from '../accounts/tokens.ts';
 import { moveItem } from '../archive/move.ts';
 import type { Clock } from '../clock.ts';
+import { countFigure } from '../figures.ts';
 import { holdContributor } from '../reviews/item.ts';
 
 export interface ReportTools {
@@ -73,6 +74,7 @@ async function keep(tx: SystemTransaction, { item: id, ...told }: Told, now: Dat
     },
   });
   if (isHidden) await hide(tx, { id, memberId: item.memberId }, now);
+  await countFigure(tx, now, ofReport(told.kind));
   await emit(tx, { name: 'report.sent', about: told.id });
   return { createdAt: now, isHidden };
 }

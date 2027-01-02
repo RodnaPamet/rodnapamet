@@ -2,6 +2,7 @@ import { Refusal, type Receipt } from '@rodnapamet/contracts';
 import { emit, type SystemTransaction } from '@rodnapamet/db';
 import { dayInBulgaria, lastDayToObject, requestNumber } from '@rodnapamet/domain';
 import { idInLink, isReportToken } from '../accounts/tokens.ts';
+import { countFigure } from '../figures.ts';
 import { ANSWERS, answersTo } from './answers.ts';
 import type { ReportTools } from './send.ts';
 
@@ -34,6 +35,7 @@ export const objectToAnswer = (
       data: { objection, objectedAt: now },
     });
     if (count === 0) throw new Refusal('conflict');
+    await countFigure(tx, now, 'objection');
     await emit(tx, { name: 'report.objected', about: report.id });
     return receiptOf({ ...report, objection, objectedAt: now });
   });

@@ -22,6 +22,7 @@
     "./data-requests/letters": "./src/data-requests/letters.ts",
     "./reports": "./src/reports/index.ts",
     "./reports/letters": "./src/reports/letters.ts",
+    "./figures": "./src/figures.ts",
     "./files": "./src/files.ts",
     "./files/s3": "./src/files-s3.ts",
     "./gone": "./src/gone.ts",
