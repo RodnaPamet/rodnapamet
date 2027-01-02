@@ -13,6 +13,20 @@ locals {
       "LINK_SECRET",
       "SECOND_STEP_KEYS",
       "STAGING_PASSWORD",
+      "UPLOADS",
+      "DOWNLOADS",
+    ]
+    worker = [
+      "APP_DATABASE_URL",
+      "SYSTEM_DATABASE_URL",
+      "LINK_SECRET",
+      "UPLOADS",
+      "FILES_ACCESS_KEY_ID",
+      "FILES_SECRET_ACCESS_KEY",
+      "SMTP_URL",
+      "MAIL_FROM",
+      "TEAM_MAILBOX",
+      "STAGING_SMS_MAILBOX",
     ]
     set-up = [
       "ADMIN_DATABASE_URL",
@@ -22,6 +36,19 @@ locals {
     ]
   }
   secrets = toset(flatten(values(local.secrets_of)))
+
+  # These are not made up here. key.sh brings the keys, and letters.sh asks for the rest.
+  brought = toset([
+    "UPLOADS",
+    "DOWNLOADS",
+    "FILES_ACCESS_KEY_ID",
+    "FILES_SECRET_ACCESS_KEY",
+    "SMTP_URL",
+    "MAIL_FROM",
+    "TEAM_MAILBOX",
+    "STAGING_SMS_MAILBOX",
+  ])
+  made_up = setsubtract(local.secrets, local.brought)
 
   # Which role an address is for, and in which database it begins.
   roles = {
@@ -36,7 +63,7 @@ locals {
 }
 
 ephemeral "random_password" "made_up" {
-  for_each = local.secrets
+  for_each = local.made_up
   # Somebody types the password of the test site by hand.
   length  = each.key == "STAGING_PASSWORD" ? 20 : 40
   special = false
@@ -53,7 +80,7 @@ resource "google_secret_manager_secret" "this" {
 }
 
 resource "google_secret_manager_secret_version" "this" {
-  for_each = local.secrets
+  for_each = local.made_up
   secret   = google_secret_manager_secret.this[each.key].id
   # Written once. A higher number would replace all of them.
   secret_data_wo_version = 1

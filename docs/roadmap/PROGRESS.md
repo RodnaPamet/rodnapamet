@@ -52,12 +52,12 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.10 | Member's home           | #122-5, #127-8  |
 | 5.11 | Old recordings (part)   | #129            |
 | 5H   | Hardening               | #130, #132      |
+| 6.1  | Production (part)       | #133            |
 
 What the steps marked "part" still need:
 
 - 1H: the settings that only an owner can make ([1H.md](../hardening/1H.md#still-open)).
-- 1.10: Ivaylo makes the test site with the command in [deploy.md](../deploy.md). After the letter company is
-  chosen it gets a worker and storage for files.
+- 1.10: Ivaylo makes the test site with the command in [deploy.md](../deploy.md), and then gives it a worker.
 - 2.3: the cookie dialog comes with the first thing that needs consent. Step 2.5 brought none.
 - 2H: VoiceOver, TalkBack and the keyboard, each tried by a person: [2H.md](../hardening/2H.md).
 - 3H: passkeys, codes and letters on real devices, a lost account given back by two of our team, and Ivaylo's
@@ -75,12 +75,11 @@ What the steps marked "part" still need:
 - 5.2: on staging two questions for the storage at Google:
   [ADR 0037](../adr/0037-how-files-are-sent.md#consequences). The journey in our tests sends to a storage that is
   only pretended.
-- 5.3: on a server the virus scanner needs 3 GB of memory and new signatures every day
-  ([ADR 0038](../adr/0038-what-happens-to-a-sent-file.md#consequences)), and the bucket of what stays needs the rule
-  that ends deleted originals after 30 days ([ADR 0040](../adr/0040-originals-and-links.md#consequences)).
 - 5.11: the table `videos` of the old site with its files, any evidence that those who speak have agreed, and
   Ivaylo's word on the report about them ([old-recordings.md](../procedures/old-recordings.md)). Until then the
   import is tried only with made-up recordings.
+- 6.1: everything that production has beyond the test site: larger sizes, alarms about the bill, names, letters, and
+  the way back with one command.
 - 4.5: the box in the app. It comes with the app itself (phase 7) and asks the same endpoint.
 - 4.2: districts of former times (околия, окръг), which only the register of the statistics institute has; its
   terms allow no list made from it. A record keeps a place as somebody wrote it from 5.1 on. Places in Приднестровие and Таврия, the rest of Albania, and the villages taken from the
@@ -123,8 +122,9 @@ What later steps must not forget:
   before that server is switched off.
 - 6.2: an alarm for an event that has waited for an hour, because it was given up or because no worker knows it
   ([ADR 0007](../adr/0007-our-own-deliveries.md)).
-- 6.1: Google keeps a deleted file for seven days more unless it is told not to. Either that is switched off, or
-  our pages say it ([capacity.md](../capacity.md)). The same goes for keeping older versions of files.
+- 6.1: the first deployment with a worker says whether the programs that open files can be locked in at Google
+  ([ADR 0076](../adr/0076-worker-and-files-at-google.md#consequences)).
+- 6.2: an alarm when the virus scanner has had no new signatures for two days.
 - 6.3: when there are backups, "Данни в профила ти" says how long somebody who has left is still in them, and
   [restore.md](../procedures/restore.md) gets the commands. The bucket with the files is not taken back to an
   older state together with the database.

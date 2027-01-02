@@ -58,6 +58,6 @@ keep it busy, and what strangers have sent should never come from our own addres
 - In the address of the storage stands the number of the file. It says nothing about whose it is.
 - Google keeps what was deleted for seven days by itself (["soft
   delete"](https://docs.cloud.google.com/storage/docs/lifecycle)). Added to the 30 days that would be more than 35,
-  so whoever makes the bucket switches it off or counts it in.
+  so whoever makes the bucket switches it off or counts it in. `deploy/google/files.tf` switches it off.
 - Not tried yet with the real storage at Google, because there is none ([ADR 0009](0009-hosting.md)). Its
   documentation knows such addresses, versions of a file, and the rule that ends them after some days.

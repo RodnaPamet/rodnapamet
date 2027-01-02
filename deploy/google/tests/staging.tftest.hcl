@@ -37,12 +37,91 @@ run "the_test_site" {
   }
 
   assert {
+    condition = !anytrue([
+      for name in google_cloud_run_v2_service.site.template[0].containers[0].env[*].name :
+      startswith(name, "FILES_") || startswith(name, "SMTP_")
+    ])
+    error_message = "The site could change files that are checked, or send letters."
+  }
+
+  # It would stop at once, because it refuses to start without somebody who sends letters.
+  assert {
+    condition     = length(google_cloud_run_v2_worker_pool.worker) == 0
+    error_message = "The worker comes too early."
+  }
+
+  assert {
     condition = alltrue([
       for name in ["ADMIN_DATABASE_URL", "OWNER_DATABASE_URL"] :
       !contains(google_cloud_run_v2_service.site.template[0].containers[0].env[*].name, name)
       && !contains(keys(google_secret_manager_secret_iam_member.reader), "site ${name}")
     ])
     error_message = "The site could change the tables themselves."
+  }
+}
+
+run "the_worker" {
+  command = plan
+
+  variables {
+    worker = "0-version"
+  }
+
+  assert {
+    condition = length(setsubtract(
+      concat(["UPLOADS", "SCANNER_URL"], flatten(regexall(
+        "(?m)^\\| `([A-Z_]+)` +\\| [a-z]* +\\| (?:yes|test) ", file("../../docs/settings.md")
+      ))),
+      concat(["NODE_ENV"], google_cloud_run_v2_worker_pool.worker[0].template[0].containers[0].env[*].name),
+    )) == 0
+    error_message = "The worker needs a setting that it does not get."
+  }
+
+  # It costs about eleven cents an hour, so somebody has to wake it on purpose.
+  assert {
+    condition     = google_cloud_run_v2_worker_pool.worker[0].scaling[0].manual_instance_count == 0
+    error_message = "The worker would be awake, and cost money, without anybody having asked for it."
+  }
+
+  assert {
+    condition = toset(google_cloud_run_v2_worker_pool.worker[0].template[0].containers[0].env[*].name) == toset(
+      google_cloud_run_v2_job.trial[0].template[0].template[0].containers[0].env[*].name
+    )
+    error_message = "The trial is told something else than the worker that it stands for."
+  }
+}
+
+run "the_files" {
+  command = plan
+
+  assert {
+    condition = alltrue([
+      for bucket in [google_storage_bucket.uploads, google_storage_bucket.files] :
+      bucket.public_access_prevention == "enforced" && bucket.uniform_bucket_level_access
+    ])
+    error_message = "Somebody could open files without our link."
+  }
+
+  # Google would keep them for a week longer, and the pages promise that they are gone.
+  assert {
+    condition = alltrue([
+      for bucket in [google_storage_bucket.uploads, google_storage_bucket.files] :
+      bucket.soft_delete_policy[0].retention_duration_seconds == 0
+    ])
+    error_message = "Files would stay longer than our pages say."
+  }
+
+  assert {
+    condition = (
+      toset(google_storage_bucket.uploads.cors[0].origin) == toset([output.site])
+      && toset(google_storage_bucket.uploads.cors[0].method) == toset(["PUT"])
+    )
+    error_message = "Pages of somebody else could send files."
+  }
+
+  assert {
+    condition     = google_storage_bucket_iam_member.key["downloads"].role == "roles/storage.legacyObjectReader"
+    error_message = "The links to files could do more than show them."
   }
 }
 

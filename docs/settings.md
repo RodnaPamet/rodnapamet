@@ -70,6 +70,11 @@ own. `node apps/worker/src/main.ts scanner` tells whether it is awake, and `… 
 make smaller pictures and sound work and are locked in. While the worker looks at a file, that file lies in the
 folder for temporary files, which needs 2 GB.
 
+`node apps/worker/src/main.ts storage` puts small files of its own into both places for files, sends one as a
+browser would, and removes them again. It names everything that the storage does otherwise than we rely on, so it
+runs once after each change of a bucket, its rules or its keys. It does not try the addresses under which visitors
+see a file, because the worker has no key for them.
+
 Google and Apple send people back to `<SITE_URL>/api/v1/provider-visits/returns`. That address has to stand in
 the settings of our application there, letter by letter. Without `GOOGLE_SIGN_IN` or `APPLE_SIGN_IN` the site
 works, and refuses whoever wants to sign in that way.
