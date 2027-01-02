@@ -51,6 +51,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.9  | Notifications           | #120, #121      |
 | 5.10 | Member's home           | #122-5, #127-8  |
 | 5.11 | Old recordings (part)   | #129            |
+| 5H   | Hardening               | #130            |
 
 What the steps marked "part" still need:
 
@@ -66,6 +67,8 @@ What the steps marked "part" still need:
 - 2.7: the proof on staging follows with 1.10.
 - 4H: a hundred places checked by a person, and the visit to every page of the test site:
   [4H.md](../hardening/4H.md).
+- 5H: five people over 65 add a photograph without help, and what a thousand items take up on the test site:
+  [5H.md](../hardening/5H.md).
 - 5.4: on staging three old photographs from a real phone.
 - 6.5: the main menu leads to the archive and to the page where one adds something. Today the home page and the
   pages of places lead to the first, and the archive leads to the second.
@@ -121,6 +124,8 @@ What later steps must not forget:
   before that server is switched off.
 - 6.2: an alarm for an event that has waited for an hour, because it was given up or because no worker knows it
   ([ADR 0007](../adr/0007-our-own-deliveries.md)).
+- 6.1: Google keeps a deleted file for seven days more unless it is told not to. Either that is switched off, or
+  our pages say it ([capacity.md](../capacity.md)). The same goes for keeping older versions of files.
 - 6.3: when there are backups, "Данни в профила ти" says how long somebody who has left is still in them, and
   [restore.md](../procedures/restore.md) gets the commands. The bucket with the files is not taken back to an
   older state together with the database.

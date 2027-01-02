@@ -118,7 +118,7 @@ site that does not exist yet.
 asked, as ten kinds of viewer: a visitor, a member who has not said how old they are, one under 18, a grown-up,
 a trusted member, a steward, a moderator, an administrator, an administrator without the second step, and a
 moderator who is suspended. The questions are about an eleventh, the owner, who has a row in every table with
-something personal. It takes under a minute, and runs for every pull request.
+something personal. It takes about a minute, and runs for every pull request.
 
 **Where the questions come from.** The addresses of the API from the contracts, the pages and files from the
 list that Next.js makes of the built site. Each address of the API needs a fixture in
@@ -128,6 +128,10 @@ list that Next.js makes of the built site. Each address of the API needs a fixtu
 
 - an answer, a header or a refusal with the name, address, number or id of the owner, or the id of one of their
   rows, for somebody who may not see it;
+- the name of somebody who stands only in what the owner has brought: in a title, a description, the source, the
+  text that was read from a page, what was said in a recording, its chapters, the people named in it, or the
+  people whom others have recognised. Each of these places holds a name of its own, so the finding says which
+  one it was. What is published everybody may read, so there only the people recognised still count;
 - a row of the owner that somebody else has changed, also behind a refusal;
 - an answer that is different when nobody has the id or the address in the question. Where that is no secret,
   the fixture says why;
@@ -142,5 +146,4 @@ site for a moment: a profile kept for the next viewer, a page that showed where 
 address without a contract. It found all three.
 
 **What it does not do.** How often somebody may ask is tested elsewhere, so it clears that count each time. It
-does not measure how long an answer takes. People in trees, captions, transcripts and search do not exist yet;
-they join with their own steps (5H, 8.1).
+does not measure how long an answer takes. People in trees do not exist yet; they join with step 8.1.
