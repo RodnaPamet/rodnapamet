@@ -4,7 +4,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import pg from 'pg';
 
-/** Where the database is, for each role that opens it. Only the set-up knows all four. */
+/** Where the database is, for each role that opens it. Only the set-up knows all five. */
 export interface Addresses {
   /** May create roles and databases, and leads to a database that exists already. */
   readonly admin: string;
@@ -14,6 +14,8 @@ export interface Addresses {
   readonly app: string;
   /** The worker and sign-in. */
   readonly system: string;
+  /** Reads everything once a day, for the copy that another company keeps. */
+  readonly backup: string;
 }
 
 const PACKAGE = path.join(import.meta.dirname, '..');
@@ -35,6 +37,7 @@ export function addressesFrom(
     owner: addressIn('OWNER_DATABASE_URL', 'rodnapamet_owner'),
     app: addressIn('APP_DATABASE_URL', 'rodnapamet_app'),
     system: addressIn('SYSTEM_DATABASE_URL', 'rodnapamet_system'),
+    backup: addressIn('BACKUP_DATABASE_URL', 'rodnapamet_backup'),
   };
 }
 
@@ -43,11 +46,11 @@ export function addressesFrom(
  * addresses, the database and its tables. Runs before every deployment and changes only what differs.
  * The administrator need not be a superuser, because nobody who rents a server gets one.
  */
-export async function setUp({ admin, owner, app, system }: Addresses): Promise<void> {
+export async function setUp({ admin, owner, app, system, backup }: Addresses): Promise<void> {
   const client = new pg.Client({ connectionString: admin });
   await client.connect();
   try {
-    for (const address of [owner, app, system]) await setUpRole(client, new URL(address));
+    for (const address of [owner, app, system, backup]) await setUpRole(client, new URL(address));
     await createDatabase(client, new URL(owner));
   } finally {
     await client.end();

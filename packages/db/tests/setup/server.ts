@@ -32,6 +32,7 @@ export default async function setup(project: TestProject) {
     owner: urlFor(adminUrl, template, 'rodnapamet_owner'),
     app: urlFor(adminUrl, template, 'rodnapamet_app'),
     system: urlFor(adminUrl, template, 'rodnapamet_system'),
+    backup: urlFor(adminUrl, template, 'rodnapamet_backup'),
   });
   project.provide('adminUrl', adminUrl);
   project.provide('template', template);

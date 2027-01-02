@@ -4,7 +4,7 @@ import { describe, expect, inject, it, onTestFinished } from 'vitest';
 import { addressesFrom, orderOfLetters, setUp, verifierOf, type Addresses } from '../src/set-up.ts';
 import { urlFor } from './setup/server.ts';
 
-const ROLES = ['admin', 'owner', 'app', 'system'] as const;
+const ROLES = ['admin', 'owner', 'app', 'system', 'backup'] as const;
 
 /**
  * Addresses of a database and roles that do not exist yet, on a server that somebody rents: its
@@ -28,6 +28,7 @@ async function rentedServer() {
     owner: urlFor(inject('adminUrl'), name, nameOf('owner')),
     app: urlFor(inject('adminUrl'), name, nameOf('app')),
     system: urlFor(inject('adminUrl'), name, nameOf('system')),
+    backup: urlFor(inject('adminUrl'), name, nameOf('backup')),
   };
   return { server, name, nameOf, addresses };
 }
@@ -54,13 +55,13 @@ describe('setting up a rented server', { timeout: 30_000 }, () => {
     expect(tables.rowCount).toBe(1);
   });
 
-  it('gives the three roles no right that they do not need', async () => {
+  it('gives the four roles no right that they do not need', async () => {
     const { server, nameOf, addresses } = await rentedServer();
     await setUp(addresses);
     const { rows } = await server.query(
       `SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolbypassrls
        FROM pg_roles WHERE rolname = ANY($1)`,
-      [['owner', 'app', 'system'].map(nameOf)],
+      [['owner', 'app', 'system', 'backup'].map(nameOf)],
     );
     const onlyLogin = {
       rolcanlogin: true,
@@ -70,7 +71,7 @@ describe('setting up a rented server', { timeout: 30_000 }, () => {
       rolreplication: false,
       rolbypassrls: false,
     };
-    expect(rows).toEqual([onlyLogin, onlyLogin, onlyLogin]);
+    expect(rows).toEqual([onlyLogin, onlyLogin, onlyLogin, onlyLogin]);
   });
 
   it('can run before every deployment, and then changes the passwords', async () => {
@@ -137,6 +138,7 @@ describe('the addresses', () => {
     OWNER_DATABASE_URL: 'postgres://rodnapamet_owner@database/rodnapamet',
     APP_DATABASE_URL: 'postgres://rodnapamet_app@database/rodnapamet',
     SYSTEM_DATABASE_URL: 'postgres://rodnapamet_system@database/rodnapamet',
+    BACKUP_DATABASE_URL: 'postgres://rodnapamet_backup@database/rodnapamet',
   };
 
   it('come from the environment', () => {
@@ -145,6 +147,7 @@ describe('the addresses', () => {
       owner: right.OWNER_DATABASE_URL,
       app: right.APP_DATABASE_URL,
       system: right.SYSTEM_DATABASE_URL,
+      backup: right.BACKUP_DATABASE_URL,
     });
   });
 

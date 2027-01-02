@@ -1,3 +1,4 @@
+export { holdingsAt, ifAlone, takeOut, type Holding, type Holdings } from './backup.ts';
 export { endConsentsOfGone, holdGiver, takeBackConsent, type TakenBack } from './consents.ts';
 export { copyOf, type CopiedField, type CopiedTable } from './copy.ts';
 export {

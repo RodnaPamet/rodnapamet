@@ -10,7 +10,7 @@ import { urlFor } from './setup/server.ts';
 
 /** Tables without policies, and why that is safe. Rights are checked for these as well. */
 const EXEMPT = new Map([
-  ['_prisma_migrations', 'Lists migrations. Only the owner has any right to it.'],
+  ['_prisma_migrations', 'Lists migrations. Only the owner changes it, and the backup reads it.'],
 ]);
 const PERMISSION_DENIED = '42501';
 
@@ -55,6 +55,7 @@ describe('R4: every table has row-level security', () => {
       const { rows } = await db.admin.query(
         `SELECT grantee FROM information_schema.role_table_grants
          WHERE table_name = $1 AND grantee <> 'rodnapamet_owner'
+           AND NOT (grantee = 'rodnapamet_backup' AND privilege_type = 'SELECT')
            AND grantee NOT IN (SELECT rolname FROM pg_roles WHERE rolsuper)`,
         [name],
       );
@@ -80,6 +81,7 @@ describe('R4: every table has row-level security', () => {
     );
     expect(rows.map(({ rolname }) => rolname)).toEqual([
       'rodnapamet_app',
+      'rodnapamet_backup',
       'rodnapamet_owner',
       'rodnapamet_system',
     ]);
@@ -117,6 +119,16 @@ describe('R5: nobody reaches another member’s rows', () => {
       }
     }
     expect((await db.admin.query(`SELECT * FROM ${table}`)).rowCount).toBe(1);
+
+    // A table that the daily backup found empty would be missed only on the day the backup is needed.
+    const backup = (sql: string) => reach(db, 'rodnapamet_backup', undefined, sql);
+    expect(await backup(`SELECT * FROM ${table}`)).toBe(1);
+    await expect(
+      db.as('rodnapamet_backup', undefined, `UPDATE ${table} SET ${column} = ${column}`),
+    ).rejects.toThrow('permission denied');
+    await expect(db.as('rodnapamet_backup', undefined, `DELETE FROM ${table}`)).rejects.toThrow(
+      'permission denied',
+    );
   });
 
   it('opens a table to everybody only if it says nothing about people', () => {

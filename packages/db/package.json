@@ -8,6 +8,7 @@
     "./testing": "./tests/setup/database.ts",
     "./testing/examples": "./tests/setup/examples.ts",
     "./testing/planters": "./tests/planters.ts",
+    "./testing/programs": "./tests/setup/programs.ts",
     "./testing/server": "./tests/setup/server.ts"
   },
   "scripts": {

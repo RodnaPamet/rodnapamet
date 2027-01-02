@@ -31,7 +31,7 @@ export const DEVELOPMENT = {
   STAGING_SMS_MAILBOX: 'texts@example.com',
 } as const;
 
-type Name = keyof typeof DEVELOPMENT | keyof typeof optional;
+type Name = keyof typeof DEVELOPMENT | keyof typeof optional | keyof typeof copier.shape;
 const DEFAULTS: Readonly<Partial<Record<Name, string>>> = DEVELOPMENT;
 
 export type Environment = Readonly<Record<string, string | undefined>>;
@@ -87,8 +87,7 @@ const NO_ADDRESS = { error: 'is not an e-mail address' };
 
 /** So many words with a space between them, because one without the others is worth nothing. */
 const words = (count: number, problem: string) =>
-  z
-    .string()
+  required
     .transform((text) => text.split(' '))
     .refine((parts) => parts.length === count && !parts.includes(''), { error: problem });
 
@@ -208,6 +207,16 @@ const worker = z.object({
   STAGING_SMS_MAILBOX,
 });
 
+/** Nobody copies anything on the computer of a developer, so none of these has a value for it. */
+const copier = z.object({
+  BACKUP_DATABASE_URL: databaseFor('rodnapamet_backup'),
+  /** Our own files, with a key that can only read. */
+  BACKUP_SOURCE: storage,
+  /** The storage of the other company, with a key that takes nothing away for good. */
+  BACKUP_STORE: storage,
+  BACKUP_KEY: secret,
+});
+
 const isThisComputer = ({ hostname }: URL) =>
   /^(?:localhost|127\..+|0\.0\.0\.0|\[::1?\])$/u.test(hostname);
 
@@ -224,14 +233,17 @@ function problemOnServer(name: Name, value: string): string | undefined {
   if (name.endsWith('_DATABASE_URL') && !url?.password) return 'has no password';
   // Programs that are locked in can read nothing else of the computer: converters/run.ts.
   if (name === 'SPEECH_PROGRAM' && !value.startsWith('/usr/')) return 'is not below /usr';
-  const isAddress = ['FILES_URL', 'SITE_URL', 'UPLOADS', 'DOWNLOADS'].includes(name);
-  if (isAddress && url?.protocol !== 'https:') {
+  const hasToBeEncrypted = [
+    ...['FILES_URL', 'SITE_URL', 'UPLOADS', 'DOWNLOADS'],
+    ...['BACKUP_SOURCE', 'BACKUP_STORE'],
+  ].includes(name);
+  if (hasToBeEncrypted && url?.protocol !== 'https:') {
     return 'is not encrypted';
   }
   return undefined;
 }
 
-function read<Schema extends typeof site | typeof worker>(
+function read<Schema extends typeof site | typeof worker | typeof copier>(
   schema: Schema,
   environment: Environment,
 ): z.output<Schema> {
@@ -359,4 +371,23 @@ export function workerSettings(environment: Environment): WorkerSettings {
     linkSecret: values.LINK_SECRET,
     siteUrl: values.SITE_URL.origin,
   };
+}
+
+export interface CopierSettings {
+  /** Opens the database as the role that reads everything and changes nothing. */
+  readonly databaseUrl: string;
+  readonly files: S3Options;
+  readonly store: S3Options;
+  /** Locks everything before it leaves us. */
+  readonly key: string;
+}
+
+/** What the program needs that brings a copy of everything to another company. */
+export function copierSettings(environment: Environment): CopierSettings {
+  const values = read(copier, environment);
+  const { BACKUP_SOURCE: files, BACKUP_STORE: store } = values;
+  if (files.endpoint === store.endpoint && files.bucket === store.bucket) {
+    throw new SettingsError(['BACKUP_STORE leads to the same place as BACKUP_SOURCE.']);
+  }
+  return { databaseUrl: values.BACKUP_DATABASE_URL, files, store, key: values.BACKUP_KEY };
 }

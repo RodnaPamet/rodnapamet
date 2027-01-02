@@ -2,6 +2,7 @@ import { generateKeyPairSync } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  copierSettings,
   DEVELOPMENT,
   SettingsError,
   siteSettings,
@@ -15,6 +16,13 @@ import { SERVER_SETTINGS } from '../src/testing/index.ts';
 const ALL = SERVER_SETTINGS;
 const DATABASES = ['APP_DATABASE_URL', 'SYSTEM_DATABASE_URL'] as const;
 const PASSWORD = ALL.FILES_SECRET_ACCESS_KEY;
+const COPIER = {
+  NODE_ENV: 'production',
+  BACKUP_DATABASE_URL: ALL.APP_DATABASE_URL.replace('_app:', '_backup:'),
+  BACKUP_SOURCE: `https://files.invalid eu files AK-7741 ${PASSWORD}`,
+  BACKUP_STORE: `https://store.invalid fr-par copies AK-7742 ${PASSWORD}`,
+  BACKUP_KEY: ALL.LINK_SECRET.repeat(2),
+};
 
 const PROGRAMS: readonly [
   string,
@@ -307,8 +315,54 @@ describe('a server', () => {
 it('are all explained in docs/settings.md', () => {
   const page = readFileSync(new URL('../../../docs/settings.md', import.meta.url), 'utf8');
 
-  for (const name of [...Object.keys(ALL), 'STAGING_PASSWORD', 'CALLER_HEADER', 'VERSION'])
+  const others = ['STAGING_PASSWORD', 'CALLER_HEADER', 'VERSION'];
+  for (const name of [...Object.keys(ALL), ...Object.keys(COPIER), ...others])
     expect(page).toContain(`| \`${name}\` `);
+});
+
+describe('the settings of whoever copies everything', () => {
+  it('says where everything comes from and goes to', () => {
+    expect(copierSettings(COPIER)).toEqual({
+      databaseUrl: COPIER.BACKUP_DATABASE_URL,
+      files: {
+        ...{ endpoint: 'https://files.invalid', region: 'eu', bucket: 'files' },
+        ...{ accessKeyId: 'AK-7741', secretAccessKey: PASSWORD },
+      },
+      store: {
+        ...{ endpoint: 'https://store.invalid', region: 'fr-par', bucket: 'copies' },
+        ...{ accessKeyId: 'AK-7742', secretAccessKey: PASSWORD },
+      },
+      key: COPIER.BACKUP_KEY,
+    });
+  });
+
+  it('has no value of its own for any of them, not even on the computer of a developer', () => {
+    expect(problemsOf(() => copierSettings({ NODE_ENV: 'development' }))).toEqual([
+      'BACKUP_DATABASE_URL is missing.',
+      'BACKUP_SOURCE is missing.',
+      'BACKUP_STORE is missing.',
+      'BACKUP_KEY is missing.',
+    ]);
+  });
+
+  it.each([
+    ['BACKUP_DATABASE_URL', ALL.SYSTEM_DATABASE_URL, 'is not for the role rodnapamet_backup'],
+    ['BACKUP_SOURCE', COPIER.BACKUP_SOURCE.replace('https', 'http'), 'is not encrypted'],
+    ['BACKUP_STORE', COPIER.BACKUP_STORE.replace('https', 'http'), 'is not encrypted'],
+    ['BACKUP_KEY', 'easy to guess', 'is shorter than 32 characters'],
+  ])('refuses a %s that could not be right', (name, value, problem) => {
+    expect(problemsOf(() => copierSettings({ ...COPIER, [name]: value }))).toEqual([
+      `${name} ${problem}.`,
+    ]);
+  });
+
+  it('never lets the copies be made in the place of what they are copies of', () => {
+    const one = { ...COPIER, BACKUP_STORE: COPIER.BACKUP_SOURCE };
+
+    expect(problemsOf(() => copierSettings(one))).toEqual([
+      'BACKUP_STORE leads to the same place as BACKUP_SOURCE.',
+    ]);
+  });
 });
 
 describe('the settings of the worker', () => {
