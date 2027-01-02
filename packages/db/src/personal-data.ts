@@ -574,6 +574,25 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'What somebody without an account says about an item. Nobody has proved that the address is theirs, and the contributor of the item must not learn who it was. Name and address go with the account that has the address, all of it with the item or a year after our last answer.',
   },
+  item_views: {
+    personal: true,
+    member: 'member_id',
+    exported: { columns: { views: 'number' }, withheldFromHeirs: false },
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'How often an item of a member was looked at. Nobody can tell from it who looked.',
+  },
+  item_link: {
+    personal: true,
+    member: 'member_id',
+    exported: {
+      columns: { made_at: 'moment', ends_at: 'moment', opened_at: 'moment' },
+      withheldFromHeirs: 'Says to whom the member showed what was not public.',
+    },
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'The ways to items that are not public, for one other member each. Goes too if that member leaves.',
+  },
   archive_item_settlement: {
     personal: true,
     member: 'member_id',

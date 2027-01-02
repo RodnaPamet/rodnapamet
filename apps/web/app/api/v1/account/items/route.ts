@@ -8,5 +8,5 @@ export const GET = defineRoute({
   contract: listOwnItems,
   access: MEMBERS,
   rateLimit: perHour(600),
-  handler: ({ query, viewer }) => archive.listOwnItems(viewer, query.after),
+  handler: ({ query, viewer }) => archive.listOwnItems(viewer, query),
 });

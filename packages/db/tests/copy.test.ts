@@ -61,6 +61,7 @@ describe('the copy of what we keep about a member', () => {
       'correction',
       'extra_allowance',
       'item_decision',
+      'item_views',
       'member',
       'missing_place',
       'news_reader',

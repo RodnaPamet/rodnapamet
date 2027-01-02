@@ -70,7 +70,8 @@ export async function toldOf(
   };
 }
 
-async function placesOf(
+/** What people call these settlements. */
+export async function placesOf(
   tx: Pick<Tables, 'settlement'>,
   ids: readonly string[],
 ): Promise<PlaceOfPage[]> {

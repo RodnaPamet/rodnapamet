@@ -66,8 +66,10 @@ export const beginItem = async (
   id: await archive.beginItem(member, start, papers()),
 });
 
-export const listOwnItems = async (member: Member, after?: string) => {
-  const { items, next } = await archive.listOwnItems(member, after, papers());
+export const sumUpOwnItems = (member: Member) => archive.sumUpOwnItems(member, papers());
+
+export const listOwnItems = async (member: Member, asked: archive.OwnItemsAsked) => {
+  const { items, next } = await archive.listOwnItems(member, asked, papers());
   const lines = items.map((item) => ({ ...item, changedAt: item.changedAt.toISOString() }));
   return { items: lines, next };
 };

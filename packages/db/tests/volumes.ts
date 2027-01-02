@@ -349,6 +349,22 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT CASE WHEN n % 3 = 0 THEN 'alive' ELSE 'mistake' END AS kind) AS part`,
   },
+  item_views: {
+    rows: 1_500_000,
+    why: 'Every published item that somebody has looked at.',
+    sql: `INSERT INTO item_views (item_id, member_id, views)
+      SELECT pg_temp.new_id(n), pg_temp.member(1 + (n - 1) / 20), 1 + n % 500
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  item_link: {
+    rows: 20_000,
+    why: 'One item in a hundred is shown to somebody before it is public, and half of them open it.',
+    sql: `INSERT INTO item_link (id, item_id, member_id, hash, made_at, ends_at, opened_by, opened_at)
+      SELECT pg_temp.new_id(n), pg_temp.new_id(n * 100), pg_temp.member(1 + (n * 100 - 1) / 20),
+        sha256(int4send(n)), now() - interval '1 day', now() + interval '13 days',
+        CASE WHEN n % 2 = 0 THEN pg_temp.member(n) END, CASE WHEN n % 2 = 0 THEN now() END
+      FROM generate_series(1, $1::integer) AS n`,
+  },
   archive_item_settlement: {
     rows: 2_000_000,
     why: 'Nearly every item is about one place.',

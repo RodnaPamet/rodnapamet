@@ -6,6 +6,7 @@ import {
   beginItem,
   listOwnItems,
   removeOwnItem,
+  sumUpOwnItems,
   sendItem,
   takeItemBack,
   type ItemDraft,
@@ -172,17 +173,36 @@ describe('what a member sees of their items', () => {
     await removeOwnItem(ana, removed, tools);
     const left = ids.filter((id) => id !== removed);
 
-    const first = await listOwnItems(ana, undefined, tools);
+    const first = await listOwnItems(ana, {}, tools);
     expect(first.items.map(({ id }) => id)).toEqual(left.slice(0, ITEMS_AT_ONCE));
     expect(first.items[0]).toMatchObject({ kind: 'photo', title: PHOTO.title, state: 'draft' });
     expect(first.items[0]?.first).toMatchObject({ state: 'arrived', type: 'image/jpeg' });
-    const rest = await listOwnItems(ana, first.next ?? expect.fail(), tools);
+    const rest = await listOwnItems(ana, { after: first.next ?? expect.fail() }, tools);
     expect(rest).toMatchObject({ items: [{ id: left.at(-1) }], next: null });
 
     clock.advance(1000);
     await keep(left.at(-1) ?? '');
-    expect((await listOwnItems(ana, undefined, tools)).items[0]?.id).toBe(left.at(-1));
-    expect((await listOwnItems(boyan, undefined, tools)).items).toEqual([]);
+    expect((await listOwnItems(ana, {}, tools)).items[0]?.id).toBe(left.at(-1));
+    expect((await listOwnItems(boyan, {}, tools)).items).toEqual([]);
+  });
+
+  it('lists the drafts and what has been sent apart, and counts both and the visits', async () => {
+    const { database, ana, boyan, tools, begin, published } = await archive();
+    const draft = await begin();
+    const shown = await published();
+    await database.admin.query(
+      'INSERT INTO item_views (item_id, member_id, views) VALUES ($1, $2, 7)',
+      [shown, ana.id],
+    );
+    const list = async (only: 'drafts' | 'sent') =>
+      (await listOwnItems(ana, { only }, tools)).items.map(({ id, views }) => ({ id, views }));
+    expect(await list('drafts')).toEqual([{ id: draft, views: 0 }]);
+    expect(await list('sent')).toEqual([{ id: shown, views: 7 }]);
+    const nothing = { drafts: 0, waiting: 0, published: 0, hidden: 0, views: 0 };
+    expect(await sumUpOwnItems(ana, tools)).toEqual({
+      ...{ ...nothing, drafts: 1, published: 1, views: 7 },
+    });
+    expect(await sumUpOwnItems(boyan, tools)).toEqual(nothing);
   });
 });
 

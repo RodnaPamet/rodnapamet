@@ -28,7 +28,7 @@ import {
 import type { Clock } from '../clock.ts';
 import type { Links } from '../links.ts';
 import { REGION, regionIn } from './region.ts';
-import { linkFor, type FileLink } from './show.ts';
+import { linkFor, type FileLink, type FileToLink } from './show.ts';
 
 /** A part of a recording. */
 export interface PublicSound {
@@ -112,10 +112,19 @@ export async function wayToSound(
     readonly clock: Clock;
   },
 ): Promise<FileLink> {
-  const { id, file } = await tools.database.withViewer(VISITOR, async (tx) => {
-    const sound = await soundWithNumber(tx, item, number);
-    if (!sound) throw new Refusal('not_found');
-    return { id: sound.file, file: await fileToShow(tx, sound.file, 1) };
-  });
-  return linkFor(file, { id, name: 'sound', page: 1 }, tools);
+  const { file, part } = await tools.database.withViewer(VISITOR, (tx) =>
+    soundIn(tx, { item, number }),
+  );
+  return linkFor(file, part, tools);
+}
+
+/** The file with a part of a recording, for whoever this transaction belongs to. */
+export async function soundIn(
+  tx: ViewerTransaction,
+  { item, number }: PartOfRecording,
+): Promise<FileToLink> {
+  const sound = await soundWithNumber(tx, item, number);
+  if (!sound) throw new Refusal('not_found');
+  const file = await fileToShow(tx, sound.file, 1);
+  return { file, part: { id: sound.file, name: 'sound', page: 1 } };
 }

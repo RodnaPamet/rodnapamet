@@ -124,11 +124,13 @@ export {
   keepDraft,
   listOwnItems,
   openOwnItem,
+  sumUpOwnItems,
   removeItem,
   sendItem,
   takeItemBack,
   type DraftWish,
   type OwnItemPage,
+  type OwnItemsInSum,
   type OwnItemsPage,
 } from './items.ts';
 export {
@@ -151,6 +153,18 @@ export {
   type PagesFound,
   type PageText,
 } from './published.ts';
+export {
+  listLinks,
+  lookThrough,
+  openLink,
+  playSharedPart,
+  shareItem,
+  showSharedPage,
+  visitItem,
+  withdrawLink,
+  type LinksPage,
+  type SharedItemPage,
+} from './shared-items.ts';
 export {
   correctText,
   decideTextCorrection,

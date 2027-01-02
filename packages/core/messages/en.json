@@ -782,6 +782,22 @@
           }
         }
       },
+      "item_views": {
+        "title": "How often your items were looked at",
+        "columns": {
+          "views": "Times looked at"
+        },
+        "words": {}
+      },
+      "item_link": {
+        "title": "Links with which you show items to another member",
+        "columns": {
+          "made_at": "Given on",
+          "ends_at": "Can be opened until",
+          "opened_at": "Opened on"
+        },
+        "words": {}
+      },
       "archive_item_settlement": {
         "title": "Places that it is about",
         "columns": {

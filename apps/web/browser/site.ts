@@ -460,11 +460,11 @@ const RECORDING: OwnItemPage = {
 const ITEMS: OwnItemsPage['items'] = [
   {
     ...{ id: '018f0000-0000-7000-8000-000000000401', kind: 'photo', title: 'Жътва край реката' },
-    ...{ state: 'in_review', changedAt: '2026-12-20T10:00:00.000Z', first: null },
+    ...{ state: 'in_review', changedAt: '2026-12-20T10:00:00.000Z', first: null, views: 0 },
   },
   {
     ...{ id: '018f0000-0000-7000-8000-000000000402', kind: 'album', title: null },
-    ...{ state: 'draft', changedAt: '2026-12-19T10:00:00.000Z', first: null },
+    ...{ state: 'draft', changedAt: '2026-12-19T10:00:00.000Z', first: null, views: 0 },
   },
 ];
 
@@ -852,11 +852,20 @@ export const area = (width: number, height: number, colour: string) =>
 export async function open(page: Page, address: string): Promise<void> {
   await page.goto(address);
   await page.getByRole('main').evaluate(async (main) => {
-    // React marks every part of the page once it knows it. The parts around it follow in the same moment.
+    // React marks every part of the page once it knows it.
     while (!Object.keys(main).some((name) => name.startsWith('__reactFiber$'))) {
       await new Promise(requestAnimationFrame);
     }
-    await new Promise((done) => setTimeout(done));
+    // What only the browser knows, such as the address, it puts in place a few tasks later, and a
+    // list begins to load only then. React hands itself its tasks as messages, and ours queue up
+    // behind them, so this waits for React however busy the computer is. Two turns are enough.
+    for (let turn = 0; turn < 10; turn += 1) {
+      await new Promise((done) => {
+        const { port1, port2 } = new MessageChannel();
+        port1.onmessage = done;
+        port2.postMessage(null);
+      });
+    }
   });
   await expect(page.getByRole('main').getByRole('status').filter({ hasText: '…' })).toHaveCount(0);
   await page.evaluate(async () => {

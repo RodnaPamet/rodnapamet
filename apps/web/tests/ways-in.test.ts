@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Contract } from '@rodnapamet/contracts';
+import { shareItem, type Contract } from '@rodnapamet/contracts';
 import { isGuessable, MOST_SESSIONS, PASSWORD_LENGTH, SESSION_DAYS } from '@rodnapamet/domain';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { RateLimit, SharedLimit } from '../src/http/rate-limit.ts';
@@ -30,9 +30,12 @@ const rowsOf = (heading: string) =>
     .map((line) => line.split('|').map((cell) => cell.trim()));
 
 /** Whether an answer of this route lets somebody in: as a cookie for a browser, or as a token for an app. */
-const letsIn = ({ contract: { response }, handler }: Declared) =>
+const letsIn = ({ contract: { path: address, response }, handler }: Declared) =>
   String(handler).includes('.keep(') ||
-  ('shape' in response && Object.hasOwn(response.shape as object, 'token'));
+  // The token of a private link shows one item to somebody who is signed in already.
+  (address !== shareItem.path &&
+    'shape' in response &&
+    Object.hasOwn(response.shape as object, 'token'));
 
 function often(limit: RateLimit | undefined): string {
   if (limit === undefined) return '';

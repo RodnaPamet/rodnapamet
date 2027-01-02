@@ -279,6 +279,7 @@ model Member {
   oldAccounts    OldAccount[]
 
   notifications      Notification[]
+  linksOpened        ItemLink[]
   notificationRounds NotificationRound[]
   notificationWishes NotificationWish[]
   quietHours         QuietHours?
@@ -1315,6 +1316,8 @@ model ArchiveItem {
   takedowns     ItemTakedown[]
   reports       Report[]
   entry         ArchiveEntry?
+  views         ItemViews?
+  privateLinks  ItemLink[]
 
   @@unique([id, memberId])
   @@index([memberId, changedAt])
@@ -1716,6 +1719,42 @@ model TextCorrection {
   @@index([memberId, sentAt])
   @@index([fileId, page])
   @@map("text_correction")
+}
+
+/// How often an item has been looked at. Nothing says when, or by whom.
+model ItemViews {
+  itemId   String @id @map("item_id") @db.Uuid
+  memberId String @map("member_id") @db.Uuid
+  views    Int
+
+  item ArchiveItem @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+
+  @@unique([itemId, memberId])
+  @@index([memberId])
+  @@map("item_views")
+}
+
+/// The way to an item that its contributor has given to one other member. Whoever opens it first keeps it, until the
+/// contributor takes it back. Then nothing is left of it.
+model ItemLink {
+  id       String    @id @db.Uuid
+  itemId   String    @map("item_id") @db.Uuid
+  memberId String    @map("member_id") @db.Uuid
+  /// Of the token in the address. Only whoever has got the address knows the token.
+  hash     Bytes     @unique
+  madeAt   DateTime  @map("made_at") @db.Timestamptz(3)
+  /// Until when it can be opened for the first time.
+  endsAt   DateTime  @map("ends_at") @db.Timestamptz(3)
+  openedBy String?   @map("opened_by") @db.Uuid
+  openedAt DateTime? @map("opened_at") @db.Timestamptz(3)
+
+  item   ArchiveItem @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+  opener Member?     @relation(fields: [openedBy], references: [id], onDelete: Cascade)
+
+  @@index([itemId, memberId])
+  @@index([openedBy])
+  @@index([endsAt])
+  @@map("item_link")
 }
 
 /// Somebody who can be seen on an item, is named in it, speaks in it or made it.

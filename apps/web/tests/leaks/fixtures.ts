@@ -154,6 +154,15 @@ import {
   type Contract,
   type Question,
   totalsOfArchive,
+  listLinks,
+  lookThrough,
+  openLink,
+  playSharedPart,
+  shareItem,
+  showSharedPage,
+  visitItem,
+  withdrawLink,
+  sumUpOwnItems,
 } from '@rodnapamet/contracts';
 import { textToAsk } from '@rodnapamet/core/consent/texts';
 import { createHash, randomUUID } from 'node:crypto';
@@ -306,6 +315,8 @@ const TEXT_IS_THEIRS = `UPDATE text_correction SET state = 'accepted', reason = 
 const PUBLIC_ID =
   'the id is random, and everybody can see the item from the moment it is published';
 
+const NOT_OPENED = 'nobody has opened the planted link, so it is worth nothing yet';
+
 /** One or more for each address of the API: what is asked, and who may get something for it. */
 export const FIXTURES: readonly Fixture[] = [
   // What members see of themselves.
@@ -321,6 +332,9 @@ export const FIXTURES: readonly Fixture[] = [
   }),
   target(listOwnMissingPlaces, { shows: 'owner' }),
   target(listOwnItems, { shows: 'owner' }, () => ({ query: {} })),
+  target(sumUpOwnItems, {
+    nobody: 'it only says how much whoever asks has brought',
+  }),
   target(listTakedowns, { shows: 'owner', given: [HIDDEN] }),
   target(openOwnItem, { shows: 'owner' }, (about) => ({
     params: { id: row(about, 'archive_item') },
@@ -449,6 +463,38 @@ export const FIXTURES: readonly Fixture[] = [
   target(removeItem, { does: 'owner' }, (about) => ({
     params: { id: row(about, 'archive_item') },
   })),
+  target(shareItem, { does: 'owner' }, (about) => ({
+    params: { id: row(about, 'archive_item') },
+  })),
+  target(listLinks, { shows: 'owner' }, (about) => ({
+    params: { id: row(about, 'archive_item') },
+  })),
+  target(withdrawLink, { does: 'owner' }, (about) => ({
+    params: { id: row(about, 'archive_item'), link: row(about, 'item_link') },
+  })),
+  target(
+    openLink,
+    { nobody: 'only whoever was given its address opens it, and it stands in no answer' },
+    () => ({ body: { token: 'a'.repeat(43) } }),
+  ),
+  target(lookThrough, { nobody: NOT_OPENED }, (about) => ({
+    params: { link: row(about, 'item_link') },
+  })),
+  target(showSharedPage, { nobody: NOT_OPENED }, (about) => ({
+    params: { link: row(about, 'item_link'), number: '1', name: 'small' },
+  })),
+  target(playSharedPart, { nobody: NOT_OPENED, given: [HEARD] }, (about) => ({
+    params: { link: row(about, 'item_link'), number: '1' },
+  })),
+  target(
+    visitItem,
+    {
+      nobody: 'it answers the same whatever there is',
+      given: [PUBLISHED],
+      leaves: { rowsIn: ['item_views'], because: 'Only how many have looked is counted.' },
+    },
+    (about) => ({ params: { id: row(about, 'archive_item') } }),
+  ),
   // The very same file as the planted one, so nothing is asked of a storage, which there is not.
   target(announceFile, { does: 'owner', given: [UNFINISHED, PICTURED] }, (about) => ({
     params: { id: row(about, 'archive_item') },

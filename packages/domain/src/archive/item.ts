@@ -55,6 +55,12 @@ export const DRAFT_DAYS = 365;
 /** So long before that its contributor hears of it. */
 export const DRAFT_ENDING_DAYS = 14;
 
+/** To so many members somebody can show an item at the same time before everybody sees it. */
+export const MOST_PRIVATE_LINKS = 10;
+
+/** A private link that nobody has opened by then does not work any more. */
+export const PRIVATE_LINK_DAYS = 14;
+
 /** For so long after somebody has given their photographs away the contributor can add more of them. */
 export const GIVER_DAYS = 90;
 
