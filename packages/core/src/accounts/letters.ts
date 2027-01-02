@@ -57,6 +57,8 @@ export const LETTER_PAGES = {
     profile: '/moyat-profil',
     data: '/moyat-profil/danni',
     brought: '/prinos',
+    notifications: '/moyat-profil/izvestiya',
+    stopNotifications: '/spri-izvestiyata',
   },
   en: {
     home: '/en',
@@ -68,6 +70,8 @@ export const LETTER_PAGES = {
     profile: '/en/my-profile',
     data: '/en/my-profile/my-data',
     brought: '/en/contribute',
+    notifications: '/en/my-profile/notifications',
+    stopNotifications: '/en/stop-notifications',
   },
 } as const;
 
@@ -277,11 +281,13 @@ interface AccountLetter {
   readonly kind: Kind;
   /** What stands in this letter only. */
   readonly words?: Readonly<Record<string, string>> | undefined;
+  /** Where a mail program can stop letters of this kind by itself. */
+  readonly unsubscribe?: string;
 }
 
 export async function write(
   { post, siteUrl, teamMailbox }: LetterTools,
-  { id, to, language, kind, words }: AccountLetter,
+  { id, to, language, kind, words, unsubscribe }: AccountLetter,
 ): Promise<void> {
   const { subject, text } = LETTERS[language][kind];
   const { home, forgotten, profile, data, brought } = LETTER_PAGES[language];
@@ -300,5 +306,6 @@ export async function write(
     replyTo: teamMailbox,
     subject,
     text: fill(text, { ...usual, ...words }),
+    ...(unsubscribe !== undefined && { unsubscribe }),
   });
 }

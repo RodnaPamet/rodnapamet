@@ -11,6 +11,7 @@ import {
   suggestCorrection,
 } from '../../src/corrections/index.ts';
 import { team } from '../console/tools.ts';
+import { happened } from '../notifications/happened.ts';
 import { makeSteward } from '../stewards/tools.ts';
 
 const [TRYAVNA, BELITSA, OHRID] = ['11', '12', '10000'];
@@ -251,7 +252,8 @@ describe('the corrections that wait', () => {
 
 describe('a decision', () => {
   it('puts the correction on the page', async () => {
-    const { suggest, decide, open, own, record, daria, boyan, ana, clock } = await village();
+    const { suggest, decide, open, own, record, daria, boyan, ana, clock, database } =
+      await village();
     const id = await suggest(daria, {
       history: HISTORY,
       names: [{ ...FORMER, name: 'Тревненци' }],
@@ -277,10 +279,11 @@ describe('a decision', () => {
       by: { id: boyan.id },
       to: null,
     });
+    expect(await happened(database)).toEqual([`correction_accepted ${daria.id} ${BELITSA}`]);
   });
 
   it('or declines it, and says why', async () => {
-    const { suggest, decide, open, own, record, daria, iva, ana } = await village();
+    const { suggest, decide, open, own, record, daria, iva, ana, database } = await village();
     const id = await suggest(daria, { history: HISTORY });
     await decide(iva, id, 'Книгата говори за друго село.');
     expect((await open(daria)).version).toBe(1);
@@ -288,15 +291,24 @@ describe('a decision', () => {
       { id, state: 'declined', reason: 'Книгата говори за друго село.' },
     ]);
     expect((await record(ana)).acts[0]).toMatchObject({ action: 'correction_declined' });
+    expect(await happened(database)).toEqual([`correction_declined ${daria.id} ${BELITSA}`]);
   });
 
   it('is made once', async () => {
-    const { suggest, decide, daria, iva, boyan } = await village();
+    const { suggest, decide, daria, iva, boyan, database } = await village();
     const id = await suggest(daria, { history: HISTORY });
     const both = await Promise.allSettled([decide(iva, id), decide(boyan, id, 'Не е вярно това.')]);
     expect(both.map(({ status }) => status).toSorted()).toEqual(['fulfilled', 'rejected']);
     await expect(decide(iva, id)).rejects.toMatchObject({ code: 'conflict' });
     await expect(decide(iva, crypto.randomUUID())).rejects.toMatchObject({ code: 'not_found' });
+    expect(await happened(database)).toHaveLength(1);
+  });
+
+  it('is no news for those who have suggested it themselves', async () => {
+    const { suggest, decide, boyan, iva, database } = await village();
+    await decide(boyan, await suggest(boyan, { history: HISTORY }));
+    await decide(iva, await suggest(iva, { history: null }), 'Не е вярно това.');
+    expect(await happened(database)).toEqual([]);
   });
 });
 

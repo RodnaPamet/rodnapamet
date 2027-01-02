@@ -1,5 +1,9 @@
 import { holdGiver, takeBackConsent, type SystemTransaction, type TakenBack } from '@rodnapamet/db';
 import { moveItems, type Which } from '../archive/move.ts';
+import { tell } from '../notifications/tell.ts';
+
+/** Nobody gives more photographs away. If somebody does, the contributor hears of so many of them. */
+const MOST_TOLD = 5000;
 
 /**
  * Takes a consent back, and with it whatever it was about out of the sight of others. Answers how many consents have
@@ -24,6 +28,16 @@ async function closeItems(tx: SystemTransaction, { consentId, at: now }: TakenBa
     data: { watched: true },
   });
   for (const to of ['hidden', 'draft'] as const) await moveItems(tx, 'server', { which, to, now });
+  const closed = await tx.archiveItem.findMany({
+    where: { ...which, state: { in: ['hidden', 'draft'] }, changedAt: now },
+    select: { id: true, memberId: true },
+    take: MOST_TOLD,
+  });
+  const news = closed.map(({ id, memberId }) => ({
+    ...{ memberId, kind: 'item_hidden' as const },
+    about: { itemId: id },
+  }));
+  await tell(tx, news, now);
 }
 
 /**

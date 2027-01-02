@@ -46,7 +46,7 @@ export function smtpPost({ from, user, password, encryption, ...options }: SmtpO
 
   return {
     send: async (letter) => {
-      const { id, to, replyTo, subject, text } = checkedLetter(letter);
+      const { id, to, replyTo, subject, text, unsubscribe } = checkedLetter(letter);
       try {
         await transport.sendMail({
           from,
@@ -56,7 +56,13 @@ export function smtpPost({ from, user, password, encryption, ...options }: SmtpO
           text,
           messageId: `<${id}@${domain}>`,
           // Asks the other side not to answer with "I am on holiday".
-          headers: { 'Auto-Submitted': 'auto-generated' },
+          headers: {
+            'Auto-Submitted': 'auto-generated',
+            ...(unsubscribe !== undefined && {
+              'List-Unsubscribe': `<${unsubscribe}>`,
+              'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+            }),
+          },
         });
         return 'sent';
       } catch (error) {

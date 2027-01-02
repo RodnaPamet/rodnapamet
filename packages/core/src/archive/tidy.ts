@@ -1,6 +1,7 @@
 import { endConsentsOfGone, type Database, type SystemTransaction } from '@rodnapamet/db';
-import { DRAFT_DAYS, GIVER_DAYS, UPLOAD_DAYS } from '@rodnapamet/domain';
+import { DRAFT_DAYS, DRAFT_ENDING_DAYS, GIVER_DAYS, UPLOAD_DAYS } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
+import { tell } from '../notifications/tell.ts';
 import { INCOMING, type Quarantine } from '../quarantine.ts';
 import { moveItem } from './move.ts';
 
@@ -27,17 +28,49 @@ export async function tidyArchive({ database, clock, quarantine }: TidyTools): P
     await tx.archiveFile.deleteMany({
       where: { state: 'awaited', touchedAt: { lt: before(UPLOAD_DAYS) } },
     });
-    const drafts = await giveUpDrafts(tx, before(DRAFT_DAYS), now);
+    const announced = await announceEnd(tx, before(DRAFT_DAYS - DRAFT_ENDING_DAYS), now);
+    const given = { untouched: before(DRAFT_DAYS), announced: before(DRAFT_ENDING_DAYS) };
+    const drafts = await giveUpDrafts(tx, given, now);
     const gone = { at: now, unused: before(GIVER_DAYS), most: AT_ONCE };
-    return [drafts, await endConsentsOfGone(tx, gone)];
+    return [announced, drafts, await endConsentsOfGone(tx, gone)];
   });
   if (quarantine)
     await tidyStorage({ database, quarantine, before: new Date(now.getTime() - HOUR) });
   return done.includes(AT_ONCE);
 }
 
-async function giveUpDrafts(tx: SystemTransaction, before: Date, now: Date): Promise<number> {
-  const old = { state: 'draft', sentAt: null, changedAt: { lt: before } } as const;
+/** Tells whose draft is about to be given up. Once, unless they go on with it and leave it again. */
+async function announceEnd(tx: SystemTransaction, untouched: Date, now: Date): Promise<number> {
+  const drafts = await tx.archiveItem.findMany({
+    where: {
+      ...{ state: 'draft', sentAt: null, changedAt: { lt: untouched } },
+      notifications: { none: { kind: 'draft_ending', createdAt: { gte: untouched } } },
+    },
+    select: { id: true, memberId: true },
+    take: AT_ONCE,
+  });
+  const news = drafts.map(({ id, memberId }) => ({
+    ...{ memberId, kind: 'draft_ending' as const },
+    about: { itemId: id },
+  }));
+  await tell(tx, news, now);
+  return drafts.length;
+}
+
+/** Only of what its contributor has heard in time. What they heard before they last touched it does not count. */
+async function giveUpDrafts(
+  tx: SystemTransaction,
+  { untouched, announced }: { readonly untouched: Date; readonly announced: Date },
+  now: Date,
+): Promise<number> {
+  const old = {
+    state: 'draft',
+    sentAt: null,
+    changedAt: { lt: untouched },
+    notifications: {
+      some: { kind: 'draft_ending', createdAt: { gte: untouched, lt: announced } },
+    },
+  } as const;
   const drafts = await tx.archiveItem.findMany({ where: old, select: { id: true }, take: AT_ONCE });
   for (const { id } of drafts) {
     // Perhaps its owner has just come back to it.

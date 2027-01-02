@@ -13,6 +13,7 @@ import {
   restoreText,
 } from '../../src/texts/index.ts';
 import { team } from '../console/tools.ts';
+import { happened } from '../notifications/happened.ts';
 import { makeSteward } from '../stewards/tools.ts';
 
 const [BELITSA, PAGE] = ['12', { item: EXAMPLES.book, number: 1 }];
@@ -249,7 +250,8 @@ describe('a correction of a text', () => {
 
 describe('a decision about a correction of a text', () => {
   it('puts it into the text, and the record says who has decided', async () => {
-    const { correct, decide, only, read, waiting, record, daria, boyan, ana } = await library();
+    const { correct, decide, only, read, waiting, record, daria, boyan, ana, database } =
+      await library();
     await correct(daria, FIRST, { isWhole: true });
     const id = await only();
     await decide(boyan, id);
@@ -261,6 +263,25 @@ describe('a decision about a correction of a text', () => {
       ...{ action: 'text_accepted', by: { id: boyan.id }, to: null, settlement: null },
       item: { id: EXAMPLES.book, title: 'Песни от нашия край' },
     });
+    const { rows } = await database.admin.query<{ id: string }>(
+      'SELECT member_id AS id FROM archive_item WHERE id = $1',
+      [EXAMPLES.book],
+    );
+    expect((await happened(database)).sort()).toEqual(
+      [
+        `text_correction_accepted ${daria.id} ${EXAMPLES.book}`,
+        `text_corrected ${rows[0]?.id} ${EXAMPLES.book}`,
+      ].sort(),
+    );
+  });
+
+  it('or stays as it was, and only whoever has sent it hears of that', async () => {
+    const { correct, decide, only, read, daria, boyan, database } = await library();
+    await correct(daria, FIRST);
+    await decide(boyan, await only(), 'Така пише в книгата.');
+    expect(await read()).toMatchObject({ text: AS_READ });
+    const told = `text_correction_declined ${daria.id} ${EXAMPLES.book}`;
+    expect(await happened(database)).toEqual([told]);
   });
 
   it('is only for those who may decide, and nobody else learns whether there is one', async () => {

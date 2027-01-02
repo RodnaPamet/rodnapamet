@@ -16,6 +16,7 @@ import {
 } from '../../src/archive/index.ts';
 import { TEST_FILE } from '../../src/scanner.ts';
 import { madeUpPhoto } from '../../src/testing/index.ts';
+import { happened } from '../notifications/happened.ts';
 import { fileArchive, PHOTO } from './tools.ts';
 
 const { signal } = new AbortController();
@@ -52,7 +53,7 @@ async function world({ isTrusted = false } = {}) {
 
 describe('an item that has been sent', () => {
   it('waits until all of its files have been looked at', async () => {
-    const { sent, check, settle, stateOf } = await world({ isTrusted: true });
+    const { ana, database, sent, check, settle, stateOf } = await world({ isTrusted: true });
     const { item, files } = await sent([madeUpPhoto('front'), madeUpPhoto('back')]);
 
     await settle(item);
@@ -62,11 +63,13 @@ describe('an item that has been sent', () => {
     expect(await stateOf(item)).toBe('processing');
     await check(files[1] ?? '');
     await settle(item);
+    await settle(item);
     expect(await stateOf(item)).toBe('published');
+    expect(await happened(database)).toEqual([`item_published ${ana.id} ${item}`]);
   });
 
   it('is looked at by a person if the contributor is new', async () => {
-    const { sent, check, settle, stateOf, row } = await world();
+    const { database, sent, check, settle, stateOf, row } = await world();
     const { item, files } = await sent([madeUpPhoto()]);
     await check(files[0] ?? '');
 
@@ -74,6 +77,7 @@ describe('an item that has been sent', () => {
 
     expect(await stateOf(item)).toBe('in_review');
     expect(await row(item)).toMatchObject({ published_at: null });
+    expect(await happened(database)).toEqual([]);
   });
 
   it('is looked at by a person if it needs it, however trusted the contributor is', async () => {
@@ -111,13 +115,16 @@ describe('an item that has been sent', () => {
   });
 
   it('goes back to the contributor with the reason if one of its files is refused', async () => {
-    const { sent, check, settle, stateOf, fileRow } = await world({ isTrusted: true });
+    const { ana, database, sent, check, settle, stateOf, fileRow } = await world({
+      isTrusted: true,
+    });
     const { item, files } = await sent([madeUpPhoto('front'), HARMFUL]);
     await check(files[1] ?? '');
 
     await settle(item);
 
     expect(await stateOf(item)).toBe('draft');
+    expect(await happened(database)).toEqual([`item_unreadable ${ana.id} ${item}`]);
     expect(await fileRow(files[0] ?? '')).toMatchObject({ state: 'arrived' });
     expect(await fileRow(files[1] ?? '')).toMatchObject({ state: 'refused', fault: 'harmful' });
   });

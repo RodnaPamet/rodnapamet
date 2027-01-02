@@ -96,6 +96,7 @@ export const REVIEWS_AT_ONCE = 20;
 
 /** How many reports about items come in one answer. */
 export const REPORTS_AT_ONCE = 50;
+export const NOTIFICATIONS_AT_ONCE = 30;
 export const DEATHS_AT_ONCE = 50;
 
 /** What waits for a review: what is new, and what nobody sees any more until we have decided about it. */

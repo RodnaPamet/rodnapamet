@@ -16,6 +16,7 @@ import {
 } from '@rodnapamet/db';
 import { applied, may, type PlaceFacts } from '@rodnapamet/domain';
 import { writeDown } from '../audit.ts';
+import { tell } from '../notifications/tell.ts';
 import { mustBeAllowed } from '../policies/allowed.ts';
 import type { StaffTools } from '../staff.ts';
 import { firstOf, mayDecide, PLACE, placeOf, wrongWith } from './page.ts';
@@ -125,5 +126,8 @@ export const decideCorrection = (
       },
     });
     const action = isAccepted ? 'correction_accepted' : 'correction_declined';
+    if (correction.memberId !== who.member.id) {
+      await tell(tx, { memberId: correction.memberId, kind: action, about: { settlement } }, now);
+    }
     await writeDown(database, who.member, { action, settlement });
   });

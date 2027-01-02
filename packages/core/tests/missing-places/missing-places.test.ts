@@ -11,6 +11,7 @@ import {
 } from '../../src/missing-places/index.ts';
 import { searchPlaces } from '../../src/places.ts';
 import { team } from '../console/tools.ts';
+import { happened } from '../notifications/happened.ts';
 
 const [TRYAVNA, BELITSA, MERGED] = ['11', '12', '15'];
 const REASON = 'Това е Белица, която вече има страница.';
@@ -154,13 +155,22 @@ describe('our team', () => {
     const { versions } = await listVersions(await iva.now(), id, {}, tools);
     expect(versions).toMatchObject([{ number: 1, source: WISH.source, restored: null }]);
     expect(await acts()).toEqual([{ action: 'place_added', settlement: id }]);
+    expect(await happened(tools.database)).toEqual([`place_added ${boyan.id} ${id}`]);
   });
 
   it('writes down near which place it declined one', async () => {
-    const { boyan, iva, tell, decline, acts, waiting } = await village();
+    const { boyan, iva, tell, decline, acts, waiting, database } = await village();
     await decline(iva, await tell(boyan, { near: TRYAVNA }));
     expect(await acts()).toEqual([{ action: 'place_declined', settlement: TRYAVNA }]);
+    expect(await happened(database)).toEqual([`place_declined ${boyan.id} ${TRYAVNA}`]);
     expect((await waiting(iva)).places).toEqual([]);
+  });
+
+  it('hears nothing of what it has told of itself', async () => {
+    const { iva, tell, accept, decline, database } = await village();
+    await accept(iva, await tell(iva));
+    await decline(iva, await tell(iva, { name: 'Горна махала' }));
+    expect(await happened(database)).toEqual([]);
   });
 
   it('decides about each place once, also when two do so in the same moment', async () => {
@@ -179,6 +189,7 @@ describe('our team', () => {
     );
     expect(rows[0]?.added).toBe(rows[0]?.accepted);
     expect(await acts()).toHaveLength(1);
+    expect(await happened(database)).toHaveLength(1);
   });
 
   it('alone decides, and nobody else learns what there is', async () => {

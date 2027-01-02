@@ -67,6 +67,15 @@ export const objectionToken = (secret: string, { id, memberId, openedAt }: Asked
 export const isObjectionTo = (secret: string, asked: Asked, token: string): boolean =>
   isSame(token, objectionToken(secret, asked));
 
+/** In the letters about what a member has brought. It stops them, now and in a year, and does nothing else. */
+export const stopToken = (secret: string, memberId: string): string =>
+  Buffer.concat([bytesOf(memberId), seal(secret, ['stop_notifications', memberId])]).toString(
+    'base64url',
+  );
+
+export const isStopToken = (secret: string, memberId: string, token: string): boolean =>
+  isSame(token, stopToken(secret, memberId));
+
 /** Somebody asks about personal data without an account, as the database keeps it. */
 export interface AskedAboutData {
   readonly id: string;

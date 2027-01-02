@@ -18,6 +18,8 @@ export interface Letter {
   readonly replyTo?: string;
   readonly subject: string;
   readonly text: string;
+  /** Where a mail program says that its reader wants no more letters like this one (RFC 8058). */
+  readonly unsubscribe?: string;
 }
 
 /** Refuses what could turn one letter into another. The messages do not repeat what was wrong. */
@@ -29,6 +31,12 @@ export function checkedLetter(letter: Letter): Letter {
   }
   if (!/^[^\p{Cc}]{1,200}$/u.test(letter.subject)) {
     throw new Error('A subject is one line of up to 200 characters.');
+  }
+  if (
+    letter.unsubscribe !== undefined &&
+    !/^https?:\/\/[\w.:-]+\/[\w/?=-]+$/u.test(letter.unsubscribe)
+  ) {
+    throw new Error('The end to letters like this one has an address of ours.');
   }
   if (letter.text.trim() === '') throw new Error('A letter without text is not sent.');
   return letter;

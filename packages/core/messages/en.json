@@ -238,6 +238,10 @@
     "itemReported": {
       "subject": "Important: we have hidden something of yours until we look at it",
       "text": "Hello!\n\nWe have hidden from the archive something that you sent us. Nobody can see it on the site now.\n\nWhat it is: {what}\nWhen you sent it: {sent}\n\nWe got a report that it names or shows a person who is alive. When such a report comes, the site hides the item by itself. None of us has looked at it yet, and nobody has decided that something is wrong.\n\nYou do not have to do anything. We will check it and write to you what we have decided and why.\n\nIf you know something that can help us, answer this letter. For example when and where the person died.\n\nEverything that you send us is here:\n{brought}\n\nIf you do not remember your password, choose a new one:\n{forgotten}\n\nRodnaPamet\n"
+    },
+    "notifications": {
+      "subject": "News about what you brought and suggested",
+      "text": "Hello!\n\nThis is what happened to what you have brought to RodnaPamet or suggested there:\n\n{news}\n\nWhich is which stands here, once you have signed in:\n{page}\n\nThere you can also choose how often we write to you. If you do not want such letters, this link stops them all at once:\n{stop}\n\nRodnaPamet\n"
     }
   },
   "phone": {
@@ -377,6 +381,19 @@
           "kind": {
             "web": "the site",
             "app": "the app"
+          }
+        }
+      },
+      "push_device": {
+        "title": "Telephones to which we send messages",
+        "columns": {
+          "added_at": "Added on",
+          "platform": "Kind"
+        },
+        "words": {
+          "platform": {
+            "ios": "iPhone",
+            "android": "Android"
           }
         }
       },
@@ -874,6 +891,63 @@
           }
         }
       },
+      "notification": {
+        "title": "Notifications",
+        "columns": {
+          "created_at": "Date",
+          "kind": "About what",
+          "settlement": "Number of the place",
+          "seen_at": "Read on"
+        },
+        "words": {
+          "kind": {
+            "item_published": "the item can be seen by everybody",
+            "item_sent_back": "the item was sent back to be put right",
+            "item_unreadable": "the file could not be opened",
+            "item_hidden": "the item can no longer be seen",
+            "draft_ending": "the draft ends soon",
+            "text_corrected": "the text of the item was corrected",
+            "correction_accepted": "the correction to the page was accepted",
+            "correction_declined": "the correction to the page was not accepted",
+            "text_correction_accepted": "the correction to the text was accepted",
+            "text_correction_declined": "the correction to the text was not accepted",
+            "place_added": "the missing place was added",
+            "place_declined": "the missing place was not added",
+            "steward_declined": "the wish to be a steward was not accepted"
+          }
+        }
+      },
+      "notification_wish": {
+        "title": "About what and how often we send notifications",
+        "columns": {
+          "topic": "About what",
+          "channel": "How",
+          "pace": "How often"
+        },
+        "words": {
+          "topic": {
+            "items": "about the items",
+            "suggestions": "about the suggestions"
+          },
+          "channel": {
+            "email": "by e-mail",
+            "push": "on the telephone"
+          },
+          "pace": {
+            "at_once": "at once",
+            "daily": "once a day",
+            "never": "never"
+          }
+        }
+      },
+      "quiet_hours": {
+        "title": "When we send no notifications",
+        "columns": {
+          "time_zone": "Time zone",
+          "from_hour": "From what hour",
+          "until_hour": "Until what hour"
+        }
+      },
       "suspension": {
         "title": "Suspension of the account",
         "columns": {
@@ -981,5 +1055,20 @@
         }
       }
     }
+  },
+  "notifications": {
+    "item_published": "Published items: {count}",
+    "item_sent_back": "Items that wait for something from you: {count}",
+    "item_unreadable": "Items with a file that we cannot open: {count}",
+    "item_hidden": "Items that we have hidden: {count}",
+    "draft_ending": "Drafts that we are about to delete: {count}",
+    "text_corrected": "Items with a corrected text: {count}",
+    "correction_accepted": "Accepted corrections about places: {count}",
+    "correction_declined": "Corrections about places that we did not accept: {count}",
+    "text_correction_accepted": "Accepted corrections of texts: {count}",
+    "text_correction_declined": "Corrections of texts that we did not accept: {count}",
+    "place_added": "Places added: {count}",
+    "place_declined": "Places that we did not add: {count}",
+    "steward_declined": "Requests to look after a place that we did not accept: {count}"
   }
 }

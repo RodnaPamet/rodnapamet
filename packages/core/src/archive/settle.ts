@@ -1,6 +1,7 @@
 import { emit, type Database, type SystemTransaction } from '@rodnapamet/db';
-import { MOST_FILES, WRITTEN, type ItemState } from '@rodnapamet/domain';
+import { MOST_FILES, WRITTEN, type ItemState, type NotificationKind } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
+import { tell } from '../notifications/tell.ts';
 import { contentOf } from './content.ts';
 import { isLeftOut } from './hide.ts';
 import { moveItem } from './move.ts';
@@ -41,14 +42,22 @@ export const settleItem = (id: string, { database, clock }: SettleTools): Promis
       take: MOST_FILES,
     });
     const move = (to: ItemState) => moveItem(tx, 'server', { id, to, now });
+    const tellOf = (kind: NotificationKind) =>
+      tell(tx, { memberId: item.memberId, kind, about: { itemId: id } }, now);
 
     if (item.state === 'uploaded') await move('processing');
-    if (files.some(({ state }) => state === 'refused')) await move('draft');
-    else if (files.every((file) => file.state === 'ready' && isLeftOut(file))) {
+    if (files.some(({ state }) => state === 'refused')) {
+      await move('draft');
+      await tellOf('item_unreadable');
+    } else if (files.every((file) => file.state === 'ready' && isLeftOut(file))) {
       if (WRITTEN.includes(content.facts.kind) && !(await areRead(tx, files))) return;
       if (content.facts.kind === 'audio') await writeDownSpeech(tx, files);
       const reasons = await reasonsFor(tx, { id, ...item, content }, now);
-      await move(reasons.length > 0 ? 'in_review' : 'published');
+      if (reasons.length > 0) await move('in_review');
+      else {
+        await move('published');
+        await tellOf('item_published');
+      }
     }
   });
 
