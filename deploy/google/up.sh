@@ -59,6 +59,7 @@ gcloud services enable --project="$project" "${more[@]}" \
   iam.googleapis.com \
   iamcredentials.googleapis.com \
   logging.googleapis.com \
+  monitoring.googleapis.com \
   observability.googleapis.com \
   run.googleapis.com \
   secretmanager.googleapis.com \
@@ -89,6 +90,12 @@ if [[ -n $held ]]; then
   domain=$name
 fi
 export TF_VAR_domain=$domain
+
+# Google writes to this mailbox when something goes wrong. It stays the one that was named before.
+told=$(./tofu.sh output -json | jq --raw-output '.alarms.value // empty')
+TF_VAR_alarms=${ALARMS:-${told:-$(gcloud config get-value account 2>/dev/null)}}
+export TF_VAR_alarms
+echo "When something goes wrong, Google writes to $TF_VAR_alarms. ALARMS=<mailbox> in front of this command changes it."
 
 # The worker comes once letters.sh has asked who sends our letters, and once there is a version of it.
 if gcloud secrets versions describe latest --secret=TEAM_MAILBOX --project="$project" \
