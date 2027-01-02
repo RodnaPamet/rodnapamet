@@ -53,6 +53,22 @@ export async function findMunicipality({ whole, slug }: Municipality) {
   return municipalities.find((each) => each.slug === slug);
 }
 
+/** A municipality, a region or a land by its id. */
+export async function findArea(id: string) {
+  for (const whole of await allWholes()) {
+    const { kind, name, nameLatin, parts } = whole;
+    if (whole.id === id) return { id, kind, name, nameLatin };
+    const part = parts.find((each) => each.id === id);
+    if (part) return { ...pickNames(part), id, kind: 'municipality' as const };
+  }
+  return undefined;
+}
+
+const pickNames = ({ name, nameLatin }: { readonly name: string; readonly nameLatin: string }) => ({
+  name,
+  nameLatin,
+});
+
 /** The places of a municipality, by its id. */
 export const placesOf = (id: string) => settlementsOf(openedDatabase(), id);
 

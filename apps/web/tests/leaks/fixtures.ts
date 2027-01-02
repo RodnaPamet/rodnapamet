@@ -97,6 +97,7 @@ import {
   openSlip,
   openText,
   openTranscript,
+  meetRecording,
   playPart,
   readPage,
   readReviewedPage,
@@ -110,6 +111,7 @@ import {
   restoreText,
   restoreVersion,
   returnFromProvider,
+  searchArchive,
   searchPages,
   searchPlaces,
   sendContactMessage,
@@ -473,6 +475,12 @@ export const FIXTURES: readonly Fixture[] = [
     { nobody: 'it only looks into an item that everybody can see', knownBy: PUBLIC_ID },
     (about) => ({ params: { id: row(about, 'archive_item') }, query: { typed: 'а' } }),
   ),
+  // The planted item waits for a review, and its words stand in the search already.
+  target(searchArchive, { nobody: 'it only finds what everybody can see' }, () => ({
+    query: { typed: 'house' },
+  })),
+  target(searchArchive, { nobody: 'it only lists what everybody can see' }, () => ({ query: {} })),
+  target(meetRecording, { nobody: 'it only leads to what everybody can hear' }),
   target(
     readPage,
     {
