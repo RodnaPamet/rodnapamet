@@ -37,6 +37,9 @@ export const facetsAsked = ({ kind, form, place, area }: Choices): readonly stri
   ...(area ? [facet.area(area)] : []),
 ];
 
+/** The first year of a decade, from what decadesAsked() made of it. */
+export const yearOfDecade = (decade: string): number => Number(decade.slice('decade:'.length));
+
 const decadeOf = (year: number): number => year - (year % 10);
 
 /** Each decade between two years, also those in which they lie. It does not matter which of them stands first. */

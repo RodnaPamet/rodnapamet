@@ -45,6 +45,7 @@
     "./scanner": "./src/scanner.ts",
     "./scanner/clamd": "./src/scanner-clamd.ts",
     "./search": "./src/search.ts",
+    "./timeline": "./src/archive/timeline.ts",
     "./settings": "./src/settings.ts",
     "./sms": "./src/sms.ts",
     "./staff": "./src/staff.ts",

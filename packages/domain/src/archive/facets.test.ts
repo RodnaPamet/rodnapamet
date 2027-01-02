@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decadesAsked, facetsAsked, facetsOf, type ItemToFind } from './facets.ts';
+import { decadesAsked, facetsAsked, facetsOf, yearOfDecade, type ItemToFind } from './facets.ts';
 import { periodOf } from './when.ts';
 
 const PHOTO: ItemToFind = {
@@ -59,5 +59,9 @@ describe('what somebody chooses', () => {
     expect(decadesAsked(2085, 9999)).toEqual(['decade:2080', 'decade:2090']);
     expect(decadesAsked(1950, 1939)).toEqual(['decade:1930', 'decade:1940', 'decade:1950']);
     expect(decadesAsked(1, 1200)).toEqual([]);
+  });
+
+  it('can be read again as a year', () => {
+    expect(decadesAsked(1939, 1940).map(yearOfDecade)).toEqual([1930, 1940]);
   });
 });
