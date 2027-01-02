@@ -9,7 +9,7 @@ import type { ItemKind, Member, Viewer } from '@rodnapamet/domain';
 import { openedDatabase } from './database.ts';
 import { once } from './once.ts';
 import { settings } from './settings.ts';
-import { speakersOf, withDecidedAt, withGivenAt } from './told.ts';
+import { coveredAt, speakersOf, withDecidedAt, withGivenAt } from './told.ts';
 
 /** Nothing here reads a file. They go straight from the browser to the storage. */
 const quarantine = once((): Quarantine => {
@@ -97,6 +97,7 @@ export const openOwnItem = async (member: Member, id: string) => {
     consents: item.consents.map(withGivenAt),
     givers: item.givers.map(withGivenAt),
     decision: item.decision && withDecidedAt(item.decision),
+    covered: coveredAt(item.covered),
     changedAt: item.changedAt.toISOString(),
   };
 };

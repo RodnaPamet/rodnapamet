@@ -89,9 +89,7 @@ function Item({
   const nameOf = (number: number) => filled(texts.part, { number });
   return (
     <>
-      {own.state === 'draft' && (
-        <Returned {...{ decision: own.decision, home, missing, language }} />
-      )}
+      <Returned {...{ own, home, missing, language }} />
       {own.state === 'draft' ? (
         <RecordingQuestions
           key={own.changedAt}

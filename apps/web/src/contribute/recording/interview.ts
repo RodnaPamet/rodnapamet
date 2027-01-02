@@ -129,7 +129,7 @@ export const oneOf = <Value extends string>(
 
 export const formIn = (said: string | null) => oneOf(INTERVIEW_FORMS, said);
 
-interface InFile {
+export interface InFile {
   readonly file: string;
   readonly moment: MutedMoment;
 }

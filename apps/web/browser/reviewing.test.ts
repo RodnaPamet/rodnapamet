@@ -13,6 +13,7 @@ const PICTURE = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200
 async function desk(page: Page, review: OpenedReview) {
   const { title, kind } = review.facts;
   const decisions: unknown[] = [];
+  const covers: unknown[] = [];
   const sound = silence();
   await page.route('/api/v1/staff/reviews?*', (route) => {
     const items = decisions.length > 0 ? [] : [{ ...WAITING, title, kind }];
@@ -27,19 +28,20 @@ async function desk(page: Page, review: OpenedReview) {
       return route.fulfill({ contentType: 'image/svg+xml', body: PICTURE });
     }
     if (what === 'decision') decisions.push(request.postDataJSON());
+    if (what === 'covers') covers.push(request.postDataJSON());
     if (what === 'taking') return route.fulfill({ json: { until: review.until } });
     if (what.includes('/pages/')) {
       return route.fulfill({ json: { text: '[00:20] Сговор и търпение.', isChecked: false } });
     }
     return route.fulfill({ json: what === '' ? review : {} });
   });
-  return decisions;
+  return { decisions, covers };
 }
 
 /** Step 5.7 of the roadmap: with a keyboard only, and on a phone. */
 test('one of us sends a photograph back and says why', async ({ page, isMobile }) => {
   const { goTo, press, choose } = isMobile ? onPhone : onKeyboard(page);
-  const decisions = await desk(page, PHOTO);
+  const { decisions } = await desk(page, PHOTO);
   const main = page.getByRole('main');
 
   await open(page, PAGES.review.bg);
@@ -75,7 +77,7 @@ test('one of us hears how somebody agrees before everybody hears them', async ({
   isMobile,
 }) => {
   const { press } = isMobile ? onPhone : onKeyboard(page);
-  const decisions = await desk(page, TALK);
+  const { decisions } = await desk(page, TALK);
   const main = page.getByRole('main');
 
   await open(page, PAGES.review.bg);
@@ -100,6 +102,54 @@ test('one of us hears how somebody agrees before everybody hears them', async ({
   await press(main.getByRole('button', { name: 'Публикувай' }));
   await expect(page.getByText('Публикувано е.')).toBeVisible();
   expect(decisions).toEqual([{ decision: 'publish', checked: TALK.checks }]);
+});
+
+test('one of us covers a face that its contributor has forgotten', async ({ page, isMobile }) => {
+  const { press, choose } = isMobile ? onPhone : onKeyboard(page);
+  const { covers } = await desk(page, PHOTO);
+  const main = page.getByRole('main');
+
+  await open(page, PAGES.review.bg);
+  await press(main.getByRole('button', { name: 'Отвори „Жътва край реката“' }));
+  await press(main.getByText('Закрий нещо на снимката'));
+  const part = main.locator('details', { hasText: 'Закрий нещо на снимката' });
+  await press(part.getByRole('button', { name: 'Сложи кръг в средата на снимката' }));
+  await press(part.getByRole('button', { name: 'Готово' }));
+  expect(await obstacles(page)).toEqual([]);
+  await choose(part.getByLabel(/^Вижда се, чува се или е назован/u));
+  await press(part.getByRole('button', { name: 'Закрий за всички' }));
+
+  await expect(page.getByText(/^Запазено е\./u)).toBeVisible();
+  const [file] = PHOTO.files;
+  expect(covers).toEqual([
+    {
+      hidden: [{ file: file?.id, places: [{ x: 500, y: 500, radius: 40 }] }],
+      ...{ muted: [], reason: 'living_person' },
+    },
+  ]);
+  expect(await obstacles(page)).toEqual([]);
+});
+
+test('one of us mutes a name in a recording', async ({ page, isMobile }) => {
+  const { goTo, press, choose } = isMobile ? onPhone : onKeyboard(page);
+  const { covers } = await desk(page, TALK);
+  const main = page.getByRole('main');
+
+  await open(page, PAGES.review.bg);
+  await press(main.getByRole('button', { name: 'Отвори „Разговор с баба Донка“' }));
+  await press(main.getByText('Заглуши част от записа'));
+  const part = main.locator('details', { hasText: 'Заглуши част от записа' });
+  await press(part.getByRole('button', { name: /^Тишината започва на/u }));
+  await goTo(part.getByLabel('Място в записа'));
+  for (let second = 0; second < 3; second += 1) await page.keyboard.press('ArrowRight');
+  await press(part.getByRole('button', { name: /^Добави тишината от/u }));
+  expect(await obstacles(page)).toEqual([]);
+  await choose(part.getByLabel(/^Вижда се, чува се или е назован/u));
+  await press(part.getByRole('button', { name: 'Заглуши за всички' }));
+
+  await expect(page.getByText(/^Запазено е\./u)).toBeVisible();
+  expect(covers).toMatchObject([{ hidden: [], reason: 'living_person' }]);
+  expect(await obstacles(page)).toEqual([]);
 });
 
 test('one of us seals something for the police', async ({ page, isMobile }) => {

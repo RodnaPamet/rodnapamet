@@ -1,12 +1,11 @@
 'use client';
 
 import type { HiddenPlace } from '@rodnapamet/domain';
-import { Alert, Choices, TextButton } from '@rodnapamet/ui';
+import { Alert, Choices } from '@rodnapamet/ui';
 import { useState, type RefObject } from 'react';
-import css from '../../accounts/Devices.module.css';
-import { filled } from '../../forms/filled.ts';
 import type { Locale } from '../../i18n/routing.ts';
 import type { HidingTexts } from '../hiding.ts';
+import { Veils } from '../Veils.tsx';
 import { Agreed, type AgreedTexts, type Asked, type Given } from './Agreed.tsx';
 import type { Agreement } from './Asking.tsx';
 import { Step, type Question } from './Step.tsx';
@@ -105,33 +104,7 @@ export function Living({
           {showsLiving === true && !veils && <Alert>{texts.hide.waits}</Alert>}
           {showsLiving === true && veils && (
             <>
-              {veils.length === 0 ? (
-                <p>{texts.hide.none}</p>
-              ) : (
-                <ul className={css['devices']} aria-label={texts.hide.list}>
-                  {veils.map((_, place) => (
-                    <li key={place}>
-                      <b>{filled(texts.hide.one, { number: place + 1 })}</b>
-                      <TextButton
-                        onClick={(event) => {
-                          onMove(place, event.currentTarget);
-                        }}
-                      >
-                        {filled(texts.hide.change, { number: place + 1 })}
-                      </TextButton>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <TextButton
-                ref={adder}
-                name="hidden"
-                onClick={(event) => {
-                  onAdd(event.currentTarget);
-                }}
-              >
-                {texts.hide.add}
-              </TextButton>
+              <Veils {...{ veils, adder, onMove, onAdd, texts: texts.hide }} />
               {wrong['hidden'] && <Alert tone="error">{wrong['hidden']}</Alert>}
             </>
           )}

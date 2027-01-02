@@ -6,14 +6,9 @@ import { Frames, Reader } from '@rodnapamet/ui';
 import { useState } from 'react';
 import { filled } from '../forms/filled.ts';
 import { Numbers } from './Numbers.tsx';
+import { pagesOf, type Page } from './pages.ts';
 import type { ReviewPaths, ReviewTexts } from './texts.ts';
 import { Written } from './Written.tsx';
-
-interface Page {
-  readonly file: string;
-  /** Only in a file with pages, counted from 1. */
-  readonly page?: number;
-}
 
 /** Each picture and each page of an item, as everybody will see them. */
 export function Seen({
@@ -31,18 +26,8 @@ export function Seen({
   /** How wide each is by its height. The server does not say it, so the first picture that comes does. */
   const [ratios, setRatios] = useState<Readonly<Record<string, number>>>({});
 
-  const pages = review.files.flatMap(({ id: file, pages: count }): readonly Page[] => {
-    if (count === undefined) return [{ file }];
-    return Array.from({ length: count }, (_, place) => ({ file, page: place + 1 }));
-  });
-
   const { seen } = texts;
-  const isWritten = review.facts.kind === 'book' || review.facts.kind === 'document';
-  const nameOf = (number: number) =>
-    filled(isWritten ? seen.page : seen.picture, {
-      at: String(number),
-      count: String(pages.length),
-    });
+  const { pages, isWritten, nameOf } = pagesOf(review, seen);
   const viewOf = ({ file, page }: Page, name: 'medium' | 'large') =>
     filled(paths.view, { id, file, name }) + (page === undefined ? '' : `?page=${String(page)}`);
 

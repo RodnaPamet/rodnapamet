@@ -16,8 +16,10 @@ For our team. Anybody can report an item in the archive, without a profile. The 
 Open the report. That you have opened it stands in the record. Then open the item, or its review if it is hidden.
 
 - **Somebody in it is alive.** Believe it, unless the item itself shows that it cannot be true. A person counts as
-  dead only with a date and a place backed by a source or by a second member. If a face or a name has to go, send the
-  item back to its contributor. If everything about living people is hidden, publish it again.
+  dead only with a date and a place backed by a source or by a second member. If a face has to go, or a
+  moment of a recording, take the item down and cover it yourself in the review
+  ([ADR 0075](../adr/0075-we-cover-what-nobody-may-show.md)). If a name has to go, or a page of a PDF, send the item
+  back to its contributor. If everything about living people is hidden, publish it again.
 - **It shows something private.** The same, also when the person has died but their children would suffer from it.
 - **Rights of somebody else.** Ask for what shows it: an edition, a date, a contract. While there is a serious doubt,
   take the item down. Owning a print is not owning its copyright.

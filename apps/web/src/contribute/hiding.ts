@@ -15,15 +15,18 @@ const SMALLEST = 10;
 /** A face among some others, until somebody has shown how large the faces of this picture are. */
 const FIRST_RADIUS = 40;
 
+/** What of a draft matters here. */
+export type Hiding = Pick<DraftWish, 'hidden' | 'showsLiving'>;
+
 /** What nobody else shall see in one of the pictures of a draft. */
-const hiddenIn = ({ hidden = [] }: DraftWish, file: string | undefined): readonly HiddenPlace[] =>
+const hiddenIn = ({ hidden = [] }: Hiding, file: string | undefined): readonly HiddenPlace[] =>
   hidden.find((one) => one.file === file)?.places ?? [];
 
 /** Hides faces in the picture that somebody sees: with a touch, or with a button and the arrow keys. */
-export function useHiding(
+export function useHiding<Draft extends Hiding>(
   file: string | undefined,
-  draft: DraftWish,
-  onDraft: (draft: DraftWish) => void,
+  draft: Draft,
+  onDraft: (draft: Draft) => void,
   texts: HidingTexts,
 ) {
   const [chosen, setChosen] = useState<{ readonly place: number; readonly isCalled: boolean }>();

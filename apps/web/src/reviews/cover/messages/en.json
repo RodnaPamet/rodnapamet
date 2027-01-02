@@ -1,0 +1,50 @@
+{
+  "seen": {
+    "title": "Cover something in the picture",
+    "about": "Cover a face or a number that nobody should see. The person who brought it reads why. Only they can uncover it again, so check the place before you save.",
+    "which": "Which picture?",
+    "touch": "Touch in the picture what nobody should see.",
+    "move": "Move circle {number} until it covers the place.",
+    "one": "Circle {number}",
+    "size": "Size",
+    "across": "Left or right",
+    "down": "Up or down",
+    "ready": "Done",
+    "remove": "Take this circle away",
+    "list": "Newly covered",
+    "none": "Nothing new is covered yet.",
+    "change": "Move circle {number}",
+    "add": "Put a circle in the middle of the picture",
+    "more": "Also covered on: {names}.",
+    "wrong": "Check the circles. At least one has to cover a place that is not covered yet.",
+    "submit": "Cover it for everybody",
+    "done": "Saved. In a moment the picture is covered for you as well."
+  },
+  "heard": {
+    "title": "Mute part of the recording",
+    "about": "Mute a moment in which something is heard that nobody should hear. The person who brought it reads why. Only they can bring the sound back, so listen to the moment once more before you save.",
+    "full": "There is no room for more moments in this recording.",
+    "begins": "The silence begins at {place}",
+    "from": "Beginning: {place}.",
+    "goOn": "Now move the recording to where the silence ends.",
+    "add": "Add the silence from {from} to {to}",
+    "list": "Newly muted",
+    "none": "Nothing new is muted yet.",
+    "listen": "Listen to the moment at {from}",
+    "remove": "Take away the silence at {from}",
+    "wrong": "Check the moments. At least one has to be new.",
+    "submit": "Mute it for everybody",
+    "done": "Saved. In a moment you can listen above to how it sounds on the site.",
+    "open": "The silence that begins at {place} is not added yet. Add it or leave it.",
+    "forget": "Do not mute this"
+  },
+  "form": {
+    "reason": "Why?",
+    "sending": "Saving…",
+    "failed": "We could not save it. Please try again.",
+    "taken": "Not possible now. Perhaps the time for the review is over, or the files are still being prepared."
+  },
+  "working": "We are preparing the files. Until then it cannot be published.",
+  "again": "See whether it is ready",
+  "covered": "Covered by us on {day}"
+}

@@ -1,12 +1,13 @@
 'use client';
 
 import type { OpenedReview } from '@rodnapamet/contracts';
-import { Fold, Lead, TextButton } from '@rodnapamet/ui';
+import { Alert, Fold, Lead, TextButton } from '@rodnapamet/ui';
 import { withDay, withMoment } from '../accounts/day.ts';
 import { NotThere, useOwn } from '../accounts/own.tsx';
 import { filled } from '../forms/filled.ts';
 import type { Locale } from '../i18n/locales.ts';
 import { Open } from '../team/Open.tsx';
+import { COVER } from './cover/words.ts';
 import { Decision } from './Decision.tsx';
 import { Heard } from './Heard.tsx';
 import { Doubtful } from './Doubtful.tsx';
@@ -16,6 +17,8 @@ import { Seal } from './Seal.tsx';
 import { Seen } from './Seen.tsx';
 import type { ReviewPaths, ReviewTexts } from './texts.ts';
 import { Told } from './Told.tsx';
+/* After the others: the order decides about the order of the styles, and with another one all pages get two files. */
+import { Cover } from './cover/Cover.tsx';
 
 /** All of an item that one of us has taken, in the order in which one looks at it, and what becomes of it. */
 export function Review({
@@ -59,6 +62,10 @@ export function Review({
   }
   const onStale = () => {
     setOwn('notYou');
+  };
+  const onChanged = (words: string) => {
+    refresh();
+    onSaid(words);
   };
   const words = { ...texts, opening: texts.review.working };
   const taking = { path: paths.taking, id, texts: words, onStale };
@@ -123,16 +130,37 @@ export function Review({
         review={own}
         path={paths.death}
         language={language}
-        onDone={(words) => {
-          refresh();
-          onSaid(words);
-        }}
+        onDone={onChanged}
         onStale={onStale}
       />
-      {own.facts.kind === 'audio' ? (
-        <Heard id={id} review={own} paths={paths} language={language} texts={texts} />
+      {own.covered !== null && (
+        <>
+          <p>
+            <b>{withDay(COVER[language].covered, own.covered.at, language)}</b>
+          </p>
+          {own.covered.reasons.map((reason) => (
+            <p key={reason}>{texts.covers[reason]}</p>
+          ))}
+        </>
+      )}
+      {own.isInWork ? (
+        <>
+          <Alert>{COVER[language].working}</Alert>
+          <TextButton onClick={refresh}>{COVER[language].again}</TextButton>
+        </>
       ) : (
-        <Seen id={id} review={own} paths={paths} texts={texts} />
+        <>
+          {own.facts.kind === 'audio' ? (
+            <Heard id={id} review={own} paths={paths} language={language} texts={texts} />
+          ) : (
+            <Seen id={id} review={own} paths={paths} texts={texts} />
+          )}
+          <Cover
+            key={own.covered?.at}
+            {...{ id, review: own, paths, language, texts, onStale }}
+            onDone={onChanged}
+          />
+        </>
       )}
       <Decision
         id={id}

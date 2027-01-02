@@ -37,6 +37,7 @@ async function archive(page: Page) {
       giver: null,
       givers: [],
       decision: null,
+      covered: null,
       interview: null,
     },
     facts: {

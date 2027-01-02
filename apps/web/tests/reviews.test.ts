@@ -104,6 +104,33 @@ describe('reviewing', () => {
     });
   });
 
+  it('mutes a moment of it, and its contributor reads when and why', async () => {
+    const { iva: reviewer, boyan: contributor, params } = members();
+    const { ask } = reviewer;
+    await ask(api.takeReview, { params });
+    const cover = (file: string) =>
+      ask(api.coverInReview, {
+        params,
+        body: {
+          hidden: [],
+          muted: [{ file, moments: [{ from: 1, to: 9 }] }],
+          reason: 'personal_number',
+        },
+      });
+    await expect(cover(item)).rejects.toMatchObject({ code: 'bad_request' });
+    await cover(file);
+
+    const covered = {
+      at: expect.stringMatching(/^\d{4}-.*Z$/u) as string,
+      reasons: ['personal_number'],
+    };
+    expect(await ask(api.openReview, { params })).toMatchObject({ covered, isInWork: true });
+    expect(await contributor.ask(api.openOwnItem, { params })).toMatchObject({
+      covered,
+      state: 'in_review',
+    });
+  });
+
   it('publishes nothing that nobody has looked at', async () => {
     const { iva: reviewer, params } = members();
     await reviewer.ask(api.takeReview, { params });

@@ -46,7 +46,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.4  | Bringing photographs    | #83-#91         |
 | 5.5  | Books (part)            | #92-#99         |
 | 5.6  | Interviews (part)       | #100-#107       |
-| 5.7  | Review and reports      | #108-#115       |
+| 5.7  | Review and reports      | #108-#115, #131 |
 | 5.8  | Browse and search       | #116-#119, #126 |
 | 5.9  | Notifications           | #120, #121      |
 | 5.10 | Member's home           | #122-5, #127-8  |
@@ -156,8 +156,6 @@ What later steps must not forget:
 - 5.x: a source proves a death only once one of us has looked at the item in the archive.
 - 5.5: a book of 300 pages is brought, read and searched on the test site, once there is one.
 - 5.5: old maps cannot be brought on the site yet. The archive takes them, but the form does not ask for them.
-- 5.9: our team can cover a face or mute a moment itself, where the contributor does not answer. Today it sends the
-  item back and says what to cover ([ADR 0058](../adr/0058-who-looks-at-what-is-brought.md)).
 - 5.7: a photograph with living people is taken when a face is covered in one picture of its item. Whoever reviews it
   looks at the others too ([ADR 0042](../adr/0042-hidden-places.md)).
 - Before the public launch: the page "Лични данни" says that originals can show people whom nobody else sees.
