@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { S3Client, S3ServiceException } from '@aws-sdk/client-s3';
+import { measured } from '@rodnapamet/db';
 import { signerOf, type Dialect } from './s3-dialect.ts';
 
 export interface S3Options {
@@ -17,8 +18,11 @@ export interface S3Options {
  * Speaks to any storage that understands the language of Amazon S3. With a dialect it only hands in files, in
  * the words of that storage.
  */
-export const s3Client = ({ milliseconds = 30_000, ...options }: S3Options, dialect?: Dialect) =>
-  new S3Client({
+export function s3Client(
+  { milliseconds = 30_000, ...options }: S3Options,
+  dialect?: Dialect,
+): S3Client {
+  const client = new S3Client({
     endpoint: options.endpoint,
     region: options.region,
     credentials: { accessKeyId: options.accessKeyId, secretAccessKey: options.secretAccessKey },
@@ -36,6 +40,13 @@ export const s3Client = ({ milliseconds = 30_000, ...options }: S3Options, diale
     requestChecksumCalculation: 'WHEN_REQUIRED',
     responseChecksumValidation: 'WHEN_REQUIRED',
   });
+  client.middlewareStack.add((next) => (question) => measured('storage', () => next(question)), {
+    // The last step, so a link that is only signed is not taken for a visit, and a second attempt is one.
+    step: 'deserialize',
+    name: 'measured',
+  });
+  return client;
+}
 
 export const statusOf = (error: unknown): number | undefined =>
   error instanceof S3ServiceException ? error.$metadata.httpStatusCode : undefined;

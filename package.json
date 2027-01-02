@@ -50,6 +50,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@next/eslint-plugin-next": "16.5.3",
+    "@opentelemetry/api": "catalog:",
     "@types/node": "catalog:",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",

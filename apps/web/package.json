@@ -16,6 +16,9 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@opentelemetry/api": "catalog:",
+    "@opentelemetry/context-async-hooks": "3.2.0",
+    "@opentelemetry/sdk-trace": "3.2.0",
     "@rodnapamet/contracts": "workspace:*",
     "@rodnapamet/core": "workspace:*",
     "@rodnapamet/db": "workspace:*",

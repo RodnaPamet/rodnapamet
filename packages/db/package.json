@@ -16,6 +16,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@opentelemetry/api": "catalog:",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@rodnapamet/domain": "workspace:*",
@@ -24,8 +25,8 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "@vitest/coverage-istanbul": "catalog:",
     "@types/pg": "8.23.1",
+    "@vitest/coverage-istanbul": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

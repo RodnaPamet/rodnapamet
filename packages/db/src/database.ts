@@ -2,6 +2,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import type { Member, Viewer } from '@rodnapamet/domain';
 import { openDeliveries, type Deliveries } from './deliveries.ts';
 import { PrismaClient, type Prisma } from './generated/client.ts';
+import { measured } from './measured.ts';
 import { openLedger, type RequestLedger } from './requests.ts';
 import { openSessions, type Sessions } from './sessions.ts';
 
@@ -59,11 +60,13 @@ export function openDatabase({ appUrl, systemUrl, maxConnections }: DatabaseOpti
 
   const withViewer: Database['withViewer'] = (viewer, work) => {
     const setting = viewer.kind === 'member' ? memberId(viewer) : '';
-    return app.$transaction(async (tx) => {
-      // "true" limits the setting to this transaction. The connection is reused for someone else.
-      await tx.$executeRaw`SELECT set_config('app.user_id', ${setting}, true)`;
-      return work(tx);
-    });
+    return measured('database', () =>
+      app.$transaction(async (tx) => {
+        // "true" limits the setting to this transaction. The connection is reused for someone else.
+        await tx.$executeRaw`SELECT set_config('app.user_id', ${setting}, true)`;
+        return work(tx);
+      }),
+    );
   };
 
   return {
@@ -73,8 +76,10 @@ export function openDatabase({ appUrl, systemUrl, maxConnections }: DatabaseOpti
     deliveries: openDeliveries(system),
     withSystem: async (reason, work, { milliseconds } = { milliseconds: 5000 }) => {
       if (reason.trim() === '') throw new Error('Work by the system needs a reason.');
-      await system.auditEntry.create({ data: { action: 'system.work', reason } });
-      return system.$transaction(work, { timeout: milliseconds });
+      return measured('database', async () => {
+        await system.auditEntry.create({ data: { action: 'system.work', reason } });
+        return system.$transaction(work, { timeout: milliseconds });
+      });
     },
     close: async () => {
       await Promise.all([app.$disconnect(), system.$disconnect()]);

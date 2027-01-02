@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { expect, inject, it } from 'vitest';
+import { trace, type Tracer } from '@opentelemetry/api';
+import { expect, inject, it, vi } from 'vitest';
 import { s3Files } from '../src/files-s3.ts';
 import { s3Links } from '../src/links-s3.ts';
 
@@ -23,6 +24,21 @@ it('leads to the file, which the browser may keep as long as the link works', as
   expect(answer.headers.get('cache-control')).toBe('private, max-age=60');
   expect(answer.headers.get('content-disposition')).toBeNull();
   expect(Buffer.compare(Buffer.from(await answer.arrayBuffer()), bytes)).toBe(0);
+});
+
+it('does not count as a visit to the storage until somebody follows it', async () => {
+  const visits = vi.spyOn(
+    trace.getTracer('rodnapamet').constructor.prototype as Tracer,
+    'startActiveSpan',
+  );
+  const { key, links } = await world();
+  expect(visits.mock.calls.map(([what]) => what)).toEqual(['storage']);
+
+  await links.to(key, { seconds: 60, asDownload: false });
+  expect(visits).toHaveBeenCalledOnce();
+
+  await s3Files(storage).read(key);
+  expect(visits).toHaveBeenCalledTimes(2);
 });
 
 it('gives a part of it, so that people can jump in a recording', async () => {

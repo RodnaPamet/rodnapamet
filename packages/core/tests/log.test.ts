@@ -1,4 +1,6 @@
+import { trace } from '@opentelemetry/api';
 import type { ErrorCode } from '@rodnapamet/contracts';
+import { whereItBroke, type Broken } from '@rodnapamet/domain';
 import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 import { logLine, takeOverConsole, writeLog, type LogRecord } from '../src/log.ts';
@@ -23,6 +25,8 @@ describe('a line in the log', () => {
     const record: Required<LogRecord> = {
       requestId: '0197b6a0-1c2d-7e3f-8a4b-5c6d7e8f9a0b',
       route: 'GET /api/v1/villages/{id}/names',
+      page: '/[locale]/arhiv/[id]/[...rest]',
+      trace: '0af7651916cd43dd8448eb211c80319c',
       status: 404,
       refusal: 'not_found',
       consumer: 'graph-nodes',
@@ -32,10 +36,46 @@ describe('a line in the log', () => {
       outcome: 'given up',
       task: 'spread',
       milliseconds: 31,
+      databaseTimes: 3,
+      databaseMilliseconds: 12,
+      storageTimes: 1,
+      storageMilliseconds: 7,
       broken: { name: 'TypeError', at: ['at save (file:///app/packages/core/src/a.ts:1:2)'] },
     };
 
-    expect(read(record)).toEqual({ time: '2027-03-01T08:00:00.000Z', ...record });
+    expect(read(record)).toMatchObject({ time: '2027-03-01T08:00:00.000Z', ...record });
+  });
+
+  it('speaks of a mistake as Google looks for it, and says no more than we know', () => {
+    const broken: Broken = {
+      name: 'TypeError',
+      at: ['at save (file:///app/a.ts:1:2)', 'at run (file:///app/b.ts:3:4)'],
+      cause: { name: 'RangeError', at: ['at cut (file:///app/c.ts:5:6)', 'Иван Примеров'] },
+    };
+
+    expect(read({ outcome: 'postponed', broken })).toEqual({
+      time: '2027-03-01T08:00:00.000Z',
+      outcome: 'postponed',
+      severity: 'ERROR',
+      '@type': 'type.googleapis.com/google.devtools.clouderrorreporting.v1beta1.ReportedErrorEvent',
+      message: [
+        'TypeError',
+        '    at save (file:///app/a.ts:1:2)',
+        '    at run (file:///app/b.ts:3:4)',
+        'Caused by: RangeError',
+        '    at cut (file:///app/c.ts:5:6)',
+        '    (left out)',
+      ].join('\n'),
+      broken: {
+        ...broken,
+        cause: { name: 'RangeError', at: ['at cut (file:///app/c.ts:5:6)', '(left out)'] },
+      },
+    });
+  });
+
+  it('only warns of work that is tried once more', () => {
+    expect(read({ outcome: 'postponed' })).toHaveProperty('severity', 'WARNING');
+    expect(read({ outcome: 'done' })).not.toHaveProperty('severity');
   });
 
   it('is one line, also when there is almost nothing to say', () => {
@@ -55,6 +95,12 @@ describe('a line in the log', () => {
       'outcome',
       'task',
       'milliseconds',
+      'page',
+      'trace',
+      'databaseTimes',
+      'databaseMilliseconds',
+      'storageTimes',
+      'storageMilliseconds',
     ];
     await fc.assert(
       fc.property(personal, (secret) => {
@@ -76,7 +122,7 @@ describe('a line in the log', () => {
         expect(JSON.stringify(JSON.parse(line))).toBe(line);
         expect(line).not.toContain(secret);
         expect(Object.keys(JSON.parse(line) as object).sort()).toEqual(
-          ['time', 'broken', ...fields].sort(),
+          ['time', 'broken', 'severity', '@type', 'message', ...fields].sort(),
         );
       }),
       { numRuns: 500 },
@@ -85,6 +131,8 @@ describe('a line in the log', () => {
 
   it.each<[string, LogRecord]>([
     ['the address that was asked for', { route: 'GET /api/v1/people?name=Ivan' }],
+    ['a page with what was asked for', { page: '/arhiv?duma=ivan' }],
+    ['a page of somebody', { page: '/[locale]/hora/Ivan' }],
     ['an id in the address', { route: 'GET /api/v1/people/0197b6a0' }],
     ['a phone number in place of a time', { milliseconds: 888_123_456 }],
     ['half a number', { status: 1.5 }],
@@ -103,6 +151,16 @@ describe('a line in the log', () => {
     expect(write).toHaveBeenCalledExactlyOnceWith(
       expect.stringMatching(/^\{"time":"[\dT:.-]+Z","task":"tidy"\}\n$/u),
     );
+  });
+
+  it('names the request at hand', () => {
+    const write = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+    const traceId = '0af7651916cd43dd8448eb211c80319c';
+    const span = trace.wrapSpanContext({ traceId, spanId: 'b7ad6b7169203331', traceFlags: 1 });
+    vi.spyOn(trace, 'getActiveSpan').mockReturnValue(span);
+    writeLog({ broken: whereItBroke(new RangeError()) });
+
+    expect(JSON.parse(String(write.mock.calls[0]?.[0]))).toMatchObject({ trace: traceId });
   });
 });
 
