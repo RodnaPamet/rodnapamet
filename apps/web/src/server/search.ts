@@ -1,6 +1,7 @@
 import type { ArchiveFound } from '@rodnapamet/contracts';
 import { systemClock } from '@rodnapamet/core/clock';
 import * as search from '@rodnapamet/core/search';
+import { archiveOfPlace, type DecadeOfPlace } from '@rodnapamet/core/timeline';
 import { openedDatabase } from './database.ts';
 import { findArea, findSettlement, findSettlements } from './places.ts';
 
@@ -43,6 +44,36 @@ async function shown({ width, height, settlements, ...item }: search.ItemInList)
   return {
     ...item,
     settlements: places.map(({ settlement }) => named(settlement)),
-    picture: width === null || height === null ? null : { width, height },
+    picture: pictureOf({ width, height }),
+  };
+}
+
+const pictureOf = ({ width, height }: Pick<search.ItemAmongOthers, 'width' | 'height'>) =>
+  width === null || height === null ? null : { width, height };
+
+/** An item on the page of a settlement. */
+export interface ItemOfSettlement extends Pick<
+  search.ItemAmongOthers,
+  'id' | 'kind' | 'title' | 'date' | 'dated' | 'seconds'
+> {
+  readonly picture: ReturnType<typeof pictureOf>;
+}
+
+/** What the page of a settlement shows of its archive. */
+export interface ArchiveOfSettlement {
+  readonly count: number;
+  readonly decades: readonly (Omit<DecadeOfPlace, 'items'> & {
+    readonly items: readonly ItemOfSettlement[];
+  })[];
+}
+
+export async function archiveOfSettlement(id: string): Promise<ArchiveOfSettlement> {
+  const { count, decades } = await archiveOfPlace(id, { database: openedDatabase() });
+  return {
+    count,
+    decades: decades.map((decade) => ({
+      ...decade,
+      items: decade.items.map((item) => ({ ...item, picture: pictureOf(item) })),
+    })),
   };
 }

@@ -80,10 +80,13 @@ it('names the scripts of a page that is made on its first visit, and leaves the 
   expect(readdirSync(build, { recursive: true })).toEqual(files);
 });
 
-it('forgets the page of something in the archive after a minute, but no other page', async () => {
+it.each([
+  ['something in the archive', '/bg/arhiv/0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a80'],
+  ['a village', '/bg/selo/belitsa-12'],
+  ['a town', '/en/grad/tryavna-11'],
+])('forgets the page of %s after a minute, but no other page', async (_, item) => {
   vi.useFakeTimers({ toFake: ['Date'] });
   const cache = newCache(MEMORY);
-  const item = '/bg/arhiv/0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a80';
   const page = () =>
     ({ kind: 'APP_PAGE', html: '', headers: {} }) as unknown as Parameters<PageCache['set']>[1];
   await cache.set(item, page(), KEPT);

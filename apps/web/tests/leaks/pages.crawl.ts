@@ -5,6 +5,7 @@ import { EXAMPLES as ITEMS, plantExamples } from '@rodnapamet/db/testing/example
 import { plantAreas } from '@rodnapamet/db/testing/planters';
 import { expect, it } from 'vitest';
 import { routing } from '../../src/i18n/routing.ts';
+import { indexExamples } from '../example-items.ts';
 import { needlesOf, seenIn, unmatched } from './crawler.ts';
 import { KINDS, owner, startSite, viewer, type Viewer } from './site.ts';
 
@@ -39,6 +40,8 @@ const FORMS: readonly (readonly [end: string, extra?: Readonly<Record<string, st
 const NEVER = '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5aff';
 /** What the page of the example says about it. */
 const OF_THE_ITEM = ['баба Донка', 'долната махала', 'леля Стана', '3 март 1911'];
+/** What the page of its town says. */
+const IN_THE_TOWN = ['Тук се пазят 3 спомена.', 'Сватбата на баба Донка'];
 /** Two speak in the recording, and only one of them has agreed to her name. */
 const OF_THE_TALK = ['Ганка Примерова', 'от област Габрово'];
 const NOT_OF_THE_TALK = ['Стоян', 'Тайнев'];
@@ -89,6 +92,9 @@ it('gives everybody the same pages and files, with nothing about anybody', async
   await plantExamples(database.admin, '11');
   const site = await startSite(database, PORT);
   const her = await owner(database);
+  await indexExamples(database);
+  // Even if the search believed that everything is from this town, its page shows only what is published.
+  await database.admin.query(`UPDATE archive_entry SET facets = facets || ARRAY['place:11']`);
   let needles = needlesOf(her.whose);
   const viewers: [string, Viewer][] = [['the owner', her]];
   for (const kind of Object.keys(KINDS)) viewers.push([kind, await viewer(database, kind)]);
@@ -137,6 +143,8 @@ it('gives everybody the same pages and files, with nothing about anybody', async
 
   const [shown = ''] = addressesOf('/[locale]/arhiv/[item]');
   expect(seenIn(await look(shown, 200), OF_THE_ITEM, '')).toEqual(OF_THE_ITEM);
+  const [town = ''] = addressesOf('/[locale]/grad/[settlement]');
+  expect(seenIn(await look(town, 200), IN_THE_TOWN, '')).toEqual(IN_THE_TOWN);
   const talk = shown.replace(ITEMS.photo, ITEMS.talk);
   expect(seenIn(await look(talk, 200), OF_THE_TALK, '')).toEqual(OF_THE_TALK);
   for (const [end, extra] of FORMS) {

@@ -231,6 +231,7 @@ export {
   decadesAsked,
   facetsAsked,
   facetsOf,
+  yearOfDecade,
   type Choices,
   type ItemToFind,
 } from './archive/facets.ts';

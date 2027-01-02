@@ -6,14 +6,15 @@ import {
   settlementOn,
   stewardsOfSettlement,
 } from '../../../../src/server/places.ts';
+import { archiveOfSettlement } from '../../../../src/server/search.ts';
 
 /** Made when somebody first asks for it, because the images of the site are built without a database. */
 export const generateStaticParams = () => [];
 /**
- * After ten minutes the next visitor still gets the old page while a new one is made. `expireTime` in
- * next.config.ts sees to it that nobody gets one older than an hour.
+ * As at the page of an item, because this one shows what its archive holds. cache-handler.ts sees to it
+ * that nobody gets an older one, and proxy.ts that no other cache keeps it.
  */
-export const revalidate = 600;
+export const revalidate = 60;
 
 type Props = PageProps<'/[locale]/grad/[settlement]'>;
 
@@ -22,12 +23,13 @@ export const generateMetadata = async ({ params }: Props) => describeSettlement(
 export default async function Page({ params }: Props) {
   const shown = await read(params);
   const { id } = shown.settlement;
-  const [past, stewards, neighbours] = [
+  const [past, archive, stewards, neighbours] = [
     await pastOfSettlement(id),
+    await archiveOfSettlement(id),
     await stewardsOfSettlement(id),
     await neighboursOf(shown.settlement),
   ];
-  return <SettlementPage {...shown} {...past} stewards={stewards} neighbours={neighbours} />;
+  return <SettlementPage {...shown} {...past} {...{ archive, stewards, neighbours }} />;
 }
 
 async function read(params: Props['params']) {

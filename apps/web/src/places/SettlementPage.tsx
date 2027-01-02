@@ -1,24 +1,17 @@
 import type { PastOfSettlement, SettlementInCatalogue } from '@rodnapamet/core/places';
 import type { Neighbour } from '@rodnapamet/domain';
-import {
-  Invitation,
-  Lead,
-  Parchment,
-  PhotoSection,
-  RibbonLink,
-  Rows,
-  Slip,
-  Stripe,
-} from '@rodnapamet/ui';
+import { Lead, Parchment, PhotoSection, Rows, Slip, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { MEDIA } from '../media.ts';
+import type { ArchiveOfSettlement } from '../server/search.ts';
 import { addressesFor, addressOf } from '../shell/places.ts';
 import { Shell } from '../shell/Shell.tsx';
 import { municipalityPage, settlementPage, wholePage } from '../shell/site-map.ts';
+import { Archive } from './Archive.tsx';
 import { History } from './History.tsx';
 import { MapOfWhole } from './MapOfWhole.tsx';
 import { nameIn } from './names.ts';
@@ -39,11 +32,13 @@ export async function describeSettlement(shown: Settled): Promise<Metadata> {
 export function SettlementPage({
   names,
   history,
+  archive,
   stewards,
   neighbours,
   ...shown
 }: Settled &
   PastOfSettlement & {
+    readonly archive: ArchiveOfSettlement;
     /** Those who look after the archive now: the names that they chose for this page, or null. */
     readonly stewards: readonly (string | null)[];
     readonly neighbours: readonly Neighbour<SettlementInCatalogue>[];
@@ -56,7 +51,6 @@ export function SettlementPage({
   const at = latitude === null || longitude === null ? undefined : { latitude, longitude };
   const had = names.some((each) => each.kind === 'former') ? 'aboutNamed' : 'about';
   const linkTo = (address: string) => (words: ReactNode) => <a href={address}>{words}</a>;
-  const contact = addressOf('/pishi-ni', locale);
   const named = stewards.filter((steward) => steward !== null);
 
   return (
@@ -119,16 +113,7 @@ export function SettlementPage({
         {t('settlement.archive')}
       </Stripe>
       <Parchment>
-        <Invitation
-          title={t('settlement.archiveEmpty.title')}
-          action={
-            <RibbonLink href={`${addressOf('/prinos', locale)}#${id}`}>
-              {t('settlement.archiveEmpty.action')}
-            </RibbonLink>
-          }
-        >
-          {t.rich('settlement.archiveEmpty.text', { write: linkTo(contact) })}
-        </Invitation>
+        <Archive settlement={id} archive={archive} />
       </Parchment>
 
       <Stripe tone="green" id="history">

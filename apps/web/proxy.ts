@@ -47,7 +47,7 @@ async function leadOn(request: NextRequest, patterns: boolean): Promise<NextResp
   if (item !== undefined) return (await toItem(item, answer)) ?? missing(request, `/${language}`);
   const right = await addressOfSettlement(folder, language, address);
   if (right === undefined) return missing(request, `/${language}`);
-  return right === address ? answer : moved(request, right);
+  return right === address ? onlyForNow(answer) : moved(request, right);
 }
 
 /** What was hidden may not be seen a moment longer, so every visit asks anew, and no cache on the way keeps it. */
@@ -58,6 +58,11 @@ async function toItem(item: string, page: NextResponse): Promise<NextResponse | 
     // The page may still be at hand. But nobody can say whether it may be seen.
     return new NextResponse(null, { status: 503, headers: { 'retry-after': '60' } });
   }
+  return onlyForNow(page);
+}
+
+/** No cache on the way may keep a page that shows something from the archive. Ours keeps it for a minute. */
+function onlyForNow(page: NextResponse): NextResponse {
   page.headers.set('cache-control', 'private, no-cache');
   return page;
 }

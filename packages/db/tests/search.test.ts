@@ -7,6 +7,7 @@ import {
   askForEntries,
   askForOldEntries,
   ENTRIES_ON_PAGE,
+  entriesInTime,
   findEntries,
   forgetEntry,
   foundToShow,
@@ -284,6 +285,50 @@ describe('looking for items', () => {
     await Promise.all(both.map((id) => keep(id)));
     expect(both).toContain(await any('kind:photo'));
     expect(await any('kind:audio')).toBeUndefined();
+  });
+});
+
+describe('the items of a settlement', () => {
+  it('stand once each in their time, the oldest first, and what nobody can date at the end', async () => {
+    const { item, keep, look } = await world();
+    const add = async (...decades: readonly number[]) => {
+      const id = await item();
+      await keep(
+        id,
+        {},
+        ['place:1', 'kind:photo', ...decades.map((year) => `decade:${year}`)].toSorted(),
+      );
+      return id;
+    };
+    const unknown = await add();
+    const century = await add(1900, 1910, 1920, 1930);
+    const aboutTheThirties = await add(1920, 1930, 1940);
+    const about1939 = await add(1930, 1940);
+    const oldest = await add(1880);
+    await keep(await item(), {}, ['place:2', 'decade:1880']);
+
+    const found = await look((tx) => entriesInTime(tx, { facets: ['place:1'], most: 8 }));
+    expect(new Set(found.map(({ ofAll }) => ofAll))).toEqual(new Set([5]));
+    const times = Map.groupBy(found, ({ decade }) => decade);
+    expect([...times.keys()]).toEqual(['decade:1880', 'decade:1930', null]);
+    const at = (decade: string | null) => new Set(times.get(decade)?.map((each) => each.item));
+    expect(at('decade:1880')).toEqual(new Set([oldest]));
+    expect(at('decade:1930')).toEqual(new Set([aboutTheThirties, about1939]));
+    expect(at(null)).toEqual(new Set([unknown, century]));
+  });
+
+  it('are the newest few of each time, with the number of all', async () => {
+    const { item, keep, look } = await world();
+    const ids: string[] = [];
+    for (const minutes of [1, 2, 3]) {
+      const id = await item('published', 'Жътва', `now() - ${minutes} * interval '1 minute'`);
+      await keep(id, {}, ['place:1', 'decade:1930']);
+      ids.push(id);
+    }
+    const few = await look((tx) => entriesInTime(tx, { facets: ['place:1'], most: 2 }));
+    expect(few.map((each) => each.item)).toEqual(ids.slice(0, 2));
+    expect(few[0]).toMatchObject({ decade: 'decade:1930', ofDecade: 3, ofAll: 3 });
+    expect(await look((tx) => entriesInTime(tx, { facets: ['place:2'], most: 2 }))).toEqual([]);
   });
 });
 

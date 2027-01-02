@@ -187,6 +187,10 @@
       "text": "One photo from the chest is enough to begin this archive. If you keep something else, or want to ask something, <write>write to us</write>.",
       "action": "Add a photo"
     },
+    "archiveHolds": "{count, plural, one {One memory is kept here.} other {# memories are kept here.}}",
+    "archiveUndated": "without an exact year",
+    "archiveMore": "More from {time}",
+    "archiveAll": "The whole archive",
     "history": "History",
     "historyEmpty": {
       "title": "Do you remember an older name?",

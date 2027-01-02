@@ -32,8 +32,10 @@ have is the point on the map, the names and what lies nearby.
 - **The six closest places are linked**, also across a border. The distance is as the crow flies.
 - **The mark on the map is a part of the page.** The picture is the one of the region or the land, so
   35 pictures serve all pages. `still/parts.json` says which part of the country each of them shows.
-- **Such a page is made on its first visit**, renewed after an hour and kept in memory, like those that
-  [list the places](0027-pages-that-list-the-places.md). The most that all pages may take there is 50 MB.
+- **Such a page is made on its first visit** and kept in memory, like those that
+  [list the places](0027-pages-that-list-the-places.md). The most that all pages may take there is 50 MB. Since it
+  shows the archive of the place, it is made anew after a minute
+  ([ADR 0066](0066-the-archive-of-a-settlement.md)).
 - **Numbers about families go through `publicTotal()`.** It gives none unless at least ten deceased people
   stand behind it, from the trees of at least three verified owners who have not joined them with each other. It
   rounds down. `countedOn()` gives the first day of the quarter, from which all such numbers are, so that
@@ -52,6 +54,7 @@ have is the point on the map, the names and what lies nearby.
 
 - The list for search engines has every page in both languages, 21,740 addresses. It may have 50,000.
 - The page of a municipality now has a link for each place, which makes the largest one 10 kB.
-- The lists and the pages hold a corrected name after an hour at the latest, the addresses after ten minutes.
+- The lists hold a corrected name after an hour at the latest, the addresses after ten minutes, and the page of a
+  settlement shows it as soon as what the server keeps of the lists is renewed, after twenty minutes at the latest.
 - The approved pictures of `settlement` and `town` show Ковачевица and Поморие, and change when the list says
   something new about them.

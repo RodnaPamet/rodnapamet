@@ -220,6 +220,49 @@ export async function findEntries(
   return { items: rows.map(({ item }) => item), ...counted };
 }
 
+/** What an item has of its time: see facetsOf() in packages/domain. */
+export interface EntryInTime {
+  readonly item: string;
+  /** The facet of the decade in which it stands. Nothing, if nobody knows its time well enough. */
+  readonly decade: string | null;
+  /** How many items stand in this decade. */
+  readonly ofDecade: number;
+  /** How many there are of all times. */
+  readonly ofAll: number;
+}
+
+/** An archive has nothing from more decades than this: see DECADES_ASKED in packages/domain. */
+const MOST_TIMES = 61;
+
+/** "About 1938" can be from two decades, and "about the 1930s" from three. */
+const MOST_NEAR = 3;
+
+/**
+ * The newest few of each decade, the oldest decade first. An item that can be from two stands in the
+ * first, and one that can be from three in the middle one. What can be from more has no decade: an
+ * item from the 19th century does not belong to the years after 1800 more than to others.
+ */
+export const entriesInTime = (
+  tx: ViewerTransaction,
+  { facets, most }: { readonly facets: readonly string[]; readonly most: number },
+): Promise<EntryInTime[]> =>
+  (tx as unknown as RawSql).$queryRaw<EntryInTime[]>`
+    WITH chosen AS (
+      SELECT item_id, published_at, (
+        SELECT CASE WHEN count(*) <= ${MOST_NEAR} THEN percentile_disc(0.5) WITHIN GROUP (ORDER BY facet) END
+        FROM unnest(facets) AS facet WHERE facet LIKE 'decade:%'
+      ) AS decade
+      FROM archive_entry WHERE facets @> ${[...facets]}::text[]
+    ), lined AS (
+      SELECT item_id, decade,
+        row_number() OVER (PARTITION BY decade ORDER BY published_at DESC, item_id DESC) AS position,
+        count(*) OVER (PARTITION BY decade)::integer AS of_decade,
+        count(*) OVER ()::integer AS of_all
+      FROM chosen
+    )
+    SELECT item_id AS item, decade, of_decade AS "ofDecade", of_all AS "ofAll"
+    FROM lined WHERE position <= ${most} ORDER BY decade NULLS LAST, position LIMIT ${most * MOST_TIMES}`;
+
 /** One recording, another one each time. Nothing, if there is none. */
 export async function anyEntry(tx: ViewerTransaction, facet: string): Promise<string | undefined> {
   const [row] = await (tx as unknown as RawSql).$queryRaw<{ item: string }[]>`

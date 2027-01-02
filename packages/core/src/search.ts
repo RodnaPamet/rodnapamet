@@ -131,14 +131,18 @@ export interface FoundWhere {
   readonly parts: ExtractPart[];
 }
 
-/** An item in a list. */
-export interface ItemInList extends Pick<
+/** An item as it stands beside others. */
+export interface ItemAmongOthers extends Pick<
   FoundItem,
   'dated' | 'height' | 'id' | 'kind' | 'seconds' | 'width'
 > {
   readonly title: string;
   readonly date: ItemDate | null;
   readonly settlements: readonly string[];
+}
+
+/** An item in a list. */
+export interface ItemInList extends ItemAmongOthers {
   /** Nothing if there is nothing to read of it but its title. */
   readonly extract: FoundWhere | null;
 }
