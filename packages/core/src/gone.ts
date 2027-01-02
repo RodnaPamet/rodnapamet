@@ -1,4 +1,10 @@
-import { eraseMember, holdMember, type Database, type TakenBack } from '@rodnapamet/db';
+import {
+  eraseMember,
+  holdMember,
+  type Database,
+  type EventData,
+  type TakenBack,
+} from '@rodnapamet/db';
 import { z } from 'zod';
 import type { Clock } from './clock.ts';
 import { endConsent } from './consent/end.ts';
@@ -27,6 +33,8 @@ export interface GoneTools {
 }
 
 const at = z.iso.datetime().transform((moment) => new Date(moment));
+/** Whether what everybody sees has stayed without them. */
+const LEFT = z.strictObject({ at, itemsStay: z.literal(true).optional() });
 const WITHDRAWN = z.discriminatedUnion('way', [
   z.strictObject({ at, way: z.enum(['account', 'code', 'leaving', 'gone']) }),
   z.strictObject({ at, way: z.literal('telephone'), takenBy: z.uuid() }),
@@ -35,9 +43,16 @@ const WITHDRAWN = z.discriminatedUnion('way', [
 /** Who of us has sealed it, if it was not only removed. */
 const REMOVED = z.strictObject({ at, sealedBy: z.uuid().optional() });
 
-/** Writes down that a member is gone. */
-export const noteErased = (id: string, { files, clock }: GoneTools): Promise<void> =>
-  write(files, `${MEMBERS}/${id}`, { at: clock.now().toISOString() });
+/** Writes down that a member is gone, and whether their public items have stayed. */
+export const noteErased = (
+  id: string,
+  { itemsTo }: EventData,
+  { files, clock }: GoneTools,
+): Promise<void> =>
+  write(files, `${MEMBERS}/${id}`, {
+    at: clock.now().toISOString(),
+    ...(itemsTo !== undefined && { itemsStay: true }),
+  });
 
 /** The ids of everybody who was written down as gone. */
 export async function goneMembers(files: Pick<FileStore, 'list'>): Promise<ReadonlySet<string>> {
@@ -144,12 +159,14 @@ async function eraseAgain({ database, files, clock }: GoneTools): Promise<number
       tx.member.findMany({ where: { id: { in: ids } }, select: { id: true }, take: TOGETHER }),
     );
     for (const { id } of back) {
+      const { itemsStay = false } = LEFT.parse(await read(files, `${MEMBERS}/${id}`));
       erased += await database.withSystem('Delete a member who has come back', async (tx) => {
         const now = clock.now();
         const member = await holdMember(tx, { id });
         if (!member) return 0;
         // The copy may be from before they asked, and nobody is deleted who has not.
         await tx.departure.createMany({ data: { memberId: id, dueAt: now }, skipDuplicates: true });
+        await tx.departure.updateMany({ where: { memberId: id }, data: { itemsStay } });
         await eraseMember(tx, member, now);
         return 1;
       });

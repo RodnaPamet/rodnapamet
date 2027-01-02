@@ -247,7 +247,8 @@ model Member {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   /// In small letters, and proved by a letter that arrived. Not everybody has one.
   email         String?  @unique
-  /// As in +359881234567, and proved by a code that arrived. Everybody has at least one of the two.
+  /// As in +359881234567, and proved by a code that arrived. Everybody has at least one of the two, except the row to
+  /// which the items of those belong who have left us: see src/nobody.ts.
   phone         String?  @unique
   /// When a code last arrived there. Says nothing about members without a telephone.
   phoneProvedAt DateTime @default(now()) @map("phone_proved_at") @db.Timestamptz(3)
@@ -293,6 +294,8 @@ model Departure {
   dueAt     DateTime @map("due_at") @db.Timestamptz(3)
   /// The request with which the family told us of the death.
   requestId String?  @map("request_id") @db.Uuid
+  /// Whether the items that everybody sees stay, without the member. ADR 0071.
+  itemsStay Boolean  @default(false) @map("items_stay")
 
   member  Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
   request DataRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)

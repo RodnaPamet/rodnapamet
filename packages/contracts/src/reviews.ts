@@ -82,6 +82,8 @@ export const openReview = defineContract({
     checks: z.array(z.enum(REVIEW_CHECKS)).max(REVIEW_CHECKS.length).readonly(),
     /** Whoever has brought it, for those who may look them up. */
     member: z.uuid().nullable(),
+    /** Whoever has brought it has left us, so it cannot be sent back to anybody. */
+    hasLeft: z.boolean(),
     /** Whether it is from somebody else, who has given it to the contributor, and whether they still agree. */
     given: z.object({ isAgreed: z.boolean() }).nullable(),
     ...told,

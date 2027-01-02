@@ -129,7 +129,7 @@ describe('the account of somebody who has died', () => {
     const { report, copy, clock, inTwoWeeks, himself, tools, round } = await family();
     await report();
     clock.advance(DAY);
-    await leave(await himself(), tools);
+    await leave(await himself(), { itemsStay: false }, tools);
 
     clock.advance(TWO_WEEKS - 1);
     await expect(copy()).rejects.toMatchObject(NOT_NOW);
@@ -140,7 +140,7 @@ describe('the account of somebody who has died', () => {
 
   it('waits for the family even if its member had asked to go', async () => {
     const { report, copy, clock, inTwoWeeks, himself, tools, round } = await family();
-    await leave(await himself(), tools);
+    await leave(await himself(), { itemsStay: false }, tools);
     clock.advance(13 * DAY);
     await report();
     clock.advance(2 * DAY);

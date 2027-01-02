@@ -1,5 +1,5 @@
 import type { SealWish } from '@rodnapamet/contracts';
-import { emit, lockItem, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
+import { emit, lockItem, NOBODY, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
 import { dayInBulgaria, MOST_FILES, sealedUntil } from '@rodnapamet/domain';
 import { contentOf } from '../archive/content.ts';
 import { interviewOf } from '../archive/interview.ts';
@@ -63,13 +63,16 @@ export async function seal(
     },
   });
   const { memberId, files, ...times } = item;
-  const contributor = await tx.member.findUnique({
-    where: { id: memberId },
-    select: {
-      ...{ id: true, createdAt: true, email: true, phone: true },
-      profile: { select: { name: true } },
-    },
-  });
+  const contributor =
+    memberId === NOBODY
+      ? null
+      : await tx.member.findUnique({
+          where: { id: memberId },
+          select: {
+            ...{ id: true, createdAt: true, email: true, phone: true },
+            profile: { select: { name: true } },
+          },
+        });
   const kept = {
     ...{ contributor, ...times, content: await contentOf(tx, { id }) },
     interview: await interviewOf(tx, id),

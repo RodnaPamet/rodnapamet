@@ -17,6 +17,7 @@ export {
 export type { DeliveredEvent, Deliveries, Delivery, Failure } from './deliveries.ts';
 export { emit, type EventData, type EventName, type NewEvent } from './events.ts';
 export { addPlace } from './missing.ts';
+export { itemsThatMayStay, NOBODY } from './nobody.ts';
 export { eraseMember, holdMember, type Contact, type HeldMember } from './members.ts';
 export type { Count, Earlier, RequestLedger } from './requests.ts';
 export { DATA_HANDLING, type CopiedAs, type DataHandling } from './personal-data.ts';

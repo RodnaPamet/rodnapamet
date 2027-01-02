@@ -26,7 +26,7 @@ describe('suspending an account', () => {
     // They are still signed in, see why, take their data, and can go.
     expect(await profileOf(await boyan.now(), tools)).toMatchObject(shown);
     expect(await copyOwn(await boyan.now(), 'bg', tools)).toMatchObject({});
-    await leave(await boyan.now(), tools);
+    await leave(await boyan.now(), { itemsStay: false }, tools);
     clock.advance(3 * DAY - 1);
     expect(await profileOf(await boyan.now(), tools)).toMatchObject(shown);
     clock.advance(1);

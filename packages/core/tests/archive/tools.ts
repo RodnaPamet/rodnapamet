@@ -89,10 +89,10 @@ export async function archive(world?: World) {
     );
     return id;
   };
-  /** A draft of Ana with one photograph. */
-  const begin = async (changes: Partial<ItemDraft> = {}) => {
-    const id = await beginItem(ana, { kind: 'photo' }, tools);
-    await keep(id, changes);
+  /** A draft with one photograph, of Ana if nobody else is named. */
+  const begin = async (changes: Partial<ItemDraft> = {}, member = ana) => {
+    const id = await beginItem(member, { kind: 'photo' }, tools);
+    await keep(id, changes, member);
     await plantFile(id);
     return id;
   };

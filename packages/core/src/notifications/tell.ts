@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { SystemTransaction } from '@rodnapamet/db';
+import { NOBODY, type SystemTransaction } from '@rodnapamet/db';
 import { dueAt, TOPIC_OF, type Channel, type NotificationKind } from '@rodnapamet/domain';
 import { hoursOf, paceOf, WISHES } from './wishes.ts';
 
@@ -15,17 +15,21 @@ export interface News {
 
 /**
  * Tells members what has happened, in the same transaction in which it happens. So nobody hears of what did not happen in
- * the end, and nobody hears of it twice. The letters go out later: see gatherNotifications().
+ * the end, and nobody hears of it twice. The letters go out later: see gatherNotifications(). Of items whose contributor
+ * has left us nobody hears anything.
  */
 export async function tell(
   tx: SystemTransaction,
   news: News | readonly News[],
   now: Date,
 ): Promise<void> {
-  const told = [news].flat().map(({ about, ...each }) => ({
-    ...{ ...each, ...about },
-    ...{ id: randomUUID(), createdAt: now },
-  }));
+  const told = [news]
+    .flat()
+    .filter(({ memberId }) => memberId !== NOBODY)
+    .map(({ about, ...each }) => ({
+      ...{ ...each, ...about },
+      ...{ id: randomUUID(), createdAt: now },
+    }));
   if (told.length === 0) return;
   await tx.notification.createMany({ data: told });
   const members = await tx.member.findMany({

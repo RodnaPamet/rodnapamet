@@ -28,7 +28,7 @@ describe('finding an account', () => {
 
   it('shows who is of our team, and who is about to go', async () => {
     const { find, ana, iva, boyan, tools } = await team();
-    await leave(await boyan.now(), tools);
+    await leave(await boyan.now(), { itemsStay: false }, tools);
     expect(await find(iva, { by: 'id', id: ana.id })).toMatchObject({
       roles: [{ role: 'admin', settlement: null }],
     });
@@ -110,7 +110,7 @@ describe('opening an account', () => {
       "UPDATE profile SET grown_up_on = '2027-03-02' WHERE member_id = $1",
       [boyan.id],
     );
-    await leave(await boyan.now(), tools);
+    await leave(await boyan.now(), { itemsStay: false }, tools);
     expect(await open(iva, boyan.id)).toMatchObject({
       age: 'young',
       leavesAt: '2027-03-15T08:01:00.000Z',

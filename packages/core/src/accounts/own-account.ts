@@ -5,7 +5,13 @@ import {
   type ContactWish,
   type OwnAccount,
 } from '@rodnapamet/contracts';
-import { emit, holdMember, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
+import {
+  emit,
+  holdMember,
+  itemsThatMayStay,
+  type SignedIn,
+  type SystemTransaction,
+} from '@rodnapamet/db';
 import { MOST_PASSKEYS } from '@rodnapamet/domain';
 import { dropContact, replaceContact } from './former-contact.ts';
 import { freshUntil, refuseStale } from './fresh.ts';
@@ -56,6 +62,8 @@ export const accountOf = (
         lastUsedAt: usedAt?.toISOString() ?? null,
       })),
       leavesAt: departure?.dueAt.toISOString() ?? null,
+      itemsStay: departure?.itemsStay ?? false,
+      itemsThatMayStay: await itemsThatMayStay(tx, id),
     };
   });
 

@@ -18,7 +18,7 @@ async function leaving() {
   const { join, enter, signedIn, tools, clock, database } = all;
   const session = await join();
   const { member } = await signedIn(session);
-  await leave(await signedIn(session), tools);
+  await leave(await signedIn(session), { itemsStay: false }, tools);
   return {
     ...all,
     session,
@@ -57,7 +57,7 @@ describe('leaving', () => {
     const { signedIn, enter, tools, clock, leavesAt, notices } = await leaving();
     const first = await leavesAt();
     clock.advance(DAY);
-    await leave(await signedIn(await enter()), tools);
+    await leave(await signedIn(await enter()), { itemsStay: false }, tools);
     expect(await leavesAt()).toBe(first);
     expect((await notices()).letters).toHaveLength(1);
   });
@@ -66,7 +66,7 @@ describe('leaving', () => {
     const { join, signedIn, tools, clock } = await accounts();
     const session = await join();
     clock.advance(HOUR);
-    const asked = leave(await signedIn(session), tools);
+    const asked = leave(await signedIn(session), { itemsStay: false }, tools);
     await expect(asked).rejects.toMatchObject({ code: 'sign_in_again' });
     expect(await accountOf(await signedIn(session), tools)).toMatchObject({ leavesAt: null });
   });
@@ -128,7 +128,7 @@ describe('the news of it', () => {
   it('goes to the telephone where there is no address', async () => {
     const { enterByPhone, signedIn, notices, tools } = await accounts();
     const session = await enterByPhone();
-    await leave(await signedIn(session), tools);
+    await leave(await signedIn(session), { itemsStay: false }, tools);
     const { letters, messages } = await notices();
     expect(letters).toEqual([]);
     expect(messages.map(({ text }) => text)).toEqual([
@@ -149,7 +149,7 @@ describe('the news of it', () => {
 describe('an account that cannot be deleted', () => {
   it('does not keep the others, and is tried again', async () => {
     const { enterByPhone, signedIn, tools, inTwoWeeks, members, round } = await leaving();
-    await leave(await signedIn(await enterByPhone()), tools);
+    await leave(await signedIn(await enterByPhone()), { itemsStay: false }, tools);
     inTwoWeeks();
 
     let mistakes = 1;

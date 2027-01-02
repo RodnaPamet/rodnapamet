@@ -4,7 +4,13 @@ import {
   REVIEWS_AT_ONCE,
   type ReviewedPage,
 } from '@rodnapamet/contracts';
-import type { Database, ShownFile, SignedIn, SystemTransaction } from '@rodnapamet/db';
+import {
+  NOBODY,
+  type Database,
+  type ShownFile,
+  type SignedIn,
+  type SystemTransaction,
+} from '@rodnapamet/db';
 import {
   checksFor,
   may,
@@ -39,6 +45,8 @@ export interface ReviewedItem extends Pick<ToldItem, Told> {
   readonly checks: readonly ReviewCheck[];
   readonly notBefore: Date | null;
   readonly member: string | null;
+  /** Whoever has brought it has left us: it cannot be sent back to anybody. */
+  readonly hasLeft: boolean;
   readonly given: { readonly isAgreed: boolean } | null;
   readonly numbers: readonly PageOfFile[];
   readonly decisions: readonly Decision[];
@@ -70,7 +78,8 @@ export const openReview = (
       ...{ until, sentAt, hiddenAt, reasons, checks: checksFor(facts.kind, reasons) },
       notBefore: notBefore(await interviewOf(tx, id)),
       takedown: await takedownFor(tx, who, id),
-      member: may(standing, 'see_member') ? memberId : null,
+      member: may(standing, 'see_member') && memberId !== NOBODY ? memberId : null,
+      hasLeft: memberId === NOBODY,
       given: giver === null ? null : { isAgreed: await isStoodBehind(tx, giver) },
       ...{ facts, places, mentions, consents, interview },
       // The original stays with the contributor: it can tell where somebody lives.

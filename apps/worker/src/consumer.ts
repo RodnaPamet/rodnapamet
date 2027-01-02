@@ -178,7 +178,7 @@ export const CONSUMERS: readonly Consumer[] = [
   {
     name: 'note-erased-member',
     events: ['member.erased'],
-    handle: ({ about }, context) => noteErased(about, context),
+    handle: ({ about, data }, context) => noteErased(about, data, context),
   },
   {
     name: 'note-ended-consent',

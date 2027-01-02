@@ -324,7 +324,7 @@ describe('an account that is about to be deleted', () => {
   async function taken() {
     const all = await lost();
     const { signedIn, session, tools, clock, database } = all;
-    await leave(await signedIn(session), tools);
+    await leave(await signedIn(session), { itemsStay: false }, tools);
     clock.advance(13 * DAY);
     const id = await all.open();
     return {
