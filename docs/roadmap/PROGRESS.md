@@ -54,7 +54,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5H   | Hardening               | #130, #132      |
 | 6.1  | Production (part)       | #133, 134, 136  |
 | 6.2  | Seeing (part)           | #135, #137      |
-| 6.3  | Backups (part)          | #138 to #140    |
+| 6.3  | Backups (part)          | #138, 139, 145  |
 
 What the steps marked "part" still need:
 

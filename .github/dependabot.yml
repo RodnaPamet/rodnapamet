@@ -21,8 +21,11 @@ updates:
     directory: /deploy
     schedule: { interval: weekly, day: monday, timezone: Europe/Sofia }
     cooldown: { default-days: 3 }
-    # Moves together with .nvmrc.
-    ignore: [{ dependency-name: node, update-types: ['version-update:semver-major'] }]
+    # Node moves together with .nvmrc, and PostgreSQL with the one that the hosting company runs. A copy that a newer
+    # one has made can not always be brought back into an older one.
+    ignore:
+      - { dependency-name: node, update-types: ['version-update:semver-major'] }
+      - { dependency-name: postgres, update-types: ['version-update:semver-major'] }
   - package-ecosystem: docker-compose
     directory: /deploy
     schedule: { interval: weekly, day: monday, timezone: Europe/Sofia }
