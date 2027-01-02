@@ -1,10 +1,11 @@
 import { expect, type Page } from '@playwright/test';
 import type { OpenedReview } from '@rodnapamet/contracts';
+import { EXAMPLES } from '@rodnapamet/db/testing/examples';
 import { ID, PHOTO, TALK, WAITING } from '../tests/reviewed.ts';
 import { onKeyboard, onPhone } from './hands.ts';
 import { open, PAGES, test } from './site.ts';
 import { piece, silence } from './sound.ts';
-import { obstacles } from './tools.ts';
+import { answer, obstacles } from './tools.ts';
 
 const PICTURE = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"/>';
 
@@ -99,4 +100,24 @@ test('one of us hears how somebody agrees before everybody hears them', async ({
   await press(main.getByRole('button', { name: 'Публикувай' }));
   await expect(page.getByText('Публикувано е.')).toBeVisible();
   expect(decisions).toEqual([{ decision: 'publish', checked: TALK.checks }]);
+});
+
+test('one of us seals something for the police', async ({ page, isMobile }) => {
+  const { goTo, press } = isMobile ? onPhone : onKeyboard(page);
+  const sent = await answer(page, 'POST', '/staff/seals', 200, {});
+  await open(page, PAGES.review.bg);
+  await press(page.getByText('Запечатай нещо за полицията'));
+  const form = page.getByRole('form', { name: 'Запечатай го за полицията' });
+  await goTo(form.getByLabel('Адрес на страницата'));
+  await page.keyboard.type(`https://www.rodnapamet.bg/arhiv/${EXAMPLES.photo}`);
+  await goTo(form.getByLabel('Какво видя'));
+  await page.keyboard.type('На снимката някой бие дете.');
+  await goTo(form.getByRole('checkbox', { name: 'никой от нас няма да го види' }));
+  if (!isMobile) await page.keyboard.press('Space');
+  expect(await obstacles(page)).toEqual([]);
+  await press(form.getByRole('button', { name: 'Запечатай го' }));
+  await expect(page.getByText('Запечатано е.')).toBeVisible();
+  expect(sent[0]?.postDataJSON()).toEqual({
+    ...{ item: EXAMPLES.photo, explanation: 'На снимката някой бие дете.', isSure: true },
+  });
 });

@@ -1,4 +1,4 @@
-import type { ReviewDecision, ReviewsWish, TakedownWish } from '@rodnapamet/contracts';
+import type { ReviewDecision, ReviewsWish, SealWish, TakedownWish } from '@rodnapamet/contracts';
 import { systemClock } from '@rodnapamet/core/clock';
 import * as reviews from '@rodnapamet/core/reviews';
 import type { SignedIn } from '@rodnapamet/db';
@@ -50,3 +50,5 @@ export const decideReview = (staff: SignedIn, id: string, decision: ReviewDecisi
 
 export const takeDown = (staff: SignedIn, wish: TakedownWish) =>
   reviews.takeDown(staff, wish, tools());
+
+export const sealItem = (staff: SignedIn, wish: SealWish) => reviews.sealItem(staff, wish, tools());

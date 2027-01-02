@@ -11,7 +11,7 @@ import type { Locale } from '../i18n/locales.ts';
 import { OnlyTeam } from '../team/OnlyTeam.tsx';
 import { Open } from '../team/Open.tsx';
 import { Rest, usePages } from '../team/Pages.tsx';
-import { ReviewLater, TakeDownLater } from './later.tsx';
+import { ReviewLater, SealLater, TakeDownLater } from './later.tsx';
 import { sayPlace } from './say.ts';
 import type { ReviewPaths, ReviewTexts } from './texts.ts';
 
@@ -40,6 +40,7 @@ function Desk(about: About & { readonly onStale: () => void }) {
   const [which, setWhich] = useState<Which>('new');
   const [opened, setOpened] = useState<string>();
   const [takingDown, setTakingDown] = useState(false);
+  const [sealing, setSealing] = useState(false);
   /** A new list whenever something has happened, because it may hold something else now. */
   const [visit, setVisit] = useState(0);
   const [said, setSaid] = useState<string>();
@@ -81,6 +82,25 @@ function Desk(about: About & { readonly onStale: () => void }) {
             {takingDown && (
               <TakeDownLater
                 path={about.paths.takedown}
+                language={about.language}
+                texts={about.texts}
+                onDone={(words) => {
+                  show(undefined, words);
+                }}
+                onStale={about.onStale}
+              />
+            )}
+          </Fold>
+          <Fold
+            key={`seal ${String(visit)}`}
+            title={waiting.seal}
+            onOpen={() => {
+              setSealing(true);
+            }}
+          >
+            {sealing && (
+              <SealLater
+                path={about.paths.seal}
                 language={about.language}
                 texts={about.texts}
                 onDone={(words) => {

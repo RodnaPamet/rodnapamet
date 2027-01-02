@@ -7,6 +7,7 @@ import {
   readReviewedPage,
   showReviewedFile,
   takeReview,
+  sealItem,
   takeDownItem,
 } from '@rodnapamet/contracts';
 import { Alert, Lead, Parchment, Stripe } from '@rodnapamet/ui';
@@ -58,6 +59,7 @@ export default function Page() {
             page: readReviewedPage.path,
             decision: decideReview.path,
             takedown: takeDownItem.path,
+            seal: sealItem.path,
             team,
           }}
           language={language}

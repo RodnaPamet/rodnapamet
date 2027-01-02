@@ -43,5 +43,19 @@
     "sending": "Removing…",
     "taken": "It cannot be removed now. The time for the review is over, or the reasons have changed. Open it again from the list.",
     "done": "It is removed for good."
+  },
+  "seal": {
+    "title": "Seal it for the police",
+    "about": "Only for something that may be evidence of a crime against the life or the safety of somebody, such as violence against a child. It is gone at once for everybody, also for us, and nobody can bring it back. We keep it for a year, for the police alone. Show it to nobody and take no picture of it.",
+    "explanation": "What you saw",
+    "explanationHint": "At least {count} characters. Only the one of us who talks to the police reads it.",
+    "sure": "Before you seal it",
+    "isSure": "I understand that none of us will see it again.",
+    "submit": "Seal it",
+    "sending": "Sealing…",
+    "failed": "That did not work. If you have brought it, or if it is from a place that you look after, tell somebody else of the team at once. Otherwise try again.",
+    "taken": "This is not in the archive.",
+    "gone": "This is no longer there.",
+    "done": "It is sealed. The message to our shared mailbox leaves at once. Call an administrator as well."
   }
 }

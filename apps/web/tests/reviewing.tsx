@@ -7,6 +7,8 @@ import { show } from './show.tsx';
 
 /** The page for one of our team, with what waits. */
 export async function enter(items: readonly Waiting[] = [WAITING], next: string | null = null) {
+  // What opens after a press is loaded only then. The first time that can take longer than a test waits.
+  await import('../src/reviews/opened.ts');
   answer(200, { roles: ['moderator'] });
   answer(200, { items, next });
   show(<page.default />);

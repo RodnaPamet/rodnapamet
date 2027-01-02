@@ -254,6 +254,7 @@ it('no answer to the team signs anybody in as somebody else', async () => {
     '/api/v1/staff/reviews/{id}',
     '/api/v1/staff/reviews/{id}/taking',
     '/api/v1/staff/reviews',
+    '/api/v1/staff/seals',
     '/api/v1/staff/steward-applications/{id}/decision',
     '/api/v1/staff/steward-applications',
     '/api/v1/staff/takedowns',

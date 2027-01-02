@@ -9,7 +9,9 @@ import type { Locale } from '../i18n/locales.ts';
 import { Open } from '../team/Open.tsx';
 import { Decision } from './Decision.tsx';
 import { Heard } from './Heard.tsx';
+import { DOWN } from './down/words.ts';
 import { Hidden } from './Hidden.tsx';
+import { Seal } from './Seal.tsx';
 import { Seen } from './Seen.tsx';
 import type { ReviewPaths, ReviewTexts } from './texts.ts';
 import { Told } from './Told.tsx';
@@ -130,6 +132,16 @@ export function Review({
         onDone={onClose}
         onStale={onStale}
       />
+      <Fold title={DOWN[language].seal.title}>
+        <Seal
+          path={paths.seal}
+          item={id}
+          language={language}
+          texts={texts}
+          onDone={onClose}
+          onStale={onStale}
+        />
+      </Fold>
     </>
   );
 }

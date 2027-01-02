@@ -46,7 +46,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.4  | Bringing photographs    | #83-#91         |
 | 5.5  | Books (part)            | #92-#99         |
 | 5.6  | Interviews (part)       | #100-#107       |
-| 5.7  | Review, reports (part)  | #108-#112       |
+| 5.7  | Review, reports (part)  | #108-#113       |
 
 What the steps marked "part" still need:
 
@@ -150,6 +150,8 @@ What later steps must not forget:
 - 5.7: a photograph with living people is taken when a face is covered in one picture of its item. Whoever reviews it
   looks at the others too ([ADR 0042](../adr/0042-hidden-places.md)).
 - Before the public launch: the page "Лични данни" says that originals can show people whom nobody else sees.
+- Before the public launch: Ivaylo names who answers for urgent legal reports, and who stands in for them
+  ([urgent-legal-reports.md](../procedures/urgent-legal-reports.md)).
 - 5.8: only texts that somebody has checked go into the search over everything and to search engines
   ([ADR 0048](../adr/0048-correcting-what-a-program-has-read.md)).
 - 5.10: members see all corrections of texts that they have sent. Today they see their last one of the page that they
