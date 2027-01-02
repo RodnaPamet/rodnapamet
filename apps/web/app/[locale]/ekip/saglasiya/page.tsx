@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { MemberShell } from '../../../../src/accounts/MemberShell.tsx';
-import { useListTexts } from '../../../../src/consents/list-texts.ts';
+import { useListWords } from '../../../../src/consents/list-texts.ts';
 import { OUR_EMAIL } from '../../../../src/contact/our-email.ts';
 import { MESSAGES } from '../../../../src/i18n/messages.ts';
 import { addressOf } from '../../../../src/shell/places.ts';
@@ -46,7 +46,7 @@ export default function Page() {
           language={language}
           texts={MESSAGES[language].callers}
           team={{ failed, gone, tooMany }}
-          list={useListTexts()}
+          list={useListWords()}
           missing={{
             loading: inTeam('loading'),
             notLoaded: inTeam('notLoaded'),

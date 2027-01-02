@@ -1,0 +1,10 @@
+{
+  "place": "Which one it shall be",
+  "now": "Now it is {number} of {count}.",
+  "move": "Move it",
+  "moving": "Moving it…",
+  "moved": "It has been moved. Now it is {number} of {count}.",
+  "number": "Write a number from 1 to {count}.",
+  "first": "You have pointed out people in the first picture, so it stays the first. If you want another one in its place, take their places out first, in the question about the people.",
+  "failed": "We could not move it. Try again in a little while."
+}

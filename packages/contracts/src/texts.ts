@@ -130,6 +130,38 @@ export const listTextCorrections = defineContract({
   }),
 });
 
+/** Also those that are decided. Without the title and the lines if nobody can see the item at the moment. */
+export const listOwnTextCorrections = defineContract({
+  method: 'GET',
+  path: '/api/v1/account/text-corrections',
+  summary: 'Lists the corrections of texts that this member has sent, with what became of them',
+  query: z.object({
+    /** From the answer before: goes on from there. */
+    after: z.uuid().optional(),
+  }),
+  response: z.object({
+    corrections: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          about: z
+            .object({ item, number, sound: sound().nullable(), changes: z.array(change) })
+            .nullable(),
+          /** Whether the whole page is checked with it. Then there can be no changes at all. */
+          isWhole: z.boolean(),
+          sentAt: z.iso.datetime(),
+          state: z.enum(CORRECTION_STATES),
+          decidedAt: z.iso.datetime().nullable(),
+          /** Why it was declined. */
+          reason: z.string().nullable(),
+        }),
+      )
+      .max(CORRECTIONS_AT_ONCE),
+    /** Null at the end. */
+    next: z.uuid().nullable(),
+  }),
+});
+
 /** A conflict means that somebody else was faster, or that these lines have changed. */
 export const decideTextCorrection = defineContract({
   method: 'POST',
@@ -189,6 +221,7 @@ export type OpenedText = z.output<typeof openText.response>;
 export type TextWish = z.output<typeof correctText.body>;
 export type TextAnswer = z.output<typeof correctText.response>;
 export type TextCorrectionsWish = z.output<typeof listTextCorrections.query>;
+export type OwnTextCorrections = z.output<typeof listOwnTextCorrections.response>;
 export type WaitingTextCorrections = z.output<typeof listTextCorrections.response>;
 export type TextVersionsWish = z.output<typeof listTextVersions.query>;
 export type TextVersions = z.output<typeof listTextVersions.response>;

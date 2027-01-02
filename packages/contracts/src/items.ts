@@ -141,6 +141,15 @@ export const keepDraft = defineContract({
   response: z.object({}),
 });
 
+export const orderFiles = defineContract({
+  method: 'PUT',
+  path: '/api/v1/archive/items/{id}/order',
+  summary: 'Puts the files of a draft in another order, once all of them are checked',
+  params: oneItem,
+  body: z.object({ files: z.array(z.uuid()).min(1).max(MOST_FILES).readonly() }),
+  response: z.object({}),
+});
+
 export const sendItem = defineContract({
   method: 'POST',
   path: '/api/v1/archive/items/{id}/sending',

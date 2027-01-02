@@ -57,6 +57,7 @@ import {
   hideStewardName,
   joinNews,
   keepDraft,
+  orderFiles,
   keepInterview,
   keepTranscript,
   leave,
@@ -72,6 +73,7 @@ import {
   listOwnItems,
   listOwnMissingPlaces,
   listOwnStewardships,
+  listOwnTextCorrections,
   listPlacePoints,
   listDeaths,
   listFigures,
@@ -325,6 +327,7 @@ export const FIXTURES: readonly Fixture[] = [
   target(listSessions, { shows: 'owner' }),
   target(listConsents, { shows: 'owner' }),
   target(listOwnCorrections, { shows: 'owner' }, () => ({ query: {} })),
+  target(listOwnTextCorrections, { shows: 'owner', given: [PUBLISHED] }, () => ({ query: {} })),
   target(listOwnStewardships, { shows: 'owner' }),
   target(listNotifications, { shows: 'owner' }, () => ({ query: {} })),
   target(getNotificationWishes, {
@@ -428,6 +431,10 @@ export const FIXTURES: readonly Fixture[] = [
   })),
   target(sendItem, { does: 'owner', given: [UNFINISHED, PICTURED] }, (about) => ({
     params: { id: row(about, 'archive_item') },
+  })),
+  target(orderFiles, { does: 'owner', given: [UNFINISHED, PICTURED] }, (about) => ({
+    params: { id: row(about, 'archive_item') },
+    body: { files: [row(about, 'archive_file')] },
   })),
   target(agreeToPicture, { does: 'owner', given: [UNFINISHED, PICTURED] }, (about) => ({
     params: { id: row(about, 'archive_item') },
@@ -627,6 +634,17 @@ export const FIXTURES: readonly Fixture[] = [
   target(findConsents, { shows: 'see_consent' }, ({ id }) => ({
     body: { by: 'id', id, reason: REASON },
   })),
+  target(
+    findConsents,
+    {
+      shows: 'see_consent',
+      given: [
+        `UPDATE consent SET purpose = 'photo',
+           thing_id = (SELECT id FROM archive_item WHERE member_id = $1) WHERE member_id = $1`,
+      ],
+    },
+    (about) => ({ body: { by: 'item', item: row(about, 'archive_item'), reason: REASON } }),
+  ),
   target(takeBackForCaller, { does: 'see_consent' }, (about) => ({
     params: { id: row(about, 'consent') },
   })),

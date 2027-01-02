@@ -74,6 +74,7 @@
   "pictures": {
     "which": "Page {number} of {count}",
     "previous": "Previous page",
-    "next": "Next page"
+    "next": "Next page",
+    "order": "Is this page not in its place?"
   }
 }

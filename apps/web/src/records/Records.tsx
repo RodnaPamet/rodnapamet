@@ -8,8 +8,11 @@ import { ItemList, type Item, type ItemListTexts } from '../contribute/ItemList.
 import { filled } from '../forms/filled.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { Give, type GiveTexts } from '../sharing/Give.tsx';
+import { OwnTextsLater } from './corrections/Later.tsx';
 
-export interface RecordsTexts extends Readonly<Record<'new' | 'counting' | 'opened', string>> {
+export interface RecordsTexts extends Readonly<
+  Record<'new' | 'counting' | 'opened' | 'corrections', string>
+> {
   readonly sums: Readonly<Record<keyof OwnItemsInSum, string>>;
   readonly drafts: Readonly<Record<'title' | 'none', string>>;
   readonly sent: Readonly<Record<'title' | 'none', string>>;
@@ -31,9 +34,9 @@ export function Records({
   children,
 }: {
   /** From the contracts, with "{id}" in them. */
-  readonly paths: Readonly<Record<'sum' | 'list' | 'links' | 'withdraw', string>>;
+  readonly paths: Readonly<Record<'sum' | 'list' | 'links' | 'withdraw' | 'corrections', string>>;
   readonly pages: Readonly<
-    Record<'home' | 'bring' | 'tell' | 'interview' | 'shown' | 'shared', string>
+    Record<'home' | 'bring' | 'tell' | 'interview' | 'shown' | 'shared' | 'correct', string>
   >;
   readonly texts: RecordsTexts;
   readonly items: Omit<ItemListTexts, 'none'>;
@@ -76,6 +79,16 @@ export function Records({
           onStale={refresh}
           {...{ pages, language, about }}
         />
+        {only === 'sent' && (
+          <OwnTextsLater
+            title={texts.corrections}
+            path={paths.corrections}
+            page={pages.correct}
+            again={missing.again}
+            onStale={refresh}
+            language={language}
+          />
+        )}
       </Parchment>
     </>
   );

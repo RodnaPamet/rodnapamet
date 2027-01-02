@@ -14,6 +14,7 @@ const NEWS = {
   language: 'bg',
   way: 'tap',
   givenAt: '2026-03-01T10:00:00.000Z',
+  item: null,
 };
 const RECORDING = {
   id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6c',
@@ -22,6 +23,7 @@ const RECORDING = {
   language: 'en',
   way: 'spoken',
   givenAt: '2026-04-02T10:00:00.000Z',
+  item: { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6d', title: 'При чешмата' },
 };
 
 const answers = vi.fn<typeof fetch>();
@@ -76,8 +78,14 @@ describe('with the code of a slip', () => {
     await screen.findByText('Това са съгласията, дадени с този код.');
     expect(rows()).toEqual([
       ['Искам новини по имейл.', 'Дадено на сайта, 1 март 2026 г.'],
-      ['My recording may be published.', 'Дадено на глас, 2 април 2026 г.'],
+      [
+        'My recording may be published.',
+        'Дадено на глас, 2 април 2026 г.',
+        'Отнася се за: При чешмата',
+      ],
     ]);
+    const link = screen.getByRole<HTMLAnchorElement>('link', { name: 'При чешмата' });
+    expect(link.pathname).toBe(`/arhiv/${RECORDING.item.id}`);
     expect(screen.getByText(RECORDING.text).lang).toBe('en');
     expect(document.activeElement?.textContent).toMatch(/^Това са съгласията/u);
     expect(asked()).toEqual([['POST /api/v1/consent-slips', { code: '1234 5678 9012' }]]);

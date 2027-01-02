@@ -5,14 +5,8 @@ import {
   type TextCorrectionsWish,
   type WaitingTextCorrections,
 } from '@rodnapamet/contracts';
-import {
-  filesToRead,
-  lockTexts,
-  standingNow,
-  type SignedIn,
-  type SystemTransaction,
-} from '@rodnapamet/db';
-import { may, MOST_FILES, type Standing } from '@rodnapamet/domain';
+import { lockTexts, standingNow, type SignedIn } from '@rodnapamet/db';
+import { may, type Standing } from '@rodnapamet/domain';
 import { writeDown } from '../audit.ts';
 import { firstOf, mayDecide } from '../corrections/page.ts';
 import { tell, type News } from '../notifications/tell.ts';
@@ -24,10 +18,9 @@ import {
   ITEM,
   mayDecideOn,
   mustHaveText,
+  placeIn,
   rewriteText,
-  soundOf,
   textNow,
-  type PartOfSound,
 } from './page.ts';
 
 /**
@@ -84,17 +77,6 @@ const homesOf = (standing: Standing | undefined): string[] | undefined =>
   may(standing, 'decide_correction', null)
     ? undefined
     : (standing?.stewardOf ?? []).filter((home) => mayDecide(standing, home));
-
-/** The number of a page in the whole item, and where one hears it if that is a recording. */
-async function placeIn(
-  tx: SystemTransaction,
-  item: string,
-  { file, page }: { readonly file: string; readonly page: number },
-): Promise<{ readonly number: number; readonly sound: PartOfSound | null }> {
-  const files = await filesToRead(tx, item, MOST_FILES);
-  const found = files.find((each) => each.file === file);
-  return { number: (found?.first ?? 1) + page - 1, sound: found ? soundOf(found, page) : null };
-}
 
 /** Puts what somebody has corrected into the text, or declines it. Of two who decide at once one is late. */
 export const decideTextCorrection = (

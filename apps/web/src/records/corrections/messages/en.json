@@ -1,0 +1,17 @@
+{
+  "none": "You have not sent any corrections of texts yet.",
+  "sent": "Sent on {day}",
+  "states": {
+    "waiting": "Waiting for an answer",
+    "accepted": "Accepted on {day}",
+    "declined": "Declined on {day}"
+  },
+  "page": "{title}, page {number}",
+  "sound": "{title}, part {part}, from {from} to {to}",
+  "hidden": "The item cannot be seen in the archive at the moment, so your correction is not shown here either.",
+  "whole": "Every line has been checked.",
+  "reason": "Our answer: {reason}",
+  "loading": "Loading your corrections…",
+  "notLoaded": "We could not load your corrections.",
+  "more": "Show older ones"
+}

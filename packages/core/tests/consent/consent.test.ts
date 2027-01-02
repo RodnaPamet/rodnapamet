@@ -60,6 +60,7 @@ describe('a member', () => {
         language: 'bg',
         way: 'tap',
         givenAt: clock.now().toISOString(),
+        item: null,
       },
     ]);
   });
@@ -144,7 +145,8 @@ describe('somebody without an account', () => {
     const code = await recordConsents(ana, heard, tools);
     expect(code).toMatch(/^\d{12}$/u);
     const slip = await openSlip(code, tools);
-    const same = { language: 'en', way: 'signed', givenAt: clock.now().toISOString() };
+    const at = clock.now().toISOString();
+    const same = { language: 'en', way: 'signed', givenAt: at, item: null };
     expect(slip.language).toBe('en');
     expect(slip.consents).toHaveLength(2);
     expect(slip.consents).toEqual(

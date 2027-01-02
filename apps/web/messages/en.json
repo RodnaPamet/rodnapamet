@@ -614,7 +614,7 @@
         "done": "The correction for {name} is accepted. The text is corrected now."
       },
       "decline": {
-        "done": "The correction for {name} is declined. Whoever sent it sees the reason when they open the same page to correct it."
+        "done": "The correction for {name} is declined. Whoever sent it sees the reason in “My items” and when they open the same page to correct it."
       }
     }
   },
@@ -1219,7 +1219,8 @@
     "pictures": {
       "which": "Photograph {number} of {count}",
       "previous": "Previous photograph",
-      "next": "Next photograph"
+      "next": "Next photograph",
+      "order": "Is this photograph not in its place?"
     }
   },
   "interview": {
@@ -2088,6 +2089,7 @@
     },
     "list": {
       "none": "There are no consents to take back.",
+      "about": "It is about:",
       "tap": "Given on the site",
       "spoken": "Given aloud",
       "signed": "Given with a signature",
@@ -2844,14 +2846,14 @@
     "title": "Consents by telephone",
     "about": "Here we take back a consent for somebody who calls us. Every search stays in the record, which the whole team reads.",
     "quiet": "If the caller has no code, do not say what you see. Let them first say what they agreed to, and with which e-mail address or telephone number.",
-    "who": "Code, e-mail, telephone or number of an account",
-    "whoHint": "The code has 12 digits. The caller got it from us when they gave their consent.",
+    "who": "Code, e-mail, telephone, number of an account or address of a page",
+    "whoHint": "The code has 12 digits. The caller got it from us when they gave their consent. If they have no code and speak of a photograph or an interview, put the address of its page in the archive here.",
     "reason": "Reason",
     "reasonHint": "At least {count} characters. Write when the person called and what they want. No names, e-mail addresses or telephone numbers: the record stays for {years} years.",
     "submit": "Search",
     "sending": "Searching…",
     "wrong": {
-      "who": "This is not a code of 12 digits, an e-mail address, a Bulgarian mobile number or the number of an account.",
+      "who": "This is not a code of 12 digits, an e-mail address, a Bulgarian mobile number, the number of an account or the address of a page in the archive.",
       "reason": "Check the reason. It cannot hold an e-mail address, a telephone number or an ЕГН."
     },
     "found": "These consents are in force.",
@@ -2902,7 +2904,8 @@
       "failed": "It did not work. Try again.",
       "taken": "This item can not be shown like this now. It needs a title, and it must not have been sent back or hidden by us.",
       "tooMany": "There are many links to this item. Stop one that is not needed any more, or try later."
-    }
+    },
+    "corrections": "Your corrections of texts"
   },
   "sharedItem": {
     "title": "Shown only to you",

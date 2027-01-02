@@ -242,10 +242,13 @@ describe('a recording with all answers', () => {
     const files = screen.getByRole('heading', { name: 'Файлове' }).nextElementSibling;
     expect(files?.textContent).toBe('Част 1ПроверенЧаст 2Проверен');
     answer(202);
-    answer(200, { ...whole, state: 'uploaded' });
+    const late = { who: { ...donka, isDoubtful: true }, consent: null };
+    answer(200, { ...named({ ...TALK, speakers: [late] }), state: 'uploaded' });
     press('Изпрати в архива');
     expect(await screen.findByRole('heading', { name: 'Записът е при нас' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'списъка с твоите записи' })).toBeTruthy();
+    const names = screen.getByText(/^Тези имена още не се виждат/u).nextElementSibling;
+    expect(names?.textContent).toBe('баба Донка');
     press('Изтрий го завинаги');
     expect(screen.getByText(/^Записът и отговорите ти изчезват завинаги/u)).toBeTruthy();
     answer(200);

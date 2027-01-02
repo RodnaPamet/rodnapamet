@@ -1,4 +1,10 @@
-import { listLinks, listOwnItems, sumUpOwnItems, withdrawLink } from '@rodnapamet/contracts';
+import {
+  listLinks,
+  listOwnItems,
+  listOwnTextCorrections,
+  sumUpOwnItems,
+  withdrawLink,
+} from '@rodnapamet/contracts';
 import { Alert, Lead, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
@@ -24,7 +30,7 @@ export default function Page() {
   const profile = useTranslations('profile');
   const language = useLocale();
   const { contribute: words, records } = MESSAGES[language];
-  const { sums, counting, drafts, sent, opened, give } = records;
+  const { sums, counting, drafts, sent, opened, give, corrections } = records;
   return (
     <MemberShell here={HERE}>
       <Stripe tone="red" level={1}>
@@ -34,6 +40,7 @@ export default function Page() {
         paths={{
           ...{ sum: sumUpOwnItems.path, list: listOwnItems.path },
           ...{ links: listLinks.path, withdraw: withdrawLink.path },
+          corrections: listOwnTextCorrections.path,
         }}
         pages={{
           home: addressOf('/', language),
@@ -42,8 +49,9 @@ export default function Page() {
           interview: addressOf('/prinos/interviu', language),
           shown: addressOf(itemPage(''), language),
           shared: addressOf('/spodeleno', language),
+          correct: addressOf('/popravka/tekst', language),
         }}
-        texts={{ new: records.new, sums, counting, drafts, sent, opened, give }}
+        texts={{ new: records.new, sums, counting, drafts, sent, opened, give, corrections }}
         items={words.items}
         missing={{
           loading: contribute('loading'),

@@ -227,6 +227,20 @@ describe('an item with all answers', () => {
     expect(await screen.findByRole('heading', { name: 'Готово ли е?' })).toBeTruthy();
   });
 
+  it('says which names wait for the word of one of us', async () => {
+    const [known] = WHOLE.mentions;
+    if (!known) throw new Error('Somebody is named in it');
+    await open(WHOLE, 'Готово ли е?');
+    answer(202, {});
+    answer(200, {
+      ...{ ...WHOLE, state: 'uploaded' },
+      mentions: [known, { ...known, id: 'another', name: 'дядо Вълчо', isDoubtful: true }],
+    });
+    press('Изпрати в архива');
+    const names = (await screen.findByText(/^Тези имена още не се виждат/u)).nextElementSibling;
+    expect(names?.textContent).toBe('дядо Вълчо');
+  });
+
   it('shows what is still missing, and why a file was refused', async () => {
     const refused = { ...DRAFT.files[0], state: 'refused', fault: 'broken', views: [], hidden: [] };
     await open(

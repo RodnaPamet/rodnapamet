@@ -9,6 +9,7 @@ import { filled } from '../forms/filled.ts';
 import { draftOf, isLongAgo, keeperOf } from './draft.ts';
 import { useHiding } from './hiding.ts';
 import { Leaf, type LeafTexts } from './Leaf.tsx';
+import { OrderLater } from './order/OrderLater.tsx';
 import { Picture } from './Picture.tsx';
 import { middle, waysOf } from './placed.ts';
 import { spotOf, type Spot } from './spot.ts';
@@ -36,7 +37,7 @@ export interface QuestionTexts extends StepTexts {
   readonly living: LivingTexts;
   readonly send: SendTexts;
   readonly dates: DateTexts;
-  readonly pictures: LeafTexts;
+  readonly pictures: LeafTexts & { readonly order: string };
 }
 
 /** To what people agree on this page, and where whoever has no account takes it back. */
@@ -79,17 +80,20 @@ export function Questions({
   words,
   agreements: { photo, lent, page },
   language,
+  onOrdered,
   onChanged,
 }: {
   readonly item: OwnItemPage;
   /** Those that are checked already. */
   readonly pictures: readonly Seen[];
   /** With the number of the item in them already. */
-  readonly paths: Readonly<Record<'keep' | 'send' | 'removeFile' | 'search', string>>;
+  readonly paths: Readonly<Record<'keep' | 'send' | 'removeFile' | 'search' | 'order', string>>;
   readonly texts: QuestionTexts;
   readonly words: ComponentProps<typeof Where>['words'];
   readonly agreements: Agreements;
   readonly language: Locale;
+  /** The checked files are in this order from now on. */
+  readonly onOrdered: (files: readonly string[]) => void;
   /** The item is not what this page has read any more. */
   readonly onChanged: () => void;
 }) {
@@ -111,6 +115,15 @@ export function Questions({
   const isOnFirst = name === 'who' && !isWritten;
   const at = isOnFirst || leaf >= pictures.length ? 0 : leaf;
   const picture = pictures[at];
+
+  /** At the beginning and at the end somebody looks at them as a whole. A file with many pages has its own order. */
+  const checked = item.files.filter((file) => file.state === 'ready').map((file) => file.id);
+  const canBeMoved =
+    (name === 'what' || name === undefined) &&
+    pictures.length > 1 &&
+    pictures.length === checked.length &&
+    pictures.every(({ id }) => checked.includes(id));
+
   const hiding = useHiding(picture?.id, draft, setDraft, texts.living.hide);
   const isHiding =
     name === 'living' && !isWritten && draft.showsLiving === true && picture !== undefined;
@@ -277,6 +290,16 @@ export function Questions({
           />
         )}
       </Placing>
+      {canBeMoved && (
+        <OrderLater
+          {...{ files: checked, seen: at, path: paths.order, language, onStale: onChanged }}
+          title={texts.pictures.order}
+          onMoved={(files, to) => {
+            onOrdered(files);
+            setLeaf(to);
+          }}
+        />
+      )}
       {asked()}
     </>
   );

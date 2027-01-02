@@ -7,6 +7,7 @@ import { appoint } from '../../src/staff.ts';
 import {
   correctText,
   decideTextCorrection,
+  listOwnTextCorrections,
   listTextCorrections,
   listTextVersions,
   openText,
@@ -55,6 +56,8 @@ async function library() {
     correctText(await who.now(), page, { version: 1, text, isWhole: false, ...wish }, tools);
   const waiting = async (who: Somebody, wish: Parameters<typeof listTextCorrections>[1] = {}) =>
     listTextCorrections(await who.now(), wish, tools);
+  const own = async (who: Somebody, wish: Parameters<typeof listOwnTextCorrections>[1] = {}) =>
+    listOwnTextCorrections((await who.now()).member, wish, tools);
   const decide = async (who: Somebody, id: string, reason?: string) =>
     decideTextCorrection(
       await who.now(),
@@ -75,8 +78,38 @@ async function library() {
   };
   const run = (sql: string, ...values: readonly unknown[]) =>
     database.admin.query(sql, [...values]);
+  /** One on each of 21 pages, from the second page on. */
+  const plantCorrections = async ({ id }: Somebody) => {
+    await run(
+      `INSERT INTO archive_text (file_id, page, body, hides_number)
+       SELECT $1, page, 'Пѣсень', false FROM generate_series(2, 22) AS page`,
+      FILE,
+    );
+    await run(
+      `INSERT INTO text_correction (id, member_id, file_id, page, version, changes, is_whole, sent_at)
+       SELECT gen_random_uuid(), $1, $2, page, 1, '[{"at":0,"before":["Пѣсень"],"after":["Песен"]}]', false,
+         TIMESTAMPTZ '2027-01-01' + page * INTERVAL '1 minute'
+       FROM generate_series(2, 22) AS page`,
+      ...[id, FILE],
+    );
+  };
   return {
-    ...{ ...all, daria, mira, open, correct, waiting, decide, only, versions, restore, read, run },
+    ...{ plantCorrections },
+    ...{
+      ...all,
+      daria,
+      mira,
+      open,
+      correct,
+      waiting,
+      own,
+      decide,
+      only,
+      versions,
+      restore,
+      read,
+      run,
+    },
   };
 }
 
@@ -297,19 +330,8 @@ describe('a decision about a correction of a text', () => {
   });
 
   it('comes one page of the list after the other, only about what everybody can see', async () => {
-    const { waiting, daria, iva, run } = await library();
-    await run(
-      `INSERT INTO archive_text (file_id, page, body, hides_number)
-       SELECT $1, page, 'Пѣсень', false FROM generate_series(2, 22) AS page`,
-      FILE,
-    );
-    await run(
-      `INSERT INTO text_correction (id, member_id, file_id, page, version, changes, is_whole, sent_at)
-       SELECT gen_random_uuid(), $1, $2, page, 1, '[{"at":0,"before":["Пѣсень"],"after":["Песен"]}]', false,
-         TIMESTAMPTZ '2027-01-01' + page * INTERVAL '1 minute'
-       FROM generate_series(2, 22) AS page`,
-      ...[daria.id, FILE],
-    );
+    const { waiting, daria, iva, run, plantCorrections } = await library();
+    await plantCorrections(daria);
     const first = await waiting(iva);
     expect(first.corrections.map(({ number }) => number)).toEqual(
       Array.from({ length: 20 }, (_, index) => index + 2),
@@ -319,6 +341,50 @@ describe('a decision about a correction of a text', () => {
     expect(rest).toMatchObject({ corrections: [{ number: 22 }], next: null });
     await run("UPDATE archive_item SET state = 'hidden' WHERE id = $1", EXAMPLES.book);
     expect(await waiting(iva)).toEqual({ corrections: [], next: null });
+  });
+});
+
+describe("a member's own corrections of texts", () => {
+  it('stay in their list, with what became of them', async () => {
+    const { correct, decide, only, own, daria, mira, boyan, clock } = await library();
+    const sentAt = clock.now().toISOString();
+    await correct(daria, FIRST);
+    const waits = {
+      ...{ id: await only(), sentAt, state: 'waiting', decidedAt: null, reason: null },
+      isWhole: false,
+      about: {
+        item: { id: EXAMPLES.book, title: 'Песни от нашия край' },
+        ...{ number: 1, sound: null },
+        changes: [{ at: 0, before: [TITLE], after: ['НАРОДНИ ПѢСНИ'] }],
+      },
+    };
+    expect(await own(daria)).toEqual({ corrections: [waits], next: null });
+    clock.advance(5 * 60_000);
+    await decide(boyan, waits.id, REASON);
+    const decided = { state: 'declined', decidedAt: clock.now().toISOString(), reason: REASON };
+    expect((await own(daria)).corrections).toEqual([{ ...waits, ...decided }]);
+    // Nobody else has sent anything, also not whoever has decided.
+    expect(await own(mira)).toEqual({ corrections: [], next: null });
+    expect(await own(boyan)).toEqual({ corrections: [], next: null });
+  });
+
+  it('say nothing about an item that nobody can see at the moment', async () => {
+    const { correct, own, daria, run } = await library();
+    await correct(daria, FIRST);
+    await run("UPDATE archive_item SET state = 'hidden' WHERE id = $1", EXAMPLES.book);
+    expect((await own(daria)).corrections).toMatchObject([{ about: null, state: 'waiting' }]);
+  });
+
+  it('come one page of the list after the other, the newest first', async () => {
+    const { own, daria, plantCorrections } = await library();
+    await plantCorrections(daria);
+    const first = await own(daria);
+    expect(first.corrections.map(({ about }) => about?.number)).toEqual(
+      Array.from({ length: 20 }, (_, index) => 22 - index),
+    );
+    expect(first.next).toBe(first.corrections[19]?.id);
+    const rest = await own(daria, { after: String(first.next) });
+    expect(rest).toMatchObject({ corrections: [{ about: { number: 2 } }], next: null });
   });
 });
 

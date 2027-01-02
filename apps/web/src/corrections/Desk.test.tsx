@@ -444,7 +444,7 @@ describe('the texts that wait', () => {
     fill('Защо не може да се приеме', 'Вече е поправено другояче.');
     answer(200, {});
     press('Откажи');
-    await screen.findByText(/вижда причината, когато отвори същата страница/u);
+    await screen.findByText(/вижда причината в „Моите записи“ и когато отвори същата страница/u);
     expect(asked()).toEqual([
       `POST /api/v1/texts/${id(1)}/decision`,
       { decision: 'decline', reason: 'Вече е поправено другояче.' },

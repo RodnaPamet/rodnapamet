@@ -9,7 +9,7 @@ import { useBehindHash, useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { Picture } from './Picture.tsx';
 import { spotOf } from './spot.ts';
-import { picturesOf } from './pictures.ts';
+import { inOrder, picturesOf } from './pictures.ts';
 import { Questions, type Agreements, type QuestionTexts } from './Questions.tsx';
 import type { Agreement } from './questions/Asking.tsx';
 import { Returned } from './returned/Returned.tsx';
@@ -29,6 +29,7 @@ interface Around {
     Record<
       | 'open'
       | 'keep'
+      | 'order'
       | 'agree'
       | 'give'
       | 'send'
@@ -101,7 +102,7 @@ function Item({
           item={own}
           pictures={pictures}
           paths={{
-            ...{ keep: of(paths.keep), send: of(paths.send) },
+            ...{ keep: of(paths.keep), send: of(paths.send), order: of(paths.order) },
             ...{ removeFile: paths.removeFile, search: paths.search },
           }}
           agreements={{
@@ -110,6 +111,9 @@ function Item({
             lent: { ...lent, path: paths.give },
           }}
           {...{ texts, words, language }}
+          onOrdered={(files) => {
+            setOwn({ ...own, files: inOrder(own.files, files) });
+          }}
           onChanged={refresh}
         />
       ) : (
@@ -117,7 +121,12 @@ function Item({
           {pictures.slice(0, 1).map(({ id: file, src, alt, hidden }) => (
             <Picture key={file} {...{ src, alt, marks: own.mentions.map(spotOf), veils: hidden }} />
           ))}
-          <Sent path={of(paths.takeBack)} texts={texts.sent} onChanged={refresh}>
+          <Sent
+            {...{ item: own, language }}
+            path={of(paths.takeBack)}
+            texts={texts.sent}
+            onChanged={refresh}
+          >
             {whenSent}
           </Sent>
         </>

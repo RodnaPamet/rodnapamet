@@ -20,3 +20,13 @@ export function picturesOf(
     return name ? [{ id, src: view(name), alt, hidden }] : [];
   });
 }
+
+/** The files of an item once those that are checked are in the order that is named here. */
+export function inOrder(files: OwnItemPage['files'], ids: readonly string[]): OwnItemPage['files'] {
+  const checked = ids.values();
+  return files.map((file) => {
+    if (file.state !== 'ready') return file;
+    const next = checked.next().value;
+    return files.find((one) => one.id === next) ?? file;
+  });
+}

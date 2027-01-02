@@ -109,7 +109,12 @@ function Item({
           onChanged={refresh}
         />
       ) : (
-        <Sent path={of(paths.takeBack)} texts={texts.sent} onChanged={refresh}>
+        <Sent
+          {...{ item: own, language }}
+          path={of(paths.takeBack)}
+          texts={texts.sent}
+          onChanged={refresh}
+        >
           {whenSent}
         </Sent>
       )}

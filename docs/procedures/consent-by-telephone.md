@@ -30,9 +30,18 @@ without us.
 What a stranger could do in this way is small: they could end a consent that is not theirs. Whoever wanted it
 gives it again. What a stranger could learn is worse, so be generous in taking back and careful in speaking.
 
-A consent for a photograph or an interview of somebody without a profile is found only by its code for now.
-Looking for it by the photograph or the interview comes with the public pages of the archive. Until then, whoever
-brought the photograph can take it back or remove it.
+## When they speak of a photograph or an interview
+
+Somebody who agreed to a photograph or an interview may have no profile, and no number or address that they gave
+us. Then look for it by the item itself:
+
+1. Let them describe it: the village, the year, who stands there, what the interview is about. Find it in the
+   archive and copy the address of its page. If it is not public any more, take the address from
+   "Преглед на качените неща".
+2. Put the address into the same field as a code. All consents to this item appear. They name nobody.
+3. If several are there, ask on what day they agreed and whether they said it, signed it or pressed it on the site.
+   If that does not settle it, take all of them back. The photograph is hidden, and whoever brought it can ask the
+   others once more.
 
 When a consent to a photograph ends, the photograph is hidden at once, and with it everybody else on it. Tell the
 caller so. It does not matter whether it was on the site already.
