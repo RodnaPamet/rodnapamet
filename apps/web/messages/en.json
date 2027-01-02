@@ -229,6 +229,14 @@
     "about": "Photographs, books and stories from every village and town, gathered by the people who keep them.",
     "noScript": "The search works only with JavaScript. Otherwise write to dom@rodnapamet.bg what you are looking for, and we will look.",
     "search": {
+      "visitor": {
+        "title": "The whole archive is for people with a profile",
+        "text": "A profile is free. With it you search all photographs, books and stories, and look through them by region, year and kind.",
+        "signIn": "Sign in",
+        "signUp": "No profile yet? Sign up",
+        "places": "What we have from a village or a town, everybody sees on its own page.",
+        "find": "Find the place"
+      },
       "typed": "What are you looking for",
       "typedHint": "A name, a village, a word from a story or a book. The beginning of a word is enough.",
       "choices": "More choices",

@@ -55,7 +55,7 @@ Defaults hold until Ivaylo says otherwise. Each is recorded in `docs/adr/` when 
 | D9 | Paid plans are not built. No donations for now (**decided** by Ivaylo, 22 Dec 2026). Entitlement checks exist from 3.3 so plans can come later | Default |
 | D10 | Minimum age 14. Under 18: cannot be found, messaged by strangers, or publish living people | Default |
 | D11 | Code licence: all rights reserved. Anyone can read it, nobody may reuse it | Default |
-| D12 | The archive is open to browse. The old sitemap allowed visitors only a random recording | Ivaylo to confirm by 5.8 |
+| D12 | Only members search and browse the whole archive, as in the old sitemap. Visitors see what a settlement has, each item that they open from there or that somebody sends them, and one random recording | **Decided** by Ivaylo, 2 Jan 2027 |
 | D13 | Speakers in recordings appear as initials, or age and region. Name and settlement only if they agree | Default, stricter than today's site |
 | D14 | No films for now: the archive and the apps take photos, documents and sound recordings. The two films of the home page stay | **Decided** by Ivaylo, 22 Dec 2026 |
 | D15 | An interview that was filmed for the old site is played as sound. Its film is kept in private storage, not deleted | Default |

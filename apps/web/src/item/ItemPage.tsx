@@ -37,7 +37,7 @@ export async function describeItem({ id, item, places }: ItemShown): Promise<Met
       ...(item.kind !== 'audio' &&
         item.isForLibraries && { types: { [TYPE_OF_MANIFEST]: manifestAddress(id) } }),
     },
-    // Until everything in the archive can be found and looked through: see docs/adr/0047-pages-of-items.md.
+    // Or a search engine would be the search of the archive for everybody: docs/adr/0072-only-members-look-through-the-whole-archive.md.
     robots: { index: false },
   };
 }

@@ -2,7 +2,7 @@
 
 - **Date:** 2 January 2027
 - **Decided by:** session, step 5.8
-- **Status:** accepted
+- **Status:** accepted; since [ADR 0072](0072-only-members-look-through-the-whole-archive.md) only members search
 
 ## Situation
 
@@ -38,8 +38,8 @@ search that looks into those tables and hides the rest afterwards gives away by 
 ## Rejected
 
 - **A page that our server makes for each search.** It would work without JavaScript. But there are endlessly many
-  such addresses, every robot that follows them would cost a page of its own, and none could be kept ready. The
-  pages of the items are in the list for search engines anyway, and whoever has no JavaScript can ask us.
+  such addresses, every robot that follows them would cost a page of its own, and none could be kept ready. Whoever
+  has no JavaScript can ask us.
 - **A search engine of its own, such as Elasticsearch.** It would be a second place with the words of people, to
   run, to back up and to clean. With two million items PostgreSQL answers fast enough, see below.
 - **Words in the tables of the items, with the rights of each viewer.** Then a member would find more than a

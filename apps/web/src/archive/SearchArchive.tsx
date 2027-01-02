@@ -6,13 +6,17 @@ import {
   Alert,
   Fold,
   FormColumn,
+  Invitation,
   Parchment,
   RibbonButton,
+  RibbonLink,
   SelectField,
   TextButton,
   TextField,
 } from '@rodnapamet/ui';
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
+import { rememberPage } from '../accounts/came-from.ts';
+import { useSignedIn } from '../accounts/signed-in.ts';
 import { ask } from '../forms/ask.ts';
 import { useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
@@ -48,22 +52,16 @@ export interface SearchAddresses {
   readonly item: string;
   /** Where one adds something. */
   readonly add: string;
+  readonly signIn: string;
+  readonly signUp: string;
+  /** Where one finds the page of a village or a town. */
+  readonly settlements: string;
 }
 
 /** Older photographs hardly exist. Whoever looks for an older book leaves the years alone. */
 const FIRST_DECADE = 1850;
 
-/** Looks for something in the whole archive. What somebody looks for stands in the address of the page. */
-export function SearchArchive({
-  locale,
-  words,
-  kinds,
-  areas,
-  today,
-  picker,
-  addresses,
-  children,
-}: {
+interface Around {
   readonly locale: Locale;
   readonly words: SearchWords;
   readonly kinds: readonly Option[];
@@ -73,13 +71,53 @@ export function SearchArchive({
   readonly today: number;
   readonly picker: PickerWords;
   readonly addresses: SearchAddresses;
-  /** Stands above the form. */
+  /** Stands above everything else. */
   readonly children: ReactNode;
-}) {
+}
+
+/**
+ * Only members look through the whole archive (docs/adr/0072). Whoever has just signed in comes back
+ * to what they wanted to look for, because that stands in the address of the page.
+ */
+export function SearchArchive(around: Around) {
+  const isMember = useSignedIn();
+  return isMember ? <Search {...around} /> : <Visit {...around} />;
+}
+
+/** What a visitor can do here. Our server sends this to everybody, because it cannot tell who has signed in. */
+function Visit({ words, addresses, children }: Around) {
+  const { visitor } = words;
+  return (
+    <Parchment>
+      {children}
+      <Invitation
+        title={visitor.title}
+        action={
+          <RibbonLink href={addresses.signIn} onClick={rememberPage}>
+            {visitor.signIn}
+          </RibbonLink>
+        }
+      >
+        {visitor.text}
+      </Invitation>
+      <p>
+        <a href={addresses.signUp} onClick={rememberPage}>
+          {visitor.signUp}
+        </a>
+      </p>
+      <p>
+        {visitor.places} <a href={addresses.settlements}>{visitor.find}</a>
+      </p>
+      <AnyRecording {...{ words, addresses }} />
+    </Parchment>
+  );
+}
+
+/** Looks for something in the whole archive. What somebody looks for stands in the address of the page. */
+function Search({ locale, words, kinds, areas, today, picker, addresses, children }: Around) {
   const decades = decadesUntil(today);
-  const works = useWorks();
-  const query = useQuery();
-  const asked = wishIn(query ?? '');
+  const query = useQuery() ?? '';
+  const asked = wishIn(query);
   // The form follows the address, also when somebody goes back.
   const [draft, setDraft] = useState({ for: query, wish: asked, box: 0, isPicked: false });
   if (draft.for !== query) {
@@ -99,6 +137,10 @@ export function SearchArchive({
     if (sent.current) results.current?.scrollIntoView();
     sent.current = false;
   }, [query]);
+  useEffect(() => {
+    // The browser looked for them before they were on the page.
+    if (location.hash === `#${RESULTS}`) results.current?.scrollIntoView();
+  }, []);
 
   const wishFor = (name: keyof Wish, value: string) => {
     setDraft((before) => ({ ...before, wish: { ...before.wish, [name]: value } }));
@@ -132,7 +174,6 @@ export function SearchArchive({
         {children}
         <FormColumn
           role="search"
-          disabled={!works}
           onSubmit={(event) => {
             event.preventDefault();
             const place = event.currentTarget.elements.namedItem('place') as HTMLInputElement;
@@ -193,32 +234,19 @@ export function SearchArchive({
           </Fold>
           <RibbonButton type="submit">{words.action}</RibbonButton>
         </FormColumn>
-        <AnyRecording {...{ works, words, addresses }} />
+        <AnyRecording {...{ words, addresses }} />
       </Parchment>
       <Browse {...{ words, areas, decades }} from={addresses.totals} />
       <div ref={results} id={RESULTS}>
-        {query !== undefined && (
-          <Found
-            key={queryOf(asked)}
-            wish={asked}
-            {...{ locale, words, kinds, areas, addresses }}
-          />
-        )}
+        <Found key={queryOf(asked)} wish={asked} {...{ locale, words, kinds, areas, addresses }} />
       </div>
     </>
   );
 }
 
 /** Leads to a recording that chance has chosen. */
-function AnyRecording({
-  works,
-  words,
-  addresses,
-}: {
-  readonly works: boolean;
-  readonly words: SearchWords;
-  readonly addresses: SearchAddresses;
-}) {
+function AnyRecording({ words, addresses }: Pick<Around, 'words' | 'addresses'>) {
+  const works = useWorks();
   const [state, setState] = useState<'resting' | 'asking' | 'none' | 'failed'>('resting');
   return (
     <>

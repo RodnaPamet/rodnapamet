@@ -8,6 +8,13 @@
     "stylesheet": 8,
     "script": 160,
     "font": 120,
+    "image": 190
+  },
+  "archive-found": {
+    "document": 8,
+    "stylesheet": 8,
+    "script": 160,
+    "font": 120,
     "image": 190,
     "fetch": 2
   },

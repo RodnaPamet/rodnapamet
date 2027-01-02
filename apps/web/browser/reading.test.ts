@@ -84,6 +84,7 @@ test.describe('without JavaScript', () => {
     'care',
     'receipt',
     'archive-search',
+    'archive-found',
     'profile',
     'ways',
     'passkeys',

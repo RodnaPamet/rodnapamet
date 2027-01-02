@@ -2,7 +2,7 @@
 
 - **Date:** 2 January 2027
 - **Decided by:** session, step 5.8
-- **Status:** accepted
+- **Status:** accepted; since [ADR 0072](0072-only-members-look-through-the-whole-archive.md) only members look around
 
 ## Situation
 

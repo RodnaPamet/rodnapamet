@@ -47,7 +47,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.5  | Books (part)            | #92-#99         |
 | 5.6  | Interviews (part)       | #100-#107       |
 | 5.7  | Review and reports      | #108-#115       |
-| 5.8  | Browse and search       | #116-#119       |
+| 5.8  | Browse and search       | #116-#119, #126 |
 | 5.9  | Notifications           | #120, #121      |
 | 5.10 | Member's home           | #122-#125       |
 
@@ -154,9 +154,6 @@ What later steps must not forget:
 - Before the public launch: the page "Лични данни" says that originals can show people whom nobody else sees.
 - Before the public launch: Ivaylo names who answers for urgent legal reports, and who stands in for them
   ([urgent-legal-reports.md](../procedures/urgent-legal-reports.md)).
-- 6.5: when the archive opens (decision D12), search engines may read the pages of its items. Until then those pages
-  ask them not to. What a program has read or heard is not in them
-  ([ADR 0047](../adr/0047-pages-of-items.md)).
 - 5.10: "Who is second from the left?" A mark in a picture needs a name today. Answers go to the contributor first.
 - 8.1: a report "this person is alive" about somebody in a tree writes the doubt `reported_alive` at once, before the
   review, as the archive does with an item ([ADR 0060](../adr/0060-anybody-can-report-an-item.md)).

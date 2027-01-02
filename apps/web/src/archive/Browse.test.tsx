@@ -2,8 +2,9 @@
 import type { ArchiveTotals } from '@rodnapamet/contracts';
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
 import { render, screen } from '@testing-library/react';
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { addresses, answer, answers, startAfresh, unfold } from '../../tests/answers.ts';
+import { rememberSignedIn } from '../accounts/signed-in.ts';
 import { Browse } from './Browse.tsx';
 import { searchWords } from './words.ts';
 
@@ -97,4 +98,14 @@ it('leads everywhere, but without numbers, when our server did not answer', asyn
   unfold(browse.collections);
   expect(await screen.findByText(/\(3\)/u)).toBeTruthy();
   expect(links()).toHaveLength(1);
+});
+
+it('notices that somebody is no longer signed in', async () => {
+  rememberSignedIn(true);
+  answer(401);
+  show();
+  unfold(browse.areas);
+  await vi.waitFor(() => {
+    expect(localStorage.length).toBe(0);
+  });
 });

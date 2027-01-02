@@ -11,6 +11,8 @@ const NIGHTS_KEPT = 90;
 export interface NightOptions {
   readonly site: string;
   readonly pages: Pages;
+  /** As in an order. */
+  readonly session?: string | undefined;
   readonly measure: Measure;
   /** File with what earlier nights found. */
   readonly history: string;
@@ -21,13 +23,13 @@ export interface NightOptions {
 
 /** Measures the site, writes down the result, and returns the process exit code: 1 is the alarm. */
 export async function measureNight(options: NightOptions): Promise<0 | 1> {
-  const { site, pages, measure, history, commit, now, print } = options;
+  const { site, pages, session, measure, history, commit, now, print } = options;
   await proveThatSlownessIsNoticed(pages, measure);
   // The first visits after a start are slow, and nobody is meant to judge them.
-  await measure({ site, pages, seconds: 5 });
+  await measure({ site, pages, session, seconds: 5 });
   const runs = [];
   for (let run = 0; run < RUNS; run += 1)
-    runs.push(await measure({ site, pages, seconds: SECONDS }));
+    runs.push(await measure({ site, pages, session, seconds: SECONDS }));
 
   // The flag makes the file when it is missing: the first night has nothing to look back at.
   const earlier = JSON.parse(

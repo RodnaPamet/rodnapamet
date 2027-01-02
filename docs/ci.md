@@ -28,7 +28,8 @@ make pull requests red by accident, so `.github/workflows/nightly.yml` looks aft
 
 - **Speed with 100,000 members.** `pnpm db:fill` fills a database to the size the site is planned for.
   `pnpm speed` then sends as many visits as 1,000 people online would cause, and compares how long 95 of
-  100 answers take with the limits in `speed.json`. It measures five times and takes the middle. The run
+  100 answers take with the limits in `speed.json`. What only members may ask is asked as a member of that
+  database. It measures five times and takes the middle. The run
   turns red when the same page was too slow two nights in a row. One bad night can be the fault of a
   busy computer. GitHub also gives us a different computer every night, so the limits leave room. The
   timing on fixed hardware comes with the staging server.

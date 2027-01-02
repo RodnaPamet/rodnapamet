@@ -5,30 +5,27 @@ import {
   type ArchiveFound,
   type ArchiveSearch,
 } from '@rodnapamet/contracts';
-import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { EXAMPLES, plantExamples } from '@rodnapamet/db/testing/examples';
 import { plantAreas } from '@rodnapamet/db/testing/planters';
-import { beforeEach, expect, it, vi } from 'vitest';
-import { connect, useDatabase } from './connect.ts';
+import { beforeEach, expect, it } from 'vitest';
+import { connect } from './connect.ts';
 import { indexExamples } from './example-items.ts';
+import { BOYAN, join, theDatabase } from './people.ts';
 
 const { photo, talk } = EXAMPLES;
-let database: TestDatabase;
+let boyan: Awaited<ReturnType<typeof join>>;
 
 beforeEach(async () => {
-  vi.resetModules();
-  vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-  database = await testDatabase();
+  const database = theDatabase();
   await plantAreas(database);
   await plantExamples(database.admin, '12');
   await indexExamples(database);
-  useDatabase(database);
+  boyan = await join(BOYAN);
 });
 
-const search = (query: ArchiveSearch): Promise<ArchiveFound> =>
-  connect().ask(searchArchive, { query });
+const search = (query: ArchiveSearch): Promise<ArchiveFound> => boyan.ask(searchArchive, { query });
 
-it('everybody finds an item, and reads what it is and where it is from', async () => {
+it('a member finds an item, and reads what it is and where it is from', async () => {
   const wedding = {
     ...{ id: photo, kind: 'photo', title: 'Сватбата на баба Донка' },
     ...{ dated: '3 март 1911', date: { edtf: '1911-03-03', calendar: 'julian' } },
@@ -59,7 +56,7 @@ it('a place that is a part of another one today leads to that one', async () => 
   });
 });
 
-it('whoever wants to be surprised gets a recording', async () => {
+it('a visitor who wants to be surprised gets a recording', async () => {
   const { id } = await connect().ask(meetRecording);
   expect(id).toBe(talk);
   expect(await search({ kind: 'audio', form: 'values' })).toMatchObject({
@@ -67,9 +64,9 @@ it('whoever wants to be surprised gets a recording', async () => {
   });
 });
 
-it('whoever wants to look around learns how much there is of each part', async () => {
+it('a member who wants to look around learns how much there is of each part', async () => {
   const one = { count: 1, isMore: false };
-  expect(await connect().ask(totalsOfArchive)).toEqual({
+  expect(await boyan.ask(totalsOfArchive)).toEqual({
     areas: [{ id: 'GAB', slug: 'gabrovo', count: 3, isMore: false }],
     decades: [
       { from: 1900, ...one },
@@ -83,4 +80,12 @@ it('whoever wants to look around learns how much there is of each part', async (
     ],
     forms: [{ form: 'values', ...one }],
   });
+});
+
+it('a visitor can neither search the whole archive nor look around in it', async () => {
+  const visitor = connect();
+  const refused = { status: 401, code: 'unauthenticated' };
+  for (const query of [{ typed: 'сватба' }, {}])
+    await expect(visitor.ask(searchArchive, { query })).rejects.toMatchObject(refused);
+  await expect(visitor.ask(totalsOfArchive)).rejects.toMatchObject(refused);
 });
