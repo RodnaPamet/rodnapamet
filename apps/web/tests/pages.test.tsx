@@ -48,6 +48,7 @@ import * as slip from '../app/[locale]/ottegli-saglasie/page.tsx';
 import * as confirmRequest from '../app/[locale]/potvardi-iskane/page.tsx';
 import * as receipt from '../app/[locale]/signal/page.tsx';
 import * as confirmNews from '../app/[locale]/potvardi-novini/page.tsx';
+import * as care from '../app/[locale]/kak-pazim-arhiva/page.tsx';
 import * as stop from '../app/[locale]/spri-promyanata/page.tsx';
 import * as home from '../app/[locale]/page.tsx';
 import * as creed from '../app/[locale]/veruyu/page.tsx';
@@ -93,6 +94,7 @@ describe('a visitor who can not see the page finds no obstacle', () => {
       profileData,
       contributionData,
       missing,
+      care,
     },
     ...{ reminder, confirm, newPassword, profile, ways, dataRequest, confirmRequest },
   };
@@ -225,6 +227,13 @@ describe('the other pages', () => {
       '/potvardi-iskane',
       'Confirm your request',
       '/en/confirm-request',
+    ],
+    [
+      care,
+      'Как пазим архива',
+      '/kak-pazim-arhiva',
+      'How we look after the archive',
+      '/en/how-we-look-after-the-archive',
     ],
     [receipt, 'Вашият сигнал', '/signal', 'Your report', '/en/report'],
     [slip, 'Оттегли съгласие', '/ottegli-saglasie', 'Take a consent back', '/en/withdraw-consent'],

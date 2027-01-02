@@ -81,6 +81,7 @@ test.describe('without JavaScript', () => {
 
   // These ask our server about their reader once they are open, so here they have less to say.
   const personal: readonly PageType[] = [
+    'care',
     'receipt',
     'profile',
     'ways',

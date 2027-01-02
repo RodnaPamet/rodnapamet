@@ -53,4 +53,4 @@ court should not be the first thing that we offer them. ADR 0060 left the answer
 - Our team needs at least two people, or an objection waits for ever. ADR 0059 needs the same.
 - An item can change after the answer. The receipt shows both: what we said then, and whether the page can be seen
   now.
-- Nobody counts yet how long an answer takes. The yearly figures of this step need that.
+- How long our answers take is among the yearly figures ([ADR 0063](0063-yearly-figures.md)).

@@ -1628,7 +1628,18 @@
     "gone": "There is no such report. We may have deleted it, because we answered it more than a year ago.",
     "tooMany": "Too many attempts. Try again in an hour.",
     "failed": "Something went wrong. Try again, or write to us at {email}.",
-    "again": "Try again"
+    "again": "Try again",
+    "care": "How we look after the archive"
+  },
+  "care": {
+    "title": "How we look after the archive",
+    "before": "Somebody of our team looks at whatever could affect a person before it appears in the archive: everything that may hold living people, children, personal data or a voice, and everything from somebody who is new here.",
+    "reports": "Anybody can report a problem from the page of the thing itself, also without a profile. When we hear that a person in it is alive, we hide it at once and check afterwards.",
+    "answer": "We answer every report and say why. Whoever does not agree can object, and then somebody else of the team answers.",
+    "removal": "None of us removes something for good alone: one takes it down, and another decides. Only if it shows a crime against a person does it go at once, and we tell the police.",
+    "contact": "For everything else <link>write to us</link>.",
+    "figures": "Every year in figures",
+    "noScript": "The figures can be seen only with JavaScript. If you need them, write to us at {email}."
   },
   "supporters": {
     "title": "Companions",

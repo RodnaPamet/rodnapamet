@@ -11,6 +11,7 @@ import type {
   PlaceVersions,
   Receipt,
   ReviewQueue,
+  Figures,
   ListedReports,
   StewardApplications,
   TextVersions,
@@ -19,6 +20,11 @@ import type {
 } from '@rodnapamet/contracts';
 import { EXAMPLES } from '@rodnapamet/db/testing/examples';
 import { MEDIA } from '../src/media.ts';
+
+const YEARS: Figures['years'] = [
+  { year: 2028, figures: { 'report.alive': 12, 'answer.corrected': 31, 'answered.week': 58 } },
+  { year: 2027, figures: { 'report.alive': 4 } },
+];
 
 export const REPORT: Receipt = {
   ...{ number: '3F2A-91BC', sentAt: '2026-12-20T09:30:00.000Z', kind: 'mistake' as const },
@@ -75,6 +81,7 @@ export const PAGES = {
   stop: { bg: `/spri-promyanata${LINK}`, en: `/en/stop-change${LINK}` },
   'confirm-news': { bg: `/potvardi-novini${LINK}`, en: `/en/confirm-news${LINK}` },
   'confirm-request': { bg: `/potvardi-iskane${LINK}`, en: `/en/confirm-request${LINK}` },
+  care: { bg: '/kak-pazim-arhiva', en: '/en/how-we-look-after-the-archive' },
   receipt: { bg: `/signal${LINK}`, en: `/en/report${LINK}` },
   slip: { bg: '/ottegli-saglasie', en: '/en/withdraw-consent' },
   arrival: { bg: `/vhod-s-profil${VISIT}`, en: `/en/sign-in-with-profile${VISIT}` },
@@ -708,6 +715,7 @@ export const test = plain.extend({
     await page.route('/api/v1/staff/acts*', (route) =>
       route.fulfill({ json: { acts: ACTS, next: null } }),
     );
+    await page.route('/api/v1/figures', (route) => route.fulfill({ json: { years: YEARS } }));
     await page.route('/api/v1/staff/reports*', (route) =>
       route.fulfill({ json: { reports: REPORTS, next: null } }),
     );

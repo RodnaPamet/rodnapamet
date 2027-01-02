@@ -27,6 +27,10 @@ export const routing = defineRouting({
     '/lichni-danni/prinos': { bg: '/lichni-danni/prinos', en: '/privacy/contributions' },
     '/lichni-danni/iskane': { bg: '/lichni-danni/iskane', en: '/privacy/request' },
     '/potvardi-iskane': { bg: '/potvardi-iskane', en: '/confirm-request' },
+    '/kak-pazim-arhiva': {
+      bg: '/kak-pazim-arhiva',
+      en: '/how-we-look-after-the-archive',
+    },
     '/signal': { bg: '/signal', en: '/report' },
     '/vhod-s-telefon': { bg: '/vhod-s-telefon', en: '/sign-in-by-phone' },
     '/vhod-s-profil': { bg: '/vhod-s-profil', en: '/sign-in-with-profile' },
