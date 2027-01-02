@@ -396,7 +396,7 @@
       "talk": "A talk"
     },
     "speaker": {
-      "age": "aged {age, plural, one {#} other {#}}",
+      "age": "aged {age}",
       "from": "from {place}",
       "person": "Somebody",
       "nobody": "Somebody whose name we do not show"
@@ -885,7 +885,6 @@
     "rules": "Until you send us something, only you can see it. We never show where or with which telephone it was photographed. <privacy>What we keep about what you give</privacy>",
     "guide": "If the talk is still to come, see <way>how to record it</way>.",
     "toPlace": "Everything goes to the archive of {name}. If something is from somewhere else, you can change that later.",
-    "yours": "Your photographs for the archive",
     "loading": "Loading the page…",
     "notLoaded": "We could not load the page.",
     "notYou": "People with a profile give to the archive, and yours is not open in this browser.",
@@ -970,7 +969,8 @@
         "in_review": "Waits for one of us to look at it",
         "published": "It is on the site",
         "hidden": "Hidden from the site"
-      }
+      },
+      "toRecords": "Visits and private links: in “My items”"
     }
   },
   "tell": {
@@ -2861,5 +2861,79 @@
     "title": "There is no such page",
     "text": "The address may be old or contain a mistake.",
     "back": "Back to the start"
+  },
+  "records": {
+    "title": "My items",
+    "about": "Here are the pictures, books and conversations that you give to the archive. Press a title to go on with it, to change something, to take it back or to delete it.",
+    "new": "New item",
+    "sums": {
+      "drafts": "Drafts",
+      "waiting": "Waiting for our team",
+      "published": "On the site",
+      "hidden": "Hidden from the site",
+      "views": "Visits"
+    },
+    "counting": "We only count how often the page of an item was opened. Who opened it we do not know and do not write down.",
+    "drafts": {
+      "title": "Drafts",
+      "none": "Nothing is begun."
+    },
+    "sent": {
+      "title": "Sent and published",
+      "none": "No items yet!"
+    },
+    "opened": "Visits: {count}",
+    "give": {
+      "title": "Show it to one person",
+      "how": "This way another person with a profile here can see the item before it is on the site. Give the link only to somebody you trust: once one person has opened it, it works for nobody else. They see the item as everybody will see it later, and you see their name.",
+      "make": "Make a link",
+      "making": "Making it…",
+      "ready": "The link is ready. Send it now, because we show all of it only this once.",
+      "send": "Send the link",
+      "copied": "The link is copied. Paste it into a message or a letter.",
+      "address": "Copy the link from here: {address}",
+      "made": "Made on {day}",
+      "waits": "Nobody has opened it yet. It can be opened until {day}",
+      "by": "Opened by {name} on {day}",
+      "bySomebody": "Opened on {day} by somebody who has not written their name",
+      "withdraw": "Stop the link",
+      "withdrawing": "Stopping it…",
+      "withdrawn": "The link does not work any more.",
+      "failed": "It did not work. Try again.",
+      "taken": "This item can not be shown like this now. It needs a title, and it must not have been sent back or hidden by us.",
+      "tooMany": "There are many links to this item. Stop one that is not needed any more, or try later."
+    }
+  },
+  "sharedItem": {
+    "title": "Shown only to you",
+    "about": "Somebody with a profile here would like to show you an item that is not on the site yet.",
+    "warning": "The link is for one person only. Once you open it, it is yours, and whoever sent it to you sees your name here.",
+    "open": "Open the item",
+    "opening": "Opening it…",
+    "incomplete": "The address is not complete. Ask for the link once more, and open it straight from the message.",
+    "gone": "This link does not work. It may have been stopped, it may be old, or somebody else has opened it already. Ask for a new one.",
+    "own": "This link is from you. Only the person you send it to can open it.",
+    "failed": "It did not open. Check your internet connection and try again.",
+    "tooMany": "Too many attempts at once. Try again in a little while.",
+    "loading": "The item is on its way…",
+    "notLoaded": "The item did not come. Try again. If it does not work then either, the link to it has stopped working.",
+    "notYou": "To see the item, sign in to your profile. If you do not have one yet, make one and open the link again.",
+    "only": "This is not on the site yet and can only be seen with your link. Do not show it to others without asking the person who sent it to you.",
+    "isPublic": "The item is on the site by now, and everybody can see it.",
+    "toPage": "To its page",
+    "report": "If there is something in the item that should not be seen, <link>write to us</link>.",
+    "hint": "Press the picture to see it on the whole screen.",
+    "reader": {
+      "open": "Look at: {name}",
+      "failedToOpen": "It did not open. Check your connection and try again.",
+      "close": "Close"
+    },
+    "listen": {
+      "play": "Play",
+      "pause": "Pause",
+      "failed": "The recording did not start. Check your connection and try again.",
+      "choose": "Choose from the list to listen from there.",
+      "silent": "In some places the recording is silent on purpose, so that nobody is heard who has not agreed to it. Your device works as it should."
+    }
   }
 }

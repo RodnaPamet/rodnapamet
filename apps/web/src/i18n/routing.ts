@@ -38,6 +38,7 @@ export const routing = defineRouting({
     '/zabravena-tayna-duma': { bg: '/zabravena-tayna-duma', en: '/forgotten-password' },
     '/nova-tayna-duma': { bg: '/nova-tayna-duma', en: '/new-password' },
     '/potvardi-adresa': { bg: '/potvardi-adresa', en: '/confirm-address' },
+    '/spodeleno': { bg: '/spodeleno', en: '/shared' },
     '/spri-izvestiyata': { bg: '/spri-izvestiyata', en: '/stop-notifications' },
     '/spri-promyanata': { bg: '/spri-promyanata', en: '/stop-change' },
     '/potvardi-novini': { bg: '/potvardi-novini', en: '/confirm-news' },
@@ -45,6 +46,7 @@ export const routing = defineRouting({
     '/moyat-profil': { bg: '/moyat-profil', en: '/my-profile' },
     '/moyat-profil/vhod': { bg: '/moyat-profil/vhod', en: '/my-profile/sign-in' },
     '/moyat-profil/klyuchove': { bg: '/moyat-profil/klyuchove', en: '/my-profile/passkeys' },
+    '/moyat-profil/zapisi': { bg: '/moyat-profil/zapisi', en: '/my-profile/items' },
     '/moyat-profil/izvestiya': {
       bg: '/moyat-profil/izvestiya',
       en: '/my-profile/notifications',

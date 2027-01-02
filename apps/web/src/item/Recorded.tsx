@@ -1,11 +1,9 @@
 import type { PublicRecording } from '@rodnapamet/core/archive';
-import { clockOf } from '@rodnapamet/domain';
-import type { PlayerPart } from '@rodnapamet/ui';
 import { useLocale } from 'next-intl';
-import { filled } from '../forms/filled.ts';
 import { MESSAGES } from '../i18n/messages.ts';
 import { addressOf } from '../shell/places.ts';
 import { FindWordsLater, ListeningLater } from './later.tsx';
+import { soundOf } from './sound.ts';
 
 /** What there is to hear of a recording. */
 export function Recorded({ id, item }: { readonly id: string; readonly item: PublicRecording }) {
@@ -14,13 +12,9 @@ export function Recorded({ id, item }: { readonly id: string; readonly item: Pub
   const { listen: words, spoken } = texts;
   const address = `/api/v1/archive/items/${id}`;
   const language = item.language ?? undefined;
-  const nameOf = (number: number) => filled(words.part, { number });
-  const [first, ...others] = item.sounds.map(({ seconds, wave }, place): PlayerPart => ({
-    ...{ name: nameOf(place + 1), seconds, wave },
-    src: `${address}/parts/${String(place + 1)}/sound`,
-  }));
-  if (!first) return null;
   const questions = Object.values(interview.questions);
+  const sound = soundOf(item, address, { part: words.part, questions });
+  if (!sound) return null;
   const { loading, failed, again } = texts.reader;
   const { find, ...read } = spoken;
   const text = {
@@ -32,12 +26,7 @@ export function Recorded({ id, item }: { readonly id: string; readonly item: Pub
     <>
       <ListeningLater
         title={item.title}
-        parts={[first, ...others]}
-        chapters={item.chapters.map(({ part, second, question, title }) => ({
-          ...{ part: part - 1, second },
-          name: title ?? questions[(question ?? 0) - 1] ?? '',
-          at: others.length > 0 ? `${nameOf(part)}, ${clockOf(second)}` : clockOf(second),
-        }))}
+        {...sound}
         isMuted={item.isMuted}
         text={item.isWritten ? text : undefined}
         words={words}
@@ -46,7 +35,7 @@ export function Recorded({ id, item }: { readonly id: string; readonly item: Pub
         <div style={{ marginTop: 24 }}>
           <FindWordsLater
             {...{ address, language }}
-            words={{ ...find, page: others.length > 0 ? find.inPart : find.page }}
+            words={{ ...find, page: sound.parts.length > 1 ? find.inPart : find.page }}
             again={again}
           />
         </div>

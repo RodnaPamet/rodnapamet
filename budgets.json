@@ -81,6 +81,22 @@
     "image": 255,
     "fetch": 1
   },
+  "own-items": {
+    "document": 6,
+    "stylesheet": 7,
+    "script": 155,
+    "font": 120,
+    "image": 190,
+    "fetch": 3
+  },
+  "shared-item": {
+    "document": 7,
+    "stylesheet": 6,
+    "script": 160,
+    "font": 120,
+    "image": 190,
+    "fetch": 1
+  },
   "notifications": {
     "document": 6,
     "stylesheet": 7,

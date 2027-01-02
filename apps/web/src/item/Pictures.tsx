@@ -21,7 +21,7 @@ export type Pages = Extent & {
 
 /** What there is to see of an item: each photograph in its frame, or the cover of a book, and all of it in the reader. */
 export function Pictures({
-  item,
+  address,
   title,
   isBook,
   language,
@@ -30,25 +30,27 @@ export function Pictures({
   words,
   share: shareWords,
 }: {
-  readonly item: string;
+  /** The address of the item at our server, below which it has the pages. */
+  readonly address: string;
   readonly title: string;
   /** Whether it is read. Then only the cover stands on the page. */
   readonly isBook: boolean;
   readonly language: string | undefined;
   /** In their order, and at least one. */
   readonly pictures: readonly Pages[];
-  /** The page on which a text is corrected. Behind its "#" it takes the item and the number of the page. */
-  readonly toCorrect: string;
+  /** The address below which the texts of the pages are corrected. Nothing if they are not shown here. */
+  readonly toCorrect?: string;
   readonly words: ReaderTexts;
-  readonly share: ShareTexts;
+  /** Nothing if the address of a page leads nobody else to it. */
+  readonly share?: ShareTexts;
 }) {
+  const under = `${address}/pages`;
   const count = pictures.reduce((sum, { pages }) => sum + pages, 0);
   const [at, turnTo] = usePage(count);
   const [Reader, news] = useReader(at !== undefined, () => {
     turnTo(undefined);
   });
 
-  const under = `/api/v1/archive/items/${item}/pages`;
   const viewOf = (page: number, name: PictureName) => `${under}/${String(page)}/views/${name}`;
   const sizeOf = (page: number) =>
     pictures.findLast(({ first }) => first <= page) ?? { width: 1, height: 1 };
@@ -95,8 +97,7 @@ export function Pictures({
       {Reader && at !== undefined && (
         <Reader
           {...{ title, count, at, isBook, language, words, nameOf, sizeOf, picture }}
-          {...{ under, share: shareWords, onTurn: turnTo }}
-          toCorrect={`${toCorrect}#${item}`}
+          {...{ under, toCorrect, share: shareWords, onTurn: turnTo }}
         />
       )}
       <Notice>{news && words[news]}</Notice>
