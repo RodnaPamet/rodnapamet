@@ -36,7 +36,8 @@ export class PretendedGoogle {
   /** Everything that visitors or the worker could notice, in order. */
   readonly changes: string[] = [];
   worker: string | undefined;
-  hasTrial = false;
+  /** The programs that it can start when somebody asks. */
+  readonly jobs = new Set(['set-up']);
   hasPassword = true;
   /** The address in numbers of the front door of the real site. */
   front: string | undefined;
@@ -141,7 +142,11 @@ export class PretendedGoogle {
       this.worker = option('image').split(':')[1] ?? '';
       this.changes.push(`worker ${this.worker}`);
     }
-    if (is('run jobs list')) return this.hasTrial ? 'trial' : '';
+    if (is('run jobs list')) {
+      return [...this.jobs]
+        .filter((job) => command.includes(`--filter=metadata.name=${job} `))
+        .join();
+    }
     if (is('run jobs execute')) this.changes.push(`run ${command.split(' ')[3] ?? ''}`);
     if (is('secrets versions access latest')) return PASSWORD;
     if (is('storage buckets describe')) return this.front === undefined ? undefined : '';

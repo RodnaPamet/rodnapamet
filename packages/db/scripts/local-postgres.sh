@@ -35,6 +35,7 @@ prepare() {
     OWNER_DATABASE_URL="postgres://rodnapamet_owner@$server/$1" \
     APP_DATABASE_URL="postgres://rodnapamet_app@$server/$1" \
     SYSTEM_DATABASE_URL="postgres://rodnapamet_system@$server/$1" \
+    BACKUP_DATABASE_URL="postgres://rodnapamet_backup@$server/$1" \
     node set-up.ts
 }
 

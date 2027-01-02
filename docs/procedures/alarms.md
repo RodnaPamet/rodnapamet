@@ -135,6 +135,25 @@ away, files wait. While it is out of date it goes on, and can miss the newest on
 - `resource.type="cloud_run_worker_pool" AND textPayload:"database"` shows what it heard when it asked for news.
   Waking the worker again makes it ask at once: `deploy/google/worker.sh <project> off`, and then `on`.
 
+## The safety copy is late
+
+Every hour a program brings what is new to Scaleway ([ADR 0081](../adr/0081-a-copy-with-a-second-company.md)), and for
+six hours it has not once come to its end. Nothing is lost by that alone. But if Google fell away today, we would have
+the state of an older day.
+
+- `resource.labels.job_name="copier"` shows each of its tries. Three lines say how each part went: `backup.gone` is the
+  list of who is gone, then come `backup.database` and `backup.files`. Just before a line with `broken` stands, in the
+  words of the program, what was in its way. One part that fails does not keep the others from going.
+- "AccessDenied" or "403": a key has ended, or somebody has changed what it may do. For our own files
+  `deploy/google/key.sh <project> backup new` makes a new one.
+- "max-delete": since yesterday more than 20,000 files are gone from ours. If nobody meant that, **do not let it copy
+  that**: stop it with `gcloud scheduler jobs pause copier --project=<project> --location=europe-west1`, and bring the
+  files back first. Google keeps what was deleted for 30 days.
+- Only `postponed`: one of them is still busy, with very many new files or because something hangs. It ends after a day
+  at the latest. [Cloud Run](https://console.cloud.google.com/run/jobs) shows since when, and can stop it. The next
+  one goes on where it was.
+- It was stopped for too little memory: the archive has grown. `copier.tf` in `deploy/google` says how much it gets.
+
 ## Letting them ring on purpose
 
 So that somebody has seen each letter before it is needed. On the test site, because the alarms of the real site are
@@ -142,7 +161,8 @@ the same:
 
 1. `deploy/google/worker.sh <project> on`, and wait until it says that it is awake.
 2. `deploy/google/alarm.sh <project> all`. It writes lines as if everything had gone wrong, marked with `trial`,
-   closes the site to everybody outside, and asks for a certificate that lasts for years. Then it waits for you.
+   closes the site to everybody outside, and asks for a certificate that lasts for years. Where there is a second
+   company it also takes every safety copy for late. Then it waits for you.
 3. Within a quarter of an hour there is a letter for each, except for "The worker is silent". Open the link in
    one of them.
 4. Press Enter. Within an hour there is a letter for each that says it is over.

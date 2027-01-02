@@ -92,9 +92,9 @@ begun is done; give it 30 seconds.
 ## Setting up the database
 
 `node packages/db/scripts/set-up.ts` is a third program, which runs before each new version
-([deploy.md](deploy.md)). It makes the three roles and the database if they are missing, gives the roles the
+([deploy.md](deploy.md)). It makes the four roles and the database if they are missing, gives the roles the
 passwords from these addresses, adds tables that are new, and brings the list of places
-([places.md](places.md)) up to date. A second run changes only what differs. It has four
+([places.md](places.md)) up to date. A second run changes only what differs. It has five
 settings of its own, and only it may know the first two:
 
 | Setting               | What it is                                                                             |
@@ -103,9 +103,26 @@ settings of its own, and only it may know the first two:
 | `OWNER_DATABASE_URL`  | The role `rodnapamet_owner`, to whom the tables belong                                 |
 | `APP_DATABASE_URL`    | As above                                                                               |
 | `SYSTEM_DATABASE_URL` | As above                                                                               |
+| `BACKUP_DATABASE_URL` | The role `rodnapamet_backup`, which reads every table and changes none                 |
 
 `pnpm worker sealed` needs `OWNER_DATABASE_URL` too, for that one command
 ([urgent-legal-reports.md](procedures/urgent-legal-reports.md)). No running program gets it.
+
+## The copy with a second company
+
+`node apps/worker/src/copier.ts` is a fourth program. Every hour it copies what is new to a second company and
+then ends ([ADR 0081](adr/0081-a-copy-with-a-second-company.md)). It needs `pg_dump` and `rclone`, which its
+image has. All of its settings are required:
+
+| Setting               | What it is                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `BACKUP_DATABASE_URL` | As above                                                                                   |
+| `BACKUP_SOURCE`       | Where our files lie, in the same five words as `UPLOADS`. Its key only needs to read       |
+| `BACKUP_STORE`        | The place at the second company, in the same five words. Its key can not remove old copies |
+| `BACKUP_KEY`          | Locks everything before it leaves: at least 32 characters. Without it no copy can be read  |
+
+`BACKUP_KEY` is the only thing that opens the copies. It has to lie somewhere else too, outside the company
+that runs the site and outside the second one.
 
 ## On your own computer
 

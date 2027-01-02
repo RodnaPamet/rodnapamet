@@ -6,6 +6,7 @@ resource "google_service_account" "program" {
     site   = "The site"
     worker = "Sends letters and looks at files"
     set-up = "Sets up the database"
+    copier = "Copies everything to a second company"
   }[each.key]
 }
 

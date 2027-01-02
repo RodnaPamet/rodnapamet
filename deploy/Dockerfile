@@ -1,6 +1,6 @@
-# Three images, built from the root of the repository. "site" answers visitors. "worker" delivers events
-# and sets up the database. "scanner" looks for harmful files. docs/deploy.md explains them, and
-# deploy/try.sh tries them.
+# Four images, built from the root of the repository. "site" answers visitors. "worker" delivers events
+# and sets up the database. "scanner" looks for harmful files. "copier" brings a copy of everything to
+# another company. docs/deploy.md explains them, and deploy/try.sh tries them.
 
 FROM node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS base
 WORKDIR /srv
@@ -75,6 +75,23 @@ USER node
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 EXPOSE 3000
 CMD ["node", "apps/web/server.js"]
+ARG VERSION
+ENV VERSION=$VERSION
+
+FROM rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134 AS rclone
+
+# pg_dump has to know the database that it copies, so this is the one that the site has. docs/adr/0081.
+FROM postgres:18-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579 AS copier
+WORKDIR /srv
+COPY --from=base /usr/local/bin/node /usr/local/bin/
+COPY --from=rclone /usr/local/bin/rclone /usr/local/bin/
+# Whom it may believe that they are who they say. The image above knows nobody.
+COPY --from=rclone /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+COPY --from=runnable /srv ./
+USER postgres
+ENV NODE_ENV=production
+ENTRYPOINT []
+CMD ["node", "apps/worker/src/copier.ts"]
 ARG VERSION
 ENV VERSION=$VERSION
 

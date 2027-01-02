@@ -56,6 +56,7 @@ gcloud services enable --project="$project" "${more[@]}" \
   billingbudgets.googleapis.com \
   cloudbilling.googleapis.com \
   cloudresourcemanager.googleapis.com \
+  cloudscheduler.googleapis.com \
   iam.googleapis.com \
   iamcredentials.googleapis.com \
   logging.googleapis.com \
@@ -97,19 +98,26 @@ TF_VAR_alarms=${ALARMS:-${told:-$(gcloud config get-value account 2>/dev/null)}}
 export TF_VAR_alarms
 echo "When something goes wrong, Google writes to $TF_VAR_alarms. ALARMS=<mailbox> in front of this command changes it."
 
-# The worker comes once letters.sh has asked who sends our letters, and once there is a version of it.
-if gcloud secrets versions describe latest --secret=TEAM_MAILBOX --project="$project" \
-  --format=none 2>/dev/null; then
+# ready <secret> <image>: names the version that visitors see, if somebody has brought this secret and there is
+# an image of that version.
+ready() {
+  local shown version
+  gcloud secrets versions describe latest --secret="$1" --project="$project" --format=none 2>/dev/null || return 0
   shown=$(gcloud run services describe site --project="$project" --region="$region" \
     --format='value(spec.template.spec.containers[0].image)')
   version=${shown##*/images/site:}
   if gcloud artifacts docker images describe \
-    "$region-docker.pkg.dev/$project/images/scanner:$version" --format=none 2>/dev/null; then
-    export TF_VAR_worker=$version
+    "$region-docker.pkg.dev/$project/images/$2:$version" --format=none 2>/dev/null; then
+    echo "$version"
   else
-    echo 'The worker has to wait for the next deployment. Run this once more after it.'
+    echo "There is no image \"$2\" of the version that visitors see. Run this once more after the next deployment." >&2
   fi
-fi
+}
+# The worker comes once letters.sh has asked who sends our letters, and brings the scanner with it. The copier
+# comes once there is a place at the second company.
+TF_VAR_worker=$(ready TEAM_MAILBOX scanner)
+TF_VAR_copier=$(ready BACKUP_STORE copier)
+export TF_VAR_worker TF_VAR_copier
 echo 'Now follows a list of everything that will be made or changed. The database takes about ten minutes.'
 ./tofu.sh apply
 

@@ -85,6 +85,7 @@ jobs:
       OWNER_DATABASE_URL: postgres://rodnapamet_owner@database/rodnapamet
       APP_DATABASE_URL: postgres://rodnapamet_app@database/rodnapamet
       SYSTEM_DATABASE_URL: postgres://rodnapamet_system@database/rodnapamet
+      BACKUP_DATABASE_URL: postgres://rodnapamet_backup@database/rodnapamet
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -54,6 +54,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5H   | Hardening               | #130, #132      |
 | 6.1  | Production (part)       | #133, 134, 136  |
 | 6.2  | Seeing (part)           | #135, #137      |
+| 6.3  | Backups (part)          | #138            |
 
 What the steps marked "part" still need:
 
@@ -133,7 +134,8 @@ What later steps must not forget:
   ([ADR 0076](../adr/0076-worker-and-files-at-google.md#consequences)).
 - 6.2: the team's pages get a way to end the sessions of one member. At Google there is none that leaves no address
   in Google's own records ([sign-out.md](../procedures/sign-out.md)).
-- 6.3: when there are backups, "Данни в профила ти" says how long somebody who has left is still in them, and
+- 6.3: the place at the second company, the way back from there and its monthly trial come next. Then
+  "Данни в профила ти" says how long somebody who has left is still in them, and
   [restore.md](../procedures/restore.md) gets the commands. The bucket with the files is not taken back to an
   older state together with the database.
 - 8.x: the first history that keeps values about people encrypts them with a key per person.

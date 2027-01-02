@@ -52,11 +52,12 @@ run "the_site_alone" {
   }
 }
 
-run "with_a_worker" {
+run "with_every_program" {
   command = plan
 
   variables {
     worker = "0-version"
+    copier = "0-version"
   }
 
   # What the worker calls late is an alarm of its own.
@@ -98,7 +99,7 @@ run "with_a_worker" {
   # alarm.sh lets each of them ring on purpose.
   assert {
     condition = toset(flatten([
-      for names in flatten(regexall("(?m)^by_(?:site|worker)=[(]([a-z ]+)[)]$", file("alarm.sh"))) : split(" ", names)
+      for names in flatten(regexall("(?m)^by_(?:site|worker|copier)=[(]([a-z ]+)[)]$", file("alarm.sh"))) : split(" ", names)
       ])) == toset(concat(
       keys(google_monitoring_alert_policy.counted), keys(google_monitoring_alert_policy.from_outside),
     ))

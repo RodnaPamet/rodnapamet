@@ -117,6 +117,48 @@ run "the_worker" {
   }
 }
 
+run "without_a_second_company" {
+  command = plan
+
+  assert {
+    condition = (
+      length(google_cloud_run_v2_job.copier) + length(google_cloud_scheduler_job.copier) == 0
+      && !contains(keys(local.keys), "backup") && !contains(keys(google_monitoring_alert_policy.counted), "copy")
+    )
+    error_message = "Something would copy, or wait for a copy, without a place for it."
+  }
+}
+
+run "the_copier" {
+  command = plan
+
+  variables {
+    copier = "0-version"
+  }
+
+  assert {
+    condition = toset(google_cloud_run_v2_job.copier[0].template[0].template[0].containers[0].env[*].name) == toset(
+      flatten(regexall("(?m)^\\| `(BACKUP_[A-Z_]+)`", file("../../docs/settings.md")))
+    )
+    error_message = "The copier needs other settings than it gets."
+  }
+
+  # Whoever takes over the copier still can not harm our files.
+  assert {
+    condition     = google_storage_bucket_iam_member.key["backup"].role == "roles/storage.objectViewer"
+    error_message = "The copier could change our files."
+  }
+
+  assert {
+    condition = (
+      google_cloud_scheduler_job.copier[0].schedule == "17 * * * *"
+      && google_cloud_run_v2_job_iam_member.clock[0].role == "roles/run.invoker"
+      && google_cloud_run_v2_job.copier[0].template[0].template[0].max_retries == 0
+    )
+    error_message = "It does not start once an hour, or whatever starts it may do more than that."
+  }
+}
+
 run "the_files" {
   command = plan
 

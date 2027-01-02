@@ -4,9 +4,9 @@
 #   deploy/google/alarm.sh <name of the project> all
 #   deploy/google/alarm.sh <name of the project> <alarm> <alarm> ...
 #
-# For most of them it writes the lines that our programs would write, marked with "trial". For "down" and
-# "certificate" it changes something at Google, waits for a key, and puts it back. docs/procedures/alarms.md says
-# more about each.
+# For most of them it writes the lines that our programs would write, marked with "trial". For "down",
+# "certificate" and "copy" it changes something at Google, waits for a key, and puts it back.
+# docs/procedures/alarms.md says more about each.
 set -euo pipefail
 
 fail() {
@@ -16,12 +16,14 @@ fail() {
 
 by_site=(broken reads writes down certificate)
 by_worker=(silence uploads letters texts rest failures rounds scanner)
+by_copier=(copy)
+every=("${by_site[@]}" "${by_worker[@]}" "${by_copier[@]}")
 
 project=${1:?Name the project.}
 shift
-[[ $# -gt 0 ]] || fail "Name an alarm behind the project, or \"all\": ${by_site[*]} ${by_worker[*]}"
+[[ $# -gt 0 ]] || fail "Name an alarm behind the project, or \"all\": ${every[*]}"
 for one in "$@"; do
-  [[ " all ${by_site[*]} ${by_worker[*]} " == *" $one "* ]] || fail "There is no alarm \"$one\"."
+  [[ " all ${every[*]} " == *" $one "* ]] || fail "There is no alarm \"$one\"."
 done
 
 region=europe-west1
@@ -35,10 +37,13 @@ else
   echo 'This site has no worker yet, so nobody has to watch it.'
   known=("${by_site[@]}")
 fi
+if gcloud run jobs describe copier --project="$project" --region="$region" --format=none 2>/dev/null; then
+  known+=("${by_copier[@]}")
+fi
 wanted=("$@")
 [[ $* != all ]] || wanted=("${known[@]}")
 for one in "${wanted[@]}"; do
-  [[ " ${known[*]} " == *" $one "* ]] || fail "The alarm \"$one\" is about the worker."
+  [[ " ${known[*]} " == *" $one "* ]] || fail "The alarm \"$one\" is about a program that this site does not have yet."
 done
 
 token=$(gcloud auth print-access-token)
@@ -71,14 +76,22 @@ open() {
   echo "{\"ingress\": \"INGRESS_TRAFFIC_$1\"}" | ask PATCH "$site?updateMask=ingress" >/dev/null
 }
 
-alarm=
-# end <days>: the certificate should have been renewed so many days before its end.
-end() {
-  jq --argjson days "$1" '.conditions[0].conditionThreshold.thresholdValue = $days | { conditions }' <<<"$alarm" |
-    ask PATCH "https://monitoring.googleapis.com/v3/$(jq --raw-output .name <<<"$alarm")?updateMask=conditions" >/dev/null
+back=()
+declare -A alarms
+# change <alarm> <how>: lets it ring for another reason than before. With "." it is as it was.
+change() {
+  jq "$2 | { conditions }" <<<"${alarms[$1]}" | ask PATCH \
+    "https://monitoring.googleapis.com/v3/$(jq --raw-output .name <<<"${alarms[$1]}")?updateMask=conditions" >/dev/null
+}
+# ring <alarm> <its title> <how to change it>
+ring() {
+  alarms[$1]=$(gcloud monitoring policies list --project="$project" --format=json \
+    --filter="displayName=\"$2\"" | jq '.[0] // empty')
+  [[ -n ${alarms[$1]} ]] || fail 'This site has no such alarm yet. deploy/google/up.sh makes it.'
+  back+=("change $1 .")
+  change "$1" "$3"
 }
 
-back=()
 put_back() {
   for one in "${back[@]}"; do
     $one || echo "This did not work: $one. deploy/google/up.sh $project does it as well." >&2
@@ -99,11 +112,11 @@ for one in "${wanted[@]}"; do
       open INTERNAL_ONLY
       ;;
     certificate)
-      alarm=$(gcloud monitoring policies list --project="$project" --format=json \
-        --filter='displayName="The certificate ends soon"' | jq '.[0] // empty')
-      [[ -n $alarm ]] || fail 'This site has no such alarm yet. deploy/google/up.sh makes it.'
-      back+=("end $(jq '.conditions[0].conditionThreshold.thresholdValue' <<<"$alarm")")
-      end 1000
+      ring certificate 'The certificate ends soon' '.conditions[0].conditionThreshold.thresholdValue = 1000'
+      ;;
+    copy)
+      ring copy 'The safety copy is late' \
+        '.conditions[0].conditionPrometheusQueryLanguage |= (.query = "vector(1)" | .duration = "120s")'
       ;;
     *) write 20 cloud_run_worker_pool "{\"task\": \"watch\", \"late\": \"$one\"}" ;;
   esac
