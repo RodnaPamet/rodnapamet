@@ -78,6 +78,8 @@ const mention = aboutPerson(
     role: z.enum(MENTION_ROLES),
     name: z.string(),
     declared: z.enum(DECLARED).optional(),
+    /** They are said to have died, and nobody but the contributor has said so. */
+    isDoubtful: z.boolean().optional(),
     bornIn: z.int().optional(),
     diedIn: z.int().optional(),
     position: position.optional(),
@@ -95,6 +97,7 @@ const speaker = aboutPerson(
     id: z.uuid(),
     name: z.string().optional(),
     declared: z.enum(DECLARED).optional(),
+    isDoubtful: z.boolean().optional(),
     bornIn: z.int().optional(),
     diedIn: z.int().optional(),
     age: z.int().optional(),

@@ -83,6 +83,8 @@ export type ShownSpeaker = Shown<{
   readonly region?: string;
   /** What the contributor has said, and what they have chosen. Only the contributor reads it. */
   readonly declared?: Declared;
+  /** They are said to have died, and nobody but the contributor has said so. */
+  readonly isDoubtful?: boolean;
   readonly relation?: Relation;
   readonly shownAs?: ShownAs;
 }>;
@@ -97,6 +99,8 @@ export type ShownMention = Shown<{
   readonly position?: Position;
   /** What the contributor has said. Only the contributor reads it. */
   readonly declared?: Declared;
+  /** They are said to have died, and nobody but the contributor has said so. */
+  readonly isDoubtful?: boolean;
 }>;
 
 export interface Looking {
@@ -226,18 +230,21 @@ export function redactMentions(
   const isTheirs = readsAll(viewer, item);
   return mentions
     .filter((mention) => isTheirs || isGone(mention, item.when, today))
-    .map(({ id, role, name, bornIn, diedIn, position, declared }) =>
-      shown({
-        id,
-        role,
-        name,
+    .map((mention) => {
+      const { id, role, name, bornIn, diedIn, position, declared } = mention;
+      return shown({
+        ...{ id, role, name },
         ...(bornIn !== null && { bornIn }),
         ...(diedIn !== null && { diedIn }),
         ...(position && { position }),
-        ...(isTheirs && { declared }),
-      }),
-    );
+        ...(isTheirs && { declared, ...doubtOf(mention, item, today) }),
+      });
+    });
 }
+
+/** Whether somebody else has to say that they have died, before everybody reads their name. */
+const doubtOf = (mention: Mention, item: ToldOf, today: Day) =>
+  mention.declared === 'deceased' && !isGone(mention, item.when, today) && { isDoubtful: true };
 
 /**
  * The people who speak in a recording. A voice can be recognised, so each of them has agreed before anybody hears it,
@@ -261,7 +268,7 @@ export function redactSpeakers(
         ...(isOpen && bornIn !== null && { bornIn }),
         ...(isOpen && diedIn !== null && { diedIn }),
         ...(home && { settlement: home.settlement }),
-        ...(isTheirs && { declared, relation, shownAs }),
+        ...(isTheirs && { declared, relation, shownAs, ...doubtOf(speaker, item, today) }),
       });
     if (shownAs === 'initials') return shown({ id, initials: initialsOf(name) });
     return shown({ id, ...aged, ...(home?.region && { region: home.region }) });

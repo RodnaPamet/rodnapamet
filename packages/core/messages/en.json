@@ -965,6 +965,8 @@
             "item_taken_down": "taken down from the archive",
             "item_removed": "removed from the archive for good",
             "item_sealed": "sealed for the police",
+            "death_opened": "a death that is said, opened by our team",
+            "death_confirmed": "a death confirmed by our team",
             "item_reported": "hidden after a report that a person is alive",
             "report_opened": "a report opened by our team",
             "report_answered": "a report answered"

@@ -99,6 +99,7 @@ export {
   memberName,
   MISSING_AT_ONCE,
   RECOVERIES_AT_ONCE,
+  DEATHS_AT_ONCE,
   REPORTS_AT_ONCE,
   REVIEWS_AT_ONCE,
   REQUEST_LIMITS,
@@ -267,6 +268,15 @@ export {
   type ReviewQueue,
   type ReviewsWish,
 } from './reviews.ts';
+export {
+  confirmDeath,
+  listDeaths,
+  openDeath,
+  type DeathConfirmation,
+  type Deaths,
+  type DeathsWish,
+  type OpenedDeath,
+} from './deaths.ts';
 export { listFigures, type Figures } from './figures.ts';
 export { sealItem, type SealWish } from './seals.ts';
 export { listTakedowns, takeDownItem, type Takedowns, type TakedownWish } from './takedowns.ts';
