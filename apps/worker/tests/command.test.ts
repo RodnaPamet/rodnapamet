@@ -1,15 +1,16 @@
 import { spawn } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { text } from 'node:stream/consumers';
+import { oldAccountId } from '@rodnapamet/core/old-accounts';
 import { emit } from '@rodnapamet/db';
 import { newMember, testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { LogRecord } from '@rodnapamet/core/log';
-import { oldHash, oldSiteExport, SERVER_SETTINGS } from '@rodnapamet/core/testing';
+import { oldHash, oldSiteExport, oldVideosExport, SERVER_SETTINGS } from '@rodnapamet/core/testing';
 import { run } from '../src/command.ts';
 import type { Tools } from '../src/consumer.ts';
 import { oldAccounts } from '../src/old-accounts.ts';
@@ -134,6 +135,8 @@ it.each([
   ['sign-out', '0888', '123456'],
   ['old-accounts'],
   ['old-accounts', 'x', '-w'],
+  ['old-recordings'],
+  ['old-recordings', 'x', 'y', '--write'],
   ['help'],
 ])('explains itself after "%s"', async (...args) => {
   const { code, text } = await command(await testDatabase(), ...args);
@@ -279,6 +282,90 @@ describe('the accounts of the old site', () => {
     });
     await expect(answer).rejects.toThrow('No storage');
     expect((await database.admin.query('SELECT FROM member')).rowCount).toBe(0);
+  });
+});
+
+describe('the recordings of the old site', () => {
+  const FILM = Buffer.from('\0\0\0\u0014ftypqt  \0\0\0\0qt  ', 'latin1');
+  /** A folder with the table and two films. The second one is another than it was there. */
+  const folderOf = async (videos: Parameters<typeof oldVideosExport>[0]) => {
+    const folder = await mkdtemp(path.join(tmpdir(), 'old-'));
+    onTestFinished(async () => rm(folder, { recursive: true }));
+    const sum = createHash('sha256').update(FILM).digest('hex');
+    await writeFile(path.join(folder, 'videos.json'), oldVideosExport(videos));
+    await writeFile(
+      path.join(folder, 'checksums.txt'),
+      `${sum}  video-1.mp4\n${sum}  video-2.mp4\n`,
+    );
+    await writeFile(path.join(folder, 'video-1.mp4'), FILM);
+    await writeFile(path.join(folder, 'video-2.mp4'), 'another');
+    return folder;
+  };
+
+  it('are brought over when asked twice, and nobody is named', async () => {
+    const db = await testDatabase();
+    const ana = newMember();
+    await db.admin.query('INSERT INTO member (id, email, language) VALUES ($1, $2, $3)', [
+      ...[ana.id, 'ana@example.org', 'bg'],
+    ]);
+    await db.admin.query('INSERT INTO old_account (id, member_id) VALUES ($1, $2)', [
+      ...[oldAccountId(1), ana.id],
+    ]);
+    const folder = await folderOf([{ Subject: null }, {}, {}, { UserId: '2' }]);
+    const items = async () =>
+      (await db.admin.query('SELECT state FROM archive_item')).rows as unknown[];
+    const guid = (number: number) =>
+      `       00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
+
+    const said = await command(db, 'old-recordings', folder);
+    expect(said.text.split('\n')).toEqual([
+      '     1 become drafts that only their member sees',
+      '     0 came with an earlier import',
+      '     0 came with an earlier import, and our server still has to look at their file',
+      '     0 came with an earlier import, and our server refused their file',
+      '     0 were removed from this site, and stay away',
+      '     0 are of people who have left this site, and stay away',
+      '     1 are of an account that has not come, and stay behind',
+      guid(4),
+      '     0 are of a kind that we do not know, or have a file that is no recording',
+      '     0 are of somebody under 18, and stay behind',
+      '     1 have no file in this folder',
+      guid(3),
+      '     0 have a file that is too large for this site',
+      '     1 have another file than the list of checksums says',
+      guid(2),
+      '     1 of the new drafts have no place that we are sure of',
+      guid(1),
+      '     0 of the new drafts have no day',
+      '     1 of the new drafts do not say who speaks',
+      guid(1),
+      '     0 of the new drafts have lost a text that we cannot show',
+      'Nothing was written. Add --write to do it.',
+      'Nobody has shown us that those who speak have agreed. So every one of them is private.',
+    ]);
+    expect(said.code).toBe(0);
+    expect(await items()).toEqual([]);
+
+    const done = await command(db, 'old-recordings', folder, '--write');
+    expect(done).toEqual({ code: 0, text: said.text.replace(/Nothing.*$/mu, 'Done.') });
+    expect(await items()).toEqual([{ state: 'draft' }]);
+  });
+
+  it('stay where they are if something is missing', async () => {
+    const db = await testDatabase();
+    const nowhere = await command(db, 'old-recordings', '/there/is/none');
+    expect(nowhere).toEqual({ code: 1, text: expect.stringContaining('videos.json') as string });
+
+    const folder = await folderOf([{}]);
+    const tools = { ...testTools(), quarantine: undefined };
+    const closed = await commandWith(tools, db, 'old-recordings', folder);
+    expect(closed).toEqual({ code: 1, text: 'No files can arrive here: docs/settings.md.' });
+
+    await rm(path.join(folder, 'checksums.txt'));
+    expect((await command(db, 'old-recordings', folder)).code).toBe(1);
+    await writeFile(path.join(folder, 'checksums.txt'), 'none');
+    const wrong = await command(db, 'old-recordings', folder);
+    expect(wrong).toEqual({ code: 1, text: expect.stringContaining('line 1') as string });
   });
 });
 

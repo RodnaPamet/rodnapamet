@@ -4,6 +4,7 @@ import path from 'node:path';
 import {
   copiesOf,
   fileKindOf,
+  isFilm,
   LARGEST_COPY,
   LONGEST_RECORDING,
   MOST_PAGES,
@@ -304,7 +305,7 @@ function silence(muted: readonly MutedMoment[]): readonly string[] {
 }
 
 async function play(
-  { path: file, folder, signal, muted = [] }: Asked,
+  { path: file, type, folder, signal, muted = [] }: Asked,
   run: Run,
 ): Promise<Converted> {
   const probe = [
@@ -325,8 +326,8 @@ async function play(
   });
   if (seen !== 'done') return { fault: FAULTS[seen] };
   const parts = said.split('\n');
-  // The picture of an album in it is no film.
-  if (parts.includes('video,0')) return { fault: 'film' };
+  // The picture of an album in it is no film. Of a film from the old site we play the sound.
+  if (!isFilm(type) && parts.includes('video,0')) return { fault: 'film' };
   if (!parts.some((part) => part.startsWith('audio,'))) return { fault: 'broken' };
 
   const wave = waveOf(WAVE_STEP);

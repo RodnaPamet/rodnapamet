@@ -957,6 +957,51 @@ describe('a file of an item', () => {
   });
 });
 
+describe('a recording of the old site', () => {
+  /** What the import writes of a film. */
+  const filmIn = (item: string, member: string, { state = 'arrived', brought = 'now()' } = {}) =>
+    `INSERT INTO archive_file (${FILE_COLUMNS}, state, begun_at, touched_at, arrived_at, brought_at)
+     VALUES (gen_random_uuid(), '${item}', '${member}', 1, 'video/mp4', 1000, sha256(uuid_send('${item}')),
+       '${state}', now(), now(), ${state === 'arrived' ? 'now()' : 'NULL'}, ${brought})`;
+
+  it('is brought by us, as a draft and with a file that somebody still has to look at', async () => {
+    const { db, member } = await world();
+    const bring = (sql: string) => db.as('rodnapamet_system', member.id, sql);
+    const draft = (state: string) =>
+      bring(
+        `INSERT INTO archive_item (id, member_id, kind, state, title, interview, begun_at, changed_at)
+         VALUES ('${randomUUID()}', '${member.id}', 'audio', '${state}', 'Разговор', 'values', now(), now())
+         RETURNING id`,
+      );
+    const { id } = (await draft('draft')).rows[0] as { id: string };
+    await expect(draft('published')).rejects.toMatchObject({ code: '42501' });
+
+    for (const wrong of [{ state: 'awaited' }, { brought: 'NULL' }])
+      await expect(bring(filmIn(id, member.id, wrong))).rejects.toThrow();
+    await bring(filmIn(id, member.id));
+  });
+
+  it('does not count against what a member can keep, and no member can say that it is one', async () => {
+    const { db, id, member, asMember } = await world();
+    await db.admin.query(filmIn(id, member.id));
+    expect(await db.withViewer(member, (tx) => holdStorage(tx, member.id))).toBe(0);
+
+    await expect(asMember(filmIn(id, member.id, { state: 'awaited' }))).rejects.toMatchObject({
+      code: '42501',
+    });
+    await expect(
+      asMember(
+        `INSERT INTO archive_file (${FILE_COLUMNS}, state, begun_at, touched_at)
+         VALUES ('${randomUUID()}', '${id}', '${member.id}', 1, 'video/mp4', 1000,
+           decode(repeat('a', 64), 'hex'), 'awaited', now(), now())`,
+      ),
+    ).rejects.toMatchObject({ code: '23514', constraint: 'archive_file_type_is_one' });
+    await expect(
+      asMember(`UPDATE archive_file SET brought_at = NULL WHERE item_id = '${id}'`),
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+});
+
 describe('the storage of a member', () => {
   it('is counted without what we have refused, and one after the other', async () => {
     const { db, id, member, asMember } = await world();

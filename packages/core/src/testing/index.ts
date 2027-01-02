@@ -21,7 +21,14 @@ export { recordConsents, type Heard } from './slips.ts';
 export { scannerServer, testScanner } from './scanner.ts';
 export { madeUpPhoto } from './photo.ts';
 export { testConverters } from './converters.ts';
-export { oldHash, oldSiteExport, syntheticOldUsers, type OldUser } from './old-site.ts';
+export {
+  oldHash,
+  oldSiteExport,
+  oldVideosExport,
+  syntheticOldUsers,
+  type OldUser,
+  type OldVideo,
+} from './old-site.ts';
 export { testPasskey, type TestPasskey, type Told } from './passkey.ts';
 export { asSettings, testProviderKeys, testProviders, type Said } from './providers.ts';
 

@@ -1591,7 +1591,8 @@ model ArchiveFile {
   memberId    String        @map("member_id") @db.Uuid
   /// Which one it is in the item: the first page, the second.
   position    Int           @db.SmallInt
-  /// One of FILE_TYPES. What the contributor's browser says that it is, until we have looked for ourselves.
+  /// One of FILE_TYPES, or a film of the old site. What the contributor's browser says that it is, until we have
+  /// looked for ourselves.
   type        String
   size        Int
   /// See fingerprintOf().
@@ -1632,6 +1633,8 @@ model ArchiveFile {
   touchedAt   DateTime      @map("touched_at") @db.Timestamptz(3)
   arrivedAt   DateTime?     @map("arrived_at") @db.Timestamptz(3)
   checkedAt   DateTime?     @map("checked_at") @db.Timestamptz(3)
+  /// When we brought it over from the old site. Nothing if its contributor has sent it.
+  broughtAt   DateTime?     @map("brought_at") @db.Timestamptz(3)
 
   item       ArchiveItem        @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
   drawn      ArchivePage[]

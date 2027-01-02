@@ -5,6 +5,7 @@ import { makeAdmin, signEverybodyOut, signMemberOut } from '@rodnapamet/core/sta
 import { askForEntries, type Database } from '@rodnapamet/db';
 import { CONSUMERS, type Tools } from './consumer.ts';
 import { oldAccounts } from './old-accounts.ts';
+import { oldRecordings } from './old-recordings.ts';
 import { bringOutSealed } from './sealed.ts';
 import { startWorker } from './worker.ts';
 
@@ -30,6 +31,7 @@ forget-again                    after a backup: docs/procedures/restore.md
 sealed <item> <folder>          for the police: docs/procedures/urgent-legal-reports.md
 index-again                     writes the whole search of the archive anew: docs/adr/0065
 old-accounts <file> [--write]   from the old site: docs/procedures/old-accounts.md
+old-recordings <folder> [--write]  the same: docs/procedures/old-recordings.md
 scanner                         tries whether the scanner finds harmful files
 converters                      tries whether they work, and whether they are locked in`;
 
@@ -103,8 +105,12 @@ export async function run(
     print(`Asked for ${count} items. The worker writes them one after another.`);
     return 0;
   }
-  if (command === 'old-accounts' && args[0] && (args.length === 1 || args[1] === '--write')) {
-    return oldAccounts(args[0], args.length > 1, { ...tools, database, print });
+  const isToWrite = args.length === 2 && args[1] === '--write';
+  if (command === 'old-accounts' && args[0] && (args.length === 1 || isToWrite)) {
+    return oldAccounts(args[0], isToWrite, { ...tools, database, print });
+  }
+  if (command === 'old-recordings' && args[0] && (args.length === 1 || isToWrite)) {
+    return oldRecordings(args[0], isToWrite, { ...tools, database, print });
   }
   if (command === 'sealed' && args.length === 2) {
     const [item = '', folder = ''] = args;

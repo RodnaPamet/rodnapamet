@@ -50,6 +50,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.8  | Browse and search       | #116-#119, #126 |
 | 5.9  | Notifications           | #120, #121      |
 | 5.10 | Member's home           | #122-5, #127-8  |
+| 5.11 | Old recordings (part)   | #129            |
 
 What the steps marked "part" still need:
 
@@ -74,6 +75,9 @@ What the steps marked "part" still need:
 - 5.3: on a server the virus scanner needs 3 GB of memory and new signatures every day
   ([ADR 0038](../adr/0038-what-happens-to-a-sent-file.md#consequences)), and the bucket of what stays needs the rule
   that ends deleted originals after 30 days ([ADR 0040](../adr/0040-originals-and-links.md#consequences)).
+- 5.11: the table `videos` of the old site with its files, any evidence that those who speak have agreed, and
+  Ivaylo's word on the report about them ([old-recordings.md](../procedures/old-recordings.md)). Until then the
+  import is tried only with made-up recordings.
 - 4.5: the box in the app. It comes with the app itself (phase 7) and asks the same endpoint.
 - 4.2: districts of former times (околия, окръг), which only the register of the statistics institute has; its
   terms allow no list made from it. A record keeps a place as somebody wrote it from 5.1 on. Places in Приднестровие and Таврия, the rest of Albania, and the villages taken from the
@@ -94,8 +98,6 @@ What later steps must not forget:
   ([ADR 0029](../adr/0029-the-large-map.md)).
 - When a place that members added turns out to be one that we had, only the import can join the two pages
   ([ADR 0034](../adr/0034-missing-places.md)).
-- 5.11: four pairs of villages have the same name, kind and municipality in the old app
-  ([places.md](../places.md)). A person decides which one a recording belongs to.
 - Every step that keeps something new about a person changes that page in the same pull request. The rules for
   taking part come with the accounts.
 - 1.10: a test site needs its own copies of the photographs and films (`NEXT_PUBLIC_MEDIA_URL`). Until the
@@ -114,7 +116,9 @@ What later steps must not forget:
 - 5.1: when members have files, the copy of their data becomes a job of the worker with an archive.
 - A year after the accounts of the old site have come over: delete the old hashes that are left, and the code
   that checks them ([ADR 0023](../adr/0023-old-accounts.md)).
-- 5.11: the recordings of the old site find their member through `old_account`.
+- 6.5: on the day of the change the recordings of the old site come right after its accounts
+  ([old-recordings.md](../procedures/old-recordings.md)). Whatever the report says has stayed behind is decided
+  before that server is switched off.
 - 6.2: an alarm for an event that has waited for an hour, because it was given up or because no worker knows it
   ([ADR 0007](../adr/0007-our-own-deliveries.md)).
 - 6.3: when there are backups, "Данни в профила ти" says how long somebody who has left is still in them, and

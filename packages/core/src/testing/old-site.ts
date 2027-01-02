@@ -20,7 +20,7 @@ export async function oldHash(password: string): Promise<string> {
   return `$2y${written.slice(3)}`;
 }
 
-/** What phpMyAdmin exports as JSON: every value is text, and other tables may be in it. */
+/** The accounts of the old site, and a table that is none of our business. */
 export function oldSiteExport(users: readonly Partial<OldUser>[]): string {
   const data = users.map((user, at): OldUser => {
     const Id = String(at + 1);
@@ -37,13 +37,48 @@ export function oldSiteExport(users: readonly Partial<OldUser>[]): string {
       ...user,
     };
   });
-  return JSON.stringify([
+  return exportOf({ users: data, videos: [{ Id: '1', User: '1' }] });
+}
+
+/** What phpMyAdmin exports as JSON: every value is text, and other tables may be in it. */
+const exportOf = (tables: Readonly<Record<string, readonly object[]>>): string =>
+  JSON.stringify([
     { type: 'header', version: '5.1.1', comment: 'Export to JSON plugin for PHPMyAdmin' },
     { type: 'database', name: 'old_site' },
-    { type: 'table', name: 'users', database: 'old_site', data },
-    { type: 'table', name: 'videos', database: 'old_site', data: [{ Id: '1', User: '1' }] },
+    ...Object.entries(tables).map(([name, data]) => ({
+      ...{ type: 'table', name, database: 'old_site', data },
+    })),
   ]);
+
+/** A recording as the database of the old site keeps it. */
+export interface OldVideo {
+  readonly Guid: string;
+  readonly UserId: string;
+  readonly VideoType: string;
+  readonly Subject: string | null;
+  readonly Age: string | null;
+  readonly Description: string | null;
+  readonly Village: string | null;
+  readonly Operator: string | null;
+  readonly SubType: string | null;
+  readonly FileName: string | null;
+  readonly AddedDate: string | null;
 }
+
+/** The recordings that the old app has sent, one a day. Nobody in them has ever lived. */
+export const oldVideosExport = (videos: readonly Partial<OldVideo>[]): string =>
+  exportOf({
+    videos: videos.map((video, at): OldVideo => {
+      const Guid = `00000000-0000-4000-8000-${String(at + 1).padStart(12, '0')}`;
+      return {
+        ...{ Guid, UserId: '1', VideoType: '0', Subject: 'Donka Petrova', Age: '82' },
+        ...{ Description: null, Village: null, Operator: null, SubType: null },
+        FileName: `video-${String(at + 1)}.mp4`,
+        AddedDate: `2021-05-${String(at + 1).padStart(2, '0')} 10:11:12`,
+        ...video,
+      };
+    }),
+  });
 
 /**
  * Accounts of people who never lived, with everything that can be wrong with one. The same seed gives the

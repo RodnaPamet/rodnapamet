@@ -5,7 +5,7 @@ import {
   numbersOf,
   numbersOfMoments,
   placesFrom,
-  type FileType,
+  type KeptType,
   type HiddenPlace,
   type MutedInFile,
 } from '@rodnapamet/domain';
@@ -71,7 +71,7 @@ export async function leaveOut(id: string, tools: HideTools): Promise<void> {
   if (isLeftOut(file)) return;
   const { itemId, hidden, muted, seconds } = file;
 
-  const type = file.type as FileType;
+  const type = file.type as KeptType;
   if (hidden.length + muted.length > 0) await makeCopies(id, { type, hidden, muted }, tools);
   const isWritten = await database.withSystem('Writes down what the copies lack', async (tx) => {
     const { count } = await tx.archiveFile.updateMany({
@@ -91,7 +91,7 @@ export async function leaveOut(id: string, tools: HideTools): Promise<void> {
 
 const makeCopies = (
   id: string,
-  { type, hidden, muted }: Wanted & { readonly type: FileType },
+  { type, hidden, muted }: Wanted & { readonly type: KeptType },
   { converters, files, signal }: HideTools,
 ): Promise<void> =>
   inFolder(async (folder) => {

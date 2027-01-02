@@ -1,4 +1,4 @@
-import { fileKindOf, type FileFault, type FileType } from './file.ts';
+import { fileKindOf, isFilm, type FileFault, type FileType, type KeptType } from './file.ts';
 
 /** How many bytes from the beginning of a file tell what it is. */
 export const HEAD_SIZE = 4096;
@@ -84,15 +84,18 @@ function inFrames([first = 0, second = 0, third = 0]: Uint8Array): Found {
 /**
  * Compares a file with what it was announced as. Many photographs have the wrong ending in their name, and
  * nobody has to repair that: then we write down what it really is. But whoever sends a text as a photograph
- * has chosen the wrong file.
+ * has chosen the wrong file. A film from the old site stays a film, also where a telephone wrote it like a sound.
  */
 export function lookInside(
-  announced: FileType,
+  announced: KeptType,
   beginning: Uint8Array,
-): { readonly type: FileType } | { readonly fault: FileFault } {
+): { readonly type: KeptType } | { readonly fault: FileFault } {
   const type = typeOfContent(beginning);
+  if (isFilm(announced)) return isLikeFilm(type) ? { type: announced } : { fault: 'wrong_type' };
   if (type === 'film') return { fault: 'film' };
   if (type === undefined || fileKindOf(type) !== fileKindOf(announced))
     return { fault: 'wrong_type' };
   return { type };
 }
+
+const isLikeFilm = (type: Found) => type === 'film' || type === 'audio/mp4';

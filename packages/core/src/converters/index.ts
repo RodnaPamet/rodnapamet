@@ -1,7 +1,7 @@
 import type {
   Extent,
   FileFault,
-  FileType,
+  KeptType,
   Heard,
   HiddenPlace,
   KeptName,
@@ -42,7 +42,7 @@ export interface Converters {
    */
   readonly convert: (
     task: Task & {
-      readonly type: FileType;
+      readonly type: KeptType;
       /** What no copy of a picture may show. */
       readonly hidden?: readonly HiddenPlace[];
       /** When the copy of a recording is silent. */

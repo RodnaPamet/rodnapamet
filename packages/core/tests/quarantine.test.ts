@@ -1,4 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { partsOf, type Part } from '@rodnapamet/domain';
 import { describe, expect, inject, it } from 'vitest';
 import { s3Quarantine } from '../src/quarantine-s3.ts';
@@ -62,6 +65,24 @@ describe.each<[string, () => { quarantine: Quarantine; send: Send }]>([
     const file = Buffer.concat(await contentOf(quarantine, key));
     expect(Buffer.compare(file, long)).toBe(0);
     expect(await quarantine.parts(upload)).toBeUndefined();
+  });
+
+  it('takes a file of ours in one piece, and takes it again', async () => {
+    const { quarantine } = open();
+    const key = newKey();
+    const folder = await mkdtemp(path.join(tmpdir(), 'rodnapamet-'));
+    for (const [name, bytes] of [
+      ['half', long.subarray(0, 9)],
+      ['whole', long],
+    ] as const) {
+      const there = path.join(folder, name);
+      await writeFile(there, bytes);
+      await quarantine.put(key, { path: there, type: 'video/mp4' });
+      expect(await quarantine.size(key)).toBe(bytes.length);
+    }
+    const file = Buffer.concat(await contentOf(quarantine, key));
+    expect(Buffer.compare(file, long)).toBe(0);
+    await rm(folder, { recursive: true });
   });
 
   it('takes a part again', async () => {

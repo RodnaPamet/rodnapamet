@@ -762,6 +762,7 @@
           "seconds": "Дължина в секунди",
           "arrived_at": "Пристигнал на",
           "checked_at": "Проверен на",
+          "brought_at": "Пренесен от стария сайт на",
           "transcript": "Какво се казва в записа"
         },
         "words": {
@@ -1117,5 +1118,10 @@
     "person_recognised": "Хора, които някой разпозна на твои снимки: {count}",
     "recognition_accepted": "Хора, които разпозна и отбелязахме: {count}",
     "recognition_declined": "Хора, които разпозна и не отбелязахме: {count}"
+  },
+  "recordings": {
+    "values": "Разговор за ценностите",
+    "story": "Разказ",
+    "from": "{title}, {place}"
   }
 }

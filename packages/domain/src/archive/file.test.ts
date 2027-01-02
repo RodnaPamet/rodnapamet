@@ -7,6 +7,8 @@ import {
   fileKindOf,
   FILES_OF,
   fileTypeOf,
+  isFilm,
+  keptTypeOf,
   LARGEST_FILE,
   MOST_FILES,
   wrongOfFile,
@@ -131,6 +133,30 @@ describe('a file of an item', () => {
     expect(FILES_OF.photo.most).toBe(2);
     expect(ITEM_KINDS.every((kind) => FILES_OF[kind].most <= MOST_FILES)).toBe(true);
     expect(MOST_FILES).toBe(FILES_OF.book.most);
+  });
+});
+
+describe('a file from the old site', () => {
+  it.each([
+    ['video-1612.mp4', 'video/mp4'],
+    ['Разговор.MOV', 'video/quicktime'],
+    ['1612.m4v', 'video/mp4'],
+    ['1612.aac', 'audio/aac'],
+    ['1612.ogg', 'audio/ogg'],
+    ['1612.avi', undefined],
+    ['1612.exe', undefined],
+    ['1612', undefined],
+    ['constructor', undefined],
+  ])('of the name "%s" is %s', (name, type) => {
+    expect(keptTypeOf(name)).toBe(type);
+  });
+
+  it('is a sound for us, also if it is a film', () => {
+    expect(fileKindOf('video/mp4')).toBe('sound');
+    expect(isFilm('video/quicktime')).toBe(true);
+    expect(isFilm('audio/mp4')).toBe(false);
+    expect(wrongOfFile('audio', { type: 'video/mp4', size: 1 })).toBeUndefined();
+    expect(wrongOfFile('photo', { type: 'video/mp4', size: 1 })).toBe('type');
   });
 });
 

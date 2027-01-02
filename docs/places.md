@@ -223,5 +223,5 @@ codes to more than one village:
 | 8       | Four pairs of the same name, kind and municipality: Бов, Лакатник, Орешец and Вълчовци              |
 | 1       | Стефан Стамболово in Полски Тръмбеш, named Градина by a decree of the president of 10 December 2025 |
 
-What was recorded for one of the four pairs is assigned by a person when the old recordings are brought over
-(step 5.11).
+What was recorded for one of the four pairs comes over without a place, and whoever made it chooses the right one
+([ADR 0074](adr/0074-recordings-of-the-old-site.md)). Стефан Стамболово is found by its former name.
