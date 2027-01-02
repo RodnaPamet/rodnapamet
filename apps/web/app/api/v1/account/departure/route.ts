@@ -9,8 +9,8 @@ export const POST = defineRoute({
   access: MEMBERS,
   // Each time somebody changes their mind, a letter goes out.
   rateLimit: perHour(10),
-  handler: async ({ viewer: member, session }) => {
-    await accounts.leave({ member, session });
+  handler: async ({ viewer: member, session, query }) => {
+    await accounts.leave({ member, session }, { itemsStay: query.items === 'stay' });
     return {};
   },
 });

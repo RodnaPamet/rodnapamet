@@ -28,7 +28,7 @@ export const PHOTO: OpenedReview = {
   ...{ until: '2026-12-23T07:00:00.000Z', sentAt: WAITING.sentAt, reasons: WAITING.reasons },
   ...{ notBefore: null, hiddenAt: null, takedown: null },
   checks: ['words', 'pictures', 'living', 'rights'],
-  ...{ member: null, given: null, interview: null, numbers: [], decisions: [] },
+  ...{ member: null, hasLeft: false, given: null, interview: null, numbers: [], decisions: [] },
   facts: {
     ...{ kind: 'photo', title: 'Жътва край реката', description: 'Първият ред.\n\nВторият ред.' },
     ...{ dated: 'лятото на 1903 г.', date: { edtf: '1903-07-12', calendar: 'julian' } },

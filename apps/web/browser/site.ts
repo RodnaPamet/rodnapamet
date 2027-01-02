@@ -160,6 +160,8 @@ export const ACCOUNT = {
   passkeys: [],
   canChangeUntil: '2026-12-22T07:10:00.000Z',
   leavesAt: null,
+  itemsStay: false,
+  itemsThatMayStay: 0,
 };
 
 /** What they want to hear of, somebody who has our app too. */

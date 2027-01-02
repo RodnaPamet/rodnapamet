@@ -16,6 +16,8 @@ const ACCOUNT = {
   passkeys: [],
   canChangeUntil: '2026-05-24T10:15:00.000Z',
   leavesAt: null,
+  itemsStay: false,
+  itemsThatMayStay: 0,
 };
 const WHOLE: AccountCopy = {
   // In Bulgaria the next day has begun.

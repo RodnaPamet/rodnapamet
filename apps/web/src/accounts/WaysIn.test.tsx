@@ -35,6 +35,8 @@ const account = (own: object = {}) => ({
   passkeys: [],
   canChangeUntil: '2026-05-24T10:15:00.000Z',
   leavesAt: null,
+  itemsStay: false,
+  itemsThatMayStay: 0,
   ...own,
 });
 

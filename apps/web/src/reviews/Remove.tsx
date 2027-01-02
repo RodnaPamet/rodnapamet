@@ -14,6 +14,7 @@ export function Remove({
   path,
   takingDown,
   takedown,
+  hasLeft,
   language,
   texts,
   onDone,
@@ -24,6 +25,8 @@ export function Remove({
   /** Where the reasons go. */
   readonly takingDown: string;
   readonly takedown: OpenedReview['takedown'];
+  /** Nobody is left who could get the reasons. */
+  readonly hasLeft: boolean;
   readonly language: Locale;
   readonly texts: ReviewTexts;
   /** What has become of it, in words. */
@@ -51,7 +54,9 @@ export function Remove({
         >
           {(wrong) => (
             <>
-              <p>{remove.about}</p>
+              <p>
+                {remove.about} {!hasLeft && remove.told}
+              </p>
               <Choices
                 question={remove.question}
                 name="agreed"

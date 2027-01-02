@@ -8,6 +8,7 @@ import { withMoment } from '../accounts/day.ts';
 import { filled } from '../forms/filled.ts';
 import type { Locale } from '../i18n/locales.ts';
 import { TeamForm } from '../team/TeamForm.tsx';
+import { DOWN } from './down/words.ts';
 import { Remove } from './Remove.tsx';
 import type { ReviewPaths, ReviewTexts } from './texts.ts';
 
@@ -15,7 +16,7 @@ import type { ReviewPaths, ReviewTexts } from './texts.ts';
 export function Decision({
   id,
   paths,
-  review: { checks, notBefore, takedown },
+  review: { checks, notBefore, takedown, hasLeft },
   language,
   texts,
   onDone,
@@ -23,7 +24,7 @@ export function Decision({
 }: {
   readonly id: string;
   readonly paths: ReviewPaths;
-  readonly review: Pick<OpenedReview, 'checks' | 'notBefore' | 'takedown'>;
+  readonly review: Pick<OpenedReview, 'checks' | 'notBefore' | 'takedown' | 'hasLeft'>;
   readonly language: Locale;
   readonly texts: ReviewTexts;
   /** What has become of it, in words. */
@@ -31,9 +32,8 @@ export function Decision({
   readonly onStale: () => void;
 }) {
   const [now] = useState(() => Date.now());
-  const { publish, sendBack } = texts;
+  const { publish } = texts;
   const path = filled(paths.decision, { id });
-  const lengths = { min: String(RETURN_WORDS.min), max: String(RETURN_WORDS.max) };
   return (
     <>
       <h2>{publish.title}</h2>
@@ -68,6 +68,38 @@ export function Decision({
           )}
         </TeamForm>
       )}
+      {hasLeft ? (
+        <>
+          <h2>{DOWN[language].left.title}</h2>
+          <p>{DOWN[language].left.about}</p>
+        </>
+      ) : (
+        <SendBack {...{ path, texts, onDone, onStale }} />
+      )}
+      <Remove
+        {...{ id, path, takedown, hasLeft, language, texts, onDone, onStale }}
+        takingDown={paths.takedown}
+      />
+    </>
+  );
+}
+
+/** The contributor gets it back, and hears what is missing. */
+function SendBack({
+  path,
+  texts,
+  onDone,
+  onStale,
+}: {
+  readonly path: string;
+  readonly texts: ReviewTexts;
+  readonly onDone: (words: string) => void;
+  readonly onStale: () => void;
+}) {
+  const { sendBack } = texts;
+  const lengths = { min: String(RETURN_WORDS.min), max: String(RETURN_WORDS.max) };
+  return (
+    <>
       <h2>{sendBack.title}</h2>
       <TeamForm
         path={path}
@@ -114,10 +146,6 @@ export function Decision({
           </>
         )}
       </TeamForm>
-      <Remove
-        {...{ id, path, takedown, language, texts, onDone, onStale }}
-        takingDown={paths.takedown}
-      />
     </>
   );
 }

@@ -302,6 +302,16 @@ describe('what becomes of it', () => {
       ...{ decision: 'send_back', reasons: ['personal_number'], words: null },
     });
   });
+
+  it('goes back to nobody when its contributor has left us', async () => {
+    await openReview({ ...PHOTO, hasLeft: true });
+    expect(
+      screen.getByText(/^Човекът, който го е качил, вече няма профил при нас\./u),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Върни го' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Публикувай' })).toBeTruthy();
+    expect(await accessibilityProblems(document.body)).toEqual([]);
+  });
 });
 
 const HIDDEN = '2026-12-20T10:00:00.000Z';
@@ -322,6 +332,7 @@ describe('something that nobody can see any more', () => {
     expect(screen.getByText('Как разбрахме: от сигнал')).toBeTruthy();
     expect(screen.getByText('Вижда се детето на съседите.')).toBeTruthy();
     expect(screen.getByText('Те не са съгласни.')).toBeTruthy();
+    expect(screen.getByText(/ще получи причините, които стоят по-горе\.$/u)).toBeTruthy();
     expect(await accessibilityProblems(document.body)).toEqual([]);
 
     press('Махни го завинаги');
@@ -332,6 +343,12 @@ describe('something that nobody can see any more', () => {
     press('Махни го завинаги');
     expect(await screen.findByText('Махнато е завинаги.')).toBeTruthy();
     expect(JSON.parse(String(sent()))).toEqual({ decision: 'remove' });
+  });
+
+  it('promises the reasons to nobody when its contributor has left us', async () => {
+    await openReview({ ...taken, hasLeft: true });
+    expect(screen.getByText(/^Изтриват се и файловете/u)).toBeTruthy();
+    expect(screen.queryByText(/ще получи причините/u)).toBeNull();
   });
 
   it('can still go back or come out again', async () => {

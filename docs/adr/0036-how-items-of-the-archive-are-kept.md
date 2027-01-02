@@ -34,10 +34,10 @@ living person, to everybody.
 
 ### When a member leaves
 
-[ADR 0017](0017-leaving.md) left open what happens to published contributions. For now everything goes with the
-profile: the items, their places and the people in them. That is what a member expects who has not been asked. Step
-5.10 asks everybody who leaves whether some of it may stay without their name, and step 5.3 deletes the files of
-items that are gone. Heirs get the items in the copy of the profile, with the people named in them.
+[ADR 0017](0017-leaving.md) left open what happens to published contributions. Everything goes with the profile: the
+items, their places and the people in them, and step 5.3 deletes the files of items that are gone. What everybody sees
+stays only if whoever leaves says so ([ADR 0071](0071-what-stays-of-whoever-leaves.md)). Heirs get the items in the
+copy of the profile, with the people named in them.
 
 ## Consequences
 

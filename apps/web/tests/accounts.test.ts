@@ -376,6 +376,8 @@ describe('with what a member signs in', () => {
       passkeys: [],
       canChangeUntil: expect.stringMatching(/^\d{4}-.*Z$/u) as string,
       leavesAt: null,
+      itemsStay: false,
+      itemsThatMayStay: 0,
     });
     const credentials = { email: OTHER, password: PASSWORD };
     expect(await browser()(api.signIn, { body: credentials })).toEqual({});
@@ -446,7 +448,7 @@ describe('with what a member signs in', () => {
 describe('a member who wants to leave', () => {
   it('keeps the profile for a while, and can think again', async () => {
     const ask = await join();
-    await ask(api.leave);
+    await ask(api.leave, { query: {} });
     const leaving = expect.stringMatching(/^\d{4}-.*Z$/u) as string;
     expect(await ask(api.getAccount)).toMatchObject({ leavesAt: leaving });
     expect(await ask(api.getProfile)).toMatchObject({ leavesAt: leaving });
@@ -458,14 +460,25 @@ describe('a member who wants to leave', () => {
     expect(await ask(api.getAccount)).toMatchObject({ leavesAt: null });
   });
 
+  it('can leave what everybody sees to the archive', async () => {
+    const ask = await join();
+    expect(await ask(api.getAccount)).toMatchObject({ itemsStay: false, itemsThatMayStay: 0 });
+    await ask(api.leave, { query: { items: 'stay' } });
+    expect(await ask(api.getAccount)).toMatchObject({ itemsStay: true });
+
+    // The last word counts.
+    await ask(api.leave, { query: { items: 'go' } });
+    expect(await ask(api.getAccount)).toMatchObject({ itemsStay: false });
+  });
+
   it('says so only soon after signing in, but may stay at any time', async () => {
     const ask = await join();
-    await ask(api.leave);
+    await ask(api.leave, { query: {} });
     vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 60 * 60 * 1000 });
     try {
       await ask(api.stay);
       const again = { code: 'sign_in_again', status: 401 };
-      await expect(ask(api.leave)).rejects.toMatchObject(again);
+      await expect(ask(api.leave, { query: {} })).rejects.toMatchObject(again);
     } finally {
       vi.useRealTimers();
     }
@@ -474,7 +487,7 @@ describe('a member who wants to leave', () => {
   it('is nobody else', async () => {
     const { ask } = connect();
     await Promise.all(
-      [ask(api.leave), ask(api.stay)].map((answer) =>
+      [ask(api.leave, { query: {} }), ask(api.stay)].map((answer) =>
         expect(answer).rejects.toMatchObject(refused),
       ),
     );

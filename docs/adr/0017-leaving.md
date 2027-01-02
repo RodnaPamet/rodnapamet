@@ -35,8 +35,8 @@ deletion, and one of them may have to come back.
 
 - **Delete at once.** It is simpler, and the thief from above would be the last to use the account.
 - **Hide the account and delete it by hand later.** Then somebody has to remember it.
-- **Replace the name by "deleted member" and keep the row.** What somebody has written into the archive will
-  need an answer like that, in phase 5. An account alone does not.
+- **Replace the name by "deleted member" and keep the row.** What somebody has brought to the archive needs an
+  answer like that, and has one in [ADR 0071](0071-what-stays-of-whoever-leaves.md). An account alone does not.
 - **Encrypt what belongs to one person with a key of their own, and delete only the key.** Section 3.6 of the
   roadmap asks for this wherever a history keeps values about people. Today no history does: `audit_log`
   holds ids and reasons only. The key comes with the first table that needs it, which is the history of the
