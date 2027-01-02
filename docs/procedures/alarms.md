@@ -23,6 +23,8 @@ gives us 72 hours from then.
 Google opened it from several parts of the world, and at least two of them got no answer, or the answer that the
 database is away.
 
+- Does the page say that it is closed for a while? Then somebody has closed it on purpose, and it rings until they
+  [open it again](../deploy.md#the-real-site).
 - Ask for `https://<the site>/api/v1/health`. If this answers and `/api/v1/ready` does not, the site is awake and has
   no database. Open [Cloud SQL](https://console.cloud.google.com/sql): is it running, is its disk full, is it just
   being looked after? The real one has a twin that takes over within about a minute.
@@ -42,6 +44,7 @@ are back.
 
 At least five requests in ten minutes ended with "something went wrong", and more than one of a hundred.
 
+- A site that is closed on purpose turns requests away, and they count.
 - `jsonPayload.status>=500` shows which pages and requests. `jsonPayload.broken:*` shows where in the program.
 - Everything breaks: look at the database as above, and for a key that was changed without `show.sh`.
 - One thing breaks: it came with a version, so go back to the one before.
