@@ -138,8 +138,15 @@ it('is where the reader leads to, and then back to the page that was found', asy
   render(
     <>
       <Pictures
-        {...{ item: ITEM, title: 'Песни', isBook: true, language: 'bg', words: reader, share }}
-        toCorrect="/popravka/tekst"
+        {...{
+          address: ADDRESS,
+          title: 'Песни',
+          isBook: true,
+          language: 'bg',
+          words: reader,
+          share,
+        }}
+        toCorrect={`/popravka/tekst#${ITEM}`}
         pictures={[{ first: 1, pages: 40, width: 800, height: 1200 }]}
       />
       <FindWords address={ADDRESS} language="bg" words={words} again={reader.again} />

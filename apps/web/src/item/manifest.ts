@@ -7,7 +7,8 @@ import { MESSAGES } from '../i18n/messages.ts';
 import type { Texts } from '../places/names.ts';
 import { addressOf, SITE_URL } from '../shell/places.ts';
 import { itemPage } from '../shell/site-map.ts';
-import { factsOf, termsOf, type Fact, type ItemShown } from './facts.ts';
+import { factsOf, termsOf, type ItemShown } from './facts.ts';
+import type { Fact } from './known.ts';
 
 const inFull = (address: string) => new URL(address, SITE_URL).href;
 

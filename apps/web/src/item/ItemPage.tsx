@@ -1,4 +1,4 @@
-import { CONTACT_LIMITS, sendReport } from '@rodnapamet/contracts';
+import { CONTACT_LIMITS, sendReport, visitItem } from '@rodnapamet/contracts';
 import { paragraphsOf, TYPE_OF_MANIFEST } from '@rodnapamet/domain';
 import { Facts, Lead, Parchment, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
@@ -18,6 +18,7 @@ import { manifestAddress } from './manifest.ts';
 import { Pictured } from './Pictured.tsx';
 import { Recorded } from './Recorded.tsx';
 import { Share } from './Share.tsx';
+import { Visit } from './Visit.tsx';
 
 export async function describeItem({ id, item, places }: ItemShown): Promise<Metadata> {
   const [t, locale] = [await getTranslations(), await getLocale()];
@@ -80,6 +81,7 @@ export function ItemPage({ id, item, places, homes }: ItemShown) {
         >
           {t('item.report')}
         </ReportLink>
+        <Visit to={visitItem.path.replace('{id}', id)} />
       </Parchment>
     </Shell>
   );

@@ -65,6 +65,7 @@ export default function Page() {
             home: addressOf('/', language),
             tell: addressOf('/prinos/zapis', language),
             interview: addressOf('/prinos/interviu', language),
+            records: addressOf('/moyat-profil/zapisi', language),
             shown: addressOf(itemPage(''), language),
           }}
           texts={{ choose, items, toPlace }}

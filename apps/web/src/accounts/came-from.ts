@@ -5,7 +5,7 @@ const KEY = 'came-from';
 /** Somebody goes to sign in because of the page that is open now. Only this tab knows of it. */
 export function rememberPage(): void {
   try {
-    sessionStorage.setItem(KEY, `${location.pathname}${behindHash()}`);
+    sessionStorage.setItem(KEY, `${location.pathname}${location.search}${behindHash()}`);
   } catch {
     // They arrive at their profile then, as everybody else does.
   }

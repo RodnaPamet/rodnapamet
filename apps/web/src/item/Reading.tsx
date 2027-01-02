@@ -26,7 +26,7 @@ export function Reading({
   sizeOf,
   picture,
   words,
-  share: shareWords,
+  share,
 }: {
   readonly title: string;
   readonly count: number;
@@ -36,15 +36,15 @@ export function Reading({
   readonly language: string | undefined;
   /** The address below which our server has the pages. */
   readonly under: string;
-  /** The address below which the texts of the pages are corrected. */
-  readonly toCorrect: string;
+  /** The address below which the texts of the pages are corrected. Without it they are not shown. */
+  readonly toCorrect: string | undefined;
   readonly nameOf: (page: number) => string;
   readonly sizeOf: (page: number) => Extent;
   readonly picture: (page: number, sizes: string, name: string) => ReactNode;
   readonly words: ReadingTexts;
-  readonly share: ShareTexts;
+  readonly share: ShareTexts | undefined;
 }) {
-  const { said, share } = useShare(shareWords);
+  const hasText = isBook && toCorrect !== undefined;
   const ratioOf = (page: number) => {
     const { width, height } = sizeOf(page);
     return width / height;
@@ -63,6 +63,8 @@ export function Reading({
           ...{ page: words.number, of: filled(words.of, { count }) },
           ...{ two: words.two, text: words.text },
         },
+      })}
+      {...(hasText && {
         text: (page: number) => (
           <PageText
             key={page}
@@ -74,18 +76,36 @@ export function Reading({
         ),
       })}
     >
+      {share && <SharePage {...{ title, at }} words={share} />}
+      {/* It lies on the page, so this closes the reader as well. */}
+      {hasText && count > 1 && <a href={`#${FIND}`}>{words.find}</a>}
+    </Reader>
+  );
+}
+
+/** Sends somebody the address of the page that is open. */
+function SharePage({
+  title,
+  at,
+  words,
+}: {
+  readonly title: string;
+  readonly at: number;
+  readonly words: ShareTexts;
+}) {
+  const { said, share } = useShare(words);
+  return (
+    <>
       <button
         type="button"
         onClick={() => {
           void share(title, `${location.origin}${location.pathname}#p${String(at)}`);
         }}
       >
-        {shareWords.action}
+        {words.action}
       </button>
-      {/* It lies on the page, so this closes the reader as well. */}
-      {isBook && count > 1 && <a href={`#${FIND}`}>{words.find}</a>}
       {/* The one of the page would lie under the reader. */}
       <Notice>{said}</Notice>
-    </Reader>
+    </>
   );
 }

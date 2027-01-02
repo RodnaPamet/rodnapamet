@@ -15,7 +15,7 @@ for (const type of PAGE_TYPES) {
 test('every type of page is looked at', () => {
   const known = Object.values(PAGES).map(({ bg }) =>
     bg
-      .replace(/#.*/u, '')
+      .replace(/[?#].*/u, '')
       .replace(/(?<=^\/(?:oblast|zemya)\/)[^/]+/u, '[slug]')
       .replace(/(?<=\[slug\]\/).+/u, '[municipality]')
       .replace(/(?<=^\/(?:grad|selo)\/).+/u, '[settlement]')

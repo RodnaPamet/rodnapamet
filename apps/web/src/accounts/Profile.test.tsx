@@ -162,8 +162,8 @@ describe('whoever is new', () => {
 it('leads whoever has a profile to what they gave to the archive', async () => {
   answer(200, ANA);
   show(<page.default />);
-  const way = await screen.findByRole('link', { name: 'Твоите снимки за архива' });
-  expect(way.getAttribute('href')).toBe('/prinos');
+  const way = await screen.findByRole('link', { name: 'Моите записи' });
+  expect(way.getAttribute('href')).toBe('/moyat-profil/zapisi');
 });
 
 describe('whoever comes from the old site', () => {

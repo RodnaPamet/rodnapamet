@@ -18,9 +18,9 @@ export function Pictured({ id, item }: { readonly id: string; readonly item: Pub
   return (
     <>
       <PicturesLater
-        item={id}
+        address={`/api/v1/archive/items/${id}`}
         {...{ title, isBook, language, pictures }}
-        toCorrect={addressOf('/popravka/tekst', locale)}
+        toCorrect={`${addressOf('/popravka/tekst', locale)}#${id}`}
         words={words.reader}
         share={words.share}
       />

@@ -9,7 +9,9 @@ import { Share } from './Share.tsx';
 
 const { reader: words, share } = messages.item;
 const ITEM = '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a80';
-const PAGES = `/api/v1/archive/items/${ITEM}/pages`;
+const ADDRESS = `/api/v1/archive/items/${ITEM}`;
+const PAGES = `${ADDRESS}/pages`;
+const TO_CORRECT = `/popravka/tekst#${ITEM}`;
 const HERE = `${location.origin}/arhiv/${ITEM}`;
 
 beforeAll(teachDialogs);
@@ -27,8 +29,8 @@ const photos = (count = 3, Shown = Pictures) => {
   }));
   render(
     <Shown
-      {...{ item: ITEM, title: 'Сватбата', isBook: false, language: undefined }}
-      {...{ pictures, toCorrect: '/popravka/tekst', words, share }}
+      {...{ address: ADDRESS, title: 'Сватбата', isBook: false, language: undefined }}
+      {...{ pictures, toCorrect: TO_CORRECT, words, share }}
     />,
   );
 };
@@ -37,8 +39,8 @@ const photos = (count = 3, Shown = Pictures) => {
 const book = () => {
   render(
     <Pictures
-      {...{ item: ITEM, title: 'Песни', isBook: true, language: 'bg', words, share }}
-      toCorrect="/popravka/tekst"
+      {...{ address: ADDRESS, title: 'Песни', isBook: true, language: 'bg', words, share }}
+      toCorrect={TO_CORRECT}
       pictures={[
         { first: 1, pages: 30, width: 800, height: 1200 },
         { first: 31, pages: 10, width: 1200, height: 800 },

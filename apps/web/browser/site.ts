@@ -8,12 +8,15 @@ import type {
   OpenedText,
   OwnCorrections,
   OwnItemPage,
+  OwnItemsInSum,
   OwnItemsPage,
   OwnMissingPlaces,
   OwnStewardships,
   PlaceVersions,
   Receipt,
+  LinksPage,
   ReviewQueue,
+  SharedItemPage,
   Deaths,
   Figures,
   ListedReports,
@@ -44,6 +47,8 @@ export const REPORT: Receipt = {
 
 /** Opens a page as a letter does. No server here knows this link, but the page can not tell. */
 const LINK = `#${'a'.repeat(64)}`;
+/** With this number whoever has opened a private link comes back to it. */
+const SHARED_LINK = '018f0000-0000-7000-8000-000000000501';
 /** The same for whoever comes back from Google. */
 const VISIT = `#code=1&state=google.bg.${'a'.repeat(43)}`;
 
@@ -95,6 +100,8 @@ export const PAGES = {
   ways: { bg: '/moyat-profil/vhod', en: '/en/my-profile/sign-in' },
   passkeys: { bg: '/moyat-profil/klyuchove', en: '/en/my-profile/passkeys' },
   consents: { bg: '/moyat-profil/saglasiya', en: '/en/my-profile/consents' },
+  'own-items': { bg: '/moyat-profil/zapisi', en: '/en/my-profile/items' },
+  'shared-item': { bg: `/spodeleno?link=${SHARED_LINK}`, en: `/en/shared?link=${SHARED_LINK}` },
   notifications: { bg: '/moyat-profil/izvestiya', en: '/en/my-profile/notifications' },
   'own-data': { bg: '/moyat-profil/danni', en: '/en/my-profile/my-data' },
   team: { bg: '/ekip', en: '/en/team' },
@@ -468,6 +475,43 @@ const ITEMS: OwnItemsPage['items'] = [
   },
 ];
 
+/** What the same member finds under "My items". */
+const PUBLISHED_ITEM: OwnItemsPage['items'][number] = {
+  ...{ id: '018f0000-0000-7000-8000-000000000404', kind: 'audio', title: 'Разговор за мелницата' },
+  ...{ state: 'published', changedAt: '2026-12-11T10:00:00.000Z', first: null, views: 41 },
+};
+const ITEMS_IN_SUM: OwnItemsInSum = { drafts: 1, waiting: 1, published: 1, hidden: 0, views: 41 };
+const ITEM_LINKS: LinksPage['links'] = [
+  {
+    ...{ id: '018f0000-0000-7000-8000-000000000502', madeAt: '2026-12-20T10:00:00.000Z' },
+    ...{ endsAt: '2027-01-03T10:00:00.000Z', openedAt: null, openedBy: null },
+  },
+  {
+    ...{ id: SHARED_LINK, madeAt: '2026-12-18T10:00:00.000Z' },
+    ...{ endsAt: '2027-01-01T10:00:00.000Z', openedAt: '2026-12-19T10:00:00.000Z' },
+    openedBy: 'Донка Примерова',
+  },
+];
+
+/** What somebody sees to whom a link was sent. */
+const SHARED: SharedItemPage = {
+  isPublic: false,
+  item: {
+    ...{ kind: 'photo', title: 'Жътва край реката', description: 'Почивка по пладне.' },
+    ...{ dated: null, date: { edtf: '1936-07', calendar: null }, institution: null },
+    ...{ source: 'от албума на семейството', rights: 'own_work', language: null },
+    mentions: [
+      {
+        ...{ id: '018f0000-0000-7000-8000-000000000601', role: 'shown', name: 'баба Донка' },
+        ...{ bornIn: 1891, diedIn: 1974 },
+      },
+    ],
+    pictures: [{ first: 1, pages: 1, width: 2400, height: 1800 }],
+  },
+  places: [{ id: '1847', name: 'Бачково', kind: 'village', municipality: 'Асеновград' }],
+  homes: [],
+};
+
 /** A page of a book as a program has read it, and as somebody has corrected it since. */
 const TEXT_PAGE: OpenedText = {
   item: { id: EXAMPLES.book, title: 'Песни от нашия край', language: 'bg', pages: 120 },
@@ -720,13 +764,16 @@ export const test = plain.extend({
       }),
     );
 
-    await page.route('/api/v1/archive/items/*/pages/*/views/*', (route, request) => {
-      const [width, height] = request.url().includes(EXAMPLES.book) ? [1700, 2400] : [2400, 1800];
-      return route.fulfill({
-        contentType: 'image/svg+xml',
-        body: area(width, height, '#7a8a6a'),
+    for (const items of ['archive/items', 'shared-items']) {
+      await page.route(`/api/v1/${items}/*/pages/*/views/*`, (route, request) => {
+        const isBook = request.url().includes(EXAMPLES.book);
+        const [width, height] = isBook ? [1700, 2400] : [2400, 1800];
+        return route.fulfill({
+          contentType: 'image/svg+xml',
+          body: area(width, height, '#7a8a6a'),
+        });
       });
-    });
+    }
 
     await page.route('/api/v1/profile', (route) =>
       route.fulfill({
@@ -778,9 +825,19 @@ export const test = plain.extend({
     await page.route('/api/v1/account/items/*', (route, request) =>
       route.fulfill({ json: request.url().endsWith('403') ? RECORDING : ITEM }),
     );
-    await page.route('/api/v1/account/items?*', (route) =>
-      route.fulfill({ json: { items: ITEMS, next: null } }),
+    await page.route('/api/v1/account/items?*', (route, request) => {
+      const only = new URL(request.url()).searchParams.get('only');
+      const items = [...ITEMS, ...(only ? [PUBLISHED_ITEM] : [])].filter(
+        ({ state }) => !only || (state === 'draft') === (only === 'drafts'),
+      );
+      return route.fulfill({ json: { items, next: null } });
+    });
+    await page.route('/api/v1/account/archive', (route) => route.fulfill({ json: ITEMS_IN_SUM }));
+    await page.route('/api/v1/archive/items/*/links', (route) =>
+      route.fulfill({ json: { links: ITEM_LINKS } }),
     );
+    await page.route('/api/v1/archive/items/*/visits', (route) => route.fulfill({ json: {} }));
+    await page.route('/api/v1/shared-items/*', (route) => route.fulfill({ json: SHARED }));
     await page.route('/api/v1/account/takedowns', (route) =>
       route.fulfill({ json: { takedowns: [] } }),
     );

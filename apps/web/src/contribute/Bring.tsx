@@ -27,7 +27,7 @@ export function Bring({
 }: {
   /** Of the API. "place" names the settlement. */
   readonly paths: Paths & Readonly<Record<'profile' | 'list' | 'takedowns' | 'place', string>>;
-  readonly pages: Readonly<Record<'home' | 'tell' | 'interview' | 'shown', string>>;
+  readonly pages: Readonly<Record<'home' | 'tell' | 'interview' | 'shown' | 'records', string>>;
   readonly texts: {
     readonly choose: ChooseTexts;
     readonly items: ItemsTexts;
