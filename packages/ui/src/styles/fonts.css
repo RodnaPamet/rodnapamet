@@ -1,8 +1,20 @@
 /*
- * The rules of the two packages, without Greek, Vietnamese and the files for browsers that nobody has
- * any more. Every page loads these rules, so the ones that no text here needs would cost everybody.
- * fonts.test.ts compares them with the packages.
+ * The files of the two packages, without Greek, Vietnamese, the signs of old church books and the files for
+ * browsers that nobody has any more. Every page loads these rules, so their lists of letters are shorter than
+ * those of the packages. Where two rules name a letter, the later one counts. fonts.test.ts looks whether each
+ * letter comes from a file that has it.
  */
+@font-face {
+  font-family: 'Alegreya Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('@fontsource-variable/alegreya/files/alegreya-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02D7, U+02DD-02FF, U+1D00-1EFF, U+2020, U+20A0-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 @font-face {
   font-family: 'Alegreya Variable';
   font-style: normal;
@@ -28,12 +40,11 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400 900;
-  src: url('@fontsource-variable/alegreya/files/alegreya-latin-ext-wght-normal.woff2')
+  src: url('@fontsource-variable/alegreya/files/alegreya-latin-wght-normal.woff2')
     format('woff2-variations');
   unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+2000-201F, U+2022-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -41,11 +52,22 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400 900;
-  src: url('@fontsource-variable/alegreya/files/alegreya-latin-wght-normal.woff2')
+  src: url('@fontsource-variable/alegreya/files/alegreya-extra-wght-normal.woff2')
     format('woff2-variations');
   unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    U+02D8-02D9, U+02DB, U+2007-2008, U+200A, U+2010-2012, U+2015, U+2021, U+2024-2025, U+2030,
+    U+2052, U+2070-209F, U+2126-2190, U+2192, U+2194-2211, U+2216-2B24, U+FB01-FB02;
+}
+
+@font-face {
+  font-family: 'Alegreya Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('@fontsource-variable/alegreya/files/alegreya-latin-ext-wght-italic.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02D7, U+02DD-02FF, U+1D00-1EFF, U+2020, U+20A0-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
@@ -73,12 +95,11 @@
   font-style: italic;
   font-display: swap;
   font-weight: 400 900;
-  src: url('@fontsource-variable/alegreya/files/alegreya-latin-ext-wght-italic.woff2')
+  src: url('@fontsource-variable/alegreya/files/alegreya-latin-wght-italic.woff2')
     format('woff2-variations');
   unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+2000-201F, U+2022-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -86,11 +107,11 @@
   font-style: italic;
   font-display: swap;
   font-weight: 400 900;
-  src: url('@fontsource-variable/alegreya/files/alegreya-latin-wght-italic.woff2')
+  src: url('@fontsource-variable/alegreya/files/alegreya-extra-wght-italic.woff2')
     format('woff2-variations');
   unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    U+02D8-02D9, U+02DB, U+2007-2008, U+200A, U+2010-2012, U+2015, U+2021, U+2024-2025, U+2030,
+    U+2052, U+2070-209F, U+2126-2190, U+2192, U+2194-2211, U+2216-2B24, U+FB01-FB02;
 }
 
 @font-face {
@@ -118,8 +139,8 @@
   font-weight: 400;
   src: url('@fontsource/ponomar/files/ponomar-latin-400-normal.woff2') format('woff2');
   unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+2000-201F, U+2022-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /*

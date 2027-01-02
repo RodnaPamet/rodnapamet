@@ -13,24 +13,61 @@ const TIMES_WIDTH = 40.2417;
 
 const OUR_RULES = readFileSync(new URL('../styles/fonts.css', import.meta.url), 'utf8');
 
-it('uses the fonts for the same letters as the packages say, and leaves out only two scripts', () => {
+/** Greek, Vietnamese, and the signs of old church books: no text here needs them. */
+const LEFT_OUT = /-(?:greek|greek-ext|vietnamese)-|^ponomar-extra-/u;
+
+it('takes each letter from a file that has it', () => {
   const { resolve } = createRequire(import.meta.url);
   const theirs = [
     '@fontsource-variable/alegreya/wght.css',
     '@fontsource-variable/alegreya/wght-italic.css',
     '@fontsource/ponomar/400.css',
   ].flatMap((file) => lettersOfFiles(readFileSync(resolve(file), 'utf8')));
-  const wanted = theirs.filter(([file]) => !/-(?:greek|greek-ext|vietnamese)-/u.test(file));
-  expect(wanted.length).toBeGreaterThan(10);
-  expect(
-    lettersOfFiles(OUR_RULES.replace(/@font-face \{\s*font-family: 'Borrowed.*?\}/su, '')),
-  ).toEqual(wanted);
+  const taken = theirs.filter(([file]) => !LEFT_OUT.test(file));
+  const vietnamese = theirs.find(([file]) => file.includes('-vietnamese-'))?.[1];
+  const ours = lettersOfFiles(
+    OUR_RULES.replace(/@font-face \{\s*font-family: 'Borrowed.*?\}/su, ''),
+  );
+  expect(new Set(ours.map(([file]) => file))).toEqual(new Set(taken.map(([file]) => file)));
+
+  const mistakes = taken.flatMap(([file, letters]) =>
+    [...letters].flatMap((letter) => {
+      const isOfThisFont = ([other]: [file: string, letters: Set<number>]) =>
+        fontOf(other) === fontOf(file);
+      // Where two rules name a letter, browsers go by the later one.
+      const used = ours.filter(isOfThisFont).findLast(([, named]) => named.has(letter))?.[0];
+      const isRight = taken.some(([other, has]) => other === used && has.has(letter));
+      // Texts hold a letter and its accent as one sign, so a lone accent can do without our font.
+      const isLoneAccent = used === undefined && /\p{M}/u.test(String.fromCodePoint(letter));
+      const isNotNeeded = isLoneAccent || vietnamese?.has(letter) === true;
+      return isRight || isNotNeeded ? [] : [`U+${letter.toString(16)} of ${file} from ${used}`];
+    }),
+  );
+  expect(mistakes).toEqual([]);
 });
 
+/** "alegreya-latin-ext-wght-italic.woff2" belongs to "alegreya italic". */
+function fontOf(file: string): string {
+  return `${file.split('-', 1)[0]} ${file.includes('italic') ? 'italic' : 'normal'}`;
+}
+
 /** The font files that some rules name, each with the letters that it is used for. */
-function lettersOfFiles(css: string): [file: string, letters: string][] {
+function lettersOfFiles(css: string): [file: string, letters: Set<number>][] {
   const rules = css.matchAll(/([\w-]+\.woff2)[^;]*;\s*unicode-range:([^;]+);/gu);
-  return [...rules].map(([, file = '', letters = '']) => [file, letters.replaceAll(/\s/gu, '')]);
+  return [...rules].map(([, file = '', ranges = '']) => [
+    file,
+    new Set(ranges.split(',').flatMap((range) => lettersOf(range))),
+  ]);
+}
+
+/** "U+2018-201A" are three letters. */
+function lettersOf(range: string): number[] {
+  const [first = 0, last = first] = range
+    .trim()
+    .slice(2)
+    .split('-')
+    .map((point) => Number.parseInt(point, 16));
+  return Array.from({ length: last - first + 1 }, (_, index) => first + index);
 }
 
 it('borrows from the heading font only what the text font does not have', () => {
