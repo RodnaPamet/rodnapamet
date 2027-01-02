@@ -10,7 +10,9 @@ There is nobody yet who could give this role, so it is given on the server.
 1. The person signs up like everybody else, and fills in their profile. Without an age a role counts for
    nothing.
 2. On "Моят профил" they add an app for the second step, and keep the recovery codes.
-3. On the server: `pnpm worker admin <their e-mail>`. It says what is missing if it cannot do it.
+3. On the server: `pnpm worker admin <their e-mail>`. It says what is missing if it cannot do it. At Google it is
+   `deploy/google/ask.sh <project> admin <their e-mail>`, and Google's own records keep the address for more than a
+   year, so say so to them first.
 4. They sign in once more, with both steps. On a device that they signed in before they had the app, the role
    does not count.
 

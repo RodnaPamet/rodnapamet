@@ -17,6 +17,7 @@ mock_provider "google" {
 
 variables {
   project = "a-project"
+  alarms  = "somebody@example.org"
 }
 
 run "the_test_site" {

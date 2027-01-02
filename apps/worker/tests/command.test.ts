@@ -16,6 +16,7 @@ import {
   oldSiteExport,
   oldVideosExport,
   SERVER_SETTINGS,
+  testScanner,
 } from '@rodnapamet/core/testing';
 import { run } from '../src/command.ts';
 import type { Tools } from '../src/consumer.ts';
@@ -180,7 +181,10 @@ describe('the scanner', () => {
     ['lets everything pass', false],
     ['stops everything', true],
   ])('is not awake if it %s', async (_, isHarmful) => {
-    const { code, text } = await ask({ isHarmful: () => Promise.resolve(isHarmful) });
+    const { code, text } = await ask({
+      ...testScanner,
+      isHarmful: () => Promise.resolve(isHarmful),
+    });
     expect(text).toContain('does not tell a harmful file');
     expect(code).toBe(1);
   });
@@ -422,13 +426,15 @@ it('works until it is told to stop, and logs what breaks', async () => {
   const surroundings = { database, tools: testTools(), log, print: vi.fn(), stop: stop.signal };
   const ended = run(['work'], surroundings);
   await vi.waitFor(() => {
-    expect(log).toHaveBeenCalledExactlyOnceWith({
-      task: 'tidy',
-      broken: expect.objectContaining({ name: 'Error' }) as unknown,
-    });
+    expect(log).toHaveBeenCalledWith(expect.objectContaining({ task: 'tidy' }));
+    expect(log).toHaveBeenCalledWith({ task: 'watch', outcome: 'done' });
   });
   stop.abort();
   expect(await ended).toBe(0);
+  const broken = log.mock.calls.flat().filter((record) => record.broken);
+  expect(broken).toEqual([
+    { task: 'tidy', broken: expect.objectContaining({ name: 'Error' }) as unknown },
+  ]);
 });
 
 describe('the program', { timeout: 20_000 }, () => {
@@ -461,7 +467,13 @@ describe('the program', { timeout: 20_000 }, () => {
       expect(rowCount).toBeGreaterThan(0);
     }, 15_000);
     program.kill('SIGTERM');
-    expect(await ended).toEqual(['', '', [0, null]]);
+    const [said, complaints, end] = await ended;
+    expect([complaints, end]).toEqual(['', [0, null]]);
+    // The watch tells every minute that it has looked, and the first time at once.
+    const lines = said
+      .split('\n')
+      .filter((line) => line !== '' && !line.includes('"task":"watch"'));
+    expect(lines).toEqual([]);
   });
 
   const mayBeMissing = [

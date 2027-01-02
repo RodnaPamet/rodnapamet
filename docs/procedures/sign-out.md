@@ -31,6 +31,11 @@ sessions there were. For everybody at once:
 pnpm worker sign-out everybody
 ```
 
+At Google this is `deploy/google/ask.sh <name of the project> sign-out everybody`. A single member cannot be signed
+out that way, because Google would write the address down and keep it for more than a year. There a new password
+by "Забравена тайна дума" ends every session too, and so does [a recovery](account-recovery.md) for whoever cannot
+read their mailbox. Suspend the account until then, if somebody else is using it.
+
 ## After
 
 - Whoever knows the password can come back at once. So ask the member to choose a new one with "Забравена тайна

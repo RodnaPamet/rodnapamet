@@ -44,6 +44,13 @@ export interface Failure {
   readonly broken: Broken;
 }
 
+/** How long the work of one consumer may wait before it is late, and under which name that is told. */
+export interface Patience {
+  readonly consumer: string;
+  readonly duty: string;
+  readonly seconds: number;
+}
+
 /**
  * Hands events to consumers: at least once, one at a time and in order for each thing they are about.
  * Whoever takes an event has to finish it within the lease, or renew the lease. After that somebody
@@ -68,6 +75,11 @@ export interface Deliveries {
   readonly giveUp: (delivery: Delivery, broken: Broken) => Promise<boolean>;
   /** The oldest failures first, at most 100. */
   readonly failures: () => Promise<Failure[]>;
+  /**
+   * The duties that are behind, each once: those of the consumers with an event that has waited for too long, "rest"
+   * for one that nobody here knows, and "failures" while there are any.
+   */
+  readonly late: (patience: readonly Patience[]) => Promise<string[]>;
   /** Starts the attempts from the beginning. The answer is false if there is no such failure. */
   readonly replay: (consumer: string, position: number) => Promise<boolean>;
   /** Removes what nobody needs any more. */
@@ -77,6 +89,10 @@ export interface Deliveries {
 const EVENTS_AT_ONCE = 500;
 /** How long delivered events stay, to find out what happened when something looks wrong. */
 const DAYS_KEPT = 7;
+/** How long an event may wait for a worker that knows it. */
+const STRANGE_SECONDS = 3600;
+/** What somebody works on gets so many times as long: a book takes its time, and is not forgotten meanwhile. */
+const WHILE_HELD = 6;
 /** How long messages from the form stay, in case the letter with one gets lost. Visitors are told. */
 const MESSAGE_DAYS = 30;
 /** Longer than any link in a letter works. */
@@ -169,6 +185,27 @@ export function openDeliveries(system: PrismaClient): Deliveries {
         const about = { name: event.name, about: aggregateId };
         return { consumer, position: Number(position), ...about, attempts, failedAt, broken };
       });
+    },
+    late: async (patience) => {
+      const rows = await system.$queryRaw<{ duty: string }[]>`
+        WITH waiting AS (
+          SELECT
+            CASE WHEN failed_at IS NULL THEN coalesce(duty, 'rest') ELSE 'failures' END AS duty,
+            failed_at IS NOT NULL OR created_at < now() - make_interval(secs =>
+              coalesce(seconds, ${STRANGE_SECONDS})
+              * CASE WHEN claim IS NOT NULL AND due_at > now() THEN ${WHILE_HELD} ELSE 1 END
+            ) AS is_late
+          FROM delivery JOIN outbox USING (position) LEFT JOIN unnest(
+            ${patience.map(({ consumer }) => consumer)}::text[],
+            ${patience.map(({ duty }) => duty)}::text[],
+            ${patience.map(({ seconds }) => seconds)}::int[]
+          ) AS known (consumer, duty, seconds) USING (consumer)
+          UNION ALL
+          SELECT 'rest', created_at < now() - make_interval(secs => ${STRANGE_SECONDS})
+          FROM outbox WHERE delivered_at IS NULL
+        )
+        SELECT DISTINCT duty FROM waiting WHERE is_late ORDER BY duty LIMIT 100`;
+      return rows.map(({ duty }) => duty);
     },
     replay: async (consumer, position) => {
       const { count } = await system.delivery.updateMany({

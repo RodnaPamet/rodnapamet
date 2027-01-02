@@ -159,9 +159,9 @@ resource "google_cloud_run_v2_job" "trial" {
 
       containers {
         image = "${local.images}/worker:${var.worker}"
-        command = [
-          "sh", "-c", "node apps/worker/src/main.ts storage && node apps/worker/src/main.ts converters",
-        ]
+        # One command behind the other. ask.sh starts the same job with something else to do.
+        command = ["sh", "-c", "for one; do node apps/worker/src/main.ts $one || exit; done", "worker"]
+        args    = ["storage", "converters"]
         resources {
           limits = { cpu = "1", memory = "2Gi" }
         }

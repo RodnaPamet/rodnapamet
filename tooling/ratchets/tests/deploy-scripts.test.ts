@@ -49,6 +49,7 @@ describe('making a site', () => {
         'secrets versions describe'*) ${String(letters)} ;;
         'artifacts docker images describe'*) [[ $* == *"/scanner:${SHOWN} "* ]] && ${String(scanner)} ;;
         'run '* | 'secrets versions access'*) ${site.program} ;;
+        'config get-value account') echo signed-in@example.org ;;
       esac`,
     );
   }
@@ -67,7 +68,8 @@ describe('making a site', () => {
         'output -json') echo '${JSON.stringify(held)}' ;;
         'output -json '*) echo "[\\"one of the $3\\", \\"another\\"]" ;;
         'output -raw '*) echo "the $3" ;;
-        apply*) echo "with worker=\${TF_VAR_worker-none} domain=$TF_VAR_domain" >> "$NOTED" ;;
+        apply*) echo "with worker=\${TF_VAR_worker-none} domain=$TF_VAR_domain" >> "$NOTED"
+          echo "telling $TF_VAR_alarms" >> "$NOTED" ;;
       esac`,
     );
   }
@@ -119,6 +121,30 @@ describe('making a site', () => {
     expect(passed).toBe(true);
     expect(did).toContain(`with worker=${worker} domain=`);
     expect(output.includes('has to wait')).toBe('letters' in known && worker === 'none');
+  });
+
+  it.each([
+    ['whoever makes the site', {}, {}, 'signed-in@example.org'],
+    [
+      'the mailbox that was named before',
+      { alarms: { value: 'before@example.org' } },
+      {},
+      'before@example.org',
+    ],
+    [
+      'another mailbox',
+      { alarms: { value: 'before@example.org' } },
+      { ALARMS: 'new@example.org' },
+      'new@example.org',
+    ],
+  ])('tells %s when something goes wrong', async (_who, held, settings, mailbox) => {
+    tofu(held);
+    google({ project: true, bill: true, bucket: true });
+    const { passed, output, did } = await programs.start('google/up.sh', ['a-project'], settings);
+
+    expect(passed).toBe(true);
+    expect(did).toContain(`telling ${mailbox}`);
+    expect(output).toContain(`Google writes to ${mailbox}.`);
   });
 
   it('shows the site again when its settings have changed', async () => {

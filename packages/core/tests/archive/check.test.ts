@@ -108,7 +108,7 @@ it('shows the scanner only what is a photograph', async () => {
   const { id, tools } = await arrivedAs(Buffer.from('Мила бабо'));
   const isHarmful = vi.fn(testScanner.isHarmful);
 
-  await checkFile(id, { ...tools, signal, scanner: { isHarmful } });
+  await checkFile(id, { ...tools, signal, scanner: { ...testScanner, isHarmful } });
 
   expect(isHarmful).not.toHaveBeenCalled();
 });
@@ -117,7 +117,7 @@ it('takes no file for harmless when the scanner is asleep', async () => {
   const { id, tools, fileRow, stored } = await arrived();
   const isHarmful = () => Promise.reject(new Error('The scanner has not answered.'));
 
-  const check = checkFile(id, { ...tools, signal, scanner: { isHarmful } });
+  const check = checkFile(id, { ...tools, signal, scanner: { ...testScanner, isHarmful } });
 
   await expect(check).rejects.toThrow('has not answered');
   expect(await fileRow(id)).toMatchObject({ state: 'arrived' });

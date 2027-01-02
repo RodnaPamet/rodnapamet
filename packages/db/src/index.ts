@@ -14,7 +14,7 @@ export {
   type SystemTransaction,
   type ViewerTransaction,
 } from './database.ts';
-export type { DeliveredEvent, Deliveries, Delivery, Failure } from './deliveries.ts';
+export type { DeliveredEvent, Deliveries, Delivery, Failure, Patience } from './deliveries.ts';
 export { emit, type EventData, type EventName, type NewEvent } from './events.ts';
 export { measured, type WaitedFor } from './measured.ts';
 export { addPlace } from './missing.ts';

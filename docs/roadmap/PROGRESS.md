@@ -53,7 +53,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.11 | Old recordings (part)   | #129            |
 | 5H   | Hardening               | #130, #132      |
 | 6.1  | Production (part)       | #133, 134, 136  |
-| 6.2  | Seeing (part)           | #135            |
+| 6.2  | Seeing (part)           | #135, #137      |
 
 What the steps marked "part" still need:
 
@@ -127,11 +127,12 @@ What later steps must not forget:
 - 6.5: on the day of the change the recordings of the old site come right after its accounts
   ([old-recordings.md](../procedures/old-recordings.md)). Whatever the report says has stayed behind is decided
   before that server is switched off.
-- 6.2: an alarm for an event that has waited for an hour, because it was given up or because no worker knows it
-  ([ADR 0007](../adr/0007-our-own-deliveries.md)).
+- 6.2: somebody lets each alarm ring on the test site and sees its letter come
+  ([alarms.md](../procedures/alarms.md#letting-them-ring-on-purpose)).
 - 6.1: the first deployment with a worker says whether the programs that open files can be locked in at Google
   ([ADR 0076](../adr/0076-worker-and-files-at-google.md#consequences)).
-- 6.2: an alarm when the virus scanner has had no new signatures for two days.
+- 6.2: the team's pages get a way to end the sessions of one member. At Google there is none that leaves no address
+  in Google's own records ([sign-out.md](../procedures/sign-out.md)).
 - 6.3: when there are backups, "Данни в профила ти" says how long somebody who has left is still in them, and
   [restore.md](../procedures/restore.md) gets the commands. The bucket with the files is not taken back to an
   older state together with the database.

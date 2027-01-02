@@ -9,6 +9,7 @@ import { renewSearch } from '@rodnapamet/core/search';
 import type { Database, Delivery } from '@rodnapamet/db';
 import { whereItBroke, type Broken } from '@rodnapamet/domain';
 import type { Consumer, Tools } from './consumer.ts';
+import { startWatch } from './watch.ts';
 
 export interface WorkerOptions {
   readonly database: Database;
@@ -55,13 +56,16 @@ export function startWorker({
   const takenBy = (hand: number) => (hand === hands - 1 ? consumers : hand === 0 ? quick : light);
   const stopping = new AbortController();
   const hurry = new AbortController();
+  const watch = startWatch({ database, tools, consumers, log });
 
   /** Does the task again at once while there is more to do, otherwise after a pause. */
   const repeat = async (task: string, pause: number, work: () => Promise<boolean>) => {
+    watch.expect(task, pause);
     while (!stopping.signal.aborted) {
       let wait = pause;
       try {
         if (await work()) wait = 0;
+        watch.done(task);
       } catch (error) {
         // Most likely the database is away. Nothing is lost: the event is still there.
         log({ task, broken: whereItBroke(error) });
@@ -137,6 +141,7 @@ export function startWorker({
     repeat('renew', HOUR, () => renewSearch({ database, clock: tools.clock })),
     repeat('gather', MINUTE, () => gatherNotifications({ database, clock: tools.clock })),
     repeat('remind', HOUR, () => remindOfRequests({ ...tools, database }).then(() => false)),
+    repeat('watch', MINUTE, () => watch.look().then(() => false)),
     ...Array.from({ length: hands }, (_, hand) =>
       repeat('take', pauseMs, () => takeOne(takenBy(hand))),
     ),

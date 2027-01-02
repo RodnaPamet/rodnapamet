@@ -95,6 +95,13 @@ and the same with `files` and `downloads`. Then start everything anew with the v
 at the bottom of every page: `deploy/google/show.sh rodnapamet-test <version>`. At last delete the old key under
 "Cloud Storage", "Settings", "Interoperability".
 
+**Ask the worker something.** What stands in the instructions as `pnpm worker …` is at Google
+`deploy/google/ask.sh rodnapamet-test …`, for example with `failures`, which lists what was given up.
+
+**When something goes wrong,** Google writes to the account that made the site. What to do then stands in
+[alarms.md](procedures/alarms.md), and also how to let each alarm ring on purpose, which somebody has to do once
+before the real site opens. `ALARMS=somebody@example.org` before `up.sh` names another mailbox.
+
 There are no made-up people in it yet. Whoever tries something takes a made-up name, and an address that
 they can read.
 
