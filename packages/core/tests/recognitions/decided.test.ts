@@ -150,9 +150,10 @@ describe('what our team decides about somebody recognised', () => {
 describe('who decides about somebody recognised', () => {
   it('is one of us, and not whoever brought the item or looks after its settlement', async () => {
     const { id, toDecide, openIt, decideOn, ana, iva, boyan, staff } = await agreed();
-    for (const act of [toDecide(boyan), openIt(id, boyan), decideOn(id, YES, boyan)]) {
-      await expect(act).rejects.toMatchObject(FORBIDDEN);
-    }
+    // One after the other: a refusal that comes while we wait for another one has nobody who takes it.
+    await expect(toDecide(boyan)).rejects.toMatchObject(FORBIDDEN);
+    await expect(openIt(id, boyan)).rejects.toMatchObject(FORBIDDEN);
+    await expect(decideOn(id, YES, boyan)).rejects.toMatchObject(FORBIDDEN);
     await makeSteward(await ana.now(), (await iva.now()).member, BELITSA, staff.tools);
     expect((await toDecide(iva)).recognitions).toEqual([]);
     await expect(openIt(id, iva)).rejects.toMatchObject(FORBIDDEN);
