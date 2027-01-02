@@ -283,6 +283,7 @@ export {
   meetRecording,
   searchArchive,
   type ArchiveFound,
+  type MetRecording,
   type ArchiveSearch,
   type FoundInArchive,
 } from './search.ts';

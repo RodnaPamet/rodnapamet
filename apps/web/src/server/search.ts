@@ -12,7 +12,10 @@ export async function searchArchive(wish: search.ArchiveWish): Promise<ArchiveFo
   ];
   const { items, ...counted } = await search.searchArchive(
     // A village that is a part of a town today leads to the town.
-    { ...wish, place: place?.settlement.id ?? wish.place },
+    {
+      ...wish,
+      ...{ place: place?.settlement.id ?? wish.place, area: area?.id ?? wish.area },
+    },
     { database: openedDatabase(), clock: systemClock },
   );
   return {

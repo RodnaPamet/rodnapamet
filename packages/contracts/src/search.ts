@@ -44,7 +44,7 @@ export const searchArchive = defineContract({
     kind: facts.kind.optional(),
     form: z.enum(INTERVIEW_FORMS).optional(),
     place: settlement().optional(),
-    /** A municipality, a region or a land. */
+    /** The id of a municipality, a region or a land. The last two go by their names in addresses too. */
     area: z
       .string()
       .regex(/^[A-Za-z0-9-]{2,40}$/u)
@@ -80,3 +80,4 @@ export const meetRecording = defineContract({
 export type ArchiveSearch = z.input<typeof searchArchive.query>;
 export type ArchiveFound = z.infer<typeof searchArchive.response>;
 export type FoundInArchive = ArchiveFound['items'][number];
+export type MetRecording = z.infer<typeof meetRecording.response>;

@@ -53,11 +53,11 @@ export async function findMunicipality({ whole, slug }: Municipality) {
   return municipalities.find((each) => each.slug === slug);
 }
 
-/** A municipality, a region or a land by its id. */
+/** A municipality, a region or a land by its id. The last two can be called by their names in addresses too. */
 export async function findArea(id: string) {
   for (const whole of await allWholes()) {
     const { kind, name, nameLatin, parts } = whole;
-    if (whole.id === id) return { id, kind, name, nameLatin };
+    if (whole.id === id || whole.slug === id) return { id: whole.id, kind, name, nameLatin };
     const part = parts.find((each) => each.id === id);
     if (part) return { ...pickNames(part), id, kind: 'municipality' as const };
   }
