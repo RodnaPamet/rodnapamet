@@ -1,7 +1,9 @@
 import {
+  answerRecognition,
   listLinks,
   listOwnItems,
   listOwnTextCorrections,
+  listRecognitions,
   sumUpOwnItems,
   withdrawLink,
 } from '@rodnapamet/contracts';
@@ -13,6 +15,7 @@ import { MemberShell } from '../../../../src/accounts/MemberShell.tsx';
 import { OUR_EMAIL } from '../../../../src/contact/our-email.ts';
 import { MESSAGES } from '../../../../src/i18n/messages.ts';
 import { Records } from '../../../../src/records/Records.tsx';
+import { FIRST_PICTURE } from '../../../../src/recognised/first-picture.ts';
 import { addressOf } from '../../../../src/shell/places.ts';
 import { itemPage } from '../../../../src/shell/site-map.ts';
 import { unlisted } from '../../../../src/shell/unlisted.ts';
@@ -30,7 +33,7 @@ export default function Page() {
   const profile = useTranslations('profile');
   const language = useLocale();
   const { contribute: words, records } = MESSAGES[language];
-  const { sums, counting, drafts, sent, opened, give, corrections } = records;
+  const { sums, counting, drafts, sent, opened, give, corrections, recognised } = records;
   return (
     <MemberShell here={HERE}>
       <Stripe tone="red" level={1}>
@@ -41,6 +44,8 @@ export default function Page() {
           ...{ sum: sumUpOwnItems.path, list: listOwnItems.path },
           ...{ links: listLinks.path, withdraw: withdrawLink.path },
           corrections: listOwnTextCorrections.path,
+          ...{ recognised: listRecognitions.path, answer: answerRecognition.path },
+          views: FIRST_PICTURE,
         }}
         pages={{
           home: addressOf('/', language),
@@ -51,7 +56,17 @@ export default function Page() {
           shared: addressOf('/spodeleno', language),
           correct: addressOf('/popravka/tekst', language),
         }}
-        texts={{ new: records.new, sums, counting, drafts, sent, opened, give, corrections }}
+        texts={{
+          new: records.new,
+          sums,
+          counting,
+          drafts,
+          sent,
+          opened,
+          give,
+          corrections,
+          recognised,
+        }}
         items={words.items}
         missing={{
           loading: contribute('loading'),

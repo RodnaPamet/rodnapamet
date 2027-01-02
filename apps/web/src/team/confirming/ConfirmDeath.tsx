@@ -12,6 +12,8 @@ const FIELDS = ['knownFrom'];
 export function ConfirmDeath({
   path,
   id,
+  more,
+  taken,
   language,
   onDone,
   onStale,
@@ -19,6 +21,10 @@ export function ConfirmDeath({
   readonly path: string;
   /** Of this person in this item. */
   readonly id: string;
+  /** What the server wants to know besides. */
+  readonly more?: object;
+  /** Why it is too late, where there can be another reason than the usual ones. */
+  readonly taken?: string;
   readonly language: Locale;
   /** What has become of it, in words. */
   readonly onDone: (words: string) => void;
@@ -29,9 +35,9 @@ export function ConfirmDeath({
     <TeamForm
       path={path.replace('{id}', id)}
       fields={FIELDS}
-      read={(entries) => ({ knownFrom: entries.get('knownFrom') })}
+      read={(entries) => ({ ...more, knownFrom: entries.get('knownFrom') })}
       wrongs={{ knownFrom: confirm.choose }}
-      texts={confirm}
+      texts={{ ...confirm, taken: taken ?? confirm.taken }}
       onDone={() => {
         onDone(confirm.done);
       }}

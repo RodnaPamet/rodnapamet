@@ -1,14 +1,14 @@
 'use client';
 
 import type { Deaths as Listed, OpenedDeath } from '@rodnapamet/contracts';
-import { Facts, Notice, TextButton } from '@rodnapamet/ui';
-import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { flushSync } from 'react-dom';
+import { Facts } from '@rodnapamet/ui';
+import type { ComponentProps, ReactNode } from 'react';
 import css from '../accounts/Devices.module.css';
 import type { Locale } from '../i18n/locales.ts';
+import { ToDecide, type DecidePaths } from '../recognised/deciding/ToDecide.tsx';
 import { ConfirmDeath } from './confirming/ConfirmDeath.tsx';
+import { Desk } from './Desk.tsx';
 import { OnlyTeam } from './OnlyTeam.tsx';
-import { Open } from './Open.tsx';
 import { Rest, usePages } from './Pages.tsx';
 import { filled, type DeathTexts } from './texts.ts';
 
@@ -16,7 +16,7 @@ type Doubtful = Listed['deaths'][number];
 
 interface About {
   /** The list, where one of them is opened and confirmed, and the pages of items. */
-  readonly paths: Readonly<Record<'list' | 'open' | 'confirm' | 'items', string>>;
+  readonly paths: Readonly<Record<'list' | 'open' | 'confirm' | 'items', string>> & DecidePaths;
   readonly language: Locale;
   readonly texts: DeathTexts;
   /** What somebody is in an item, such as "on the photograph". */
@@ -25,7 +25,10 @@ interface About {
   readonly onStale: () => void;
 }
 
-/** The people of whom only the contributor says that they have died, for whoever of our team can confirm it. */
+/**
+ * The people of whom only the contributor says that they have died, and those whom somebody else has recognised, for
+ * whoever of our team can confirm it.
+ */
 export function Deaths({
   profile,
   home,
@@ -37,63 +40,28 @@ export function Deaths({
   readonly home: string;
   readonly missing: ComponentProps<typeof OnlyTeam>['texts'];
 }) {
+  const { paths, language } = about;
   return (
     <OnlyTeam profile={profile} home={home} texts={missing}>
-      {(_viewer, onStale) => <Desk {...about} again={missing.again} onStale={onStale} />}
+      {(_viewer, onStale) => (
+        <>
+          <Doubted {...about} again={missing.again} onStale={onStale} />
+          <ToDecide {...{ paths, language, onStale }} again={missing.again} />
+        </>
+      )}
     </OnlyTeam>
   );
 }
 
-function Desk({ again, ...about }: About & { readonly again: string }) {
-  const [opened, setOpened] = useState<OpenedDeath>();
-  const [said, setSaid] = useState<string>();
-  const place = useRef<HTMLDivElement>(null);
-  const { paths, texts, roles, onStale } = about;
-
-  const show = (person: OpenedDeath | undefined, words?: string) => {
-    flushSync(() => {
-      setOpened(person);
-    });
-    // The button that asked for this goes away, and the focus would go with it.
-    place.current?.focus();
-    setSaid(words);
-  };
+function Doubted({ again, ...about }: About & { readonly again: string }) {
+  const { paths, texts, roles, language, onStale } = about;
   const titleOf = ({ item }: Doubtful) => item.title ?? texts.untitled;
   const linkTo = (one: Doubtful) => <a href={`${paths.items}/${one.item.id}`}>{titleOf(one)}</a>;
-
   return (
-    <div ref={place} tabIndex={-1}>
-      {opened ? (
-        <>
-          <p>
-            <TextButton
-              onClick={() => {
-                show(undefined);
-              }}
-            >
-              {texts.all}
-            </TextButton>
-          </p>
-          <Facts
-            facts={[
-              { name: texts.opened.name, value: opened.name },
-              { name: texts.opened.born, value: opened.bornIn ?? texts.opened.unknown },
-              { name: texts.opened.died, value: opened.diedIn ?? texts.opened.unknown },
-              { name: texts.opened.role, value: roles[opened.role] },
-              { name: texts.opened.item, value: linkTo(opened) },
-            ]}
-          />
-          <ConfirmDeath
-            path={paths.confirm}
-            id={opened.id}
-            language={about.language}
-            onDone={(words) => {
-              show(undefined, words);
-            }}
-            onStale={onStale}
-          />
-        </>
-      ) : (
+    <Desk
+      path={paths.open}
+      {...{ texts, onStale }}
+      list={(open) => (
         <List again={again} {...about}>
           {(one) => (
             <li key={one.id}>
@@ -101,24 +69,30 @@ function Desk({ again, ...about }: About & { readonly again: string }) {
                 <b>{linkTo(one)}</b>
                 <span>{roles[one.role]}</span>
               </div>
-              <Open
-                path={paths.open}
-                id={one.id}
-                name={filled(texts.openOne, { title: titleOf(one) })}
-                texts={texts}
-                onOpened={(person) => {
-                  show(person as OpenedDeath);
-                }}
-                onStale={onStale}
-              >
-                {texts.open}
-              </Open>
+              {open(one.id, filled(texts.openOne, { title: titleOf(one) }))}
             </li>
           )}
         </List>
       )}
-      <Notice>{said}</Notice>
-    </div>
+    >
+      {(answer, onDone) => {
+        const opened = answer as OpenedDeath;
+        return (
+          <>
+            <Facts
+              facts={[
+                { name: texts.opened.name, value: opened.name },
+                { name: texts.opened.born, value: opened.bornIn ?? texts.opened.unknown },
+                { name: texts.opened.died, value: opened.diedIn ?? texts.opened.unknown },
+                { name: texts.opened.role, value: roles[opened.role] },
+                { name: texts.opened.item, value: linkTo(opened) },
+              ]}
+            />
+            <ConfirmDeath path={paths.confirm} id={opened.id} {...{ language, onDone, onStale }} />
+          </>
+        );
+      }}
+    </Desk>
   );
 }
 

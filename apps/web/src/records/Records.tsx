@@ -7,11 +7,13 @@ import { NotThere, useOwn, type MissingText } from '../accounts/own.tsx';
 import { ItemList, type Item, type ItemListTexts } from '../contribute/ItemList.tsx';
 import { filled } from '../forms/filled.ts';
 import type { Locale } from '../i18n/routing.ts';
+import { ToAnswer } from '../recognised/deciding/ToAnswer.tsx';
 import { Give, type GiveTexts } from '../sharing/Give.tsx';
-import { OwnTextsLater } from './corrections/Later.tsx';
+import { OwnTexts } from './corrections/OwnTexts.tsx';
+import { Later } from './Later.tsx';
 
 export interface RecordsTexts extends Readonly<
-  Record<'new' | 'counting' | 'opened' | 'corrections', string>
+  Record<'new' | 'counting' | 'opened' | 'corrections' | 'recognised', string>
 > {
   readonly sums: Readonly<Record<keyof OwnItemsInSum, string>>;
   readonly drafts: Readonly<Record<'title' | 'none', string>>;
@@ -34,7 +36,12 @@ export function Records({
   children,
 }: {
   /** From the contracts, with "{id}" in them. */
-  readonly paths: Readonly<Record<'sum' | 'list' | 'links' | 'withdraw' | 'corrections', string>>;
+  readonly paths: Readonly<
+    Record<
+      'sum' | 'list' | 'links' | 'withdraw' | 'corrections' | 'recognised' | 'answer' | 'views',
+      string
+    >
+  >;
   readonly pages: Readonly<
     Record<'home' | 'bring' | 'tell' | 'interview' | 'shown' | 'shared' | 'correct', string>
   >;
@@ -80,14 +87,25 @@ export function Records({
           {...{ pages, language, about }}
         />
         {only === 'sent' && (
-          <OwnTextsLater
-            title={texts.corrections}
-            path={paths.corrections}
-            page={pages.correct}
-            again={missing.again}
-            onStale={refresh}
-            language={language}
-          />
+          <>
+            <Later title={texts.recognised}>
+              <ToAnswer
+                paths={{ ...paths, items: pages.shown }}
+                again={missing.again}
+                onStale={refresh}
+                language={language}
+              />
+            </Later>
+            <Later title={texts.corrections}>
+              <OwnTexts
+                path={paths.corrections}
+                page={pages.correct}
+                again={missing.again}
+                onStale={refresh}
+                language={language}
+              />
+            </Later>
+          </>
         )}
       </Parchment>
     </>

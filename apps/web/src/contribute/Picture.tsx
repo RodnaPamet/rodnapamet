@@ -2,10 +2,14 @@
 
 import { POSITIONS, type HiddenPlace } from '@rodnapamet/domain';
 import type { Spot } from './spot.ts';
-import css from './Tell.module.css';
 
 const NOBODY: readonly HiddenPlace[] = [];
 const WHITE = 'var(--rp-colour-white)';
+/* Styles of its own, because the page of an item loads this only for whoever wants it, and would load a file with it. */
+const FRAME = { position: 'relative', width: 'fit-content', margin: '0 auto' } as const;
+/* The marks measure from the edges of the frame, so nothing may be under the picture. */
+const PHOTO = { display: 'block', maxHeight: '60vh' } as const;
+const MARKS = { position: 'absolute', inset: 0 } as const;
 
 /** A photograph of ours, with a number on everybody whose place in it is known, and a veil over what is hidden. */
 export function Picture({
@@ -31,8 +35,7 @@ export function Picture({
 }) {
   return (
     <div
-      className={css['frame']}
-      data-pointing={onPoint && 'yes'}
+      style={onPoint ? { ...FRAME, cursor: 'crosshair' } : FRAME}
       onClick={(event) => {
         const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
         onPoint?.({
@@ -42,10 +45,10 @@ export function Picture({
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- Our copies have the right size already, and only the browser of the member may ask for them. */}
-      <img className={css['photo']} src={src} alt={alt} />
-      {/* Attributes, because other pages also load the styles of this one. */}
+      <img style={PHOTO} src={src} alt={alt} />
       <svg
         {...{ width: '100%', height: '100%', fill: WHITE, stroke: WHITE, strokeWidth: '2' }}
+        style={MARKS}
         pointerEvents="none"
         aria-hidden="true"
       >

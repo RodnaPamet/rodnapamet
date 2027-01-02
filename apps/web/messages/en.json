@@ -383,6 +383,7 @@
       "copied": "The address is copied. Put it into a message or a letter.",
       "address": "The address is {address}"
     },
+    "recognise": "Do you know anybody in this picture?",
     "report": "Report a mistake or a problem",
     "find": {
       "label": "Search the text",
@@ -1795,6 +1796,11 @@
       "stays": "If you remove something or delete your profile, it leaves the site at once. When you delete your profile, you can choose that public items stay without your name. It is gone from our storage and backups within 35 days. Only what may be evidence of a crime against a person we keep for a year for the police, together with your data, because the law requires it (Article 6(1)(c)).",
       "basis": "The legal basis is the contract between us about your profile (Article 6(1)(b)), and for the people whom you name our legitimate interest in keeping what we share as a memory (Article 6(1)(f))."
     },
+    "recognised": {
+      "title": "People in other members’ pictures",
+      "kept": "When you say whom you recognise in somebody else’s picture, we keep the name, the years, where they are in it, how you know and when it was sent. Our team and whoever brought the picture see it, but not who it is from.",
+      "stays": "If our team confirms it, the name and the years stay below the picture even after you delete your profile. If not, we delete everything. The legal basis is the same as for pictures."
+    },
     "corrections": {
       "title": "Corrections and new places",
       "kept": "When you suggest a correction for the page of a town or village or for the text of a book, or tell us of a place that is missing, we keep what you suggest, how you know it and when you sent it. We also keep our answer, when it was given and which of us gave it.",
@@ -2922,7 +2928,8 @@
       "taken": "This item can not be shown like this now. It needs a title, and it must not have been sent back or hidden by us.",
       "tooMany": "There are many links to this item. Stop one that is not needed any more, or try later."
     },
-    "corrections": "Your corrections of texts"
+    "corrections": "Your corrections of texts",
+    "recognised": "Whom others recognise in your pictures"
   },
   "sharedItem": {
     "title": "Shown only to you",

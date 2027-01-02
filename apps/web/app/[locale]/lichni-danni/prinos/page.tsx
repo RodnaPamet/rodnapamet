@@ -41,6 +41,11 @@ export default function Page() {
         <Lead>{t('archive.stays')}</Lead>
         <Lead>{t('archive.basis')}</Lead>
       </Parchment>
+      <Stripe tone="green">{t('recognised.title')}</Stripe>
+      <Parchment>
+        <Lead>{t('recognised.kept')}</Lead>
+        <Lead>{t('recognised.stays')}</Lead>
+      </Parchment>
       <Stripe tone="green">{t('corrections.title')}</Stripe>
       <Parchment>
         <Lead>{t('corrections.kept')}</Lead>
