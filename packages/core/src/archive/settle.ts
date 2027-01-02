@@ -1,12 +1,23 @@
 import { emit, type Database, type SystemTransaction } from '@rodnapamet/db';
-import { MOST_FILES, WRITTEN, type ItemState, type NotificationKind } from '@rodnapamet/domain';
+import {
+  MOST_FILES,
+  WRITTEN,
+  type ItemKind,
+  type ItemState,
+  type NotificationKind,
+} from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
 import { tell } from '../notifications/tell.ts';
 import { contentOf } from './content.ts';
-import { isLeftOut } from './hide.ts';
+import { isLeftOut, type LeftOut } from './hide.ts';
 import { moveItem } from './move.ts';
 import { reasonsFor } from './reasons.ts';
 import { writeDownSpeech } from './speech.ts';
+
+interface FileToRead extends LeftOut {
+  readonly id: string;
+  readonly reading: 'asked' | 'done' | null;
+}
 
 export interface SettleTools {
   readonly database: Pick<Database, 'withSystem'>;
@@ -15,8 +26,8 @@ export interface SettleTools {
 
 /**
  * Decides what becomes of an item that has been sent. It is asked when the item is sent and after each of its files
- * has been looked at or drawn again, so whoever asks last sees all of them. Nothing happens for an item that is
- * somewhere else already.
+ * has been looked at or drawn again, so whoever asks last sees all of them. What becomes of an item that waits for one of
+ * us only they decide.
  */
 export const settleItem = (id: string, { database, clock }: SettleTools): Promise<void> =>
   database.withSystem('Decides what becomes of an item that has been sent', async (tx) => {
@@ -31,7 +42,7 @@ export const settleItem = (id: string, { database, clock }: SettleTools): Promis
       select: { state: true, memberId: true, watched: true },
     });
     const content = await contentOf(tx, { id });
-    if (count === 0 || !item || !content) return;
+    if (!item || !content) return;
     const files = await tx.archiveFile.findMany({
       where: { itemId: id },
       select: {
@@ -41,6 +52,10 @@ export const settleItem = (id: string, { database, clock }: SettleTools): Promis
       },
       take: MOST_FILES,
     });
+    if (count === 0) {
+      await readAgain(tx, { ...item, kind: content.facts.kind }, files);
+      return;
+    }
     const move = (to: ItemState) => moveItem(tx, 'server', { id, to, now });
     const tellOf = (kind: NotificationKind) =>
       tell(tx, { memberId: item.memberId, kind, about: { itemId: id } }, now);
@@ -61,15 +76,26 @@ export const settleItem = (id: string, { database, clock }: SettleTools): Promis
     }
   });
 
-/** Whether we know what is written in all of them. If not, somebody reads them, and then this is asked again. */
-async function areRead(
+/** One of us has covered something in a page of an item that waits for them, so somebody reads that page again. */
+async function readAgain(
   tx: SystemTransaction,
-  files: readonly { readonly id: string; readonly reading: 'asked' | 'done' | null }[],
-): Promise<boolean> {
+  { state, kind }: { readonly state: ItemState; readonly kind: ItemKind },
+  files: readonly FileToRead[],
+): Promise<void> {
+  const isWithUs = state === 'in_review' || state === 'hidden';
+  if (isWithUs && WRITTEN.includes(kind)) await areRead(tx, files.filter(isLeftOut));
+}
+
+/** Whether we know what is written in all of them. If not, somebody reads them, and then this is asked again. */
+async function areRead(tx: SystemTransaction, files: readonly FileToRead[]): Promise<boolean> {
   for (const { id, reading } of files)
     if (reading === null) {
-      await tx.archiveFile.updateMany({ where: { id }, data: { reading: 'asked' } });
-      await emit(tx, { name: 'archive_file.to_read', about: id });
+      // Two files of an item can be finished at the same moment, and then both of them ask for all.
+      const { count } = await tx.archiveFile.updateMany({
+        where: { id, reading: null },
+        data: { reading: 'asked' },
+      });
+      if (count > 0) await emit(tx, { name: 'archive_file.to_read', about: id });
     }
   return files.every(({ reading }) => reading === 'done');
 }

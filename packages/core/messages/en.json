@@ -645,6 +645,8 @@
           "story": "Kind of story",
           "shows_living": "Living people in it",
           "watched": "Our team always reviews it",
+          "covered_at": "Covered or muted by our team on",
+          "covered_for": "Why our team covered or muted it",
           "changed_at": "Last change",
           "sent_at": "Sent on",
           "published_at": "Published on"
@@ -698,6 +700,17 @@
             "craft": "craft",
             "life": "story of a life",
             "other": "something else"
+          },
+          "covered_for": {
+            "living_person": "shows somebody who may be alive",
+            "consent_doubtful": "not clear whether the person agrees",
+            "personal_number": "a personal number can be seen",
+            "rights_unclear": "not clear who has the rights",
+            "facts_unclear": "the description is not clear",
+            "poor_quality": "hard to see or to hear",
+            "double": "the archive has it already",
+            "not_for_archive": "not for the archive",
+            "other": "another reason"
           }
         }
       },
@@ -1078,6 +1091,7 @@
             "review_begun": "a review in the archive begun",
             "item_published": "published in the archive",
             "item_sent_back": "sent back from the archive for a change",
+            "item_covered": "our team covered or muted a part of the item",
             "item_taken_down": "taken down from the archive",
             "item_removed": "removed from the archive for good",
             "item_sealed": "sealed for the police",

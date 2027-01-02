@@ -1,4 +1,5 @@
 export { confirmDeath, listDeaths, openDeath } from './deaths.ts';
+export { coverInReview } from './cover.ts';
 export { decideReview } from './decide.ts';
 export {
   openReview,

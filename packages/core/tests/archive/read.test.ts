@@ -111,6 +111,18 @@ describe('a letter that has been sent', () => {
     expect(await eventsOf('archive_file.to_read')).toHaveLength(2);
   });
 
+  it('is asked for once also when several want to decide at the same moment', async () => {
+    const { letter, eventsOf, settle, move, database } = await world();
+    const { item } = await letter('front', 'back');
+    await move(item, 'server', 'in_review');
+    // As after one of us has covered something in both pages.
+    await database.withSystem('Nobody has asked for them', (tx) =>
+      tx.archiveFile.updateMany({ where: { itemId: item }, data: { reading: null } }),
+    );
+    await Promise.all([settle(item), settle(item), settle(item), settle(item)]);
+    expect(await eventsOf('archive_file.to_read')).toHaveLength(2 + 2);
+  });
+
   it('is looked at by a person if a ЕГН is written in it, and its text does not show the number', async () => {
     const { letter, read, textsOf, stateOf, settle } = await world();
     const { item, file } = await letter('card');

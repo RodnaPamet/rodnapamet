@@ -288,6 +288,7 @@ export {
   type SentReport,
 } from './reports.ts';
 export {
+  coverInReview,
   decideReview,
   giveBackReview,
   listReviews,
@@ -295,6 +296,7 @@ export {
   readReviewedPage,
   showReviewedFile,
   takeReview,
+  type CoverWish,
   type OpenedReview,
   type ReviewDecision,
   type ReviewedPage,

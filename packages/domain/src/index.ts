@@ -270,6 +270,7 @@ export { textWith, textChanges, type TextChange } from './archive/text-changes.t
 export {
   ACCEPTED_BEFORE_TRUST,
   checksFor,
+  COVER_REASONS,
   HOURS_TO_REVIEW,
   isCorrectedFreely,
   isExplained,
@@ -280,6 +281,7 @@ export {
   REVIEW_REASONS,
   reviewReasons,
   WRITTEN,
+  type CoverReason,
   type ItemOutcome,
   type ReturnReason,
   type ReviewCheck,

@@ -506,6 +506,8 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         story: 'word',
         shows_living: 'yesOrNo',
         watched: 'yesOrNo',
+        covered_at: 'moment',
+        covered_for: 'words',
         changed_at: 'moment',
         sent_at: 'moment',
         published_at: 'moment',

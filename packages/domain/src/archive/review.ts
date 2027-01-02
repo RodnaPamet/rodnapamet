@@ -150,6 +150,15 @@ export const RETURN_REASONS = [
 
 export type ReturnReason = (typeof RETURN_REASONS)[number];
 
+/** Why one of us covers a place in a picture or mutes a moment of a recording. Everything else the contributor changes. */
+export const COVER_REASONS = [
+  'living_person',
+  'consent_doubtful',
+  'personal_number',
+] as const satisfies readonly ReturnReason[];
+
+export type CoverReason = (typeof COVER_REASONS)[number];
+
 /** What one of us adds in their own words. */
 export const RETURN_WORDS = { min: 10, max: 1000 } as const;
 

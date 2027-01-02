@@ -1281,6 +1281,9 @@ model ArchiveItem {
   state       ItemState       @default(draft)
   /// One of us has sent it back or hidden it before, or somebody in it has changed their mind. So it is always looked at.
   watched     Boolean         @default(dbgenerated())
+  /// When one of us last covered something in its files, and for what reasons since the beginning.
+  coveredAt   DateTime?       @map("covered_at") @db.Timestamptz(3)
+  coveredFor  ReturnReason[]  @map("covered_for")
   title       String?
   description String?
   /// The date as somebody has written or told it: "преди войната".

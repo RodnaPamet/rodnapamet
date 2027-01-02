@@ -184,8 +184,8 @@ export async function recordingArchive(world?: World) {
 }
 
 /** The archive with a storage in which files wait, and what a browser does to send one. */
-export async function fileArchive() {
-  const all = await archive();
+export async function fileArchive(world?: World) {
+  const all = await archive(world);
   const { ana, clock, database } = all;
   const quarantine = memoryQuarantine(clock);
   const files = memoryFiles();

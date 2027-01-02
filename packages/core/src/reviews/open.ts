@@ -25,6 +25,7 @@ import { interviewOf } from '../archive/interview.ts';
 import { reasonsFor } from '../archive/reasons.ts';
 import { linkFor, type FileLink } from '../archive/show.ts';
 import { toldOf, type ToldItem } from '../archive/told.ts';
+import { isInWork } from '../archive/work.ts';
 import type { Clock } from '../clock.ts';
 import type { Links } from '../links.ts';
 import type { StaffTools } from '../staff.ts';
@@ -32,12 +33,14 @@ import { textNow } from '../texts/page.ts';
 import { findTaken, notBefore } from './item.ts';
 import { takedownFor, type TakedownInReview } from './takedown.ts';
 
-type Told = 'consents' | 'facts' | 'files' | 'interview' | 'mentions' | 'places';
+type Told = 'consents' | 'covered' | 'facts' | 'files' | 'interview' | 'mentions' | 'places';
 
 /** All that whoever reviews an item has to know. */
 export interface ReviewedItem extends Pick<ToldItem, Told> {
   readonly until: Date;
   readonly sentAt: Date;
+  /** Our programs are still at one of its files, so nobody can decide yet. */
+  readonly isInWork: boolean;
   /** Since when nobody sees it any more, and why one of us has taken it down. */
   readonly hiddenAt: Date | null;
   readonly takedown: TakedownInReview | null;
@@ -70,7 +73,7 @@ export const openReview = (
     const content = await contentOf(tx, { id });
     if (!content) throw new Refusal('not_found');
     const people = { id, contributor: memberId, reviewer: who.member.id };
-    const { facts, places, files, mentions, consents, interview, giver } = await toldOf(
+    const { facts, places, files, mentions, consents, interview, giver, covered } = await toldOf(
       ...([tx, who.member, people, content, now] as const),
     );
     const reasons = await reasonsFor(tx, { id, memberId, watched, content }, now);
@@ -81,7 +84,8 @@ export const openReview = (
       member: may(standing, 'see_member') && memberId !== NOBODY ? memberId : null,
       hasLeft: memberId === NOBODY,
       given: giver === null ? null : { isAgreed: await isStoodBehind(tx, giver) },
-      ...{ facts, places, mentions, consents, interview },
+      isInWork: await isInWork(tx, { id, kind: facts.kind }),
+      ...{ facts, places, mentions, consents, interview, covered },
       // The original stays with the contributor: it can tell where somebody lives.
       files: files.map((file) => ({
         ...file,
