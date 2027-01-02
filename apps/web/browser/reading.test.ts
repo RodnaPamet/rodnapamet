@@ -81,6 +81,7 @@ test.describe('without JavaScript', () => {
 
   // These ask our server about their reader once they are open, so here they have less to say.
   const personal: readonly PageType[] = [
+    'receipt',
     'profile',
     'ways',
     'passkeys',
@@ -149,7 +150,6 @@ test.describe('without JavaScript', () => {
     'stop',
     'confirm-news',
     'confirm-request',
-    'receipt',
     'slip',
   ] as const;
   for (const type of [...forms, ...personal]) {
