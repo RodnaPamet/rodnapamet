@@ -93,9 +93,7 @@ function Item({
   const pictures = picturesOf(own, paths.view, own.facts.title ?? texts.photo);
   return (
     <>
-      {own.state === 'draft' && (
-        <Returned {...{ decision: own.decision, home, missing, language }} />
-      )}
+      <Returned {...{ own, home, missing, language }} />
       {own.state === 'draft' ? (
         <Questions
           key={own.changedAt}

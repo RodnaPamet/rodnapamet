@@ -16,6 +16,8 @@ export interface ReviewTexts extends Desk, Pick<RecordWords, 'grounds' | 'causes
   readonly player: Messages['interview']['player'];
   /** Why something goes back, as the contributor will read it. */
   readonly returns: (typeof RETURNED)['bg']['reasons'];
+  /** Why we cover something, as its contributor reads it. */
+  readonly covers: (typeof RETURNED)['bg']['covered']['reasons'];
 }
 
 /** Where everything of a review is asked for and sent to, and our page about a member. */
@@ -26,6 +28,7 @@ export type ReviewPaths = Readonly<
     | 'review'
     | 'view'
     | 'page'
+    | 'covers'
     | 'decision'
     | 'takedown'
     | 'seal'

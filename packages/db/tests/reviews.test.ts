@@ -112,16 +112,19 @@ describe('a decision about an item', () => {
 });
 
 describe('the record of what we do', () => {
-  it('says which item one of us has decided about', async () => {
+  it.each([
+    ['item_published', 'a_reviewed_item_is_named'],
+    ['item_covered', 'a_covered_item_is_named'],
+  ])('says which item it is about (%s)', async (action, rule) => {
     const { ana, item, insert } = await world();
     const act = (more: Row = {}) =>
       insert('audit_log', {
-        ...{ id: randomUUID(), member_id: ana.id, action: 'item_published' },
+        ...{ id: randomUUID(), member_id: ana.id, action },
         ...{ subject_type: 'item', subject_id: item },
         ...more,
       });
     for (const wrong of [{ member_id: null }, { subject_type: null, subject_id: null }]) {
-      await expect(act(wrong)).rejects.toMatchObject(violates('a_reviewed_item_is_named'));
+      await expect(act(wrong)).rejects.toMatchObject(violates(rule));
     }
     await act();
   });

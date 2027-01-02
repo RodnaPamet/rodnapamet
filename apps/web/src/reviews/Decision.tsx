@@ -8,6 +8,7 @@ import { withMoment } from '../accounts/day.ts';
 import { filled } from '../forms/filled.ts';
 import type { Locale } from '../i18n/locales.ts';
 import { TeamForm } from '../team/TeamForm.tsx';
+import { COVER } from './cover/words.ts';
 import { DOWN } from './down/words.ts';
 import { Remove } from './Remove.tsx';
 import type { ReviewPaths, ReviewTexts } from './texts.ts';
@@ -16,7 +17,7 @@ import type { ReviewPaths, ReviewTexts } from './texts.ts';
 export function Decision({
   id,
   paths,
-  review: { checks, notBefore, takedown, hasLeft },
+  review: { checks, notBefore, takedown, hasLeft, isInWork },
   language,
   texts,
   onDone,
@@ -24,7 +25,7 @@ export function Decision({
 }: {
   readonly id: string;
   readonly paths: ReviewPaths;
-  readonly review: Pick<OpenedReview, 'checks' | 'notBefore' | 'takedown' | 'hasLeft'>;
+  readonly review: Pick<OpenedReview, 'checks' | 'notBefore' | 'takedown' | 'hasLeft' | 'isInWork'>;
   readonly language: Locale;
   readonly texts: ReviewTexts;
   /** What has become of it, in words. */
@@ -34,12 +35,13 @@ export function Decision({
   const [now] = useState(() => Date.now());
   const { publish } = texts;
   const path = filled(paths.decision, { id });
+  const isEarly = notBefore !== null && Date.parse(notBefore) > now;
   return (
     <>
       <h2>{publish.title}</h2>
-      {notBefore !== null && Date.parse(notBefore) > now ? (
-        <Alert>{withMoment(publish.early, notBefore, language)}</Alert>
-      ) : (
+      {isInWork && <p>{COVER[language].working}</p>}
+      {isEarly && <Alert>{withMoment(publish.early, notBefore, language)}</Alert>}
+      {!isInWork && !isEarly && (
         <TeamForm
           path={path}
           fields={['checked']}

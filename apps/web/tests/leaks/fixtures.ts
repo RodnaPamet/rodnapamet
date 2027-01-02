@@ -29,6 +29,7 @@ import {
   copyForHeirs,
   correctAge,
   correctText,
+  coverInReview,
   decideCorrection,
   decideMissingPlace,
   decideReview,
@@ -731,6 +732,13 @@ export const FIXTURES: readonly Fixture[] = [
       },
     }),
   ),
+  target(coverInReview, { does: 'review_item', taken: [TAKEN] }, (about) => ({
+    params: { id: row(about, 'archive_item') },
+    body: {
+      hidden: [{ file: row(about, 'archive_file'), places: [{ x: 500, y: 500, radius: 50 }] }],
+      ...{ muted: [], reason: 'living_person' },
+    },
+  })),
   target(decideReview, { does: 'review_item', taken: [TAKEN] }, (about) => ({
     params: { id: row(about, 'archive_item') },
     body: { decision: 'send_back', reasons: ['facts_unclear'], words: null },

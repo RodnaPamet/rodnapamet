@@ -1,26 +1,13 @@
 'use client';
 
-import { clockOf, MOST_MUTED } from '@rodnapamet/domain';
-import { Alert, TextButton } from '@rodnapamet/ui';
-import { useState } from 'react';
-import css from '../../accounts/Devices.module.css';
-import { filled } from '../../forms/filled.ts';
+import { Alert } from '@rodnapamet/ui';
 import { type Question, Step, type Told } from '../questions/Step.tsx';
-import {
-  type Heard,
-  type Muted,
-  type Part,
-  placeIn,
-  withMoment,
-  withoutMoment,
-  type WholeInterview,
-} from './interview.ts';
+import { type Heard, type Muted, type Part, withMoment, type WholeInterview } from './interview.ts';
+import { addSilence, type SilenceTexts, useSilence } from './silence.ts';
+import { Begins, Silences } from './Silences.tsx';
 
-type Words =
-  | ('title' | 'about' | 'waiting' | 'full' | 'begins' | 'from' | 'goOn' | 'add' | 'list' | 'none')
-  | ('listen' | 'remove' | 'wrong');
-
-export type MutingTexts = Readonly<Record<Words, string>>;
+export type MutingTexts = SilenceTexts &
+  Readonly<Record<'title' | 'about' | 'waiting' | 'wrong', string>>;
 
 const FIELDS = ['muted'];
 
@@ -41,19 +28,8 @@ export function Muting({
   readonly onMuted: (muted: readonly Muted[]) => void;
 }) {
   const { muted } = question.draft;
-  const [from, setFrom] = useState<Heard>();
-
-  const all = parts.flatMap(({ file }) =>
-    (muted.find((one) => one.file === file)?.moments ?? []).map((moment) => ({ file, moment })),
-  );
-  const isFull = muted.some(
-    ({ file, moments }) => file === now?.file && moments.length >= MOST_MUTED,
-  );
-  /** The second in which it ends is silent as well. */
-  const next =
-    from && from.file === now?.file && from.second <= now.second && !isFull
-      ? { file: from.file, moment: { from: from.second, to: now.second + 1 } }
-      : undefined;
+  const silence = useSilence(now, muted);
+  const { next } = silence;
   const read = (_entries: FormData, isMore: boolean): Told<WholeInterview> => ({
     muted: isMore && next ? withMoment(muted, next) : muted,
   });
@@ -64,68 +40,16 @@ export function Muting({
       fields={FIELDS}
       wrongs={{ muted: texts.wrong }}
       question={question}
-      {...(next && {
-        more: filled(texts.add, {
-          from: placeIn(parts, { file: next.file, second: next.moment.from }),
-          to: clockOf(next.moment.to),
-        }),
-      })}
-      onKept={() => {
-        setFrom(undefined);
-      }}
+      {...(next && { more: addSilence(texts, parts, next) })}
+      onKept={silence.onForget}
       read={read}
-      below={
-        all.length === 0 ? (
-          <p>{texts.none}</p>
-        ) : (
-          <ol className={css['devices']} aria-label={texts.list}>
-            {all.map(({ file, moment }) => {
-              const place = { file, second: moment.from };
-              const begins = placeIn(parts, place);
-              return (
-                <li key={begins}>
-                  <b>{`${begins} – ${clockOf(moment.to)}`}</b>
-                  <TextButton
-                    onClick={() => {
-                      onListen(place);
-                    }}
-                  >
-                    {filled(texts.listen, { from: begins })}
-                  </TextButton>
-                  <TextButton
-                    onClick={() => {
-                      onMuted(withoutMoment(muted, { file, moment }));
-                    }}
-                  >
-                    {filled(texts.remove, { from: begins })}
-                  </TextButton>
-                </li>
-              );
-            })}
-          </ol>
-        )
-      }
+      below={<Silences {...{ muted, parts, texts, onListen, onMuted }} />}
     >
       {(wrong) => (
         <>
           <p>{texts.about}</p>
           {!now && <p>{texts.waiting}</p>}
-          {isFull && <p>{texts.full}</p>}
-          {now && !isFull && (
-            <TextButton
-              onClick={() => {
-                setFrom(now);
-              }}
-            >
-              {filled(texts.begins, { place: placeIn(parts, now) })}
-            </TextButton>
-          )}
-          {from && (
-            <p>
-              {filled(texts.from, { place: placeIn(parts, from) })}
-              {!next && ` ${texts.goOn}`}
-            </p>
-          )}
+          <Begins {...{ silence, now, parts, texts }} />
           {wrong['muted'] && <Alert tone="error">{wrong['muted']}</Alert>}
         </>
       )}

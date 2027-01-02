@@ -1,8 +1,10 @@
 import {
+  COVER_REASONS,
   MOST_MENTIONS,
   MOST_SETTLEMENTS,
   MOST_SPEAKERS,
   periodOf,
+  type CoverReason,
   type Day,
   type ItemFacts,
   type ItemState,
@@ -19,6 +21,8 @@ export interface ItemContent {
   readonly changedAt: Date;
   /** The consent of whoever has given it to the contributor. Nothing if it is the contributor's own. */
   readonly giver: string | null;
+  /** When one of us has last covered a part of it, and for what reasons since the beginning. */
+  readonly covered: { readonly at: Date; readonly reasons: readonly CoverReason[] } | null;
   readonly facts: ItemFacts;
   readonly when: Period;
   readonly mentions: readonly Mention[];
@@ -43,7 +47,10 @@ export async function contentOf(
   const { id } = which;
   const item = await tx.archiveItem.findFirst({
     where: which,
-    select: { ...FACTS, state: true, changedAt: true, giver: true },
+    select: {
+      ...FACTS,
+      ...{ state: true, changedAt: true, giver: true, coveredAt: true, coveredFor: true },
+    },
   });
   if (!item || item.state === 'removed') return undefined;
   const places = await tx.itemSettlement.findMany({
@@ -52,10 +59,14 @@ export async function contentOf(
     orderBy: { settlement: 'asc' },
     take: MOST_SETTLEMENTS,
   });
-  const { state, changedAt, giver, dateEdtf, calendar, ...facts } = item;
+  const { state, changedAt, giver, coveredAt, coveredFor, dateEdtf, calendar, ...facts } = item;
   const date = dateEdtf === null ? null : { edtf: dateEdtf, calendar };
   return {
     ...{ state, changedAt, giver, when: date ? periodOf(date) : {} },
+    covered: coveredAt && {
+      at: coveredAt,
+      reasons: COVER_REASONS.filter((reason) => coveredFor.includes(reason)),
+    },
     mentions: await mentionsOf(tx, id),
     facts: { ...facts, date, settlements: places.map(({ settlement }) => settlement) },
   };

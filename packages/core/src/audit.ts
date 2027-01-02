@@ -36,6 +36,7 @@ export type ActName =
   | 'review_begun'
   | 'item_published'
   | 'item_sent_back'
+  | 'item_covered'
   | 'item_taken_down'
   | 'item_removed'
   | 'item_sealed'

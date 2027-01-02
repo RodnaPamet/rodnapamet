@@ -18,6 +18,7 @@ import { newMember, testDatabase, type TestDatabase } from './setup/database.ts'
 
 const WHOLE = `title = 'Жътва', holder = 'contributor', rights = 'own_work', shows_living = false,
   sent_at = now()`;
+const COVERED = `covered_at = now(), covered_for = '{living_person,personal_number}'`;
 const COLUMNS = `id, member_id, kind, state, title, holder, rights, shows_living, begun_at, changed_at,
   sent_at, published_at, watched`;
 
@@ -119,9 +120,10 @@ describe('the state of an item', () => {
 
 describe('an item that is removed', () => {
   it.each(['asMember', 'asSystem'] as const)('keeps nothing but its number (%s)', async (who) => {
-    const { [who]: run, asMember, id, mention, place, kept } = await world();
+    const { [who]: run, asMember, asSystem, id, mention, place, kept } = await world();
     await asMember(place);
     await asMember(mention());
+    await asSystem(`UPDATE archive_item SET ${COVERED}`);
     await asMember(`UPDATE archive_item SET ${WHOLE}, date_edtf = '1935', dated = 'около 1935',
       earliest = '1935-01-01', latest = '1935-12-31', calendar = 'julian',
       description = 'Край реката', source = 'Леля', rights_note = 'Мое', language = 'bg'
@@ -333,6 +335,34 @@ describe('what an item can hold', () => {
 
     await expect(confirm(member.id)).rejects.toThrow('person_mention_is_confirmed_by_another');
     expect((await confirm(randomUUID())).rowCount).toBe(1);
+  });
+});
+
+describe('an item of which we have covered a part', () => {
+  it('says when and for which reasons, and only we say it', async () => {
+    const { asMember, asSystem, kept } = await world('in_review');
+    const cover = (by: typeof asSystem, when: string, reasons: string) =>
+      by(`UPDATE archive_item SET covered_at = ${when}, covered_for = ${reasons}`);
+
+    await expect(cover(asMember, 'now()', `'{living_person}'`)).rejects.toMatchObject({
+      code: '42501',
+    });
+    for (const [when, reasons] of [
+      ['now()', 'NULL'],
+      ['now()', `'{}'`],
+      ['NULL', `'{living_person}'`],
+      ['now()', `'{living_person,double}'`],
+    ] as const) {
+      await expect(cover(asSystem, when, reasons), reasons).rejects.toThrow(
+        'archive_item_is_covered_for_a_reason',
+      );
+    }
+    await asSystem(`UPDATE archive_item SET ${COVERED}`);
+    expect(await kept()).toMatchObject({
+      covered_at: expect.any(Date) as Date,
+      covered_for: '{living_person,personal_number}',
+    });
+    expect((await asMember('SELECT covered_at, covered_for FROM archive_item')).rowCount).toBe(1);
   });
 });
 
@@ -666,7 +696,7 @@ describe('a file of an item', () => {
       return { ...all, hide, places };
     }
 
-    it('is told by the member, and we tell what our copies hide', async () => {
+    it('is told by the member or one of us, and only we tell what our copies hide', async () => {
       const { asSystem, hide, places } = await withPicture();
       expect(await places()).toEqual({ hidden: [], veiled: [] });
 
@@ -674,10 +704,9 @@ describe('a file of an item', () => {
       expect((await hide('1,2,30', asSystem, 'veiled')).rowCount).toBe(1);
       expect(await places()).toEqual({ hidden: [500, 300, 40], veiled: [1, 2, 30] });
 
-      for (const wrong of [hide('1,2,30', asSystem), hide('1,2,30', undefined, 'veiled')].map(
-        (change) => expect(change).rejects.toMatchObject({ code: '42501' }),
-      ))
-        await wrong;
+      expect((await hide('500,300,40,1,2,30', asSystem)).rowCount).toBe(1);
+      expect(await places()).toMatchObject({ hidden: [500, 300, 40, 1, 2, 30] });
+      await expect(hide('1,2,30', undefined, 'veiled')).rejects.toMatchObject({ code: '42501' });
     });
 
     it('is told only of a draft of theirs, but we draw as long as there is a picture', async () => {
@@ -743,7 +772,7 @@ describe('a file of an item', () => {
       return { ...all, mute };
     }
 
-    it('is told by the member, and we tell where our copy is silent', async () => {
+    it('is told by the member or one of us, and only we tell where our copy is silent', async () => {
       const { asSystem, db, mute } = await withSound();
 
       expect((await mute('0,5,20,601')).rowCount).toBe(1);
@@ -751,7 +780,7 @@ describe('a file of an item', () => {
       const { rows } = await db.admin.query('SELECT muted, silenced FROM archive_file');
       expect(rows).toEqual([{ muted: [0, 5, 20, 601], silenced: [20, 30] }]);
 
-      await expect(mute('1,2', asSystem)).rejects.toMatchObject({ code: '42501' });
+      expect((await mute('0,5,20,601,10,12', asSystem)).rowCount).toBe(1);
       await expect(mute('1,2', undefined, 'silenced')).rejects.toMatchObject({ code: '42501' });
     });
 

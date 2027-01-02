@@ -38,7 +38,7 @@ interface Wanted {
 }
 
 /** The same beside what our copies leave out already. */
-interface LeftOut extends Wanted {
+export interface LeftOut extends Wanted {
   readonly veiled: readonly number[];
   readonly silenced: readonly number[];
 }
@@ -46,7 +46,7 @@ interface LeftOut extends Wanted {
 const isTheSame = (one: readonly number[], other: readonly number[]): boolean =>
   one.join() === other.join();
 
-/** Whether our copies of a file leave out exactly what its contributor wants. */
+/** Whether our copies of a file leave out exactly what is covered in it. */
 export const isLeftOut = ({ hidden, veiled, muted, silenced }: LeftOut): boolean =>
   isTheSame(hidden, veiled) && isTheSame(muted, silenced);
 

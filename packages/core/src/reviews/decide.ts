@@ -8,6 +8,7 @@ import { interviewOf } from '../archive/interview.ts';
 import { moveItem } from '../archive/move.ts';
 import { reasonsFor } from '../archive/reasons.ts';
 import { refusal } from '../archive/refusal.ts';
+import { isInWork } from '../archive/work.ts';
 import { writeDown } from '../audit.ts';
 import { give } from '../grants.ts';
 import { tell } from '../notifications/tell.ts';
@@ -73,8 +74,10 @@ async function publish(
 ) {
   const content = await contentOf(tx, { id });
   if (!content || !(await isAgreed(tx, id, content.giver, now))) throw new Refusal('conflict');
+  const { kind } = content.facts;
+  if (await isInWork(tx, { id, kind })) throw new Refusal('conflict');
   const reasons = await reasonsFor(tx, { id, memberId, watched, content }, now);
-  const checks = checksFor(content.facts.kind, reasons);
+  const checks = checksFor(kind, reasons);
   if (checks.some((check) => !checked.includes(check))) throw refusal(['checked']);
   await moveItem(tx, 'team', { id, to: 'published', now });
   await trust(tx, memberId, now);

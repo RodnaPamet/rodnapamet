@@ -1,4 +1,5 @@
 import {
+  COVER_REASONS,
   CALENDARS,
   CONSENT_WAYS,
   DECLARED,
@@ -177,6 +178,14 @@ export const decided = z.object({
   reasons: z.array(z.enum(RETURN_REASONS)).max(RETURN_REASONS.length).readonly(),
   words: z.string().nullable(),
 });
+
+/** When one of us has last covered a part of it for its contributor, and why, since the beginning. */
+export const covered = z
+  .object({
+    at: z.iso.datetime(),
+    reasons: z.array(z.enum(COVER_REASONS)).min(1).max(COVER_REASONS.length).readonly(),
+  })
+  .nullable();
 
 /** Why we have taken an item down. Its contributor reads all of it. */
 export const takenDown = {

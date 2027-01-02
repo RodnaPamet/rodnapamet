@@ -1,4 +1,5 @@
 import type {
+  CoverWish,
   DeathConfirmation,
   DeathsWish,
   ReviewDecision,
@@ -11,7 +12,7 @@ import * as reviews from '@rodnapamet/core/reviews';
 import type { SignedIn } from '@rodnapamet/db';
 import { links } from './archive.ts';
 import { openedDatabase } from './database.ts';
-import { speakersOf, withDecidedAt, withGivenAt } from './told.ts';
+import { coveredAt, speakersOf, withDecidedAt, withGivenAt } from './told.ts';
 
 /** What is told of an item can be read without any storage. */
 const tools = () => ({ database: openedDatabase(), clock: systemClock });
@@ -40,6 +41,7 @@ export const openReview = async (staff: SignedIn, id: string) => {
       ...item.takedown,
       takenDownAt: item.takedown.takenDownAt.toISOString(),
     },
+    covered: coveredAt(item.covered),
     consents: item.consents.map(withGivenAt),
     interview: item.interview && { ...item.interview, speakers: speakersOf(item.interview) },
     decisions: item.decisions.map(withDecidedAt),
@@ -51,6 +53,9 @@ export const wayToReviewed = (staff: SignedIn, part: reviews.ReviewedPart) =>
 
 export const readReviewed = (staff: SignedIn, page: reviews.PageInReview) =>
   reviews.readReviewed(staff, page, tools());
+
+export const coverInReview = (staff: SignedIn, id: string, wish: CoverWish) =>
+  reviews.coverInReview(staff, id, wish, tools());
 
 export const decideReview = (staff: SignedIn, id: string, decision: ReviewDecision) =>
   reviews.decideReview(staff, id, decision, tools());

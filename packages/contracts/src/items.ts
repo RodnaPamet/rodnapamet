@@ -12,7 +12,7 @@ import {
 import { z } from 'zod';
 import { defineContract } from './contract.ts';
 import { ITEMS_AT_ONCE, line, settlement, year } from './fields.ts';
-import { decided, facts, file, hiddenPlaces, interview, position, told } from './told.ts';
+import { covered, decided, facts, file, hiddenPlaces, interview, position, told } from './told.ts';
 
 const wish = z.object({
   /** Of somebody who was named before. */
@@ -107,6 +107,7 @@ export const openOwnItem = defineContract({
       .readonly(),
     /** What we have decided about it last. */
     decision: decided.nullable(),
+    covered,
     interview: interview
       .extend({
         /** The files of which something is written down, or a program is at it. */

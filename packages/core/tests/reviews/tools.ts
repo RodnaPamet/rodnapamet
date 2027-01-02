@@ -1,7 +1,8 @@
-import type { ReviewDecision, TakedownWish } from '@rodnapamet/contracts';
-import type { ReturnReason, ReviewCheck, ReviewName } from '@rodnapamet/domain';
+import type { CoverWish, ReviewDecision, TakedownWish } from '@rodnapamet/contracts';
+import { WRITTEN, type ReturnReason, type ReviewCheck, type ReviewName } from '@rodnapamet/domain';
 import { listTakedowns, sendItem, type ItemDraft } from '../../src/archive/index.ts';
 import {
+  coverInReview,
   decideReview,
   giveBackReview,
   listReviews,
@@ -12,7 +13,7 @@ import {
   wayToReviewed,
 } from '../../src/reviews/index.ts';
 import { testLinks } from '../../src/testing/index.ts';
-import { archive, recordingArchive, type World } from '../archive/tools.ts';
+import { archive, fileArchive, recordingArchive, type World } from '../archive/tools.ts';
 import { team } from '../console/tools.ts';
 
 export const FACES: readonly number[] = [400, 200, 300];
@@ -46,9 +47,13 @@ async function desk<Archive extends Awaited<ReturnType<typeof archive>>>(
     const id = await shelf.begin(changes);
     await database.admin.query(
       `UPDATE archive_file SET state = 'ready', checked_at = touched_at, width = 1200, height = 800,
-         hidden = $2, veiled = $2
+         hidden = $2, veiled = $2, reading = CASE WHEN $3 THEN 'done'::reading_state END
        WHERE item_id = $1`,
-      [id, changes.showsLiving === true ? FACES : []],
+      [
+        id,
+        changes.showsLiving === true ? FACES : [],
+        changes.kind !== undefined && WRITTEN.includes(changes.kind),
+      ],
     );
     return send(id);
   };
@@ -70,6 +75,10 @@ async function desk<Archive extends Awaited<ReturnType<typeof archive>>>(
   return {
     ...{ ana, iva, boyan, member, staff, shelf, tools, database, clock },
     ...{ send, waiting, take, decide, publish, sendBack },
+    cover: async (who: Somebody, id: string, wish: Partial<CoverWish>) => {
+      const nothing = { hidden: [], muted: [], reason: 'living_person' } as const;
+      await coverInReview(await who.now(), id, { ...nothing, ...wish }, tools);
+    },
     list: async (who: Somebody, after?: string) => listReviews(await who.now(), { after }, tools),
     hidden: async (who: Somebody) => listReviews(await who.now(), { which: 'hidden' }, tools),
     takeDown: async (who: Somebody, item: string, why: Partial<TakedownWish> = {}) =>
@@ -96,3 +105,4 @@ async function desk<Archive extends Awaited<ReturnType<typeof archive>>>(
 
 export const reviews = () => desk(archive);
 export const reviewsOfTalks = () => desk(recordingArchive);
+export const reviewsOfFiles = () => desk(fileArchive);

@@ -2,20 +2,14 @@
 
 import type { OpenedReview } from '@rodnapamet/contracts';
 import { clockOf, pagesOfSounds, SECONDS_ON_PAGE, type PageOfSounds } from '@rodnapamet/domain';
-import {
-  Chapters,
-  Player,
-  TextButton,
-  type Moment,
-  type PlayerControl,
-  type PlayerPart,
-} from '@rodnapamet/ui';
+import { Chapters, Player, TextButton, type Moment, type PlayerControl } from '@rodnapamet/ui';
 import { useRef, useState } from 'react';
 import { filled } from '../forms/filled.ts';
 import type { Locale } from '../i18n/locales.ts';
 import { isHeardBy } from '../item/moment.ts';
 import { Numbers } from './Numbers.tsx';
 import { sayMoment } from './say.ts';
+import { nameOfPart, soundsOf } from './sounds.ts';
 import { Speakers } from './Speakers.tsx';
 import type { ReviewPaths, ReviewTexts } from './texts.ts';
 import { Written } from './Written.tsx';
@@ -35,16 +29,9 @@ export function Heard({ id, review, paths, language, texts }: About) {
   const { heard: words, player: playerWords } = texts;
 
   const sounds = review.files;
-  const nameOf = (part: number) => filled(words.part, { number: String(part + 1) });
-  const partsOf = (name: 'whole' | 'sound'): readonly PlayerPart[] =>
-    sounds.map(({ id: file, seconds = 0, wave = [] }, part) => ({
-      name: nameOf(part),
-      src: filled(paths.view, { id, file, name }),
-      seconds,
-      wave,
-    }));
-  const [first, ...others] = partsOf('whole');
-  const [firstForAll, ...othersForAll] = partsOf('sound');
+  const nameOf = (part: number) => nameOfPart(words, part);
+  const [first, ...others] = soundsOf({ id, review, paths, texts }, 'whole');
+  const [firstForAll, ...othersForAll] = soundsOf({ id, review, paths, texts }, 'sound');
   if (!first || !firstForAll) return null;
 
   const isOnly = sounds.length === 1;

@@ -1,4 +1,6 @@
 import {
+  COVER_REASONS,
+  MOST_FILES,
   MOST_PAGES,
   MOST_READ,
   MOST_SETTLEMENTS,
@@ -9,8 +11,23 @@ import {
 } from '@rodnapamet/domain';
 import { z } from 'zod';
 import { defineContract, wayToFile } from './contract.ts';
-import { PAGES_WITH_NUMBERS, returnWords, REVIEWS_AT_ONCE, WAITING } from './fields.ts';
-import { decided, facts, interview, place, takenDown, told } from './told.ts';
+import {
+  mutedMoments,
+  PAGES_WITH_NUMBERS,
+  returnWords,
+  REVIEWS_AT_ONCE,
+  WAITING,
+} from './fields.ts';
+import {
+  covered,
+  decided,
+  facts,
+  hiddenPlaces,
+  interview,
+  place,
+  takenDown,
+  told,
+} from './told.ts';
 
 const item = z.object({ id: z.uuid() });
 const file = item.extend({ file: z.uuid() });
@@ -88,6 +105,9 @@ export const openReview = defineContract({
     given: z.object({ isAgreed: z.boolean() }).nullable(),
     ...told,
     interview: interview.nullable(),
+    covered,
+    /** Our programs are still at one of its files, so nobody can publish it yet. */
+    isInWork: z.boolean(),
     /** Where somebody's personal number is written. The text of the page does not say it, but the picture shows it. */
     numbers: z
       .array(z.object({ file: z.uuid(), page: z.int().min(1).max(MOST_PAGES) }))
@@ -120,6 +140,27 @@ export const readReviewedPage = defineContract({
   }),
 });
 
+export const coverInReview = defineContract({
+  method: 'POST',
+  path: '/api/v1/staff/reviews/{id}/covers',
+  summary: 'Covers places in the pictures of an item that one has taken, or mutes moments in it',
+  params: item,
+  body: z.object({
+    /** They come on top of what is covered already. */
+    hidden: z
+      .array(z.object({ file: z.uuid(), places: hiddenPlaces }))
+      .max(MOST_FILES)
+      .readonly(),
+    muted: z
+      .array(z.object({ file: z.uuid(), moments: mutedMoments() }))
+      .max(MOST_FILES)
+      .readonly(),
+    /** The contributor reads it. */
+    reason: z.enum(COVER_REASONS),
+  }),
+  response: z.object({}),
+});
+
 export const decideReview = defineContract({
   method: 'POST',
   path: '/api/v1/staff/reviews/{id}/decision',
@@ -143,6 +184,7 @@ export const decideReview = defineContract({
   response: z.object({}),
 });
 
+export type CoverWish = z.output<(typeof coverInReview)['body']>;
 export type ReviewDecision = z.output<(typeof decideReview)['body']>;
 export type ReviewQueue = z.output<(typeof listReviews)['response']>;
 export type ReviewsWish = z.output<(typeof listReviews)['query']>;

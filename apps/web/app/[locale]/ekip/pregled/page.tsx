@@ -1,6 +1,7 @@
 import { wordsOfRecord } from '@rodnapamet/core/console/texts';
 import {
   confirmDeath,
+  coverInReview,
   decideReview,
   getProfile,
   listReviews,
@@ -58,6 +59,7 @@ export default function Page() {
             review: openReview.path,
             view: showReviewedFile.path,
             page: readReviewedPage.path,
+            covers: coverInReview.path,
             decision: decideReview.path,
             takedown: takeDownItem.path,
             seal: sealItem.path,
@@ -76,6 +78,7 @@ export default function Page() {
             relations: interview.speakers.relations,
             player: interview.player,
             returns: RETURNED[language].reasons,
+            covers: RETURNED[language].covered.reasons,
             grounds,
             causes,
           }}

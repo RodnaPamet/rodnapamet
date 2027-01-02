@@ -15,7 +15,7 @@ async function archive(page: Page) {
   let said = '';
   const item: OwnItemPage = {
     ...{ state: 'draft', changedAt: '2026-12-22T07:00:00.000Z', places: [], mentions: [] },
-    ...{ consents: [], giver: null, givers: [], decision: null },
+    ...{ consents: [], giver: null, givers: [], decision: null, covered: null },
     interview: {
       form: null,
       story: null,

@@ -2422,7 +2422,7 @@
       "given": "It is free. Somebody else can take it now.",
       "member": "See the profile of the person who brought it",
       "why": "Why we review it",
-      "numbers": "A program has found a personal number (ЕГН). Check the place. If it really is one, send this back and ask for it to be covered.",
+      "numbers": "A program has found a personal number (ЕГН). Check the place. If it really is one, cover it below. If it is in a PDF, send this back and ask for it to be covered.",
       "numberOn": "Show the place: {name}",
       "before": "What we have decided before",
       "was": {

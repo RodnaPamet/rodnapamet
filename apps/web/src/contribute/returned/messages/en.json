@@ -12,5 +12,14 @@
     "not_for_archive": "This is not for the archive of a town or a village.",
     "other": "Something else"
   },
-  "words": "We write to you:"
+  "words": "We write to you:",
+  "covered": {
+    "title": "We hid a part of this from the others on {day}",
+    "about": "Only you can change that.",
+    "reasons": {
+      "living_person": "Somebody who may be alive can be seen or heard or is named, and there is no consent.",
+      "consent_doubtful": "We are not sure that this person has understood what they agree to.",
+      "personal_number": "A personal number (ЕГН) can be seen or heard."
+    }
+  }
 }
