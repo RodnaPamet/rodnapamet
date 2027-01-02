@@ -1,0 +1,19 @@
+{
+  "title": "Confirm the death",
+  "whose": "{name}: confirm the death",
+  "how": "Confirm it only if you know it. After that everybody can read the name and the years.",
+  "knownFrom": "How you know it",
+  "choose": "Choose one",
+  "proofs": {
+    "document": "I have seen an act of death or an obituary",
+    "printed": "It stands in a book, in a newspaper or on a monument",
+    "known": "I know the person or their family"
+  },
+  "submit": "Confirm",
+  "sending": "Writing it down…",
+  "taken": "There is nothing to confirm any more. Either somebody else has done it, or somebody has reported that the person is alive.",
+  "done": "It is confirmed. The name can be read now.",
+  "failed": "That did not work. Try again. If it still does not, load the page again: your rights may have changed.",
+  "gone": "This person is no longer there.",
+  "tooMany": "Those were many tries at once. Wait a little and try again."
+}

@@ -57,6 +57,7 @@ export default function Page() {
             record,
             reviews: addressOf('/ekip/pregled', language),
             reports: addressOf('/ekip/signali', language),
+            deaths: addressOf('/ekip/pochinali', language),
             requests: addressOf('/ekip/iskaniya', language),
             recoveries: addressOf('/ekip/izgubeni-profili', language),
             consents: addressOf('/ekip/saglasiya', language),

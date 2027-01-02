@@ -49,6 +49,7 @@ export const routing = defineRouting({
     '/ekip/zapis': { bg: '/ekip/zapis', en: '/team/record' },
     '/ekip/pregled': { bg: '/ekip/pregled', en: '/team/review' },
     '/ekip/signali': { bg: '/ekip/signali', en: '/team/reports' },
+    '/ekip/pochinali': { bg: '/ekip/pochinali', en: '/team/deaths' },
     '/ekip/iskaniya': { bg: '/ekip/iskaniya', en: '/team/requests' },
     '/ekip/paziteli': { bg: '/ekip/paziteli', en: '/team/stewards' },
     '/ekip/lipsvashti-mesta': { bg: '/ekip/lipsvashti-mesta', en: '/team/missing-places' },

@@ -46,7 +46,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.4  | Bringing photographs    | #83-#91         |
 | 5.5  | Books (part)            | #92-#99         |
 | 5.6  | Interviews (part)       | #100-#107       |
-| 5.7  | Review, reports (part)  | #108-#114       |
+| 5.7  | Review and reports      | #108-#115       |
 
 What the steps marked "part" still need:
 
@@ -146,6 +146,8 @@ What later steps must not forget:
 - 5.x: a source proves a death only once one of us has looked at the item in the archive.
 - 5.5: a book of 300 pages is brought, read and searched on the test site, once there is one.
 - 5.5: old maps cannot be brought on the site yet. The archive takes them, but the form does not ask for them.
+- 5.9: our team can cover a face or mute a moment itself, where the contributor does not answer. Today it sends the
+  item back and says what to cover ([ADR 0058](../adr/0058-who-looks-at-what-is-brought.md)).
 - 5.10: pages that were photographed one by one follow the names of their files. Nobody can change their order later.
 - 5.7: a photograph with living people is taken when a face is covered in one picture of its item. Whoever reviews it
   looks at the others too ([ADR 0042](../adr/0042-hidden-places.md)).
@@ -156,6 +158,8 @@ What later steps must not forget:
   ([ADR 0048](../adr/0048-correcting-what-a-program-has-read.md)).
 - 5.10: members see all corrections of texts that they have sent. Today they see their last one of the page that they
   are looking at.
+- 5.10: the page of an item tells its contributor which names wait for the word of a second person. The answer of the
+  server says it already ([ADR 0064](../adr/0064-a-second-person-confirms-a-death.md)).
 - 5.8: "Who is second from the left?" A mark in a picture needs a name today. Answers go to the contributor first.
 - 8.1: a report "this person is alive" about somebody in a tree writes the doubt `reported_alive` at once, before the
   review, as the archive does with an item ([ADR 0060](../adr/0060-anybody-can-report-an-item.md)).

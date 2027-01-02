@@ -26,6 +26,7 @@ import * as tell from '../app/[locale]/prinos/zapis/page.tsx';
 import * as missingPlaces from '../app/[locale]/ekip/lipsvashti-mesta/page.tsx';
 import * as reviews from '../app/[locale]/ekip/pregled/page.tsx';
 import * as reports from '../app/[locale]/ekip/signali/page.tsx';
+import * as deaths from '../app/[locale]/ekip/pochinali/page.tsx';
 import * as requests from '../app/[locale]/ekip/iskaniya/page.tsx';
 import * as recoveries from '../app/[locale]/ekip/izgubeni-profili/page.tsx';
 import * as callers from '../app/[locale]/ekip/saglasiya/page.tsx';
@@ -69,7 +70,7 @@ const UNLISTED = new Set<unknown>([
   ...[confirm, confirmNews, confirmRequest, receipt, stop, newPassword, arrival],
   ...[tell, interview],
   ...[profile, ways, consents, ownData],
-  ...[team, record, reviews, reports, requests, recoveries, callers],
+  ...[team, record, reviews, reports, deaths, requests, recoveries, callers],
   ...[applications, missingPlaces],
 ]);
 
@@ -122,8 +123,8 @@ describe('every page of a member and of our team has a way out', () => {
     expect(screen.getAllByRole('button', { name: 'Изход' })).toHaveLength(3);
   });
 
-  it('and there are fourteen of them', () => {
-    expect(places).toHaveLength(14);
+  it('and there are fifteen of them', () => {
+    expect(places).toHaveLength(15);
   });
 });
 
@@ -277,6 +278,7 @@ describe('the other pages', () => {
       'Reports about the archive',
       '/en/team/reports',
     ],
+    [deaths, 'Кой е починал', '/ekip/pochinali', 'Who has died', '/en/team/deaths'],
     [requests, 'Искания за данни', '/ekip/iskaniya', 'Requests about data', '/en/team/requests'],
     [
       recoveries,
