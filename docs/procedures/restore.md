@@ -1,7 +1,9 @@
 # After an older copy of the database has come back
 
-For whoever looks after the server. There are no backups yet: they come with the servers (steps 1.10 and
-6.3), and this page then gets the commands for them. What stands here is what the code asks for already.
+For whoever looks after the server. Google can take the database back to any minute of the last seven days, and the
+copier brings a locked copy to a second company every day
+([ADR 0081](../adr/0081-a-copy-with-a-second-company.md)). The commands for the way back come with the next parts of
+step 6.3. What stands here is what the code asks for already.
 
 An older copy also brings back the members who have left us since it was made, and the consents that have
 ended since. They must be gone again **before anybody can open the site**.

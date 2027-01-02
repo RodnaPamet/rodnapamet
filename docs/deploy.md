@@ -1,6 +1,6 @@
 # Putting the site on a server
 
-A server gets three images. `deploy/Dockerfile` builds them from this repository.
+A server gets four images. `deploy/Dockerfile` builds them from this repository.
 
 | Image     | What it does                                            | Started as                                                                                 |
 | --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -8,8 +8,9 @@ A server gets three images. `deploy/Dockerfile` builds them from this repository
 | `worker`  | Delivers events: letters, pictures, whatever takes long | itself                                                                                     |
 | `worker`  | Sets up the database, or brings its tables up to date   | `node packages/db/scripts/set-up.ts`, once before the new version of the others is started |
 | `scanner` | Looks for harmful files, for the worker alone           | itself                                                                                     |
+| `copier`  | Brings a locked copy of everything to a second company  | itself, every hour. It ends when it is done                                                |
 
-[settings.md](settings.md) lists what each of them has to be told. The images contain no secret. The worker and the scanner have the same ones everywhere. The site has one of its own for each address: the pages are built with the places that files go to and come from.
+[settings.md](settings.md) lists what each of them has to be told. The images contain no secret. The worker, the scanner and the copier have the same ones everywhere. The site has one of its own for each address: the pages are built with the places that files go to and come from.
 
 **Try them before you send them anywhere.** `pnpm images:try` builds them, starts them with an empty
 database, asks for a few pages and stops them again. It needs Docker and takes a few minutes the first
@@ -34,8 +35,8 @@ it at the bottom of every page.
 
 ## Which images they are built on
 
-The images of Node and PostgreSQL are named with their digest, so that they cannot change unnoticed (rule
-R19). Dependabot proposes newer ones every week.
+The images of Node, ClamAV, rclone and PostgreSQL are named with their digest, so that they cannot change unnoticed
+(rule R19). Dependabot proposes newer ones every week.
 
 A test site, which is one that has `STAGING_PASSWORD`, also shows the samples for new sections at `/obraztsi`.
 The real site answers that they do not exist. On your own computer `pnpm dev` shows them.
