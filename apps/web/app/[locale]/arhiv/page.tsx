@@ -27,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function Page() {
   const t = useTranslations();
   const locale = useLocale();
+  const home = addressOf('/', locale);
   const { compare } = new Intl.Collator(locale);
   const areas = [REGIONS, LANDS].flatMap((wholes) =>
     wholes
@@ -51,6 +52,9 @@ export default function Page() {
           places: searchPlaces.path,
           item: addressOf(HERE, locale),
           add: addressOf('/prinos', locale),
+          signIn: `${home}#Login`,
+          signUp: `${home}#Register`,
+          settlements: addressOf('/mesta', locale),
         }}
       >
         <Lead>{t('archive.about')}</Lead>

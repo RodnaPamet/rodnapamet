@@ -2,6 +2,7 @@
 
 import type { ArchiveFound, FoundInArchive } from '@rodnapamet/contracts';
 import { Cards, Invitation, Parchment, RibbonLink, Stripe, TextButton } from '@rodnapamet/ui';
+import { rememberSignedIn } from '../accounts/signed-in.ts';
 import { sayDate } from '../contribute/say-date.ts';
 import { filled } from '../forms/filled.ts';
 import type { Locale } from '../i18n/routing.ts';
@@ -12,6 +13,11 @@ import { ItemCard } from './ItemCard.tsx';
 import type { Option, SearchAddresses } from './SearchArchive.tsx';
 import { goTo, queryOf, type Wish } from './wish.ts';
 import type { SearchWords } from './words.ts';
+
+/** Somebody was signed in here, and is no longer. The page then says what it says to visitors. */
+const askWhoItIs = () => {
+  rememberSignedIn(false);
+};
 
 /** What the archive has of it, or the newest if somebody looks for nothing. */
 export function Found({
@@ -30,8 +36,7 @@ export function Found({
   readonly addresses: SearchAddresses;
 }) {
   const query = queryOf(wish);
-  // Everybody may look, so nobody is ever asked who they are.
-  const list = usePages<ArchiveFound>(`${addresses.items}?${query}`, () => undefined, 'page');
+  const list = usePages<ArchiveFound>(`${addresses.items}?${query}`, askWhoItIs, 'page');
   const [first] = list.parts;
   const { typed, ...choices } = wish;
   // Then it is no wrong word: nobody has brought anything of that kind yet.

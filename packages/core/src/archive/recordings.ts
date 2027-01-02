@@ -70,7 +70,7 @@ export async function heardIn(
   const sounds = await soundsToShow(tx, id, FILES_OF.audio.most);
   if (sounds.length === 0) return undefined;
   const interview = await interviewToShow(tx, id);
-  const kept = await speakersToJudge(tx, id, MOST_SPEAKERS);
+  const kept = await speakersToJudge(tx, [id], MOST_SPEAKERS);
   const homes = await tx.settlement.findMany({
     where: { id: { in: kept.flatMap(({ home }) => home ?? []) } },
     select: { id: true, ...REGION },

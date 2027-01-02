@@ -13,6 +13,8 @@ import {
   press,
   startAfresh,
 } from '../../tests/answers.ts';
+import { pageAfterSignIn } from '../accounts/came-from.ts';
+import { rememberSignedIn } from '../accounts/signed-in.ts';
 import { pickerWords } from '../places/picker-words.ts';
 import { SearchArchive } from './SearchArchive.tsx';
 import { searchWords } from './words.ts';
@@ -67,7 +69,8 @@ const page = (
     picker={pickerWords('bg')}
     addresses={{
       ...{ items: ITEMS, random: '/random', places: '/places', totals: TOTALS },
-      ...{ item: '/arhiv', add: '/prinos' },
+      ...{ item: '/arhiv', add: '/prinos', settlements: '/mesta' },
+      ...{ signIn: '/#Login', signUp: '/#Register' },
     }}
   >
     <p>Архивът</p>
@@ -95,6 +98,7 @@ const scrolled = vi.fn();
 beforeAll(teachDialogs);
 beforeEach(() => {
   startAfresh();
+  rememberSignedIn(true);
   scrolled.mockReset();
   Element.prototype.scrollIntoView = scrolled;
 });
@@ -261,11 +265,51 @@ it('shows more on request, and tries again when our server did not answer', asyn
   expect(addresses().at(-1)).toMatch(/&page=2$/u);
 });
 
-it('leads to a recording that chance has chosen', async () => {
-  const go = vi.fn();
-  found([]);
+it('whoever comes for what was found sees it, although it stands below the form', async () => {
+  found([WEDDING]);
+  show('?place=12#results');
+  await screen.findByRole('link', { name: WEDDING.title });
+  expect(scrolled).toHaveBeenCalledTimes(1);
+});
+
+it('invites a visitor, and brings them back to what they wanted to look for', async () => {
+  rememberSignedIn(false);
+  const { container } = show('?typed=мост');
+  expect(screen.getByText(words.visitor.title)).toBeTruthy();
+  expect(screen.queryByRole('search')).toBeNull();
+  const ways = [
+    [words.visitor.signIn, '/#Login'],
+    [words.visitor.signUp, '/#Register'],
+    [words.visitor.find, '/mesta'],
+  ] as const;
+  for (const [name, to] of ways)
+    expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(to);
+  expect(await accessibilityProblems(container)).toEqual([]);
+  // Nothing was asked of our server, which would refuse it.
+  expect(answers).not.toHaveBeenCalled();
+
+  for (const name of [words.visitor.signIn, words.visitor.signUp]) {
+    fireEvent.click(screen.getByRole('link', { name }));
+    expect(decodeURI(pageAfterSignIn('/'))).toBe('/arhiv?typed=мост');
+  }
+  found([TALK]);
+  act(() => {
+    rememberSignedIn(true);
+  });
+  await screen.findByRole('link', { name: TALK.title });
+});
+
+it('invites whoever is no longer signed in', async () => {
+  answer(401);
   show();
-  await screen.findByText(words.empty.title);
+  expect(await screen.findByText(words.visitor.title)).toBeTruthy();
+  expect(screen.queryByRole('search')).toBeNull();
+});
+
+it('leads visitors as well to a recording that chance has chosen', async () => {
+  const go = vi.fn();
+  rememberSignedIn(false);
+  show();
   vi.stubGlobal('location', { ...location, assign: go });
   answer(200, { id: TALK.id });
   press(words.random);
@@ -292,6 +336,7 @@ it('our server sends the same page to everybody, whatever stands in the address'
   const html = renderToString(page);
   expect(html).toContain('Архивът');
   expect(html).not.toContain('мост');
+  expect(html).toContain(words.visitor.title);
   expect(html).not.toContain(words.found);
   expect(answers).not.toHaveBeenCalled();
 });

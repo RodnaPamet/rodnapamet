@@ -123,7 +123,7 @@ describe('a recording that everybody can hear', () => {
         (await read((tx) => soundsToShow(tx, item, 9), viewer))[0]?.file,
         (await read((tx) => soundWithNumber(tx, item, 1), viewer))?.file,
         (await read((tx) => chaptersToShow(tx, item, 9), viewer))[0]?.question,
-        (await read((tx) => speakersToJudge(tx, item, 9), viewer))[0]?.mention,
+        (await read((tx) => speakersToJudge(tx, [item], 9), viewer))[0]?.mention,
       ];
       const expected =
         state === 'published'
@@ -252,7 +252,7 @@ describe('somebody who speaks in it', () => {
     const other = await plantSpeaker(item, { position: 1, home: TRYAVNA, age: 78, named });
     const nowhere = await plantSpeaker(item, { position: 2 });
 
-    const grandparent = { relation: 'grandparent', isNamed: false };
+    const grandparent = { item, relation: 'grandparent', isNamed: false };
     const speakers = [
       {
         ...{ ...grandparent, mention: other, age: 78, home: TRYAVNA },
@@ -267,10 +267,11 @@ describe('somebody who speaks in it', () => {
       },
       { ...grandparent, mention: abroad, age: 81, home: OHRID, shownAs: 'age' },
     ];
-    expect(await read((tx) => speakersToJudge(tx, item, 9))).toEqual(speakers);
-    expect(await read((tx) => speakersToJudge(tx, item, 2))).toEqual(speakers.slice(0, 2));
+    expect(await read((tx) => speakersToJudge(tx, [item], 9))).toEqual(speakers);
+    expect(await read((tx) => speakersToJudge(tx, [item], 2))).toEqual(speakers.slice(0, 2));
+    expect(await read((tx) => speakersToJudge(tx, [], 9))).toEqual([]);
     // Their names stand where those of everybody else do.
-    expect(await read((tx) => mentionsToJudge(tx, item, 9))).toContainEqual(
+    expect(await read((tx) => mentionsToJudge(tx, [item], 9))).toContainEqual(
       expect.objectContaining({ id: other, role: 'speaks', name: 'баба Гана' }),
     );
   });
@@ -281,7 +282,7 @@ describe('somebody who speaks in it', () => {
     const named = await plantConsents(item);
     await plantSpeaker(item, { named });
     const isNamed = async () =>
-      (await read((tx) => speakersToJudge(tx, item, 9))).map((each) => each.isNamed);
+      (await read((tx) => speakersToJudge(tx, [item], 9))).map((each) => each.isNamed);
     expect(await isNamed()).toEqual([true]);
     await run(
       `INSERT INTO consent_withdrawal (consent_id, withdrawn_at, way) VALUES ($1, now(), 'code')`,

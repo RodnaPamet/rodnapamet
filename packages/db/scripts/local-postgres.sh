@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # A throwaway PostgreSQL for development and tests: "start" or "stop". It keeps nothing safe, asks
 # for no password, and listens on this computer only. "fill" makes a second database in it, as full
-# as the site is planned to become, for measuring speed.
+# as the site is planned to become, for measuring speed. "enter" opens a session for a member of it
+# and prints what that member's browser would hold.
 set -euo pipefail
 
 port=54329
@@ -18,9 +19,12 @@ run() {
   if [[ $EUID -eq 0 ]]; then (cd / && runuser -u postgres -- "$@"); else "$@"; fi
 }
 
+# sql <database> <words for psql>
 sql() {
+  local database=$1
+  shift
   "$programs/psql" --quiet --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 \
-    "postgres://postgres@127.0.0.1:$port/postgres" "$@"
+    "postgres://postgres@127.0.0.1:$port/$database" "$@"
 }
 
 # A database for the site on this computer, with the newest tables. Tests make their own.
@@ -54,16 +58,30 @@ start)
   ;;
 fill)
   PGOPTIONS='-c client_min_messages=warning' \
-    sql --command="DROP DATABASE IF EXISTS rodnapamet_full WITH (FORCE)"
+    sql postgres --command="DROP DATABASE IF EXISTS rodnapamet_full WITH (FORCE)"
   prepare rodnapamet_full
   node fill.ts "postgres://postgres@127.0.0.1:$port/rodnapamet_full"
+  ;;
+enter)
+  # Most of what the fill makes begins with the first members. The last one is nobody in particular.
+  sql rodnapamet_full --command="
+    WITH made AS (
+      SELECT translate(encode(sha256(gen_random_uuid()::text::bytea), 'base64'), '+/=', '-_') AS token
+    ), entered AS (
+      INSERT INTO session (id, member_id, token_hash, kind, device, created_at, last_used_at,
+        idle_seconds, expires_at, ends_at)
+      SELECT gen_random_uuid(), member.id, sha256(made.token::bytea), 'web', 'k6', now(), now(),
+        86400, now() + interval '1 day', now() + interval '1 day'
+      FROM made, (SELECT id FROM member ORDER BY created_at DESC LIMIT 1) AS member
+    )
+    SELECT token FROM made"
   ;;
 stop)
   run "$programs/pg_ctl" stop --mode=fast --silent --pgdata="$folder"
   run rm -rf "$folder"
   ;;
 *)
-  echo "Usage: $0 start|fill|stop" >&2
+  echo "Usage: $0 start|fill|enter|stop" >&2
   exit 2
   ;;
 esac

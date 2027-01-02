@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { MOST_MENTIONS } from '@rodnapamet/domain';
 import { describe, expect, it } from 'vitest';
 import {
   openPublicItem,
@@ -192,6 +193,18 @@ describe('whoever speaks in a published recording', () => {
 
     expect(await voices()).toEqual([{ initials: 'А.' }, { initials: 'Д. П.' }]);
     expect((await hear())?.mentions.map(({ role }) => role)).not.toContain('speaks');
+  });
+
+  it('comes also when as many people are named in the recording as can be', async () => {
+    const { bring, hear, keep, item, voices } = await world(granny());
+    const named = Array.from({ length: MOST_MENTIONS }, () => ({
+      ...DONKA,
+      role: 'made' as const,
+    }));
+    await keep(item, { ...TALK, mentions: named });
+    await bring();
+    expect(await voices()).toHaveLength(1);
+    expect((await hear())?.mentions).toHaveLength(MOST_MENTIONS);
   });
 });
 

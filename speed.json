@@ -4,6 +4,12 @@
   "contact": { "address": "/pishi-ni", "perSecond": 1, "limit": 100 },
   "supporters": { "address": "/saratnitsi", "perSecond": 1, "limit": 100 },
   "archive-search": { "address": "/arhiv", "perSecond": 2, "limit": 100 },
+  "archive-found": {
+    "address": "/arhiv?typed=%D1%81%D0%B5%D0%BC%D0%B5%D0%B9%D1%81%D1%82%D0%B2%D0%BE",
+    "isForMembers": true,
+    "perSecond": 1,
+    "limit": 100
+  },
   "places": { "address": "/mesta", "perSecond": 2, "limit": 100 },
   "privacy": { "address": "/lichni-danni", "perSecond": 1, "limit": 100 },
   "profile-data": { "address": "/lichni-danni/profil", "perSecond": 1, "limit": 100 },
@@ -75,10 +81,16 @@
   },
   "archive-items": {
     "address": "/api/v1/archive/items?typed=%D1%81%D0%B5%D0%BC%D0%B5%D0%B9%D1%81%D1%82%D0%B2%D0%BE",
+    "isForMembers": true,
     "perSecond": 1,
     "limit": 100
   },
-  "archive-totals": { "address": "/api/v1/archive/totals", "perSecond": 1, "limit": 100 },
+  "archive-totals": {
+    "address": "/api/v1/archive/totals",
+    "isForMembers": true,
+    "perSecond": 1,
+    "limit": 100
+  },
   "health": { "address": "/api/v1/health", "perSecond": 1, "limit": 100 },
   "ready": { "address": "/api/v1/ready", "perSecond": 1, "limit": 100 }
 }

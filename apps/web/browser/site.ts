@@ -63,6 +63,8 @@ export const PAGES = {
   supporters: { bg: '/saratnitsi', en: '/en/companions' },
   places: { bg: '/mesta', en: '/en/places' },
   'archive-search': { bg: '/arhiv', en: '/en/archive' },
+  /** The same page as a member sees it. */
+  'archive-found': { bg: '/arhiv?typed=изгрев', en: '/en/archive?typed=sunrise' },
   privacy: { bg: '/lichni-danni', en: '/en/privacy' },
   'profile-data': { bg: '/lichni-danni/profil', en: '/en/privacy/profile' },
   'contribution-data': { bg: '/lichni-danni/prinos', en: '/en/privacy/contributions' },
@@ -779,6 +781,10 @@ export const test = plain.extend({
       });
     }
 
+    // Only members search the archive, and on that page this browser knows that it belongs to one.
+    await page.addInitScript(() => {
+      if (/\/(?:arhiv|archive)\?/u.test(location.href)) localStorage.setItem('signed-in', 'yes');
+    });
     await page.route('/api/v1/profile', (route) =>
       route.fulfill({
         json: {

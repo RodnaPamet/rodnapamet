@@ -16,6 +16,7 @@ const k6 = prepareK6(path.join(homedir(), '.cache'), (words, folder) => {
 process.exitCode = await measureNight({
   site: process.env['SITE'] ?? 'http://127.0.0.1:3000',
   pages: JSON.parse(readFileSync(path.join(root, 'speed.json'), 'utf8')) as Pages,
+  session: process.env['SESSION'],
   measure: measureWith(k6),
   history: path.join(root, 'tooling/nightly/speed-history.json'),
   commit: execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(),

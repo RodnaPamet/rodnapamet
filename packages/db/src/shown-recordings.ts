@@ -1,6 +1,7 @@
 import type { InterviewForm, Relation, ShownAs, StoryKind } from '@rodnapamet/domain';
 import type { RawSql } from './corrections.ts';
 import type { ViewerTransaction } from './database.ts';
+import type { OfItem } from './shown-items.ts';
 
 /** A part of a published recording. */
 export interface PublishedSound {
@@ -78,12 +79,17 @@ export interface SpeakerToJudge {
   readonly isNamed: boolean;
 }
 
-/** They may be alive, so nothing of them goes any further than to redactSpeakers(). */
-export const speakersToJudge = (
+/** Up to so many of each recording. They may be alive, so nothing of them goes any further than to redactSpeakers(). */
+export async function speakersToJudge(
   tx: ViewerTransaction,
-  item: string,
+  items: readonly string[],
   most: number,
-): Promise<readonly SpeakerToJudge[]> =>
-  (tx as unknown as RawSql).$queryRaw<SpeakerToJudge[]>`
-    SELECT mention, age, relation, home, shown_as AS "shownAs", is_named AS "isNamed"
-    FROM speakers_to_judge(${item}::uuid) ORDER BY place LIMIT ${most}`;
+): Promise<readonly OfItem<SpeakerToJudge>[]> {
+  if (items.length === 0) return [];
+  return (tx as unknown as RawSql).$queryRaw<OfItem<SpeakerToJudge>[]>`
+    SELECT asked.item, who.mention, who.age, who.relation, who.home, who.shown_as AS "shownAs",
+      who.is_named AS "isNamed"
+    FROM unnest(${[...items]}::uuid[]) AS asked (item) CROSS JOIN LATERAL (
+      SELECT * FROM speakers_to_judge(asked.item) ORDER BY place LIMIT ${most}
+    ) AS who ORDER BY asked.item, who.place LIMIT ${items.length * most}`;
+}

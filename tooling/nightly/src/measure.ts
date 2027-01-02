@@ -6,6 +6,8 @@ export interface Page {
   readonly address: string;
   /** What the site should answer, if it is not 200. */
   readonly status?: number;
+  /** Only members may visit it. */
+  readonly isForMembers?: boolean;
   readonly perSecond: number;
   /** The time in milliseconds within which 95 of 100 visits must be answered. */
   readonly limit: number;
@@ -16,6 +18,8 @@ export interface Order {
   readonly site: string;
   readonly pages: Pages;
   readonly seconds: number;
+  /** What the browser of a member holds, for the pages that only members may visit. */
+  readonly session?: string | undefined;
 }
 
 export type Answers = Readonly<

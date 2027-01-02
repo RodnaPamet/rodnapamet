@@ -43,6 +43,7 @@ async function spendNight(measure: Measure, date = '2027-01-01') {
   const code = await measureNight({
     site: SITE,
     pages: PAGES,
+    session: 'a session',
     measure,
     history,
     commit: 'abc1234',
@@ -52,6 +53,15 @@ async function spendNight(measure: Measure, date = '2027-01-01') {
   const nights = JSON.parse(readFileSync(history, 'utf8')) as Night[];
   return { code, nights, output: lines.join('\n') };
 }
+
+it('lets a member visit what only members may', async () => {
+  const sessions: unknown[] = [];
+  await spendNight((order) => {
+    if (order.site === SITE) sessions.push(order.session);
+    return measuring(12)(order);
+  });
+  expect(new Set(sessions)).toEqual(new Set(['a session']));
+});
 
 it('is content with a quick site and remembers how quick it was', async () => {
   const { code, nights, output } = await spendNight(measuring(12));

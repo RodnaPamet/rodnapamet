@@ -192,7 +192,10 @@ describe('the texts that can be found', () => {
   it('are those that a person has typed or checked, each in its latest version', async () => {
     const { item, file, text, version, look, told } = await world();
     const id = await item();
-    const texts = () => look((tx) => textsToFind(tx, id));
+    const texts = async (most?: number) => {
+      const found = await look((tx) => textsToFind(tx, [id], most));
+      return found.map(({ body }) => body);
+    };
 
     const typed = await file(id);
     await text(typed, 'Писмо от фронта');
@@ -205,14 +208,28 @@ describe('the texts that can be found', () => {
     await version(read, 3, 'Прочетено от човек', true);
     await version(typed, 2, 'Писмо от фронта, 1916', false);
     expect(await texts()).toEqual(['Писмо от фронта, 1916', 'Прочетено от човек']);
+    expect(await texts(1)).toEqual(['Писмо от фронта, 1916']);
     expect(await told()).toEqual([id, id, id]);
+  });
+
+  it('can be asked for of several items at once, so many of each', async () => {
+    const { item, file, text, look } = await world();
+    const [first, second, hidden] = [await item(), await item(), await item('in_review')];
+    for (const id of [first, second, hidden])
+      for (const position of [1, 2, 3])
+        await text(await file(id, { position }), `Страница ${String(position)}`);
+    const found = await look((tx) => textsToFind(tx, [second, hidden, first], 2));
+    const pages = ['Страница 1', 'Страница 2'];
+    const of = (id: string) => found.filter((each) => each.item === id).map(({ body }) => body);
+    expect([of(first), of(second), of(hidden)]).toEqual([pages, pages, []]);
+    expect(await look((tx) => textsToFind(tx, []))).toEqual([]);
   });
 
   it('are of nobody while the item is not published', async () => {
     const { item, file, text, look } = await world();
     const id = await item('in_review');
     await text(await file(id), 'Писмо от фронта');
-    expect(await look((tx) => textsToFind(tx, id))).toEqual([]);
+    expect(await look((tx) => textsToFind(tx, [id]))).toEqual([]);
   });
 });
 

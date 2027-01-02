@@ -3,6 +3,7 @@
 import type { ArchiveTotals } from '@rodnapamet/contracts';
 import { Fold, Parchment, Stripe } from '@rodnapamet/ui';
 import { type CSSProperties, useState } from 'react';
+import { rememberSignedIn } from '../accounts/signed-in.ts';
 import { ask } from '../forms/ask.ts';
 import { filled } from '../forms/filled.ts';
 import { RESULTS } from './results.ts';
@@ -59,6 +60,7 @@ export function Browse({
     if (totals !== undefined && totals !== 'failed') return;
     setTotals('asking');
     void ask('GET', from).then((answer) => {
+      if (answer.outcome === 'notYou') rememberSignedIn(false);
       setTotals(answer.outcome === 'done' ? (answer.body as ArchiveTotals) : 'failed');
     });
   };

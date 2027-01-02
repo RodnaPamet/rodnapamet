@@ -204,6 +204,48 @@ describe('somebody who looks for something', () => {
   });
 });
 
+describe('the list of what was found', () => {
+  it('says nothing of people or texts when all the words stand in the title', async () => {
+    const { publish, extract } = await world();
+    await publish({ title: 'Донка на жътва', mentions: [DONKA] });
+    expect(await extract({ typed: 'донка' })).toEqual(['about: Намерена в стар куфар.']);
+    expect(await extract({ typed: 'донка примерова' })).toEqual(['people: [Донка] [Примерова]']);
+  });
+
+  it('finds the page also in a long book, and tells each item its own', async () => {
+    const { publish, search, database, work } = await world();
+    const [long, short] = [
+      await publish({ kind: 'book', language: 'bg', title: 'Дневник' }),
+      await publish({ kind: 'book', language: 'bg', title: 'Тефтер' }),
+    ];
+    const write = async (item: string, pages: number) => {
+      await database.admin.query(
+        `INSERT INTO archive_text (file_id, page, body, hides_number)
+         SELECT id, page, '', false
+         FROM archive_file CROSS JOIN generate_series(1, $2::int) AS page WHERE item_id = $1`,
+        [item, pages],
+      );
+      await database.admin.query(
+        `INSERT INTO text_version (file_id, page, number, body, is_checked, made_at)
+         SELECT id, page, 2, 'Страница ' || page || CASE page WHEN $2 THEN ' за овцете' ELSE '' END, true, now()
+         FROM archive_file CROSS JOIN generate_series(1, $2::int) AS page WHERE item_id = $1`,
+        [item, pages],
+      );
+    };
+    await write(long, 31);
+    await write(short, 2);
+    await work();
+    const { items } = await search({ typed: 'овце' });
+    const texts = new Map(items.map(({ id, extract }) => [id, extract && marked(extract)]));
+    expect(texts).toEqual(
+      new Map([
+        [long, 'texts: Страница 31 за [овцете]'],
+        [short, 'texts: Страница 2 за [овцете]'],
+      ]),
+    );
+  });
+});
+
 describe('what nobody may see', () => {
   it('is not found either: the name of somebody who may be alive', async () => {
     const { publish, ids, work, database } = await world();
@@ -257,7 +299,7 @@ describe('what nobody may see', () => {
 
 describe('a recording', () => {
   it('is found by its chapters, its form, and the name by which somebody wants to be called', async () => {
-    const { talk, ids, search, database, file } = await world();
+    const { talk, ids, search, extract, database, file } = await world();
     const chapter = { file, second: 30, question: null, title: 'Квасът' };
     expect(await anyRecording({ database })).toBeUndefined();
     const item = await talk(true, { form: 'story', story: 'legend', chapters: [chapter] });
@@ -267,6 +309,7 @@ describe('a recording', () => {
       { kind: 'audio', family: 'Примерова' },
     ] as const)
       expect(await ids(wish), JSON.stringify(wish)).toEqual([item]);
+    expect(await extract({ family: 'Примерова' })).toEqual(['people: Донка [Примерова]']);
     expect(await ids({ form: 'talk' })).toEqual([]);
     expect((await search()).items).toMatchObject([{ kind: 'audio', seconds: 600, width: null }]);
     expect(await anyRecording({ database })).toBe(item);

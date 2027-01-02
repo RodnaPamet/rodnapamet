@@ -4,7 +4,7 @@ import exec from 'k6/execution';
 import http from 'k6/http';
 import type { Answers, Order } from '../src/measure.ts';
 
-const { site, pages, seconds } = JSON.parse(__ENV['ORDER'] ?? '') as Order;
+const { site, pages, seconds, session } = JSON.parse(__ENV['ORDER'] ?? '') as Order;
 
 /** Visitors arrive at a steady pace, however slowly the site answers, as they do in reality. */
 export const options = {
@@ -34,7 +34,11 @@ export const options = {
 export default function visit(): void {
   const page = pages[exec.scenario.name];
   if (!page) throw new Error('A visit without a page.');
-  const answer = http.get(site + page.address, { headers: { 'accept-encoding': 'gzip, br' } });
+  const headers = {
+    'accept-encoding': 'gzip, br',
+    ...(page.isForMembers && { authorization: `Bearer ${session}` }),
+  };
+  const answer = http.get(site + page.address, { headers });
   check(answer, { expected: ({ status }) => status === (page.status ?? 200) });
 }
 

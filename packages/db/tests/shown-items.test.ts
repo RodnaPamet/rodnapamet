@@ -133,15 +133,23 @@ describe('an item that everybody can see', () => {
        VALUES ($1, $2, $3, 'shown', 'баба Гана', 'deceased', $3, 1901, 500, 300)`,
       [id, item, member.id],
     );
-    const judged = () => read((tx) => mentionsToJudge(tx, item, 9));
+    const judged = () => read((tx) => mentionsToJudge(tx, [item], 9));
 
     expect(await judged()).toEqual([
       {
-        ...{ id, role: 'shown', name: 'баба Гана', declared: 'deceased', declaredBy: member.id },
+        ...{
+          item,
+          id,
+          role: 'shown',
+          name: 'баба Гана',
+          declared: 'deceased',
+          declaredBy: member.id,
+        },
         ...{ confirmedBy: null, bornIn: 1901, diedIn: null, x: 500, y: 300, second: null },
       },
     ]);
-    expect(await read((tx) => mentionsToJudge(tx, item, 0))).toEqual([]);
+    expect(await read((tx) => mentionsToJudge(tx, [item], 0))).toEqual([]);
+    expect(await read((tx) => mentionsToJudge(tx, [], 9))).toEqual([]);
     await database.admin.query(`UPDATE archive_item SET state = 'hidden'`);
     expect(await judged()).toEqual([]);
   });
