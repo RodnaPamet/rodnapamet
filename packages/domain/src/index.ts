@@ -278,7 +278,14 @@ export {
   type ReportOutcome,
 } from './archive/report.ts';
 export { DEATH_PROOFS, type DeathProof } from './archive/death.ts';
-export { extractFor, termsAsked, termsIn, type TermAsked } from './search/terms.ts';
+export {
+  asWritten,
+  extractFor,
+  soundsIn,
+  termsAsked,
+  termsIn,
+  type TermAsked,
+} from './search/terms.ts';
 export { FIGURES, ofAnswer, ofReport, waitOf, type Figure } from './archive/figures.ts';
 export { sealedUntil } from './archive/seal.ts';
 export {

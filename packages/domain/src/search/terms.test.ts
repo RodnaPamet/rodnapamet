@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractFor, termsAsked, termsIn } from './terms.ts';
+import { asWritten, extractFor, soundsIn, termsAsked, termsIn } from './terms.ts';
 
 const found = (text: string, typed: string) =>
   extractFor(text, termsAsked(typed)).flatMap(({ text: part, isFound }) => (isFound ? part : []));
@@ -51,5 +51,31 @@ describe('the place in a text', () => {
   it('shows what begins like the last word while somebody is typing it', () => {
     expect(found(TEXT, 'бра')).toEqual(['брашно']);
     expect(found(TEXT, 'бра ')).toEqual([]);
+  });
+});
+
+describe('a name in Latin letters', () => {
+  const TEXT = 'Йорданка Иванова от Ковачевица, 1903 г.';
+
+  it('is found in whatever way somebody writes it', () => {
+    for (const typed of ['Ivanova', 'ivanov ', 'Yordanka', 'Jordanka', 'Kovachevitsa', 'kovach'])
+      expect(found(TEXT, typed), typed).toHaveLength(1);
+    expect(found(TEXT, 'Petrova')).toEqual([]);
+  });
+
+  it('is found among the sounds that are kept of a text', () => {
+    const kept = soundsIn(TEXT);
+    expect(new Set(kept).size).toBe(kept.length);
+    expect(kept.length).toBeGreaterThan(4);
+    const [asked] = termsAsked('Ivanova ');
+    expect(asked?.terms.some((term) => kept.includes(term))).toBe(true);
+    expect(termsAsked('иванова ')[0]?.terms.some((term) => kept.includes(term))).toBe(false);
+  });
+
+  it('is only a word like others in a text of which no sounds are kept', () => {
+    const asked = asWritten(termsAsked('Ivanova'));
+    expect(asked).toEqual([{ terms: ['ivanova'], isBegun: true }]);
+    expect(extractFor(TEXT, asked).some(({ isFound }) => isFound)).toBe(false);
+    expect(extractFor('Signed: Ivanova', asked).some(({ isFound }) => isFound)).toBe(true);
   });
 });

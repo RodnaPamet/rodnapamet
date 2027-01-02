@@ -220,6 +220,33 @@ export async function findEntries(
   return { items: rows.map(({ item }) => item), ...counted };
 }
 
+/** How many entries have a facet, and whether there are more than we count. */
+export interface EntriesCounted {
+  readonly count: number;
+  readonly isMore: boolean;
+}
+
+/** How many entries each of these facets has. Those that have none are missing. */
+export async function countEntries(
+  tx: ViewerTransaction,
+  facets: readonly string[],
+): Promise<ReadonlyMap<string, EntriesCounted>> {
+  const rows = await (tx as unknown as RawSql).$queryRaw<{ facet: string; count: number }[]>`
+    SELECT facet, (
+      SELECT count(*)::integer
+      FROM (SELECT FROM archive_entry WHERE facets @> ARRAY[facet] LIMIT ${MOST_ENTRIES + 1}) AS found
+    ) AS count
+    FROM unnest(${[...facets]}::text[]) AS facet LIMIT ${facets.length}`;
+  return new Map(
+    rows
+      .filter(({ count }) => count > 0)
+      .map(({ facet, count }) => [
+        facet,
+        { count: Math.min(count, MOST_ENTRIES), isMore: count > MOST_ENTRIES },
+      ]),
+  );
+}
+
 /** What an item has of its time: see facetsOf() in packages/domain. */
 export interface EntryInTime {
   readonly item: string;

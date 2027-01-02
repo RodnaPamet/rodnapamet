@@ -22,6 +22,8 @@ export type { Count, Earlier, RequestLedger } from './requests.ts';
 export { DATA_HANDLING, type CopiedAs, type DataHandling } from './personal-data.ts';
 export { findPlaces, type AreaOfPlace, type Found, type FoundPlace } from './place-search.ts';
 export {
+  countEntries,
+  type EntriesCounted,
   anyEntry,
   askForEntries,
   askForOldEntries,

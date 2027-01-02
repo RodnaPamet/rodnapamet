@@ -282,9 +282,11 @@ export { sealItem, type SealWish } from './seals.ts';
 export {
   meetRecording,
   searchArchive,
+  totalsOfArchive,
   type ArchiveFound,
   type MetRecording,
   type ArchiveSearch,
+  type ArchiveTotals,
   type FoundInArchive,
 } from './search.ts';
 export { listTakedowns, takeDownItem, type Takedowns, type TakedownWish } from './takedowns.ts';

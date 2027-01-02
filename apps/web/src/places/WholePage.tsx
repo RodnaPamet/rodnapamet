@@ -3,6 +3,7 @@ import { Lead } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { RESULTS } from '../archive/results.ts';
 import { addressesFor, addressOf } from '../shell/places.ts';
 import { municipalityPage, type Whole, wholePage } from '../shell/site-map.ts';
 import { Listing } from './Listing.tsx';
@@ -50,6 +51,11 @@ export function WholePage({
       sections={sections}
     >
       <Lead>{t(`${whole.kind}.all`, counts)}</Lead>
+      <Lead>
+        <a href={`${addressOf('/arhiv', locale)}?area=${whole.slug}#${RESULTS}`}>
+          {t('region.archive')}
+        </a>
+      </Lead>
       <Lead>
         <a href={`${addressOf('/', locale)}#Video`}>{t('region.back')}</a>
       </Lead>

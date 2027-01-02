@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { PrismaClient } from '../src/generated/client.ts';
 import {
   anyEntry,
+  countEntries,
   askForEntries,
   askForOldEntries,
   ENTRIES_ON_PAGE,
@@ -252,7 +253,7 @@ describe('looking for items', () => {
   });
 
   it('gives the newest first, page after page, and does not count further than a thousand', async () => {
-    const { db, keep, item, find } = await world();
+    const { db, keep, item, find, look } = await world();
     const newest = await item('published', 'Сватба', "now() + interval '1 day'");
     await keep(newest);
     await db.admin.query(
@@ -275,6 +276,8 @@ describe('looking for items', () => {
     const last = MOST_ENTRIES / ENTRIES_ON_PAGE;
     expect((await find('', { page: last })).items).toHaveLength(ENTRIES_ON_PAGE);
     expect((await find('', { page: last + 1 })).items).toEqual([]);
+    const counted = await look((tx) => countEntries(tx, ['kind:book', 'kind:photo']));
+    expect([...counted]).toEqual([['kind:photo', { count: MOST_ENTRIES, isMore: true }]]);
   });
 
   it('gives any one of a kind, if there is one', async () => {

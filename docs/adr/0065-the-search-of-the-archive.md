@@ -65,8 +65,10 @@ Measured with two million entries of about thirty words, on a computer with four
   with the books.
 - **The years that somebody asks for are widened to whole decades.** The page therefore offers decades to choose
   from, and no field for a year.
-- **A name typed in Latin letters finds only what is written in Latin letters.** Settlements are the exception:
-  their Latin name stands beside the Bulgarian one.
+- **A name typed in Latin letters is found as it sounds** (added in the last part of step 5.8). "Ivanova", "Ivanoff"
+  and "Иванова" have the same sound, which is kept beside the words of titles, names, places and descriptions. Long
+  texts have only their words, because the sounds would double them. Whoever types in Cyrillic letters is taken at
+  their word.
 - An item is missing from the search for the moment between its publication and the next round of the worker, and
   as long as the worker stands still. It is on its own page all that time.
 - A change of the rules for words needs `index-again` once, or old entries are found by the old rules until their

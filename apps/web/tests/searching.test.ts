@@ -1,6 +1,7 @@
 import {
   meetRecording,
   searchArchive,
+  totalsOfArchive,
   type ArchiveFound,
   type ArchiveSearch,
 } from '@rodnapamet/contracts';
@@ -63,5 +64,23 @@ it('whoever wants to be surprised gets a recording', async () => {
   expect(id).toBe(talk);
   expect(await search({ kind: 'audio', form: 'values' })).toMatchObject({
     items: [{ id: talk, picture: null, seconds: expect.any(Number) as number }],
+  });
+});
+
+it('whoever wants to look around learns how much there is of each part', async () => {
+  const one = { count: 1, isMore: false };
+  expect(await connect().ask(totalsOfArchive)).toEqual({
+    areas: [{ id: 'GAB', slug: 'gabrovo', count: 3, isMore: false }],
+    decades: [
+      { from: 1900, ...one },
+      { from: 1910, ...one },
+      { from: 2020, ...one },
+    ],
+    kinds: [
+      { kind: 'photo', ...one },
+      { kind: 'book', ...one },
+      { kind: 'audio', ...one },
+    ],
+    forms: [{ form: 'values', ...one }],
   });
 });

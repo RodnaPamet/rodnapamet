@@ -15,11 +15,13 @@ import {
   type ViewerTransaction,
 } from '@rodnapamet/db';
 import {
+  asWritten,
   decadesAsked,
   extractFor,
   facetsAsked,
   facetsOf,
   periodOf,
+  soundsIn,
   termsAsked,
   termsIn,
   VISITOR,
@@ -98,13 +100,16 @@ async function entryOf(
       when: item.date ? periodOf(item.date) : {},
     }),
     words: {
-      title: termsIn(item.title),
-      people: termsIn(namesIn(item).join(' ')),
-      about: termsIn(about.filter((text) => text !== null).join(' ')),
+      title: bothIn(item.title),
+      people: bothIn(namesIn(item).join(' ')),
+      about: bothIn(about.filter((text) => text !== null).join(' ')),
       texts: termsIn((await textsToFind(tx, id)).join(' ')),
     },
   };
 }
+
+/** The words, and how they sound. Of long texts only the words are kept, or they would take twice the room. */
+const bothIn = (text: string): readonly string[] => [...termsIn(text), ...soundsIn(text)];
 
 /** Those of whom everybody may read, also of those who speak only what they have agreed to. */
 const namesIn = (item: PublicItem | PublicRecording): string[] =>
@@ -225,7 +230,7 @@ async function extractIn(
   const people = from('people', whole ? namesIn(whole).join(', ') : '');
   if (hasFound(people)) return people;
   for (const text of await textsToFind(tx, item.id)) {
-    const texts = from('texts', text);
+    const texts: FoundWhere = { where: 'texts', parts: [...extractFor(text, asWritten(asked))] };
     if (hasFound(texts)) return texts;
   }
   return about;

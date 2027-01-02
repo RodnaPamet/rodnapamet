@@ -4,6 +4,8 @@ import type { Locale } from '../i18n/routing.ts';
 export type SearchWords = Messages['archive']['search'] &
   Pick<Messages['item']['find'], 'action' | 'loading' | 'notLoaded'> & {
     readonly again: string;
+    readonly browse: Messages['archive']['browse'];
+    readonly forms: Messages['archive']['forms'];
     readonly dates: Messages['tell']['dates'];
   };
 
@@ -13,6 +15,7 @@ export function searchWords(locale: Locale): SearchWords {
   const { action, loading, notLoaded } = item.find;
   return {
     ...archive.search,
+    ...{ browse: archive.browse, forms: archive.forms },
     ...{ action, loading, notLoaded, again: item.reader.again, dates: tell.dates },
   };
 }

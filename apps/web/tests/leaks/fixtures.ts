@@ -147,6 +147,7 @@ import {
   tellOfMissingPlace,
   type Contract,
   type Question,
+  totalsOfArchive,
 } from '@rodnapamet/contracts';
 import { textToAsk } from '@rodnapamet/core/consent/texts';
 import { createHash, randomUUID } from 'node:crypto';
@@ -481,6 +482,7 @@ export const FIXTURES: readonly Fixture[] = [
   })),
   target(searchArchive, { nobody: 'it only lists what everybody can see' }, () => ({ query: {} })),
   target(meetRecording, { nobody: 'it only leads to what everybody can hear' }),
+  target(totalsOfArchive, { nobody: 'it only counts what everybody can see' }),
   target(
     readPage,
     {

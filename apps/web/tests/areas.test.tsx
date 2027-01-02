@@ -27,13 +27,15 @@ describe('the page of a region', () => {
     show(await page.default(await at('bg', 'gabrovo')));
     expect(written()).toEqual([
       'Област Габрово',
-      '4 селища в 2 общини. Всяко от тях ще има свой архив: разкази, снимки, книги и родословия.',
+      '4 селища в 2 общини. Всяко от тях има свой архив: разкази, снимки, книги и документи.',
+      'Спомените оттук в архива',
       'Към картата на областите',
       'Общини',
       'Севлиево (0)',
       'Трявна (4)',
     ]);
     expect(linkOf('Трявна')).toBe('/oblast/gabrovo/tryavna');
+    expect(linkOf('Спомените оттук в архива')).toBe('/arhiv?area=gabrovo#results');
     expect(linkOf('Към картата на областите')).toBe('/#Video');
   });
 
@@ -53,6 +55,7 @@ describe('the page of a land', () => {
     expect(written()).toEqual([
       'Macedonia',
       expect.stringMatching(/^2 places beyond today's border, by their Bulgarian names\. /u),
+      'Memories from here in the archive',
       'Back to the map of the regions',
       'Today in Greece',
       'Kostur (1)',
@@ -70,7 +73,7 @@ describe('the page of a municipality', () => {
     expect(written()).toEqual([
       'Община Трявна',
       'Област Габрово',
-      '4 селища. Всяко от тях ще има свой архив: разкази, снимки, книги и родословия.',
+      '4 селища. Всяко от тях има свой архив: разкази, снимки, книги и документи.',
       'Град',
       'Трявна',
       'Село',

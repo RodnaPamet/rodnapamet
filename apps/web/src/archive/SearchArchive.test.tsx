@@ -19,6 +19,7 @@ import { searchWords } from './words.ts';
 
 const words = searchWords('bg');
 const ITEMS = '/api/v1/archive/items';
+const TOTALS = '/api/v1/archive/totals';
 const WEDDING: FoundInArchive = {
   ...{ id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a80', kind: 'photo' },
   ...{ title: 'Сватбата на баба Донка', dated: '3 март 1911' },
@@ -62,10 +63,10 @@ const page = (
       { id: 'gabrovo', name: 'Област Габрово' },
       { id: 'makedoniya', name: 'Македония' },
     ]}
-    decades={[1900, 1910]}
+    today={1927}
     picker={pickerWords('bg')}
     addresses={{
-      ...{ items: ITEMS, random: '/random', places: '/places' },
+      ...{ items: ITEMS, random: '/random', places: '/places', totals: TOTALS },
       ...{ item: '/arhiv', add: '/prinos' },
     }}
   >
@@ -76,7 +77,8 @@ const show = (query = '') => {
   history.replaceState(null, '', `/arhiv${query}`);
   return render(page);
 };
-const heading = () => screen.getByRole('heading', { level: 2 }).textContent;
+/** Above what was found. The one before it leads to looking around. */
+const heading = () => screen.getAllByRole('heading', { level: 2 }).at(-1)?.textContent;
 const cards = () =>
   within(screen.getByRole('list', { name: words.found })).getAllByRole('listitem');
 /** To whoever listens to the page. The box for a place has such a line too. */
@@ -203,7 +205,7 @@ it('can be limited, says so in words, and leads back to everything', async () =>
 it('asks for a place from the list, because several places can have the same name', async () => {
   found([]);
   show('?place=11');
-  await screen.findByText(words.none);
+  await screen.findByText(words.browse.nothing);
   answer(200, { places: [BELITSA], hasMore: false });
   write('Бел');
   await screen.findByRole('option', { name: /Белица/u });
@@ -224,8 +226,10 @@ it('asks for a place from the list, because several places can have the same nam
 it('understands limits that no field offers, because other pages lead here with them', async () => {
   const municipality = { kind: 'municipality', name: 'Трявна', nameLatin: 'Tryavna' } as const;
   found([WEDDING], { area: { id: 'GAB35', ...municipality } });
-  show('?area=GAB35&from=1907');
-  expect(await screen.findByText('Само: Трявна; от 1907.', { exact: false })).toBeTruthy();
+  show('?area=GAB35&from=1907&form=story');
+  expect(
+    await screen.findByText(`Само: ${words.forms.story}; Трявна; от 1907.`, { exact: false }),
+  ).toBeTruthy();
   expect(screen.getByLabelText<HTMLSelectElement>(words.from).value).toBe('1907');
   found([WEDDING]);
   press(words.unlimited);
@@ -235,7 +239,10 @@ it('understands limits that no field offers, because other pages lead here with 
 it('a limit that means nothing can be taken away', async () => {
   found([]);
   show('?place=999999');
-  expect(await screen.findByText(words.none)).toBeTruthy();
+  expect(await screen.findByText(words.browse.nothing)).toBeTruthy();
+  // No word was wrong, so there is no other to try, but perhaps somebody has something.
+  expect(screen.queryByText(words.none)).toBeNull();
+  expect(screen.getByText(words.browse.invitation)).toBeTruthy();
   expect(screen.queryByText(/Само/u)).toBeNull();
   expect(screen.getByRole('button', { name: words.unlimited })).toBeTruthy();
 });

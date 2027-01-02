@@ -74,6 +74,7 @@
     "perSecond": 1,
     "limit": 100
   },
+  "archive-totals": { "address": "/api/v1/archive/totals", "perSecond": 1, "limit": 100 },
   "health": { "address": "/api/v1/health", "perSecond": 1, "limit": 100 },
   "ready": { "address": "/api/v1/ready", "perSecond": 1, "limit": 100 }
 }
