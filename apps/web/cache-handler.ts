@@ -1,7 +1,7 @@
 import type NextsOwn from 'next/dist/server/lib/incremental-cache/file-system-cache.js';
 import { createRequire } from 'node:module';
 import { POLICY, scriptsOf } from './src/http/page-scripts.ts';
-import { itemAt } from './src/shell/item-address.ts';
+import { showsItems } from './src/shell/item-address.ts';
 import { MISSING_PAGE } from './src/shell/missing.ts';
 
 // Next builds this class for "require" only.
@@ -14,15 +14,15 @@ type Settings = ConstructorParameters<typeof FileSystemCache>[0];
 type Asked = Parameters<Cache['get']>;
 type Kept = Parameters<Cache['set']>;
 
-/** How long the page of something in the archive is good for. */
+/** How long a page that shows something from the archive is good for. */
 const ITEM_SECONDS = 60;
 
 /**
  * Keeps finished pages as Next itself does, with three additions. Each page names the scripts that may
  * run in it: see docs/adr/0010-content-policy.md. And the page for addresses that do not exist says so
  * with its status, which Next lets only its own page do. Next would show a page once more when its time
- * is over, however long ago that was. Somebody in the archive may have asked us to take a name away, so
- * there such a page counts as missing: see docs/adr/0047-pages-of-items.md.
+ * is over, however long ago that was. Somebody may have asked us to take something out of the archive, so
+ * where its items are shown such a page counts as missing: see docs/adr/0047-the-page-of-an-item.md.
  *
  * A page that is made on its first visit stays in memory only, because on our servers the site may not
  * change its own files.
@@ -34,7 +34,7 @@ export default class PageCache extends FileSystemCache {
 
   override async get(...asked: Asked) {
     const found = await super.get(...asked);
-    if (itemAt(asked[0]) !== undefined && isOver(found?.lastModified)) return null;
+    if (showsItems(asked[0]) && isOver(found?.lastModified)) return null;
     complete(asked[0], found?.value);
     return found;
   }

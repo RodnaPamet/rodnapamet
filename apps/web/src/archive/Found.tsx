@@ -1,14 +1,14 @@
 'use client';
 
 import type { ArchiveFound, FoundInArchive } from '@rodnapamet/contracts';
-import { clockOf, copiesOf } from '@rodnapamet/domain';
-import { Card, Cards, Invitation, Parchment, RibbonLink, Stripe, TextButton } from '@rodnapamet/ui';
+import { Cards, Invitation, Parchment, RibbonLink, Stripe, TextButton } from '@rodnapamet/ui';
 import { sayDate } from '../contribute/say-date.ts';
 import { filled } from '../forms/filled.ts';
 import type { Locale } from '../i18n/routing.ts';
 import { Extract } from '../item/Extract.tsx';
 import { nameIn } from '../places/names.ts';
 import { Rest, usePages } from '../team/Pages.tsx';
+import { ItemCard } from './ItemCard.tsx';
 import type { Option, SearchAddresses } from './SearchArchive.tsx';
 import { goTo, queryOf, type Wish } from './wish.ts';
 import type { SearchWords } from './words.ts';
@@ -91,7 +91,7 @@ function sayCount({ count, isMore }: ArchiveFound, words: SearchWords): string {
 }
 
 function Entry({
-  item: { id, kind, title, settlements, date, dated, seconds, picture, extract },
+  item,
   locale,
   words,
   kinds,
@@ -103,38 +103,19 @@ function Entry({
   readonly kinds: readonly Option[];
   readonly addresses: SearchAddresses;
 }) {
-  const sort = [kinds.find((each) => each.id === kind)?.name, seconds !== null && clockOf(seconds)];
+  const { kind, settlements, date, dated, extract } = item;
   const about = [
     ...settlements.map((settlement) => nameIn(locale, settlement)),
     date ? sayDate(date.edtf, words.dates, locale) : dated,
   ];
-  const view = (name: string) => `${addresses.items}/${id}/pages/1/views/${name}`;
-  const copies = picture ? copiesOf(picture).filter(({ name }) => name !== 'large') : [];
   return (
-    <Card
-      href={`${addresses.item}/${id}`}
-      title={title}
-      kind={sort.filter(Boolean).join(' ')}
-      tone="red"
-      picture={
-        picture ? (
-          // eslint-disable-next-line @next/next/no-img-element -- Our copies have the right size already.
-          <img
-            src={view('small')}
-            srcSet={copies.map(({ name, width }) => `${view(name)} ${String(width)}w`).join(', ')}
-            sizes="(width < 560px) 90vw, 260px"
-            alt=""
-            loading="lazy"
-          />
-        ) : undefined
-      }
-    >
+    <ItemCard {...{ item, addresses }} kind={kinds.find(({ id }) => id === kind)?.name}>
       {about.filter(Boolean).join(', ')}
       {extract && (
         <span style={{ display: 'block' }}>
           <Extract parts={extract.parts} />
         </span>
       )}
-    </Card>
+    </ItemCard>
   );
 }

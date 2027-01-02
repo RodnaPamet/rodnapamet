@@ -4,13 +4,12 @@ import {
   type ArchiveFound,
   type ArchiveSearch,
 } from '@rodnapamet/contracts';
-import { systemClock } from '@rodnapamet/core/clock';
-import { indexItem } from '@rodnapamet/core/search';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { EXAMPLES, plantExamples } from '@rodnapamet/db/testing/examples';
 import { plantAreas } from '@rodnapamet/db/testing/planters';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { connect, useDatabase } from './connect.ts';
+import { indexExamples } from './example-items.ts';
 
 const { photo, talk } = EXAMPLES;
 let database: TestDatabase;
@@ -21,11 +20,7 @@ beforeEach(async () => {
   database = await testDatabase();
   await plantAreas(database);
   await plantExamples(database.admin, '12');
-  const tools = {
-    database: { withViewer: database.withViewer, withSystem: database.withSystem },
-    clock: systemClock,
-  };
-  for (const id of Object.values(EXAMPLES)) await indexItem(id, tools);
+  await indexExamples(database);
   useDatabase(database);
 });
 

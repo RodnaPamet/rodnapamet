@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
+import { systemClock } from '@rodnapamet/core/clock';
+import { indexItem } from '@rodnapamet/core/search';
 import { newMember, testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
+import { EXAMPLES, plantExamples } from '@rodnapamet/db/testing/examples';
 import { PLANTERS, plantAreas } from '@rodnapamet/db/testing/planters';
 import { cleanup, screen, within } from '@testing-library/react';
 import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { at, linkOf, pages, written } from './area-pages.ts';
 import { useDatabase } from './connect.ts';
+import { indexExamples } from './example-items.ts';
 import { show } from './show.tsx';
 
 let database: TestDatabase;
@@ -73,6 +77,87 @@ it('leads from its empty archive to where photographs for it are given', async (
   expect(wayOf('Добавете снимка')).toBe('/prinos#12');
   await open('village', 'belitsa-12', 'en');
   expect(wayOf('Add a photo')).toBe('/en/contribute#12');
+});
+
+describe('what its archive holds', () => {
+  beforeEach(async () => {
+    await plantExamples(database.admin, '12');
+    await indexExamples(database);
+  });
+
+  const cards = (list: string) =>
+    within(screen.getByRole('list', { name: list }))
+      .getAllByRole('link')
+      .map((link) => [link.textContent, link.getAttribute('href')]);
+  /** What is written between the heading of the archive and the next one. */
+  const around = () => {
+    const all = written();
+    return all.slice(all.findIndex((text) => text === 'Архив' || text === 'Archive') + 1);
+  };
+
+  /** The photograph among the examples once more, as if it came from each of these times. */
+  const copyIt = async (times: readonly (string | null)[]) => {
+    for (const edtf of times) {
+      const id = randomUUID();
+      await database.admin.query(
+        `INSERT INTO archive_item (id, member_id, kind, state, title, dated, date_edtf, earliest, latest,
+           holder, rights, rights_note, shows_living, begun_at, changed_at, sent_at, published_at)
+         SELECT $1, member_id, kind, state, 'От ' || coalesce($2::text, 'незнайно време'), $2, $2, ($2::text || '-01-01')::date,
+           ($2::text || '-12-31')::date, holder, 'own_work', NULL, false, now(), now(), now(), now()
+         FROM archive_item WHERE id = $3`,
+        [id, edtf, EXAMPLES.photo],
+      );
+      await database.admin.query(
+        `INSERT INTO archive_item_settlement (item_id, member_id, settlement)
+         SELECT $1, member_id, settlement FROM archive_item_settlement WHERE item_id = $2`,
+        [id, EXAMPLES.photo],
+      );
+      await database.admin.query(
+        `INSERT INTO archive_file (id, item_id, member_id, position, type, size, fingerprint, state, upload,
+           begun_at, touched_at, arrived_at, checked_at, width, height, checksum)
+         SELECT $1::text::uuid, $2, member_id, position, type, size, sha256(convert_to($1, 'UTF8')), state, $1, begun_at,
+           touched_at, arrived_at, checked_at, width, height, checksum
+         FROM archive_file WHERE item_id = $3 AND position = 1`,
+        [randomUUID(), id, EXAMPLES.photo],
+      );
+      await indexItem(id, { database, clock: systemClock });
+    }
+  };
+
+  it('stands there in the order of time', async () => {
+    await open('village', 'belitsa-12');
+    expect(cards('Архив')).toEqual([
+      ['Песни от нашия край', `/arhiv/${EXAMPLES.book}`],
+      ['Сватбата на баба Донка', `/arhiv/${EXAMPLES.photo}`],
+      ['Билки и песни от село', `/arhiv/${EXAMPLES.talk}`],
+    ]);
+    expect(around()[0]).toBe('Тук се пазят 3 спомена.');
+    expect(around().filter((text) => text.startsWith('Снимка'))).toEqual([
+      'СнимкаСватбата на баба Донка3 март 1911 г.',
+    ]);
+    expect(linkOf('Добавете снимка')).toBe('/prinos#12');
+    expect(screen.queryByRole('link', { name: 'Целият архив' })).toBeNull();
+
+    await open('village', 'belitsa-12', 'en');
+    expect(around()[0]).toBe('3 memories are kept here.');
+    expect(cards('Archive')).toHaveLength(3);
+  });
+
+  it('is shown in parts when there is much of it, and each part leads to the rest', async () => {
+    await copyIt(['1931', '1932', '1934', '1936', '1938', null]);
+    await open('village', 'belitsa-12');
+    const parts = screen.getAllByRole('heading', { level: 3 }).map((each) => each.textContent);
+    expect(parts).toEqual([
+      'Първите десет години на 20. век',
+      '1910-те години',
+      '1930-те години',
+      '2020-те години',
+      'Без точна година',
+    ]);
+    expect(cards('1930-те години')).toHaveLength(4);
+    expect(linkOf('Още от 1930-те години')).toBe('/arhiv?place=12&from=1930&to=1939');
+    expect(linkOf('Целият архив')).toBe('/arhiv?place=12');
+  });
 });
 
 describe('whoever looks after its archive', () => {

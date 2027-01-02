@@ -33,6 +33,15 @@ it('something in the archive has an address in each language, and nobody on the 
   ]);
 });
 
+it('nobody on the way keeps the page of a settlement either, because it shows what its archive holds', async () => {
+  const kept = 'private, no-cache';
+  expect([await visit('/selo/belitsa-12'), await visit('/en/town/tryavna-11')]).toEqual([
+    { status: 200, leads: '/bg/selo/belitsa-12', kept },
+    { status: 200, leads: '/en/grad/tryavna-11', kept },
+  ]);
+  expect((await visit('/oblast/gabrovo')).kept).toBeNull();
+});
+
 it('what is hidden can not be told from what never was, from the next moment on', async () => {
   await visit(`/arhiv/${photo}`);
   await database.admin.query(`UPDATE archive_item SET state = 'hidden' WHERE id = $1`, [photo]);

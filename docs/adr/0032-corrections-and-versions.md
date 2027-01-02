@@ -42,7 +42,8 @@ to suggest it with.
 - **The deciding happens on one page too**, `/popravki`. Without a number it lists what waits everywhere (for a
   steward: in their own places). With a number, `/popravki#1847`, it adds the versions of that page, newest first, each
   with what it changed. Bringing one back shows first what would change, and then takes one button.
-- **An accepted correction is seen after about an hour at the latest.** Ten minutes after a page was made, the next
+- **An accepted correction is seen after about an hour at the latest**, and on the page of a settlement after about
+  twenty minutes ([ADR 0066](0066-the-archive-of-a-settlement.md)). Ten minutes after a page was made, the next
   visitor still gets it at once while it is made anew. A page that is older than an hour goes to nobody
   (`expireTime` in `next.config.ts`), and what the server keeps of the lists is at most twenty minutes old.
 
@@ -68,7 +69,8 @@ At most 20 corrections of one member wait at a time.
 - A name that members gave, and that is the same as a spelling in our lists, replaces that spelling. If the
   correction is taken back, the spelling returns with the next deployment.
 - If the database is away, the first visitor of a page that is older than an hour is told that something broke.
-  Everybody after them gets the old page for another hour.
+  Everybody after them gets the old page for another hour. Pages that show items of the archive are not kept that
+  long ([ADR 0066](0066-the-archive-of-a-settlement.md)).
 - A version cannot be deleted. When the law demands that something goes for good, the step about removals (phase 5)
   has to do it, with a record of its own.
 - What a member suggested is theirs: it is in the copy of their data and goes with their profile. What was accepted
