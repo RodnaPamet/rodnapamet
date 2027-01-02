@@ -4,5 +4,7 @@ export async function register() {
   if (process.env['NEXT_RUNTIME'] === 'nodejs') {
     const { checkStorage } = await import('./src/server/settings.ts');
     checkStorage();
+    const { startMeasuring } = await import('./src/server/measure.ts');
+    startMeasuring();
   }
 }
