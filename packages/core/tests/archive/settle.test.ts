@@ -17,11 +17,13 @@ import {
 import { TEST_FILE } from '../../src/scanner.ts';
 import { madeUpPhoto } from '../../src/testing/index.ts';
 import { happened } from '../notifications/happened.ts';
-import { fileArchive, PHOTO } from './tools.ts';
+import { DONKA, fileArchive, PHOTO } from './tools.ts';
 
 const { signal } = new AbortController();
 /** A photograph on whose rights the contributor's word is enough. */
 const OWN = { rights: 'own_work' } as const;
+/** Somebody of whom the contributor says that they are alive. */
+const LIVING = { declared: 'living', bornIn: 1960, diedIn: null } as const;
 const HARMFUL = Buffer.concat([madeUpPhoto('harmful'), TEST_FILE]);
 
 /** The archive, and a member of whose photographs nobody has to look at the harmless ones. */
@@ -96,6 +98,31 @@ describe('an item that has been sent', () => {
 
     expect(await stateOf(item)).toBe('in_review');
   });
+
+  it.each([
+    ['somebody living is to be seen on it', { showsLiving: true }],
+    ['somebody is named who may be alive', { mentions: [{ ...DONKA, ...LIVING }] }],
+  ])(
+    'is looked at by a person if %s, also where we had let it through before',
+    async (_, changes) => {
+      const { ana, keep, sent, tools, check, settle, stateOf } = await world({ isTrusted: true });
+      const { item, files } = await sent([madeUpPhoto()]);
+      await check(files[0] ?? '');
+      await settle(item);
+      expect(await stateOf(item)).toBe('published');
+
+      await expect(keep(item, { ...OWN, ...changes })).rejects.toMatchObject({ code: 'conflict' });
+      await takeItemBack(ana, item, tools);
+      const [file = ''] = files;
+      const hidden = [{ file, places: [{ x: 500, y: 300, radius: 40 }] }];
+      await keep(item, { ...OWN, ...changes, hidden });
+      await sendItem(ana, item, tools);
+      await leaveOut(file, tools);
+      await settle(item);
+
+      expect(await stateOf(item)).toBe('in_review');
+    },
+  );
 
   it('is looked at by a person if everybody can see the same file in another item', async () => {
     const { sent, check, settle, stateOf, published, database } = await world({ isTrusted: true });

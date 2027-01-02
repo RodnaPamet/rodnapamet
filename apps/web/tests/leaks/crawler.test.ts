@@ -71,6 +71,30 @@ describe('A target that shows something', () => {
     ]);
   });
 
+  it('is found if it shows somebody else a person in a caption or a text of the owner', () => {
+    const written = ['Деспина Описана'];
+    const about = { ...ANA, written };
+    const reply = { status: 200, text: '\n\n{"description":"Отляво е Деспина Описана."}' };
+    const asked = [
+      { ...byHer, about },
+      { ...byAnother, about, reply, aboutNobody: undefined },
+    ];
+    expect(problemsOf(PROFILE, asked)).toEqual([
+      'GET /profile, asked by a visitor: shows "Деспина Описана"',
+    ]);
+    // Once the item is public, everybody may read it.
+    const isPublic = asked.map((one) => ({ ...one, about: ANA }));
+    expect(problemsOf(PROFILE, isPublic)).toEqual([]);
+  });
+
+  it('proves nothing if the owner sees no more than such a person', () => {
+    const about = { ...ANA, written: ['Деспина Описана'] };
+    const reply = { status: 200, text: '\n\n{"description":"Отляво е Деспина Описана."}' };
+    expect(problemsOf(PROFILE, [{ ...byHer, about, reply }, byAnother])).toEqual([
+      'GET /profile, asked by the owner: shows nothing of what was planted',
+    ]);
+  });
+
   it('proves nothing if the owner does not see what was planted', () => {
     const reply = { status: 200, text: '\n\n{"name":null}' };
     expect(problemsOf(PROFILE, [{ ...byHer, reply }, byAnother])).toEqual([

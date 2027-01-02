@@ -7,8 +7,9 @@ import {
   type Disc,
   type Extent,
 } from '@rodnapamet/domain';
-import sharp, { type Sharp } from 'sharp';
+import type { Sharp } from 'sharp';
 import { TOO_LARGE } from './run.ts';
+import sharp from './sharp.ts';
 
 /**
  * A program of its own, because it opens files of strangers: "node picture.ts <picture> <folder> [<numbers>]". It

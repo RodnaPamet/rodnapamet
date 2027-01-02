@@ -14,6 +14,7 @@ import {
 import { FIXTURES, type Fixture } from './fixtures.ts';
 import {
   empty,
+  hiddenPeople,
   HOME,
   KINDS,
   owner,
@@ -90,7 +91,8 @@ async function crawl({ database, site }: Place, fixture: Fixture): Promise<reado
   const plant = async () => {
     const planted = await owner(database);
     for (const state of given) await database.admin.query(state, [planted.whose.id]);
-    return planted;
+    const written = await hiddenPeople(database, planted.whose.id);
+    return { ...planted, whose: { ...planted.whose, written } };
   };
   const ask = async (planted: Viewer, who: string, isTheirs: boolean): Promise<Asked> => {
     const { whose } = planted;

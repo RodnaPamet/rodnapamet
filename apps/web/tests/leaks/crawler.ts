@@ -8,6 +8,8 @@ export interface Whose {
   readonly name: string;
   /** For each table the id of their row in it. */
   readonly rows: Readonly<Record<string, string>>;
+  /** Who stands in the captions and texts that they have brought, as long as nobody else may read those. */
+  readonly written?: readonly string[];
 }
 
 export type Allowed =
@@ -107,7 +109,9 @@ const differences = (one: string, other: string) => {
 export function problemsOf(target: Target, asked: readonly Asked[]): string[] {
   const { rule, refusedWith, knownBy } = target;
   const problems = asked.flatMap(({ about, who, may, question, reply, aboutNobody, changed }) => {
-    const seen = seenIn(reply.text, needlesOf(about), question);
+    // What the owner has written proves only a leak. That an answer is about them, their own name has to prove.
+    const needles = [...(may ? [] : (about.written ?? [])), ...needlesOf(about)];
+    const seen = seenIn(reply.text, needles, question);
     const said = (words: string) => `${target.name}, asked by ${who}: ${words}`;
     const { status } = reply;
     if (status !== refusedWith && (status >= 500 || ASKED_WRONGLY.has(status))) {

@@ -177,7 +177,7 @@ import {
 import { textToAsk } from '@rodnapamet/core/consent/texts';
 import { createHash, randomUUID } from 'node:crypto';
 import type { Rule, Target, Whose } from './crawler.ts';
-import { HOME } from './site.ts';
+import { HOME, PEOPLE } from './site.ts';
 
 /** What stands in the address and in the body of a question. */
 export interface Parts {
@@ -284,9 +284,9 @@ const UNFINISHED = "UPDATE archive_item SET state = 'draft' WHERE member_id = $1
 /** The planted item is a recording. Some acts are only for what can be seen. */
 const AS_PICTURE = "kind = 'photo', interview = NULL, story = NULL";
 const PICTURED = `UPDATE archive_item SET ${AS_PICTURE} WHERE member_id = $1`;
-/** With a sound in its file, and with what its contributor has written down of it: their id, to be found in an answer. */
+/** With a sound in its file, and with what its contributor has written down of it: a name and their id. */
 const HEARD = `UPDATE archive_file SET width = NULL, height = NULL, seconds = 60, wave = '\\x01',
-    transcript = '0:01 Тя каза ' || member_id
+    transcript = '0:01 ${PEOPLE.said} каза ' || member_id
   WHERE member_id = $1`;
 
 /** With a sound of which a program may have written down the beginning. */

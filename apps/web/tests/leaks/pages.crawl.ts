@@ -95,7 +95,7 @@ it('gives everybody the same pages and files, with nothing about anybody', async
   await indexExamples(database);
   // Even if the search believed that everything is from this town, its page shows only what is published.
   await database.admin.query(`UPDATE archive_entry SET facets = facets || ARRAY['place:11']`);
-  let needles = needlesOf(her.whose);
+  let needles = [...(her.whose.written ?? []), ...needlesOf(her.whose)];
   const viewers: [string, Viewer][] = [['the owner', her]];
   for (const kind of Object.keys(KINDS)) viewers.push([kind, await viewer(database, kind)]);
   viewers.push(['the owner, once more', her]); // Whoever asked before may have left something behind.
