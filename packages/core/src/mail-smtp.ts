@@ -12,6 +12,11 @@ export interface SmtpOptions {
   readonly user?: string | undefined;
   readonly password?: string | undefined;
   readonly from: Sender;
+  /**
+   * Where the answer to a letter goes that does not say it. Nobody reads what comes to the address
+   * from which we send: its domain may only be there for sending.
+   */
+  readonly answersTo: string;
   /** The authority that signed the certificate of the server, if it is not one everybody knows. */
   readonly certificateAuthority?: string | undefined;
 }
@@ -24,7 +29,14 @@ export interface Sender {
 const SECOND = 1000;
 
 /** Hands letters to a mail server. */
-export function smtpPost({ from, user, password, encryption, ...options }: SmtpOptions): Post {
+export function smtpPost({
+  from,
+  answersTo,
+  user,
+  password,
+  encryption,
+  ...options
+}: SmtpOptions): Post {
   const transport = createTransport({
     host: options.host,
     port: options.port,
@@ -46,12 +58,12 @@ export function smtpPost({ from, user, password, encryption, ...options }: SmtpO
 
   return {
     send: async (letter) => {
-      const { id, to, replyTo, subject, text, unsubscribe } = checkedLetter(letter);
+      const { id, to, replyTo = answersTo, subject, text, unsubscribe } = checkedLetter(letter);
       try {
         await transport.sendMail({
           from,
           to: { name: '', address: to },
-          ...(replyTo !== undefined && { replyTo: { name: '', address: replyTo } }),
+          replyTo: { name: '', address: replyTo },
           subject,
           text,
           messageId: `<${id}@${domain}>`,

@@ -323,6 +323,7 @@ describe('the settings of the worker', () => {
       user: 'site@mail.invalid',
       password: `${PASSWORD}/`,
       from: { name: 'RodnaPamet', address: 'letters@site.invalid' },
+      answersTo: 'team@site.invalid',
     });
   });
 
