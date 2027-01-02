@@ -37,6 +37,9 @@ export async function isForLibraries(tx: ViewerTransaction, item: string): Promi
   return row?.isFor === true;
 }
 
+/** A row that belongs to one of the items that were asked for. */
+export type OfItem<Row> = Row & { readonly item: string };
+
 /** Somebody in a published item, as the database has them. */
 export interface MentionToJudge {
   readonly id: string;
@@ -53,18 +56,23 @@ export interface MentionToJudge {
 }
 
 /**
- * Everybody who is mentioned in a published item. They may be alive, so nothing of them goes any further than to
- * redactMentions().
+ * Everybody who is mentioned in some published items, up to so many of each. They may be alive, so nothing of them goes
+ * any further than to redactMentions().
  */
-export const mentionsToJudge = (
+export async function mentionsToJudge(
   tx: ViewerTransaction,
-  item: string,
+  items: readonly string[],
   most: number,
-): Promise<readonly MentionToJudge[]> =>
-  (tx as unknown as RawSql).$queryRaw<MentionToJudge[]>`
-    SELECT id, role, name, declared, declared_by AS "declaredBy", confirmed_by AS "confirmedBy",
-      born_in AS "bornIn", died_in AS "diedIn", x, y, second
-    FROM mentions_to_judge(${item}::uuid) ORDER BY id LIMIT ${most}`;
+): Promise<readonly OfItem<MentionToJudge>[]> {
+  if (items.length === 0) return [];
+  return (tx as unknown as RawSql).$queryRaw<OfItem<MentionToJudge>[]>`
+    SELECT asked.item, who.*
+    FROM unnest(${[...items]}::uuid[]) AS asked (item) CROSS JOIN LATERAL (
+      SELECT id, role, name, declared, declared_by AS "declaredBy", confirmed_by AS "confirmedBy",
+        born_in AS "bornIn", died_in AS "diedIn", x, y, second
+      FROM mentions_to_judge(asked.item) ORDER BY id LIMIT ${most}
+    ) AS who ORDER BY asked.item, who.id LIMIT ${items.length * most}`;
+}
 
 /** A picture of a published item, or a whole book. */
 export interface PublishedFile {

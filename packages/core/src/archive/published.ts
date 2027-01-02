@@ -25,6 +25,7 @@ import {
   MOST_FILES,
   MOST_IN_MANIFEST,
   MOST_MENTIONS,
+  MOST_SPEAKERS,
   periodOf,
   redactMentions,
   spokenExtractOf,
@@ -153,7 +154,7 @@ export async function openIn(
   const date = edtf === null ? null : { edtf, calendar };
   const when = date ? periodOf(date) : {};
   const today = dayInBulgaria(clock.now());
-  const people = (await mentionsToJudge(tx, id, MOST_MENTIONS)).map(mentionIn);
+  const people = (await mentionsToJudge(tx, [id], MOST_MENTIONS + MOST_SPEAKERS)).map(mentionIn);
   const factsWith = (mentions: readonly Mention[]): PublicFacts => ({
     ...{ ...item, date },
     mentions: redactMentions(VISITOR, { contributor: null, when }, mentions, today),

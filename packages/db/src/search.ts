@@ -2,6 +2,7 @@ import type { Calendar, ItemKind, TermAsked } from '@rodnapamet/domain';
 import type { RawSql } from './corrections.ts';
 import type { SystemTransaction, ViewerTransaction } from './database.ts';
 import { Prisma } from './generated/client.ts';
+import type { OfItem } from './shown-items.ts';
 
 /** How much a word says about an item. "A" weighs most. */
 const WEIGHTS = ['A', 'B', 'C', 'D'] as const;
@@ -62,11 +63,18 @@ export async function keepEntry(
 /** No item has more pages than this. */
 const MOST_TEXTS = 10_000;
 
-/** The texts of a published item that a person stands for, one for each page. */
-export async function textsToFind(tx: ViewerTransaction, item: string): Promise<string[]> {
-  const rows = await (tx as unknown as RawSql).$queryRaw<{ body: string }[]>`
-    SELECT body FROM texts_to_find(${item}::uuid) AS body LIMIT ${MOST_TEXTS}`;
-  return rows.map(({ body }) => body);
+/** The texts of some published items that a person stands for, one for each page and up to so many of each item. */
+export async function textsToFind(
+  tx: ViewerTransaction,
+  items: readonly string[],
+  most = MOST_TEXTS,
+): Promise<OfItem<{ readonly body: string }>[]> {
+  if (items.length === 0) return [];
+  return (tx as unknown as RawSql).$queryRaw<OfItem<{ readonly body: string }>[]>`
+    SELECT asked.item, text.body
+    FROM unnest(${[...items]}::uuid[]) AS asked (item) CROSS JOIN LATERAL (
+      SELECT body, page FROM texts_to_find(asked.item) WITH ORDINALITY AS found (body, page) LIMIT ${most}
+    ) AS text ORDER BY asked.item, text.page LIMIT ${items.length * most}`;
 }
 
 /** Takes an item out of the search. */

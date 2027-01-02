@@ -67,6 +67,7 @@ export {
   type FileToRead,
   type FoundPage,
   type MentionToJudge,
+  type OfItem,
   type PublishedFile,
   type PublishedItem,
   type PublishedPage,

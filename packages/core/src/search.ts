@@ -30,6 +30,7 @@ import {
   type ItemDate,
   type TermAsked,
 } from '@rodnapamet/domain';
+import { namesShown } from './archive/names.ts';
 import { openIn, type PublicItem, type PublicRecording } from './archive/published.ts';
 import type { Clock } from './clock.ts';
 
@@ -103,7 +104,7 @@ async function entryOf(
       title: bothIn(item.title),
       people: bothIn(namesIn(item).join(' ')),
       about: bothIn(about.filter((text) => text !== null).join(' ')),
-      texts: termsIn((await textsToFind(tx, id)).join(' ')),
+      texts: termsIn((await textsToFind(tx, [id])).map(({ body }) => body).join(' ')),
     },
   };
 }
@@ -180,12 +181,11 @@ export function searchArchive(
       all: facetsAsked(wish),
       some: some ?? [],
     });
-    const items: ItemInList[] = [];
-    for (const item of await foundToShow(tx, found.items))
-      items.push(await listed(tx, item, { asked: [...words, ...family], clock }));
+    const items = await foundToShow(tx, found.items);
+    const extracts = await extractsOf(tx, items, { asked: [...words, ...family], clock });
     const { count, isMore } = found;
     return {
-      items,
+      items: items.map((item) => inList(item, extracts.get(item.id) ?? null)),
       count,
       isMore,
       next: wish.page * ENTRIES_ON_PAGE < count ? wish.page + 1 : null,
@@ -200,43 +200,55 @@ const decadesOf = ({
 }: Pick<ArchiveWish, 'from' | 'to'>): readonly string[] | undefined =>
   from === undefined && to === undefined ? undefined : decadesAsked(from ?? 1, to ?? 9999);
 
-interface Reading {
-  readonly asked: readonly TermAsked[];
-  readonly clock: Clock;
-}
+const inList = (
+  { id, kind, title, dated, settlements, width, height, seconds, edtf, calendar }: FoundItem,
+  extract: FoundWhere | null,
+): ItemInList => ({
+  ...{ id, kind, title, dated, settlements, width, height, seconds, extract },
+  date: edtf === null ? null : { edtf, calendar },
+});
 
-async function listed(
+/**
+ * Where the words stand in some items, or how the description of each begins. What takes longer to read is asked for
+ * those alone in which nothing was found before.
+ */
+async function extractsOf(
   tx: ViewerTransaction,
-  { edtf, calendar, description, ...item }: FoundItem,
-  reading: Reading,
-): Promise<ItemInList> {
-  const date = edtf === null ? null : { edtf, calendar };
-  return { ...item, date, extract: await extractIn(tx, { id: item.id, description }, reading) };
+  items: readonly FoundItem[],
+  { asked, clock }: { readonly asked: readonly TermAsked[]; readonly clock: Clock },
+): Promise<ReadonlyMap<string, FoundWhere>> {
+  const found = new Map<string, FoundWhere>();
+  const look = (id: string, where: FoundWhere['where'], text: string, words = asked) => {
+    const parts = [...extractFor(text, words)];
+    if (!found.has(id) && parts.some(({ isFound }) => isFound)) found.set(id, { where, parts });
+  };
+  const wanted = items.filter(({ title }) => !asked.every((word) => standsIn(title, word)));
+  const left = () => wanted.filter(({ id }) => !found.has(id));
+  const read = async (ids: readonly string[], most?: number) => {
+    const texts = await textsToFind(tx, ids, most);
+    for (const { item, body } of texts) look(item, 'texts', body, asWritten(asked));
+    return texts;
+  };
+  for (const { id, description } of wanted) look(id, 'about', description ?? '');
+  const names = await namesShown(tx, left(), clock);
+  for (const { id } of left()) look(id, 'people', (names.get(id) ?? []).join(', '));
+  const first = await read(
+    left().map(({ id }) => id),
+    FIRST_TEXTS,
+  );
+  for (const { id } of left())
+    if (first.filter(({ item }) => item === id).length === FIRST_TEXTS) await read([id]);
+  for (const { id, description } of items)
+    if (!found.has(id) && description !== null)
+      found.set(id, { where: 'about', parts: [...extractFor(description, asked)] });
+  return found;
 }
 
-/** The first of its texts in which one of the words stands, or how its description begins. */
-async function extractIn(
-  tx: ViewerTransaction,
-  item: Pick<FoundItem, 'description' | 'id'>,
-  { asked, clock }: Reading,
-): Promise<FoundWhere | null> {
-  const from = (where: FoundWhere['where'], text: string): FoundWhere => ({
-    where,
-    parts: [...extractFor(text, asked)],
-  });
-  const about = item.description === null ? null : from('about', item.description);
-  if (asked.length === 0 || (about && hasFound(about))) return about;
-  const whole = await openIn(tx, item.id, clock);
-  const people = from('people', whole ? namesIn(whole).join(', ') : '');
-  if (hasFound(people)) return people;
-  for (const text of await textsToFind(tx, item.id)) {
-    const texts: FoundWhere = { where: 'texts', parts: [...extractFor(text, asWritten(asked))] };
-    if (hasFound(texts)) return texts;
-  }
-  return about;
-}
+/** So many texts of each item are asked for at once. Most items have less, and a book is read whole only if it must be. */
+const FIRST_TEXTS = 10;
 
-const hasFound = ({ parts }: FoundWhere): boolean => parts.some(({ isFound }) => isFound);
+const standsIn = (text: string, word: TermAsked): boolean =>
+  extractFor(text, [word]).some(({ isFound }) => isFound);
 
 /** A recording by chance, for whoever does not know what to look for. */
 export const anyRecording = ({ database }: Pick<Tools, 'database'>): Promise<string | undefined> =>
