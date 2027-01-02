@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds both images, starts them with an empty database as a hosting company would, and checks that
+# Builds our three images, starts them with an empty database as a hosting company would, and checks that
 # they work together. It leaves the images behind, named after the version, and nothing else.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,7 +15,7 @@ export RATE_LIMIT_SECRET LINK_SECRET SECOND_STEP_KEYS FILES_SECRET_ACCESS_KEY
 
 # The whole output only when it fails: "--quiet" would hide the reason as well.
 output=$(mktemp)
-for image in site worker; do
+for image in site worker scanner; do
   docker buildx build --progress plain --load --file deploy/Dockerfile --target "$image" \
     --build-arg VERSION="$VERSION" --tag "rodnapamet-$image:$VERSION" . >"$output" 2>&1 || {
     tail -n 80 "$output" >&2
@@ -82,6 +82,13 @@ try exec worker node apps/worker/src/main.ts scanner || fail 'The scanner does n
 try exec worker node apps/worker/src/main.ts converters ||
   fail 'The converters do not work, or a hostile file could get out of them.'
 
+# A scanner that knows no signatures would call every file clean.
+if timeout 120 docker run --rm --network=none "rodnapamet-scanner:$VERSION" >/dev/null 2>&1; then
+  fail 'The scanner starts although it knows nothing.'
+elif [[ $? -eq 124 ]]; then
+  fail 'The scanner does not say that it knows nothing.'
+fi
+
 # Every deployment runs this again, and then there is nothing to do.
 try run --rm set-up || fail 'The database cannot be set up a second time.'
 
@@ -91,4 +98,4 @@ for program in site worker; do
   # 143 is how a program ends that was asked to and has nothing left to do.
   [[ $code == 0 || $code == 143 ]] || fail "The $program did not end by itself, but with $code."
 done
-echo "Both images of $VERSION work together."
+echo "The three images of $VERSION work together."

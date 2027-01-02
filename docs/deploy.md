@@ -1,17 +1,17 @@
 # Putting the site on a server
 
-A server gets two images. `deploy/Dockerfile` builds both from this repository.
+A server gets three images. `deploy/Dockerfile` builds them from this repository.
 
-| Image    | What it does                                            | Started as                                                                                    |
-| -------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `site`   | Answers visitors on port 3000                           | itself                                                                                        |
-| `worker` | Delivers events: letters, pictures, whatever takes long | itself                                                                                        |
-| `worker` | Sets up the database, or brings its tables up to date   | `node packages/db/scripts/set-up.ts`, once before the new version of the other two is started |
+| Image     | What it does                                            | Started as                                                                                 |
+| --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `site`    | Answers visitors on port 3000                           | itself                                                                                     |
+| `worker`  | Delivers events: letters, pictures, whatever takes long | itself                                                                                     |
+| `worker`  | Sets up the database, or brings its tables up to date   | `node packages/db/scripts/set-up.ts`, once before the new version of the others is started |
+| `scanner` | Looks for harmful files, for the worker alone           | itself                                                                                     |
 
-[settings.md](settings.md) lists what each of them has to be told. The images contain no setting and no
-secret, so staging and the real site can run the same ones.
+[settings.md](settings.md) lists what each of them has to be told. The images contain no secret. The worker and the scanner have the same ones everywhere. The site has one of its own for each address: the pages are built with the places that files go to and come from.
 
-**Try both before you send them anywhere.** `pnpm images:try` builds them, starts them with an empty
+**Try them before you send them anywhere.** `pnpm images:try` builds them, starts them with an empty
 database, asks for a few pages and stops them again. It needs Docker and takes a few minutes the first
 time. Every pull request does the same.
 
@@ -25,8 +25,8 @@ it at the bottom of every page.
   the old version works with the new tables.
 - Send visitors to a new `site` only once `/api/v1/ready` answers 200. `/api/v1/health` only says that the
   program is alive.
-- Give both programs `SIGTERM` and 30 seconds to finish what they have begun. Google gives the site 10, which
-  is enough for an answer.
+- Give the programs `SIGTERM` and 30 seconds to finish what they have begun. Google gives them 10. That is enough for an answer of the site, and what the worker does not finish it begins again.
+- Give the scanner 3 GB of memory and a way to fetch its signatures from `database.clamav.net`. It is there for the worker alone: everybody who reaches it could stop it.
 - Give them nothing more than they need. They run as the user `node` (1000), without special rights, on a
   file system that they cannot change. Only `/srv/apps/web/.next/cache` has to be writable: there the site
   keeps pictures in the sizes that visitors asked for, and it may be empty at every start. At Google all of
@@ -76,6 +76,21 @@ password is in it.
 **Remove it** with everything in it: `gcloud projects delete rodnapamet-test`. For 30 days Google can bring it
 back.
 
-What it does not have yet: a worker, storage for files and a way to send letters. Forms that send a letter
-accept it, and it waits. There are no made-up people either, because no page shows anything from the database
-that a visitor did not enter. The first step that adds such a page also adds them.
+**Give it a worker.** Without one nobody gets a letter, and what members send is not looked at. The worker
+needs a mailbox to send from, and any will do that lets programs send. Once the site is there, an owner runs in
+Cloud Shell, and answers its questions:
+
+```
+rodnapamet/deploy/google/letters.sh rodnapamet-test
+```
+
+The worker sleeps at first. `deploy/google/worker.sh rodnapamet-test on` wakes it, and `off` sends it to sleep
+again. Awake it costs about eleven cents an hour, which is 80 dollars a month, so wake it for a trial only. What
+came in meanwhile waits for it ([ADR 0076](adr/0076-worker-and-files-at-google.md)).
+
+**Change a key to the files** that somebody may have seen: `deploy/google/key.sh rodnapamet-test uploads new`,
+and the same with `files` and `downloads`. Then start the next deployment, and delete the old key under "Cloud
+Storage", "Settings", "Interoperability".
+
+There are no made-up people in it yet. Whoever tries something takes a made-up name, and an address that
+they can read.

@@ -7,6 +7,7 @@
 !apps/web
 !apps/worker
 !packages
+!deploy/scanner
 
 **/node_modules
 **/.next

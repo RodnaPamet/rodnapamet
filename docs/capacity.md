@@ -74,6 +74,6 @@ cost about 300 dollars a month more than was thought, of some 2,900 euro for eve
 - **A second copy with another company** (6.3) comes on top, for about the same size.
 - **Google keeps what is deleted for seven days more** and counts it, unless it is told not to
   ([its page](https://docs.cloud.google.com/storage/docs/soft-delete)). For us this is no question of money: whoever
-  takes something back is told that it is gone. 6.1 decides it when it makes the storage.
+  takes something back is told that it is gone. So `deploy/google/files.tf` switches it off.
 - **The worker needs time.** A book of 300 pages keeps one of its hands busy for about 15 minutes, and a
   thousand of them for ten days.

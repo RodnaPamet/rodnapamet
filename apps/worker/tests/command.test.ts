@@ -10,7 +10,13 @@ import { emit } from '@rodnapamet/db';
 import { newMember, testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { LogRecord } from '@rodnapamet/core/log';
-import { oldHash, oldSiteExport, oldVideosExport, SERVER_SETTINGS } from '@rodnapamet/core/testing';
+import {
+  memoryQuarantine,
+  oldHash,
+  oldSiteExport,
+  oldVideosExport,
+  SERVER_SETTINGS,
+} from '@rodnapamet/core/testing';
 import { run } from '../src/command.ts';
 import type { Tools } from '../src/consumer.ts';
 import { oldAccounts } from '../src/old-accounts.ts';
@@ -28,8 +34,10 @@ async function commandWith(tools: Tools, database: TestDatabase, ...args: string
     tools,
     log: vi.fn(),
     print,
-    // A worker ends at once. The scanner is asked before that.
-    stop: args[0] === 'scanner' ? new AbortController().signal : AbortSignal.abort(),
+    // A worker ends at once. The scanner and the storage are asked before that.
+    stop: ['scanner', 'storage'].includes(args[0] ?? '')
+      ? new AbortController().signal
+      : AbortSignal.abort(),
   });
   return { code, text: lines.join('\n') };
 }
@@ -181,6 +189,40 @@ describe('the scanner', () => {
     const { code, text } = await ask(undefined);
     expect(text).toContain('There is no scanner');
     expect(code).toBe(1);
+  });
+});
+
+describe('the storage', () => {
+  const ask = async (change: Partial<Tools> = {}, answer?: number) => {
+    const quarantine = memoryQuarantine();
+    vi.stubGlobal('fetch', async (address: string, { method, body }: RequestInit) => {
+      const isSent = method === 'PUT';
+      const status = isSent ? await quarantine.receive(address, body as Uint8Array) : 200;
+      const headers = { 'access-control-allow-origin': 'https://site.invalid' };
+      return new Response('', { status: answer ?? status, headers });
+    });
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    return commandWith({ ...testTools(), quarantine, ...change }, await testDatabase(), 'storage');
+  };
+
+  it('is fine if it does what we rely on', async () => {
+    const { code, text } = await ask();
+    expect(text).toBe('The storage does everything that we rely on.');
+    expect(code).toBe(0);
+  });
+
+  it('is not if it does something else, and then each of it is named', async () => {
+    const { code, text } = await ask({}, 200);
+    expect(text).toContain('The storage takes more from a browser than the address was made for.');
+    expect(code).toBe(1);
+  });
+
+  it('is tried without the one for what arrives where nothing can arrive', async () => {
+    const { code, text } = await ask({ quarantine: undefined });
+    expect(text).toContain('No files can arrive here');
+    expect(code).toBe(0);
   });
 });
 

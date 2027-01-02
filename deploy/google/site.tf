@@ -1,8 +1,12 @@
 # Each program acts under its own name, so that it can do nothing but its work.
 resource "google_service_account" "program" {
-  for_each     = local.secrets_of
-  account_id   = "rodnapamet-${each.key}"
-  display_name = each.key == "site" ? "The site" : "Sets up the database"
+  for_each   = local.secrets_of
+  account_id = "rodnapamet-${each.key}"
+  display_name = {
+    site   = "The site"
+    worker = "Sends letters and looks at files"
+    set-up = "Sets up the database"
+  }[each.key]
 }
 
 resource "google_project_iam_member" "database" {
@@ -45,6 +49,11 @@ resource "google_cloud_run_v2_service" "site" {
       env {
         name  = "SITE_URL"
         value = local.site_url
+      }
+      # The worker has this program, and the site only tells people that there is one.
+      env {
+        name  = "SPEECH_PROGRAM"
+        value = "/usr/local/lib/speech"
       }
       dynamic "env" {
         for_each = local.secrets_of.site
@@ -92,6 +101,7 @@ resource "google_cloud_run_v2_service" "site" {
     google_project_iam_member.database,
     google_secret_manager_secret_iam_member.reader,
     google_secret_manager_secret_version.this,
+    terraform_data.key,
   ]
 }
 

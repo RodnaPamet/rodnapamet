@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, inject, it, onTestFinished } from 'vitest';
 import { s3Files } from '../src/files-s3.ts';
+import { AMAZON } from '../src/s3-dialect.ts';
 import { FileExists, type FileStore } from '../src/files.ts';
 import { memoryFiles } from '../src/testing/index.ts';
 import { answering } from './storage.ts';
@@ -29,6 +30,8 @@ const picture = { bytes: bytesOf('a picture'), type: 'image/jpeg' };
 describe.each<[string, () => FileStore]>([
   ['files in memory', memoryFiles],
   ['files in S3', () => s3Files(inject('storage'))],
+  // The storage checks what we sign ourselves, as Google's has to.
+  ['files in S3, handed in with our own signature', () => s3Files(inject('storage'), AMAZON)],
 ])('%s', (_, open) => {
   it('gives back exactly what it was given', async () => {
     const files = open();

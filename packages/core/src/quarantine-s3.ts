@@ -15,6 +15,7 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { checkedFolder, checkedKey, checkedType } from './files.ts';
 import { ADDRESS_MINUTES, INCOMING, type Quarantine, type Upload } from './quarantine.ts';
+import { dialectOf } from './s3-dialect.ts';
 import { contentIn, s3Client, unlessGone, type S3Options } from './s3.ts';
 
 /**
@@ -23,6 +24,7 @@ import { contentIn, s3Client, unlessGone, type S3Options } from './s3.ts';
  */
 export function s3Quarantine(options: S3Options): Quarantine {
   const client = s3Client(options);
+  const handIn = s3Client(options, dialectOf(options.endpoint));
   const at = (key: string) => ({ Bucket: options.bucket, Key: checkedKey(key) });
   const of = ({ key, id }: Upload) => ({ ...at(key), UploadId: id });
   const all = { Bucket: options.bucket, Prefix: checkedFolder(INCOMING) };
@@ -64,7 +66,7 @@ export function s3Quarantine(options: S3Options): Quarantine {
     },
     put: async (key, { path, type }) => {
       const kept = { ContentType: checkedType(type), ...(await contentIn(path)) };
-      await client.send(new PutObjectCommand({ ...at(key), ...kept }));
+      await handIn.send(new PutObjectCommand({ ...at(key), ...kept }));
     },
     size: (key) =>
       unlessGone(async () =>

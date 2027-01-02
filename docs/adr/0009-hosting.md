@@ -42,8 +42,7 @@ roadmap). With 8 TB of files, and 8 TB sent, Google's last amount falls to about
 - **No CDN at the start.** If pictures are slow for relatives overseas, Google's own goes in front of them.
 - **The daily encrypted copy goes to a second company** in the EU (6.3). It is chosen before the first real
   member.
-- **Google sends no letters.** That company is chosen separately. Until then the test site has no worker and
-  no storage for files, because the worker does not start without a way to send.
+- **Google sends no letters.** That company is chosen separately. Until then the test site sends from an ordinary mailbox ([ADR 0076](0076-worker-and-files-at-google.md)).
 
 The test site is as small as it can be:
 
@@ -55,7 +54,7 @@ The test site is as small as it can be:
 | Together                                        | **about 12**    |
 
 Google writes to whoever pays when a month costs half of 30, and again at 30, in the currency of the bill. It
-does not switch anything off because of that. A worker that is always awake will add about 20.
+does not switch anything off because of that. A worker that is awake adds about eleven cents an hour with its virus scanner, which is 80 in a month, so on the test site it sleeps ([ADR 0076](0076-worker-and-files-at-google.md)).
 
 ## Other options
 
@@ -79,7 +78,7 @@ does not switch anything off because of that. A worker that is always awake will
 - The programs know nothing about Google. They need PostgreSQL, storage that understands S3, and a place that
   runs containers, so another company can take over. Only `deploy/google` would be written again.
 - Cloud Run gives a program 10 seconds to finish instead of 30. An answer of the site never takes that long.
-  The worker has to be looked at when it moves there.
+  What the worker does not finish it begins again.
 - We decide again if Google can not pass the restore exercise of 6.3, or if the bill is twice this table.
 
 ## Sources

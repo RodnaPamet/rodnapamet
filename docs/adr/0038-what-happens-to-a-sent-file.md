@@ -59,8 +59,7 @@ scanner` tells whether it is awake: it has to find the file with which everybody
   together, and has to be paid for once the worker runs on a server ([ADR 0009](0009-hosting.md)). While it loads
   new signatures, once a day, files wait for some seconds, because loading them beside the old ones would need
   twice as much.
-- **A scanner whose signatures are old finds less and does not say so.** Whoever sets it up on a server also has to
-  see that they are renewed daily, and an alarm belongs to it (6.2).
+- **A scanner whose signatures are old finds less and does not say so.** Our image looks for new ones every two hours and does not start without any ([ADR 0076](0076-worker-and-files-at-google.md)). An alarm belongs to it (6.2).
 - It looks into at most 2 GB of what is packed inside a file, and for four minutes. What lies beyond that passes.
   What the pages of the site show are copies that we make ourselves, and nothing of what is packed inside a file
   comes along.

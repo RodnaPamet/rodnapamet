@@ -64,9 +64,28 @@ we show.
 - What becomes of a file after it has arrived is in [ADR 0038](0038-what-happens-to-a-sent-file.md).
 - A member hears two weeks before an old draft is given up ([ADR 0068](0068-notifications.md)).
 - **Not tried yet with the real storage at Google**, because there is none ([ADR 0009](0009-hosting.md)). Its
-  documentation says that uploads in parts work as with Amazon. Two things have to be tried on staging before the
-  first member sends something: whether an address there also refuses another number of bytes than the signed one,
-  and whether a key that exists can be overwritten. If the first fails, the worker still finds the wrong size; only
-  the space is used until then.
+  documentation says that uploads in parts work as with Amazon. Before the first member sends something
+  `node apps/worker/src/main.ts storage` has to find nothing wrong there. Among other things it tries whether an
+  address also refuses another number of bytes than the signed one. If that fails, the worker still finds the
+  wrong size; only the space is used until then.
 - The bucket needs a rule that lets the pages of the site send to it (CORS), and the site has to be built with its
   address: [settings](../settings.md). Both come with the set-up of the bucket.
+
+## Google does not read one of Amazon's words (added on 2 January 2027)
+
+The worker never writes over a file that is there: "only if there is none yet" goes along with every file that we
+keep. Amazon reads that from `If-None-Match: *`. Google's storage answers such a request with 200 and writes over
+the file, as [somebody has measured](https://github.com/ClickHouse/ClickHouse/issues/115266) on a real bucket. It
+listens to `x-goog-if-generation-match: 0` instead. The checksum of what arrives belongs in `x-goog-content-sha256`
+there; Amazon's word for it does not stand in
+[Google's list](https://docs.cloud.google.com/storage/docs/xml-api/reference-headers). Google takes its own words
+only in a request that is signed in its own way.
+
+So a file is handed in with Google's words and signature when the address of the storage is
+`storage.googleapis.com`, and with Amazon's everywhere else (`packages/core/src/s3-dialect.ts`). Everything else
+that we ask, reading, listing, removing and uploads in parts, is the same in both, so the library of Amazon stays.
+Google's own library was the other way. It would be a second one for the same work, and the storage that we test with
+would no longer go through the code that runs at Google.
+
+The signature is tested against values that were worked out separately, and the way through the library against our
+test storage. Whether Google answers as it says is found out by the command above, before anybody sends a file.

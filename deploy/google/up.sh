@@ -69,6 +69,20 @@ fi
 # OpenTofu acts as whoever is signed in here.
 GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token)
 export GOOGLE_OAUTH_ACCESS_TOKEN TF_VAR_project=$project
+
+# The worker comes once letters.sh has asked who sends our letters, and once there is a version of it.
+if gcloud secrets versions describe latest --secret=STAGING_SMS_MAILBOX --project="$project" \
+  --format=none 2>/dev/null; then
+  shown=$(gcloud run services describe site --project="$project" --region="$region" \
+    --format='value(spec.template.spec.containers[0].image)')
+  version=${shown##*/images/site:}
+  if gcloud artifacts docker images describe \
+    "$region-docker.pkg.dev/$project/images/scanner:$version" --format=none 2>/dev/null; then
+    export TF_VAR_worker=$version
+  else
+    echo 'The worker has to wait for the next deployment. Run this once more after it.'
+  fi
+fi
 ./tofu.sh init -input=false -reconfigure -lockfile=readonly -backend-config="bucket=${state#gs://}" >/dev/null
 echo 'Now follows a list of everything that will be made or changed. The database takes about ten minutes.'
 ./tofu.sh apply

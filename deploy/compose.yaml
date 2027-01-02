@@ -80,13 +80,11 @@ services:
 
   scanner:
     <<: *limits
+    image: rodnapamet-scanner:${VERSION}
     # Without its million signatures, which need gigabytes of memory. It knows the file for trying scanners.
-    image: clamav/clamav:1.5_base@sha256:ee425afd8686954aa1cb6588d92d38ede7b26323e8a1c16b4a9fa1d05032463a
-    user: clamav
     entrypoint: [clamd, --foreground, --config-file=/etc/clamav/clamd.conf]
     tmpfs: /tmp:uid=100
     volumes:
-      - ./scanner/clamd.conf:/etc/clamav/clamd.conf:ro
       - ./scanner/test.ndb:/var/lib/clamav/test.ndb:ro
 
 configs:

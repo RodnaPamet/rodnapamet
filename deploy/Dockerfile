@@ -1,5 +1,6 @@
-# Two images, built from the root of the repository. "site" answers visitors. "worker" delivers events
-# and sets up the database. docs/deploy.md explains them, and deploy/try.sh tries them together.
+# Three images, built from the root of the repository. "site" answers visitors. "worker" delivers events
+# and sets up the database. "scanner" looks for harmful files. docs/deploy.md explains them, and
+# deploy/try.sh tries them.
 
 FROM node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6 AS base
 WORKDIR /srv
@@ -14,6 +15,8 @@ RUN pnpm fetch
 FROM packages AS built
 COPY . .
 RUN pnpm install --offline --frozen-lockfile
+# Public addresses that become part of the pages: docs/settings.md. Without one the pages take today's.
+ARG SITE_URL NEXT_PUBLIC_MEDIA_URL NEXT_PUBLIC_UPLOADS_URL NEXT_PUBLIC_DOWNLOADS_URL
 RUN pnpm build
 
 # The worker runs its TypeScript as it is, so it needs the workspaces, but no tools for development.
@@ -74,3 +77,10 @@ EXPOSE 3000
 CMD ["node", "apps/web/server.js"]
 ARG VERSION
 ENV VERSION=$VERSION
+
+# ClamAV as it is published, with our limits, and with a start that ends if it can not learn anything.
+FROM clamav/clamav:1.5_base@sha256:ee425afd8686954aa1cb6588d92d38ede7b26323e8a1c16b4a9fa1d05032463a AS scanner
+COPY deploy/scanner/clamd.conf /etc/clamav/clamd.conf
+COPY --chmod=755 deploy/scanner/start.sh /usr/local/bin/start-scanner
+USER clamav
+ENTRYPOINT ["start-scanner"]

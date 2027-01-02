@@ -36,6 +36,7 @@
     "./old-recordings": "./src/old-recordings/index.ts",
     "./places": "./src/places.ts",
     "./program": "./src/program.ts",
+    "./promises": "./src/promises.ts",
     "./providers": "./src/providers.ts",
     "./links": "./src/links.ts",
     "./links/s3": "./src/links-s3.ts",
