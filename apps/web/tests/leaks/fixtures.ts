@@ -54,6 +54,7 @@ import {
   giveBackReview,
   giveConsent,
   giveRole,
+  giveSpace,
   goToProvider,
   hideStewardName,
   joinNews,
@@ -646,6 +647,10 @@ export const FIXTURES: readonly Fixture[] = [
   target(correctAge, { does: 'correct_age' }, ({ id }) => ({
     params: { id },
     body: { bornOn: '1980-01-01', reason: REASON },
+  })),
+  target(giveSpace, { does: 'give_space' }, ({ id }) => ({
+    params: { id },
+    body: { gigabytes: 300, days: null, reason: REASON },
   })),
   target(suspendMember, { does: 'suspend_member' }, ({ id }) => ({
     params: { id },

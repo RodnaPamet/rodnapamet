@@ -51,7 +51,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.9  | Notifications           | #120, #121      |
 | 5.10 | Member's home           | #122-5, #127-8  |
 | 5.11 | Old recordings (part)   | #129            |
-| 5H   | Hardening               | #130            |
+| 5H   | Hardening               | #130, #132      |
 
 What the steps marked "part" still need:
 
@@ -90,9 +90,8 @@ What later steps must not forget:
 
 - Before the first real member: a company that sends the codes by text message, chosen by Ivaylo and named on
   the page "Лични данни" (ADR 0012).
-- 5H and 8.1: an admin gives one member more space or more trees (`extra_allowance`) once there is something to
-  measure. That needs an action in [access.md](../access.md), an act in the record of our team with who gave
-  it, and a sentence on "Данни в профила ти".
+- 8.1: an admin gives one member more trees, as they give more space for files
+  ([ADR 0014](../adr/0014-age-and-allowances.md)). "Данни в профила ти" then speaks of trees too.
 - Before the first real member: the terms, with the rules of the site. Until then our team can suspend an
   account only for breaking the law ([ADR 0022](../adr/0022-suspension.md)). Whoever comes from the old site
   accepts them where they fill in their profile ([ADR 0023](../adr/0023-old-accounts.md)).

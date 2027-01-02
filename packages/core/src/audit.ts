@@ -15,6 +15,7 @@ export type ActName =
   | 'consents_opened'
   | 'consent_taken_back'
   | 'age_corrected'
+  | 'space_given'
   | 'suspended'
   | 'suspension_lifted'
   | 'recovery_opened'

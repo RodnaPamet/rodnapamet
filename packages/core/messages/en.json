@@ -1057,6 +1057,7 @@
             "consents_opened": "consents opened by our team for a caller",
             "consent_taken_back": "a consent taken back by telephone",
             "age_corrected": "age corrected",
+            "space_given": "space for files given",
             "app_added": "second step at sign-in turned on",
             "app_removed": "second step at sign-in turned off",
             "codes_renewed": "new recovery codes",

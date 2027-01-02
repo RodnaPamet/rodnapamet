@@ -68,6 +68,7 @@ const FOUND: FoundMember = {
   leavesAt: null,
   isSuspended: false,
   isYou: false,
+  space: { used: 0, gigabytes: 20, until: null },
 };
 
 /** The page for an administrator, with what waits. */

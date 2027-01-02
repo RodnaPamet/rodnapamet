@@ -20,6 +20,7 @@ describe('finding an account', () => {
       leavesAt: null,
       isSuspended: false,
       isYou: false,
+      space: { used: 0, gigabytes: 20, until: null },
     };
     expect(await find(iva, { by: 'email', email: BOYAN })).toEqual(found);
     expect(await find(iva, { by: 'phone', phone: NUMBER })).toEqual(found);

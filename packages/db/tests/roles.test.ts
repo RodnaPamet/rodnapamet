@@ -163,6 +163,26 @@ describe('a member', () => {
     expect(seen).toEqual([{ ...data, until: null }]);
   });
 
+  it('has more than others until our code ends it, which changes nothing else of it', async () => {
+    const extra = { id: randomUUID(), memberId: ana.id, kind: 'gigabytes', amount: 50 } as const;
+    const where = { id: extra.id };
+    await db.withSystem('Test', async (tx) => {
+      await tx.extraAllowance.createMany({ data: { ...extra, grantedAt: NOON } });
+      await tx.extraAllowance.updateMany({ where, data: { until: later(1) } });
+    });
+    const ended = { ...extra, grantedAt: NOON, until: later(1) };
+    const seen = await db.withViewer(ana, (tx) => tx.extraAllowance.findMany({ take: 5 }));
+    expect(seen).toEqual([ended]);
+    const more = db.withSystem('Test', (tx) =>
+      tx.extraAllowance.updateMany({ where, data: { amount: 500 } }),
+    );
+    await expect(more).rejects.toThrow('permission denied');
+    const mine = db.withViewer(ana, (tx) =>
+      tx.extraAllowance.updateMany({ where, data: { until: null } }),
+    );
+    await expect(mine).rejects.toThrow('permission denied');
+  });
+
   it('sees which roles they have, but not who gave them, and gives none', async () => {
     await give('trusted');
     const select = { role: true, settlement: true, grantedAt: true, endedAt: true } as const;

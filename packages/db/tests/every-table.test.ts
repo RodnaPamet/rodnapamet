@@ -217,11 +217,15 @@ describe('the audit log', () => {
     ['consents_opened', 'a reason that says nothing', { reason: 'called    ' }],
     ['age_corrected', 'nobody whose age it was', { to: null }],
     ['age_corrected', 'no reason', { reason: null }],
+    ['space_given', 'nobody who did it', { by: null }],
+    ['space_given', 'nobody who got it', { to: null }],
+    ['space_given', 'no purpose', { purpose: null }],
+    ['space_given', 'a reason that says nothing', { reason: 'a library ' }],
   ])('refuses "%s" with %s', async (action, _name, missing) => {
     const db = await testDatabase();
     const act = {
       by: randomUUID(),
-      to: action === 'age_corrected' ? randomUUID() : null,
+      to: action === 'consents_opened' ? null : randomUUID(),
       purpose: 'request',
       reason: 'Called this morning',
     };
@@ -232,7 +236,9 @@ describe('the audit log', () => {
         [action, by, to, purpose, reason],
       );
     await write(act);
-    await expect(write({ ...act, ...missing })).rejects.toThrow('acts_for_callers_have_a_reason');
+    await expect(write({ ...act, ...missing })).rejects.toThrow(
+      action === 'space_given' ? 'space_is_given_for_a_reason' : 'acts_for_callers_have_a_reason',
+    );
   });
 
   it('refuses an opened request that is not named', async () => {

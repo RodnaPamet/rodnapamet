@@ -6,6 +6,13 @@ export const ALLOWANCES = {
   gigabytes: 20,
 } as const;
 
+/** So many bytes make a gigabyte of these. */
+export const GIBIBYTE = 1024 ** 3;
+
+/** How many gigabytes one member can get instead of that, and for how many days if not for good. */
+export const SPACE = { min: ALLOWANCES.gigabytes, max: 2000 } as const;
+export const SPACE_DAYS = { min: 1, max: 3650 } as const;
+
 export type AllowanceKind = keyof typeof ALLOWANCES;
 
 /** More of it for one member, such as a village library that brings its whole collection. */

@@ -1,7 +1,7 @@
 'use client';
 
 import type { FoundMember } from '@rodnapamet/contracts';
-import { STAFF, type Role } from '@rodnapamet/domain';
+import { GIBIBYTE, STAFF, type Role } from '@rodnapamet/domain';
 import { Dialog, Facts, Fold, Lead, Notice, TextButton } from '@rodnapamet/ui';
 import { useRef, useState, type ComponentProps } from 'react';
 import { flushSync } from 'react-dom';
@@ -12,11 +12,15 @@ import { Age } from './Age.tsx';
 import { Opening } from './Opening.tsx';
 import { Recover } from './Recover.tsx';
 import { Roles } from './Roles.tsx';
+import { Space } from './Space.tsx';
 import { Suspend } from './Suspend.tsx';
 import { filled, type RecordWords, type TeamTexts } from './texts.ts';
 
 export type FoundPaths = Readonly<
-  Record<'open' | 'recover' | 'suspend' | 'age' | 'role' | 'dismiss' | 'record' | 'village', string>
+  Record<
+    'open' | 'recover' | 'suspend' | 'age' | 'space' | 'role' | 'dismiss' | 'record' | 'village',
+    string
+  >
 >;
 
 /** Nobody makes a steward here. Whoever wants to be one applies for a place. */
@@ -119,6 +123,7 @@ export function Found({
           { name: account.number, value: id },
           { name: account.since, value: withDay('{day}', now.since, language) },
           { name: account.state, value: stateOf(now, account, language) },
+          { name: account.space, value: spaceIn(now.space, account, language) },
           {
             name: account.roles,
             value: <Roles of={now} {...{ language, texts, words }} village={paths.village} />,
@@ -201,6 +206,19 @@ export function Found({
         </Fold>
       )}
       {mayChange && isAdmin && (
+        <Fold title={texts.space.title}>
+          <Space
+            path={own(paths.space)}
+            now={now.space}
+            texts={texts}
+            onDone={(space) => {
+              end(texts.space.done, { ...now, space });
+            }}
+            onStale={onStale}
+          />
+        </Fold>
+      )}
+      {mayChange && isAdmin && (
         <Fold title={texts.roles.title}>
           {GIVEN.map((role) => {
             const change = changeOfRole(role);
@@ -246,4 +264,15 @@ function stateOf(member: FoundMember, texts: TeamTexts['account'], language: Loc
     ...(leavesAt === null ? [] : [withDay(texts.leaves, leavesAt, language)]),
   ];
   return states.length > 0 ? states.join(', ') : texts.open;
+}
+
+/** How much of their space is taken. It is rounded up, so that one small picture is not nothing. */
+function spaceIn(
+  { used, gigabytes, until }: FoundMember['space'],
+  texts: TeamTexts['account'],
+  language: Locale,
+): string {
+  const taken = (Math.ceil((used / GIBIBYTE) * 10) / 10).toLocaleString(language);
+  const words = filled(until === null ? texts.taken : texts.takenUntil, { taken, gigabytes });
+  return until === null ? words : withDay(words, until, language);
 }

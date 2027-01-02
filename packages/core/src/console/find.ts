@@ -6,6 +6,7 @@ import { mustBeAllowed } from '../policies/allowed.ts';
 import { suspensionOf } from '../suspension.ts';
 import type { ConsoleTools } from './open.ts';
 import { MOST_ROLES, PRESENT_ROLES, shownRoles } from './roles.ts';
+import { spaceOf } from './space.ts';
 
 /**
  * Finds the account of somebody who has written or called. It is written down also when there is none,
@@ -29,7 +30,13 @@ export async function findMember(
         departure: { select: { dueAt: true } },
       },
     });
-    return member && { ...member, suspension: await suspensionOf(tx, member.id, now) };
+    return (
+      member && {
+        ...member,
+        suspension: await suspensionOf(tx, member.id, now),
+        space: await spaceOf(tx, member.id, now),
+      }
+    );
   });
   await writeDown(database, staff.member, {
     action: 'member_sought',
@@ -43,6 +50,7 @@ export async function findMember(
       leavesAt: found.departure?.dueAt.toISOString() ?? null,
       isSuspended: found.suspension !== null,
       isYou: found.id === staff.member.id,
+      space: found.space,
     }
   );
 }

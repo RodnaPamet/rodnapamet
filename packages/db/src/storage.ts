@@ -10,7 +10,15 @@ export async function holdStorage(tx: ViewerTransaction, member: string): Promis
   const raw = tx as unknown as RawSql;
   // Class 1 belongs to the deliveries. Members can have no lock of a row that is not theirs to change.
   await raw.$executeRaw`SELECT pg_advisory_xact_lock(2, hashtext(${member}))`;
-  const rows = await raw.$queryRaw<{ readonly bytes: number }[]>`
+  return storageOf(tx, member);
+}
+
+/** How many bytes somebody has here. What came from the old site does not count. */
+export async function storageOf(
+  tx: SystemTransaction | ViewerTransaction,
+  member: string,
+): Promise<number> {
+  const rows = await (tx as unknown as RawSql).$queryRaw<{ readonly bytes: number }[]>`
     SELECT coalesce(sum(size), 0)::float8 AS bytes FROM archive_file
     WHERE member_id = ${member}::uuid AND state <> 'refused' AND brought_at IS NULL`;
   return Number(rows[0]?.bytes);

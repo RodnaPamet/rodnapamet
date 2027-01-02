@@ -3,6 +3,7 @@ import type {
   AgeCorrection,
   MemberWish,
   Opening,
+  SpaceGiven,
   SuspensionWish,
 } from '@rodnapamet/contracts';
 import { systemClock } from '@rodnapamet/core/clock';
@@ -21,6 +22,9 @@ export const openMember = (staff: SignedIn, id: string, opening: Opening) =>
   team.openMember(staff, id, opening, tools());
 
 export const listActs = (staff: SignedIn, wish: ActsWish) => team.listActs(staff, wish, tools());
+
+export const giveSpace = (staff: SignedIn, id: string, space: SpaceGiven) =>
+  team.giveSpace(staff, id, space, tools());
 
 export const correctAge = (staff: SignedIn, id: string, correction: AgeCorrection) =>
   team.correctAge(staff, id, correction, tools());

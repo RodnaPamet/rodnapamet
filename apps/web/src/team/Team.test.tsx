@@ -32,6 +32,7 @@ const NEW: FoundMember = {
   leavesAt: null,
   isSuspended: false,
   isYou: false,
+  space: { used: 0, gigabytes: 20, until: null },
 };
 const MODERATOR: FoundMember = {
   ...NEW,
@@ -480,6 +481,83 @@ describe('a wrong age', () => {
     await enter();
     await find({ ...NEW, isYou: true });
     expect(screen.queryByText('Поправи възрастта')).toBeNull();
+  });
+});
+
+describe('the space for files', () => {
+  const title = 'Промени мястото за файлове';
+  const change = (gigabytes: string, days = '', reason = REASON) => {
+    unfold(title);
+    const here = form(title);
+    for (const [label, value] of [
+      ['Колко гигабайта', gigabytes],
+      ['За колко дни', days],
+      ['Причина', reason],
+    ] as const)
+      fill(label, value, here);
+    press('Промени', here);
+  };
+
+  it('is changed by an admin for a while, with a reason', async () => {
+    await enter();
+    await find(NEW);
+    expect(screen.getByText('Заети 0 от 20 GB')).toBeDefined();
+    answer(200, {
+      space: { used: 5 * 1024 ** 3, gigabytes: 300, until: '2028-01-02T10:00:00.000Z' },
+    });
+    change('300', '365');
+    await screen.findByText('Мястото е променено.');
+    expect(asked()).toEqual([
+      `POST ${ACCOUNT}/space-changes`,
+      { gigabytes: 300, days: 365, reason: REASON },
+    ]);
+    expect(screen.getByText(/^Заети 5 от 300 GB, до 2 януари 2028/u)).toBeDefined();
+    expect(await accessibilityProblems(document.body)).toEqual([]);
+  });
+
+  it('is for good if nobody says for how long', async () => {
+    await enter();
+    await find({ ...NEW, space: { used: 1000, gigabytes: 300, until: null } });
+    expect(screen.getByText('Заети 0,1 от 300 GB')).toBeDefined();
+    answer(200, { space: NEW.space });
+    change('20');
+    await screen.findByText('Мястото е променено.');
+    expect(asked()[1]).toEqual({ gigabytes: 20, days: null, reason: REASON });
+    expect(screen.getByText('Заети 0 от 20 GB')).toBeDefined();
+  });
+
+  it.each([
+    ['19', '', /^Напиши число от 20 до 2000/u],
+    ['2001', '', /^Напиши число от 20 до 2000/u],
+    ['20,5', '', /^Напиши число от 20 до 2000/u],
+    ['много', '', /^Напиши число от 20 до 2000/u],
+    ['300', '0', /^Напиши число от 1 до 3650/u],
+    ['300', '3651', /^Напиши число от 1 до 3650/u],
+  ])('is not %s gigabytes for "%s" days', async (gigabytes, days, words) => {
+    await enter();
+    await find(NEW);
+    const before = addresses().length;
+    change(gigabytes, days);
+    expect(await screen.findByText(words)).toBeDefined();
+    expect(addresses()).toHaveLength(before);
+  });
+
+  it('needs a reason', async () => {
+    await enter();
+    await find(NEW);
+    change('300', '', 'Каза, че е 7523169263 и пита');
+    expect(await screen.findByText(/^Провери причината/u)).toBeDefined();
+  });
+
+  it('is only seen by a moderator, and is for others to change if it is one’s own', async () => {
+    await enter('moderator');
+    await find(NEW);
+    expect(screen.getByText('Заети 0 от 20 GB')).toBeDefined();
+    expect(screen.queryByText(title)).toBeNull();
+    cleanup();
+    await enter();
+    await find({ ...NEW, isYou: true });
+    expect(screen.queryByText(title)).toBeNull();
   });
 });
 

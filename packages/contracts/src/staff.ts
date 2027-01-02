@@ -3,6 +3,8 @@ import {
   MOST_PASSKEYS,
   OPENING_PURPOSES,
   ROLES,
+  SPACE,
+  SPACE_DAYS,
   SUSPENSION_CAUSES,
   SUSPENSION_DAYS,
   SUSPENSION_GROUNDS,
@@ -22,6 +24,14 @@ import {
 } from './fields.ts';
 
 const params = z.object({ id: z.uuid() });
+
+/** For somebody's files. What they have brought counts in bytes, and what they may bring in gigabytes. */
+const space = z.object({
+  used: z.int().min(0),
+  gigabytes: z.int().min(1),
+  /** When it is again as much as everybody has. Null if it stays like that. */
+  until: z.iso.datetime().nullable(),
+});
 
 const roles = () =>
   z
@@ -59,6 +69,7 @@ export const findMember = defineContract({
         isSuspended: z.boolean(),
         /** Nobody of our team works on their own account. */
         isYou: z.boolean(),
+        space,
       })
       .nullable(),
   }),
@@ -113,6 +124,24 @@ export const correctAge = defineContract({
   params,
   body: z.object({ bornOn: z.iso.date(), reason: reason() }),
   response: z.object({}),
+});
+
+/**
+ * Says how much space a member has for files from now on, instead of what was said before. With as much as
+ * everybody has, nothing more is left of it. What they have brought stays in any case.
+ */
+export const giveSpace = defineContract({
+  method: 'POST',
+  path: '/api/v1/staff/members/{id}/space-changes',
+  summary: 'Says how much space a member has for files, after a reason that stays written down',
+  params,
+  body: z.object({
+    gigabytes: z.int().min(SPACE.min).max(SPACE.max),
+    /** Null: for good. */
+    days: z.int().min(SPACE_DAYS.min).max(SPACE_DAYS.max).nullable(),
+    reason: reason(),
+  }),
+  response: z.object({ space }),
 });
 
 /** Closes an account for some time. Its member gets everything that stands here as our reasons. */
@@ -203,6 +232,7 @@ export type FoundMember = NonNullable<z.output<typeof findMember.response>['memb
 export type Opening = z.output<typeof openMember.body>;
 export type OpenedMember = z.output<typeof openMember.response>;
 export type AgeCorrection = z.output<typeof correctAge.body>;
+export type SpaceGiven = z.output<typeof giveSpace.body>;
 export type SuspensionWish = z.output<typeof suspendMember.body>;
 export type ActsWish = z.output<typeof listActs.query>;
 export type Acts = z.output<typeof listActs.response>;
