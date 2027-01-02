@@ -52,7 +52,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.10 | Member's home           | #122-5, #127-8  |
 | 5.11 | Old recordings (part)   | #129            |
 | 5H   | Hardening               | #130, #132      |
-| 6.1  | Production (part)       | #133            |
+| 6.1  | Production (part)       | #133, #134      |
 
 What the steps marked "part" still need:
 
@@ -78,8 +78,12 @@ What the steps marked "part" still need:
 - 5.11: the table `videos` of the old site with its files, any evidence that those who speak have agreed, and
   Ivaylo's word on the report about them ([old-recordings.md](../procedures/old-recordings.md)). Until then the
   import is tried only with made-up recordings.
-- 6.1: everything that production has beyond the test site: larger sizes, alarms about the bill, names, letters, and
-  the way back with one command.
+- 6.1: the company that sends the letters of the real site, and what its name has to say about them (SPF, DKIM, DMARC).
+- 6.5: before the name leads to the real site, the photographs and films of our own pages are copied to
+  `gs://<project>-public/images/`. `apps/web/src/media.ts` lists them.
+- 6.5: the real site asks for no password. So that nobody makes a profile there before the accounts of the old one
+  have come over, it stays closed until then, and also while it is brought back from a copy (6.3). How, is not
+  decided.
 - 4.5: the box in the app. It comes with the app itself (phase 7) and asks the same endpoint.
 - 4.2: districts of former times (околия, окръг), which only the register of the statistics institute has; its
   terms allow no list made from it. A record keeps a place as somebody wrote it from 5.1 on. Places in Приднестровие and Таврия, the rest of Albania, and the villages taken from the

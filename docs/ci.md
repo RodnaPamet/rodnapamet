@@ -61,6 +61,10 @@ without a commit.
 ([deploy.md](deploy.md)). It does nothing as long as the variable `STAGING` is missing, which says where that
 site is.
 
+Nothing reaches the real site by itself. `.github/workflows/production.yml` brings it what the test site shows when
+somebody presses a button, and goes back the same way ([deploy.md](deploy.md#the-real-site)). Its variable is
+`PRODUCTION`.
+
 ## Settings only an owner can make
 
 These cannot be set from code. Until they are, the checks run but do not block a merge.
@@ -82,6 +86,9 @@ These cannot be set from code. Until they are, the checks run but do not block a
 4. **Workflows of strangers.** Open
    [Actions, general](https://github.com/RodnaPamet/rodnapamet/settings/actions), choose "Require
    approval for all external contributors" and "Read repository contents" for the workflow token.
+
+5. **Agree before the real site changes.** As in 2, with an environment of the name `production`. It is needed once
+   there is a real site.
 
 ## Adding a job
 
