@@ -1,5 +1,6 @@
 import { forgetAgain } from '@rodnapamet/core/gone';
 import type { Log } from '@rodnapamet/core/log';
+import { brokenPromises } from '@rodnapamet/core/promises';
 import { isAwake } from '@rodnapamet/core/scanner';
 import { makeAdmin, signEverybodyOut, signMemberOut } from '@rodnapamet/core/staff';
 import { askForEntries, type Database } from '@rodnapamet/db';
@@ -33,7 +34,8 @@ index-again                     writes the whole search of the archive anew: doc
 old-accounts <file> [--write]   from the old site: docs/procedures/old-accounts.md
 old-recordings <folder> [--write]  the same: docs/procedures/old-recordings.md
 scanner                         tries whether the scanner finds harmful files
-converters                      tries whether they work, and whether they are locked in`;
+converters                      tries whether they work, and whether they are locked in
+storage                         tries whether the storage does what we rely on: docs/settings.md`;
 
 const SCANNER = {
   awake: 'The scanner finds the file for trying scanners, and lets a harmless one pass.',
@@ -44,6 +46,11 @@ const SCANNER = {
 const HEARING = {
   works: 'The one that writes down recordings has understood our voice.',
   missing: 'None of them writes down recordings: docs/settings.md.',
+};
+
+const STORAGE = {
+  keeps: 'The storage does everything that we rely on.',
+  missing: 'No files can arrive here, so only the storage for those that we keep was tried.',
 };
 
 const NEW_ADMIN = {
@@ -129,6 +136,14 @@ export async function run(
     for (const leak of leaks) print(`They are not locked in. A hostile file could ${leak}.`);
     if (leaks.length === 0) print('They are locked in.');
     return leaks.length === 0 ? 0 : 1;
+  }
+  if (command === 'storage') {
+    const { files, quarantine, siteUrl } = tools;
+    const broken = await brokenPromises(files, quarantine, siteUrl, stop);
+    if (!quarantine) print(STORAGE.missing);
+    for (const sentence of broken) print(`The storage ${sentence}.`);
+    if (broken.length === 0) print(STORAGE.keeps);
+    return broken.length === 0 ? 0 : 1;
   }
   if (command === 'replay' && consumer && Number.isSafeInteger(Number(position))) {
     const found = await database.deliveries.replay(consumer, Number(position));

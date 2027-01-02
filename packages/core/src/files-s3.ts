@@ -8,13 +8,15 @@ import {
   PutObjectCommand,
 } from '@aws-sdk/client-s3';
 import { checkedFolder, checkedKey, checkedType, FileExists, type FileStore } from './files.ts';
+import { dialectOf } from './s3-dialect.ts';
 import { contentIn, s3Client, statusOf, unlessGone, type S3Options } from './s3.ts';
 
 export type { S3Options } from './s3.ts';
 
 /** Files in any storage that speaks the language of Amazon S3. */
-export function s3Files(options: S3Options): FileStore {
+export function s3Files(options: S3Options, dialect = dialectOf(options.endpoint)): FileStore {
   const client = s3Client(options);
+  const handIn = s3Client(options, dialect);
   const { bucket } = options;
 
   /** Whoever cannot be asked does not have it. */
@@ -42,7 +44,7 @@ export function s3Files(options: S3Options): FileStore {
       };
       const content = 'bytes' in file ? contentOf(file.bytes) : await contentIn(file.path);
       try {
-        await client.send(new PutObjectCommand({ ...target, ...content }));
+        await handIn.send(new PutObjectCommand({ ...target, ...content }));
       } catch (error) {
         // A storage may hang up in the middle of a file that it has already, and then its answer is lost.
         if (statusOf(error) === 412 || (await isThere(key))) throw new FileExists();

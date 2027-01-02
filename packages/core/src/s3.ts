@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { S3Client, S3ServiceException } from '@aws-sdk/client-s3';
+import { signerOf, type Dialect } from './s3-dialect.ts';
 
 export interface S3Options {
   readonly endpoint: string;
@@ -12,13 +13,17 @@ export interface S3Options {
   readonly milliseconds?: number;
 }
 
-/** Speaks to any storage that understands the language of Amazon S3. */
-export const s3Client = ({ milliseconds = 30_000, ...options }: S3Options) =>
+/**
+ * Speaks to any storage that understands the language of Amazon S3. With a dialect it only hands in files, in
+ * the words of that storage.
+ */
+export const s3Client = ({ milliseconds = 30_000, ...options }: S3Options, dialect?: Dialect) =>
   new S3Client({
     endpoint: options.endpoint,
     region: options.region,
     credentials: { accessKeyId: options.accessKeyId, secretAccessKey: options.secretAccessKey },
     forcePathStyle: true,
+    ...(dialect && { signer: signerOf(dialect, options) }),
     maxAttempts: 3,
     requestHandler: {
       connectionTimeout: 5000,
