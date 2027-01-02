@@ -1787,7 +1787,7 @@
       "title": "Consent",
       "given": "When you agree to something, for example that we send you news, we keep what it is for, which text you agreed to and in which language, and when and how you did it.",
       "takenBack": "You can take it back at any time. Within one hour at most we delete everything that we keep only because of it. What stays is the record that you agreed and when you took it back, so that we can prove it. After {years} years we delete that too.",
-      "basis": "The legal basis is your consent (Article 6(1)(a) of the Regulation), and for the record it is our duty to prove it (Article 7(1))."
+      "basis": "The legal basis is your consent (Article 6(1)(a) of the General Data Protection Regulation), and for the record it is our duty to prove it (Article 7(1))."
     },
     "archive": {
       "title": "Photographs and recordings",
@@ -1806,7 +1806,7 @@
       "kept": "When you suggest a correction for the page of a town or village or for the text of a book, or tell us of a place that is missing, we keep what you suggest, how you know it and when you sent it. We also keep our answer, when it was given and which of us gave it.",
       "seenBy": "Your correction is seen by those who decide about it: the team, and whoever looks after the place. Only the team decides about a new place. It also sees the number of your profile. Whoever looks after the place sees nothing about you.",
       "stays": "We show what was accepted on the page of the place or beside the text of the book, without your name. It stays there after you delete your profile too. Your suggestions are deleted together with the profile.",
-      "basis": "The legal basis is the contract between us about your profile (Article 6(1)(b) of the General Data Protection Regulation)."
+      "basis": "The legal basis is the contract between us about your profile (Article 6(1)(b))."
     },
     "stewards": {
       "title": "Stewards",
