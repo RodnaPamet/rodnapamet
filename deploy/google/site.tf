@@ -71,7 +71,7 @@ resource "google_cloud_run_v2_service" "site" {
         }
       }
       dynamic "env" {
-        for_each = local.secrets_of.site
+        for_each = [for name in local.secrets_of.site : name if var.closed || name != "CLOSED_PASSWORD"]
         content {
           name = env.value
           value_source {

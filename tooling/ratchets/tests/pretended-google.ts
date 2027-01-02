@@ -5,6 +5,8 @@ const REGISTRY = 'europe-west1-docker.pkg.dev/a-project/images';
 /** What Google shows before there is a version of ours. */
 export const GREETING = 'us-docker.pkg.dev/cloudrun/container/hello@sha256:0';
 export const PASSWORD = 'made-up';
+/** The one that lets somebody into a site that is closed for a while. */
+export const PASSWORD_WHILE_CLOSED = 'made-up-as-well';
 
 /** What can be wrong with a version, and what the site then answers. */
 export type Fault =
@@ -21,6 +23,7 @@ export type Fault =
 interface Revision {
   name: string;
   image: string;
+  closed: boolean;
 }
 
 /**
@@ -29,7 +32,7 @@ interface Revision {
  */
 export class PretendedGoogle {
   /** In the order in which they were made. */
-  readonly revisions: Revision[] = [{ name: 'site-1', image: GREETING }];
+  readonly revisions: Revision[] = [{ name: 'site-1', image: GREETING, closed: false }];
   /** How many of a hundred visitors see which one. */
   traffic: Record<string, number> = { 'site-1': 100 };
   before: string | undefined;
@@ -70,8 +73,8 @@ export class PretendedGoogle {
   }
 
   /** Shows a version as if it had been brought here long ago. */
-  show(version: string) {
-    this.traffic = { [this.#make(version)]: 100 };
+  show(version: string, closed = false) {
+    this.traffic = { [this.#make(version, closed)]: 100 };
     return this;
   }
 
@@ -82,14 +85,23 @@ export class PretendedGoogle {
     );
   }
 
-  #make(version: string) {
+  /** Whether visitors see that it is closed. */
+  get isClosed() {
+    return Object.keys(this.traffic).every((name) => this.#find(name)?.closed);
+  }
+
+  #make(version: string, closed: boolean) {
     const name = `site-${String(this.revisions.length + 1)}`;
-    this.revisions.push({ name, image: `${REGISTRY}/site:${version}` });
+    this.revisions.push({ name, image: `${REGISTRY}/site:${version}`, closed });
     return name;
   }
 
+  #find(name: string | undefined) {
+    return this.revisions.find((revision) => revision.name === name);
+  }
+
   #versionOf(name: string) {
-    const image = this.revisions.find((revision) => revision.name === name)?.image ?? '';
+    const image = this.#find(name)?.image ?? '';
     return image === GREETING ? 'greeting' : image.slice(image.lastIndexOf(':') + 1);
   }
 
@@ -110,17 +122,21 @@ export class PretendedGoogle {
     const is = (start: string) => command.startsWith(start);
     if (this.refused !== undefined && is(this.refused)) return undefined;
 
-    if (is('run services describe site --format=json')) return JSON.stringify(this.#description());
     if (is('run services describe site')) {
+      if (command.includes(' --format=json')) return JSON.stringify(this.#description());
       const { name, image } = this.revisions.at(-1) ?? {};
       return command.includes('latestCreatedRevisionName') ? name : image;
     }
     if (is('run revisions describe')) {
-      return this.revisions.find(({ name }) => name === command.split(' ')[3])?.image;
+      const revision = this.#find(command.split(' ')[3]);
+      return revision && JSON.stringify({ spec: { containers: [this.#container(revision)] } });
     }
     if (is('run services update site')) {
       const version = option('image').split(':')[1] ?? '';
-      this.#make(version);
+      // Like there, a setting stays as it was until somebody changes it.
+      const closes = option('update-secrets') === 'CLOSED_PASSWORD=CLOSED_PASSWORD:latest';
+      const opens = option('remove-secrets') === 'CLOSED_PASSWORD';
+      this.#make(version, closes || (!opens && this.revisions.at(-1)?.closed === true));
       this.changes.push(`start ${version}${command.includes(' --no-traffic') ? '' : ' at once'}`);
     }
     if (is('run services update-traffic site')) {
@@ -148,9 +164,25 @@ export class PretendedGoogle {
         .join();
     }
     if (is('run jobs execute')) this.changes.push(`run ${command.split(' ')[3] ?? ''}`);
-    if (is('secrets versions access latest')) return PASSWORD;
+    if (is('secrets versions access latest')) {
+      return option('secret') === 'CLOSED_PASSWORD' ? PASSWORD_WHILE_CLOSED : PASSWORD;
+    }
     if (is('storage buckets describe')) return this.front === undefined ? undefined : '';
     return '';
+  }
+
+  #container({ image, closed }: Pick<Revision, 'image' | 'closed'>) {
+    const secrets = [
+      ...(this.hasPassword ? ['STAGING_PASSWORD'] : []),
+      ...(closed ? ['CLOSED_PASSWORD'] : []),
+    ];
+    return {
+      image,
+      env: [
+        { name: 'SITE_URL', value: this.address },
+        ...secrets.map((name) => ({ name, valueFrom: {} })),
+      ],
+    };
   }
 
   #description() {
@@ -161,14 +193,7 @@ export class PretendedGoogle {
       spec: {
         template: {
           spec: {
-            containers: [
-              {
-                env: [
-                  { name: 'SITE_URL', value: this.address },
-                  ...(this.hasPassword ? [{ name: 'STAGING_PASSWORD', valueFrom: {} }] : []),
-                ],
-              },
-            ],
+            containers: this.revisions.slice(-1).map((revision) => this.#container(revision)),
           },
         },
       },
@@ -191,7 +216,10 @@ export class PretendedGoogle {
     const [few = '', most = few] = Object.entries(this.traffic)
       .sort(([, one], [, other]) => one - other)
       .map(([name]) => name);
-    const version = this.#versionOf(this.#visits % 10 === 0 ? few : most);
+    const met = this.#visits % 10 === 0 ? few : most;
+    const version = this.#versionOf(met);
+    const isClosed = this.#find(met)?.closed === true;
+    const password = isClosed ? PASSWORD_WHILE_CLOSED : PASSWORD;
     const fault = this.faults.get(version);
     const url = request.url ?? '';
     const page = (language: string) =>
@@ -207,11 +235,11 @@ export class PretendedGoogle {
     else if (url === '/api/v1/health') {
       send(200, JSON.stringify({ version: fault === 'another version' ? 'unknown' : version }));
     } else if (
-      this.hasPassword &&
+      (this.hasPassword || isClosed) &&
       fault !== 'open' &&
-      request.headers.authorization !== `Basic ${btoa(`anyone:${PASSWORD}`)}`
+      request.headers.authorization !== `Basic ${btoa(`anyone:${password}`)}`
     ) {
-      send(401);
+      send(isClosed ? 503 : 401);
     } else if (url === '/') {
       const names = fault === 'scripts unnamed' ? "script-src 'self'" : "script-src 'sha256-a'";
       send(200, page(fault === 'no Bulgarian' ? 'en' : 'bg'), { 'Content-Security-Policy': names });

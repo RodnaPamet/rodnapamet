@@ -119,12 +119,14 @@ const storage = words(5, 'is not like "address region bucket key-id secret"').tr
   },
 );
 
+/** One for everybody. Browsers do not agree on how other letters travel, so only the plain ones are allowed. */
+const password = z
+  .string()
+  .regex(/^[!-~]{16,}$/u, { error: 'is not at least 16 plain letters, digits and signs' });
+
 const optional = {
-  /** Browsers do not agree on how other letters travel, so only the plain ones are allowed. */
-  STAGING_PASSWORD: z
-    .string()
-    .regex(/^[!-~]{16,}$/u, { error: 'is not at least 16 plain letters, digits and signs' })
-    .optional(),
+  STAGING_PASSWORD: password.optional(),
+  CLOSED_PASSWORD: password.optional(),
   /** Google's load balancer adds its own address to the usual list, behind the visitor's. */
   CALLER_HEADER: z
     .string()
@@ -282,6 +284,8 @@ export interface SiteSettings {
   readonly providers: ProviderKeys;
   /** Only on a site that is not for everyone. */
   readonly stagingPassword: string | undefined;
+  /** Only on a site that is closed for a while, so that we can look at it before it opens again. */
+  readonly closedPassword: string | undefined;
   /** In which header the program in front of the site says who asks. Without it: the usual one. */
   readonly callerHeader: string | undefined;
   /** Where files arrive. Without it nobody can send any. */
@@ -303,6 +307,7 @@ export function siteSettings(environment: Environment): SiteSettings {
     siteUrl: values.SITE_URL.origin,
     providers: { google: values.GOOGLE_SIGN_IN, apple: values.APPLE_SIGN_IN },
     stagingPassword: values.STAGING_PASSWORD,
+    closedPassword: values.CLOSED_PASSWORD,
     callerHeader: values.CALLER_HEADER,
     uploads: values.UPLOADS,
     downloads: values.DOWNLOADS,

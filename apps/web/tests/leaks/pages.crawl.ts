@@ -45,8 +45,8 @@ const IN_THE_TOWN = ['Тук се пазят 3 спомена.', 'Сватбат
 /** Two speak in the recording, and only one of them has agreed to her name. */
 const OF_THE_TALK = ['Ганка Примерова', 'от област Габрово'];
 const NOT_OF_THE_TALK = ['Стоян', 'Тайнев'];
-/** Drawn for us, and only there on the test site. */
-const NOT_THERE = ['/missing', '/obraztsi'];
+/** The site shows the first two in place of another page, and the last only on the test site. */
+const NOT_THERE = ['/missing', '/closed', '/obraztsi'];
 /** Next.js shows these in place of a page. They have no address. */
 const IN_PLACE_OF_A_PAGE = ['/_global-error', '/_not-found'];
 

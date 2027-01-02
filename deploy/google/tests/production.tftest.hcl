@@ -64,6 +64,15 @@ run "the_site" {
     )
     error_message = "The site would stop together with a single computer."
   }
+
+  assert {
+    condition = (
+      !contains(google_cloud_run_v2_service.site.template[0].containers[0].env[*].name, "CLOSED_PASSWORD")
+      && contains(keys(google_secret_manager_secret_iam_member.reader), "site CLOSED_PASSWORD")
+      && contains(keys(google_secret_manager_secret_iam_member.deployment), "CLOSED_PASSWORD")
+    )
+    error_message = "The site would be closed, or could not be closed when it has to be."
+  }
 }
 
 run "the_front_door" {

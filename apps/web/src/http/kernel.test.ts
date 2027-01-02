@@ -29,11 +29,12 @@ let signedIn: Recognised | undefined;
 let records: LogRecord[];
 let ledger: { [K in keyof Ledger]: ReturnType<typeof vi.fn<Ledger[K]>> };
 
-let hasPassword: boolean;
+/** Why nobody may enter. */
+let reason: 'unauthenticated' | 'unavailable' | undefined;
 let callerHeader: string | undefined;
 
 const defineRoute = createKernel({
-  mayEnter: () => hasPassword,
+  turnsAway: () => reason,
   callerHeader: () => callerHeader,
   whoAsks: () => Promise.resolve(signedIn),
   ledger: () => ledger,
@@ -43,7 +44,7 @@ const defineRoute = createKernel({
 
 beforeEach(() => {
   signedIn = undefined;
-  hasPassword = true;
+  reason = undefined;
   callerHeader = undefined;
   records = [];
   work.mockClear();
@@ -157,12 +158,16 @@ describe('a request that is right', () => {
 
 describe('a site behind a password', () => {
   beforeEach(() => {
-    hasPassword = false;
+    reason = 'unauthenticated';
   });
 
-  it('does no work for whoever does not have it', async () => {
+  it.each([
+    ['a test site', 'unauthenticated', 401],
+    ['a closed site', 'unavailable', 503],
+  ] as const)('does no work for whoever does not have it, on %s', async (_, why, status) => {
+    reason = why;
     const answer = await send(rename, { body: { name: 'Бов' } });
-    expect(answer.status).toBe(401);
+    expect(answer.status).toBe(status);
     expect(ledger.count).not.toHaveBeenCalled();
     expect(work).not.toHaveBeenCalled();
   });
@@ -371,7 +376,7 @@ describe('a form that another site sends here', () => {
     expect((await arrive(`village=${'x'.repeat(100_000)}`)).status).toBe(413);
     ledger.count.mockResolvedValue({ requests: 6, startsAgain: new Date() });
     expect((await arrive('village=1')).status).toBe(429);
-    hasPassword = false;
+    reason = 'unauthenticated';
     expect((await arrive('village=1')).status).toBe(401);
     expect(comeBack).not.toHaveBeenCalled();
   });

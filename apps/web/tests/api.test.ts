@@ -44,10 +44,13 @@ describe('health', () => {
   });
 });
 
-describe('a test site', () => {
+describe.each([
+  ['a test site', 'STAGING_PASSWORD', 401],
+  ['a closed site', 'CLOSED_PASSWORD', 503],
+])('%s', (_, setting, status) => {
   it('answers without its password only to the machines that watch over it', async () => {
     const password = randomBytes(9).toString('hex');
-    vi.stubEnv('STAGING_PASSWORD', password);
+    vi.stubEnv(setting, password);
     vi.stubEnv('VERSION', '2026-12-22.0120.8fc1f4c');
     const { ask } = connect();
     expect(await ask(getHealth)).toMatchObject({ version: '2026-12-22.0120.8fc1f4c' });
@@ -62,7 +65,7 @@ describe('a test site', () => {
     const authorization = `Basic ${btoa(`:${password}`)}`;
     const statusOf = async (headers: Record<string, string>) =>
       (await route(new Request('https://example.test', { headers }))).status;
-    expect(await statusOf({})).toBe(401);
+    expect(await statusOf({})).toBe(status);
     expect(await statusOf({ authorization })).toBe(200);
   });
 });
@@ -74,11 +77,22 @@ describe('ready', () => {
     expect(await ask(getReadiness)).toEqual({ status: 'ready' });
   });
 
-  it('says no when it does not', async () => {
-    vi.stubEnv('APP_DATABASE_URL', 'postgres://rodnapamet_app@127.0.0.1:1/nothing');
-    vi.stubEnv('SYSTEM_DATABASE_URL', 'postgres://rodnapamet_system@127.0.0.1:1/nothing');
-    const { ask } = connect();
-    await expect(ask(getReadiness)).rejects.toMatchObject({ code: 'unavailable', status: 503 });
+  describe('when it does not', () => {
+    beforeEach(() => {
+      vi.stubEnv('APP_DATABASE_URL', 'postgres://rodnapamet_app@127.0.0.1:1/nothing');
+      vi.stubEnv('SYSTEM_DATABASE_URL', 'postgres://rodnapamet_system@127.0.0.1:1/nothing');
+    });
+
+    it('says no', async () => {
+      const { ask } = connect();
+      await expect(ask(getReadiness)).rejects.toMatchObject({ code: 'unavailable', status: 503 });
+    });
+
+    it('says yes while the site is closed, as it has to start to say that it is', async () => {
+      vi.stubEnv('CLOSED_PASSWORD', randomBytes(9).toString('hex'));
+      const { ask } = connect();
+      expect(await ask(getReadiness)).toEqual({ status: 'ready' });
+    });
   });
 });
 

@@ -4,6 +4,7 @@ import { fromElsewhere, SERVER_SETTINGS } from '@rodnapamet/core/testing';
 
 const VISITORS_PORT = '3100';
 const BUILDERS_PORT = '3101';
+const CLOSED_PORT = '3102';
 const at = (port: string) => `http://127.0.0.1:${port}`;
 
 /** Playwright reads this file again in every process, and all of them need the same password. */
@@ -31,4 +32,10 @@ export const TEST_SITE = {
     baseURL: at(BUILDERS_PORT),
     httpCredentials: { username: 'somebody', password: PASSWORD },
   },
+};
+
+/** And as everybody finds it while it is closed. */
+export const CLOSED_SITE = {
+  url: at(CLOSED_PORT),
+  env: { PORT: CLOSED_PORT, CLOSED_PASSWORD: PASSWORD },
 };

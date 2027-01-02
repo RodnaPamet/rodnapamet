@@ -27,6 +27,12 @@ variable "domain" {
   }
 }
 
+variable "closed" {
+  description = "Whether the site is closed for a while. show.sh closes and opens it, and up.sh says what it finds."
+  type        = bool
+  default     = false
+}
+
 variable "budget" {
   description = "Google writes to the owner when a month costs this much, in the currency of the bill."
   type        = number

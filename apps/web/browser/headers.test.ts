@@ -14,7 +14,7 @@ import {
   PLACES,
   settlementPage,
 } from '../src/shell/site-map.ts';
-import { SITE, TEST_SITE } from './servers.ts';
+import { CLOSED_SITE, SITE, TEST_SITE } from './servers.ts';
 import { test } from './site.ts';
 
 /** The database knows more places. One of each kind stands for them. */
@@ -88,6 +88,18 @@ test('every page of the test site has them, and so has its closed door', async (
   await expectSafe(inside, pages, 200);
   await expectSafe(outside, [...pages, '/robots.txt', '/no-such-page'], 401);
   await Promise.all([inside.dispose(), outside.dispose()]);
+});
+
+test('a closed site shows at every address that it is closed', async ({ playwright }) => {
+  const outside = await playwright.request.newContext({ baseURL: CLOSED_SITE.url });
+  const pages = [...addressesOf(PLACES), '/robots.txt', '/no-such-page'];
+  await expectSafe(outside, [...pages, '/api/v1/places'], 503);
+  await expectSafe(outside, ['/enter'], 401);
+  await expectSafe(outside, ['/icon.png', '/api/v1/health'], 200);
+  const answer = await outside.get('/en/region/gabrovo');
+  expect(answer.headers()).toMatchObject({ 'cache-control': 'no-store', 'retry-after': '3600' });
+  expect(await answer.text()).toContain('The site is closed for a short while');
+  await outside.dispose();
 });
 
 test('every answer of the API has them, also a refusal', async ({ request }) => {

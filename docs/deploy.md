@@ -213,11 +213,23 @@ later ones (rule R17). When GitHub itself is the trouble, an owner does the same
 rodnapamet/deploy/google/show.sh rodnapamet-real before
 ```
 
+**Close it for a while,** and open it again:
+
+```
+rodnapamet/deploy/google/show.sh rodnapamet-real closed
+rodnapamet/deploy/google/show.sh rodnapamet-real open
+```
+
+Everybody sees that it is closed. The first command also says how to get in with a password. Whatever version comes
+meanwhile, it stays closed, and it opens only if it is well
+([ADR 0082](adr/0082-a-site-that-is-closed-for-a-while.md)). Two alarms ring while it is closed. The test site can do
+the same.
+
 **Change it** after a change in `deploy/google` with `up.sh rodnapamet-real`. The address need not be repeated.
 Changed settings reach visitors as a new version does, a tenth of them first.
 
-**Nothing else reaches it.** Google answers only at the address, so nobody comes past the front door. It asks for no
-password: before the name leads there, whoever knows its number can already open it.
+**Nothing else reaches it.** Google answers only at the address, so nobody comes past the front door. Before the name
+leads there, whoever knows its number sees that it is closed: that is how it begins.
 
 ## What it writes down
 

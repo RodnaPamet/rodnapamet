@@ -1,13 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { expect, it } from 'vitest';
-import { mayEnter } from './wall.ts';
+import { turnedAway } from './wall.ts';
 
 const PASSWORD = `${randomBytes(9).toString('hex')}:with-a-colon`;
 const basic = (text: string) => `Basic ${Buffer.from(text).toString('base64')}`;
 const withHeader = (authorization?: string) => new Headers(authorization ? { authorization } : {});
 
 it('is not there without a password', () => {
-  expect(mayEnter(withHeader(), undefined)).toBe(true);
+  expect(turnedAway(withHeader(), {})).toBeUndefined();
 });
 
 it.each([
@@ -15,7 +15,8 @@ it.each([
   ['no name', basic(`:${PASSWORD}`)],
   ['another way to write "Basic"', basic(`ivan:${PASSWORD}`).replace('Basic', 'BASIC')],
 ])('opens for the password with %s', (_, header) => {
-  expect(mayEnter(withHeader(header), PASSWORD)).toBe(true);
+  expect(turnedAway(withHeader(header), { stagingPassword: PASSWORD })).toBeUndefined();
+  expect(turnedAway(withHeader(header), { closedPassword: PASSWORD })).toBeUndefined();
 });
 
 it.each([
@@ -29,5 +30,12 @@ it.each([
   ['the password of another kind', basic(`ivan:${PASSWORD}`).replace('Basic', 'Bearer')],
   ['something else as well', `${basic(`ivan:${PASSWORD}`)} and more`],
 ])('stays shut for %s', (_, header) => {
-  expect(mayEnter(withHeader(header), PASSWORD)).toBe(false);
+  expect(turnedAway(withHeader(header), { stagingPassword: PASSWORD })).toBe('unauthenticated');
+  expect(turnedAway(withHeader(header), { closedPassword: PASSWORD })).toBe('unavailable');
+});
+
+it('opens a closed test site only for its second password', () => {
+  const passwords = { stagingPassword: PASSWORD, closedPassword: `${PASSWORD}2` };
+  expect(turnedAway(withHeader(basic(`ivan:${PASSWORD}`)), passwords)).toBe('unavailable');
+  expect(turnedAway(withHeader(basic(`ivan:${PASSWORD}2`)), passwords)).toBeUndefined();
 });

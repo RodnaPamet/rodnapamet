@@ -54,7 +54,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5H   | Hardening               | #130, #132      |
 | 6.1  | Production (part)       | #133, 134, 136  |
 | 6.2  | Seeing (part)           | #135, #137      |
-| 6.3  | Backups (part)          | #138, #139      |
+| 6.3  | Backups (part)          | #138, 139, 145  |
 
 What the steps marked "part" still need:
 
@@ -85,9 +85,8 @@ What the steps marked "part" still need:
 - 6.1: the company that sends the texts to telephones.
 - 6.5: before the name leads to the real site, the photographs and films of our own pages are copied to
   `gs://<project>-public/images/`. `apps/web/src/media.ts` lists them.
-- 6.5: the real site asks for no password. So that nobody makes a profile there before the accounts of the old one
-  have come over, it stays closed until then, and also while it is brought back from a copy (6.3). How, is not
-  decided.
+- 6.5: the real site begins closed ([ADR 0082](../adr/0082-a-site-that-is-closed-for-a-while.md)). It is opened once
+  the accounts of the old one have come over, so that nobody makes a profile there before.
 - 4.5: the box in the app. It comes with the app itself (phase 7) and asks the same endpoint.
 - 4.2: districts of former times (околия, окръг), which only the register of the statistics institute has; its
   terms allow no list made from it. A record keeps a place as somebody wrote it from 5.1 on. Places in Приднестровие and Таврия, the rest of Albania, and the villages taken from the

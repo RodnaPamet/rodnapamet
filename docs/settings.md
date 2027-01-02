@@ -13,6 +13,7 @@ never belong in this repository. `packages/core/src/settings.ts` has the rules.
 | `LINK_SECRET`             | yes   | yes    | Random text, at least 32 characters, the same for the site and the worker. It signs the links in letters; after a change the links of the last day stop working, and the codes of consent slips can not be shown again (they still work)            |
 | `SECOND_STEP_KEYS`        | yes   |        | Random text, at least 32 characters, the same on all servers. It encrypts the secrets of the authenticator apps: without it only recovery codes work, so keep a copy. To replace it, put the new text in front of the old one, with a space between |
 | `STAGING_PASSWORD`        | test  |        | Only on a test site: the one password for everybody who may see it, at least 16 plain letters, digits and signs                                                                                                                                     |
+| `CLOSED_PASSWORD`         | maybe |        | Closes the site for a while: everybody reads that it will soon open again, and only who knows this password gets in, at `/enter`. At least 16 plain letters, digits and signs                                                                       |
 | `CALLER_HEADER`           | maybe |        | The header in which the program in front of the site says from which address somebody asks, in small letters. It has to overwrite what a visitor sends under that name. Without it the last address in `x-forwarded-for` counts                     |
 | `VERSION`                 | made  | made   | Which version of the site this is. The image already has it, so nobody sets it. `/api/v1/health` answers it, and a test site shows it on every page                                                                                                 |
 | `FILES_URL`               |       | yes    | Address of the storage for pictures and recordings, with `https`. It has to speak the language of Amazon S3                                                                                                                                         |
@@ -39,6 +40,11 @@ other addresses: `/` as `%2F`, `@` as `%40`.
 With `STAGING_PASSWORD` the browser asks for a name and a password before it shows anything; the name may be
 anything. Only `/api/v1/health` and `/api/v1/ready` answer without it. An empty one is refused, so that a
 test site is never open by mistake. The site for everybody does not have this setting.
+
+With `CLOSED_PASSWORD` everybody gets a page that says so, with the status 503 that tells search engines to
+come back later ([ADR 0082](adr/0082-a-site-that-is-closed-for-a-while.md)). The browser asks for the password only
+at `/enter`. `/api/v1/ready` then says yes without asking the database. On a test site it replaces
+`STAGING_PASSWORD` for as long as it is there.
 
 Without `STAGING_SMS_MAILBOX` the codes for signing in with a telephone wait, and `pnpm worker failures` shows
 them. Whoever reads that mailbox can sign in with any number, so it is for a test site only.

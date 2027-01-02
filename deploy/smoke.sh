@@ -3,8 +3,8 @@
 #
 #   deploy/smoke.sh <address> <version>
 #
-# STAGING_PASSWORD is the password of a site that is not for everybody. FRONT is the address in numbers
-# of the site's front door, while its name still leads elsewhere.
+# STAGING_PASSWORD is the password of a site that is not for everybody, CLOSED_PASSWORD that of one that is closed
+# for a while. FRONT is the address in numbers of the site's front door, while its name still leads elsewhere.
 set -euo pipefail
 
 site=${1:?Name the address of the site.}
@@ -18,8 +18,12 @@ fail() {
 how=(--silent --max-time 30 --noproxy 'localhost,127.0.0.1,0.0.0.0')
 name=${site#*://}
 [[ -z ${FRONT:-} ]] || how+=(--resolve "${name%%/*}:443:$FRONT")
+# What everybody else is told.
+told=401
+[[ -z ${CLOSED_PASSWORD:-} ]] || told=503
+word=${CLOSED_PASSWORD:-${STAGING_PASSWORD:-}}
 password=()
-[[ -z ${STAGING_PASSWORD:-} ]] || password=(--user "anyone:$STAGING_PASSWORD")
+[[ -z $word ]] || password=(--user "anyone:$word")
 
 # Which status an address answers with, and "ask" with the password.
 status() { curl "${how[@]}" --output /dev/null --write-out '%{http_code}' "$@" || true; }
@@ -34,7 +38,7 @@ done
 answer=$(ask "$site/api/v1/health") || fail 'It does not say which version it is.'
 [[ $answer == *"\"$version\""* ]] || fail "It should show $version, but says: $answer"
 
-[[ ${#password[@]} -eq 0 || $(status "$site/") == 401 ]] || fail 'It is open without its password.'
+[[ ${#password[@]} -eq 0 || $(status "$site/") == "$told" ]] || fail 'It is open without its password.'
 home=$(ask "$site/") || fail 'The first page is missing.'
 grep --quiet '<html[^>]* lang="bg"' <<<"$home" || fail 'The page in Bulgarian is missing.'
 grep --quiet '<html[^>]* lang="en"' <<<"$(ask "$site/en")" || fail 'The page in English is missing.'

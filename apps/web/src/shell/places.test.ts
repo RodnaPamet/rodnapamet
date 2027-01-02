@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { routing } from '../i18n/routing.ts';
 import { REGION_SLUGS, isRegion } from '../regions.ts';
 import { addressesFor, addressOf } from './places.ts';
-import { MISSING_PAGE } from './missing.ts';
+import { CLOSED_PAGE, MISSING_PAGE } from './missing.ts';
 import {
   PATTERNS,
   PLACES,
@@ -69,7 +69,7 @@ describe('the lists of pages', () => {
     const cwd = path.join(import.meta.dirname, '../../app/[locale]');
     const pages = globSync('**/page.tsx', { cwd }).map((file) => `/${path.dirname(file)}`);
     expect(pages.map((page) => page.replace('/.', '/')).toSorted()).toEqual(
-      [...listed, MISSING_PAGE].toSorted(),
+      [...listed, MISSING_PAGE, CLOSED_PAGE].toSorted(),
     );
   });
 });

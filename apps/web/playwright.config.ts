@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { SETTINGS, SITE, TEST_SITE } from './browser/servers.ts';
+import { CLOSED_SITE, SETTINGS, SITE, TEST_SITE } from './browser/servers.ts';
 
 /** What a page downloads and which headers it brings are the same in every browser. Asked once. */
 const BUDGET = 'budget.test.ts';
@@ -36,7 +36,7 @@ export default defineConfig({
     },
     { name: 'webkit-phone', use: devices['iPhone 15'], testIgnore: [HEADERS, BUDGET, PASSKEYS] },
   ],
-  webServer: [SITE, TEST_SITE].map(({ url, env }) => ({
+  webServer: [SITE, TEST_SITE, CLOSED_SITE].map(({ url, env }) => ({
     command: 'pnpm start',
     url: `${url}/api/v1/health`,
     env: { ...SETTINGS, ...env },

@@ -59,6 +59,15 @@ run "the_test_site" {
     ])
     error_message = "The site could change the tables themselves."
   }
+
+  assert {
+    condition = (
+      !contains(google_cloud_run_v2_service.site.template[0].containers[0].env[*].name, "CLOSED_PASSWORD")
+      && contains(keys(google_secret_manager_secret_iam_member.reader), "site CLOSED_PASSWORD")
+      && contains(keys(google_secret_manager_secret_iam_member.deployment), "CLOSED_PASSWORD")
+    )
+    error_message = "The site would be closed, or could not be closed when it has to be."
+  }
 }
 
 # The front door of the real site costs about eighteen dollars a month, also when nobody comes.
@@ -218,6 +227,20 @@ run "the_database" {
       for version in google_secret_manager_secret_version.this : version.secret_data == null
     ])
     error_message = "OpenTofu would remember a password."
+  }
+}
+
+# show.sh closes the site for a while, and up.sh says "closed" then.
+run "while_it_is_closed" {
+  command = plan
+
+  variables {
+    closed = true
+  }
+
+  assert {
+    condition     = contains(google_cloud_run_v2_service.site.template[0].containers[0].env[*].name, "CLOSED_PASSWORD")
+    error_message = "A change of the settings would open the site."
   }
 }
 

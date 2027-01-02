@@ -71,7 +71,8 @@ describe('making a site', () => {
         'output -json '*) echo "[\\"one of the $3\\", \\"another\\"]" ;;
         'output -raw '*) echo "the $3" ;;
         apply*) echo "with worker=\${TF_VAR_worker:-none} copier=\${TF_VAR_copier:-none} domain=$TF_VAR_domain" >> "$NOTED"
-          echo "telling $TF_VAR_alarms" >> "$NOTED" ;;
+          echo "telling $TF_VAR_alarms" >> "$NOTED"
+          echo "closed: $TF_VAR_closed" >> "$NOTED" ;;
       esac`,
     );
   }
@@ -162,6 +163,22 @@ describe('making a site', () => {
     expect(Object.keys(site.traffic)).toEqual(['site-3']);
   });
 
+  it.each([
+    ['an open site open', false],
+    ['a closed site closed', true],
+  ])('leaves %s', async (_what, closed) => {
+    site.show(SHOWN, closed);
+    // Google keeps the newest one too, which may have been started only to try it.
+    const { traffic } = site;
+    site.show(SHOWN, !closed).traffic = traffic;
+    google({ project: true, bill: true, bucket: true });
+    const { passed, did } = await start('google/up.sh', 'a-project');
+
+    expect(passed).toBe(true);
+    expect(did).toContain(`closed: ${String(closed)}`);
+    expect(site.isClosed).toBe(closed);
+  });
+
   describe('for visitors', () => {
     const held = { site: { value: 'https://www.example.org' } };
 
@@ -182,6 +199,15 @@ describe('making a site', () => {
       );
       expect(output).toContain('Name:   PRODUCTION\n  Value:  the for_github');
       expect(output).not.toContain('STAGING');
+    });
+
+    it('begins closed, until somebody has looked at it', async () => {
+      site.refused = 'run services describe site';
+      google({ project: true, bill: true });
+      const { output, did } = await start('google/up.sh', 'a-project', 'yes\n', 'www.example.org');
+
+      expect(did).toContain('closed: true');
+      expect(output).toContain('deploy/google/show.sh a-project open');
     });
 
     it('needs the address only once', async () => {

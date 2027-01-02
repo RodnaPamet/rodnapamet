@@ -6,6 +6,7 @@ import {
   type Answer,
   type Contract,
   type Input,
+  type ErrorCode,
 } from '@rodnapamet/contracts';
 import type { NewSession, Recognised } from '@rodnapamet/core/accounts';
 import type { Log } from '@rodnapamet/core/log';
@@ -26,8 +27,8 @@ import { knownBrowser, knownCookie, sessionCookie, ticketCookie, ticketOf } from
 
 /** What the kernel needs from the rest of the server. Tests give it simpler ones. */
 export interface Ports extends Counter {
-  /** Whether the request has the password, if the site is behind one. */
-  readonly mayEnter: (request: Request) => boolean;
+  /** Why the request may not enter, if the site is not open to everybody: see wall.ts. */
+  readonly turnsAway: (request: Request) => ErrorCode | undefined;
   /** Who has signed in on the device that asks, if anybody. */
   readonly whoAsks: (request: Request) => Promise<Recognised | undefined>;
   /** The header in which the program in front of the site says who asks, if it has one of its own. */
@@ -187,7 +188,8 @@ async function answer<C extends Contract, V extends Viewer>(
   requestId: string,
 ): Promise<Outcome> {
   const { contract, access, rateLimit, rateLimitFor, rateLimitForAll, handler } = declaration;
-  if (!access.isOutsideTheWall && !ports.mayEnter(request)) throw new Refusal('unauthenticated');
+  const reason = access.isOutsideTheWall ? undefined : ports.turnsAway(request);
+  if (reason) throw new Refusal(reason);
   const mayBeForeign = contract.method === 'GET' || contract.isFromElsewhere;
   if (!mayBeForeign && isFromAnotherSite(request)) throw new Refusal('forbidden');
   // Another site must not do anything here in the name of whoever it sends.
