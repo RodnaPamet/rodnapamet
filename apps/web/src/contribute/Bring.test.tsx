@@ -41,6 +41,8 @@ const choosePages = (...pages: File[]) =>
   userEvent.upload(screen.getByLabelText(/Снимки на страниците или PDF/u), pages);
 const pdf = (name: string) => new File(['%PDF'], name, { type: 'application/pdf' });
 const sound = (name: string) => new File(['ftyp'], name, { type: 'audio/mp4' });
+/** Whether the browser asks before the page goes. */
+const isAsked = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
 const lineOf = (name: string) =>
   within(screen.getByText(name).closest('li') ?? expect.fail()).getByText(/.*/u, {
     selector: 'span',
@@ -196,17 +198,16 @@ describe('what a member gives', () => {
     });
     expect(lineOf('две.jpg')).toBe('Чака реда си');
     expect(screen.getByRole<HTMLProgressElement>('progressbar').value).toBe(50);
-    const leave = new Event('beforeunload', { cancelable: true });
-    window.dispatchEvent(leave);
-    expect(leave.defaultPrevented).toBe(true);
+    expect(isAsked()).toBe(true);
 
     press('Спри');
 
     expect((await screen.findByRole('alert')).textContent).toContain('Нито една не пристигна');
     expect(lineOf('две.jpg')).toContain('Спрян е');
-    const later = new Event('beforeunload', { cancelable: true });
-    window.dispatchEvent(later);
-    expect(later.defaultPrevented).toBe(false);
+    // React tidies up a moment after it has shown the words.
+    await vi.waitFor(() => {
+      expect(isAsked()).toBe(false);
+    });
   });
 
   it.each<[Sent, string]>([

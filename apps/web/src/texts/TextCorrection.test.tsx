@@ -408,7 +408,10 @@ describe('what is not sent yet', () => {
     answer(200, { ...PAGE, own: { ...SENT, text: BETTER } });
     press('Изпрати');
     await screen.findByText(/^Благодарим!/u);
-    expect(isKept()).toBe(false);
+    // React tidies up a moment after it has shown the words.
+    await vi.waitFor(() => {
+      expect(isKept()).toBe(false);
+    });
   });
 
   test('is forgotten with the page', async () => {
