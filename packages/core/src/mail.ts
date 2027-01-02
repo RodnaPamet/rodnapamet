@@ -14,7 +14,7 @@ export interface Letter {
   readonly id: string;
   /** One address. A letter to two people would show each of them the address of the other. */
   readonly to: string;
-  /** Where an answer goes. Without it answers go to the address from which we send. */
+  /** Where an answer goes, if not to our team. */
   readonly replyTo?: string;
   readonly subject: string;
   readonly text: string;

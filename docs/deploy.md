@@ -84,6 +84,8 @@ Cloud Shell, and answers its questions:
 rodnapamet/deploy/google/letters.sh rodnapamet-test
 ```
 
+It sends a letter on trial to the mailbox of the team, and keeps the answers only if that works.
+
 The worker sleeps at first. `deploy/google/worker.sh rodnapamet-test on` wakes it, and `off` sends it to sleep
 again. Awake it costs about eleven cents an hour, which is 80 dollars a month, so wake it for a trial only. What
 came in meanwhile waits for it ([ADR 0076](adr/0076-worker-and-files-at-google.md)).
@@ -123,8 +125,47 @@ At the end it shows what is left to do:
    "Required reviewers" and add yourself. Without this everybody who may start a workflow here can change the real
    site.
 
-Then come the letters, as for the test site, with the company that sends them for the real one. The worker wakes by
-itself here.
+Then come the letters, which the next part explains. The worker wakes by itself here.
+
+**Let it send letters.** The French company Scaleway sends them
+([ADR 0079](adr/0079-letters-of-the-real-site.md)). The first 300 a month are free, and a thousand more cost
+25 cents. Begin a few days early: until Scaleway has checked the name, up to two days may pass.
+
+1. Open an account at [Scaleway](https://console.scaleway.com), and in it a project `rodnapamet`. Choose
+   "Transactional Email" there, and the plan that costs nothing by itself.
+2. Add the domain `pisma.rodnapamet.bg`. The letters get a name of their own, so the mailboxes of
+   `rodnapamet.bg` go on working as they do today.
+3. Scaleway now shows what the name has to say about itself. Give these four records to whoever looks after
+   `rodnapamet.bg`:
+
+   | Name                 | Type | Value                                            | What it does                                                         |
+   | -------------------- | ---- | ------------------------------------------------ | -------------------------------------------------------------------- |
+   | `pisma`              | TXT  | `v=spf1 include:_spf.tem.scaleway.com -all`      | SPF: only Scaleway may send from this name                           |
+   | as Scaleway shows it | TXT  | as Scaleway shows it                             | DKIM: with it a mailbox checks that nobody has changed the letter    |
+   | `_dmarc.pisma`       | TXT  | `v=DMARC1; p=reject`                             | DMARC: whatever fails both checks is a forgery, and is to be refused |
+   | `pisma`              | MX   | `blackhole.tem.scaleway.com.` with the number 10 | Some mailboxes trust no name that can not receive letters            |
+
+   Scaleway suggests a milder value for DMARC. Ours may be strict, because nobody else sends from this name.
+
+4. Under "IAM" make an application `site`, let it send letters in this project and nothing else, and make a key for
+   it. Its secret is shown only once.
+5. Run `rodnapamet/deploy/google/letters.sh rodnapamet-real` in Cloud Shell, and answer:
+
+   | Question                | Answer                                                   |
+   | ----------------------- | -------------------------------------------------------- |
+   | The server              | `smtp.tem.scaleway.com`                                  |
+   | The address             | `sait@pisma.rodnapamet.bg`                               |
+   | The name to sign in     | the number of the project at Scaleway ("Project ID")     |
+   | The password            | the secret of the key                                    |
+   | The mailbox of the team | the one that the team reads, such as `dom@rodnapamet.bg` |
+
+6. Open the letter that now comes to the team. It says where your mail program shows whether it trusts the name. All
+   three, SPF, DKIM and DMARC, have to say PASS before members get letters. Then send one to a mailbox at abv.bg,
+   with its address behind the same command: `letters.sh rodnapamet-real <address>`. It asks nothing then.
+
+What somebody answers to a letter reaches the mailbox of the team. What is sent to `sait@pisma.rodnapamet.bg` itself
+is lost. Scaleway stops sending to a mailbox that does not exist. Its page "Blocklists" shows which, and there one is
+freed again.
 
 **Bring a version.** On the page
 [Real site](https://github.com/RodnaPamet/rodnapamet/actions/workflows/production.yml) press "Run workflow" and

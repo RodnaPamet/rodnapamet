@@ -352,6 +352,7 @@ export function workerSettings(environment: Environment): WorkerSettings {
         password: decodeURIComponent(password),
       }),
       from: values.MAIL_FROM,
+      answersTo: values.TEAM_MAILBOX,
     },
     teamMailbox: values.TEAM_MAILBOX,
     smsMailbox: values.STAGING_SMS_MAILBOX,

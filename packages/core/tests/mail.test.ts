@@ -12,7 +12,12 @@ const letter: Letter = {
   text: 'Здравейте,\n\n. този ред започва с точка\n\nРодна Памет\n',
 };
 const from = { name: 'Родна Памет', address: 'letters@example.com' };
-const local = { host: '127.0.0.1', encryption: 'none', from } as const;
+const local = {
+  host: '127.0.0.1',
+  encryption: 'none',
+  from,
+  answersTo: 'team@example.com',
+} as const;
 
 interface Opened {
   readonly post: Post;
@@ -58,15 +63,6 @@ describe.each<[string, (unknownAddress?: string) => Promise<Opened>]>([
 
     expect(await post.send(letter)).toBe('sent');
     expect(received()).toEqual([letter]);
-  });
-
-  it('leaves open where an answer goes', async () => {
-    const { post, received } = await open();
-    const { id, to, subject, text } = letter;
-    const short = { id, to, subject, text };
-
-    await post.send(short);
-    expect(received()).toEqual([short]);
   });
 
   it('says when there is no such address, and delivers nothing', async () => {
@@ -119,6 +115,19 @@ describe('post by SMTP', () => {
       expect.objectContaining({ key: 'auto-submitted', value: 'auto-generated' }),
     );
     expect(arrived?.mail.headers.map(({ key }) => key)).not.toContain('list-unsubscribe');
+  });
+
+  it('leads the answer to a letter to the team unless the letter names somebody else', async () => {
+    const server = await mailServer();
+    const post = smtpPost({ ...local, port: server.port });
+    const { replyTo, ...short } = letter;
+    await post.send(short);
+    await post.send(letter);
+
+    expect(server.received.map(({ mail }) => mail.replyTo?.map(({ address }) => address))).toEqual([
+      [local.answersTo],
+      [replyTo],
+    ]);
   });
 
   it('says where one click ends the letters like this one', async () => {

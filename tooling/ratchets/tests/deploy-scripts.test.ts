@@ -289,6 +289,43 @@ describe('asking who sends the letters', () => {
     expect(output + complaint).not.toContain('rd@');
   });
 
+  it('sends a letter on trial, which says what the mailbox should know about it', async () => {
+    pretend('curl', 'cat > /dev/null; echo "letter $(tr "\\n" "|" < "${@: -1}")" >> "$NOTED"');
+    const answers = ANSWERS.replace(/\n\n$/u, '\nteam@example.invalid\n');
+    const { did } = await start('google/letters.sh', 'a-project', answers);
+
+    expect(did.find((step) => step.startsWith('curl '))).toMatch(
+      / --mail-from post@example\.invalid --mail-rcpt team@example\.invalid /u,
+    );
+    const letter = did.find((step) => step.startsWith('letter '));
+    expect(letter).toMatch(
+      /From: RodnaPamet <post@example\.invalid>\|To: team@example\.invalid\|/u,
+    );
+    expect(letter).toContain('SPF, DKIM and DMARC have to say PASS');
+    expect(letter).toContain('the name example.invalid lacks a record');
+  });
+
+  it('sends another letter on trial with what it knows already, and changes nothing', async () => {
+    const typed = 'p%40ss';
+    pretend(
+      'gcloud',
+      `[[ $* != *--secret=SMTP_URL* ]] || echo 'smtps://post:${typed}@mail.example.invalid'
+      [[ $* != *--secret=MAIL_FROM* ]] || echo 'Родна Памет <post@example.invalid>'`,
+    );
+    pretend('curl', 'echo "asked $(cat)" >> "$NOTED"');
+    const { passed, did } = await programs.start('google/letters.sh', [
+      'a-project',
+      'reader@example.invalid',
+    ]);
+
+    expect(passed).toBe(true);
+    expect(did).toContain(`asked url = "smtps://post:${typed}@mail.example.invalid"`);
+    expect(did.find((step) => step.startsWith('curl '))).toMatch(
+      / --mail-from post@example\.invalid --mail-rcpt reader@example\.invalid /u,
+    );
+    expect(did.filter((step) => /versions add|tofu/u.test(step))).toEqual([]);
+  });
+
   it('greets first where the number of the server asks for it', async () => {
     const answers = ANSWERS.replace('.invalid\n', '.invalid:587\n');
     const { did } = await start('google/letters.sh', 'a-project', answers);
@@ -298,6 +335,7 @@ describe('asking who sends the letters', () => {
 
   it.each([
     [67, 'does not accept this address and password'],
+    [55, 'takes no letter from post@example.invalid to post@example.invalid'],
     [7, 'can not be reached with encryption (curl says 7)'],
   ])('saves nothing when the server answers %i', async (answer, reason) => {
     pretend('curl', `cat > /dev/null; exit ${String(answer)}`);

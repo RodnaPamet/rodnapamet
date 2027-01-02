@@ -52,7 +52,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.10 | Member's home           | #122-5, #127-8  |
 | 5.11 | Old recordings (part)   | #129            |
 | 5H   | Hardening               | #130, #132      |
-| 6.1  | Production (part)       | #133, #134      |
+| 6.1  | Production (part)       | #133, 134, 136  |
 | 6.2  | Seeing (part)           | #135            |
 
 What the steps marked "part" still need:
@@ -79,7 +79,9 @@ What the steps marked "part" still need:
 - 5.11: the table `videos` of the old site with its files, any evidence that those who speak have agreed, and
   Ivaylo's word on the report about them ([old-recordings.md](../procedures/old-recordings.md)). Until then the
   import is tried only with made-up recordings.
-- 6.1: the company that sends the letters of the real site, and what its name has to say about them (SPF, DKIM, DMARC).
+- 6.1: an account at Scaleway, the four records for the name of the letters, and a letter that passes SPF, DKIM and
+  DMARC at Gmail and at abv.bg ([deploy.md](../deploy.md#the-real-site)).
+- 6.1: the company that sends the texts to telephones.
 - 6.5: before the name leads to the real site, the photographs and films of our own pages are copied to
   `gs://<project>-public/images/`. `apps/web/src/media.ts` lists them.
 - 6.5: the real site asks for no password. So that nobody makes a profile there before the accounts of the old one
