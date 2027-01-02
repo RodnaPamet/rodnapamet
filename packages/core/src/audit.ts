@@ -41,6 +41,9 @@ export type ActName =
   | 'item_sealed'
   | 'death_opened'
   | 'death_confirmed'
+  | 'recognition_opened'
+  | 'recognition_confirmed'
+  | 'recognition_declined'
   | 'report_opened'
   | 'report_answered';
 

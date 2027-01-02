@@ -165,6 +165,14 @@ import {
   visitItem,
   withdrawLink,
   sumUpOwnItems,
+  listOwnRecognitions,
+  recogniseSomebody,
+  takeRecognitionBack,
+  listRecognitions,
+  answerRecognition,
+  listRecognitionsToDecide,
+  openRecognition,
+  decideRecognition,
 } from '@rodnapamet/contracts';
 import { textToAsk } from '@rodnapamet/core/consent/texts';
 import { createHash, randomUUID } from 'node:crypto';
@@ -309,6 +317,8 @@ const PUBLISHED = `UPDATE archive_item SET state = 'published', published_at = n
 const HIDDEN = `UPDATE archive_item SET state = 'hidden' WHERE member_id = $1`;
 /** Everybody in the planted item may still live, and only its contributor says that they have died. */
 const DOUBTFUL = `UPDATE person_mention SET born_in = 1950, declared = 'deceased' WHERE member_id = $1`;
+/** Whoever has brought the picture says so too. */
+const RECOGNISED = `UPDATE recognition SET agreed_at = sent_at WHERE member_id = $1`;
 const TEXT_WAITS = `UPDATE text_correction SET state = 'waiting', decided_at = NULL, decided_by = NULL,
   reason = NULL WHERE member_id = $1`;
 /** The planted version of the text holds their correction. */
@@ -480,6 +490,34 @@ export const FIXTURES: readonly Fixture[] = [
   })),
   target(withdrawLink, { does: 'owner' }, (about) => ({
     params: { id: row(about, 'archive_item'), link: row(about, 'item_link') },
+  })),
+  target(
+    listOwnRecognitions,
+    { shows: 'owner', given: [PUBLISHED], knownBy: PUBLIC_ID },
+    (about) => ({
+      params: { id: row(about, 'archive_item') },
+    }),
+  ),
+  // Whoever asks for the same words a second time hears only that they are kept.
+  target(
+    recogniseSomebody,
+    { nobody: 'says only that it is kept', given: [PUBLISHED], knownBy: PUBLIC_ID },
+    (about) => ({
+      params: { id: row(about, 'archive_item') },
+      body: {
+        ...{ id: row(about, 'recognition'), name: 'Никой Никойов', bornIn: null, diedIn: null },
+        ...{ x: 1, y: 1, knownFrom: 'told' },
+      },
+    }),
+  ),
+  target(takeRecognitionBack, { does: 'owner' }, (about) => ({
+    params: { id: row(about, 'archive_item'), recognition: row(about, 'recognition') },
+  })),
+  // In the planted picture its contributor has recognised somebody, so it also waits for their own word.
+  target(listRecognitions, { shows: 'owner', given: [PUBLISHED] }, () => ({ query: {} })),
+  target(answerRecognition, { does: 'owner', given: [PUBLISHED] }, (about) => ({
+    params: { id: row(about, 'recognition') },
+    body: { isRight: false },
   })),
   target(
     openLink,
@@ -704,6 +742,18 @@ export const FIXTURES: readonly Fixture[] = [
   target(confirmDeath, { does: 'review_item', given: [DOUBTFUL] }, (about) => ({
     params: { id: row(about, 'person_mention') },
     body: { knownFrom: 'known' },
+  })),
+  target(
+    listRecognitionsToDecide,
+    { shows: 'review_item', given: [PUBLISHED, RECOGNISED] },
+    () => ({ query: {} }),
+  ),
+  target(openRecognition, { shows: 'review_item', given: [PUBLISHED, RECOGNISED] }, (about) => ({
+    params: { id: row(about, 'recognition') },
+  })),
+  target(decideRecognition, { does: 'review_item', given: [PUBLISHED, RECOGNISED] }, (about) => ({
+    params: { id: row(about, 'recognition') },
+    body: { isConfirmed: false },
   })),
   target(listReports, { shows: 'review_item' }, () => ({ query: {} })),
   target(openReport, { shows: 'review_item' }, (about) => ({

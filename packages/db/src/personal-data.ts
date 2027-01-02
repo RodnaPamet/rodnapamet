@@ -693,6 +693,26 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'Whom a member has named in an item, in their own words. The copy leaves out who else says that somebody has died.',
   },
+  recognition: {
+    personal: true,
+    member: 'member_id',
+    exported: {
+      columns: {
+        sent_at: 'moment',
+        name: 'text',
+        born_in: 'number',
+        died_in: 'number',
+        known_from: 'word',
+        x: 'number',
+        y: 'number',
+        agreed_at: 'moment',
+      },
+      withheldFromHeirs: false,
+    },
+    erased: 'delete',
+    withdrawn: 'keep',
+    why: 'Whom a member recognises in a picture of somebody else, until it is decided. Then it is a "person_mention" that does not say who it was.',
+  },
   speaker: {
     personal: true,
     member: 'member_id',

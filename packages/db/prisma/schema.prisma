@@ -272,6 +272,7 @@ model Member {
   suspensions    Suspension[]
   corrections    Correction[]
   textFixes      TextCorrection[]
+  recognitions   Recognition[]
   applications   StewardApplication[]
   missingPlaces  MissingPlace[]
   items          ArchiveItem[]
@@ -731,6 +732,9 @@ enum NotificationKind {
   place_added
   place_declined
   steward_declined
+  person_recognised
+  recognition_accepted
+  recognition_declined
 
   @@map("notification_kind")
 }
@@ -1629,12 +1633,13 @@ model ArchiveFile {
   arrivedAt   DateTime?     @map("arrived_at") @db.Timestamptz(3)
   checkedAt   DateTime?     @map("checked_at") @db.Timestamptz(3)
 
-  item     ArchiveItem        @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
-  drawn    ArchivePage[]
-  texts    ArchiveText[]
+  item       ArchiveItem        @relation(fields: [itemId, memberId], references: [id, memberId], onDelete: Cascade)
+  drawn      ArchivePage[]
+  texts      ArchiveText[]
   /// The speakers who can be heard agreeing in it.
-  heard    Speaker[]
-  chapters RecordingChapter[]
+  heard      Speaker[]
+  chapters   RecordingChapter[]
+  recognised Recognition[]
 
   @@unique([itemId, fingerprint])
   @@index([memberId])
@@ -1788,6 +1793,42 @@ model PersonMention {
   @@index([itemId])
   @@index([memberId])
   @@map("person_mention")
+}
+
+/// Somebody in a picture of somebody else, as a member says who knows them. Nobody else reads it before the contributor
+/// and our team say that it is right. Then it becomes a mention, and this goes.
+model Recognition {
+  id        String         @id @db.Uuid
+  /// The first picture of an item that everybody can see.
+  fileId    String         @map("file_id") @db.Uuid
+  /// Whoever says so.
+  memberId  String         @map("member_id") @db.Uuid
+  name      String
+  bornIn    Int?           @map("born_in") @db.SmallInt
+  diedIn    Int?           @map("died_in") @db.SmallInt
+  /// In thousandths of the width and height of the picture.
+  x         Int            @db.SmallInt
+  y         Int            @db.SmallInt
+  knownFrom RecognisedFrom @map("known_from")
+  sentAt    DateTime       @map("sent_at") @db.Timestamptz(3)
+  /// When the contributor said that it is right.
+  agreedAt  DateTime?      @map("agreed_at") @db.Timestamptz(3)
+
+  file   ArchiveFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  member Member      @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([fileId])
+  @@index([memberId, sentAt])
+  @@map("recognition")
+}
+
+enum RecognisedFrom {
+  relative
+  acquaintance
+  told
+  written
+
+  @@map("recognised_from")
 }
 
 /// Somebody who speaks in a recording: what only a recording needs to know, beside the mention with the same id.

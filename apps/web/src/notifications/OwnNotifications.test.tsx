@@ -140,6 +140,11 @@ describe('the news', () => {
     expect(linkOf()?.getAttribute('href')).toBe(address);
   });
 
+  test('lead to the own items, where a member says whether somebody is recognised rightly', async () => {
+    await enter({ news: [{ ...PUBLISHED, kind: 'person_recognised', item: PHOTO }] });
+    expect(linkOf()?.getAttribute('href')).toBe('/moyat-profil/zapisi');
+  });
+
   test('lead nowhere once the item is not for the member any more', async () => {
     const gone = { ...PHOTO, title: null, kind: null, isPublished: false, isOwn: false };
     await enter({ news: [{ ...PUBLISHED, kind: 'text_correction_accepted', item: gone }] });

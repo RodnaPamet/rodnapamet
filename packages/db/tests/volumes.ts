@@ -435,6 +435,14 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
         pg_temp.member(1 + (item - 1) / 20), 1870 + n % 130, n % 1000, 400
       FROM generate_series(1, $1::integer) AS n, LATERAL (SELECT n + n % 2 AS item) AS part`,
   },
+  recognition: {
+    rows: 20_000,
+    why: 'One picture in a hundred waits for somebody to say whether it is right.',
+    sql: `INSERT INTO recognition (id, file_id, member_id, name, born_in, x, y, known_from, sent_at, agreed_at)
+      SELECT pg_temp.new_id(n), pg_temp.new_id(n * 100), pg_temp.member(n), 'Somebody ' || n, 1870 + n % 80, n % 1000,
+        400, 'relative', now() - interval '40 days' * (1 - n / $1::float), CASE WHEN n % 5 = 0 THEN now() END
+      FROM generate_series(1, $1::integer) AS n`,
+  },
   speaker: {
     rows: 100_000,
     why: 'One recording in twenty items, and one person who tells.',

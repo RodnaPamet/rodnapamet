@@ -48,6 +48,7 @@ export default function Page() {
             tell: addressOf('/prinos/zapis', language),
             interview: addressOf('/prinos/interviu', language),
             shown: addressOf(itemPage(''), language),
+            items: addressOf('/moyat-profil/zapisi', language),
             correction: addressOf('/popravka', language),
             missing: addressOf('/lipsva-myasto', language),
             steward: addressOf('/pazitel', language),
