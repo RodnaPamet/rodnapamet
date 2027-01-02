@@ -50,6 +50,7 @@ export const POLICY = {
   add_place: TEAM,
 
   answer_request: { age: GROWN_UP, admin: 'anywhere' },
+  give_space: { age: GROWN_UP, admin: 'anywhere' },
   appoint: { age: GROWN_UP, admin: 'anywhere' },
 } as const satisfies Readonly<Record<string, Rule>>;
 

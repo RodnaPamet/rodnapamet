@@ -9,4 +9,5 @@ export {
   listRecoveries,
   openRecovery,
 } from './recoveries.ts';
+export { giveSpace } from './space.ts';
 export { liftSuspension, suspend } from './suspend.ts';

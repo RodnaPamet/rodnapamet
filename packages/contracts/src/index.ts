@@ -367,6 +367,7 @@ export {
 } from './second-step.ts';
 export {
   correctAge,
+  giveSpace,
   findMember,
   giveRole,
   liftSuspension,
@@ -376,6 +377,7 @@ export {
   takeRole,
   type Acts,
   type AgeCorrection,
+  type SpaceGiven,
   type ActsWish,
   type FoundMember,
   type MemberWish,

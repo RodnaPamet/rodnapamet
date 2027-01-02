@@ -7,7 +7,15 @@ export {
   type Age,
   type Day,
 } from './access/age.ts';
-export { allowanceOf, ALLOWANCES, type AllowanceKind, type Extra } from './access/allowance.ts';
+export {
+  allowanceOf,
+  ALLOWANCES,
+  GIBIBYTE,
+  SPACE,
+  SPACE_DAYS,
+  type AllowanceKind,
+  type Extra,
+} from './access/allowance.ts';
 export { may, type Action, type LocalAction } from './access/policy.ts';
 export {
   ROLES,

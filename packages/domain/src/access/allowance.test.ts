@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { ALLOWANCES, allowanceOf, type Extra } from './allowance.ts';
+import { ALLOWANCES, allowanceOf, GIBIBYTE, SPACE, SPACE_DAYS, type Extra } from './allowance.ts';
 
 const NOW = new Date('2027-03-01T10:00:00Z');
 const later = new Date(NOW.getTime() + 1);
@@ -20,4 +20,10 @@ it.each<[string, Extra[], number]>([
   ['nothing from an extra for something else', [{ ...trees(50), kind: 'gigabytes' }], 5],
 ])('gives a member %s', (_, extras, amount) => {
   expect(allowanceOf('trees', extras, NOW)).toBe(amount);
+});
+
+it('lets an admin give between what everybody has and two terabytes, for up to ten years', () => {
+  expect(SPACE).toEqual({ min: ALLOWANCES.gigabytes, max: 2000 });
+  expect(SPACE_DAYS).toEqual({ min: 1, max: 3650 });
+  expect(GIBIBYTE).toBe(1_073_741_824);
 });

@@ -3,6 +3,7 @@ import { Refusal } from '@rodnapamet/contracts';
 import { emit, holdStorage, publishedItemWith, type ViewerTransaction } from '@rodnapamet/db';
 import {
   FILES_OF,
+  GIBIBYTE,
   missingParts,
   partsOf,
   wrongOfFile,
@@ -44,7 +45,6 @@ export interface PartAddress {
   readonly address: string;
 }
 
-const GIBIBYTE = 1024 ** 3;
 const WAITING = {
   ...{ id: true, type: true, size: true, state: true, fault: true, upload: true },
 } as const;

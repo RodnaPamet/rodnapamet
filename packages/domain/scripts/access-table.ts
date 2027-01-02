@@ -22,6 +22,7 @@ const WORDS: Readonly<Record<Action, string>> = {
   see_member: 'Find a member and open what we have about them',
   suspend_member: 'Close an account for some time',
   correct_age: 'Correct an age that a member has typed wrong',
+  give_space: 'Give one member more space for files than everybody has',
   recover_account: 'Give a lost account back, together with another of the team',
   see_audit: 'See who of the team has done what',
   appoint_steward: 'Make somebody who applies the steward of a settlement, and end that',

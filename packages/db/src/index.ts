@@ -90,5 +90,11 @@ export { countFigures } from './figures.ts';
 export { openSeal, type Sealed } from './sealed.ts';
 export { stewardsOf } from './stewards.ts';
 export { itemsInArchive, lockItem } from './reviews.ts';
-export { fileToShow, holdStorage, publishedItemWith, type ShownFile } from './storage.ts';
+export {
+  fileToShow,
+  holdStorage,
+  publishedItemWith,
+  storageOf,
+  type ShownFile,
+} from './storage.ts';
 export { lockTexts } from './texts.ts';
