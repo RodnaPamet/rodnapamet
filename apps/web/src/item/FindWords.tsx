@@ -8,6 +8,7 @@ import { filled } from '../forms/filled.ts';
 import { takeFocus } from '../forms/focus.ts';
 import { useBehindHash } from '../forms/hooks.ts';
 import { Rest, usePages } from '../team/Pages.tsx';
+import { Extract } from './Extract.tsx';
 import { FIND } from './find.ts';
 import { wayTo } from './moment.ts';
 
@@ -89,9 +90,6 @@ export function FindWords({
   );
 }
 
-/** The yellow of a browser does not belong on parchment. */
-const MARK = { background: 'var(--rp-colour-paper-light)', color: 'inherit', fontWeight: 'bold' };
-
 function Found({
   path,
   language,
@@ -130,15 +128,7 @@ function Found({
                   : { href: `#p${String(number)}`, name: filled(words.page, { at: number }) }),
                 below: (
                   <span lang={language}>
-                    {extract.map(({ text, isFound }, place) =>
-                      isFound ? (
-                        <mark key={place} style={MARK}>
-                          {text}
-                        </mark>
-                      ) : (
-                        text
-                      ),
-                    )}
+                    <Extract parts={extract} />
                   </span>
                 ),
               }))}

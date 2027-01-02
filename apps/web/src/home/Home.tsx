@@ -129,6 +129,7 @@ function Logo({ eager = false }: { readonly eager?: boolean }) {
 function Collection() {
   const t = useTranslations('home.collection');
   const map = useTranslations('map');
+  const locale = useLocale();
   return (
     <Parchment>
       <VideoFrame label={t('film')}>
@@ -147,7 +148,10 @@ function Collection() {
         beyond={{ label: map('beyond'), names: useLandLinks() }}
       />
       <p>
-        <a href={addressOf('/mesta', useLocale())}>{t('find')}</a>
+        <a href={addressOf('/mesta', locale)}>{t('find')}</a>
+      </p>
+      <p>
+        <a href={addressOf('/arhiv', locale)}>{t('archive')}</a>
       </p>
       <Lead>{t.rich('remember', { link: linkTo('#App') })}</Lead>
     </Parchment>

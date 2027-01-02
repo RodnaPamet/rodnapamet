@@ -40,6 +40,7 @@ import * as missing from '../app/[locale]/missing/page.tsx';
 import * as profile from '../app/[locale]/moyat-profil/page.tsx';
 import * as ways from '../app/[locale]/moyat-profil/vhod/page.tsx';
 import * as newPassword from '../app/[locale]/nova-tayna-duma/page.tsx';
+import * as archive from '../app/[locale]/arhiv/page.tsx';
 import * as places from '../app/[locale]/mesta/page.tsx';
 import * as contact from '../app/[locale]/pishi-ni/page.tsx';
 import * as confirm from '../app/[locale]/potvardi-adresa/page.tsx';
@@ -176,6 +177,7 @@ describe('the other pages', () => {
     [creed, 'Верую', '/veruyu', 'Creed', '/en/creed'],
     [contact, 'Пиши ни', '/pishi-ni', 'Write to us', '/en/write-to-us'],
     [supporters, 'Съратници', '/saratnitsi', 'Companions', '/en/companions'],
+    [archive, 'Архивът на Родна Памет', '/arhiv', 'The archive of Rodna Pamet', '/en/archive'],
     [places, 'Намери своето село или град', '/mesta', 'Find your village or town', '/en/places'],
     [privacy, 'Лични данни', '/lichni-danni', 'Personal data', '/en/privacy'],
     [

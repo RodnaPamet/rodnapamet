@@ -52,7 +52,12 @@ it('a place that is a part of another one today leads to that one', async () => 
     place: { id: '12', name: 'Белица', nameLatin: 'Belitsa', kind: 'village' },
     area: { id: 'GAB35', kind: 'municipality', name: 'Трявна', nameLatin: 'Tryavna' },
   });
-  expect(await search({ area: 'GAB' })).toMatchObject({ area: { kind: 'region' } });
+  // Our pages know regions and lands by their names in addresses.
+  for (const area of ['GAB', 'gabrovo']) {
+    const { count, area: whole } = await search({ area });
+    expect(count).toBe(3);
+    expect(whole).toMatchObject({ id: 'GAB', kind: 'region', name: 'Габрово' });
+  }
   expect(await search({ area: 'GAB99', place: '999999' })).toEqual({
     ...{ count: 0, isMore: false, next: null, items: [], place: null, area: null },
   });

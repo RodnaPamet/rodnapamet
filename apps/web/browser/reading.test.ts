@@ -83,6 +83,7 @@ test.describe('without JavaScript', () => {
   const personal: readonly PageType[] = [
     'care',
     'receipt',
+    'archive-search',
     'profile',
     'ways',
     'passkeys',

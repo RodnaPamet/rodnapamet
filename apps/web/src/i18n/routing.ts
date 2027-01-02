@@ -14,6 +14,7 @@ export const routing = defineRouting({
     '/pishi-ni': { bg: '/pishi-ni', en: '/write-to-us' },
     '/saratnitsi': { bg: '/saratnitsi', en: '/companions' },
     '/mesta': { bg: '/mesta', en: '/places' },
+    '/arhiv': { bg: '/arhiv', en: '/archive' },
     '/popravka': { bg: '/popravka', en: '/correction' },
     '/popravka/tekst': { bg: '/popravka/tekst', en: '/correction/text' },
     '/popravki': { bg: '/popravki', en: '/corrections' },

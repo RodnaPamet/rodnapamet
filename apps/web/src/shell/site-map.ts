@@ -108,6 +108,7 @@ export const PUBLIC_PLACES: readonly Place[] = [
   '/saratnitsi',
   '/kak-pazim-arhiva',
   '/mesta',
+  '/arhiv',
   '/lichni-danni',
   '/lichni-danni/profil',
   '/lichni-danni/prinos',

@@ -3,6 +3,7 @@
   "creed": { "address": "/veruyu", "perSecond": 2, "limit": 100 },
   "contact": { "address": "/pishi-ni", "perSecond": 1, "limit": 100 },
   "supporters": { "address": "/saratnitsi", "perSecond": 1, "limit": 100 },
+  "archive-search": { "address": "/arhiv", "perSecond": 2, "limit": 100 },
   "places": { "address": "/mesta", "perSecond": 2, "limit": 100 },
   "privacy": { "address": "/lichni-danni", "perSecond": 1, "limit": 100 },
   "profile-data": { "address": "/lichni-danni/profil", "perSecond": 1, "limit": 100 },
@@ -66,6 +67,11 @@
     "address": "/nyama-takava-stranitsa",
     "status": 404,
     "perSecond": 2,
+    "limit": 100
+  },
+  "archive-items": {
+    "address": "/api/v1/archive/items?typed=%D1%81%D0%B5%D0%BC%D0%B5%D0%B9%D1%81%D1%82%D0%B2%D0%BE",
+    "perSecond": 1,
     "limit": 100
   },
   "health": { "address": "/api/v1/health", "perSecond": 1, "limit": 100 },
