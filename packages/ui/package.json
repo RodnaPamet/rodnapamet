@@ -20,7 +20,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@fontsource-variable/alegreya": "5.3.1",
+    "@fontsource-variable/alegreya": "6.0.2",
     "@fontsource/ponomar": "5.3.1",
     "@rodnapamet/domain": "workspace:*",
     "maplibre-gl": "6.23.1"

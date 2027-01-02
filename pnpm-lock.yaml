@@ -399,8 +399,8 @@ importers:
   packages/ui:
     dependencies:
       '@fontsource-variable/alegreya':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.2
+        version: 6.0.2
       '@fontsource/ponomar':
         specifier: 5.3.1
         version: 5.3.1
@@ -1062,8 +1062,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource-variable/alegreya@5.3.1':
-    resolution: {integrity: sha512-1aL3S6FZfgg6ITpoqMmYz726j9AbE/ShtDuDsMCWYqPasdKIjMZ8dAQCI3rHHL0K8dMxyUNBWXUarbXkCmhqDQ==}
+  '@fontsource-variable/alegreya@6.0.2':
+    resolution: {integrity: sha512-T8DrBQF4Jbq/xAlFafZKIMUZksQdw3C1hPXyoywVVZhQI19UEI9GGxZCkVuBIL/7P8dlAVMxWfdQ245R+EQ/uw==}
 
   '@fontsource/ponomar@5.3.1':
     resolution: {integrity: sha512-G29/EXKOqLnqG3zPhu4TxS8+DIhVB5o1jAH6N8XObfDMnn7OYUok2klpjyXz7FGCpuVFwjdhbtgIrKB+sXu66w==}
@@ -4741,7 +4741,7 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource-variable/alegreya@5.3.1': {}
+  '@fontsource-variable/alegreya@6.0.2': {}
 
   '@fontsource/ponomar@5.3.1': {}
 
