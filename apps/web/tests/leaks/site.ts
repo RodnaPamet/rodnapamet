@@ -152,6 +152,50 @@ const WITH_HASH = [
 ];
 const WITH_APP = 'UPDATE authenticator SET secret = $2 WHERE member_id = $1';
 
+/** In each place where people are written down stands somebody else, so that a leak says where it comes from. */
+export const PEOPLE = {
+  title: 'Велизара Озаглавена',
+  description: 'Деспина Описана',
+  source: 'Мария Дарителка',
+  read: 'Стамена Прочетена',
+  said: 'Кръстина Изговорена',
+  named: 'Гергана Спомената',
+  recognised: 'Руска Разпозната',
+  chapter: 'Тодорка Записана',
+};
+/** What is said in a recording comes with the recording: `HEARD` in fixtures.ts. */
+const WRITE_DOWN: readonly (readonly [statement: string, ...names: string[]])[] = [
+  [
+    'UPDATE archive_item SET title = $2, description = $3, source = $4 WHERE member_id = $1',
+    ...[PEOPLE.title, PEOPLE.description, PEOPLE.source],
+  ],
+  [
+    `UPDATE archive_text SET body = $2 FROM archive_file
+     WHERE archive_file.id = archive_text.file_id AND archive_file.member_id = $1`,
+    PEOPLE.read,
+  ],
+  [
+    `UPDATE text_version SET body = $2 FROM archive_file
+     WHERE archive_file.id = text_version.file_id AND archive_file.member_id = $1`,
+    PEOPLE.read,
+  ],
+  ['UPDATE person_mention SET name = $2 WHERE member_id = $1', PEOPLE.named],
+  ['UPDATE recognition SET name = $2 WHERE member_id = $1', PEOPLE.recognised],
+  ['UPDATE recording_chapter SET title = $2 WHERE member_id = $1', PEOPLE.chapter],
+];
+
+/** Whom nobody else may find, now that the item of this member is in this state. */
+export async function hiddenPeople({ admin }: TestDatabase, id: string): Promise<string[]> {
+  const { rows } = await admin.query<{ state: string }>(
+    'SELECT state FROM archive_item WHERE member_id = $1',
+    [id],
+  );
+  // Who was recognised stays unsaid until somebody has decided about it, also below a picture for everybody.
+  return rows.some(({ state }) => state === 'published')
+    ? [PEOPLE.recognised]
+    : Object.values(PEOPLE);
+}
+
 /** A member with a row in every table. */
 export async function owner(database: TestDatabase): Promise<Viewer> {
   const { id } = person(randomUUID());
@@ -160,13 +204,14 @@ export async function owner(database: TestDatabase): Promise<Viewer> {
   for (const ordinary of ORDINARY) await admin.query(ordinary, [id]);
   for (const secret of WITH_HASH) await admin.query(secret, [id, HASH_OF_NOTHING]);
   await admin.query(WITH_APP, [id, sealedApp(id, SERVER_SETTINGS.SECOND_STEP_KEYS)]);
+  for (const [statement, ...names] of WRITE_DOWN) await admin.query(statement, [id, ...names]);
   const headers = await enter(database, id, true);
   const rows = Object.fromEntries(
     (await rowsAbout(database, person(id))).flatMap(({ table, row }) =>
       typeof row['id'] === 'string' && row['id'] !== id ? [[table, row['id']]] : [],
     ),
   );
-  return { whose: { ...person(id), rows }, headers };
+  return { whose: { ...person(id), rows, written: Object.values(PEOPLE) }, headers };
 }
 
 /** Somebody of whom the site has never heard, with ids like those of the owner. */
