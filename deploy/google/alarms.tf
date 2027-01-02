@@ -40,6 +40,12 @@ locals {
       jsonPayload.task="watch"
       jsonPayload.late:*
     END
+    copied   = <<-END
+      resource.type="cloud_run_job"
+      resource.labels.job_name="copier"
+      jsonPayload.task="backup"
+      jsonPayload.outcome="done"
+    END
   }
   requests = "logging_googleapis_com:user_requests"
   by_site  = "monitored_resource=\"cloud_run_revision\""
@@ -102,6 +108,14 @@ locals {
         }
       },
     ),
+    var.copier == "" ? {} : {
+      copy = {
+        title = "The safety copy is late"
+        query = "(sum(increase(logging_googleapis_com:user_copied{monitored_resource=\"cloud_run_job\"}[6h])) or vector(0)) < 1"
+        # Right after everything was made there is no copy yet.
+        lasting = "7200s"
+      }
+    },
   )
 
   procedures = "https://github.com/RodnaPamet/rodnapamet/blob/main/docs/procedures/alarms.md"
@@ -162,6 +176,17 @@ resource "google_logging_metric" "late" {
   label_extractors = { duty = "EXTRACT(jsonPayload.late)" }
 }
 
+resource "google_logging_metric" "copied" {
+  name        = "copied"
+  description = "Everything new lies with the second company as well"
+  filter      = local.seen.copied
+
+  metric_descriptor {
+    metric_kind = "DELTA"
+    value_type  = "INT64"
+  }
+}
+
 resource "google_monitoring_alert_policy" "counted" {
   for_each     = local.alarms
   display_name = each.value.title
@@ -172,7 +197,7 @@ resource "google_monitoring_alert_policy" "counted" {
     condition_prometheus_query_language {
       query               = trimspace(each.value.query)
       evaluation_interval = "60s"
-      duration            = "120s"
+      duration            = try(each.value.lasting, "120s")
       # Google knows our numbers only once the first line was counted.
       disable_metric_validation = true
     }
@@ -191,6 +216,7 @@ resource "google_monitoring_alert_policy" "counted" {
     google_logging_metric.requests,
     google_logging_metric.watch,
     google_logging_metric.late,
+    google_logging_metric.copied,
   ]
 }
 

@@ -24,12 +24,20 @@ describe('letting alarms ring on purpose', () => {
     name: 'projects/a-project/alertPolicies/7',
     conditions: [{ name: 'one', conditionThreshold: { thresholdValue: 14, duration: '600s' } }],
   };
+  const ALWAYS = { query: 'vector(1)', duration: '120s' };
+  const COPY = {
+    name: 'projects/a-project/alertPolicies/8',
+    conditions: [
+      { name: 'two', conditionPrometheusQueryLanguage: { query: 'copies < 1', duration: '7200s' } },
+    ],
+  };
   const SITE =
     'https://run.googleapis.com/v2/projects/a-project/locations/europe-west1/services/site';
 
   function google({
     isReal = false,
     hasWorker = true,
+    hasCopier = true,
     alarms = [CERTIFICATE],
     refused = 'nothing',
   } = {}) {
@@ -39,7 +47,9 @@ describe('letting alarms ring on purpose', () => {
       `case "$*" in
         'run services describe site '*) echo '${JSON.stringify(site)}' ;;
         'run worker-pools describe worker '*) ${String(hasWorker)} ;;
+        'run jobs describe copier '*) ${String(hasCopier)} ;;
         'auth print-access-token') echo a-key ;;
+        'monitoring policies list '*'"The safety copy is late"') echo '${JSON.stringify([COPY])}' ;;
         'monitoring policies list '*) echo '${JSON.stringify(alarms)}' ;;
       esac`,
     );
@@ -167,6 +177,19 @@ describe('letting alarms ring on purpose', () => {
     );
   });
 
+  it('expects a copy that can not have come, and then what it expected before', async () => {
+    google();
+    const { passed, asked } = await ring(['copy']);
+
+    expect(passed).toBe(true);
+    expect(asked.map(({ address, body }) => [address, body])).toEqual(
+      [ALWAYS, COPY.conditions[0]?.conditionPrometheusQueryLanguage].map((when) => [
+        'https://monitoring.googleapis.com/v3/projects/a-project/alertPolicies/8?updateMask=conditions',
+        { conditions: [{ name: 'two', conditionPrometheusQueryLanguage: when }] },
+      ]),
+    );
+  });
+
   it('puts back what it has changed when something later goes wrong', async () => {
     google({ alarms: [] });
     const { passed, complaint, asked } = await ring(['down', 'certificate']);
@@ -185,18 +208,23 @@ describe('letting alarms ring on purpose', () => {
     );
   });
 
-  it('tries without a worker only what is about the site', async () => {
-    google({ hasWorker: false });
-    const { passed, output, written } = await ring(['all']);
+  it('tries on a site without other programs only what is about the site', async () => {
+    google({ hasWorker: false, hasCopier: false });
+    const { passed, output, asked, written } = await ring(['all']);
 
     expect(passed).toBe(true);
     expect(output).toContain('This site has no worker yet');
+    expect(asked.some(({ address }) => address.includes('alertPolicies/8'))).toBe(false);
     expect(new Set(written.map(({ resource }) => resource.type))).toEqual(
       new Set(['cloud_run_revision']),
     );
-    expect(await ring(['uploads'])).toMatchObject({
+  });
+
+  it.each(['uploads', 'copy'])('does not try %s where nothing could be late', async (alarm) => {
+    google({ hasWorker: false, hasCopier: false });
+    expect(await ring([alarm])).toMatchObject({
       passed: false,
-      complaint: 'The alarm "uploads" is about the worker.\n',
+      complaint: `The alarm "${alarm}" is about a program that this site does not have yet.\n`,
       asked: [],
     });
   });

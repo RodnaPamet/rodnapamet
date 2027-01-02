@@ -36,6 +36,7 @@ services:
       <<: *databases
       ADMIN_DATABASE_URL: postgres://administrator:${ADMIN_PASSWORD:?}@database/postgres
       OWNER_DATABASE_URL: postgres://rodnapamet_owner:${OWNER_PASSWORD:?}@database/rodnapamet
+      BACKUP_DATABASE_URL: &backup postgres://rodnapamet_backup:${BACKUP_PASSWORD:?}@database/rodnapamet
     depends_on:
       database: { condition: service_healthy }
 
@@ -86,6 +87,39 @@ services:
     tmpfs: /tmp:uid=100
     volumes:
       - ./scanner/test.ndb:/var/lib/clamav/test.ndb:ro
+
+  # Started by hand, as a clock does it on a server. One storage plays both companies.
+  copier:
+    <<: *limits
+    profiles: [copier]
+    image: rodnapamet-copier:${VERSION:?}
+    environment:
+      BACKUP_DATABASE_URL: *backup
+      BACKUP_SOURCE: https://storage nowhere ours somebody ${STORAGE_PASSWORD:?}
+      BACKUP_STORE: https://storage nowhere theirs somebody ${STORAGE_PASSWORD:?}
+      BACKUP_KEY: ${BACKUP_KEY:?}
+    volumes:
+      - ${PAPERS:?}/certificate.pem:/etc/ssl/certs/ca-certificates.crt:ro
+    depends_on:
+      set-up: { condition: service_completed_successfully }
+      storage: { condition: service_started }
+
+  storage:
+    <<: *limits
+    image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+    command:
+      - --port=:443
+      - --cert=/papers/certificate.pem
+      - --key=/papers/key.pem
+      - --region=nowhere
+      - --access=somebody
+      - --secret=${STORAGE_PASSWORD}
+      - --quiet
+      - posix
+      - --sidecar=/data/about
+      - /data/files
+    volumes: ['${PAPERS}:/papers:ro']
+    tmpfs: [/data/files, /data/about]
 
 configs:
   administrator:

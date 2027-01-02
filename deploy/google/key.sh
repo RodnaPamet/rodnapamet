@@ -2,13 +2,13 @@
 # Makes a key to a place for files and puts it into the store for secrets. up.sh calls it. It does nothing
 # if there is a key already, unless it is asked for a new one:
 #
-#   deploy/google/key.sh <name of the project> <uploads, files or downloads> new
+#   deploy/google/key.sh <name of the project> <uploads, files, downloads or backup> new
 #
 # Nobody sees the key.
 set -euo pipefail
 
 project=${1:?Name the project.}
-key=${2:?Name the key: uploads, files or downloads.}
+key=${2:?Name the key: uploads, files, downloads or backup.}
 region=europe-west1
 account=rodnapamet-$key@$project.iam.gserviceaccount.com
 
@@ -17,6 +17,7 @@ secrets() { gcloud secrets versions "$@" --project="$project" --quiet; }
 case $key in
   uploads) name=UPLOADS bucket=$project-uploads ;;
   downloads) name=DOWNLOADS bucket=$project-files ;;
+  backup) name=BACKUP_SOURCE bucket=$project-files ;;
   # Of the two parts this one is written last, so a run that stopped half-way starts again.
   files) name=FILES_SECRET_ACCESS_KEY bucket=$project-files ;;
   *)

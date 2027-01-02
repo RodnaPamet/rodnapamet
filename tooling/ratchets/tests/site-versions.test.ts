@@ -208,21 +208,38 @@ describe('bringing the version that is checked out', () => {
     expect(passed).toBe(true);
     expect(google.changes[0]).toBe('run set-up');
     expect(google.seen).toEqual({ [now]: 100 });
-    for (const image of ['site', 'worker', 'scanner']) {
+    for (const image of ['site', 'worker', 'scanner', 'copier']) {
       const made = did.filter((step) => step.startsWith('docker buildx build'));
       expect(made.filter((step) => step.includes(`images/${image}:${now}`))).toHaveLength(1);
-      expect(made.filter((step) => step.includes(`SITE_URL=${google.address} `))).toHaveLength(3);
+      expect(made.filter((step) => step.includes(`SITE_URL=${google.address} `))).toHaveLength(4);
     }
     expect(did.filter((step) => step.includes('a-project-public/'))).toEqual([]);
   });
 
   it('tries the places for files at the end', async () => {
     google.show(OLD).worker = OLD;
-    google.hasTrial = true;
+    google.jobs.add('trial');
 
     expect(await deploy()).toMatchObject({ passed: true });
     expect(google.changes[2]).toBe(`worker ${version()}`);
     expect(google.changes.at(-1)).toBe('run trial');
+  });
+
+  it('gives the new version to the copier, and does not start it', async () => {
+    google.show(OLD);
+    google.jobs.add('copier');
+    const { passed, did } = await deploy();
+
+    expect(passed).toBe(true);
+    expect(google.changes).not.toContain('run copier');
+    expect(did).toContainEqual(
+      expect.stringMatching(
+        new RegExp(
+          `run jobs update copier .*--image=\\S+/a-project/images/copier:${version()} `,
+          'u',
+        ),
+      ),
+    );
   });
 
   it('leaves the site as it was when the tables cannot be set up', async () => {

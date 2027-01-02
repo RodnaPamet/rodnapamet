@@ -18,7 +18,7 @@ gcloud auth configure-docker "$registry" --quiet
 site=$(run services describe site --format=json |
   jq --raw-output '.spec.template.spec.containers[0].env[] | select(.name == "SITE_URL").value')
 storage=https://storage.googleapis.com
-for image in site worker scanner; do
+for image in site worker scanner copier; do
   docker buildx build --quiet --push --platform linux/amd64 --provenance=false \
     --file deploy/Dockerfile --target "$image" --build-arg VERSION="$version" \
     --build-arg SITE_URL="$site" \
@@ -44,6 +44,11 @@ run jobs update set-up --image="$registry/$project/images/worker:$version"
 run jobs execute set-up --wait
 
 deploy/google/show.sh "$project" "$version"
+
+# The next hour copies with it. This job is there once there is a second company.
+if [[ -n $(run jobs list --filter='metadata.name=copier' --format='value(metadata.name)') ]]; then
+  run jobs update copier --image="$registry/$project/images/copier:$version"
+fi
 
 # This tries the places for files and the programs that open them, as they are at Google. The job is there
 # as soon as the worker is.

@@ -35,8 +35,8 @@ describe('making a site', () => {
     project = false,
     bill = false,
     bucket = false,
-    letters = false,
-    scanner = false,
+    brought = [] as string[],
+    images = [] as string[],
     accounts = ['0A-0B-0C'],
   }) {
     pretend(
@@ -46,8 +46,10 @@ describe('making a site', () => {
         'billing projects describe'*) ${bill ? 'echo True' : 'echo False'} ;;
         'billing accounts list'*) printf '%s\\n' ${accounts.join(' ')} ;;
         'storage buckets describe'*) ${String(bucket)} ;;
-        'secrets versions describe'*) ${String(letters)} ;;
-        'artifacts docker images describe'*) [[ $* == *"/scanner:${SHOWN} "* ]] && ${String(scanner)} ;;
+        'secrets versions describe latest --secret='*)
+          secret=\${5#*=} && [[ ' ${brought.join(' ')} ' == *" $secret "* ]] ;;
+        'artifacts docker images describe'*"/images/"*":${SHOWN} "*)
+          image=\${5##*/} && [[ ' ${images.join(' ')} ' == *" \${image%%:*} "* ]] ;;
         'run '* | 'secrets versions access'*) ${site.program} ;;
         'config get-value account') echo signed-in@example.org ;;
       esac`,
@@ -68,7 +70,7 @@ describe('making a site', () => {
         'output -json') echo '${JSON.stringify(held)}' ;;
         'output -json '*) echo "[\\"one of the $3\\", \\"another\\"]" ;;
         'output -raw '*) echo "the $3" ;;
-        apply*) echo "with worker=\${TF_VAR_worker-none} domain=$TF_VAR_domain" >> "$NOTED"
+        apply*) echo "with worker=\${TF_VAR_worker:-none} copier=\${TF_VAR_copier:-none} domain=$TF_VAR_domain" >> "$NOTED"
           echo "telling $TF_VAR_alarms" >> "$NOTED" ;;
       esac`,
     );
@@ -97,7 +99,7 @@ describe('making a site', () => {
       'tofu apply',
     ]);
     expect(did).toContainEqual(expect.stringContaining('-backend-config=bucket=a-project-state'));
-    expect(did).toContain('with worker=none domain=');
+    expect(did).toContain('with worker=none copier=none domain=');
     expect(output).toContain('Name:   STAGING\n  Value:  the for_github');
   });
 
@@ -110,17 +112,21 @@ describe('making a site', () => {
   });
 
   it.each([
-    ['somebody sends letters and its program is there', { letters: true, scanner: true }, SHOWN],
-    ['somebody sends letters, but no version has it yet', { letters: true }, 'none'],
-    ['nobody sends letters', { scanner: true }, 'none'],
-  ])('asks for the worker as it should when %s', async (_what, known, worker) => {
+    ['somebody sends letters', ['TEAM_MAILBOX'], ['scanner', 'copier'], SHOWN, 'none'],
+    ['there is a second company', ['BACKUP_STORE'], ['scanner', 'copier'], 'none', SHOWN],
+    ['there are both', ['TEAM_MAILBOX', 'BACKUP_STORE'], ['scanner', 'copier'], SHOWN, SHOWN],
+    ['there are both, but no version has them yet', ['TEAM_MAILBOX', 'BACKUP_STORE'], [], '', ''],
+    ['nobody has brought anything', [], ['scanner', 'copier'], 'none', 'none'],
+  ])('asks for the programs as it should when %s', async (_what, brought, images, ...versions) => {
     site.show(SHOWN);
-    google({ project: true, bill: true, bucket: true, ...known });
-    const { passed, output, did } = await start('google/up.sh', 'a-project');
+    google({ project: true, bill: true, bucket: true, brought, images });
+    const { passed, complaint, did } = await start('google/up.sh', 'a-project');
 
     expect(passed).toBe(true);
-    expect(did).toContain(`with worker=${worker} domain=`);
-    expect(output.includes('has to wait')).toBe('letters' in known && worker === 'none');
+    const [worker, copier] = versions.map((version) => version || 'none');
+    expect(did).toContain(`with worker=${worker ?? ''} copier=${copier ?? ''} domain=`);
+    const missing = [...complaint.matchAll(/no image "(\w+)"/gu)].map(([, image]) => image);
+    expect(missing).toEqual(versions.includes('') ? ['scanner', 'copier'] : []);
   });
 
   it.each([
@@ -169,7 +175,7 @@ describe('making a site', () => {
       );
 
       expect(passed).toBe(true);
-      expect(did).toContain('with worker=none domain=www.example.org');
+      expect(did).toContain('with worker=none copier=none domain=www.example.org');
       expect(did).toContainEqual(expect.stringMatching(/services enable .*certificatemanager/u));
       expect(output).toMatch(
         /certificate\.[^]*\n {2}one of the proofs\n {2}another\n[^]*on the day[^]*\n {2}one of the names\n/u,
@@ -184,7 +190,7 @@ describe('making a site', () => {
       const { passed, did } = await start('google/up.sh', 'a-project');
 
       expect(passed).toBe(true);
-      expect(did).toContain('with worker=none domain=www.example.org');
+      expect(did).toContain('with worker=none copier=none domain=www.example.org');
     });
 
     it.each([

@@ -38,11 +38,19 @@ locals {
       "OWNER_DATABASE_URL",
       "APP_DATABASE_URL",
       "SYSTEM_DATABASE_URL",
+      "BACKUP_DATABASE_URL",
+    ]
+    copier = [
+      "BACKUP_DATABASE_URL",
+      "BACKUP_SOURCE",
+      "BACKUP_STORE",
+      "BACKUP_KEY",
     ]
   }
   secrets = toset(flatten(values(local.secrets_of)))
 
-  # These are not made up here. key.sh brings the keys, and letters.sh asks for the rest.
+  # These are not made up here. key.sh brings the keys to our own places, letters.sh asks for what letters need,
+  # and the last two belong to the second company.
   brought = toset([
     "UPLOADS",
     "DOWNLOADS",
@@ -52,6 +60,9 @@ locals {
     "MAIL_FROM",
     "TEAM_MAILBOX",
     "STAGING_SMS_MAILBOX",
+    "BACKUP_SOURCE",
+    "BACKUP_STORE",
+    "BACKUP_KEY",
   ])
   made_up = setsubtract(local.secrets, local.brought)
 
@@ -61,6 +72,7 @@ locals {
     OWNER_DATABASE_URL  = { name = "rodnapamet_owner", database = "rodnapamet" }
     APP_DATABASE_URL    = { name = "rodnapamet_app", database = "rodnapamet" }
     SYSTEM_DATABASE_URL = { name = "rodnapamet_system", database = "rodnapamet" }
+    BACKUP_DATABASE_URL = { name = "rodnapamet_backup", database = "rodnapamet" }
   }
 
   # Google puts the way to the database into this folder of a program. No network lies between them.

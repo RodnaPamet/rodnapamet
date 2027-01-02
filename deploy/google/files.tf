@@ -11,7 +11,7 @@ locals {
   }
 
   # One key for each way to use a file. None of them opens anything else.
-  keys = {
+  keys = merge({
     uploads = {
       bucket = "uploads"
       role   = "roles/storage.objectUser"
@@ -28,7 +28,14 @@ locals {
       role   = "roles/storage.legacyObjectReader"
       name   = "Shows files to visitors"
     }
-  }
+    }, var.copier == "" ? {} : {
+    # Reads everything and changes nothing.
+    backup = {
+      bucket = "files"
+      role   = "roles/storage.objectViewer"
+      name   = "Reads files for the copy with a second company"
+    }
+  })
 }
 
 resource "google_storage_bucket" "uploads" {

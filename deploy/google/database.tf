@@ -49,7 +49,7 @@ resource "google_sql_database_instance" "site" {
   }
 }
 
-# Only the set-up program signs in as this one. It makes the three roles that the site knows.
+# Only the set-up program signs in as this one. It makes the roles that our programs know.
 resource "google_sql_user" "admin" {
   name     = local.admin
   instance = google_sql_database_instance.site.name
