@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Asks which mailbox sends the letters of the test site, and then makes its worker:
+# Asks who sends the letters of a site, and then makes its worker:
 #
 #   deploy/google/letters.sh <name of the project>
 #
@@ -14,7 +14,7 @@ fail() {
 
 project=${1:?Name the project.}
 gcloud secrets describe SMTP_URL --project="$project" --format=none 2>/dev/null ||
-  fail "There is no test site in $project yet. Make it with up.sh, or repeat up.sh with the newest main."
+  fail "There is no site in $project yet. Make it with up.sh, or repeat up.sh with the newest main."
 
 answer=
 ask() {
@@ -36,21 +36,22 @@ encoded() {
   done
 }
 
-ask 'The server that sends for the mailbox, for example smtp.gmail.com:'
+ask 'The server that sends the letters, for example smtp.gmail.com:'
 server=$answer
-ask 'The address of the mailbox:'
+ask 'The address that they come from:'
 address=$answer
-echo 'Its password. Google and others want one that is made for a program: https://myaccount.google.com/apppasswords'
+read -r -p "The name to sign in with at the server? [$address] " name
+echo 'The password. Google and others want one that is made for a program: https://myaccount.google.com/apppasswords'
 password=
 while [[ -z $password ]]; do read -r -s -p 'Nobody sees what you type: ' password; done
 echo
-read -r -p "Which mailbox gets the codes for telephones and the messages to the team? [$address] " team
+read -r -p "Which mailbox gets the messages to the team? [$address] " team
 team=${team:-$address}
 
 # With these two numbers a server encrypts only after a greeting.
 way=smtps
 [[ $server != *:587 && $server != *:25 ]] || way=smtp
-url=$way://$(encoded "$address"):$(encoded "$password")@$server
+url=$way://$(encoded "${name:-$address}"):$(encoded "$password")@$server
 
 # Signs in and leaves again. The password goes through a pipe, so no list of programs shows it.
 result=0
@@ -68,8 +69,10 @@ save() {
 }
 save SMTP_URL "$url"
 save MAIL_FROM "Родна Памет <$address>"
-save TEAM_MAILBOX "$team"
+# The test site sends no texts to telephones. Their codes come as letters.
+! gcloud secrets describe STAGING_SMS_MAILBOX --project="$project" --format=none 2>/dev/null ||
+  save STAGING_SMS_MAILBOX "$team"
 # up.sh looks for the last one.
-save STAGING_SMS_MAILBOX "$team"
+save TEAM_MAILBOX "$team"
 
 exec ./up.sh "$project"

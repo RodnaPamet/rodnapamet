@@ -62,6 +62,37 @@ recordings of an hour and one is a book:
 [ADR 0009](adr/0009-hosting.md) counted 8 TB when it chose Google, which are 150 dollars. So at that size the files
 cost about 300 dollars a month more than was thought, of some 2,900 euro for everything.
 
+## What the real site costs
+
+`deploy/google` makes it in this size. The prices are from Google's lists for
+[databases](https://cloud.google.com/sql/pricing), [programs](https://cloud.google.com/run/pricing) and
+[the front door](https://cloud.google.com/load-balancing/pricing), read on the same day. The first of them shows the
+price for America only.
+
+| Part                                                                    | Dollars a month |
+| ----------------------------------------------------------------------- | --------------- |
+| Database: 2 cores, 8 GB, 50 GB for the tables, and a second one waiting | 220             |
+| The site: two of them awake, each with one core and 2 GB                | 40              |
+| The worker and the virus scanner: 3 cores and 7 GB together             | 110             |
+| The front door                                                          | 20              |
+| **Together before the first visitor**                                   | **390**         |
+| A terabyte that visitors load                                           | 120             |
+| 200 GB of files                                                         | 4               |
+| **Together at the opening**                                             | **510**         |
+
+The front door takes another 8 dollars for each terabyte that it passes on.
+[ADR 0009](adr/0009-hosting.md) counted 400 euro for the opening. What it costs to answer visitors comes on top: an
+hour in which a site is busy all the time costs ten cents.
+
+Google writes when a month has cost half of 500, 80 and 100 of 100. So the first letter comes every month. The last
+one says that more people come than at the opening, or that something is wrong.
+
+**How many can come.** A site answers 40 requests at the same time, and Google starts up to ten. Each of them, and the
+worker, holds at most 20 connections to the database, which admits
+[400](https://docs.cloud.google.com/sql/docs/postgres/flags) in this size. Whether ten times the visitors of an
+ordinary day fit in, the hardening of phase 6 tries out. It has to enlarge the database of the test site for that: the
+smallest admits 25.
+
 ## What follows
 
 - **Nothing has to be done now.** A member may bring 20 GB ([ADR 0014](adr/0014-age-and-allowances.md)). That costs

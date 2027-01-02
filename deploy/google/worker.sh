@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Wakes the worker of the test site, or lets it sleep:
+# Wakes the worker of a site, or lets it sleep. The real one is awake unless somebody says "off":
 #
 #   deploy/google/worker.sh <name of the project> on
 #   deploy/google/worker.sh <name of the project> off
 #
-# While it sleeps, letters and new files wait. An hour awake costs about eleven cents, a month about 80
-# dollars.
+# While it sleeps, letters and new files wait. That of the test site costs about eleven cents an hour while it
+# is awake, which is 80 dollars a month.
 set -euo pipefail
 
 project=${1:?Name the project.}

@@ -15,14 +15,14 @@ export interface Counter {
   readonly secret: () => string;
 }
 
-/** Counts a request of one caller, and refuses it if there were too many. */
+/** Counts a request of one caller, and refuses it if there were too many. Who it is, it asks only if it counts. */
 export async function countCaller(
   counter: Counter,
   contract: Contract,
   limit: RateLimit,
-  caller: string,
+  caller: () => string,
 ): Promise<void> {
-  if (!('unlimited' in limit)) await countUpTo(limit.requests, counter, contract, limit, caller);
+  if (!('unlimited' in limit)) await countUpTo(limit.requests, counter, contract, limit, caller());
 }
 
 /** A limit that many share, and what they have in common. */

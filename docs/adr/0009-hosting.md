@@ -39,7 +39,8 @@ roadmap). With 8 TB of files, and 8 TB sent, Google's last amount falls to about
   our own (Cloud Run), PostgreSQL (Cloud SQL), files (Cloud Storage). Copies of the database stay in the EU.
 - **Everything is written in OpenTofu,** in `deploy/google`, and one command makes it
   ([docs/deploy.md](../deploy.md)).
-- **No CDN at the start.** If pictures are slow for relatives overseas, Google's own goes in front of them.
+- **No CDN for what members bring.** If pictures are slow for relatives overseas, Google's own goes in front of them.
+  The scripts, styles and pictures of our own pages have it on the real site ([ADR 0077](0077-the-real-site.md)).
 - **The daily encrypted copy goes to a second company** in the EU (6.3). It is chosen before the first real
   member.
 - **Google sends no letters.** That company is chosen separately. Until then the test site sends from an ordinary mailbox ([ADR 0076](0076-worker-and-files-at-google.md)).

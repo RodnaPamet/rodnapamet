@@ -30,6 +30,8 @@ export interface Ports extends Counter {
   readonly mayEnter: (request: Request) => boolean;
   /** Who has signed in on the device that asks, if anybody. */
   readonly whoAsks: (request: Request) => Promise<Recognised | undefined>;
+  /** The header in which the program in front of the site says who asks, if it has one of its own. */
+  readonly callerHeader: () => string | undefined;
   readonly ledger: () => Ledger;
   readonly log: Log;
 }
@@ -191,8 +193,9 @@ async function answer<C extends Contract, V extends Viewer>(
   // Another site must not do anything here in the name of whoever it sends.
   const signedIn = contract.isFromElsewhere ? undefined : await ports.whoAsks(request);
   const viewer: Viewer = signedIn?.member ?? VISITOR;
-  const caller = viewer.kind === 'member' ? viewer.id : callerOf(request);
-  await countCaller(ports, contract, rateLimit, caller);
+  await countCaller(ports, contract, rateLimit, () =>
+    viewer.kind === 'member' ? viewer.id : callerOf(request, ports.callerHeader()),
+  );
   if (!access.admits(viewer, signedIn?.standing)) {
     throw new Refusal(viewer.kind === 'visitor' ? 'unauthenticated' : 'forbidden');
   }

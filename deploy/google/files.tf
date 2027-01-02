@@ -42,7 +42,7 @@ resource "google_storage_bucket" "uploads" {
     retention_duration_seconds = 0
   }
 
-  # Browsers send straight to this place, and only from the pages of the test site.
+  # Browsers send straight to this place, and only from our own pages.
   cors {
     origin          = [local.site_url]
     method          = ["PUT"]

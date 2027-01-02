@@ -60,6 +60,21 @@ run "the_test_site" {
   }
 }
 
+# The front door of the real site costs about eighteen dollars a month, also when nobody comes.
+run "no_front_door" {
+  command = plan
+
+  assert {
+    condition = (
+      length(google_compute_global_address.front) == 0
+      && length(google_compute_global_forwarding_rule.site) == 0
+      && length(google_storage_bucket.public) == 0
+      && google_cloud_run_v2_service.site.ingress == "INGRESS_TRAFFIC_ALL"
+    )
+    error_message = "The test site would get a front door."
+  }
+}
+
 run "the_worker" {
   command = plan
 

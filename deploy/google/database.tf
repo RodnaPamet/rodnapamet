@@ -5,13 +5,14 @@ resource "google_sql_database_instance" "site" {
   deletion_protection = true
 
   settings {
-    # The smallest that Google offers. The other edition has none that is small.
-    edition                     = "ENTERPRISE"
-    tier                        = "db-f1-micro"
-    availability_type           = "ZONAL"
+    # The other edition has none that is small.
+    edition = "ENTERPRISE"
+    tier    = local.size.database.tier
+    # With a standby in another building, which takes over within a minute or two.
+    availability_type           = local.size.database.standby ? "REGIONAL" : "ZONAL"
     disk_type                   = "PD_SSD"
-    disk_size                   = 10
-    disk_autoresize_limit       = 20
+    disk_size                   = local.size.database.disk
+    disk_autoresize_limit       = local.size.database.most_disk
     deletion_protection_enabled = true
     user_labels                 = local.labels
 
@@ -30,7 +31,7 @@ resource "google_sql_database_instance" "site" {
       start_time                     = "01:00"
       location                       = "eu"
       backup_retention_settings {
-        retained_backups = 7
+        retained_backups = local.size.database.backups
       }
     }
 
@@ -40,10 +41,10 @@ resource "google_sql_database_instance" "site" {
       update_track = "stable"
     }
 
-    # Two sites with two times ten connections each, and room for the set-up.
+    # Each site takes two times ten connections, and so does the worker. The rest is for the set-up.
     database_flags {
       name  = "max_connections"
-      value = "50"
+      value = tostring(20 * (local.size.sites.most + local.size.workers.awake) + 10)
     }
   }
 }

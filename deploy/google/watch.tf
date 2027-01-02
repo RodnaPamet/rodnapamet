@@ -27,25 +27,33 @@ resource "google_logging_project_exclusion" "programs" {
   depends_on  = [google_logging_project_sink.programs]
 }
 
-# Google never stops anything because of its cost, but it writes to whoever pays: at half of the amount,
-# at all of it, and when the month looks as if it will get there.
+# The front door would note every visitor a second time. The site itself has written down all we need.
+resource "google_logging_project_exclusion" "front" {
+  count       = local.is_real ? 1 : 0
+  name        = "front"
+  description = "Not kept at all"
+  filter      = "resource.type=\"http_load_balancer\""
+}
+
+# Google never stops anything because of its cost, but it writes to whoever pays: at half of the amount, at
+# most of it, at all of it, and when the month looks as if it will get there.
 resource "google_billing_budget" "month" {
   billing_account = data.google_project.this.billing_account
-  display_name    = "Test site, a month"
+  display_name    = local.is_real ? "The site, a month" : "Test site, a month"
 
   budget_filter {
     projects = ["projects/${data.google_project.this.number}"]
   }
   amount {
     specified_amount {
-      units = tostring(var.budget)
+      units = tostring(coalesce(var.budget, local.size.budget))
     }
   }
-  threshold_rules {
-    threshold_percent = 0.5
-  }
-  threshold_rules {
-    threshold_percent = 1.0
+  dynamic "threshold_rules" {
+    for_each = [0.5, 0.8, 1.0]
+    content {
+      threshold_percent = threshold_rules.value
+    }
   }
   threshold_rules {
     threshold_percent = 1.0

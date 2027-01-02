@@ -89,8 +89,66 @@ again. Awake it costs about eleven cents an hour, which is 80 dollars a month, s
 came in meanwhile waits for it ([ADR 0076](adr/0076-worker-and-files-at-google.md)).
 
 **Change a key to the files** that somebody may have seen: `deploy/google/key.sh rodnapamet-test uploads new`,
-and the same with `files` and `downloads`. Then start the next deployment, and delete the old key under "Cloud
-Storage", "Settings", "Interoperability".
+and the same with `files` and `downloads`. Then start everything anew with the version that it shows, which stands
+at the bottom of every page: `deploy/google/show.sh rodnapamet-test <version>`. At last delete the old key under
+"Cloud Storage", "Settings", "Interoperability".
 
 There are no made-up people in it yet. Whoever tries something takes a made-up name, and an address that
 they can read.
+
+## The real site
+
+The same description makes it, in a project of its own and with more of everything. Beyond the test site it has an
+address with a certificate, a second database that takes over when the first fails, two sites and a worker that
+are always awake, and Google's stores in many cities for whatever never changes
+([ADR 0077](adr/0077-the-real-site.md)).
+
+**It costs about 390 dollars a month from its first day,** before anybody visits
+([capacity.md](capacity.md#what-the-real-site-costs)). So make it when its first rehearsal is near.
+
+**Make it.** An owner runs the same script in Cloud Shell, and writes the address behind the name of the project:
+
+```
+rodnapamet/deploy/google/up.sh rodnapamet-real www.rodnapamet.bg
+```
+
+At the end it shows what is left to do:
+
+1. Two lines for whoever looks after the name `rodnapamet.bg`. Google makes the certificate once it finds them
+   there. They change nothing for visitors, who still come to the old site.
+2. Four more lines, for the day on which visitors shall come to the new one. Until then they stay where they are.
+3. A variable for GitHub, as for the test site.
+4. Who has to agree before the real site changes. Open
+   [Environments](https://github.com/RodnaPamet/rodnapamet/settings/environments), create `production`, tick
+   "Required reviewers" and add yourself. Without this everybody who may start a workflow here can change the real
+   site.
+
+Then come the letters, as for the test site, with the company that sends them for the real one. The worker wakes by
+itself here.
+
+**Bring a version.** On the page
+[Real site](https://github.com/RodnaPamet/rodnapamet/actions/workflows/production.yml) press "Run workflow" and
+leave the field empty. It takes the version that the test site shows at that moment, so look at it there first.
+This is what happens then:
+
+1. The images are built for the real address, and the tables are brought up to date.
+2. The worker gets the new version.
+3. A tenth of the visitors see the new site. If it answers them, all do.
+4. `deploy/smoke.sh` asks it for its version, a page in each language, a script, a picture and the database.
+
+If anything goes wrong, all visitors see what they saw before, and the workflow is red.
+
+**Go back.** Write `before` into the field and press "Run workflow". Nothing is built, so it takes a few minutes,
+and everybody sees the earlier version at once. The name of any other version works too. What of the last 30 days
+was brought there is kept, and at least the last five. The tables stay as they are: an earlier version works with
+later ones (rule R17). When GitHub itself is the trouble, an owner does the same in Cloud Shell:
+
+```
+rodnapamet/deploy/google/show.sh rodnapamet-real before
+```
+
+**Change it** after a change in `deploy/google` with `up.sh rodnapamet-real`. The address need not be repeated.
+Changed settings reach visitors as a new version does, a tenth of them first.
+
+**Nothing else reaches it.** Google answers only at the address, so nobody comes past the front door. It asks for no
+password: before the name leads there, whoever knows its number can already open it.

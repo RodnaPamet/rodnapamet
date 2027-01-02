@@ -43,4 +43,6 @@ remember are forgotten sooner or later, and a changed answer breaks phones that 
 - An address may also have a limit for everybody together, which counts only requests that are right.
 - A visitor is counted by the last address in `x-forwarded-for`, which our own proxy adds. Of a long (IPv6)
   address only the first half counts, because a home has all addresses that begin with it. Whoever sets up
-  the hosting (1.10) has to check that exactly one proxy stands in front of the site.
+  the hosting (1.10) has to check that exactly one proxy stands in front of the site. In front of the real site
+  stand two, so there the first of them writes the address into a header of its own, and `CALLER_HEADER` names it
+  ([ADR 0077](0077-the-real-site.md)).

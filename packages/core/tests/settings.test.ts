@@ -180,6 +180,18 @@ describe('a server', () => {
     ]);
   });
 
+  it('knows in which header the program in front of it says who asks', () => {
+    const named = (CALLER_HEADER: string) => () => siteSettings({ ...ALL, CALLER_HEADER });
+
+    expect(siteSettings(ALL).callerHeader).toBeUndefined();
+    expect(named('x-caller')().callerHeader).toBe('x-caller');
+    for (const bad of ['', 'X-Caller', 'x caller', '-x', 'x:']) {
+      expect(problemsOf(named(bad))).toEqual([
+        'CALLER_HEADER is not the name of a header in small letters.',
+      ]);
+    }
+  });
+
   it('knows Google and Apple only with all of their keys', () => {
     const { GOOGLE_SIGN_IN, APPLE_SIGN_IN, ...others } = ALL;
     const [client = '', team = '', id = '', key = ''] = APPLE_SIGN_IN.split(' ');
@@ -295,7 +307,7 @@ describe('a server', () => {
 it('are all explained in docs/settings.md', () => {
   const page = readFileSync(new URL('../../../docs/settings.md', import.meta.url), 'utf8');
 
-  for (const name of [...Object.keys(ALL), 'STAGING_PASSWORD', 'VERSION'])
+  for (const name of [...Object.keys(ALL), 'STAGING_PASSWORD', 'CALLER_HEADER', 'VERSION'])
     expect(page).toContain(`| \`${name}\` `);
 });
 

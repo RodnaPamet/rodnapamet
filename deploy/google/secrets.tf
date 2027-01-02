@@ -4,8 +4,13 @@
 locals {
   admin = "rodnapamet_admin"
 
-  # Each program gets only what it needs. Every name is a setting in docs/settings.md.
+  # Each program gets only what it needs. Every name is a setting in docs/settings.md, and those that begin
+  # with "STAGING_" are for a test site only.
   secrets_of = {
+    for program, names in local.all_secrets_of :
+    program => [for name in names : name if !(local.is_real && startswith(name, "STAGING_"))]
+  }
+  all_secrets_of = {
     site = [
       "APP_DATABASE_URL",
       "SYSTEM_DATABASE_URL",
