@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { addGiver } from '../../src/consent/index.ts';
 import { HOUR } from '../accounts/tools.ts';
 import { granny, PHOTO } from '../archive/tools.ts';
+import { happened } from '../notifications/happened.ts';
 import { reviews, reviewsOfTalks } from './tools.ts';
 
 const DAY = 24 * HOUR;
@@ -32,11 +33,12 @@ describe('an item that has been looked at', () => {
       [item],
     );
     expect(rows).toEqual([{ checks: '{words,pictures,living,rights}', by: iva.id }]);
+    expect(await happened(database)).toEqual([`item_published ${shelf.ana.id} ${item}`]);
     await expect(publish(iva, item)).rejects.toMatchObject(CONFLICT);
   });
 
   it('goes back to its contributor with the reasons, and is looked at again', async () => {
-    const { waiting, take, sendBack, stateOf, acts, shelf, send, open, iva, ana, clock } =
+    const { waiting, take, sendBack, stateOf, acts, shelf, send, open, iva, ana, clock, database } =
       await reviews();
     const item = await waiting();
     await take(iva, item);
@@ -48,6 +50,7 @@ describe('an item that has been looked at', () => {
     expect(await stateOf(item)).toBe('draft');
     expect((await shelf.open(item)).decision).toEqual({ ...decision, decidedAt: clock.now() });
     expect((await acts()).at(-1)).toEqual({ action: 'item_sent_back', item, by: iva.id });
+    expect(await happened(database)).toEqual([`item_sent_back ${shelf.ana.id} ${item}`]);
 
     clock.advance(HOUR);
     await shelf.keep(item, PHOTO);

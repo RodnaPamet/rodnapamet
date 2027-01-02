@@ -11,6 +11,7 @@ import {
   type GiverWish,
 } from '../../src/consent/index.ts';
 import { archive } from '../archive/tools.ts';
+import { happened } from '../notifications/happened.ts';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -137,7 +138,7 @@ describe('whoever gives something to a member for the archive', () => {
 
 describe('whoever changes their mind about what they have given', () => {
   it('takes back all of it at once, and nothing else', async () => {
-    const { gives, begin, publish, send, stateOf, takesBack, row } = await world();
+    const { gives, begin, publish, send, stateOf, takesBack, row, ana, database } = await world();
     const [giver, other] = [await gives(), await gives()];
     const [draft, sent, shown, own, others] = [
       await begin({ giver: giver.id }),
@@ -156,6 +157,9 @@ describe('whoever changes their mind about what they have given', () => {
     // Our team looks at it before it can come back.
     expect((await row(sent))?.['watched']).toBe(true);
     expect((await row(own))?.['watched']).toBe(false);
+    // The draft was nowhere to be seen, so nothing has happened to it.
+    const told = [sent, shown].map((id) => `item_hidden ${ana.id} ${id}`);
+    expect((await happened(database)).sort()).toEqual(told.sort());
   });
 
   it('is no longer a giver, and their photographs cannot be sent', async () => {

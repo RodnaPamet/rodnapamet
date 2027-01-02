@@ -24,6 +24,7 @@ import {
 } from '@rodnapamet/core/archive';
 import { receiveContactMessage } from '@rodnapamet/core/contact';
 import { confirmRequest, receiveRequest } from '@rodnapamet/core/data-requests';
+import { gatherNotifications } from '@rodnapamet/core/notifications';
 import { sendReport } from '@rodnapamet/core/reports';
 import { openProviders } from '@rodnapamet/core/providers';
 import {
@@ -43,6 +44,7 @@ import {
   type SystemTransaction,
 } from '@rodnapamet/db';
 import { testDatabase, type TestDatabase } from '@rodnapamet/db/testing';
+import { plantAreas } from '@rodnapamet/db/testing/planters';
 import { VISITOR } from '@rodnapamet/domain';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { CONSUMERS, type Consumer } from '../src/consumer.ts';
@@ -90,6 +92,7 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'text-of-second-step': async (db) =>
     example(await accountNotice(db, await member(db, { phone: '+359881234567' }))),
   'tell-of-recovery': async (db) => example(await recoveryNotice(db, { email: 'ana@example.org' })),
+  'letter-of-notifications': async (db) => example(await notifications(db)),
   'text-of-recovery': async (db) => example(await recoveryNotice(db, { phone: '+359881234567' })),
   'send-consent-slip': async (db) => example(await consentSlip(db)),
   'note-erased-member': () => Promise.resolve(example(randomUUID())),
@@ -296,6 +299,26 @@ async function recoveryNotice(db: TestDatabase, contact: Contact) {
   await db.withSystem('Prepare a test', (tx) => openRecovery(tx, lost, testTools().clock.now()));
   const { id } = await db.withSystem('Look for the notice', (tx) =>
     tx.recoveryNotice.findFirstOrThrow(),
+  );
+  return id;
+}
+
+async function notifications(db: TestDatabase) {
+  await plantAreas(db);
+  const memberId = await member(db, { email: 'ana@example.org' });
+  const { clock } = testTools();
+  await db.withSystem('Prepare a test', async (tx) => {
+    const id = randomUUID();
+    await tx.notification.createMany({
+      data: { id, memberId, kind: 'place_declined', settlement: '12', createdAt: clock.now() },
+    });
+    await tx.notificationDelivery.createMany({
+      data: { notificationId: id, memberId, channel: 'email', dueAt: clock.now() },
+    });
+  });
+  await gatherNotifications({ database: db, clock: testTools().clock });
+  const { id } = await db.withSystem('Look for the letter', (tx) =>
+    tx.notificationRound.findFirstOrThrow(),
   );
   return id;
 }

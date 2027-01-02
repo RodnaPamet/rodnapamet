@@ -19,6 +19,7 @@ import {
 } from '../../src/stewards/index.ts';
 import { whoLooksAfter } from '../../src/places.ts';
 import { team } from '../console/tools.ts';
+import { happened } from '../notifications/happened.ts';
 import { makeSteward, WISH } from './tools.ts';
 
 const [TRYAVNA, BELITSA, LEFT, MONASTERY, MERGED] = ['11', '12', '13', '14', '15'];
@@ -175,7 +176,7 @@ describe('our team', () => {
   });
 
   it('says no with a reason, and then nobody becomes a steward', async () => {
-    const { boyan, iva, apply, decide, own, names } = await village();
+    const { boyan, iva, apply, decide, own, names, database } = await village();
     const id = await apply(boyan, BELITSA, { shownAs: DONKA });
     await decide(iva, id, REASON);
     expect(await own(boyan)).toMatchObject({
@@ -184,6 +185,7 @@ describe('our team', () => {
     });
     expect((await boyan.now()).standing.stewardOf).toEqual([]);
     expect(await names()).toEqual([]);
+    expect(await happened(database)).toEqual([`steward_declined ${boyan.id} ${BELITSA}`]);
   });
 
   it('decides once', async () => {

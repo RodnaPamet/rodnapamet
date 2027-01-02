@@ -100,6 +100,7 @@ export {
   MISSING_AT_ONCE,
   RECOVERIES_AT_ONCE,
   DEATHS_AT_ONCE,
+  NOTIFICATIONS_AT_ONCE,
   REPORTS_AT_ONCE,
   REVIEWS_AT_ONCE,
   REQUEST_LIMITS,
@@ -178,6 +179,18 @@ export {
   type MissingPlaceWish,
   type OwnMissingPlaces,
 } from './missing-places.ts';
+export {
+  getNotificationWishes,
+  listNotifications,
+  registerPhone,
+  seeNotifications,
+  setNotificationWishes,
+  stopNotifications,
+  type NewNotificationWishes,
+  type NotificationsPage,
+  type NotificationWishes,
+  type PushPhone,
+} from './notifications.ts';
 export { getHealth, getReadiness } from './health.ts';
 export { describeApi } from './openapi.ts';
 export {

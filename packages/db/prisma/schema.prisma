@@ -278,6 +278,11 @@ model Member {
   departure      Departure?
   oldAccounts    OldAccount[]
 
+  notifications      Notification[]
+  notificationRounds NotificationRound[]
+  notificationWishes NotificationWish[]
+  quietHours         QuietHours?
+
   @@map("member")
 }
 
@@ -494,8 +499,10 @@ model Session {
   /// Whether it began with two things that only the member has, and not with a password alone.
   bothSteps   Boolean     @default(false) @map("both_steps")
 
-  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  member Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  pushTo PushDevice[]
 
+  @@unique([id, memberId])
   @@index([memberId, lastUsedAt])
   @@index([expiresAt])
   @@map("session")
@@ -680,6 +687,152 @@ model AccountNotice {
   @@index([createdAt])
   @@index([memberId])
   @@map("account_notice")
+}
+
+/// What a member finds under "Известия": what became of what they have brought or suggested.
+model Notification {
+  id         String           @id @db.Uuid
+  createdAt  DateTime         @map("created_at") @db.Timestamptz(3)
+  memberId   String           @map("member_id") @db.Uuid
+  kind       NotificationKind
+  /// About exactly one of the two.
+  itemId     String?          @map("item_id") @db.Uuid
+  settlement String?
+  seenAt     DateTime?        @map("seen_at") @db.Timestamptz(3)
+
+  member     Member                 @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  item       ArchiveItem?           @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  place      Settlement?            @relation(fields: [settlement], references: [id], onDelete: Restrict)
+  deliveries NotificationDelivery[]
+
+  @@unique([id, memberId])
+  @@index([memberId, createdAt])
+  @@index([itemId, kind])
+  @@index([settlement])
+  @@index([createdAt])
+  @@map("notification")
+}
+
+enum NotificationKind {
+  item_published
+  item_sent_back
+  item_unreadable
+  item_hidden
+  draft_ending
+  text_corrected
+  correction_accepted
+  correction_declined
+  text_correction_accepted
+  text_correction_declined
+  place_added
+  place_declined
+  steward_declined
+
+  @@map("notification_kind")
+}
+
+/// How a member hears of a notification without looking at the site, and when.
+model NotificationDelivery {
+  notificationId String              @map("notification_id") @db.Uuid
+  channel        NotificationChannel
+  memberId       String              @map("member_id") @db.Uuid
+  dueAt          DateTime            @map("due_at") @db.Timestamptz(3)
+  /// The letter that tells it. Empty as long as there is none.
+  roundId        String?             @map("round_id") @db.Uuid
+
+  notification Notification       @relation(fields: [notificationId, memberId], references: [id, memberId], onDelete: Cascade)
+  round        NotificationRound? @relation(fields: [roundId, memberId, channel], references: [id, memberId, channel], onDelete: Cascade)
+
+  @@id([notificationId, channel])
+  @@index([roundId, dueAt])
+  @@index([memberId])
+  @@map("notification_delivery")
+}
+
+enum NotificationChannel {
+  email
+  push
+
+  @@map("notification_channel")
+}
+
+/// One letter with everything that waited for a member.
+model NotificationRound {
+  id       String              @id @db.Uuid
+  madeAt   DateTime            @map("made_at") @db.Timestamptz(3)
+  memberId String              @map("member_id") @db.Uuid
+  channel  NotificationChannel
+  toldAt   DateTime?           @map("told_at") @db.Timestamptz(3)
+
+  member     Member                 @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
+
+  @@unique([id, memberId, channel])
+  @@index([memberId])
+  @@index([madeAt])
+  @@map("notification_round")
+}
+
+/// How often a member wants to hear of a topic. Without a row it is as usual: see USUAL_PACES.
+model NotificationWish {
+  memberId String              @map("member_id") @db.Uuid
+  topic    NotificationTopic
+  channel  NotificationChannel
+  pace     NotificationPace
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@id([memberId, topic, channel])
+  @@map("notification_wish")
+}
+
+enum NotificationTopic {
+  items
+  suggestions
+
+  @@map("notification_topic")
+}
+
+enum NotificationPace {
+  at_once
+  daily
+  never
+
+  @@map("notification_pace")
+}
+
+/// When a member wants no letters. Without a row it is as usual: see USUAL_HOURS.
+model QuietHours {
+  memberId  String @id @map("member_id") @db.Uuid
+  timeZone  String @map("time_zone")
+  fromHour  Int    @map("from_hour") @db.SmallInt
+  untilHour Int    @map("until_hour") @db.SmallInt
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@map("quiet_hours")
+}
+
+/// A telephone to which the app lets us send messages, as long as its member is signed in there.
+model PushDevice {
+  sessionId String       @id @map("session_id") @db.Uuid
+  memberId  String       @map("member_id") @db.Uuid
+  platform  PushPlatform
+  /// Given by Apple or Google. Whoever has it can only send something with our key.
+  token     String       @unique
+  addedAt   DateTime     @map("added_at") @db.Timestamptz(3)
+
+  session Session @relation(fields: [sessionId, memberId], references: [id, memberId], onDelete: Cascade)
+
+  @@index([memberId])
+  @@map("push_device")
+}
+
+enum PushPlatform {
+  ios
+  android
+
+  @@map("push_platform")
 }
 
 /// Somebody has lost every way into an account and asks our team for a new one. Two people of the team
@@ -931,18 +1084,19 @@ model Settlement {
   history       String?
   historySource String?          @map("history_source")
 
-  area         Area?                @relation(fields: [municipality], references: [id], onDelete: Restrict)
-  whole        Settlement?          @relation("SettlementParts", fields: [mergedInto], references: [id], onDelete: Restrict)
-  parts        Settlement[]         @relation("SettlementParts")
-  stewards     RoleGrant[]
-  names        SettlementName[]
-  versions     SettlementVersion[]
-  corrections  Correction[]
-  applications StewardApplication[]
-  missing      MissingPlace[]       @relation("NearMissing")
-  wasMissing   MissingPlace[]       @relation("BecameSettlement")
-  items        ItemSettlement[]
-  speakers     Speaker[]
+  area          Area?                @relation(fields: [municipality], references: [id], onDelete: Restrict)
+  whole         Settlement?          @relation("SettlementParts", fields: [mergedInto], references: [id], onDelete: Restrict)
+  parts         Settlement[]         @relation("SettlementParts")
+  stewards      RoleGrant[]
+  names         SettlementName[]
+  versions      SettlementVersion[]
+  corrections   Correction[]
+  applications  StewardApplication[]
+  missing       MissingPlace[]       @relation("NearMissing")
+  wasMissing    MissingPlace[]       @relation("BecameSettlement")
+  items         ItemSettlement[]
+  speakers      Speaker[]
+  notifications Notification[]
 
   @@index([municipality])
   @@index([mergedInto])
@@ -1149,17 +1303,18 @@ model ArchiveItem {
   sentAt      DateTime?       @map("sent_at") @db.Timestamptz(3)
   publishedAt DateTime?       @map("published_at") @db.Timestamptz(3)
 
-  member      Member             @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  settlements ItemSettlement[]
-  mentions    PersonMention[]
-  speakers    Speaker[]
-  files       ArchiveFile[]
-  chapters    RecordingChapter[]
-  review      ItemReview?
-  decisions   ItemDecision[]
-  takedowns   ItemTakedown[]
-  reports     Report[]
-  entry       ArchiveEntry?
+  member        Member             @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  settlements   ItemSettlement[]
+  mentions      PersonMention[]
+  speakers      Speaker[]
+  files         ArchiveFile[]
+  chapters      RecordingChapter[]
+  review        ItemReview?
+  decisions     ItemDecision[]
+  notifications Notification[]
+  takedowns     ItemTakedown[]
+  reports       Report[]
+  entry         ArchiveEntry?
 
   @@unique([id, memberId])
   @@index([memberId, changedAt])

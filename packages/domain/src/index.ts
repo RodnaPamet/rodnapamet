@@ -153,6 +153,7 @@ export {
   LONGEST_HOLDER,
   LONGEST_NOTE,
   DRAFT_DAYS,
+  DRAFT_ENDING_DAYS,
   GIVER_DAYS,
   GIVERS_AT_ONCE,
   MOST_DRAFTS,
@@ -278,6 +279,28 @@ export {
   type ReportOutcome,
 } from './archive/report.ts';
 export { DEATH_PROOFS, type DeathProof } from './archive/death.ts';
+export {
+  afterQuiet,
+  dueAt,
+  isTimeZone,
+  USUAL_HOURS,
+  type QuietHours,
+} from './notifications/hours.ts';
+export {
+  CHANNELS,
+  kindsOf,
+  NOTIFICATION_DAYS,
+  NOTIFICATION_KINDS,
+  NOTIFICATION_TOPICS,
+  PUSH_PLATFORMS,
+  PACES,
+  TOPIC_OF,
+  USUAL_PACES,
+  type Channel,
+  type NotificationKind,
+  type NotificationTopic,
+  type Pace,
+} from './notifications/topics.ts';
 export {
   asWritten,
   extractFor,

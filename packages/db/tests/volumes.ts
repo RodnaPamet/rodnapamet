@@ -41,6 +41,15 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT now() - interval '29 days' * (1 - n / $1::float) AS at) AS moment`,
   },
+  push_device: {
+    rows: 50_000,
+    why: 'Half of the telephones let the app send messages.',
+    sql: `INSERT INTO push_device (session_id, member_id, platform, token, added_at)
+      SELECT id, member_id, CASE WHEN n % 4 = 0 THEN 'ios' ELSE 'android' END::push_platform,
+        repeat(md5(n::text), 5), created_at
+      FROM (SELECT id, member_id, created_at, row_number() OVER () AS n FROM session WHERE kind = 'app' LIMIT $1)
+        AS phone`,
+  },
   outside_identity: {
     rows: 50_000,
     why: 'Half of the members come with a profile at Google or Apple.',
@@ -559,6 +568,50 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       SELECT id FROM consent WHERE purpose = 'news'
         AND NOT EXISTS (SELECT FROM consent_withdrawal WHERE consent_id = consent.id)
       LIMIT $1`,
+  },
+  notification: {
+    rows: 400_000,
+    why: 'A year of them: each tenth item, and what became of the suggestions. Most have been seen.',
+    sql: `INSERT INTO notification (id, created_at, member_id, kind, item_id, settlement, seen_at)
+      SELECT pg_temp.new_id(n), at, pg_temp.member(1 + (n - 1) / 20), kind::notification_kind,
+        CASE WHEN n % 20 <> 0 THEN pg_temp.new_id(n) END,
+        CASE WHEN n % 20 = 0 THEN (100001 + (n - 1) / 400)::text END,
+        CASE WHEN n % 5 <> 0 THEN at + interval '1 day' END
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT now() - interval '1 year' * (1 - n / $1::float) AS at,
+          CASE WHEN n % 20 = 0 THEN 'correction_accepted' ELSE 'item_published' END AS kind) AS part`,
+  },
+  notification_round: {
+    rows: 100_000,
+    why: 'Four notifications come in one letter. A few letters have not gone out yet.',
+    sql: `INSERT INTO notification_round (id, made_at, member_id, channel, told_at)
+      SELECT pg_temp.new_id(n), at, pg_temp.member(1 + (4 * n - 1) / 20), 'email',
+        CASE WHEN n % 1000 <> 0 THEN at END
+      FROM generate_series(1, $1::integer) AS n,
+        LATERAL (SELECT now() - interval '1 year' * (1 - n / $1::float) AS at) AS moment`,
+  },
+  notification_delivery: {
+    rows: 400_000,
+    why: 'Nearly everybody gets letters. One in a hundred still waits.',
+    sql: `INSERT INTO notification_delivery (notification_id, channel, member_id, due_at, round_id)
+      SELECT pg_temp.new_id(n), 'email', pg_temp.member(1 + (n - 1) / 20), now() + interval '6 hours',
+        CASE WHEN n % 100 <> 0 THEN pg_temp.new_id(1 + (n - 1) / 4) END
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  notification_wish: {
+    rows: 20_000,
+    why: 'One in ten decides about it.',
+    sql: `INSERT INTO notification_wish (member_id, topic, channel, pace)
+      SELECT pg_temp.member(1 + (n - 1) / 2),
+        CASE WHEN n % 2 = 0 THEN 'items' ELSE 'suggestions' END::notification_topic, 'email',
+        CASE WHEN n % 3 = 0 THEN 'never' ELSE 'at_once' END::notification_pace
+      FROM generate_series(1, $1::integer) AS n`,
+  },
+  quiet_hours: {
+    rows: 10_000,
+    why: 'Mostly of members who live on another continent.',
+    sql: `INSERT INTO quiet_hours (member_id, time_zone, from_hour, until_hour)
+      SELECT pg_temp.member(n), 'America/Chicago', 21, 8 FROM generate_series(1, $1::integer) AS n`,
   },
 };
 

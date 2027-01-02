@@ -35,6 +35,7 @@ import type { Converters } from '@rodnapamet/core/converters';
 import type { FileStore } from '@rodnapamet/core/files';
 import { noteErased, noteRemoved, noteWithdrawn } from '@rodnapamet/core/gone';
 import type { Post } from '@rodnapamet/core/mail';
+import { tellOfNotifications } from '@rodnapamet/core/notifications';
 import type { Quarantine } from '@rodnapamet/core/quarantine';
 import {
   acknowledgeReport,
@@ -163,6 +164,11 @@ export const CONSUMERS: readonly Consumer[] = [
     name: 'text-of-recovery',
     events: ['recovery_notice.added'],
     handle: ({ about }, context) => textOfRecovery(about, context),
+  },
+  {
+    name: 'letter-of-notifications',
+    events: ['notifications.gathered'],
+    handle: ({ about }, context) => tellOfNotifications(about, context),
   },
   {
     name: 'send-consent-slip',

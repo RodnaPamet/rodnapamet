@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import type { Member } from '@rodnapamet/domain';
 import type { TestDatabase } from './setup/database.ts';
 
@@ -80,6 +80,39 @@ async function plantItem({ admin }: TestDatabase, member: Member): Promise<strin
        '3 март 1921', '1921-03-03', '1921-03-03', '1921-03-16', 'unknown', $2, 'institution',
        'Читалището в селото', 'От албума на леля', 'permission', 'Разрешено от читалището', 'bg', false,
        'story', 'custom', now(), now(), now())`,
+    [id, member.id],
+  );
+  return id;
+}
+
+/** And one notification about it. */
+async function plantNotification(db: TestDatabase, member: Member): Promise<string> {
+  await PLANTERS['member']?.(db, member);
+  const { rows } = await db.admin.query<{ id: string }>(
+    `SELECT id FROM notification WHERE member_id = $1`,
+    [member.id],
+  );
+  if (rows[0]) return rows[0].id;
+  const id = randomUUID();
+  await db.admin.query(
+    `INSERT INTO notification (id, created_at, member_id, kind, item_id, seen_at)
+     VALUES ($1, now(), $2, 'item_published', $3, now())`,
+    [id, member.id, await plantItem(db, member)],
+  );
+  return id;
+}
+
+/** And one letter that tells it. */
+async function plantRound({ admin }: TestDatabase, member: Member): Promise<string> {
+  const { rows } = await admin.query<{ id: string }>(
+    `SELECT id FROM notification_round WHERE member_id = $1`,
+    [member.id],
+  );
+  if (rows[0]) return rows[0].id;
+  const id = randomUUID();
+  await admin.query(
+    `INSERT INTO notification_round (id, made_at, member_id, channel, told_at)
+     VALUES ($1, now(), $2, 'email', now())`,
     [id, member.id],
   );
   return id;
@@ -231,6 +264,22 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       member.id,
     ]);
   },
+  push_device: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    const session = randomUUID();
+    await db.admin.query(
+      `INSERT INTO session (id, member_id, token_hash, kind, device, created_at, last_used_at,
+         idle_seconds, expires_at, ends_at)
+       VALUES ($1, $2, $3, 'app', 'Pixel 9', now(), now(), 2592000, now() + interval '30 days',
+         now() + interval '180 days')`,
+      [session, member.id, randomBytes(32)],
+    );
+    await db.admin.query(
+      `INSERT INTO push_device (session_id, member_id, platform, token, added_at)
+       VALUES ($1, $2, 'android', $3, now())`,
+      [session, member.id, randomUUID()],
+    );
+  },
   half_session: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(
@@ -333,6 +382,37 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
          decided_at, decided_by, reason)
        VALUES ($1, $2, '1', $3, 'Баба ми', now(), 'declined', now(), $4, 'Пише го вече.')`,
       [randomUUID(), member.id, { history: { before: null, after: history } }, randomUUID()],
+    );
+  },
+  notification: async (db, member) => {
+    await plantNotification(db, member);
+  },
+  notification_round: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await plantRound(db, member);
+  },
+  notification_delivery: async (db, member) => {
+    const notification = await plantNotification(db, member);
+    await db.admin.query(
+      `INSERT INTO notification_delivery (notification_id, channel, member_id, due_at, round_id)
+       VALUES ($1, 'email', $2, now(), $3)`,
+      [notification, member.id, await plantRound(db, member)],
+    );
+  },
+  notification_wish: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO notification_wish (member_id, topic, channel, pace)
+       VALUES ($1, 'suggestions', 'email', 'never')`,
+      [member.id],
+    );
+  },
+  quiet_hours: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO quiet_hours (member_id, time_zone, from_hour, until_hour)
+       VALUES ($1, 'America/Chicago', 22, 9)`,
+      [member.id],
     );
   },
   steward_application: async (db, member) => {

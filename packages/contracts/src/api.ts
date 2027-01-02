@@ -9,6 +9,7 @@ import { getHealth, getReadiness } from './health.ts';
 import * as interviews from './interviews.ts';
 import * as items from './items.ts';
 import * as missingPlaces from './missing-places.ts';
+import * as notifications from './notifications.ts';
 import * as ownAccount from './own-account.ts';
 import * as ownProfile from './own-profile.ts';
 import * as passkeys from './passkeys.ts';
@@ -48,6 +49,7 @@ export const API: readonly Contract[] = [
   ...Object.values(places),
   ...Object.values(corrections),
   ...Object.values(missingPlaces),
+  ...Object.values(notifications),
   ...Object.values(recoveries),
   ...Object.values(reportDesk),
   ...Object.values(reports),

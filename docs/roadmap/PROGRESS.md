@@ -48,6 +48,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.6  | Interviews (part)       | #100-#107       |
 | 5.7  | Review and reports      | #108-#115       |
 | 5.8  | Browse and search       | #116-#119       |
+| 5.9  | Notifications           | #120, #121      |
 
 What the steps marked "part" still need:
 

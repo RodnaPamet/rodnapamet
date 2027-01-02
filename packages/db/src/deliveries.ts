@@ -2,6 +2,7 @@ import {
   ACT_RECORD_YEARS,
   CONSENT_RECORD_YEARS,
   dayInBulgaria,
+  NOTIFICATION_DAYS,
   REQUEST_LINK_DAYS,
   REQUEST_RECORD_YEARS,
   SYSTEM_RECORD_YEARS,
@@ -193,6 +194,10 @@ export function openDeliveries(system: PrismaClient): Deliveries {
       const oldNotice = { createdAt: { lt: before(DAYS_KEPT) } };
       await system.accountNotice.deleteMany({ where: oldNotice });
       await system.recoveryNotice.deleteMany({ where: oldNotice });
+      await system.notification.deleteMany({
+        where: { createdAt: { lt: before(NOTIFICATION_DAYS) } },
+      });
+      await system.notificationRound.deleteMany({ where: { madeAt: { lt: before(DAYS_KEPT) } } });
       await system.accountRecovery.deleteMany({
         where: { openedAt: { lt: before(RECOVERY_RECORD_DAYS) } },
       });

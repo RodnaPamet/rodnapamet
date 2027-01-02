@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { keyOf, sendItem, takeItemBack, tidyArchive } from '../../src/archive/index.ts';
+import { happened } from '../notifications/happened.ts';
 import { fileArchive } from './tools.ts';
 
 const PHOTO = Buffer.from('a made-up photograph');
@@ -100,17 +101,54 @@ it('goes through more files than fit in one question', async () => {
   expect((await kept()).unfinished).toEqual([keyOf(id)]);
 });
 
-it('gives up a draft that nobody has touched for a year', async () => {
-  const { clock, begin, keep, row, tidy } = await tidied();
-  const [left, continued] = [await begin(), await begin()];
+it('gives up a draft that nobody has touched for a year, two weeks after its owner has heard', async () => {
+  const { ana, clock, database, begin, keep, row, tidy } = await tidied();
+  const [left, continued, saved] = [await begin(), await begin(), await begin()];
   clock.advance(300 * DAY);
   await keep(continued);
-  clock.advance(66 * DAY);
+  clock.advance(52 * DAY);
+  await tidy();
+  await tidy();
+  const told = [left, saved].map((item) => `draft_ending ${ana.id} ${item}`);
+  expect((await happened(database)).sort()).toEqual(told.sort());
 
+  await keep(saved);
+  clock.advance(13 * DAY);
+  await tidy();
+  expect(await row(left)).toMatchObject({ state: 'draft' });
+  clock.advance(2 * DAY);
   await tidy();
 
   expect(await row(left)).toMatchObject({ state: 'removed', title: null });
   expect(await row(continued)).toMatchObject({ state: 'draft' });
+  expect(await row(saved)).toMatchObject({ state: 'draft' });
+});
+
+it('gives up no old draft of which its owner has not heard', async () => {
+  const { clock, begin, row, tidy } = await tidied();
+  const left = await begin();
+  clock.advance(500 * DAY);
+
+  await tidy();
+  expect(await row(left)).toMatchObject({ state: 'draft' });
+  clock.advance(15 * DAY);
+  await tidy();
+
+  expect(await row(left)).toMatchObject({ state: 'removed' });
+});
+
+it('tells again of a draft that was touched and left once more', async () => {
+  const { clock, database, begin, keep, row, tidy } = await tidied();
+  const left = await begin();
+  clock.advance(352 * DAY);
+  await tidy();
+  await keep(left);
+  clock.advance(366 * DAY);
+
+  await tidy();
+
+  expect(await row(left)).toMatchObject({ state: 'draft' });
+  expect(await happened(database)).toHaveLength(2);
 });
 
 it('gives up nothing that was sent once', async () => {
@@ -135,6 +173,8 @@ it('says when there are more old drafts than it gives up at once', async () => {
   );
   clock.advance(400 * DAY);
 
+  expect([await tidy(), await tidy()]).toEqual([true, false]);
+  clock.advance(15 * DAY);
   expect([await tidy(), await tidy()]).toEqual([true, false]);
 
   const { rows } = await database.admin.query<{ state: string; count: number }>(

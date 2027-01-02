@@ -10,6 +10,7 @@ import { reasonsFor } from '../archive/reasons.ts';
 import { refusal } from '../archive/refusal.ts';
 import { writeDown } from '../audit.ts';
 import { give } from '../grants.ts';
+import { tell } from '../notifications/tell.ts';
 import type { StaffTools } from '../staff.ts';
 import { findTaken, holdContributor, notBefore, type SentItem } from './item.ts';
 import { endTakedown, remove } from './takedown.ts';
@@ -58,6 +59,8 @@ export async function decideReview(
       data: { id: randomUUID(), itemId: id, memberId: item.memberId, ...decided, ...what },
     });
     await endTakedown(tx, id, now);
+    const kind = wish.decision === 'publish' ? 'item_published' : 'item_sent_back';
+    await tell(tx, { memberId: item.memberId, kind, about: { itemId: id } }, now);
   });
   if (wish.decision !== 'remove') await writeDown(database, who.member, act);
 }

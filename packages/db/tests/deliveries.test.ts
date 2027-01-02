@@ -278,6 +278,10 @@ describe('tidying', () => {
     await db.admin.query(`UPDATE former_contact SET until = now() - interval '25 hours'`);
     await PLANTERS['former_contact']?.(db, newMember());
     await db.admin.query(`UPDATE former_contact SET until = least(until, now())`);
+    await PLANTERS['notification_delivery']?.(db, newMember());
+    await db.admin.query(`UPDATE notification SET created_at = now() - interval '366 days'`);
+    await db.admin.query(`UPDATE notification_round SET made_at = now() - interval '31 days'`);
+    await PLANTERS['notification_delivery']?.(db, newMember());
     await PLANTERS['session']?.(db, newMember());
     await db.admin.query(`UPDATE session SET expires_at = now() - interval '1 second'`);
     await db.admin.query(
@@ -297,8 +301,9 @@ describe('tidying', () => {
     ]);
     expect((await db.admin.query('SELECT key FROM idempotency_key')).rowCount).toBe(0);
     expect((await db.admin.query('SELECT id FROM contact_message')).rowCount).toBe(1);
-    for (const kept of [...proofs, 'account_notice']) {
-      expect([kept, (await db.admin.query(`SELECT id FROM ${kept}`)).rowCount]).toEqual([kept, 1]);
+    const news = ['notification', 'notification_round', 'notification_delivery'];
+    for (const kept of [...proofs, ...news, 'account_notice']) {
+      expect([kept, (await db.admin.query(`SELECT FROM ${kept}`)).rowCount]).toEqual([kept, 1]);
     }
     expect(
       (await db.admin.query('SELECT confirmed_at IS NULL AS open FROM authenticator')).rows,

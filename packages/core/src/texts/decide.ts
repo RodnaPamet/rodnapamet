@@ -15,6 +15,7 @@ import {
 import { may, MOST_FILES, type Standing } from '@rodnapamet/domain';
 import { writeDown } from '../audit.ts';
 import { firstOf, mayDecide } from '../corrections/page.ts';
+import { tell, type News } from '../notifications/tell.ts';
 import { mustBeAllowed } from '../policies/allowed.ts';
 import type { StaffTools } from '../staff.ts';
 import { withCorrection } from './correct.ts';
@@ -104,9 +105,9 @@ export const decideTextCorrection = (
 ): Promise<void> =>
   database.withSystem('Decide about a correction of a text', async (tx) => {
     const now = clock.now();
-    const about = await tx.textCorrection.findUnique({ where: { id }, select: ABOUT });
-    if (about) await lockTexts(tx, about.fileId);
-    const settlements = about?.text.file.item.settlements ?? [];
+    const asked = await tx.textCorrection.findUnique({ where: { id }, select: ABOUT });
+    if (asked) await lockTexts(tx, asked.fileId);
+    const settlements = asked?.text.file.item.settlements ?? [];
     // Whoever may not decide about it does not learn whether there is such a correction.
     await mustBeAllowed(tx, who, now, (standing) =>
       mayDecideOn(
@@ -117,7 +118,9 @@ export const decideTextCorrection = (
     // Read again, because somebody else can have held the page until now.
     const correction = await tx.textCorrection.findUnique({
       where: { id },
-      include: { text: { select: { file: { select: { item: { select: ITEM } } } } } },
+      include: {
+        text: { select: { file: { select: { item: { select: { ...ITEM, memberId: true } } } } } },
+      },
     });
     const item = correction?.text.file.item;
     if (!correction || item?.state !== 'published') throw new Refusal('not_found');
@@ -136,7 +139,19 @@ export const decideTextCorrection = (
       const data = { ...decided, state: 'declined', reason: decision.reason } as const;
       await tx.textCorrection.updateMany({ where: { id }, data });
     }
-    const action = decision.decision === 'accept' ? 'text_accepted' : 'text_declined';
+    const isAccepted = decision.decision === 'accept';
+    const about = { itemId: item.id };
+    const news: News[] = [];
+    if (correction.memberId !== who.member.id) {
+      const kind = isAccepted ? 'text_correction_accepted' : 'text_correction_declined';
+      news.push({ memberId: correction.memberId, kind, about });
+    }
+    // Whoever brought the item hears of it, unless the correction was their own or they decided about it.
+    if (isAccepted && ![correction.memberId, who.member.id].includes(item.memberId)) {
+      news.push({ memberId: item.memberId, kind: 'text_corrected', about });
+    }
+    await tell(tx, news, now);
+    const action = isAccepted ? 'text_accepted' : 'text_declined';
     await writeDown(database, who.member, { action, item: item.id });
   });
 

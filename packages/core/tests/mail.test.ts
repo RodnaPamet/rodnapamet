@@ -87,6 +87,9 @@ describe.each<[string, (unknownAddress?: string) => Promise<Opened>]>([
     ['without text', { text: ' \n' }],
     ['without an id', { id: '' }],
     ['with a line break in the id', { id: '0197-first\r\nBcc: other@example.org' }],
+    ['whose end is written to a mailbox', { unsubscribe: 'mailto:end@example.org' }],
+    ['whose end has two addresses', { unsubscribe: 'https://example.org/end>, <https://b.org/b' }],
+    ['with a line break in its end', { unsubscribe: 'https://example.org/end\r\nBcc: a@b.org' }],
   ])('refuses a letter %s, without repeating it', async (_name, wrong) => {
     const { post, received } = await open();
     const failed = post.send({ ...letter, ...wrong });
@@ -115,6 +118,19 @@ describe('post by SMTP', () => {
     expect(arrived?.mail.headers).toContainEqual(
       expect.objectContaining({ key: 'auto-submitted', value: 'auto-generated' }),
     );
+    expect(arrived?.mail.headers.map(({ key }) => key)).not.toContain('list-unsubscribe');
+  });
+
+  it('says where one click ends the letters like this one', async () => {
+    const server = await mailServer();
+    const unsubscribe = 'https://site.invalid/api/v1/notifications/stop?token=ab_c-1';
+    await smtpPost({ ...local, port: server.port }).send({ ...letter, unsubscribe });
+
+    const lines = server.received[0]?.mail.headerLines.map(({ line }) =>
+      line.replaceAll(/\s+/gu, ' '),
+    );
+    expect(lines).toContain(`List-Unsubscribe: <${unsubscribe}>`);
+    expect(lines).toContain('List-Unsubscribe-Post: List-Unsubscribe=One-Click');
   });
 
   it.each(['from the start', 'after the greeting'] as const)('encrypts %s', async (encryption) => {

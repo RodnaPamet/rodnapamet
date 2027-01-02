@@ -67,6 +67,8 @@ import {
   listDataRequests,
   listMissingPlaces,
   listOwnCorrections,
+  getNotificationWishes,
+  listNotifications,
   listOwnItems,
   listOwnMissingPlaces,
   listOwnStewardships,
@@ -83,6 +85,10 @@ import {
   listTextVersions,
   listVersions,
   objectToRecovery,
+  registerPhone,
+  seeNotifications,
+  setNotificationWishes,
+  stopNotifications,
   objectToAnswer,
   openDeath,
   openDataRequest,
@@ -204,11 +210,10 @@ const row = ({ rows }: Whose, table: string): string => {
 };
 
 /** A link from a letter to them, but not one that we have signed. */
-const forgedLink = (about: Whose, table: string) =>
-  Buffer.concat([
-    Buffer.from(row(about, table).replaceAll('-', ''), 'hex'),
-    Buffer.alloc(32),
-  ]).toString('base64url');
+const forgedLink = (id: string) =>
+  Buffer.concat([Buffer.from(id.replaceAll('-', ''), 'hex'), Buffer.alloc(32)]).toString(
+    'base64url',
+  );
 
 const PASSWORD = 'още един дълъг ред';
 const REASON = 'So that the crawler can see the answer.';
@@ -310,6 +315,10 @@ export const FIXTURES: readonly Fixture[] = [
   target(listConsents, { shows: 'owner' }),
   target(listOwnCorrections, { shows: 'owner' }, () => ({ query: {} })),
   target(listOwnStewardships, { shows: 'owner' }),
+  target(listNotifications, { shows: 'owner' }, () => ({ query: {} })),
+  target(getNotificationWishes, {
+    nobody: 'it only says when whoever asks wants to hear from us, which names nobody',
+  }),
   target(listOwnMissingPlaces, { shows: 'owner' }),
   target(listOwnItems, { shows: 'owner' }, () => ({ query: {} })),
   target(listTakedowns, { shows: 'owner', given: [HIDDEN] }),
@@ -360,6 +369,24 @@ export const FIXTURES: readonly Fixture[] = [
   target(changePassword, { does: 'owner' }, () => ({ body: { password: PASSWORD } })),
   target(leave, { does: 'owner', given: ['DELETE FROM departure WHERE member_id = $1'] }),
   target(stay, { does: 'owner' }),
+  target(
+    seeNotifications,
+    { does: 'owner', given: ['UPDATE notification SET seen_at = NULL WHERE member_id = $1'] },
+    (about) => ({ body: { last: row(about, 'notification') } }),
+  ),
+  target(setNotificationWishes, { does: 'owner' }, () => ({
+    body: {
+      wishes: [{ topic: 'items', channel: 'email', pace: 'never' }],
+      quietHours: { timeZone: 'Europe/Sofia', from: 20, until: 9 },
+    },
+  })),
+  // A telephone that changes hands goes with its token, so each of them has another one.
+  target(registerPhone, { does: 'owner' }, (_about, { id }) => ({
+    body: { platform: 'android', token: `token-of-${id}` },
+  })),
+  target(stopNotifications, { nobody: 'only our own link is good' }, (about) => ({
+    query: { token: forgedLink(about.id) },
+  })),
   target(
     fillInProfile,
     { does: 'owner', given: ['DELETE FROM profile WHERE member_id = $1'] },
@@ -779,7 +806,7 @@ export const FIXTURES: readonly Fixture[] = [
     ({ email }) => ({ body: { id: newId(), email, password: PASSWORD, language: 'bg' } }),
   ),
   target(confirmSignUp, { nobody: 'only our own link is good' }, (about) => ({
-    body: { token: forgedLink(about, 'address_proof'), password: PASSWORD },
+    body: { token: forgedLink(row(about, 'address_proof')), password: PASSWORD },
   })),
   target(
     askForNewPassword,
@@ -787,10 +814,10 @@ export const FIXTURES: readonly Fixture[] = [
     ({ email }) => ({ body: { id: newId(), email, language: 'bg' } }),
   ),
   target(setNewPassword, { nobody: 'only our own link is good' }, (about) => ({
-    body: { token: forgedLink(about, 'address_proof'), password: PASSWORD },
+    body: { token: forgedLink(row(about, 'address_proof')), password: PASSWORD },
   })),
   target(objectToRecovery, { nobody: 'only our own link is good' }, (about) => ({
-    body: { token: forgedLink(about, 'account_recovery') },
+    body: { token: forgedLink(row(about, 'account_recovery')) },
   })),
   target(signIn, { nobody: 'the password is wrong' }, ({ email }) => ({
     body: { email, password: PASSWORD },
@@ -880,7 +907,7 @@ export const FIXTURES: readonly Fixture[] = [
   ),
   target(joinNews, { nobody: 'only our own link is good' }, (about) => ({
     body: {
-      token: forgedLink(about, 'address_proof'),
+      token: forgedLink(row(about, 'address_proof')),
       textVersion: NEWS.textVersion,
       language: 'bg',
     },
@@ -910,7 +937,7 @@ export const FIXTURES: readonly Fixture[] = [
     }),
   ),
   target(confirmDataRequest, { nobody: 'only our own link is good' }, (about) => ({
-    body: { token: forgedLink(about, 'data_request') },
+    body: { token: forgedLink(row(about, 'data_request')) },
   })),
   target(
     sendReport,
@@ -932,9 +959,9 @@ export const FIXTURES: readonly Fixture[] = [
     }),
   ),
   target(openReceipt, { nobody: 'only our own link is good' }, (about) => ({
-    body: { token: forgedLink(about, 'report') },
+    body: { token: forgedLink(row(about, 'report')) },
   })),
   target(objectToAnswer, { nobody: 'only our own link is good' }, (about) => ({
-    body: { token: forgedLink(about, 'report'), objection: REASON },
+    body: { token: forgedLink(row(about, 'report')), objection: REASON },
   })),
 ];

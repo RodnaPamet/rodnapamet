@@ -11,6 +11,7 @@ import { writeDown } from '../audit.ts';
 import { firstOf, mustHavePage, PLACE, placeOf } from '../corrections/page.ts';
 import { notify } from '../accounts/notices.ts';
 import { end, give } from '../grants.ts';
+import { tell } from '../notifications/tell.ts';
 import { holdOther, mustBeAllowed } from '../policies/allowed.ts';
 import type { StaffTools } from '../staff.ts';
 
@@ -103,6 +104,8 @@ export const decideApplication = (
     });
     const act = { to: memberId, settlement };
     if (!isAccepted) {
+      // Whoever becomes a steward gets a letter about the new right: see give().
+      await tell(tx, { memberId, kind: 'steward_declined', about: { settlement } }, now);
       await writeDown(database, staff.member, { action: 'steward_declined', ...act });
       return;
     }

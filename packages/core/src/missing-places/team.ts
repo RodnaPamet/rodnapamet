@@ -10,6 +10,7 @@ import { addPlace, findPlaces, type SignedIn, type ViewerTransaction } from '@ro
 import { may, type Point, type Standing } from '@rodnapamet/domain';
 import { writeDown } from '../audit.ts';
 import { firstOf, PLACE, placeOf } from '../corrections/page.ts';
+import { tell } from '../notifications/tell.ts';
 import { mustBeAllowed } from '../policies/allowed.ts';
 import type { StaffTools } from '../staff.ts';
 import { statusOf, TOLD } from './told.ts';
@@ -96,10 +97,12 @@ export const decideMissingPlace = (
     });
     // Somebody else decided while we were at it. Then the place that we made just now goes away again.
     if (count === 0) throw new Refusal('conflict');
-    await writeDown(database, staff.member, {
-      action: became === null ? 'place_declined' : 'place_added',
-      settlement: became ?? near,
-    });
+    const action = became === null ? 'place_declined' : 'place_added';
+    const settlement = became ?? near;
+    if (told.memberId !== staff.member.id) {
+      await tell(tx, { memberId: told.memberId, kind: action, about: { settlement } }, now);
+    }
+    await writeDown(database, staff.member, { action, settlement });
     if (became === null) return { became };
     const page = await tx.settlement.findUniqueOrThrow({ where: { id: became }, select: PLACE });
     return { became: placeOf(page) };

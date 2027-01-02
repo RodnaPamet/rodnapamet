@@ -52,5 +52,5 @@ numbers from 30,000 on for them and promised that members would bring them.
 - If a place was already there under another name, it cannot be made a part of that one on the site yet. The
   list knows such places (`merged_into`), and the import can do it.
 - Whoever of the team told us of a place may decide about it, as with corrections. The audit record shows it.
-- A member who is declined reads why on the site. A letter comes with the letters of step 5.9.
+- A member who is declined reads why on the site. They also get a letter ([ADR 0068](0068-notifications.md)).
 - What members told us goes when their profile goes. The page of an accepted place stays, without their name.

@@ -262,6 +262,13 @@ describe('a page for a link from a letter', () => {
         profile: addressOf('/moyat-profil', language),
         data: addressOf('/moyat-profil/danni', language),
         brought: addressOf('/prinos', language),
+        // These two pages come with the next part of the step.
+        ...(language === 'bg'
+          ? { notifications: '/moyat-profil/izvestiya', stopNotifications: '/spri-izvestiyata' }
+          : {
+              notifications: '/en/my-profile/notifications',
+              stopNotifications: '/en/stop-notifications',
+            }),
       });
       expect(SLIP_PAGES[language]).toBe(addressOf('/ottegli-saglasie', language));
     }

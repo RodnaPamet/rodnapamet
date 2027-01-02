@@ -66,4 +66,5 @@ scanner` tells whether it is awake: it has to find the file with which everybody
   comes along.
 - `ready` means that a file may stay and that its copies are there ([ADR 0039](0039-copies-for-the-pages.md)). It has
   left the bucket of arrivals by then ([ADR 0040](0040-originals-and-links.md)).
-- The contributor learns of a refused file when they look at their item. A letter comes with the notices (5.9).
+- The contributor learns of a refused file on the page of their item and in a letter
+  ([ADR 0068](0068-notifications.md)).

@@ -52,6 +52,9 @@ export const MOST_DRAFTS = 100;
 /** What nobody has sent and nobody has touched for so long is given up. */
 export const DRAFT_DAYS = 365;
 
+/** So long before that its contributor hears of it. */
+export const DRAFT_ENDING_DAYS = 14;
+
 /** For so long after somebody has given their photographs away the contributor can add more of them. */
 export const GIVER_DAYS = 90;
 

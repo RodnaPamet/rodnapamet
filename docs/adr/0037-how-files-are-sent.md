@@ -62,7 +62,7 @@ we show.
 - No page uses the program before step 5.4. That it works in real browsers, together with the rules of the storage
   and of our own pages for other addresses, is proved there.
 - What becomes of a file after it has arrived is in [ADR 0038](0038-what-happens-to-a-sent-file.md).
-- A member hears before an old draft is given up once there are notices (5.9). There are no drafts before 5.4.
+- A member hears two weeks before an old draft is given up ([ADR 0068](0068-notifications.md)).
 - **Not tried yet with the real storage at Google**, because there is none ([ADR 0009](0009-hosting.md)). Its
   documentation says that uploads in parts work as with Amazon. Two things have to be tried on staging before the
   first member sends something: whether an address there also refuses another number of bytes than the signed one,
