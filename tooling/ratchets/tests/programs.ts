@@ -41,6 +41,8 @@ export function pretendedPrograms() {
       let complaint = '';
       program.stdout.on('data', (part: Buffer) => (output += part.toString()));
       program.stderr.on('data', (part: Buffer) => (complaint += part.toString()));
+      // A script that refuses an answer ends without reading the others, and then nobody takes them any more.
+      program.stdin.on('error', () => undefined);
       program.stdin.end(input);
       const result = await new Promise<number | null>((done) => program.on('close', done));
       return {

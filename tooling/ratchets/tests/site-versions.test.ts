@@ -238,7 +238,9 @@ describe('bringing the version that is checked out', () => {
     programs.pretend('docker', '[[ $1 != create ]] || echo one');
     const { did } = await deploy();
 
-    expect(did.filter((step) => /^docker (?:create|cp|rm)|rsync/u.test(step))).toEqual([
+    const carried = (step: string) =>
+      /^docker (?:create|cp|rm)/u.test(step) || step.includes('rsync');
+    expect(did.filter(carried)).toEqual([
       `docker create --platform linux/amd64 europe-west1-docker.pkg.dev/a-project/images/site:${version()}`,
       expect.stringContaining('docker cp one:/srv/apps/web/.next/static '),
       'docker rm one',
