@@ -21,6 +21,7 @@ beforeEach(startAfresh);
 
 const SEARCHES = '/api/v1/staff/consent-searches';
 const REASON = 'Обади се днес и иска да оттегли всичко';
+const PHOTO_ID = '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b23';
 const RECORDING: StandingConsent = {
   id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b21',
   purpose: 'recording',
@@ -28,12 +29,14 @@ const RECORDING: StandingConsent = {
   language: 'bg',
   way: 'spoken',
   givenAt: '2026-12-20T10:00:00.000Z',
+  item: null,
 };
 const PHOTO: StandingConsent = {
   ...RECORDING,
   id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b22',
   purpose: 'photo',
   text: 'Съгласен съм снимката ми да се вижда.',
+  item: { id: PHOTO_ID, title: 'Жътва край реката' },
 };
 
 /** Opens the page as one of our team, who then looks for somebody. */
@@ -48,7 +51,7 @@ async function lookFor(who: string, status: number, body: object = {}) {
   });
   show(<page.default />);
   await screen.findByRole('form', { name: 'Съгласия по телефона' });
-  fill('Код, имейл, телефон или номер на профил', who);
+  fill('Код, имейл, телефон, номер на профил или адрес на страница', who);
   fill('Причина', REASON);
   answer(status, body);
   press('Търси');
@@ -59,6 +62,7 @@ describe('somebody who calls', () => {
     ['1234 5678 9012', { by: 'code', code: '123456789012' }],
     ['0888 123 456', { by: 'phone', phone: '+359888123456' }],
     ['rada@example.com', { by: 'email', email: 'rada@example.com' }],
+    [`https://www.rodnapamet.bg/arhiv/${PHOTO_ID}`, { by: 'item', item: PHOTO_ID }],
   ])('is found by %s, with the reason written down', async (who, wish) => {
     await lookFor(who, 200, { consents: [RECORDING, PHOTO] });
     await screen.findByText('Тези съгласия са в сила.');
@@ -113,7 +117,7 @@ describe('the search', () => {
     expect(await screen.findByText(/^Това не е код от 12 цифри/u)).toBeDefined();
     expect(addresses()).toHaveLength(1);
 
-    fill('Код, имейл, телефон или номер на профил', 'rada@example.com');
+    fill('Код, имейл, телефон, номер на профил или адрес на страница', 'rada@example.com');
     fill('Причина', 'Каза, че е 7523169263 и пита');
     press('Търси');
     expect(await screen.findByText(/^Провери причината/u)).toBeDefined();

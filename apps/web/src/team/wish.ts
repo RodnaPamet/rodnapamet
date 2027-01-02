@@ -1,4 +1,5 @@
 import type { MemberWish } from '@rodnapamet/contracts';
+import { itemIn } from '../reviews/address.ts';
 import { bulgarianMobile, isEmailAddress, readSlipCode } from '@rodnapamet/domain';
 
 const ACCOUNT_NUMBER = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/iu;
@@ -15,12 +16,18 @@ export function wishOf(text: string): MemberWish | undefined {
 }
 
 /**
- * The same for the consents of somebody who calls. Then it can also be the code on their slip. Twelve
- * digits that begin like a mobile number are taken for one: only one code in 20,000 begins so.
+ * The same for the consents of somebody who calls. Then it can also be the code on their slip, or the address
+ * of the page with the photograph or recording that they mean. Twelve digits that begin like a mobile number are taken for one: only one code in 20,000 begins so.
  */
 export function consentsWishOf(
   text: string,
-): MemberWish | { readonly by: 'code'; readonly code: string } | undefined {
+):
+  | MemberWish
+  | { readonly by: 'code'; readonly code: string }
+  | { readonly by: 'item'; readonly item: string }
+  | undefined {
+  const item = text.includes('/') ? itemIn(text) : undefined;
+  if (item !== undefined) return { by: 'item', item };
   const code = readSlipCode(text);
   return wishOf(text) ?? (code === undefined ? undefined : { by: 'code', code });
 }

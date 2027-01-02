@@ -11,6 +11,7 @@ import type { Locale } from '../i18n/routing.ts';
 export type ConsentText =
   | StandingConsent['way']
   | 'none'
+  | 'about'
   | 'takeBack'
   | 'sureTitle'
   | 'sureHow'
@@ -18,23 +19,30 @@ export type ConsentText =
   | 'close'
   | 'failed';
 
+/** What every list of consents needs, on whatever page it stands. */
+export interface ListWords {
+  readonly texts: Readonly<Record<ConsentText, string>>;
+  /** Where the page of an item is, with "{id}" in it. */
+  readonly itemPage: string;
+}
+
 /** Word for word what somebody has agreed to, and a way back from each of it. */
 export function ConsentList({
   consents,
   language,
   requestFor,
   texts,
+  itemPage,
   onTaken,
   onStale,
   children,
-}: {
+}: ListWords & {
   readonly consents: readonly StandingConsent[];
   readonly language: Locale;
   /** What takes this one back. */
   readonly requestFor: (
     id: string,
   ) => Pick<ComponentProps<typeof Sure>, 'method' | 'path' | 'content'>;
-  readonly texts: Readonly<Record<ConsentText, string>>;
   readonly onTaken: (id: string) => void;
   /** This one can not be taken back any more, or not by this visitor. */
   readonly onStale: (id: string) => void;
@@ -63,7 +71,7 @@ export function ConsentList({
       {consents.length > 0 && (
         <ul className={css['devices']}>
           {consents.map((consent) => {
-            const { id, way, givenAt } = consent;
+            const { id, way, givenAt, item } = consent;
             return (
               <li key={id}>
                 <div id={id}>
@@ -71,6 +79,11 @@ export function ConsentList({
                   <span>
                     {texts[way]}, {day.format(new Date(givenAt))}
                   </span>
+                  {item && (
+                    <span>
+                      {texts.about} <a href={itemPage.replace('{id}', item.id)}>{item.title}</a>
+                    </span>
+                  )}
                 </div>
                 <TextButton
                   aria-describedby={id}

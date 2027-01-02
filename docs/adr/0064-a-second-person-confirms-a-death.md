@@ -23,8 +23,8 @@ could read the name of a grandmother who died in 2004, and under a recording of 
 - **The same people may do it who may review the item:** not whoever brought it, and no steward of its settlement.
 - **It is undone by itself** when somebody reports that the person is alive ([ADR 0060](0060-anybody-can-report-an-item.md)), and when the contributor
   changes the name or the years.
-- **The contributor is told that somebody is still waiting for a second word.** It stands in the answer that they get
-  about their item. Their own page shows it from step 5.10 on.
+- **The contributor is told that somebody is still waiting for a second word.** Once the item is sent, its page
+  among their own says which names nobody else sees yet ([ADR 0070](0070-what-a-contributor-sees-around-an-item.md)).
 
 ## Rejected
 

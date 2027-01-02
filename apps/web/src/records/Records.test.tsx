@@ -1,5 +1,10 @@
 // @vitest-environment jsdom
-import type { LinksPage, OwnItemsInSum, OwnItemsPage } from '@rodnapamet/contracts';
+import type {
+  LinksPage,
+  OwnItemsInSum,
+  OwnItemsPage,
+  OwnTextCorrections,
+} from '@rodnapamet/contracts';
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -18,6 +23,7 @@ import type { Locale } from '../i18n/routing.ts';
 
 type Item = OwnItemsPage['items'][number];
 type Link = LinksPage['links'][number];
+type Correction = OwnTextCorrections['corrections'][number];
 
 const PHOTO = '0197f1f0-0000-7000-8000-0000000000a1';
 const TALK = '0197f1f0-0000-7000-8000-0000000000a2';
@@ -39,16 +45,25 @@ interface Archive {
   drafts: Item[];
   sent: Item[];
   links: Link[];
+  corrections: OwnTextCorrections | number;
   /** What the server says when somebody makes a link or stops one. */
   change: number;
 }
 
 /** A server that holds this. What a test changes in it is there when the page asks the next time. */
 const holding = (about: Partial<Archive> = {}): Archive => {
-  const archive = { sums: NOTHING, drafts: [], sent: [], links: [], change: 200, ...about };
+  const archive = {
+    sums: NOTHING,
+    drafts: [],
+    sent: [],
+    links: [],
+    corrections: { corrections: [], next: null },
+    change: 200,
+    ...about,
+  };
   const said = (body: unknown, status = 200) => Promise.resolve(Response.json(body, { status }));
   answers.mockImplementation((to, init) => {
-    const { sums, drafts, sent, links, change } = archive;
+    const { sums, drafts, sent, links, corrections, change } = archive;
     if (init?.method === 'POST') {
       return said({ id: 'new', token: SECRET, endsAt: '2027-01-16T10:00:00.000Z' }, change);
     }
@@ -60,6 +75,8 @@ const holding = (about: Partial<Archive> = {}): Archive => {
         return said({ items: drafts, next: null });
       case '/api/v1/account/items?only=sent':
         return said({ items: sent, next: null });
+      case '/api/v1/account/text-corrections?':
+        return typeof corrections === 'number' ? said({}, corrections) : said(corrections);
       default:
         return said({ links });
     }
@@ -281,5 +298,64 @@ describe('a link for one person', () => {
     await alert();
     fireEvent.click(screen.getByRole('button', { name: 'Опитай пак' }));
     await screen.findByRole('button', { name: 'Направи връзка: Жътва' });
+  });
+});
+
+describe('the corrections of texts', () => {
+  const correction = (about: Partial<Correction> = {}): Correction => ({
+    ...{ id: '0197f1f0-0000-7000-8000-0000000000c1', sentAt: '2026-12-20T10:00:00.000Z' },
+    ...{ state: 'waiting', decidedAt: null, reason: null, isWhole: false },
+    about: {
+      ...{ item: { id: PHOTO, title: 'Песни' }, number: 12, sound: null },
+      changes: [{ at: 0, before: ['ПѢСНИ'], after: ['НАРОДНИ ПѢСНИ'] }],
+    },
+    ...about,
+  });
+  const corrected = async (corrections: OwnTextCorrections | number, locale: Locale = 'bg') => {
+    holding({ corrections });
+    await open(locale);
+    expect(addresses()).not.toContain('/api/v1/account/text-corrections?');
+    unfold(locale === 'bg' ? 'Твоите поправки на текстове' : 'Your corrections of texts');
+  };
+  const texts = () => screen.getAllByRole('listitem').map(({ textContent }) => textContent);
+
+  test('come once somebody opens the list, with what became of them', async () => {
+    const decided: Partial<Correction> = {
+      id: 'declined',
+      state: 'declined',
+      reason: 'На страницата не пише така.',
+      decidedAt: '2026-12-22T10:00:00.000Z',
+    };
+    await corrected({ corrections: [correction(), correction(decided)], next: null });
+    const [page] = await screen.findAllByRole('link', { name: 'Песни, страница 12' });
+    expect(page?.getAttribute('href')).toBe(`/popravka/tekst#${PHOTO}/12`);
+    const [waits, declined] = texts().slice(-2);
+    expect(waits).toMatch(/^Чака отговорИзпратена на 20 декември 2026 г\.Песни.*НАРОДНИ ПѢСНИ$/u);
+    expect(declined).toMatch(/^Отказана на 22 декември 2026 г\./u);
+    expect(declined).toMatch(/Отговорът ни: На страницата не пише така\.$/u);
+    expect(await accessibilityProblems(document.body)).toEqual([]);
+  });
+
+  test('say where in a recording it is, and that somebody has checked every line', async () => {
+    const sound = { part: 1, seconds: 900, from: 600, to: 900 };
+    const about = { item: { id: TALK, title: 'A talk' }, number: 2, sound, changes: [] };
+    await corrected({ corrections: [correction({ about, isWhole: true })], next: null }, 'en');
+    await screen.findByRole('link', { name: 'A talk, part 1, from 10:00 to 15:00' });
+    expect(texts().at(-1)).toMatch(/Every line has been checked\.$/u);
+  });
+
+  test('do not say what was in an item that nobody can see at the moment', async () => {
+    await corrected({ corrections: [correction({ about: null })], next: null });
+    await screen.findByText(/^Записът в момента не се вижда/u);
+  });
+
+  test('can be none at all', async () => {
+    await corrected({ corrections: [], next: null });
+    await screen.findByText('Още няма твои поправки на текстове.');
+  });
+
+  test('say so if they did not come', async () => {
+    await corrected(500);
+    expect(await alert()).toBe('Не успяхме да заредим поправките ти.');
   });
 });

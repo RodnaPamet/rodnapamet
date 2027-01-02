@@ -118,6 +118,9 @@ export async function askToHear(member: Member, of: archive.FileOfItem): Promise
 export const stopHearing = (member: Member, of: archive.FileOfItem) =>
   archive.stopHearing(member, of, papers());
 
+export const orderFiles = (member: Member, id: string, files: readonly string[]) =>
+  archive.orderFiles(member, id, files, papers());
+
 export const sendItem = (member: Member, id: string) => archive.sendItem(member, id, papers());
 
 export const takeItemBack = (member: Member, id: string) =>

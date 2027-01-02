@@ -3,7 +3,7 @@ import { Alert, Lead } from '@rodnapamet/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { OUR_EMAIL } from '../contact/our-email.ts';
-import { useListTexts } from './list-texts.ts';
+import { useListWords } from './list-texts.ts';
 import { SlipForm } from './SlipForm.tsx';
 
 /** For people without an account: what they have agreed to, and the way back from it. */
@@ -30,7 +30,7 @@ export function Slip({ children }: { readonly children: ReactNode }) {
           tooMany: account('tooMany'),
           failed: account('failed', { email: OUR_EMAIL }),
         }}
-        list={useListTexts()}
+        list={useListWords()}
         found={<Lead>{t('found')}</Lead>}
       >
         {children}

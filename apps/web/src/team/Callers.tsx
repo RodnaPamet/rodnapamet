@@ -3,7 +3,7 @@
 import type { StandingConsent } from '@rodnapamet/contracts';
 import { Lead, TextField } from '@rodnapamet/ui';
 import { useState, type ComponentProps } from 'react';
-import { ConsentList } from '../consents/ConsentList.tsx';
+import { ConsentList, type ListWords } from '../consents/ConsentList.tsx';
 import { OnlyTeam } from './OnlyTeam.tsx';
 import { ReasonField, reasonIn } from './ReasonField.tsx';
 import { TeamForm } from './TeamForm.tsx';
@@ -29,7 +29,7 @@ export function Callers({
   readonly language: ComponentProps<typeof ConsentList>['language'];
   readonly texts: CallerTexts;
   readonly team: Pick<TeamTexts, 'failed' | 'gone' | 'tooMany'>;
-  readonly list: ComponentProps<typeof ConsentList>['texts'];
+  readonly list: ListWords;
   readonly missing: ComponentProps<typeof OnlyTeam>['texts'];
 }) {
   /** Counted, because the same consents found again start from their beginning. */
@@ -86,7 +86,8 @@ export function Callers({
                   method: 'DELETE',
                   path: paths.takeBack.replace('{id}', id),
                 })}
-                texts={{ ...list, none: texts.none }}
+                itemPage={list.itemPage}
+                texts={{ ...list.texts, none: texts.none }}
                 onTaken={remove}
                 onStale={(id) => {
                   remove(id);

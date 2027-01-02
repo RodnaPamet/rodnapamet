@@ -199,6 +199,7 @@ export const CONSENTS = [
     language: 'bg',
     way: 'tap',
     givenAt: '2026-05-24T10:00:00.000Z',
+    item: null,
   },
   {
     id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6f',
@@ -207,6 +208,7 @@ export const CONSENTS = [
     language: 'en',
     way: 'spoken',
     givenAt: '2026-12-20T10:00:00.000Z',
+    item: { id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a90', title: 'Разговор при чешмата' },
   },
 ];
 

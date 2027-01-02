@@ -29,6 +29,9 @@ describe('what somebody who calls names', () => {
     ['+359 88 123 4567', { by: 'phone', phone: '+359881234567' }],
     ['rada@example.com', { by: 'email', email: 'rada@example.com' }],
     [ID, { by: 'id', id: ID }],
+    [`https://www.rodnapamet.bg/arhiv/${ID}`, { by: 'item', item: ID }],
+    [`www.rodnapamet.bg/en/archive/${ID.toUpperCase()}#part-2`, { by: 'item', item: ID }],
+    ['https://www.rodnapamet.bg/arhiv', undefined],
     ['1234 5678', undefined],
   ])('is recognised in "%s"', (text, wish) => {
     expect(consentsWishOf(text)).toEqual(wish);

@@ -2,6 +2,7 @@ import {
   addGiver,
   agreeToPicture,
   keepDraft,
+  orderFiles,
   openOwnItem,
   removeFile,
   removeItem,
@@ -50,6 +51,7 @@ export default function Page() {
         <Tell
           paths={{
             ...{ open: openOwnItem.path, keep: keepDraft.path, send: sendItem.path },
+            order: orderFiles.path,
             ...{ agree: agreeToPicture.path, give: addGiver.path },
             ...{ takeBack: takeItemBack.path, remove: removeItem.path },
             ...{ removeFile: removeFile.path, search: searchPlaces.path, view: showFile.path },

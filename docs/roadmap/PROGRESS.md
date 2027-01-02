@@ -49,7 +49,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.7  | Review and reports      | #108-#115       |
 | 5.8  | Browse and search       | #116-#119       |
 | 5.9  | Notifications           | #120, #121      |
-| 5.10 | Member's home           | #122, #123      |
+| 5.10 | Member's home           | #122-#124       |
 
 What the steps marked "part" still need:
 
@@ -121,15 +121,12 @@ What later steps must not forget:
   [restore.md](../procedures/restore.md) gets the commands. The bucket with the files is not taken back to an
   older state together with the database.
 - 8.x: the first history that keeps values about people encrypts them with a key per person.
-- 5.10: our team finds the consent of somebody who calls also by the photograph or the interview. Before
-  the first of them Ivaylo names the number to call
+- Before the first consent of somebody in a photograph or an interview Ivaylo names the number to call
   ([consent-by-telephone.md](../procedures/consent-by-telephone.md)).
 - 5.7: lists for our team about people in trees and in the archive go through `redact()` too. What it opens
   beyond that needs a reason, as an account does ([ADR 0021](../adr/0021-the-record.md)).
 - 5.6 and 7.3: the form for an interview shows or prints the slip of whoever agrees, as the one for a photograph
   does. "Лични данни" says what we keep about people without an account before the first of them.
-- 5.10: what somebody has agreed to, in their profile and behind the code of a slip, leads to the photograph. Today
-  it says only that there is one.
 - As soon as Ivaylo has named the number to call, the printed slip shows it too.
 - 8.1: the owner that the leak crawler asks about gets a family from `syntheticTree()`, and it also measures
   how long an answer about a hidden person takes.
@@ -152,7 +149,6 @@ What later steps must not forget:
 - 5.5: old maps cannot be brought on the site yet. The archive takes them, but the form does not ask for them.
 - 5.9: our team can cover a face or mute a moment itself, where the contributor does not answer. Today it sends the
   item back and says what to cover ([ADR 0058](../adr/0058-who-looks-at-what-is-brought.md)).
-- 5.10: pages that were photographed one by one follow the names of their files. Nobody can change their order later.
 - 5.7: a photograph with living people is taken when a face is covered in one picture of its item. Whoever reviews it
   looks at the others too ([ADR 0042](../adr/0042-hidden-places.md)).
 - Before the public launch: the page "Лични данни" says that originals can show people whom nobody else sees.
@@ -161,10 +157,6 @@ What later steps must not forget:
 - 6.5: when the archive opens (decision D12), search engines may read the pages of its items. Until then those pages
   ask them not to. What a program has read or heard is not in them
   ([ADR 0047](../adr/0047-pages-of-items.md)).
-- 5.10: members see all corrections of texts that they have sent. Today they see their last one of the page that they
-  are looking at.
-- 5.10: the page of an item tells its contributor which names wait for the word of a second person. The answer of the
-  server says it already ([ADR 0064](../adr/0064-a-second-person-confirms-a-death.md)).
 - 5.10: "Who is second from the left?" A mark in a picture needs a name today. Answers go to the contributor first.
 - 8.1: a report "this person is alive" about somebody in a tree writes the doubt `reported_alive` at once, before the
   review, as the archive does with an item ([ADR 0060](../adr/0060-anybody-can-report-an-item.md)).

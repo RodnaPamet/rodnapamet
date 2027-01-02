@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { MemberShell } from '../../../../src/accounts/MemberShell.tsx';
-import { useListTexts } from '../../../../src/consents/list-texts.ts';
+import { useListWords } from '../../../../src/consents/list-texts.ts';
 import { OwnConsents } from '../../../../src/consents/OwnConsents.tsx';
 import { OUR_EMAIL } from '../../../../src/contact/our-email.ts';
 import { addressOf } from '../../../../src/shell/places.ts';
@@ -46,7 +46,7 @@ export default function Page() {
             notYou: profile('notYou'),
             signIn: profile('signIn'),
           }}
-          list={useListTexts()}
+          list={useListWords()}
           news={{
             version,
             texts: {

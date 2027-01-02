@@ -9,6 +9,7 @@ import type { PageOfItem } from '@rodnapamet/core/archive';
 import { systemClock } from '@rodnapamet/core/clock';
 import * as texts from '@rodnapamet/core/texts';
 import type { SignedIn } from '@rodnapamet/db';
+import type { Member } from '@rodnapamet/domain';
 import { openedDatabase } from './database.ts';
 
 const tools = () => ({ database: openedDatabase(), clock: systemClock });
@@ -20,6 +21,9 @@ export const correctText = (who: SignedIn, page: PageOfItem, wish: TextWish) =>
 
 export const listTextCorrections = (who: SignedIn, wish: TextCorrectionsWish) =>
   texts.listTextCorrections(who, wish, tools());
+
+export const listOwnTextCorrections = (member: Member, wish: TextCorrectionsWish) =>
+  texts.listOwnTextCorrections(member, wish, tools());
 
 export const decideTextCorrection = (who: SignedIn, id: string, decision: CorrectionDecision) =>
   texts.decideTextCorrection(who, id, decision, tools());

@@ -15,7 +15,7 @@ import { flushSync } from 'react-dom';
 import { ask } from '../forms/ask.ts';
 import { behindHash } from '../forms/behind-hash.ts';
 import { useFirstMistake, useWorks } from '../forms/hooks.ts';
-import { ConsentList } from './ConsentList.tsx';
+import { ConsentList, type ListWords } from './ConsentList.tsx';
 
 const FIELDS = ['code'];
 
@@ -46,7 +46,7 @@ export function SlipForm({
   readonly paths: Readonly<Record<'open' | 'takeBack', string>>;
   readonly language: ComponentProps<typeof ConsentList>['language'];
   readonly texts: Readonly<Record<Text, string>>;
-  readonly list: ComponentProps<typeof ConsentList>['texts'];
+  readonly list: ListWords;
   /** Stands above what the code has opened. */
   readonly found: ReactNode;
   /** What the form is for. It goes away together with the form. */
@@ -112,7 +112,7 @@ export function SlipForm({
             path: paths.takeBack,
             content: { code, consent: id },
           })}
-          texts={list}
+          {...list}
           onTaken={remove}
           onStale={remove}
         >
