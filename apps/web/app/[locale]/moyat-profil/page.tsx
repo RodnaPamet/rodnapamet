@@ -30,6 +30,7 @@ export default function Page() {
   const suspended = useTranslations('profile.suspended');
   const device = useTranslations('profile.devices');
   const consents = useTranslations('consents.own');
+  const notifications = useTranslations('notifications');
   const ownData = useTranslations('ownData');
   const contribute = useTranslations('contribute');
   const team = useTranslations('team');
@@ -124,6 +125,9 @@ export default function Page() {
           <Lead strong>{t('welcome')}</Lead>
           <Lead>{about('why')}</Lead>
         </Profile>
+        <p>
+          <a href={addressOf('/moyat-profil/izvestiya', locale)}>{notifications('title')}</a>
+        </p>
         <p>
           <a href={addressOf('/moyat-profil/saglasiya', locale)}>{consents('link')}</a>
         </p>

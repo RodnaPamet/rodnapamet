@@ -45,12 +45,14 @@ import * as places from '../app/[locale]/mesta/page.tsx';
 import * as contact from '../app/[locale]/pishi-ni/page.tsx';
 import * as confirm from '../app/[locale]/potvardi-adresa/page.tsx';
 import * as ownData from '../app/[locale]/moyat-profil/danni/page.tsx';
+import * as notifications from '../app/[locale]/moyat-profil/izvestiya/page.tsx';
 import * as consents from '../app/[locale]/moyat-profil/saglasiya/page.tsx';
 import * as slip from '../app/[locale]/ottegli-saglasie/page.tsx';
 import * as confirmRequest from '../app/[locale]/potvardi-iskane/page.tsx';
 import * as receipt from '../app/[locale]/signal/page.tsx';
 import * as confirmNews from '../app/[locale]/potvardi-novini/page.tsx';
 import * as care from '../app/[locale]/kak-pazim-arhiva/page.tsx';
+import * as stopLetters from '../app/[locale]/spri-izvestiyata/page.tsx';
 import * as stop from '../app/[locale]/spri-promyanata/page.tsx';
 import * as home from '../app/[locale]/page.tsx';
 import * as creed from '../app/[locale]/veruyu/page.tsx';
@@ -68,9 +70,9 @@ const never = Promise.resolve({ locale: '' });
 
 /** These show a stranger nothing, so neither search engines nor other sites are told about them. */
 const UNLISTED = new Set<unknown>([
-  ...[confirm, confirmNews, confirmRequest, receipt, stop, newPassword, arrival],
+  ...[confirm, confirmNews, confirmRequest, receipt, stop, stopLetters, newPassword, arrival],
   ...[tell, interview],
-  ...[profile, ways, consents, ownData],
+  ...[profile, ways, consents, ownData, notifications],
   ...[team, record, reviews, reports, deaths, requests, recoveries, callers],
   ...[applications, missingPlaces],
 ]);
@@ -124,8 +126,8 @@ describe('every page of a member and of our team has a way out', () => {
     expect(screen.getAllByRole('button', { name: 'Изход' })).toHaveLength(3);
   });
 
-  it('and there are fifteen of them', () => {
-    expect(places).toHaveLength(15);
+  it('and there are sixteen of them', () => {
+    expect(places).toHaveLength(16);
   });
 });
 
@@ -211,6 +213,13 @@ describe('the other pages', () => {
     ],
     [stop, 'Спри промяната', '/spri-promyanata', 'Stop the change', '/en/stop-change'],
     [
+      stopLetters,
+      'Спри писмата',
+      '/spri-izvestiyata',
+      'Stop the letters',
+      '/en/stop-notifications',
+    ],
+    [
       confirmNews,
       'Новини от РоднаПамет',
       '/potvardi-novini',
@@ -241,6 +250,13 @@ describe('the other pages', () => {
     [receipt, 'Вашият сигнал', '/signal', 'Your report', '/en/report'],
     [slip, 'Оттегли съгласие', '/ottegli-saglasie', 'Take a consent back', '/en/withdraw-consent'],
     [consents, 'Съгласия', '/moyat-profil/saglasiya', 'Consents', '/en/my-profile/consents'],
+    [
+      notifications,
+      'Известия',
+      '/moyat-profil/izvestiya',
+      'Notifications',
+      '/en/my-profile/notifications',
+    ],
     [ownData, 'Данните ми', '/moyat-profil/danni', 'My data', '/en/my-profile/my-data'],
     [team, 'За екипа', '/ekip', 'For our team', '/en/team'],
     [correction, 'Предложи поправка', '/popravka', 'Suggest a correction', '/en/correction'],

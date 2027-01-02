@@ -2,6 +2,8 @@ import { expect, test as plain, type Page } from '@playwright/test';
 import type {
   ArchiveFound,
   MissingPlaces,
+  NotificationsPage,
+  NotificationWishes,
   OpenedPlacePage,
   OpenedText,
   OwnCorrections,
@@ -82,6 +84,7 @@ export const PAGES = {
   confirm: { bg: `/potvardi-adresa${LINK}`, en: `/en/confirm-address${LINK}` },
   'new-password': { bg: `/nova-tayna-duma${LINK}`, en: `/en/new-password${LINK}` },
   stop: { bg: `/spri-promyanata${LINK}`, en: `/en/stop-change${LINK}` },
+  'stop-letters': { bg: `/spri-izvestiyata${LINK}`, en: `/en/stop-notifications${LINK}` },
   'confirm-news': { bg: `/potvardi-novini${LINK}`, en: `/en/confirm-news${LINK}` },
   'confirm-request': { bg: `/potvardi-iskane${LINK}`, en: `/en/confirm-request${LINK}` },
   care: { bg: '/kak-pazim-arhiva', en: '/en/how-we-look-after-the-archive' },
@@ -92,6 +95,7 @@ export const PAGES = {
   ways: { bg: '/moyat-profil/vhod', en: '/en/my-profile/sign-in' },
   passkeys: { bg: '/moyat-profil/klyuchove', en: '/en/my-profile/passkeys' },
   consents: { bg: '/moyat-profil/saglasiya', en: '/en/my-profile/consents' },
+  notifications: { bg: '/moyat-profil/izvestiya', en: '/en/my-profile/notifications' },
   'own-data': { bg: '/moyat-profil/danni', en: '/en/my-profile/my-data' },
   team: { bg: '/ekip', en: '/en/team' },
   record: { bg: '/ekip/zapis', en: '/en/team/record' },
@@ -150,6 +154,34 @@ export const ACCOUNT = {
   canChangeUntil: '2026-12-22T07:10:00.000Z',
   leavesAt: null,
 };
+
+/** What they want to hear of, somebody who has our app too. */
+const NOTIFICATION_WISHES: NotificationWishes = {
+  wishes: [
+    { topic: 'items', channel: 'email', pace: 'daily' },
+    { topic: 'suggestions', channel: 'email', pace: 'never' },
+    { topic: 'items', channel: 'push', pace: 'at_once' },
+    { topic: 'suggestions', channel: 'push', pace: 'daily' },
+  ],
+  quietHours: { timeZone: 'Europe/Sofia', from: 21, until: 8 },
+  ...{ hasEmail: true, phones: 1 },
+};
+
+const NEWS: NotificationsPage['notifications'] = [
+  {
+    ...{ id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b03', kind: 'item_published', topic: 'items' },
+    ...{ at: '2026-12-20T10:00:00.000Z', isNew: true, settlement: null },
+    item: {
+      ...{ id: EXAMPLES.photo, title: 'Жътва край Ковачевица', kind: 'photo' },
+      ...{ isPublished: true, isOwn: true },
+    },
+  },
+  {
+    ...{ id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5b02', kind: 'place_declined' },
+    ...{ topic: 'suggestions', at: '2026-12-18T10:00:00.000Z', isNew: false, item: null },
+    settlement: { id: '1847', name: 'Бачково' },
+  },
+];
 
 /** What they have agreed to: our news, and that one recording is published. */
 export const CONSENTS = [
@@ -711,6 +743,13 @@ export const test = plain.extend({
     await page.route('/api/v1/account', (route) => route.fulfill({ json: ACCOUNT }));
     await page.route('/api/v1/consents', (route) =>
       route.fulfill({ json: { consents: CONSENTS } }),
+    );
+    await page.route('/api/v1/account/notification-wishes', (route) =>
+      route.fulfill({ json: NOTIFICATION_WISHES }),
+    );
+    await page.route('/api/v1/account/notifications/seen', (route) => route.fulfill({ json: {} }));
+    await page.route('/api/v1/account/notifications?*', (route) =>
+      route.fulfill({ json: { notifications: NEWS, next: null } }),
     );
     await page.route('/api/v1/settlements/1847/content', (route) =>
       route.fulfill({ json: isDesk(page.url()) ? DECIDED_PAGE : PLACE_PAGE }),
