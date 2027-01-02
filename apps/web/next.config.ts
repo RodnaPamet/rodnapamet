@@ -32,7 +32,7 @@ const config: NextConfig = {
     // Without this every page loads the styles of all others in one file. The more a request may
     // cost, the more styles that a page does not need come along with it. These numbers were found by
     // trying, and a new kind of page can move the parts: "budget.test.ts" shows what they do.
-    cssChunking: { type: 'graph', requestCost: 50_000, weightDistribution: 11.1 },
+    cssChunking: { type: 'graph', requestCost: 50_000, weightDistribution: 10 },
   },
   images: {
     // The first is a fraction of the size of the second. Not every browser knows it.
