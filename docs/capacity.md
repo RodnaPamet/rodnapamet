@@ -103,8 +103,9 @@ smallest admits 25.
   much for files that are read less than once a month, and then also for each reading. For 10 TB
   that saves some 90 dollars a month.
 - **The copy with a second company** ([ADR 0081](adr/0081-a-copy-with-a-second-company.md)) comes on top, for about the
-  same size. Scaleway asks [1.2 cents](https://www.scaleway.com/en/pricing/storage/) a month for each GB, which is some
-  290 euro for 24 TB, and Google up to 12 cents once for each GB that leaves it. The copier remembers the
+  same size. Scaleway asks [1.2 cents](https://www.scaleway.com/en/pricing/storage/) a month for each GB, and a quarter
+  of a cent for originals that have been there for 90 days. That is some 140 euro for 24 TB, of which 16 are originals.
+  Google asks up to 12 cents once for each GB that leaves it. The copier remembers the
   name of every file while it compares, [about 1 GB for a million](https://rclone.org/docs/#fast-list). It has
   4 GB, and Google gives one program 32 at most.
 - **Google keeps what is deleted for seven days more** and counts it, unless it is told not to

@@ -31,13 +31,27 @@ stay readable, and they are ids. So Scaleway holds something that it can not ope
 in there. The key must also lie outside Google, or the copy is worth nothing on the day that it is for.
 
 **No key at Google can destroy the copy.** The copier's key for our files only reads them, and its role in the
-database, `rodnapamet_backup`, only reads the tables. At Scaleway its key may add and remove, but every older state
-of a file stays there for 33 days, and this key can not change that. If more than 20,000 files are gone from ours
+database, `rodnapamet_backup`, only reads the tables. At Scaleway its key may add and remove, but
+whatever it removes or replaces stays there as an older version for at least 28 days, and this key can neither
+delete that nor change the rule. Only whoever owns the account at Scaleway can. If more than 20,000 files are gone from ours
 since the day before, it removes none and stops: something may have gone wrong, and a person has time to look.
 
 **It starts every hour, and mostly has little to do.** Whatever has failed is made up for an hour later, and nobody
 has to get up for it. Two of them never work at the same time. If none has ended well for six hours, an alarm rings
 ([ADR 0080](0080-alarms.md)).
+
+**The place is described in `deploy/scaleway`,** as everything at Google is in `deploy/google`: a project of its
+own in Paris, one bucket, and one account for the copier that opens this bucket and nothing else.
+
+| What                 | How long it stays                                                                 |
+| -------------------- | --------------------------------------------------------------------------------- |
+| A database           | 5 days, and 28 more as an older version                                           |
+| A file               | as long as ours, and 33 days more as an older version                             |
+| An original          | the same. After 90 days it moves to Glacier, the cheapest place that Scaleway has |
+| The list of the gone | always                                                                            |
+
+So nobody who has left us is in a copy for longer than 35 days. Originals come back from Glacier within a day. That
+is soon enough, because the pages show the pictures that we have drawn from them.
 
 **Until there is a place at Scaleway none of this exists at Google.** `up.sh` makes the copier once it finds the
 key to that place. The test site works without one: there is nothing in it that anybody would miss.
@@ -58,13 +72,21 @@ hours, and the files come back over days.
 - **Leaving out the pictures that we draw from the originals.** They can be drawn again, but for a large archive
   that takes weeks. Meanwhile visitors would see nothing.
 
+- **A lock at Scaleway that nobody can open before its day.** Scaleway calls it object lock. It would also bind us:
+  a file that the law tells us to delete would have to stay. Older versions protect against the same mistakes.
+- **The databases of 28 days as they are, and 5 more as older versions.** Whoever steals the key of the copier could
+  then get rid of all of them within five days.
+
 ## Consequences
 
 - There is one more thing that somebody has to keep: the key to the copies, on paper or in a password safe, with
   two people.
 - Who has left us is in older copies for up to 35 days. The page "Данни в профила ти" has to say so, and a copy
   that comes back is made to forget them before anybody sees it ([restore.md](../procedures/restore.md)).
-- The place at Scaleway, the way back and a monthly trial of it come with the next parts of this step.
+- The owner of the account at Scaleway makes the place with `deploy/scaleway/up.sh`, and again after every change in
+  that folder. What is there is remembered at Google, beside what the site is made of. If Google is lost, the
+  copies can be read all the same.
+- The way back and a monthly trial of it come with the last part of this step.
 - `rclone` and `pg_dump` say in their own words what went wrong. They name ids, tables and answers of the storage,
   and nothing that somebody has written.
 - The copier remembers the name of every file while it compares, about a gigabyte for a million of them. Its 4 GB
