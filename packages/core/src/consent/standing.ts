@@ -1,5 +1,5 @@
 import { Refusal, type OpenedSlip, type StandingConsent } from '@rodnapamet/contracts';
-import type { SystemTransaction, ViewerTransaction } from '@rodnapamet/db';
+import { foundToShow, type SystemTransaction, type ViewerTransaction } from '@rodnapamet/db';
 import type { Member, Purpose } from '@rodnapamet/domain';
 import type { ConsentTools } from './slip.ts';
 import { hashOf, ofMember } from './take-back.ts';
@@ -12,7 +12,7 @@ export const consentsOf = (member: Member, { database }: Tools): Promise<Standin
   database.withViewer(member, async (tx) => {
     const { id } = member;
     const own = await tx.member.findUnique({ where: { id }, select: { email: true } });
-    return standing(tx, ofMember(id, own?.email ?? null));
+    return standing(tx, ofMember(id, own?.email ?? null), (items) => foundToShow(tx, items));
   });
 
 /** What somebody without an account agrees to today, for whoever has the code on their slip. */
@@ -24,7 +24,10 @@ export async function openSlip(code: string, { database }: Tools): Promise<Opene
       select: { language: true },
     });
     if (!slip) throw new Refusal('not_found');
-    return { language: slip.language, consents: await standing(tx, { slip: { codeHash } }) };
+    return {
+      language: slip.language,
+      consents: await standing(tx, { slip: { codeHash } }, publishedIn(tx)),
+    };
   });
 }
 
@@ -45,12 +48,30 @@ const MOST = 100;
 export type Whose =
   | ReturnType<typeof ofMember>
   | { readonly slip: { readonly codeHash: Uint8Array<ArrayBuffer> } }
-  | { readonly newsReader: { readonly email: string } };
+  | { readonly newsReader: { readonly email: string } }
+  /** Of everybody who has agreed to the same photograph or recording. */
+  | { readonly thingId: string };
+
+interface Titled {
+  readonly id: string;
+  readonly title: string | null;
+}
+
+/** For our own reads, where nobody is looking: of these items those that everybody can see. */
+export const publishedIn =
+  (tx: SystemTransaction) =>
+  (items: readonly string[]): Promise<readonly Titled[]> =>
+    tx.archiveItem.findMany({
+      where: { id: { in: [...items] }, state: 'published' },
+      select: { id: true, title: true },
+      take: MOST,
+    });
 
 /** What has not been taken back, the latest first. */
 export async function standing(
   tx: ViewerTransaction | SystemTransaction,
   whose: Whose,
+  published: (items: readonly string[]) => Promise<readonly Titled[]>,
 ): Promise<StandingConsent[]> {
   const rows = await tx.consent.findMany({
     where: { ...whose, withdrawal: null },
@@ -61,15 +82,20 @@ export async function standing(
       language: true,
       way: true,
       givenAt: true,
+      thingId: true,
     },
     orderBy: [{ givenAt: 'desc' }, { id: 'asc' }],
     take: MOST,
   });
-  return rows.map(({ textVersion, givenAt, ...consent }) => {
+  const items = await published(rows.flatMap(({ thingId }) => thingId ?? []));
+  const titles = new Map(items.map(({ id, title }) => [id, title ?? '']));
+  return rows.map(({ textVersion, givenAt, thingId, ...consent }) => {
     const text = textOf(consent.purpose, consent.language, textVersion);
     if (text === undefined)
       throw new Error(`Consent ${consent.id} has a text that we do not know.`);
     const purpose = KNOWN[consent.purpose];
-    return { ...consent, purpose, text, givenAt: givenAt.toISOString() };
+    const title = thingId === null ? undefined : titles.get(thingId);
+    const item = thingId === null || title === undefined ? null : { id: thingId, title };
+    return { ...consent, purpose, text, givenAt: givenAt.toISOString(), item };
   });
 }

@@ -91,6 +91,7 @@ describe('somebody without an account who wants our news', () => {
           language: 'bg',
           way: 'tap',
           givenAt: clock.now().toISOString(),
+          item: null,
         },
       ],
     });

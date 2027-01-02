@@ -6,13 +6,14 @@ import { whom } from '../console/find.ts';
 import { mustBeAllowed } from '../policies/allowed.ts';
 import type { StaffTools } from '../staff.ts';
 import { endConsent } from './end.ts';
-import { standing, type Whose } from './standing.ts';
+import { publishedIn, standing, type Whose } from './standing.ts';
 import { hashOf, mustExist, ofMember } from './take-back.ts';
 
 /**
  * What somebody who has called agrees to today, so that our team can take it back for them. It is written
  * down also when there is nothing, because that says something about them too. Of whom it was is in the
- * record only if they have an account: a slip belongs to nobody that we could name.
+ * record only if they have an account: a slip belongs to nobody that we could name, and to one photograph or
+ * recording several people may have agreed.
  */
 export async function consentsOfCaller(
   staff: SignedIn,
@@ -24,7 +25,7 @@ export async function consentsOfCaller(
     async (tx) => {
       await mustBeAllowed(tx, staff, clock.now(), (who) => may(who, 'see_consent', null));
       const { member, whose } = await callerOf(tx, wish);
-      return { member, consents: whose ? await standing(tx, whose) : [] };
+      return { member, consents: whose ? await standing(tx, whose, publishedIn(tx)) : [] };
     },
   );
   await writeDown(database, staff.member, {
@@ -32,6 +33,7 @@ export async function consentsOfCaller(
     purpose: 'request',
     reason,
     ...(member && { to: member.id }),
+    ...(wish.by === 'item' && { item: wish.item }),
   });
   return consents;
 }
@@ -46,6 +48,7 @@ async function callerOf(tx: SystemTransaction, wish: HowKnown): Promise<Caller> 
   if (wish.by === 'code') {
     return { member: null, whose: { slip: { codeHash: await hashOf(wish.code) } } };
   }
+  if (wish.by === 'item') return { member: null, whose: { thingId: wish.item } };
   const member = await tx.member.findUnique({
     where: whom(wish),
     select: { id: true, email: true },

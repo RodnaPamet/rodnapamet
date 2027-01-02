@@ -55,6 +55,27 @@ async function world() {
 const MISSING = { code: 'bad_request', details: { fields: ['body.hidden'] } };
 
 describe('whoever can be recognised in a photograph', () => {
+  it('is led to it from what they agreed to, as long as everybody can see it', async () => {
+    const { ana, item, tools, move, row, says, slip, send } = await world();
+    await says({ way: 'tap' });
+    const code = await slip();
+    const leads = async () => [
+      ...(await consentsOf(ana, tools)).map((each) => each.item),
+      ...(await openSlip(code, tools)).consents.map((each) => each.item),
+    ];
+    expect(await leads()).toEqual([null, null]);
+    await send();
+    await move(item, 'server', 'processing');
+    expect(await leads()).toEqual([null, null]);
+
+    await move(item, 'server', 'published');
+
+    const shown = { id: item, title: (await row(item))?.['title'] };
+    expect(await leads()).toEqual([shown, shown]);
+    await move(item, 'team', 'hidden');
+    expect(await leads()).toEqual([null, null]);
+  });
+
   it('agrees by themselves if it is they who bring it', async () => {
     const { ana, item, tools, clock, says, open, send, stateOf } = await world();
     await expect(send()).rejects.toMatchObject(MISSING);

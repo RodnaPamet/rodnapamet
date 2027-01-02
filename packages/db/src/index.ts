@@ -71,6 +71,7 @@ export {
   type PublishedPage,
   type PublishedText,
 } from './shown-items.ts';
+export { placeFiles, type FilePlace } from './order.ts';
 export { behindLink, countView, linksTo, mayBeGiven, type LinkMade } from './private-links.ts';
 export {
   chaptersToShow,

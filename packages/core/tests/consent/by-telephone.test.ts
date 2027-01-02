@@ -28,9 +28,9 @@ async function callers() {
   const { member: boyan } = await all.boyan.now();
 
   /** A visitor whose voice has been recorded, with the slip in their hand. */
-  const hasSpoken = async () => {
+  const hasSpoken = async (thingId = randomUUID()) => {
     const id = randomUUID();
-    const consents = [{ id, purpose: 'recording', thingId: randomUUID(), textVersion: 1 }] as const;
+    const consents = [{ id, purpose: 'recording', thingId, textVersion: 1 }] as const;
     const heard = { slipId: randomUUID(), language: 'bg', way: 'spoken', phone: null } as const;
     const code = await recordConsents(boyan, { ...heard, consents }, tools);
     return { id, code };
@@ -119,6 +119,24 @@ describe('what a caller has agreed to', () => {
     await reads('another@example.org');
     expect(await search(iva, { by: 'email', email: READER })).toMatchObject([{ purpose: 'news' }]);
     expect(await written()).toMatchObject([{ action: 'consents_opened', to: null }]);
+  });
+
+  it('is found by the photograph or recording, with everybody else who has agreed to it', async () => {
+    const { search, hasSpoken, takeBack, iva, written, record, ana } = await callers();
+    const item = randomUUID();
+    const first = await hasSpoken(item);
+    const second = await hasSpoken(item);
+    await hasSpoken();
+
+    const ids = async () => (await search(iva, { by: 'item', item })).map(({ id }) => id).sort();
+
+    expect(await ids()).toEqual([first.id, second.id].sort());
+    expect(await written()).toMatchObject([{ action: 'consents_opened', by: iva.id, to: null }]);
+    expect((await record(ana)).acts).toContainEqual(
+      expect.objectContaining({ action: 'consents_opened', item: { id: item, title: null } }),
+    );
+    await takeBack(iva, first.id);
+    expect(await ids()).toEqual([second.id]);
   });
 
   it('is an empty list for everybody else, and the question is written down all the same', async () => {

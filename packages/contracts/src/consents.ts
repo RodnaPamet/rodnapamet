@@ -27,6 +27,8 @@ const standing = z.object({
   language: language(),
   way: z.enum(CONSENT_WAYS),
   givenAt: z.iso.datetime(),
+  /** The photograph or recording that it is about, as long as everybody can see that on the site. */
+  item: z.object({ id, title: z.string() }).nullable(),
 });
 
 export const listConsents = defineContract({
@@ -114,6 +116,8 @@ export const findConsents = defineContract({
     z.object({ by: z.literal('email'), email: emailAddress(), reason: reason() }),
     z.object({ by: z.literal('phone'), phone: mobileNumber(), reason: reason() }),
     z.object({ by: z.literal('id'), id, reason: reason() }),
+    // All consents to one photograph or recording. Whose they are is known only to whoever has asked these people.
+    z.object({ by: z.literal('item'), item: id, reason: reason() }),
   ]),
   response: z.object({ consents: z.array(standing) }),
 });

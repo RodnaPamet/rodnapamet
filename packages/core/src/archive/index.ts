@@ -27,6 +27,7 @@ export {
 } from './interview.ts';
 export { askToHear, hearFile, stopHearing, type HearTools } from './hear.ts';
 export { keepTranscript, openTranscript, type FileOfItem, type Transcript } from './speech.ts';
+export { orderFiles } from './order.ts';
 export { moveItem, type ItemTables } from './move.ts';
 export {
   beginItem,

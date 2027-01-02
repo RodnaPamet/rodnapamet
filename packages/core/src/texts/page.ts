@@ -1,9 +1,16 @@
 import { Refusal, type WaitingTextCorrections } from '@rodnapamet/contracts';
-import { fileWithPage, lockTexts, type FileToRead, type SystemTransaction } from '@rodnapamet/db';
+import {
+  fileWithPage,
+  filesToRead,
+  lockTexts,
+  type FileToRead,
+  type SystemTransaction,
+} from '@rodnapamet/db';
 import {
   dayInBulgaria,
   isCorrectedFreely,
   may,
+  MOST_FILES,
   MOST_READ,
   pagesOfSound,
   secondsOfPage,
@@ -61,6 +68,17 @@ export const ITEM = {
   ...{ id: true, state: true, title: true },
   settlements: { select: { settlement: true }, orderBy: { settlement: 'asc' } },
 } as const;
+
+/** The number of a page in the whole item, and where one hears it if that is a recording. */
+export async function placeIn(
+  tx: SystemTransaction,
+  item: string,
+  { file, page }: PageOfFile,
+): Promise<{ readonly number: number; readonly sound: PartOfSound | null }> {
+  const files = await filesToRead(tx, item, MOST_FILES);
+  const found = files.find((each) => each.file === file);
+  return { number: (found?.first ?? 1) + page - 1, sound: found ? soundOf(found, page) : null };
+}
 
 /** Only of what everybody can see: until then the contributor and our team read what is written on it. */
 export async function mustFindPage(
