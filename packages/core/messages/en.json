@@ -831,6 +831,27 @@
           }
         }
       },
+      "recognition": {
+        "title": "People whom you recognised in pictures of others",
+        "columns": {
+          "sent_at": "Sent on",
+          "name": "Name",
+          "born_in": "Year of birth",
+          "died_in": "Year of death",
+          "known_from": "How you know them",
+          "x": "Place in the picture, from left to right",
+          "y": "Place in the picture, from top to bottom",
+          "agreed_at": "Confirmed on"
+        },
+        "words": {
+          "known_from": {
+            "relative": "they are family",
+            "acquaintance": "you knew them",
+            "told": "somebody told you",
+            "written": "it is written somewhere"
+          }
+        }
+      },
       "speaker": {
         "title": "People who speak in your recordings",
         "columns": {
@@ -929,7 +950,10 @@
             "text_correction_declined": "the correction to the text was not accepted",
             "place_added": "the missing place was added",
             "place_declined": "the missing place was not added",
-            "steward_declined": "the wish to be a steward was not accepted"
+            "steward_declined": "the wish to be a steward was not accepted",
+            "person_recognised": "somebody recognised a person in the picture",
+            "recognition_accepted": "the person you recognised is marked",
+            "recognition_declined": "the person you recognised is not marked"
           }
         }
       },
@@ -1058,6 +1082,9 @@
             "item_sealed": "sealed for the police",
             "death_opened": "a death that is said, opened by our team",
             "death_confirmed": "a death confirmed by our team",
+            "recognition_opened": "a person recognised by a member, opened by our team",
+            "recognition_confirmed": "a person recognised by a member, confirmed by our team",
+            "recognition_declined": "a person recognised by a member, whom we did not mark",
             "item_reported": "hidden after a report that a person is alive",
             "report_opened": "a report opened by our team",
             "report_answered": "a report answered"
@@ -1086,6 +1113,9 @@
     "text_correction_declined": "Corrections of texts that we did not accept: {count}",
     "place_added": "Places added: {count}",
     "place_declined": "Places that we did not add: {count}",
-    "steward_declined": "Requests to look after a place that we did not accept: {count}"
+    "steward_declined": "Requests to look after a place that we did not accept: {count}",
+    "person_recognised": "People whom somebody recognised in your pictures: {count}",
+    "recognition_accepted": "People whom you recognised and we marked: {count}",
+    "recognition_declined": "People whom you recognised and we did not mark: {count}"
   }
 }

@@ -100,6 +100,7 @@ export {
   MISSING_AT_ONCE,
   RECOVERIES_AT_ONCE,
   DEATHS_AT_ONCE,
+  RECOGNITIONS_AT_ONCE,
   NOTIFICATIONS_AT_ONCE,
   REPORTS_AT_ONCE,
   REVIEWS_AT_ONCE,
@@ -308,6 +309,23 @@ export {
   type OpenedDeath,
 } from './deaths.ts';
 export { listFigures, type Figures } from './figures.ts';
+export {
+  answerRecognition,
+  decideRecognition,
+  listOwnRecognitions,
+  listRecognitions,
+  listRecognitionsToDecide,
+  openRecognition,
+  recogniseSomebody,
+  takeRecognitionBack,
+  type OpenedRecognition,
+  type OwnRecognitions,
+  type RecognitionDecision,
+  type Recognitions,
+  type RecognitionsToDecide,
+  type RecognitionsWish,
+  type RecognitionWish,
+} from './recognitions.ts';
 export { sealItem, type SealWish } from './seals.ts';
 export {
   meetRecording,

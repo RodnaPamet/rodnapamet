@@ -99,6 +99,9 @@ export const REPORTS_AT_ONCE = 50;
 export const NOTIFICATIONS_AT_ONCE = 30;
 export const DEATHS_AT_ONCE = 50;
 
+/** How many recognised people come in one answer. */
+export const RECOGNITIONS_AT_ONCE = 20;
+
 /** What waits for a review: what is new, and what nobody sees any more until we have decided about it. */
 export const WAITING = ['new', 'hidden'] as const;
 

@@ -214,6 +214,13 @@ export {
   type Position,
 } from './archive/mention.ts';
 export {
+  CONTRIBUTOR_DAYS,
+  MOST_RECOGNISED,
+  RECOGNISED_FROM,
+  wrongOfRecognised,
+  type RecognisedFrom,
+} from './archive/recognition.ts';
+export {
   missingParts,
   MOST_PARTS_AT_ONCE,
   PART_SIZE,

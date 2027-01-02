@@ -2174,7 +2174,10 @@
         "text_correction_declined": "We did not accept your correction of the text",
         "place_added": "We added the place that was missing",
         "place_declined": "We did not add the place that you told us about",
-        "steward_declined": "We did not accept your request to look after the place"
+        "steward_declined": "We did not accept your request to look after the place",
+        "person_recognised": "Somebody recognised a person in the picture",
+        "recognition_accepted": "We marked the person whom you recognised",
+        "recognition_declined": "We did not mark the person whom you recognised"
       }
     },
     "wishes": {

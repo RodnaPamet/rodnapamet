@@ -49,7 +49,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.7  | Review and reports      | #108-#115       |
 | 5.8  | Browse and search       | #116-#119, #126 |
 | 5.9  | Notifications           | #120, #121      |
-| 5.10 | Member's home           | #122-#125       |
+| 5.10 | Member's home           | #122-5, #127-8  |
 
 What the steps marked "part" still need:
 
@@ -83,7 +83,7 @@ What later steps must not forget:
 
 - Before the first real member: a company that sends the codes by text message, chosen by Ivaylo and named on
   the page "Лични данни" (ADR 0012).
-- 5.10 and 8.1: an admin gives one member more space or more trees (`extra_allowance`) once there is something to
+- 5H and 8.1: an admin gives one member more space or more trees (`extra_allowance`) once there is something to
   measure. That needs an action in [access.md](../access.md), an act in the record of our team with who gave
   it, and a sentence on "Данни в профила ти".
 - Before the first real member: the terms, with the rules of the site. Until then our team can suspend an
@@ -154,7 +154,7 @@ What later steps must not forget:
 - Before the public launch: the page "Лични данни" says that originals can show people whom nobody else sees.
 - Before the public launch: Ivaylo names who answers for urgent legal reports, and who stands in for them
   ([urgent-legal-reports.md](../procedures/urgent-legal-reports.md)).
-- 5.10: "Who is second from the left?" A mark in a picture needs a name today. Answers go to the contributor first.
+- 5.10: "Who is second from the left?" Rules, database and API are there, the pages come with the next pull request.
 - 8.1: a report "this person is alive" about somebody in a tree writes the doubt `reported_alive` at once, before the
   review, as the archive does with an item ([ADR 0060](../adr/0060-anybody-can-report-an-item.md)).
 - 8.1: the database refuses a second link between the same child and parent, ids are random, and version, size

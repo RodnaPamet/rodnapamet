@@ -547,6 +547,14 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [randomUUID(), await plantItem(db, member), member.id],
     );
   },
+  recognition: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO recognition (id, file_id, member_id, name, born_in, x, y, known_from, sent_at)
+       VALUES ($1, $2, $3, 'дядо Кольо', 1899, 180, 290, 'relative', now())`,
+      [randomUUID(), await plantFile(db, member), member.id],
+    );
+  },
   speaker: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await plantSettlements(db, '1');

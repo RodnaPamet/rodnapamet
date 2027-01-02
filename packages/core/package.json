@@ -20,6 +20,7 @@
     "./texts": "./src/texts/index.ts",
     "./data-requests": "./src/data-requests/index.ts",
     "./data-requests/letters": "./src/data-requests/letters.ts",
+    "./recognitions": "./src/recognitions/index.ts",
     "./reports": "./src/reports/index.ts",
     "./reports/letters": "./src/reports/letters.ts",
     "./figures": "./src/figures.ts",

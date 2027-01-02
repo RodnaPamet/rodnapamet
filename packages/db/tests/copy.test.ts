@@ -71,6 +71,7 @@ describe('the copy of what we keep about a member', () => {
       'person_mention',
       'profile',
       'quiet_hours',
+      'recognition',
       'recording_chapter',
       'role_grant',
       'speaker',

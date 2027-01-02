@@ -1,7 +1,7 @@
 import type { NotificationsPage } from '@rodnapamet/contracts';
 
 export type NewsPages = Readonly<
-  Record<'tell' | 'interview' | 'shown' | 'correction' | 'missing' | 'steward', string>
+  Record<'tell' | 'interview' | 'shown' | 'items' | 'correction' | 'missing' | 'steward', string>
 >;
 
 type News = Pick<NotificationsPage['notifications'][number], 'kind' | 'item' | 'settlement'>;
@@ -11,6 +11,8 @@ export function whereItLeads(
   { kind, item, settlement }: News,
   pages: NewsPages,
 ): string | undefined {
+  // The question that it is about is not in the item. It stands on the page of everything that the member has brought.
+  if (kind === 'person_recognised') return item?.isOwn ? pages.items : undefined;
   if (item) {
     if (item.isPublished) return `${pages.shown}/${item.id}`;
     if (!item.isOwn) return undefined;

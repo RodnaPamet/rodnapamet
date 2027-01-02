@@ -16,6 +16,9 @@ export const TOPIC_OF = {
   place_added: 'suggestions',
   place_declined: 'suggestions',
   steward_declined: 'suggestions',
+  person_recognised: 'items',
+  recognition_accepted: 'suggestions',
+  recognition_declined: 'suggestions',
 } as const;
 
 export type NotificationKind = keyof typeof TOPIC_OF;
