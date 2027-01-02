@@ -27,6 +27,7 @@ export interface PartOfWhole {
 
 /** A region of Bulgaria, or a land beyond the border where Bulgarian families come from. */
 export interface Whole {
+  readonly id: string;
   readonly kind: 'region' | 'land';
   readonly name: string;
   readonly nameLatin: string;
@@ -100,6 +101,7 @@ export function listWholes(database: Reader): Promise<Whole[]> {
       kind === 'municipality' || slug === null
         ? []
         : {
+            id,
             kind,
             name,
             nameLatin,

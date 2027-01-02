@@ -36,21 +36,28 @@ const formsOf = (word: string): readonly string[] =>
  * print whose spelling of today nobody can tell for sure stands there in each that it can have.
  */
 export function wordsToFind(text: string): string {
-  const words = wholeText(text).match(WORD) ?? [];
-  const forms = new Set(words.flatMap(formsOf));
+  const forms = new Set(formsIn(text).flat());
   return forms.size === 0 ? '' : ` ${[...forms].join(' ')} `;
 }
+
+/** Each word of a text, in every way in which it can be written today. */
+export const formsIn = (text: string): readonly (readonly string[])[] =>
+  (wholeText(text).match(WORD) ?? []).map(formsOf);
 
 /**
  * What somebody typed to find a page. The end of a word may be missing, so "Елен" finds "Еленски". The smallest words
  * stand on every page, so they only count if there is nothing else.
  */
-export function wordsAsked(typed: string): WordsAsked {
+export const wordsAsked = (typed: string): WordsAsked =>
+  formsAsked(typed).map((forms) =>
+    forms.map((form) => (form.length > SHORT ? ` ${form}` : ` ${form} `)),
+  );
+
+/** The words that count of what somebody typed, each in every way in which it can be written today. */
+export function formsAsked(typed: string): readonly (readonly string[])[] {
   const all = [...new Set(typed.match(WORD))];
   const large = all.filter((word) => !SMALL_WORD.test(word));
-  return (large.length > 0 ? large : all).map((word) =>
-    formsOf(word).map((form) => (form.length > SHORT ? ` ${form}` : ` ${form} `)),
-  );
+  return (large.length > 0 ? large : all).map(formsOf);
 }
 
 const BEFORE = 60;
@@ -64,13 +71,21 @@ interface Found {
 }
 
 /** The place on a page where most of what somebody looks for stands together, with the words around it. */
-export function extractOf(text: string, asked: WordsAsked): readonly ExtractPart[] {
+export const extractOf = (text: string, asked: WordsAsked): readonly ExtractPart[] =>
+  extractWith(text, (forms) =>
+    asked.flatMap((ways, which) =>
+      ways.some((way) => forms.some((form) => ` ${form} `.startsWith(way))) ? [which] : [],
+    ),
+  );
+
+/** The same for another way to tell which of the words asked for a word of the page is, from the ways to write it today. */
+export function extractWith(
+  text: string,
+  whichOf: (forms: readonly string[]) => readonly number[],
+): readonly ExtractPart[] {
   const whole = wholeText(text);
   const found = [...whole.matchAll(WORD)].flatMap(({ 0: word, index: start }): Found[] => {
-    const forms = formsOf(word).map((form) => ` ${form} `);
-    const words = asked.flatMap((ways, which) =>
-      ways.some((way) => forms.some((form) => form.startsWith(way))) ? [which] : [],
-    );
+    const words = whichOf(formsOf(word));
     return words.length > 0 ? [{ start, end: start + word.length, words }] : [];
   });
   const start = bestPlace(found);

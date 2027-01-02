@@ -501,6 +501,18 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT now() - interval '30 days' * (1 - n / $1::float) AS at) AS moment`,
   },
+  archive_entry: {
+    rows: 1_978_000,
+    why: 'One for each published item.',
+    sql: `INSERT INTO archive_entry (item_id, published_at, facets, words, asked_at)
+      SELECT pg_temp.new_id(n), now() - interval '3 years' * (1 - n / 2000000::float),
+        ARRAY[CASE WHEN n % 50 = 0 THEN 'kind:audio' WHEN n % 20 = 0 THEN 'kind:document' ELSE 'kind:photo' END,
+          'place:' || 100001 + (n - 1) / 400, 'area:ZZA' || lpad((1 + (1 + (n - 1) / 400) % 99)::text, 2, '0'),
+          'area:ZZA', 'decade:' || 1880 + n % 140 / 10 * 10],
+        format('''семейств'':1A ''къщ'':2A ''иван%s'':3B ''жътв'':4C ''дум%s'':5C ''реч%s'':6D ''слов%s'':7D',
+          n % 1000, n % 5000, n % 100, n % 70000)::tsvector, now() - n * interval '1 second'
+      FROM generate_series(1, 2000000) AS n WHERE n % 1000 <> 0 AND n % 100 <> 1 LIMIT $1`,
+  },
   yearly_figure: {
     rows: 1_000,
     why: 'Some twenty figures a year, for longer than any of us will look after them.',
@@ -565,9 +577,12 @@ export async function fill(admin: pg.Client, share = 1): Promise<void> {
   await admin.query(IDS);
   // It puts events in order one at a time, which takes minutes. Here they are in order already.
   await admin.query('ALTER TABLE outbox DISABLE TRIGGER place_event');
+  // Here the worker has written everything into the search already.
+  await admin.query('ALTER TABLE text_version DISABLE TRIGGER text_version_is_found');
   for (const { rows, sql } of Object.values(VOLUMES)) {
     await admin.query(sql, [Math.ceil(rows * share)]);
   }
+  await admin.query('ALTER TABLE text_version ENABLE TRIGGER text_version_is_found');
   await admin.query('ALTER TABLE outbox ENABLE TRIGGER place_event');
   // Without this the database plans its first queries as if all tables were empty.
   await admin.query('VACUUM ANALYZE');

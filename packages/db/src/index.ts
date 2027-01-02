@@ -22,6 +22,24 @@ export type { Count, Earlier, RequestLedger } from './requests.ts';
 export { DATA_HANDLING, type CopiedAs, type DataHandling } from './personal-data.ts';
 export { findPlaces, type AreaOfPlace, type Found, type FoundPlace } from './place-search.ts';
 export {
+  anyEntry,
+  askForEntries,
+  askForOldEntries,
+  ENTRIES_ON_PAGE,
+  findEntries,
+  forgetEntry,
+  foundToShow,
+  keepEntry,
+  MOST_ENTRIES,
+  surroundingsOf,
+  textsToFind,
+  type EntriesAsked,
+  type EntriesFound,
+  type EntryToKeep,
+  type FoundItem,
+  type Surroundings,
+} from './search.ts';
+export {
   standingNow,
   standingOfMember,
   type Recognised,

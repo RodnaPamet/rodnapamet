@@ -25,6 +25,7 @@ import * as reviews from './reviews.ts';
 import * as deaths from './deaths.ts';
 import * as figures from './figures.ts';
 import * as seals from './seals.ts';
+import * as search from './search.ts';
 import * as takedowns from './takedowns.ts';
 import * as texts from './texts.ts';
 
@@ -54,6 +55,7 @@ export const API: readonly Contract[] = [
   ...Object.values(deaths),
   ...Object.values(figures),
   ...Object.values(seals),
+  ...Object.values(search),
   ...Object.values(takedowns),
   ...Object.values(requestDesk),
   ...Object.values(secondStep),

@@ -19,6 +19,7 @@ async function atlas() {
 it('lists every region and land with its municipalities and their settlements', async () => {
   expect(await listWholes(await atlas())).toEqual([
     {
+      id: 'GAB',
       kind: 'region',
       name: 'Габрово',
       nameLatin: 'Gabrovo',
@@ -44,6 +45,7 @@ it('lists every region and land with its municipalities and their settlements', 
       ],
     },
     {
+      id: 'makedoniya',
       kind: 'land',
       name: 'Македония',
       nameLatin: 'Macedonia',

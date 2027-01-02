@@ -10,7 +10,7 @@ stories, family trees, crests, and a way to find one's kin. The plan is
 pnpm install          Node 24 and pnpm 10, both named in this repository
 pnpm check            everything below; the slow parts run side by side
 pnpm dev              the site on this computer, at http://localhost:3000
-pnpm worker           delivers events; "pnpm worker failures" lists what was given up
+pnpm worker           delivers events; "pnpm worker failures" lists what was given up; "pnpm worker index-again" renews the search
 pnpm db:start         a throwaway PostgreSQL for the tests; "pnpm db:stop" deletes it
 pnpm db:fill          a second database in it, as full as the site is planned to become
 pnpm files:start      the same for files; "pnpm files:stop" deletes it

@@ -227,6 +227,14 @@ export {
   type WordsAsked,
 } from './archive/find.ts';
 export {
+  DECADES_ASKED,
+  decadesAsked,
+  facetsAsked,
+  facetsOf,
+  type Choices,
+  type ItemToFind,
+} from './archive/facets.ts';
+export {
   manifestOf,
   MOST_IN_MANIFEST,
   TYPE_OF_MANIFEST,
@@ -269,6 +277,7 @@ export {
   type ReportOutcome,
 } from './archive/report.ts';
 export { DEATH_PROOFS, type DeathProof } from './archive/death.ts';
+export { extractFor, termsAsked, termsIn, type TermAsked } from './search/terms.ts';
 export { FIGURES, ofAnswer, ofReport, waitOf, type Figure } from './archive/figures.ts';
 export { sealedUntil } from './archive/seal.ts';
 export {

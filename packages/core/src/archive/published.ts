@@ -141,7 +141,8 @@ interface Opening {
   readonly clock: Clock;
 }
 
-async function openIn(
+/** As openPublicItem(), for whoever reads more of it at the same moment. */
+export async function openIn(
   tx: ViewerTransaction,
   id: string,
   clock: Clock,

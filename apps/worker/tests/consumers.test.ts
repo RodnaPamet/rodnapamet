@@ -99,6 +99,7 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
   'read-file': async (db) => example(await askedFile(db)),
   'hear-file': async (db) => example(await recordingToHear(db)),
   'settle-item': async (db) => example(await sentItem(db)),
+  'index-item': async (db) => example(await publishedItem(db)),
   'remove-file': () => Promise.resolve(example()),
   'ask-to-confirm-data-request': async (db) => example(await dataRequest(db)),
   'hand-over-data-request': async (db) => example(await dataRequest(db, CONFIRMED)),
@@ -211,15 +212,25 @@ async function sentItem(database: TestDatabase) {
   return item;
 }
 
-/** Somebody without an account says that something is wrong with an item that everybody sees. */
-async function report(database: TestDatabase) {
+/** One that everybody sees. */
+async function publishedItem(database: TestDatabase) {
   const item = await sentItem(database);
+  await database.admin.query(
+    'UPDATE archive_file SET width = 900, height = 600 WHERE item_id = $1',
+    [item],
+  );
   for (const state of ['processing', 'in_review', 'published']) {
     await database.admin.query(
       `UPDATE archive_item SET state = $2::item_state, published_at = now() WHERE id = $1`,
       [item, state],
     );
   }
+  return item;
+}
+
+/** Somebody without an account says that something is wrong with it. */
+async function report(database: TestDatabase) {
+  const item = await publishedItem(database);
   const id = randomUUID();
   const said = { kind: 'mistake', explanation: 'Селото на снимката е друго.' } as const;
   const sender = { email: 'vera@example.org', language: 'bg' } as const;
