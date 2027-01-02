@@ -34,11 +34,14 @@ export function Found({
   const list = usePages<ArchiveFound>(`${addresses.items}?${query}`, () => undefined, 'page');
   const [first] = list.parts;
   const { typed, ...choices } = wish;
+  // Then it is no wrong word: nobody has brought anything of that kind yet.
+  const isEmpty = first?.count === 0 && !typed && !wish.family;
 
   /** In words, because the fields in which somebody chose may be folded. */
   const limits = first && [
     wish.family,
     kinds.find(({ id }) => id === wish.kind)?.name,
+    Object.entries(words.forms).find(([id]) => id === wish.form)?.[1],
     first.place && nameIn(locale, first.place),
     areas.find(({ id }) => id === wish.area)?.name ?? (first.area && nameIn(locale, first.area)),
     wish.from && filled(words.since, { year: wish.from }),
@@ -63,15 +66,17 @@ export function Found({
             </TextButton>
           </p>
         )}
-        {first?.count === 0 && query === '' && (
+        {first && query !== '' && (
+          <p role="status">{isEmpty ? words.browse.nothing : sayCount(first, words)}</p>
+        )}
+        {isEmpty && (
           <Invitation
-            title={words.empty.title}
+            title={query === '' ? words.empty.title : words.browse.invitation}
             action={<RibbonLink href={addresses.add}>{words.empty.action}</RibbonLink>}
           >
             {words.empty.text}
           </Invitation>
         )}
-        {first && query !== '' && <p role="status">{sayCount(first, words)}</p>}
         {items.length > 0 && (
           <Cards label={words.found}>
             {items.map((item) => (

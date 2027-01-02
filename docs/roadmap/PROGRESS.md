@@ -47,7 +47,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.5  | Books (part)            | #92-#99         |
 | 5.6  | Interviews (part)       | #100-#107       |
 | 5.7  | Review and reports      | #108-#115       |
-| 5.8  | Browse, search (part)   | #116-#118       |
+| 5.8  | Browse and search       | #116-#119       |
 
 What the steps marked "part" still need:
 
@@ -63,8 +63,9 @@ What the steps marked "part" still need:
 - 2.7: the proof on staging follows with 1.10.
 - 4H: a hundred places checked by a person, and the visit to every page of the test site:
   [4H.md](../hardening/4H.md).
-- 5.4: the main menu links to the page once there are public pages for what is given (5.8). On staging three old
-  photographs from a real phone.
+- 5.4: on staging three old photographs from a real phone.
+- 6.5: the main menu leads to the archive and to the page where one adds something. Today the home page and the
+  pages of places lead to the first, and the archive leads to the second.
 - 5.2: on staging two questions for the storage at Google:
   [ADR 0037](../adr/0037-how-files-are-sent.md#consequences). The journey in our tests sends to a storage that is
   only pretended.
@@ -118,14 +119,14 @@ What later steps must not forget:
   [restore.md](../procedures/restore.md) gets the commands. The bucket with the files is not taken back to an
   older state together with the database.
 - 8.x: the first history that keeps values about people encrypts them with a key per person.
-- 5.6 and 5.8: our team finds the consent of somebody who calls also by the photograph or the interview. Before
+- 5.10: our team finds the consent of somebody who calls also by the photograph or the interview. Before
   the first of them Ivaylo names the number to call
   ([consent-by-telephone.md](../procedures/consent-by-telephone.md)).
 - 5.7: lists for our team about people in trees and in the archive go through `redact()` too. What it opens
   beyond that needs a reason, as an account does ([ADR 0021](../adr/0021-the-record.md)).
 - 5.6 and 7.3: the form for an interview shows or prints the slip of whoever agrees, as the one for a photograph
   does. "Лични данни" says what we keep about people without an account before the first of them.
-- 5.8: what somebody has agreed to, in their profile and behind the code of a slip, leads to the photograph. Today
+- 5.10: what somebody has agreed to, in their profile and behind the code of a slip, leads to the photograph. Today
   it says only that there is one.
 - As soon as Ivaylo has named the number to call, the printed slip shows it too.
 - 8.1: the owner that the leak crawler asks about gets a family from `syntheticTree()`, and it also measures
@@ -155,14 +156,14 @@ What later steps must not forget:
 - Before the public launch: the page "Лични данни" says that originals can show people whom nobody else sees.
 - Before the public launch: Ivaylo names who answers for urgent legal reports, and who stands in for them
   ([urgent-legal-reports.md](../procedures/urgent-legal-reports.md)).
-- 5.8: only texts that somebody has checked go into the search over everything and to search engines
-  ([ADR 0048](../adr/0048-correcting-what-a-program-has-read.md)).
+- 6.5: when the archive opens (decision D12), search engines may read the pages of its items. Until then those pages
+  ask them not to. What a program has read or heard is not in them
+  ([ADR 0047](../adr/0047-pages-of-items.md)).
 - 5.10: members see all corrections of texts that they have sent. Today they see their last one of the page that they
   are looking at.
 - 5.10: the page of an item tells its contributor which names wait for the word of a second person. The answer of the
   server says it already ([ADR 0064](../adr/0064-a-second-person-confirms-a-death.md)).
-- 5.8: a name typed in Latin letters finds only settlements. Whoever grew up abroad types "Ivanova" and means "Иванова".
-- 5.8: "Who is second from the left?" A mark in a picture needs a name today. Answers go to the contributor first.
+- 5.10: "Who is second from the left?" A mark in a picture needs a name today. Answers go to the contributor first.
 - 8.1: a report "this person is alive" about somebody in a tree writes the doubt `reported_alive` at once, before the
   review, as the archive does with an item ([ADR 0060](../adr/0060-anybody-can-report-an-item.md)).
 - 8.1: the database refuses a second link between the same child and parent, ids are random, and version, size

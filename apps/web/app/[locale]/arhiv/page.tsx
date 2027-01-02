@@ -1,4 +1,4 @@
-import { meetRecording, searchArchive, searchPlaces } from '@rodnapamet/contracts';
+import { meetRecording, searchArchive, searchPlaces, totalsOfArchive } from '@rodnapamet/contracts';
 import { ITEM_KINDS } from '@rodnapamet/domain';
 import { Alert, Lead, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
@@ -14,9 +14,6 @@ import { Shell } from '../../../src/shell/Shell.tsx';
 import { LANDS, REGIONS } from '../../../src/shell/site-map.ts';
 
 const HERE = '/arhiv';
-
-/** Older photographs hardly exist. Whoever looks for an older book leaves the years alone. */
-const FIRST_DECADE = 1850;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('archive');
@@ -45,11 +42,12 @@ export default function Page() {
         {...{ locale, areas }}
         words={searchWords(locale)}
         kinds={ITEM_KINDS.map((id) => ({ id, name: t(`item.kinds.${id}`) }))}
-        decades={decadesUntil(new Date().getFullYear())}
+        today={new Date().getFullYear()}
         picker={{ ...pickerWords(locale), ...MESSAGES[locale].archive.picker }}
         addresses={{
           items: searchArchive.path,
           random: meetRecording.path,
+          totals: totalsOfArchive.path,
           places: searchPlaces.path,
           item: addressOf(HERE, locale),
           add: addressOf('/prinos', locale),
@@ -63,9 +61,4 @@ export default function Page() {
       <Stripe tone="red" />
     </Shell>
   );
-}
-
-function decadesUntil(year: number): readonly number[] {
-  const count = Math.floor((year - FIRST_DECADE) / 10) + 1;
-  return Array.from({ length: count }, (_, place) => FIRST_DECADE + place * 10);
 }

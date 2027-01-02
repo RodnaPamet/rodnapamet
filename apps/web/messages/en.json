@@ -139,12 +139,13 @@
   },
   "region": {
     "title": "{name} region",
-    "all": "{settlements, plural, one {# place} other {# places}} in {parts, plural, one {# municipality} other {# municipalities}}. Each of them will have an archive of its own: stories, pictures, books and family histories.",
+    "all": "{settlements, plural, one {# place} other {# places}} in {parts, plural, one {# municipality} other {# municipalities}}. Each of them has an archive of its own: stories, pictures, books and documents.",
     "municipalities": "{parts, plural, one {Municipality} other {Municipalities}}",
-    "back": "Back to the map of the regions"
+    "back": "Back to the map of the regions",
+    "archive": "Memories from here in the archive"
   },
   "land": {
-    "all": "{settlements, plural, one {# place} other {# places}} beyond today's border, by their Bulgarian names. Each of them will have an archive of its own: stories, pictures, books and family histories.",
+    "all": "{settlements, plural, one {# place} other {# places}} beyond today's border, by their Bulgarian names. Each of them has an archive of its own: stories, pictures, books and documents.",
     "today": {
       "AL": "Today in Albania",
       "GR": "Today in Greece",
@@ -158,7 +159,7 @@
   },
   "municipality": {
     "title": "{country, select, MD {{name}} RO {{name} county} TR {{name} district} UA {{name}} other {{name} municipality}}",
-    "all": "{settlements, plural, one {One place. It will have an archive of its own: stories, pictures, books and family histories.} other {# places. Each of them will have an archive of its own: stories, pictures, books and family histories.}}",
+    "all": "{settlements, plural, one {One place. It has an archive of its own: stories, pictures, books and documents.} other {# places. Each of them has an archive of its own: stories, pictures, books and documents.}}",
     "groups": {
       "town": "{count, plural, one {Town} other {Towns}}",
       "village": "{count, plural, one {Village} other {Villages}}",
@@ -253,7 +254,7 @@
       "more": "Show more",
       "empty": {
         "title": "The archive waits for its first memory",
-        "text": "One photograph from the drawer is enough for it to begin.",
+        "text": "One photograph from the drawer is enough for a beginning.",
         "action": "Add a photograph"
       }
     },
@@ -261,6 +262,29 @@
       "hint": "Several with the same name? Add the municipality or the region: Izgrev, Blagoevgrad.",
       "more": "The first {count} places. Finish the name or add the region.",
       "failed": "The search did not answer. Please try again in a moment."
+    },
+    "browse": {
+      "title": "Look around",
+      "areas": "By region and land",
+      "decades": "By decade",
+      "decade": "{from}–{to}",
+      "collections": "By collection",
+      "kinds": {
+        "photo": "Photographs",
+        "album": "Photo albums",
+        "document": "Documents",
+        "book": "Books",
+        "map": "Maps",
+        "audio": "Recordings"
+      },
+      "over": "more than {count}",
+      "nothing": "There is nothing here yet.",
+      "invitation": "Do you have such a memory?"
+    },
+    "forms": {
+      "values": "Answers to the questions of RodnaPamet",
+      "story": "Tales, songs and stories",
+      "talk": "Conversations"
     }
   },
   "item": {

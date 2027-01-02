@@ -155,8 +155,8 @@ describe('what its archive holds', () => {
       'Без точна година',
     ]);
     expect(cards('1930-те години')).toHaveLength(4);
-    expect(linkOf('Още от 1930-те години')).toBe('/arhiv?place=12&from=1930&to=1939');
-    expect(linkOf('Целият архив')).toBe('/arhiv?place=12');
+    expect(linkOf('Още от 1930-те години')).toBe('/arhiv?place=12&from=1930&to=1939#results');
+    expect(linkOf('Целият архив')).toBe('/arhiv?place=12#results');
   });
 });
 

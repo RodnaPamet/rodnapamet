@@ -18,7 +18,9 @@ import { useWorks } from '../forms/hooks.ts';
 import type { Locale } from '../i18n/routing.ts';
 import type { PickerWords } from '../places/picker-words.ts';
 import { PlacePicker } from '../places/PlacePicker.tsx';
+import { Browse } from './Browse.tsx';
 import { Found } from './Found.tsx';
+import { RESULTS } from './results.ts';
 import { goTo, queryOf, useQuery, type Wish, wishIn } from './wish.ts';
 import type { SearchWords } from './words.ts';
 
@@ -40,6 +42,7 @@ export interface SearchAddresses {
   /** Under which our server finds items, and under which their pictures stand. */
   readonly items: string;
   readonly random: string;
+  readonly totals: string;
   readonly places: string;
   /** What stands before the number of an item in the address of its page. */
   readonly item: string;
@@ -47,13 +50,16 @@ export interface SearchAddresses {
   readonly add: string;
 }
 
+/** Older photographs hardly exist. Whoever looks for an older book leaves the years alone. */
+const FIRST_DECADE = 1850;
+
 /** Looks for something in the whole archive. What somebody looks for stands in the address of the page. */
 export function SearchArchive({
   locale,
   words,
   kinds,
   areas,
-  decades,
+  today,
   picker,
   addresses,
   children,
@@ -63,13 +69,14 @@ export function SearchArchive({
   readonly kinds: readonly Option[];
   /** All regions and lands, by their names in addresses. */
   readonly areas: readonly Option[];
-  /** The first years of those that one can choose. */
-  readonly decades: readonly number[];
+  /** The year up to which one can choose. */
+  readonly today: number;
   readonly picker: PickerWords;
   readonly addresses: SearchAddresses;
   /** Stands above the form. */
   readonly children: ReactNode;
 }) {
+  const decades = decadesUntil(today);
   const works = useWorks();
   const query = useQuery();
   const asked = wishIn(query ?? '');
@@ -188,7 +195,8 @@ export function SearchArchive({
         </FormColumn>
         <AnyRecording {...{ works, words, addresses }} />
       </Parchment>
-      <div ref={results}>
+      <Browse {...{ words, areas, decades }} from={addresses.totals} />
+      <div ref={results} id={RESULTS}>
         {query !== undefined && (
           <Found
             key={queryOf(asked)}
@@ -233,4 +241,9 @@ function AnyRecording({
       {state === 'failed' && <Alert tone="error">{words.notLoaded}</Alert>}
     </>
   );
+}
+
+function decadesUntil(year: number): readonly number[] {
+  const count = Math.floor((year - FIRST_DECADE) / 10) + 1;
+  return Array.from({ length: count }, (_, place) => FIRST_DECADE + place * 10);
 }

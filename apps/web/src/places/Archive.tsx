@@ -3,6 +3,7 @@ import { Cards, Invitation, Lead, RibbonLink } from '@rodnapamet/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
 import { ItemCard } from '../archive/ItemCard.tsx';
+import { RESULTS } from '../archive/results.ts';
 import { sayDate } from '../contribute/say-date.ts';
 import { MESSAGES } from '../i18n/messages.ts';
 import type { ArchiveOfSettlement, ItemOfSettlement } from '../server/search.ts';
@@ -37,7 +38,7 @@ export function Archive({
   const whole = addressOf('/arhiv', locale);
   const addresses = { item: whole, items: searchArchive.path };
   const toSearch = (years: Readonly<Record<string, string>> = {}) =>
-    `${whole}?${new URLSearchParams({ place: settlement, ...years }).toString()}`;
+    `${whole}?${new URLSearchParams({ place: settlement, ...years }).toString()}#${RESULTS}`;
   const cards = (items: readonly ItemOfSettlement[], label: string) => (
     <Cards label={label}>
       {items.map((item) => (

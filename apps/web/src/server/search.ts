@@ -1,9 +1,13 @@
-import type { ArchiveFound } from '@rodnapamet/contracts';
+import type { ArchiveFound, ArchiveTotals } from '@rodnapamet/contracts';
 import { systemClock } from '@rodnapamet/core/clock';
+import { writeLog } from '@rodnapamet/core/log';
 import * as search from '@rodnapamet/core/search';
 import { archiveOfPlace, type DecadeOfPlace } from '@rodnapamet/core/timeline';
+import * as totals from '@rodnapamet/core/totals';
+import { whereItBroke } from '@rodnapamet/domain';
 import { openedDatabase } from './database.ts';
-import { findArea, findSettlement, findSettlements } from './places.ts';
+import { kept } from './kept.ts';
+import { allWholes, findArea, findSettlement, findSettlements } from './places.ts';
 
 /** What of the archive fits, with the names of all places in it. */
 export async function searchArchive(wish: search.ArchiveWish): Promise<ArchiveFound> {
@@ -30,6 +34,24 @@ export async function searchArchive(wish: search.ArchiveWish): Promise<ArchiveFo
 export const meetRecording = async () => ({
   id: (await search.anyRecording({ database: openedDatabase() })) ?? null,
 });
+
+/**
+ * How much there is of each part, counted at most once a minute: that is a question for each region and decade. So
+ * somebody who has hidden an item may still see it in a number for a short while, but never the item.
+ */
+export const totalsOfArchive = kept(
+  async (): Promise<ArchiveTotals> => {
+    const areas = (await allWholes()).map(({ id, slug }) => ({ id, slug }));
+    return totals.totalsOfArchive(areas, { database: openedDatabase() });
+  },
+  {
+    milliseconds: 60_000,
+    longest: 10 * 60_000,
+    onProblem: (problem) => {
+      writeLog({ task: 'totals', broken: whereItBroke(problem) });
+    },
+  },
+);
 
 interface Named {
   readonly id: string;
