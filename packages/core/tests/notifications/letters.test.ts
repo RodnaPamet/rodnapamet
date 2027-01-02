@@ -152,7 +152,7 @@ describe('the letters about what has happened', () => {
     await happen('item_published');
     await database.admin.query(`UPDATE member SET email = NULL WHERE id = $1`, [shelf.boyan.id]);
     await happen('item_published', { memberId: shelf.boyan.id });
-    await leave(signedIn, tools);
+    await leave(signedIn, { itemsStay: false }, tools);
     await happen('item_published');
     clock.advance(UNTIL_MORNING);
     expect(await deliver()).toEqual([]);

@@ -1,5 +1,11 @@
-import { holdGiver, takeBackConsent, type SystemTransaction, type TakenBack } from '@rodnapamet/db';
-import { moveItems, type Which } from '../archive/move.ts';
+import {
+  holdGiver,
+  NOBODY,
+  takeBackConsent,
+  type SystemTransaction,
+  type TakenBack,
+} from '@rodnapamet/db';
+import { moveItem, moveItems, type Which } from '../archive/move.ts';
 import { tell } from '../notifications/tell.ts';
 
 /** Nobody gives more photographs away. If somebody does, the contributor hears of so many of them. */
@@ -17,7 +23,8 @@ export async function endConsent(tx: SystemTransaction, what: TakenBack): Promis
 
 /**
  * Nobody but the contributor sees any of it from this moment on: what was published is hidden, and what was on its way
- * goes back. Only our team can publish it again.
+ * goes back. Only our team can publish it again. What belongs to nobody is removed, because nobody could do anything
+ * about it any more.
  */
 async function closeItems(tx: SystemTransaction, { consentId, at: now }: TakenBack): Promise<void> {
   const which = await itemsOf(tx, consentId);
@@ -27,6 +34,12 @@ async function closeItems(tx: SystemTransaction, { consentId, at: now }: TakenBa
     where: { ...which, state: { not: 'removed' } },
     data: { watched: true },
   });
+  const left = await tx.archiveItem.findMany({
+    where: { ...which, memberId: NOBODY, state: { not: 'removed' } },
+    select: { id: true },
+    take: MOST_TOLD,
+  });
+  for (const { id } of left) await moveItem(tx, 'server', { id, to: 'removed', now });
   for (const to of ['hidden', 'draft'] as const) await moveItems(tx, 'server', { which, to, now });
   const closed = await tx.archiveItem.findMany({
     where: { ...which, state: { in: ['hidden', 'draft'] }, changedAt: now },

@@ -185,7 +185,7 @@
     },
     "leaving": {
       "subject": "Your account will be deleted",
-      "text": "Hello!\n\nOn {day} we will delete your account at RodnaPamet and everything in it. Until then it works as before.\n\nIf you change your mind, sign in and choose to stay:\n{data}\n\nIf you did not want this, choose a new password at once:\n{forgotten}\n\nThen your account stays and everybody else is signed out of it.\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
+      "text": "Hello!\n\nOn {day} we will delete your account at RodnaPamet and everything in it. Until then it works as before.\n\nYour items that everybody can see are deleted with the account, unless it was chosen that they stay without your name.\n\nIf you change your mind, sign in and choose to stay:\n{data}\n\nIf you did not want this, choose a new password at once:\n{forgotten}\n\nThen your account stays and everybody else is signed out of it.\n\nIf you need help, just answer this letter.\n\nRodnaPamet\n"
     },
     "staying": {
       "subject": "Your account stays",
@@ -988,7 +988,8 @@
       "departure": {
         "title": "Deleting the profile",
         "columns": {
-          "due_at": "We delete it on"
+          "due_at": "We delete it on",
+          "items_stay": "What you have published stays without your name"
         }
       },
       "old_account": {

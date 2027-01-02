@@ -106,6 +106,14 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "itemsStay": {
+                      "type": "boolean"
+                    },
+                    "itemsThatMayStay": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -115,7 +123,9 @@
                     "canChangeUntil",
                     "secondStep",
                     "passkeys",
-                    "leavesAt"
+                    "leavesAt",
+                    "itemsStay",
+                    "itemsThatMayStay"
                   ]
                 }
               }
@@ -990,6 +1000,17 @@
     "/api/v1/account/departure": {
       "post": {
         "summary": "Deletes your account and everything in it, two weeks from now",
+        "parameters": [
+          {
+            "name": "items",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["stay", "go"]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Done",
@@ -16150,6 +16171,9 @@
                         }
                       ]
                     },
+                    "hasLeft": {
+                      "type": "boolean"
+                    },
                     "given": {
                       "anyOf": [
                         {
@@ -16831,6 +16855,7 @@
                     "takedown",
                     "checks",
                     "member",
+                    "hasLeft",
                     "given",
                     "facts",
                     "places",

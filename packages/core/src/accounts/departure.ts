@@ -22,10 +22,12 @@ export interface DepartureTools {
 
 /**
  * A member wants their account to go. It stays as it is for two weeks more, because they may think again,
- * and because it may be somebody else who asks. Whoever asks twice does not wait longer.
+ * and because it may be somebody else who asks. Whoever asks twice does not wait longer, and can decide anew
+ * whether the items that everybody sees stay without them.
  */
 export const leave = (
   { member: { id: memberId }, session }: SignedIn,
+  { itemsStay }: { readonly itemsStay: boolean },
   { database, clock }: DepartureTools,
 ): Promise<void> =>
   database.withSystem('Note that a member leaves us', async (tx) => {
@@ -35,6 +37,7 @@ export const leave = (
     // Whoever signs in and asks for this has not died, so the family gets nothing of it.
     await tx.departure.deleteMany({ where: { memberId, requestId: { not: null } } });
     await begin(tx, { memberId, requestId: null }, now);
+    await tx.departure.updateMany({ where: { memberId }, data: { itemsStay } });
   });
 
 /**

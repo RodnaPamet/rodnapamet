@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Member } from '@rodnapamet/domain';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DATA_HANDLING, eraseMember, holdMember } from '../src/index.ts';
+import { DATA_HANDLING, eraseMember, holdMember, itemsThatMayStay, NOBODY } from '../src/index.ts';
 import { emailOf, nameOf, phoneOf, plantEverywhere, PLANTERS } from './planters.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
 
@@ -12,10 +12,12 @@ beforeEach(async () => {
 
 const TABLES = Object.keys(DATA_HANDLING);
 
-const erase = ({ id }: Member) =>
+/** Every member here is about to leave: see the planters. What everybody sees of theirs goes, unless they let it stay. */
+const erase = ({ id }: Member, itemsStay = false) =>
   db.withSystem('Test', async (tx) => {
     const held = await holdMember(tx, { id });
     if (!held) throw new Error('There is no such member.');
+    await tx.departure.updateMany({ where: { memberId: id }, data: { itemsStay } });
     await eraseMember(tx, held, new Date());
   });
 
@@ -152,5 +154,140 @@ describe('R18: erasing a member', () => {
 
     const left = (await everything()).map(({ table }) => table);
     expect(new Set(left)).toEqual(new Set(['outbox', 'audit_log']));
+  });
+});
+
+describe('what stays when a member leaves', () => {
+  /** What the planters have planted of somebody, as if our team had let it through. */
+  async function published(): Promise<Member> {
+    const ana = newMember();
+    await plantEverywhere(db, ana);
+    await db.admin.query(`
+      SET session_replication_role = replica;
+      UPDATE archive_item SET state = 'published', published_at = now() WHERE member_id = '${ana.id}';
+      SET session_replication_role = origin;`);
+    return ana;
+  }
+
+  const items = async () =>
+    (await db.admin.query('SELECT member_id, calendar_by, state FROM archive_item ORDER BY state'))
+      .rows as unknown[];
+
+  const howMany = ({ id }: Member) => db.withSystem('Test', async (tx) => itemsThatMayStay(tx, id));
+
+  it('goes with them if they have not said so', async () => {
+    const ana = await published();
+    await erase(ana);
+    expect(await items()).toEqual([]);
+    expect((await db.admin.query('SELECT FROM member')).rowCount).toBe(0);
+  });
+
+  it('belongs to nobody, and nothing in it leads to them', async () => {
+    const ana = await published();
+    expect(await howMany(ana)).toBe(1);
+
+    await erase(ana, true);
+
+    expect(await items()).toEqual([{ member_id: NOBODY, calendar_by: NOBODY, state: 'published' }]);
+    const after = await everything();
+    for (const trace of [emailOf(ana), nameOf(ana), phoneOf(ana)]) {
+      expect(after.filter(({ row }) => row.includes(trace))).toEqual([]);
+    }
+    const named = after.filter(({ row }) => row.includes(ana.id)).map(({ table }) => table);
+    expect(new Set(named)).toEqual(new Set(['outbox', 'audit_log', 'consent', 'item_seal']));
+    // The files, places, people and chapters of the item have stayed with it.
+    const stayed = new Set(
+      after.filter(({ row }) => row.includes(NOBODY)).map(({ table }) => table),
+    );
+    for (const table of [
+      'archive_file',
+      'archive_item_settlement',
+      'recording_chapter',
+      'person_mention',
+    ]) {
+      expect(stayed).toContain(table);
+    }
+    for (const table of ['item_link', 'notification', 'profile']) {
+      expect(stayed).not.toContain(table);
+    }
+    const { rows: told } = await db.admin.query<{ words: string | null }>(
+      'SELECT words FROM item_decision',
+    );
+    expect(told).toEqual([{ words: null }]);
+  });
+
+  it('says to the list of those who are gone that it has stayed', async () => {
+    const ana = await published();
+    await erase(ana, true);
+    const { rows } = await db.admin.query<{ data: unknown }>(
+      "SELECT data FROM outbox WHERE name = 'member.erased' AND aggregate_id = $1",
+      [ana.id],
+    );
+    expect(rows).toEqual([{ data: { itemsTo: NOBODY } }]);
+  });
+
+  it.each(['in_review', 'hidden'])('is nothing that is %s', async (state) => {
+    const ana = await published();
+    await db.admin.query(`
+      SET session_replication_role = replica;
+      UPDATE archive_item SET state = '${state}' WHERE member_id = '${ana.id}';
+      SET session_replication_role = origin;`);
+    expect(await howMany(ana)).toBe(0);
+    const { rows: hers } = await db.admin.query<{ id: string }>('SELECT id FROM archive_item');
+    await erase(ana, true);
+    expect(await items()).toEqual([]);
+
+    // In an older copy of the database it may still be public, so the list of what is gone names it.
+    const { rows: gone } = await db.admin.query<{ id: string }>(
+      "SELECT aggregate_id AS id FROM outbox WHERE name = 'archive_item.removed'",
+    );
+    expect(gone).toEqual(hers);
+  });
+
+  it('is nothing to which they have agreed as somebody in it', async () => {
+    const ana = await published();
+    await db.admin.query(
+      `INSERT INTO consent (id, member_id, purpose, text_version, language, way, given_at, thing_id)
+       SELECT $1, member_id, 'photo', 1, 'bg', 'tap', now(), id FROM archive_item`,
+      [randomUUID()],
+    );
+    expect(await howMany(ana)).toBe(0);
+    await erase(ana, true);
+    expect(await items()).toEqual([]);
+  });
+
+  it('stays also when a second member leaves', async () => {
+    await erase(await published(), true);
+    await erase(await published(), true);
+    expect(await items()).toHaveLength(2);
+  });
+
+  it('never goes to somebody else, and nobody is never erased', async () => {
+    const [ana, boris] = [await published(), newMember()];
+    await plantEverywhere(db, boris);
+    const give = (to: string, whose: Member) =>
+      db.as(
+        'rodnapamet_system',
+        undefined,
+        `UPDATE archive_item SET member_id = '${to}' WHERE member_id = '${whose.id}'`,
+      );
+    await expect(give(boris.id, ana)).rejects.toThrow('stays with its contributor');
+    await erase(ana, true);
+    await expect(give(NOBODY, boris)).rejects.toThrow('stays with its contributor');
+    await expect(give(boris.id, { ...ana, id: NOBODY })).rejects.toThrow(
+      'stays with its contributor',
+    );
+
+    await db.as('rodnapamet_system', undefined, `DELETE FROM member WHERE id = '${NOBODY}'`);
+    expect((await db.admin.query('SELECT FROM member WHERE id = $1', [NOBODY])).rowCount).toBe(1);
+  });
+
+  it('is never open for a change again', async () => {
+    await erase(await published(), true);
+    await expect(
+      db.admin.query(`
+        SET session_replication_role = replica;
+        UPDATE archive_item SET state = 'draft';`),
+    ).rejects.toThrow('archive_item_of_nobody_is_not_changed');
   });
 });

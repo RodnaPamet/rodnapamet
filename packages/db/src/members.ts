@@ -2,6 +2,7 @@ import { takeBackEverything } from './consents.ts';
 import type { SystemTransaction } from './database.ts';
 import { emit } from './events.ts';
 import { Prisma } from './generated/client.ts';
+import { leaveToNobody, NOBODY } from './nobody.ts';
 
 /** Of one member. The old site took an address once, but not always written the same way. */
 const MOST_OLD_ACCOUNTS = 1000;
@@ -44,6 +45,9 @@ export async function eraseMember(
   at: Date,
 ): Promise<void> {
   const { id, email, phone } = member;
+  const leaves = await tx.departure.findUnique({ where: { memberId: id } });
+  const itemsStay = leaves?.itemsStay ?? false;
+  if (itemsStay) await leaveToNobody(tx, id);
   await takeBackEverything(tx, member, at);
   await tx.idempotencyKey.deleteMany({ where: { memberId: id } });
   await tx.contactMessage.deleteMany({ where: { memberId: id } });
@@ -69,7 +73,9 @@ export async function eraseMember(
   });
   await tx.member.delete({ where: { id } });
   const gone = [{ id }, ...old];
-  await emit(tx, ...gone.map(({ id: about }) => ({ name: 'member.erased', about }) as const));
+  // The list of those who are gone keeps this too, because an older copy of the database does not know it.
+  const data = itemsStay ? { itemsTo: NOBODY } : {};
+  await emit(tx, ...gone.map(({ id: about }) => ({ name: 'member.erased', about, data }) as const));
 }
 
 function isMember(who: { readonly id: string } | Contact): Prisma.Sql {

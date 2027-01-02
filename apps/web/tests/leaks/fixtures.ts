@@ -384,7 +384,9 @@ export const FIXTURES: readonly Fixture[] = [
   ),
   target(removeContact, { does: 'owner' }, () => ({ params: { kind: 'phone' } })),
   target(changePassword, { does: 'owner' }, () => ({ body: { password: PASSWORD } })),
-  target(leave, { does: 'owner', given: ['DELETE FROM departure WHERE member_id = $1'] }),
+  target(leave, { does: 'owner', given: ['DELETE FROM departure WHERE member_id = $1'] }, () => ({
+    query: { items: 'stay' },
+  })),
   target(stay, { does: 'owner' }),
   target(
     seeNotifications,

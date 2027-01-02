@@ -368,8 +368,9 @@ test('a member sees everything that we keep, and takes it along as a file', asyn
 });
 
 test('somebody asks to be deleted, reads what it means, and thinks again', async ({ page }) => {
-  const asked = await answer(page, 'POST', '/account/departure', 200);
+  const asked = await answer(page, 'POST', '/account/departure?items=stay', 200);
   const stayed = await answer(page, 'DELETE', '/account/departure', 200);
+  await answer(page, 'GET', '/account', 200, { ...ACCOUNT, itemsThatMayStay: 3 });
   await open(page, PAGES['own-data'].en);
   await page.getByRole('button', { name: 'Delete my profile' }).click();
   const told = page.getByRole('main').getByRole('status');
@@ -379,6 +380,7 @@ test('somebody asks to be deleted, reads what it means, and thinks again', async
   expect(asked).toEqual([]);
 
   await answer(page, 'GET', '/account', 200, { ...ACCOUNT, leavesAt: '2027-01-05T07:00:00.000Z' });
+  await dialog.getByRole('radio', { name: 'Keep them in the archive' }).check();
   await dialog.getByRole('button', { name: 'Delete my profile' }).click();
   await expect(told).toContainText('On January 5, 2027 we will delete');
   await expect(page.locator(':focus')).toContainText('On January 5, 2027');

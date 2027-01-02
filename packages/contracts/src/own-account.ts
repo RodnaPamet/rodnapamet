@@ -47,6 +47,10 @@ export const getAccount = defineContract({
       )
       .max(MOST_PASSKEYS),
     leavesAt: leavesAt(),
+    /** Whether what everybody sees of your items stays without you, if you leave. */
+    itemsStay: z.boolean(),
+    /** How many of your items could stay. */
+    itemsThatMayStay: z.number().int().min(0),
   }),
 });
 
@@ -92,6 +96,8 @@ export const leave = defineContract({
   method: 'POST',
   path: '/api/v1/account/departure',
   summary: 'Deletes your account and everything in it, two weeks from now',
+  /** With "stay" the items that everybody sees stay in the archive, without you. Ask again to change it. */
+  query: z.object({ items: z.enum(['stay', 'go']).optional() }),
   response: done,
 });
 

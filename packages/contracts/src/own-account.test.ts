@@ -59,6 +59,8 @@ it('says of an account no more than its owner needs', () => {
     hasPassword: false,
     canChangeUntil: null,
     leavesAt: null,
+    itemsStay: false,
+    itemsThatMayStay: 0,
     secondStep: { since: '2027-03-01T08:00:00.000Z', recoveryCodesLeft: 9 },
     passkeys: [
       { id: ID, device: 'Safari, iOS', since: '2027-03-01T08:00:00.000Z', lastUsedAt: null },

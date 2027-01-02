@@ -294,12 +294,12 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     personal: true,
     member: 'member_id',
     exported: {
-      columns: { due_at: 'moment' },
+      columns: { due_at: 'moment', items_stay: 'yesOrNo' },
       withheldFromHeirs: 'Is about their own request, and they know of it.',
     },
     erased: 'delete',
     withdrawn: 'keep',
-    why: 'That the member has asked to be deleted, and on which day it happens.',
+    why: 'That the member has asked to be deleted, on which day it happens, and whether their public items stay.',
   },
   old_account: {
     personal: true,

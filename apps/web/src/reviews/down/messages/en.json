@@ -33,7 +33,8 @@
   },
   "remove": {
     "title": "Remove it for good",
-    "about": "Its files go, and everything that was told about them. We cannot bring them back. The person who brought it gets the reasons that stand above.",
+    "about": "Its files go, and everything that was told about them. We cannot bring them back.",
+    "told": "The person who brought it gets the reasons that stand above.",
     "first": "First somebody has to write the reasons, so that the person can read them. Then somebody else of the team can remove it.",
     "own": "You have taken it down, so somebody else of the team decides whether it is removed for good.",
     "question": "Before you remove it:",
@@ -57,5 +58,9 @@
     "taken": "This is not in the archive.",
     "gone": "This is no longer there.",
     "done": "It is sealed. The message to our shared mailbox leaves at once. Call an administrator as well."
+  },
+  "left": {
+    "title": "It cannot be sent back",
+    "about": "Whoever brought it no longer has an account here. They wanted it to stay in the archive without their name. If something in it is not true or should no longer be seen, take it down or remove it."
   }
 }

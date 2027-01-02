@@ -27,10 +27,10 @@ async function ana() {
     consentId,
     /** Everything that the worker does for whoever goes. */
     goes: async () => {
-      await leave(signed, tools);
+      await leave(signed, { itemsStay: false }, tools);
       clock.advance(14 * DAY);
       await eraseDue(tools);
-      await noteErased(memberId, tools);
+      await noteErased(memberId, {}, tools);
       await noteWithdrawn(consentId, tools);
     },
     endsConsent: async (how: DistributiveOmit<TakenBack, 'consentId'>) => {
@@ -99,9 +99,9 @@ describe('after an older copy of the database has come back', () => {
 
   it('nothing happens to anybody else, however long the lists are', async () => {
     const { tools, memberId, database } = await ana();
-    for (let entry = 0; entry < 501; entry += 1) await noteErased(randomUUID(), tools);
+    for (let entry = 0; entry < 501; entry += 1) await noteErased(randomUUID(), {}, tools);
     expect(await forgetAgain(tools)).toEqual({ items: 0, consents: 0, members: 0 });
-    await noteErased(memberId, tools);
+    await noteErased(memberId, {}, tools);
     expect(await forgetAgain(tools)).toEqual({ items: 0, consents: 0, members: 1 });
     expect(await count(database, 'member')).toBe(0);
   });
@@ -112,7 +112,7 @@ describe('the lists', () => {
     const { tools, clock } = await ana();
     const id = randomUUID();
     const at = clock.now().toISOString();
-    await noteErased(id, tools);
+    await noteErased(id, {}, tools);
     const file = await tools.files.read(`gone/members/${id}`);
     expect(file?.type).toBe('application/json');
     expect(JSON.parse(new TextDecoder().decode(file?.bytes))).toEqual({ at });
@@ -121,17 +121,17 @@ describe('the lists', () => {
   it('keep the first entry when the news of it comes twice', async () => {
     const { tools, clock } = await ana();
     const id = randomUUID();
-    await noteErased(id, tools);
+    await noteErased(id, {}, tools);
     const first = await tools.files.read(`gone/members/${id}`);
     clock.advance(DAY);
-    await noteErased(id, tools);
+    await noteErased(id, {}, tools);
     expect(await tools.files.read(`gone/members/${id}`)).toEqual(first);
   });
 
   it('do not hide that an entry could not be written', async () => {
     const { tools } = await ana();
     const files = { ...tools.files, put: () => Promise.reject(new Error('Out of order')) };
-    await expect(noteErased(randomUUID(), { ...tools, files })).rejects.toThrow('Out of order');
+    await expect(noteErased(randomUUID(), {}, { ...tools, files })).rejects.toThrow('Out of order');
   });
 
   it('have no entry for a consent of which nothing is known any more', async () => {

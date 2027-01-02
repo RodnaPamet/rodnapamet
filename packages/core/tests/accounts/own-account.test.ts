@@ -39,6 +39,8 @@ describe('an own account', () => {
       secondStep: null,
       passkeys: [],
       leavesAt: null,
+      itemsStay: false,
+      itemsThatMayStay: 0,
     };
     expect(await accountOf(await signedIn(session), tools)).toEqual({ ...account, canChangeUntil });
 

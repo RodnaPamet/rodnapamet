@@ -65,11 +65,7 @@ describe('what waits for a review', () => {
     const { shelf, staff, send, waiting, list, iva, ana } = await reviews();
     const { member } = await iva.now();
     await makeSteward(await ana.now(), member, TRYAVNA, staff.tools);
-    const own = await shelf.begin();
-    await staff.database.admin.query('UPDATE archive_item SET member_id = $2 WHERE id = $1', [
-      own,
-      iva.id,
-    ]);
+    const own = await shelf.begin({}, member);
     await send(own, member);
     const theirs = await waiting();
     const near = await waiting({ settlements: [BELITSA, TRYAVNA] });

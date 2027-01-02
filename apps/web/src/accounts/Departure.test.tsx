@@ -9,6 +9,7 @@ const LEAVE = 'Изтрий профила ми';
 const STAY = 'Профилът ми да остане';
 /** In Bulgaria the next day has begun. */
 const LEAVING = { leavesAt: '2026-06-07T22:30:00.000Z' };
+const REMAINS = 'Какво да стане със записите ти, които всички виждат?';
 const GOES = 'На 8 юни 2026 г. ще изтрием профила ти и всичко в него.';
 
 const answers = vi.fn<typeof fetch>();
@@ -33,6 +34,8 @@ const account = (own: object = {}) => ({
   passkeys: [],
   canChangeUntil: '2026-05-24T10:15:00.000Z',
   leavesAt: null,
+  itemsStay: false,
+  itemsThatMayStay: 0,
   ...own,
 });
 const button = (name: string) => screen.findByRole('button', { name });
@@ -87,6 +90,41 @@ describe('members who want to leave us', () => {
     // The question from before does not come back.
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(await button(LEAVE)).toBeDefined();
+  });
+
+  it('say what becomes of what everybody sees', async () => {
+    answer(200, account({ itemsThatMayStay: 3 }));
+    show(<page.default />);
+    const dialog = await almostLeave();
+    expect(dialog.getByRole('group', { name: REMAINS })).toBeDefined();
+    expect(dialog.getByText(/^Брой: 3\. Написаното в тях остава/u)).toBeDefined();
+    // Nothing is chosen for them.
+    expect(dialog.getAllByRole('radio', { checked: false })).toHaveLength(2);
+    expect(await accessibilityProblems(document.body)).toEqual([]);
+    sure(dialog);
+    expect(await dialog.findByText('Избери какво да стане с тях.')).toBeDefined();
+    expect(asked()).toEqual([]);
+
+    fireEvent.click(dialog.getByRole('radio', { name: /Да останат в архива без името ми/u }));
+    answer(200);
+    answer(200, account({ ...LEAVING, itemsStay: true, itemsThatMayStay: 3 }));
+    sure(dialog);
+    expect(
+      await screen.findByText(/^На 8 юни 2026 г\. .* остават в архива без името ти\.$/u),
+    ).toBeDefined();
+    expect(asked()[0]).toBe('POST /api/v1/account/departure?items=stay');
+  });
+
+  it('can have everything deleted', async () => {
+    answer(200, account({ itemsThatMayStay: 1 }));
+    show(<page.default />);
+    const dialog = await almostLeave();
+    fireEvent.click(dialog.getByRole('radio', { name: 'Да се изтрият заедно с профила ми' }));
+    answer(200);
+    answer(200, account({ ...LEAVING, itemsThatMayStay: 1 }));
+    sure(dialog);
+    expect(await screen.findByText(GOES)).toBeDefined();
+    expect(asked()[0]).toBe('POST /api/v1/account/departure');
   });
 
   it('sign in again first if that was a while ago', async () => {

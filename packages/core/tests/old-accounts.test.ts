@@ -44,7 +44,11 @@ async function oldSite() {
       ),
     /** Somebody leaves, and two weeks later everything of theirs is gone. */
     goes: async (password: string) => {
-      await leave(await all.signedIn(await all.enter(BROWSER, password)), tools);
+      await leave(
+        await all.signedIn(await all.enter(BROWSER, password)),
+        { itemsStay: false },
+        tools,
+      );
       clock.advance(14 * DAY);
       await eraseDue(tools);
     },
@@ -208,7 +212,7 @@ describe('whoever has left this site', () => {
       const about = rows.map((row) => row.about);
       expect(about.toSorted()).toEqual([oldAccountId(1), oldAccountId(2)].toSorted());
       if (when === 'long ago') {
-        await Promise.all(about.map(async (id) => noteErased(id, tools)));
+        await Promise.all(about.map(async (id) => noteErased(id, {}, tools)));
         await database.admin.query('DELETE FROM outbox');
       }
 

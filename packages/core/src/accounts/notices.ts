@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Suspension } from '@rodnapamet/contracts';
-import { emit, type SystemTransaction } from '@rodnapamet/db';
+import { emit, NOBODY, type SystemTransaction } from '@rodnapamet/db';
 import { ROLES } from '@rodnapamet/domain';
 import bg from '../../messages/bg.json' with { type: 'json' };
 import en from '../../messages/en.json' with { type: 'json' };
@@ -65,6 +65,8 @@ export async function notify(
   kind: keyof typeof NOTICES,
   now: Date,
 ): Promise<void> {
+  // Whoever has brought the item has left us.
+  if (memberId === NOBODY) return;
   const id = randomUUID();
   await tx.accountNotice.create({ data: { id, memberId, kind, createdAt: now } });
   if (!DONE_BY_TEAM.includes(kind)) await note(tx, kind, memberId);

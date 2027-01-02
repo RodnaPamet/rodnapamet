@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Refusal, type ReviewDecision } from '@rodnapamet/contracts';
-import { lockItem, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
+import { lockItem, NOBODY, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
 import { ACCEPTED_BEFORE_TRUST, checksFor, isExplained } from '@rodnapamet/domain';
 import { contentOf } from '../archive/content.ts';
 import { isStoodBehind } from '../archive/givers.ts';
@@ -102,10 +102,12 @@ async function isAgreed(
 
 async function sendBack(
   tx: SystemTransaction,
-  { id }: SentItem,
+  { id, memberId }: SentItem,
   { reasons, words }: Wish<'send_back'>,
   now: Date,
 ) {
+  // Its contributor has left us, so nobody would read why or change it.
+  if (memberId === NOBODY) throw new Refusal('conflict');
   if (!isExplained(reasons, words)) throw refusal(['words']);
   await tx.archiveItem.updateMany({ where: { id }, data: { watched: true } });
   await moveItem(tx, 'team', { id, to: 'draft', now });
@@ -117,6 +119,7 @@ async function sendBack(
  * always looked at (decision D4). If we have once taken that back, only we can give it again.
  */
 async function trust(tx: SystemTransaction, memberId: string, now: Date): Promise<void> {
+  if (memberId === NOBODY) return;
   const accepted = await tx.archiveItem.count({ where: { memberId, state: 'published' } });
   const given = await tx.roleGrant.count({ where: { memberId, role: 'trusted' } });
   if (accepted < ACCEPTED_BEFORE_TRUST || given > 0) return;
