@@ -10,7 +10,8 @@ const DESTRUCTIVE = [
   /\bSET\s+NOT\s+NULL\b/iu,
   // Not "BEFORE TRUNCATE", which is how a trigger says what it watches for.
   /(?<!\b(?:BEFORE|AFTER|OR)\s+)\bTRUNCATE\b/iu,
-  /\bDELETE\s+FROM\b/iu,
+  // Not what a trigger clears away together with the row that changes. No migration can run that by itself.
+  /\bDELETE\s+FROM\b(?!\s+\S+\s+WHERE\s+\S+\s*=\s*(?:NEW|OLD)\.)/iu,
   /\bADD\s+(?:COLUMN\s+)?(?!CONSTRAINT\b)[^,]*\bNOT\s+NULL\b(?![^,]*\bDEFAULT\b)/iu,
 ];
 
