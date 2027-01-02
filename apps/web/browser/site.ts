@@ -1,5 +1,6 @@
 import { expect, test as plain, type Page } from '@playwright/test';
 import type {
+  ArchiveFound,
   MissingPlaces,
   OpenedPlacePage,
   OpenedText,
@@ -54,6 +55,7 @@ export const PAGES = {
   contact: { bg: '/pishi-ni', en: '/en/write-to-us' },
   supporters: { bg: '/saratnitsi', en: '/en/companions' },
   places: { bg: '/mesta', en: '/en/places' },
+  'archive-search': { bg: '/arhiv', en: '/en/archive' },
   privacy: { bg: '/lichni-danni', en: '/en/privacy' },
   'profile-data': { bg: '/lichni-danni/profil', en: '/en/privacy/profile' },
   'contribution-data': { bg: '/lichni-danni/prinos', en: '/en/privacy/contributions' },
@@ -579,6 +581,37 @@ const TOLD: OwnMissingPlaces['places'] = [
     became: null,
   },
 ];
+/** What the archive has, whatever somebody looks for. */
+const FOUND: ArchiveFound = {
+  ...{ count: 3, isMore: false, next: null, place: null, area: null },
+  items: [
+    {
+      ...{ id: EXAMPLES.photo, kind: 'photo', title: 'Сватбата на баба Донка' },
+      ...{ dated: '3 март 1911', date: { edtf: '1911-03-03', calendar: 'julian' } },
+      settlements: [{ id: '12', name: 'Белица', nameLatin: 'Belitsa' }],
+      ...{ picture: { width: 2400, height: 1800 }, seconds: null, extract: null },
+    },
+    {
+      ...{ id: EXAMPLES.talk, kind: 'audio', title: 'За билките' },
+      ...{ dated: null, date: { edtf: '2026', calendar: null }, picture: null, seconds: 754 },
+      settlements: [{ id: VILLAGE, name: 'Ковачевица', nameLatin: 'Kovachevitsa' }],
+      extract: {
+        where: 'texts',
+        parts: [
+          { text: '…мащерката се бере по Еньовден, преди ', isFound: false },
+          { text: 'изгрев', isFound: true },
+          { text: ', докато росата е още на нея…', isFound: false },
+        ],
+      },
+    },
+    {
+      ...{ id: EXAMPLES.book, kind: 'book', title: 'Село Ковачевица в миналото' },
+      ...{ dated: 'около 1926', date: { edtf: '1926~', calendar: null }, settlements: [] },
+      ...{ picture: { width: 1700, height: 2400 }, seconds: null, extract: null },
+    },
+  ],
+};
+
 const MISSING: MissingPlaces['places'] = [
   {
     id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f6004',
@@ -712,6 +745,7 @@ export const test = plain.extend({
     await page.route('/api/v1/account/takedowns', (route) =>
       route.fulfill({ json: { takedowns: [] } }),
     );
+    await page.route('/api/v1/archive/items?*', (route) => route.fulfill({ json: FOUND }));
     await page.route('/api/v1/reports/receipts', (route) => route.fulfill({ json: REPORT }));
     await page.route('/api/v1/account/missing-places', (route) =>
       route.fulfill({ json: { places: TOLD } }),

@@ -47,7 +47,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.5  | Books (part)            | #92-#99         |
 | 5.6  | Interviews (part)       | #100-#107       |
 | 5.7  | Review and reports      | #108-#115       |
-| 5.8  | Browse, search (part)   | #116            |
+| 5.8  | Browse, search (part)   | #116, #117      |
 
 What the steps marked "part" still need:
 
@@ -162,7 +162,6 @@ What later steps must not forget:
 - 5.10: the page of an item tells its contributor which names wait for the word of a second person. The answer of the
   server says it already ([ADR 0064](../adr/0064-a-second-person-confirms-a-death.md)).
 - 5.8: a name typed in Latin letters finds only settlements. Whoever grew up abroad types "Ivanova" and means "Иванова".
-- 5.8: `speed.json` times the search on the full database as soon as it has its page.
 - 5.8: "Who is second from the left?" A mark in a picture needs a name today. Answers go to the contributor first.
 - 8.1: a report "this person is alive" about somebody in a tree writes the doubt `reported_alive` at once, before the
   review, as the archive does with an item ([ADR 0060](../adr/0060-anybody-can-report-an-item.md)).

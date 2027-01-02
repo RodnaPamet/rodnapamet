@@ -32,9 +32,14 @@ search that looks into those tables and hides the rest afterwards gives away by 
 - **Everything is written anew once a month.** A name becomes public when enough years have passed, and a
   settlement gets another name, and nothing in the item changes with it. `index-again` of the worker writes
   everything at once, after a change of the rules for words.
+- **The page is the same for everybody, and the browser asks for what is found.** What somebody looks for stands
+  behind the "?" of its address. So they can send it to others, and "Back" leads to what they looked for before.
 
 ## Rejected
 
+- **A page that our server makes for each search.** It would work without JavaScript. But there are endlessly many
+  such addresses, every robot that follows them would cost a page of its own, and none could be kept ready. The
+  pages of the items are in the list for search engines anyway, and whoever has no JavaScript can ask us.
 - **A search engine of its own, such as Elasticsearch.** It would be a second place with the words of people, to
   run, to back up and to clean. With two million items PostgreSQL answers fast enough, see below.
 - **Words in the tables of the items, with the rights of each viewer.** Then a member would find more than a
