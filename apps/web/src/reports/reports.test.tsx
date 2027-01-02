@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { RECEIPT_PAGES, REVIEW_PAGE } from '@rodnapamet/core/reports/letters';
+import { RECEIPT_PAGES, REPORTS_PAGE } from '@rodnapamet/core/reports/letters';
 import { CONTACT_LIMITS } from '@rodnapamet/contracts';
 import { REPORT_KINDS } from '@rodnapamet/domain';
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
@@ -229,6 +229,7 @@ describe('the page of a receipt', () => {
     sentAt: '2027-03-01T23:30:00.000Z',
     kind: 'privacy',
     isHidden: false,
+    ...{ answers: [], objection: null, canObjectUntil: null },
   };
   const facts = () => screen.getAllByRole('definition').map(({ textContent }) => textContent);
   const arrive = (language?: 'en') => {
@@ -290,6 +291,6 @@ describe('the page of a receipt', () => {
       bg: addressOf('/signal', 'bg'),
       en: addressOf('/signal', 'en'),
     });
-    expect(REVIEW_PAGE).toBe(addressOf('/ekip/pregled', 'bg'));
+    expect(REPORTS_PAGE).toBe(addressOf('/ekip/signali', 'bg'));
   });
 });

@@ -1,4 +1,4 @@
-import { openReceipt } from '@rodnapamet/contracts';
+import { objectToAnswer, openReceipt } from '@rodnapamet/contracts';
 import { Alert, Lead, Parchment, PhotoSection, Stripe } from '@rodnapamet/ui';
 import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
@@ -31,6 +31,7 @@ export default function Page() {
         </noscript>
         <Receipt
           to={openReceipt.path}
+          objections={objectToAnswer.path}
           language={locale}
           texts={{
             loading: t('loading'),

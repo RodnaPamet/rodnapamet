@@ -12,6 +12,23 @@ interface Sender {
 }
 
 const DAY = 24 * 60 * 60 * 1000;
+/** Two of our team. */
+const IVA = randomUUID();
+const PETAR = randomUUID();
+
+const answered = (on: Date): Row => ({
+  ...{ answered_at: on, answered_by: IVA, outcome: 'unfounded' },
+  answer: 'Проверихме. Починала е през 1951 г.',
+});
+
+const objected = (on: Date): Row => ({
+  ...{ objected_at: on, objection: 'Това е сестра ѝ, а тя е жива.' },
+});
+
+const reconsidered = (on: Date): Row => ({
+  ...{ reconsidered_at: on, reconsidered_by: PETAR, final_outcome: 'not_shown' },
+  final_answer: 'Така е. Вече не се вижда.',
+});
 
 /** A member with something in the archive, and somebody else who says what is wrong with it. */
 async function world() {
@@ -109,5 +126,89 @@ describe('a report about an item', () => {
     };
     expect(await leftAfter(364)).toBe(1);
     expect(await leftAfter(366)).toBe(0);
+  });
+
+  it('is forgotten a year after our last answer, and never while it waits for us', async () => {
+    const { db, report, senders } = await world();
+    const ago = (days: number) => new Date(Date.now() - days * DAY);
+    const sent = { created_at: ago(900) };
+    const first = { ...sent, ...answered(ago(800)) };
+    await report({ ...sent, email: 'waits@example.org' });
+    await report({ ...first, email: 'objects@example.org', ...objected(ago(700)) });
+    for (const [days, name] of [
+      [364, 'late'],
+      [366, 'early'],
+    ] as const) {
+      await report({ ...sent, ...answered(ago(days)), email: `answer.${name}@example.org` });
+      const twice = { ...first, ...objected(ago(700)), ...reconsidered(ago(days)) };
+      await report({ ...twice, email: `final.${name}@example.org` });
+    }
+    await db.deliveries.tidy();
+    expect((await senders()).map(({ email }) => email).toSorted()).toEqual([
+      'answer.late@example.org',
+      'final.late@example.org',
+      'objects@example.org',
+      'waits@example.org',
+    ]);
+  });
+});
+
+describe('our answer to a report', () => {
+  const on = (day: number) => new Date(Date.UTC(2027, 0, day));
+  const sent = { created_at: on(1) };
+
+  it('is whole, explained, and not given by whoever brought the item', async () => {
+    const { ana, report } = await world();
+    const whole = { ...sent, ...answered(on(2)) };
+    for (const [wrong, constraint] of [
+      [{ ...whole, answer: null }, 'report_is_answered_whole'],
+      [{ ...whole, answered_by: null }, 'report_is_answered_whole'],
+      [{ ...whole, outcome: null }, 'report_is_answered_whole'],
+      [{ ...whole, answer: 'Не е.' }, 'report_answer_has_a_few_words'],
+      [{ ...whole, answer: 'а'.repeat(1001) }, 'report_answer_has_a_few_words'],
+      [{ ...whole, answered_by: ana.id }, 'report_is_not_answered_by_the_contributor'],
+    ] as const) {
+      await expect(report(wrong), constraint).rejects.toMatchObject({ constraint });
+    }
+    await report(whole);
+  });
+
+  it('can be objected to while the item stays, and then somebody else decides', async () => {
+    const { ana, report } = await world();
+    const first = { ...sent, ...answered(on(2)) };
+    const again = { ...first, ...objected(on(3)) };
+    const whole = { ...again, ...reconsidered(on(4)) };
+    for (const [wrong, constraint] of [
+      [{ ...sent, ...objected(on(3)) }, 'report_is_objected_to_when_it_stays'],
+      [{ ...again, outcome: 'not_shown' }, 'report_is_objected_to_when_it_stays'],
+      [{ ...again, objected_at: on(1) }, 'report_is_objected_to_when_it_stays'],
+      [{ ...again, objection: null }, 'report_is_objected_to_whole'],
+      [{ ...again, objection: 'Не.' }, 'report_objection_has_a_few_words'],
+      [{ ...first, ...reconsidered(on(4)) }, 'report_is_reconsidered_after_the_objection'],
+      [{ ...whole, reconsidered_at: on(2) }, 'report_is_reconsidered_after_the_objection'],
+      [{ ...whole, final_answer: null }, 'report_is_reconsidered_whole'],
+      [{ ...whole, final_answer: 'Да.' }, 'report_final_answer_has_a_few_words'],
+      [{ ...whole, reconsidered_by: IVA }, 'report_is_reconsidered_by_another'],
+      [{ ...whole, reconsidered_by: ana.id }, 'report_is_reconsidered_by_another'],
+    ] as const) {
+      await expect(report(wrong), constraint).rejects.toMatchObject({ constraint });
+    }
+    await report(whole);
+  });
+
+  it('says since when a report waits for us', async () => {
+    const { db, report } = await world();
+    const first = { ...sent, ...answered(on(2)) };
+    const again = { ...first, ...objected(on(3)) };
+    for (const [row, since] of [
+      [sent, on(1)],
+      [first, null],
+      [again, on(3)],
+      [{ ...again, ...reconsidered(on(4)) }, null],
+    ] as const) {
+      await report(row);
+      const { rows } = await db.admin.query('DELETE FROM report RETURNING waiting_since AS since');
+      expect(rows).toEqual([{ since }]);
+    }
   });
 });

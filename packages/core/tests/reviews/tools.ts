@@ -87,7 +87,7 @@ async function desk<Archive extends Awaited<ReturnType<typeof archive>>>(
       (
         await database.admin.query<{ action: string; item: string; by: string }>(
           `SELECT action, subject_id AS item, member_id AS by FROM audit_log
-           WHERE action LIKE 'item\\_%' OR action = 'review_begun' ORDER BY created_at, id`,
+           WHERE action LIKE ANY ('{item%,report%,review%}') ORDER BY created_at, id`,
         )
       ).rows,
     stateOf: async (id: string) => (await shelf.row(id))?.['state'],

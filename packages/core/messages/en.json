@@ -61,6 +61,12 @@
       "subject": "We have report {number}",
       "text": "Hello!\n\nSomebody, probably you, has sent us a report about something in the archive and left this address.\n\nThe number of the report is {number}. What becomes of it stands here:\n\n{link}\n\nKeep the link and do not give it to anybody. Whoever has it sees the page.\n\nIf you want to add something, just answer this letter. If it was not you, you do not have to do anything.\n\nRodnaPamet\n"
     },
+    "answered": {
+      "subject": "We have answered report {number}",
+      "text": "Hello!\n\nWe have looked at your report about something in the archive. What we have decided and why stands here:\n\n{link}\n\n{next}\n\nKeep the link and do not give it to anybody. Whoever has it sees the page.\n\nRodnaPamet\n",
+      "object": "Until {day} you can write to us on the same page if you think that we are wrong. Then somebody else of us answers.",
+      "over": "If you want to add something, just answer this letter."
+    },
     "team": {
       "subject": "Report about something in the archive {number}",
       "text": "A new report about something in the archive.\n\nNumber: {number}\nAbout: {kind}\n{state}\n\nLook at it here:\n{link}\n",
@@ -73,6 +79,10 @@
         "mistake": "something is not true",
         "unlawful": "something against the law",
         "other": "something else"
+      },
+      "objection": {
+        "subject": "Objection about report {number}",
+        "text": "Somebody does not agree with our answer to report {number}.\n\nNow somebody else of us has to answer, and not whoever answered the first time:\n{link}\n"
       }
     }
   },
@@ -950,7 +960,9 @@
             "item_sent_back": "sent back from the archive for a change",
             "item_taken_down": "taken down from the archive",
             "item_removed": "removed from the archive for good",
-            "item_reported": "hidden after a report that a person is alive"
+            "item_reported": "hidden after a report that a person is alive",
+            "report_opened": "a report opened by our team",
+            "report_answered": "a report answered"
           },
           "purpose": {
             "help": "to help the member",

@@ -99,6 +99,7 @@ export {
   memberName,
   MISSING_AT_ONCE,
   RECOVERIES_AT_ONCE,
+  REPORTS_AT_ONCE,
   REVIEWS_AT_ONCE,
   REQUEST_LIMITS,
   VERSIONS_AT_ONCE,
@@ -234,7 +235,24 @@ export {
   type RecoveryApproval,
   type RecoveryWish,
 } from './recoveries.ts';
-export { openReceipt, sendReport, type Receipt, type Report, type SentReport } from './reports.ts';
+export {
+  answerReport,
+  listReports,
+  openReport,
+  type ListedReports,
+  type OpenedReport,
+  type ReportAnswer,
+  type ReportsWish,
+} from './report-desk.ts';
+export {
+  objectToAnswer,
+  openReceipt,
+  sendReport,
+  type Objection,
+  type Receipt,
+  type Report,
+  type SentReport,
+} from './reports.ts';
 export {
   decideReview,
   giveBackReview,

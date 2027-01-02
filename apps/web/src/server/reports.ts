@@ -1,4 +1,4 @@
-import type { Report } from '@rodnapamet/contracts';
+import type { Objection, Report } from '@rodnapamet/contracts';
 import { systemClock } from '@rodnapamet/core/clock';
 import * as reports from '@rodnapamet/core/reports';
 import { openedDatabase } from './database.ts';
@@ -14,3 +14,6 @@ const tools = () => ({
 export const sendReport = (report: Report) => reports.sendReport(report, tools());
 
 export const openReceipt = (token: string) => reports.openReceipt(token, tools());
+
+/** Keeps what somebody says to our answer. The worker tells our team. */
+export const objectToAnswer = (objection: Objection) => reports.objectToAnswer(objection, tools());

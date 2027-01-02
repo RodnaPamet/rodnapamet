@@ -25,6 +25,7 @@ import * as interview from '../app/[locale]/prinos/interviu/page.tsx';
 import * as tell from '../app/[locale]/prinos/zapis/page.tsx';
 import * as missingPlaces from '../app/[locale]/ekip/lipsvashti-mesta/page.tsx';
 import * as reviews from '../app/[locale]/ekip/pregled/page.tsx';
+import * as reports from '../app/[locale]/ekip/signali/page.tsx';
 import * as requests from '../app/[locale]/ekip/iskaniya/page.tsx';
 import * as recoveries from '../app/[locale]/ekip/izgubeni-profili/page.tsx';
 import * as callers from '../app/[locale]/ekip/saglasiya/page.tsx';
@@ -67,7 +68,8 @@ const UNLISTED = new Set<unknown>([
   ...[confirm, confirmNews, confirmRequest, receipt, stop, newPassword, arrival],
   ...[tell, interview],
   ...[profile, ways, consents, ownData],
-  ...[team, record, reviews, requests, recoveries, callers, applications, missingPlaces],
+  ...[team, record, reviews, reports, requests, recoveries, callers],
+  ...[applications, missingPlaces],
 ]);
 
 /** Next shows the page "not found" when it catches this error. */
@@ -118,8 +120,8 @@ describe('every page of a member and of our team has a way out', () => {
     expect(screen.getAllByRole('button', { name: 'Изход' })).toHaveLength(3);
   });
 
-  it('and there are thirteen of them', () => {
-    expect(places).toHaveLength(13);
+  it('and there are fourteen of them', () => {
+    expect(places).toHaveLength(14);
   });
 });
 
@@ -259,6 +261,13 @@ describe('the other pages', () => {
     ],
     [record, 'Кой какво е направил', '/ekip/zapis', 'Who did what', '/en/team/record'],
     [reviews, 'Какво чака преглед', '/ekip/pregled', 'What waits for a review', '/en/team/review'],
+    [
+      reports,
+      'Сигнали за архива',
+      '/ekip/signali',
+      'Reports about the archive',
+      '/en/team/reports',
+    ],
     [requests, 'Искания за данни', '/ekip/iskaniya', 'Requests about data', '/en/team/requests'],
     [
       recoveries,

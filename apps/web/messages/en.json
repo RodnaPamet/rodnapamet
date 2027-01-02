@@ -1625,7 +1625,7 @@
     "visible": "Can be seen",
     "waiting": "We have not decided yet what to do. Once we have, you will read it here.",
     "noLink": "Open the whole link that you received when you sent the report.",
-    "gone": "There is no such report. We may have deleted it, because the page has been gone for a year.",
+    "gone": "There is no such report. We may have deleted it, because we answered it more than a year ago.",
     "tooMany": "Too many attempts. Try again in an hour.",
     "failed": "Something went wrong. Try again, or write to us at {email}.",
     "again": "Try again"
@@ -1648,7 +1648,7 @@
   "privacy": {
     "title": "Personal data",
     "only": "The site collects personal data only if you write to us, ask for our news or make a profile.",
-    "contact": "From the page \"<link>Write to us</link>\" and from the reports about something in the archive we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the reports for up to a year after the page has gone. They stay in the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering you (Article 6(1)(f) of the General Data Protection Regulation).",
+    "contact": "From the page \"<link>Write to us</link>\" and from the reports about something in the archive we receive your name, your e-mail address and your message. We use them only to answer you. The site keeps them for 30 days at most, and the reports for up to a year after our answer. They stay in the mailbox of our team for as long as the answer needs them. The legal basis is our legitimate interest in answering you (Article 6(1)(f) of the General Data Protection Regulation).",
     "account": "For your profile we keep what it needs to work. All of it is listed in \"<link>The data in your profile</link>\".",
     "news": "To send you news without a profile we keep your e-mail address and your consent: with which text, in which language and when it was given. An address that you do not confirm is deleted within two days. You can <link>take the consent back</link> at any time with the code from our letter. Of the code we keep only a fingerprint. Within one hour after that we delete the address, and only the record remains that the consent was given and when it was taken back. After {years} years we delete that too. The legal basis is your consent (Article 6(1)(a) of the Regulation), and for the record our duty to prove it (Article 7(1)).",
     "requests": "If you make a request about personal data, we keep your name, your e-mail address and the request in order to carry it out. A request that you do not confirm is deleted within ten days. We keep the others for {years} years after our answer, so that we can prove what we did. The legal basis is our duty by law (Article 6(1)(c) of the Regulation), and for those years our legitimate interest (point (f)).",
@@ -2217,7 +2217,8 @@
     "corrections": "Corrections for towns and villages",
     "stewards": "Who wants to be a steward",
     "missing": "Missing places",
-    "reviews": "Reviews of what was brought"
+    "reviews": "Reviews of what was brought",
+    "reports": "Reports about the archive"
   },
   "reviewDesk": {
     "title": "What waits for a review",
@@ -2424,6 +2425,84 @@
       "none": "Nothing is taken down.",
       "since": "Not seen since {day}",
       "elsewhere": "Take something down from the site"
+    }
+  },
+  "reportDesk": {
+    "title": "Reports about the archive",
+    "about": "Here we answer people who have written to us that something in the archive is not right. Whoever opens a report is written down in <record>the record</record>.",
+    "loading": "Reading the reports…",
+    "notLoaded": "We could not read the reports.",
+    "none": "Nobody is waiting for an answer.",
+    "noneAnswered": "No report has an answer yet.",
+    "more": "Show more",
+    "showAnswered": "Show those with an answer",
+    "showWaiting": "Show those that wait",
+    "all": "To all reports",
+    "open": "Open",
+    "openOne": "Open report {number}",
+    "opening": "Opening…",
+    "failed": "That did not work. Try again. If it still does not, load the page again: your rights may have changed.",
+    "gone": "This report is no longer there.",
+    "tooMany": "Those were many tries at once. Wait a little and try again.",
+    "untitled": "Without a title",
+    "kinds": {
+      "alive": "a person in it is alive",
+      "privacy": "shows something private",
+      "rights": "rights of somebody else",
+      "mistake": "there is a mistake",
+      "unlawful": "is against the law",
+      "other": "something else"
+    },
+    "states": {
+      "waits": "waits since {day}",
+      "objected": "waits since {day}, because of an objection"
+    },
+    "outcomes": {
+      "not_shown": "Cannot be seen in the archive",
+      "corrected": "Is corrected and can be seen",
+      "unfounded": "Is all right and can be seen"
+    },
+    "opened": {
+      "title": "Report {number}",
+      "item": "Page",
+      "isShown": "In the archive",
+      "shown": "Can be seen",
+      "hidden": "Cannot be seen",
+      "hidAt": "Cannot be seen. The site has hidden it by itself on {day}",
+      "kind": "What is not right",
+      "sentAt": "Received",
+      "explanation": "What it says",
+      "name": "Name",
+      "email": "E-mail",
+      "nobody": "not told",
+      "language": "Language",
+      "languages": {
+        "bg": "Bulgarian",
+        "en": "English"
+      },
+      "answer": "We answered on {day}",
+      "objection": "Objection of {day}",
+      "final": "We answered again on {day}"
+    },
+    "act": {
+      "shown": "If it should not be seen or has to be corrected, do that before you answer.",
+      "hidden": "If it can be seen again, publish it before you answer.",
+      "review": "To the review"
+    },
+    "needsAnother": "The first answer was yours. Somebody else of us answers the objection.",
+    "answer": {
+      "title": "Answer",
+      "how": "The answer stands on the page of the report. If we have an e-mail address, we send a letter with a link to it.",
+      "last": "This answer is the last one.",
+      "outcome": "What is done",
+      "choose": "Choose one",
+      "text": "Why",
+      "hint": "Up to {count} characters, in the language of the report. Whoever has written to us will read them. Do not tell who has brought the page.",
+      "submit": "Send the answer",
+      "sending": "Sending…",
+      "taken": "Something has changed in the meantime. Open the report again.",
+      "wrong": "Write at least {min} characters. No ЕГН, please.",
+      "done": "Done. The answer is on its way."
     }
   },
   "requestDesk": {

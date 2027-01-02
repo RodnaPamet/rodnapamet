@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { openReceipt, sendReport } from './reports.ts';
+import { objectToAnswer, openReceipt, sendReport } from './reports.ts';
 
 const report = {
   id: '0197a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b',
@@ -46,4 +46,19 @@ it('is found again only with something that looks like one of our links', () => 
   expect(opens('a'.repeat(64))).toBe(true);
   expect(opens('a'.repeat(63))).toBe(false);
   expect(opens(`${'a'.repeat(63)}/`)).toBe(false);
+});
+
+describe('an objection to our answer', () => {
+  const token = 'a'.repeat(64);
+  const takes = (objection: string) => objectToAnswer.body.safeParse({ token, objection }).success;
+
+  it('says why, in a few words or many', () => {
+    expect(takes('Не е вярно, там съм роден.')).toBe(true);
+    expect(takes('Не!')).toBe(false);
+    expect(takes('а'.repeat(2001))).toBe(false);
+  });
+
+  it('holds no ЕГН', () => {
+    expect(takes(`Тя е с номер ${EGN}.`)).toBe(false);
+  });
 });

@@ -503,7 +503,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     exported: false,
     erased: 'delete',
     withdrawn: 'keep',
-    why: 'What somebody without an account says about an item. Nobody has proved that the address is theirs, and the contributor of the item must not learn who it was. Name and address go with the account that has the address, all of it with the item.',
+    why: 'What somebody without an account says about an item. Nobody has proved that the address is theirs, and the contributor of the item must not learn who it was. Name and address go with the account that has the address, all of it with the item or a year after our last answer.',
   },
   archive_item_settlement: {
     personal: true,

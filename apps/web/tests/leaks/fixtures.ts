@@ -6,6 +6,7 @@ import {
   agreeToRecording,
   announceFile,
   answerDataRequest,
+  answerReport,
   applyForStewardship,
   approveRecovery,
   askForAddresses,
@@ -70,6 +71,7 @@ import {
   listOwnStewardships,
   listPlacePoints,
   listRecoveries,
+  listReports,
   listReviews,
   listSessions,
   listStewardApplications,
@@ -78,6 +80,7 @@ import {
   listTextVersions,
   listVersions,
   objectToRecovery,
+  objectToAnswer,
   openDataRequest,
   openManifest,
   openMember,
@@ -86,6 +89,7 @@ import {
   openRecovery,
   openReview,
   openReceipt,
+  openReport,
   openSlip,
   openText,
   openTranscript,
@@ -583,6 +587,14 @@ export const FIXTURES: readonly Fixture[] = [
     params: { id: row(about, 'archive_item') },
     body: { decision: 'send_back', reasons: ['facts_unclear'], words: null },
   })),
+  target(listReports, { shows: 'review_item' }, () => ({ query: {} })),
+  target(openReport, { shows: 'review_item' }, (about) => ({
+    params: { id: row(about, 'report') },
+  })),
+  target(answerReport, { does: 'review_item' }, (about) => ({
+    params: { id: row(about, 'report') },
+    body: { outcome: 'not_shown', answer: REASON },
+  })),
   target(takeDownItem, { does: 'review_item' }, (about) => ({
     body: {
       ...{ item: row(about, 'archive_item'), ground: 'rules', cause: 'team' },
@@ -892,5 +904,8 @@ export const FIXTURES: readonly Fixture[] = [
   ),
   target(openReceipt, { nobody: 'only our own link is good' }, (about) => ({
     body: { token: forgedLink(about, 'report') },
+  })),
+  target(objectToAnswer, { nobody: 'only our own link is good' }, (about) => ({
+    body: { token: forgedLink(about, 'report'), objection: REASON },
   })),
 ];

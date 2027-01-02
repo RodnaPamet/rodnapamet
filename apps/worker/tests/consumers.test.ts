@@ -124,6 +124,15 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
     ),
   'hand-over-report': async (db) => example(await report(db)),
   'acknowledge-report': async (db) => example(await report(db)),
+  'send-answer-to-report': async (db) => example(await answeredReport(db)),
+  'hand-over-objection': async (db) => {
+    const id = await answeredReport(db);
+    await db.admin.query(
+      "UPDATE report SET objected_at = now(), objection = 'Не е така.' WHERE id = $1",
+      [id],
+    );
+    return example(id);
+  },
 };
 
 async function consentSlip(database: TestDatabase) {
@@ -204,6 +213,16 @@ async function report(database: TestDatabase) {
   const said = { kind: 'mistake', explanation: 'Селото на снимката е друго.' } as const;
   const sender = { email: 'vera@example.org', language: 'bg' } as const;
   await sendReport({ id, item, ...said, ...sender, isTrue: true }, { ...testTools(), database });
+  return id;
+}
+
+async function answeredReport(database: TestDatabase) {
+  const id = await report(database);
+  await database.admin.query(
+    `UPDATE report SET answered_at = now(), answered_by = $2, outcome = 'unfounded', answer = 'Проверихме го.'
+     WHERE id = $1`,
+    [id, await member(database, { email: 'iva@example.org' })],
+  );
   return id;
 }
 

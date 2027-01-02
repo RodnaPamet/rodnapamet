@@ -1,0 +1,25 @@
+{
+  "answer": "We answered you on {day}",
+  "objection": "You objected on {day}",
+  "final": "We answered again on {day}",
+  "outcomes": {
+    "not_shown": "The page can no longer be seen in the archive.",
+    "corrected": "We have corrected what had to be corrected.",
+    "unfounded": "The page stays as it is."
+  },
+  "until": "Until {day} you can write to us why you think that we are wrong. Then somebody else of us answers. You can also go to court.",
+  "waits": "We have your objection. Somebody else of us will look once more, and you will read the decision here.",
+  "last": "This is our last answer. If you do not agree with it either, you can go to court.",
+  "form": {
+    "title": "Objection",
+    "words": "Why you do not agree",
+    "hint": "What we have not seen or not understood. Please do not write a personal number (ЕГН).",
+    "submit": "Send",
+    "sending": "Sending…",
+    "wrong": "Write at least {min} characters.",
+    "egn": "There is a personal number (ЕГН) here. Please take it out.",
+    "taken": "It is no longer possible to object. Open the link again to see why.",
+    "tooMany": "Too many tries. Try again in an hour.",
+    "failed": "Something went wrong. Try again or write to us at {email}."
+  }
+}

@@ -1,4 +1,5 @@
 import type { Day } from '../access/age.ts';
+import { monthsAfter } from '../access/months.ts';
 
 /** Whose data a request is about: of whoever asks, of somebody who has died, or of somebody they act for. */
 export const REQUEST_SUBJECTS = ['self', 'deceased', 'represented'] as const;
@@ -20,16 +21,6 @@ const MONTHS = { usual: 1, longest: 3 } as const;
 /** The last day for an answer to what somebody asked on this day. */
 export const answerBy = (asked: Day, time: keyof typeof MONTHS = 'usual'): Day =>
   monthsAfter(asked, MONTHS[time]);
-
-/** The same day of a later month, or the last one if that month is too short to have it. */
-function monthsAfter(day: Day, months: number): Day {
-  const later = new Date(`${day}T00:00:00Z`);
-  const wanted = later.getUTCDate();
-  later.setUTCMonth(later.getUTCMonth() + months);
-  // A 31st that does not exist has become one of the first days of the month after it.
-  if (later.getUTCDate() !== wanted) later.setUTCDate(0);
-  return later.toISOString().slice(0, 10);
-}
 
 /** How we call a request in letters, such as "3F2A-91BC". It is short enough to say on the telephone. */
 export const requestNumber = (id: string): string =>
