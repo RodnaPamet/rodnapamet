@@ -98,6 +98,15 @@ TF_VAR_alarms=${ALARMS:-${told:-$(gcloud config get-value account 2>/dev/null)}}
 export TF_VAR_alarms
 echo "When something goes wrong, Google writes to $TF_VAR_alarms. ALARMS=<mailbox> in front of this command changes it."
 
+# What show.sh has closed stays closed. A new site for everybody begins closed, until somebody has looked at it.
+seen=$({ gcloud run services describe site --project="$project" --region="$region" --format=json 2>/dev/null ||
+  echo '{}'; } | jq --raw-output '[.status.traffic[]? | select(.percent > 0)] | max_by(.percent).revisionName // empty')
+TF_VAR_closed=false
+[[ -z $domain ]] || TF_VAR_closed=true
+[[ -z $seen ]] || TF_VAR_closed=$(gcloud run revisions describe "$seen" --project="$project" --region="$region" \
+  --format=json | jq 'any(.spec.containers[0].env[]?; .name == "CLOSED_PASSWORD")')
+export TF_VAR_closed
+
 # ready <secret> <image>: names the version that visitors see, if somebody has brought this secret and there is
 # an image of that version.
 ready() {
@@ -126,6 +135,7 @@ if [[ $(gcloud run services describe site --project="$project" --region="$region
   --format='value(spec.template.spec.containers[0].image)') == */images/site:* ]]; then
   ./show.sh "$project" again
 fi
+[[ $TF_VAR_closed == false ]] || echo "Visitors see that it is closed. This opens it: deploy/google/show.sh $project open"
 
 if [[ -n $domain ]]; then
   cat <<END

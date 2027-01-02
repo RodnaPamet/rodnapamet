@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { PASSWORD, PretendedGoogle, type Fault } from './pretended-google.ts';
+import { GREETING, PASSWORD, PretendedGoogle, type Fault } from './pretended-google.ts';
 import { pretendedPrograms, SCRIPTS } from './programs.ts';
 
 const FIRST = '2027-01-01.0800.aaaaaaa';
@@ -158,6 +158,96 @@ describe('showing a newer version', () => {
     expect(await show(OLD)).toMatchObject({ passed: true });
     expect(google.changes.slice(0, 2)).toEqual([`start ${OLD}`, `worker ${OLD}`]);
     expect(Object.keys(google.traffic)).toEqual([google.revisions.at(-1)?.name]);
+  });
+});
+
+describe('closing the site for a while', () => {
+  const show = (what: string) => programs.start('google/show.sh', ['a-project', what]);
+  const starts = () => google.changes.filter((change) => change.startsWith('start'));
+
+  beforeEach(() => {
+    google.show(OLD).worker = OLD;
+  });
+
+  it.each([
+    ['the test site', true],
+    ['the real site', false],
+  ])(
+    'shows everybody at once that %s is closed, and says how to come in',
+    async (_, hasPassword) => {
+      google.hasPassword = hasPassword;
+      const { passed, output, complaint } = await show('closed');
+
+      expect({ passed, complaint }).toEqual({ passed: true, complaint: '' });
+      expect(google.isClosed).toBe(true);
+      expect(google.changes).toEqual([`start ${OLD}`, `show ${OLD} to 100`]);
+      expect(output).toContain(`${google.address}/enter`);
+      expect(output).toContain('--secret=CLOSED_PASSWORD --project=a-project');
+    },
+  );
+
+  it('opens it again, and only if it is well', async () => {
+    google.hasPassword = false;
+    await show('closed');
+    google.faults.set(OLD, 'pictures whole');
+    expect((await show('open')).passed).toBe(false);
+    expect(google.isClosed).toBe(true);
+
+    google.faults.clear();
+    expect(await show('open')).toMatchObject({ passed: true, complaint: '' });
+    expect(google.isClosed).toBe(false);
+  });
+
+  it('has nothing to do when it is so already', async () => {
+    expect((await show('open')).output).toContain('is open already');
+    await show('closed');
+    google.changes.length = 0;
+
+    const { passed, output } = await show('closed');
+    expect(passed).toBe(true);
+    expect(output).toContain('is closed already');
+    expect(output).toContain('/enter');
+    expect(google.changes).toEqual([]);
+  });
+
+  it('keeps it closed, whichever version comes meanwhile', async () => {
+    await show('closed');
+    expect(await show(NEW)).toMatchObject({ passed: true, complaint: '' });
+    expect(google.seen).toEqual({ [NEW]: 100 });
+    expect(google.isClosed).toBe(true);
+
+    google.changes.length = 0;
+    expect(await show('before')).toMatchObject({ passed: true, complaint: '' });
+    expect(google.seen).toEqual({ [OLD]: 100 });
+    expect(google.isClosed).toBe(true);
+  });
+
+  it('keeps it open when the version before was closed', async () => {
+    await show('closed');
+    await show('open');
+    await show(NEW);
+    google.before = google.revisions.find(({ closed }) => closed)?.name;
+    google.changes.length = 0;
+
+    expect(await show('before')).toMatchObject({ passed: true, complaint: '' });
+    expect(starts()).toEqual([`start ${OLD}`]);
+    expect(google.seen).toEqual({ [OLD]: 100 });
+    expect(google.isClosed).toBe(false);
+  });
+
+  it('brings the first version to a site that begins closed', async () => {
+    google.traffic = { 'site-1': 100 };
+    google.revisions.splice(0, 2, { name: 'site-1', image: GREETING, closed: true });
+    expect(await show(NEW)).toMatchObject({ passed: true, complaint: '' });
+    expect(google.seen).toEqual({ [NEW]: 100 });
+    expect(google.isClosed).toBe(true);
+  });
+
+  it('can not close the page that Google shows before there is a version of ours', async () => {
+    google.traffic = { 'site-1': 100 };
+    const { passed, complaint } = await show('closed');
+    expect(passed).toBe(false);
+    expect(complaint).toContain('There is no version of ours yet');
   });
 });
 

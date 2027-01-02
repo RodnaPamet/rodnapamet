@@ -81,10 +81,10 @@ resource "google_service_account_iam_member" "deployment" {
   member             = google_service_account.deployment.member
 }
 
-# Tries the test site after each deployment, as somebody who knows its password.
+# Tries the site after each deployment, as somebody who knows its password.
 resource "google_secret_manager_secret_iam_member" "deployment" {
-  count     = local.is_real ? 0 : 1
-  secret_id = google_secret_manager_secret.this["STAGING_PASSWORD"].id
+  for_each  = setintersection(local.secrets, ["STAGING_PASSWORD", "CLOSED_PASSWORD"])
+  secret_id = google_secret_manager_secret.this[each.key].id
   role      = "roles/secretmanager.secretAccessor"
   member    = google_service_account.deployment.member
 }

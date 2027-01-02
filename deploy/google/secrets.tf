@@ -5,7 +5,7 @@ locals {
   admin = "rodnapamet_admin"
 
   # Each program gets only what it needs. Every name is a setting in docs/settings.md, and those that begin
-  # with "STAGING_" are for a test site only.
+  # with "STAGING_" are for a test site only. The site hears "CLOSED_PASSWORD" only while it is closed.
   secrets_of = {
     for program, names in local.all_secrets_of :
     program => [for name in names : name if !(local.is_real && startswith(name, "STAGING_"))]
@@ -18,6 +18,7 @@ locals {
       "LINK_SECRET",
       "SECOND_STEP_KEYS",
       "STAGING_PASSWORD",
+      "CLOSED_PASSWORD",
       "UPLOADS",
       "DOWNLOADS",
     ]
@@ -81,8 +82,8 @@ locals {
 
 ephemeral "random_password" "made_up" {
   for_each = local.made_up
-  # Somebody types the password of the test site by hand.
-  length  = each.key == "STAGING_PASSWORD" ? 20 : 40
+  # Somebody types the two passwords of the site by hand.
+  length  = endswith(each.key, "_PASSWORD") ? 20 : 40
   special = false
 }
 
