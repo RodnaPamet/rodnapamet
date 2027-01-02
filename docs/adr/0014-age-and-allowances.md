@@ -34,6 +34,20 @@ free, and it still costs us space for every book that somebody sends.
 - One member can get more of it, for good or until a day. This is data with the name of whoever gave it. A paid
   plan could one day write the same record, and nothing else would change (D9).
 
+**How one member gets more space** (added on 2 January 2027)
+
+- Somebody asks us, such as a village library that brings its whole collection. An admin finds the account on
+  the team's page, sees how much of the space is taken, and says how much it is from now on: 20 to 2000 GB, for
+  good or for up to 3650 days, and why. Nobody gives it to themselves.
+- It is not for moderators, because it costs us money every month for years: 2000 GB cost about 37 dollars a
+  month ([capacity.md](../capacity.md)).
+- What is said last counts, also when it is less. The earlier record gets an end and stays, and the member has
+  all of them in the copy of their data. 20 GB means what everybody has, so then there is no new record.
+- Nothing is deleted when somebody gets less or when the days are over. They can only bring nothing more until
+  there is room again.
+- The record of our team says who gave it and why. The database refuses it there without a name and a reason.
+- More trees follow with the trees themselves (step 8.1).
+
 ## Other options
 
 - **Asking at the sign-up:** Google and Apple do not tell an age, so there would be two forms. A child would

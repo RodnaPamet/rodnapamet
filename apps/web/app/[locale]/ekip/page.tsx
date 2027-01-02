@@ -1,5 +1,6 @@
 import {
   correctAge,
+  giveSpace,
   dismissSteward,
   findMember,
   getProfile,
@@ -51,6 +52,7 @@ export default function Page() {
             recover: openRecovery.path,
             suspend: suspendMember.path,
             age: correctAge.path,
+            space: giveSpace.path,
             role: giveRole.path,
             dismiss: dismissSteward.path,
             village: addressOf(allSettled('village'), language),

@@ -132,6 +132,34 @@ describe('an age is corrected', () => {
   });
 });
 
+describe('more space for files', () => {
+  const reason = 'Читалището качва цялата си сбирка';
+
+  it('is given by an admin, for a number of gigabytes and days that we take', async () => {
+    const { ana } = await people();
+    const { member } = await ana.ask(api.findMember, { body: wish });
+    expect(member?.space).toEqual({ used: 0, gigabytes: 20, until: null });
+    const params = { id: member?.id ?? '' };
+    const give = (gigabytes: number, days: number | null = null) =>
+      ana.ask(api.giveSpace, { params, body: { gigabytes, days, reason } });
+
+    for (const [gigabytes, days] of [
+      [19, null],
+      [2001, null],
+      [20.5, null],
+      [300, 0],
+      [300, 3651],
+    ] as const)
+      await expect(give(gigabytes, days)).rejects.toMatchObject({ code: 'bad_request' });
+    const space = { used: 0, gigabytes: 300, until: null };
+    expect(await give(300)).toEqual({ space });
+    expect((await ana.ask(api.findMember, { body: wish })).member?.space).toEqual(space);
+
+    const { acts } = await ana.ask(api.listActs, { query: { to: params.id } });
+    expect(acts[1]).toMatchObject({ action: 'space_given', reason });
+  });
+});
+
 describe('somebody who calls', () => {
   const sought = { ...wish, reason: 'Обади се днес, не иска повече новини' };
 
@@ -198,6 +226,8 @@ describe('nothing is opened', () => {
       await expect(who.ask(api.liftSuspension, { params })).rejects.toMatchObject({ code });
       const born = { bornOn: '1950-05-24', reason: OPENING.reason };
       await expect(who.ask(api.correctAge, { params, body: born })).rejects.toMatchObject({ code });
+      const much = { gigabytes: 300, days: null, reason: OPENING.reason };
+      await expect(who.ask(api.giveSpace, { params, body: much })).rejects.toMatchObject({ code });
       const sought = { ...wish, reason: OPENING.reason };
       await expect(who.ask(api.findConsents, { body: sought })).rejects.toMatchObject({ code });
       await expect(who.ask(api.takeBackForCaller, { params })).rejects.toMatchObject({ code });
@@ -240,6 +270,7 @@ it('no answer to the team signs anybody in as somebody else', async () => {
     '/api/v1/staff/members/{id}/openings',
     '/api/v1/staff/members/{id}/recoveries',
     '/api/v1/staff/members/{id}/roles/{role}',
+    '/api/v1/staff/members/{id}/space-changes',
     '/api/v1/staff/members/{id}/stewardships/{settlement}',
     '/api/v1/staff/members/{id}/suspension',
     '/api/v1/staff/missing-places/{id}/decision',
