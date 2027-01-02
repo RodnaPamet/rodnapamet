@@ -112,6 +112,7 @@ resource "google_cloud_run_v2_service" "site" {
     ignore_changes = [client, client_version, template[0].containers[0].image, traffic]
   }
   depends_on = [
+    google_observability_project_settings.traces,
     google_project_iam_member.database,
     google_secret_manager_secret_iam_member.reader,
     google_secret_manager_secret_version.this,

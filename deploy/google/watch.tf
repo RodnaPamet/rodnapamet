@@ -35,6 +35,13 @@ resource "google_logging_project_exclusion" "front" {
   filter      = "resource.type=\"http_load_balancer\""
 }
 
+# Of a few requests Google itself notes how long they took, together with their addresses: one in ten seconds at
+# the most. Nobody can switch that off. By itself it may keep them anywhere.
+resource "google_observability_project_settings" "traces" {
+  location                 = "global"
+  default_storage_location = "eu"
+}
+
 # Google never stops anything because of its cost, but it writes to whoever pays: at half of the amount, at
 # most of it, at all of it, and when the month looks as if it will get there.
 resource "google_billing_budget" "month" {

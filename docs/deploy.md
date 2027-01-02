@@ -152,3 +152,22 @@ Changed settings reach visitors as a new version does, a tenth of them first.
 
 **Nothing else reaches it.** Google answers only at the address, so nobody comes past the front door. It asks for no
 password: before the name leads there, whoever knows its number can already open it.
+
+## What it writes down
+
+Each page that somebody opens and each request to the API is one line, and so is each piece of work of the worker.
+A line has no names, no addresses and no words that somebody wrote or looked for
+([ADR 0078](adr/0078-what-the-site-writes-down.md)). Google keeps the lines in Belgium for 30 days. To look at
+them, an owner opens [Logs Explorer](https://console.cloud.google.com/logs) for the project, chooses the bucket
+`programs`, and asks for one of these:
+
+| What                          | Question                                                                   |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| Pages that took over a second | `jsonPayload.page:* AND jsonPayload.milliseconds>1000`                     |
+| Too much asked of the tables  | `jsonPayload.databaseTimes>20`                                             |
+| Requests that broke           | `jsonPayload.broken:*`                                                     |
+| All lines of one request      | `jsonPayload.trace="…"`, with the number from a line that is known already |
+| What the worker gave up       | `jsonPayload.outcome="given up"`                                           |
+
+`databaseMilliseconds` and `storageMilliseconds` say how long the request waited for the tables and for the files.
+Questions that ran side by side are added up, so the sum can be longer than the whole request.

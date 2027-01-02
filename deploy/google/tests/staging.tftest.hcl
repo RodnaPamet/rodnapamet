@@ -75,6 +75,16 @@ run "no_front_door" {
   }
 }
 
+# Google notes by itself how long some requests took, with the addresses that were opened.
+run "what_google_notes" {
+  command = plan
+
+  assert {
+    condition     = google_observability_project_settings.traces.default_storage_location == "eu"
+    error_message = "Google would keep what somebody opened anywhere in the world."
+  }
+}
+
 run "the_worker" {
   command = plan
 

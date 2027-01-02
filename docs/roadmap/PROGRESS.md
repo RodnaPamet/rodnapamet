@@ -53,6 +53,7 @@ One row per step that has a pull request. Status is not written here: read it fr
 | 5.11 | Old recordings (part)   | #129            |
 | 5H   | Hardening               | #130, #132      |
 | 6.1  | Production (part)       | #133, #134      |
+| 6.2  | Seeing (part)           | #135            |
 
 What the steps marked "part" still need:
 
