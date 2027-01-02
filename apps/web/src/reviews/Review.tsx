@@ -9,6 +9,7 @@ import type { Locale } from '../i18n/locales.ts';
 import { Open } from '../team/Open.tsx';
 import { Decision } from './Decision.tsx';
 import { Heard } from './Heard.tsx';
+import { Doubtful } from './Doubtful.tsx';
 import { DOWN } from './down/words.ts';
 import { Hidden } from './Hidden.tsx';
 import { Seal } from './Seal.tsx';
@@ -118,6 +119,16 @@ export function Review({
         </p>
       )}
       <Told review={own} language={language} texts={texts} />
+      <Doubtful
+        review={own}
+        path={paths.death}
+        language={language}
+        onDone={(words) => {
+          refresh();
+          onSaid(words);
+        }}
+        onStale={onStale}
+      />
       {own.facts.kind === 'audio' ? (
         <Heard id={id} review={own} paths={paths} language={language} texts={texts} />
       ) : (

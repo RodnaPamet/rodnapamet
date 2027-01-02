@@ -14,7 +14,17 @@ import {
   unfold,
 } from '../../tests/answers.ts';
 import { playsAt } from '../../tests/recordings.tsx';
-import { BOOK, FILE, ID, LIST, MEMBER, PHOTO, SECOND_FILE, TALK } from '../../tests/reviewed.ts';
+import {
+  BOOK,
+  FILE,
+  ID,
+  LIST,
+  MEMBER,
+  OTHER_ID,
+  PHOTO,
+  SECOND_FILE,
+  TALK,
+} from '../../tests/reviewed.ts';
 import { openReview } from '../../tests/reviewing.tsx';
 
 beforeAll(teachDialogs);
@@ -374,3 +384,31 @@ const answersCount = () => calls().length;
 /** What was sent with the decision. */
 const sent = () =>
   calls().find(([to]) => to === `${LIST}/${ID}/decision`)?.[1]?.body as string | undefined;
+
+describe('somebody who is said to have died', () => {
+  const donka = { id: OTHER_ID, role: 'shown', name: 'баба Донка', declared: 'deceased' } as const;
+  const doubtful = { ...PHOTO, mentions: [{ ...donka, isDoubtful: true }] };
+
+  it('is confirmed beside what was told, and the review is read anew', async () => {
+    await openReview(doubtful);
+    unfold('баба Донка: потвърди смъртта');
+    fill('Откъде го знаеш', 'known');
+    answer(200, {});
+    answer(200, { ...PHOTO, mentions: [donka] });
+    press('Потвърди');
+    expect(await screen.findByText('Потвърдено е. Името вече се вижда.')).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.queryByText('баба Донка: потвърди смъртта')).toBeNull();
+    });
+    expect(addresses().slice(-2)).toEqual([
+      `/api/v1/staff/deaths/${OTHER_ID}/confirmation`,
+      `${LIST}/${ID}`,
+    ]);
+    expect(await accessibilityProblems(document.body)).toEqual([]);
+  });
+
+  it('needs nobody when somebody has confirmed it', async () => {
+    await openReview({ ...PHOTO, mentions: [donka] });
+    expect(screen.queryByText('баба Донка: потвърди смъртта')).toBeNull();
+  });
+});

@@ -25,6 +25,7 @@ export function Team({
         | 'find'
         | 'reviews'
         | 'reports'
+        | 'deaths'
         | 'requests'
         | 'recoveries'
         | 'consents'
@@ -79,6 +80,9 @@ export function Team({
           </p>
           <p>
             <a href={paths.reports}>{texts.reports}</a>
+          </p>
+          <p>
+            <a href={paths.deaths}>{texts.deaths}</a>
           </p>
           <p>
             <a href={paths.stewards}>{texts.stewards}</a>

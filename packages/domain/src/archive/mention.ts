@@ -54,6 +54,9 @@ export function wrongOfYears(
   return (['bornIn', 'diedIn', 'declared'] as const).filter((part) => isWrong[part]);
 }
 
+/** Whoever was born before this day has died. */
+export const oldestBirthday = (today: Day): Day => birthday(today, -OLDEST_LIVING);
+
 /**
  * Whether somebody has certainly died because of their age: they were born, or were already there when the
  * item was made, so long ago that hardly anybody has lived longer.
@@ -64,7 +67,7 @@ export function isTooOldToLive(
   today: Day,
 ): boolean {
   const bornBy = bornIn === null ? item.latest : `${String(bornIn)}-12-31`;
-  return bornBy !== undefined && bornBy < birthday(today, -OLDEST_LIVING);
+  return bornBy !== undefined && bornBy < oldestBirthday(today);
 }
 
 /**

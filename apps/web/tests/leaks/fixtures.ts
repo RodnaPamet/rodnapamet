@@ -21,6 +21,7 @@ import {
   changeContact,
   changeName,
   changePassword,
+  confirmDeath,
   confirmAuthenticator,
   confirmDataRequest,
   confirmSignUp,
@@ -70,6 +71,7 @@ import {
   listOwnMissingPlaces,
   listOwnStewardships,
   listPlacePoints,
+  listDeaths,
   listFigures,
   listRecoveries,
   listReports,
@@ -82,6 +84,7 @@ import {
   listVersions,
   objectToRecovery,
   objectToAnswer,
+  openDeath,
   openDataRequest,
   openManifest,
   openMember,
@@ -285,6 +288,8 @@ const TRIES = 'a wrong code is counted, so that nobody can try them all';
 const PUBLISHED = `UPDATE archive_item SET state = 'published', published_at = now(), ${AS_PICTURE}
   WHERE member_id = $1`;
 const HIDDEN = `UPDATE archive_item SET state = 'hidden' WHERE member_id = $1`;
+/** Everybody in the planted item may still live, and only its contributor says that they have died. */
+const DOUBTFUL = `UPDATE person_mention SET born_in = 1950, declared = 'deceased' WHERE member_id = $1`;
 const TEXT_WAITS = `UPDATE text_correction SET state = 'waiting', decided_at = NULL, decided_by = NULL,
   reason = NULL WHERE member_id = $1`;
 /** The planted version of the text holds their correction. */
@@ -588,6 +593,14 @@ export const FIXTURES: readonly Fixture[] = [
   target(decideReview, { does: 'review_item', taken: [TAKEN] }, (about) => ({
     params: { id: row(about, 'archive_item') },
     body: { decision: 'send_back', reasons: ['facts_unclear'], words: null },
+  })),
+  target(listDeaths, { shows: 'review_item', given: [PUBLISHED, DOUBTFUL] }, () => ({ query: {} })),
+  target(openDeath, { shows: 'review_item', given: [DOUBTFUL] }, (about) => ({
+    params: { id: row(about, 'person_mention') },
+  })),
+  target(confirmDeath, { does: 'review_item', given: [DOUBTFUL] }, (about) => ({
+    params: { id: row(about, 'person_mention') },
+    body: { knownFrom: 'known' },
   })),
   target(listReports, { shows: 'review_item' }, () => ({ query: {} })),
   target(openReport, { shows: 'review_item' }, (about) => ({

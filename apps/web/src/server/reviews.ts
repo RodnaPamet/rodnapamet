@@ -1,4 +1,11 @@
-import type { ReviewDecision, ReviewsWish, SealWish, TakedownWish } from '@rodnapamet/contracts';
+import type {
+  DeathConfirmation,
+  DeathsWish,
+  ReviewDecision,
+  ReviewsWish,
+  SealWish,
+  TakedownWish,
+} from '@rodnapamet/contracts';
 import { systemClock } from '@rodnapamet/core/clock';
 import * as reviews from '@rodnapamet/core/reviews';
 import type { SignedIn } from '@rodnapamet/db';
@@ -52,3 +59,11 @@ export const takeDown = (staff: SignedIn, wish: TakedownWish) =>
   reviews.takeDown(staff, wish, tools());
 
 export const sealItem = (staff: SignedIn, wish: SealWish) => reviews.sealItem(staff, wish, tools());
+
+export const listDeaths = (staff: SignedIn, wish: DeathsWish) =>
+  reviews.listDeaths(staff, wish, tools());
+
+export const openDeath = (staff: SignedIn, id: string) => reviews.openDeath(staff, id, tools());
+
+export const confirmDeath = (staff: SignedIn, id: string, confirmation: DeathConfirmation) =>
+  reviews.confirmDeath(staff, { id, ...confirmation }, tools());

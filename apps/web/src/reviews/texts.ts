@@ -21,7 +21,16 @@ export interface ReviewTexts extends Desk, Pick<RecordWords, 'grounds' | 'causes
 /** Where everything of a review is asked for and sent to, and our page about a member. */
 export type ReviewPaths = Readonly<
   Record<
-    'list' | 'taking' | 'review' | 'view' | 'page' | 'decision' | 'takedown' | 'seal' | 'team',
+    | 'list'
+    | 'taking'
+    | 'review'
+    | 'view'
+    | 'page'
+    | 'decision'
+    | 'takedown'
+    | 'seal'
+    | 'death'
+    | 'team',
     string
   >
 >;

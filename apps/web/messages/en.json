@@ -2229,7 +2229,8 @@
     "stewards": "Who wants to be a steward",
     "missing": "Missing places",
     "reviews": "Reviews of what was brought",
-    "reports": "Reports about the archive"
+    "reports": "Reports about the archive",
+    "deaths": "Who has died"
   },
   "reviewDesk": {
     "title": "What waits for a review",
@@ -2515,6 +2516,30 @@
       "taken": "Something has changed in the meantime. Open the report again.",
       "wrong": "Write at least {min} characters. No ЕГН, please.",
       "done": "Done. The answer is on its way."
+    }
+  },
+  "deathDesk": {
+    "title": "Who has died",
+    "about": "Here are the people of whom only whoever gave the photograph or the recording says that they have died. Until somebody else confirms it, nobody can read their names. Whoever opens one of them is written down in <record>the record</record>.",
+    "loading": "Reading the list…",
+    "notLoaded": "We could not read the list.",
+    "none": "Nobody waits for a confirmation.",
+    "more": "Show more",
+    "all": "To the whole list",
+    "open": "Open",
+    "openOne": "Open the person in “{title}”",
+    "opening": "Opening…",
+    "failed": "That did not work. Try again. If it still does not, load the page again: your rights may have changed.",
+    "gone": "This person is no longer there.",
+    "tooMany": "Those were many tries at once. Wait a little and try again.",
+    "untitled": "Without a title",
+    "opened": {
+      "name": "Name",
+      "born": "Year of birth",
+      "died": "Year of death",
+      "unknown": "not told",
+      "role": "How they appear",
+      "item": "Where"
     }
   },
   "requestDesk": {

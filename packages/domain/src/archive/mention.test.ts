@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { VISITOR } from '../privacy/viewer.ts';
+import { VISITOR, type Viewer } from '../privacy/viewer.ts';
 import { redactMentions } from '../visibility/redact.ts';
 import { isGone, isTooOldToLive, wrongOfYears, type Mention } from './mention.ts';
 
@@ -117,6 +117,19 @@ describe('the people whom a viewer reads about', () => {
     expect(seenBy('ana')).toEqual(['баба Гана', 'Петър']);
     expect(seenBy('boyan')).toEqual(['баба Гана']);
     expect(redactMentions(VISITOR, looked, [PETAR], TODAY)).toEqual([]);
+  });
+
+  it('are marked for whoever has written them down if nobody else has said yet that they have died', () => {
+    const [waits, old] = [
+      { ...GANA, confirmedBy: null },
+      { ...GANA, confirmedBy: null, bornIn: 1890 },
+    ];
+    const seen = (viewer: Viewer) =>
+      redactMentions(viewer, item, [waits, old, GANA, PETAR], TODAY).map(
+        ({ isDoubtful }) => isDoubtful,
+      );
+    expect(seen({ kind: 'member', id: 'ana' })).toEqual([true, undefined, undefined, undefined]);
+    expect(seen(VISITOR)).toEqual([undefined, undefined]);
   });
 
   it('have their years and their place in the recording', () => {

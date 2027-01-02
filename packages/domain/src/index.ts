@@ -201,7 +201,9 @@ export {
   MENTION_ROLES,
   MENTIONED_NAME,
   POSITIONS,
+  isGone,
   isTooOldToLive,
+  oldestBirthday,
   wrongOfYears,
   type Declared,
   type Mention,
@@ -266,6 +268,7 @@ export {
   type ReportKind,
   type ReportOutcome,
 } from './archive/report.ts';
+export { DEATH_PROOFS, type DeathProof } from './archive/death.ts';
 export { FIGURES, ofAnswer, ofReport, waitOf, type Figure } from './archive/figures.ts';
 export { sealedUntil } from './archive/seal.ts';
 export {

@@ -30,6 +30,9 @@ export type DeskTexts = Messages['requestDesk'];
 /** Every text of the page with the reports about the archive. */
 export type ReportTexts = Messages['reportDesk'];
 
+/** Every text of the page with those who are said to have died. */
+export type DeathTexts = Messages['deathDesk'];
+
 export type RecordWords = ReturnType<typeof wordsOfRecord>;
 
 /** What opening an account needs of them. */

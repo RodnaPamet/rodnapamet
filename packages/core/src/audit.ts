@@ -39,6 +39,8 @@ export type ActName =
   | 'item_taken_down'
   | 'item_removed'
   | 'item_sealed'
+  | 'death_opened'
+  | 'death_confirmed'
   | 'report_opened'
   | 'report_answered';
 

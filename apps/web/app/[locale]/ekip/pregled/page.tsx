@@ -1,5 +1,6 @@
 import { wordsOfRecord } from '@rodnapamet/core/console/texts';
 import {
+  confirmDeath,
   decideReview,
   getProfile,
   listReviews,
@@ -60,6 +61,7 @@ export default function Page() {
             decision: decideReview.path,
             takedown: takeDownItem.path,
             seal: sealItem.path,
+            death: confirmDeath.path,
             team,
           }}
           language={language}

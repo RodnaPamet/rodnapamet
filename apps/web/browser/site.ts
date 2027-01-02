@@ -11,6 +11,7 @@ import type {
   PlaceVersions,
   Receipt,
   ReviewQueue,
+  Deaths,
   Figures,
   ListedReports,
   StewardApplications,
@@ -94,6 +95,7 @@ export const PAGES = {
   record: { bg: '/ekip/zapis', en: '/en/team/record' },
   review: { bg: '/ekip/pregled', en: '/en/team/review' },
   reports: { bg: '/ekip/signali', en: '/en/team/reports' },
+  deaths: { bg: '/ekip/pochinali', en: '/en/team/deaths' },
   requests: { bg: '/ekip/iskaniya', en: '/en/team/requests' },
   recoveries: { bg: '/ekip/izgubeni-profili', en: '/en/team/lost-accounts' },
   callers: { bg: '/ekip/saglasiya', en: '/en/team/consents' },
@@ -184,6 +186,16 @@ export const REPORTS: ListedReports['reports'] = [
     ...{ sentAt: '2026-12-01T17:45:00.000Z', waitsSince: '2026-12-20T17:45:00.000Z' },
     ...{ isObjectedTo: true, outcome: 'unfounded' as const },
     item: { ...{ id: EXAMPLES.photo, kind: 'photo' }, title: 'Жътва край реката', isShown: true },
+  },
+];
+export const DEATHS: Deaths['deaths'] = [
+  {
+    ...{ id: '3f2a91bc-5b6d-4e8f-9a0b-1c2d3e4f5b35', role: 'shown' },
+    item: { ...{ id: EXAMPLES.photo, kind: 'photo' }, title: 'Жътва край реката' },
+  },
+  {
+    ...{ id: '7c04d2e1-5b6d-4e8f-9a0b-1c2d3e4f5b36', role: 'speaks' },
+    item: { ...{ id: EXAMPLES.talk, kind: 'audio' }, title: null },
   },
 ];
 export const REQUESTS = [
@@ -605,6 +617,7 @@ const TEAM_PAGES: readonly string[] = [
   PAGES.record,
   PAGES.review,
   PAGES.reports,
+  PAGES.deaths,
   PAGES.requests,
   PAGES.recoveries,
   PAGES.callers,
@@ -718,6 +731,9 @@ export const test = plain.extend({
     await page.route('/api/v1/figures', (route) => route.fulfill({ json: { years: YEARS } }));
     await page.route('/api/v1/staff/reports*', (route) =>
       route.fulfill({ json: { reports: REPORTS, next: null } }),
+    );
+    await page.route('/api/v1/staff/deaths*', (route) =>
+      route.fulfill({ json: { deaths: DEATHS, next: null } }),
     );
     await page.route('/api/v1/staff/data-requests*', (route) =>
       route.fulfill({ json: { requests: REQUESTS, next: null } }),
