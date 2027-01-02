@@ -44,33 +44,7 @@ fail() {
 try up --detach
 site=http://$(try port site 3000)
 
-# Which status an address answers with, and "ask" with the password.
-status() { curl --silent --noproxy '*' --output /dev/null --write-out '%{http_code}' "$@"; }
-ask() { curl --silent --noproxy '*' --fail --user "anyone:$STAGING_PASSWORD" "$@"; }
-
-for _ in {1..60}; do
-  [[ $(status "$site/api/v1/ready") == 200 ]] && break
-  sleep 0.5
-done
-[[ $(status "$site/api/v1/ready") == 200 ]] || fail 'The site is not ready.'
-grep --quiet --fixed-strings "\"$VERSION\"" <<<"$(ask "$site/api/v1/health")" ||
-  fail 'The site does not know its version.'
-[[ $(status "$site/") == 401 ]] || fail 'The site is open without its password.'
-grep --quiet '<html[^>]* lang="bg"' <<<"$(ask "$site/")" || fail 'The page in Bulgarian is missing.'
-grep --quiet '<html[^>]* lang="en"' <<<"$(ask "$site/en")" || fail 'The page in English is missing.'
-
-# The part that names the scripts of a page stands beside the framework, and is easily lost on the way too.
-headers=$(ask --dump-header - --output /dev/null "$site/")
-grep --quiet "^content-security-policy: .*'sha256-" <<<"$headers" ||
-  fail 'The page does not name its own scripts.'
-
-# Shrinking a picture needs a program of its own, which is easily lost on the way into an image. Without
-# it the site answers with the whole picture.
-picture=$(try exec site sh -c 'cd apps/web/.next && find static/media -name "*.webp" | head -n 1')
-size() { ask --header 'accept: image/webp' --output /dev/null --write-out '%{size_download}' "$1"; }
-whole=$(size "$site/_next/$picture")
-small=$(size "$site/_next/image?url=%2F_next%2F${picture//\//%2F}&w=32&q=75")
-[[ $small -gt 0 && $small -lt $whole ]] || fail 'The site cannot shrink a picture.'
+deploy/smoke.sh "$site" "$VERSION"
 
 # There is a file that harms nobody and that every scanner has to find. Finding it proves that ours is
 # awake and that the worker can reach it.

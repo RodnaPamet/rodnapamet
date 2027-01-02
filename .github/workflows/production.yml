@@ -1,0 +1,51 @@
+name: Real site
+
+# Brings the version that the test site shows to the real site, when somebody presses "Run workflow". Whoever
+# is named at the environment "production" has to agree first. docs/deploy.md says how all this comes about.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Leave this empty for what the test site shows. Write "before" to go back.
+
+permissions:
+  contents: read
+
+# Never two at the same time.
+concurrency:
+  group: production
+
+jobs:
+  deploy:
+    name: Change the version of the real site
+    if: vars.PRODUCTION != '' && vars.STAGING != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # GitHub vouches for this workflow, so that no key has to be kept here.
+    env:
+      PROJECT: ${{ fromJSON(vars.PRODUCTION).project }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: ${{ fromJSON(vars.PRODUCTION).project }}
+          workload_identity_provider: projects/${{ fromJSON(vars.PRODUCTION).number }}/locations/global/workloadIdentityPools/github/providers/github
+          service_account: rodnapamet-deployment@${{ fromJSON(vars.PRODUCTION).project }}.iam.gserviceaccount.com
+      - name: Show an earlier version
+        if: inputs.version != ''
+        run: deploy/google/show.sh "$PROJECT" "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}
+      - name: Show what the test site shows
+        if: inputs.version == ''
+        run: |
+          git checkout --quiet --detach "$(deploy/tested.sh "https://site-$NUMBER.europe-west1.run.app")"
+          deploy/google/deploy.sh "$PROJECT"
+        env:
+          NUMBER: ${{ fromJSON(vars.STAGING).number }}

@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Makes the test site at Google Cloud, or changes it after a change in this folder:
+# Makes a site at Google Cloud, or changes it after a change in this folder:
 #
-#   deploy/google/up.sh <name of the project>
+#   deploy/google/up.sh <name of the project>             the test site
+#   deploy/google/up.sh <name of the project> <address>   the real one, for example www.example.org
 #
+# Each has a project of its own. To change the real site later its project is enough.
 # Whoever runs it owns the project and its bill, or will own them: what is missing is made.
 # docs/deploy.md says how, and what it costs. Nothing changes before a "yes" is typed.
 set -euo pipefail
@@ -16,6 +18,9 @@ fail() {
 project=${1:-}
 [[ $project =~ ^[a-z][a-z0-9-]{4,28}[a-z0-9]$ ]] ||
   fail 'Name the project: 6 to 30 small Latin letters, digits and dashes, for example rodnapamet-test.'
+domain=${2:-}
+[[ -z $domain || $domain =~ ^www\.([a-z0-9-]+\.)+[a-z]{2,}$ ]] ||
+  fail 'Name the address of the real site as visitors write it, beginning with "www.".'
 region=europe-west1
 state=gs://$project-state
 repository=https://github.com/RodnaPamet/rodnapamet
@@ -28,7 +33,7 @@ ask() {
 
 if ! gcloud projects describe "$project" --format=none 2>/dev/null; then
   ask "You have no project $project at Google Cloud. Make it?"
-  gcloud projects create "$project" --name='RodnaPamet test site'
+  gcloud projects create "$project" --name=RodnaPamet
 fi
 
 if [[ $(gcloud billing projects describe "$project" --format='value(billingEnabled)') != True ]]; then
@@ -44,7 +49,9 @@ if [[ $(gcloud billing projects describe "$project" --format='value(billingEnabl
 fi
 
 echo 'Switching on what the site needs. This can take a few minutes.'
-gcloud services enable --project="$project" \
+more=()
+[[ -z $domain ]] || more=(certificatemanager.googleapis.com compute.googleapis.com)
+gcloud services enable --project="$project" "${more[@]}" \
   artifactregistry.googleapis.com \
   billingbudgets.googleapis.com \
   cloudbilling.googleapis.com \
@@ -70,8 +77,20 @@ fi
 GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token)
 export GOOGLE_OAUTH_ACCESS_TOKEN TF_VAR_project=$project
 
+./tofu.sh init -input=false -reconfigure -lockfile=readonly -backend-config="bucket=${state#gs://}" >/dev/null
+
+# What a project holds stays what it is: everything in it would have to be made anew.
+held=$(./tofu.sh output -json | jq --raw-output '.site.value // empty')
+if [[ -n $held ]]; then
+  name=${held#https://}
+  [[ $name == www.* ]] || name=
+  [[ -z $domain || $domain == "$name" ]] || fail "$project holds $held already. Name another project."
+  domain=$name
+fi
+export TF_VAR_domain=$domain
+
 # The worker comes once letters.sh has asked who sends our letters, and once there is a version of it.
-if gcloud secrets versions describe latest --secret=STAGING_SMS_MAILBOX --project="$project" \
+if gcloud secrets versions describe latest --secret=TEAM_MAILBOX --project="$project" \
   --format=none 2>/dev/null; then
   shown=$(gcloud run services describe site --project="$project" --region="$region" \
     --format='value(spec.template.spec.containers[0].image)')
@@ -83,9 +102,36 @@ if gcloud secrets versions describe latest --secret=STAGING_SMS_MAILBOX --projec
     echo 'The worker has to wait for the next deployment. Run this once more after it.'
   fi
 fi
-./tofu.sh init -input=false -reconfigure -lockfile=readonly -backend-config="bucket=${state#gs://}" >/dev/null
 echo 'Now follows a list of everything that will be made or changed. The database takes about ten minutes.'
 ./tofu.sh apply
+
+# Visitors see changed settings as they see a new version: a tenth of them first, and only if all is well.
+if [[ $(gcloud run services describe site --project="$project" --region="$region" \
+  --format='value(spec.template.spec.containers[0].image)') == */images/site:* ]]; then
+  ./show.sh "$project" again
+fi
+
+if [[ -n $domain ]]; then
+  cat <<END
+
+The real site:  https://$domain
+
+Save these where the name of the site is looked after. They change nothing for visitors, and Google needs
+them for the certificate. It takes up to an hour and is there when this says ACTIVE:
+  gcloud certificate-manager certificates describe site --format='value(managed.state)' --project=$project
+$(./tofu.sh output -json proofs | jq --raw-output '.[] | "  " + .')
+
+Save these only on the day when visitors shall come here:
+$(./tofu.sh output -json names | jq --raw-output '.[] | "  " + .')
+
+Save this once at $repository/settings/variables/actions/new
+  Name:   PRODUCTION
+  Value:  $(./tofu.sh output -raw for_github)
+and say at $repository/settings/environments who has to agree before "production"
+changes. Then press "Run workflow" at $repository/actions/workflows/production.yml
+END
+  exit
+fi
 
 cat <<END
 

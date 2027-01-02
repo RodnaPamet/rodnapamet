@@ -16,16 +16,32 @@ resource "google_project_iam_member" "database" {
   member   = each.value.member
 }
 
+locals {
+  told_to_site = merge(
+    {
+      SITE_URL = local.site_url
+      # The worker has this program, and the site only tells people that there is one.
+      SPEECH_PROGRAM = "/usr/local/lib/speech"
+    },
+    local.is_real ? { CALLER_HEADER = local.caller_header } : {},
+  )
+}
+
 resource "google_cloud_run_v2_service" "site" {
   name                = "site"
   location            = local.region
   deletion_protection = false
   # Everybody may ask. What stands in front of the test site is its password.
   invoker_iam_disabled = true
+  # The real site has a front door of its own (front.tf), and no way leads past it.
+  ingress              = local.is_real ? "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER" : "INGRESS_TRAFFIC_ALL"
+  default_uri_disabled = local.is_real
+  # show.sh tries the site before its name leads here.
+  annotations = local.is_real ? { "rodnapamet.bg/front" = google_compute_global_address.front["IPV4"].address } : {}
 
   scaling {
-    min_instance_count = 0
-    max_instance_count = 2
+    min_instance_count = local.size.sites.least
+    max_instance_count = local.size.sites.most
   }
 
   template {
@@ -41,19 +57,17 @@ resource "google_cloud_run_v2_service" "site" {
         container_port = 3000
       }
       resources {
-        limits            = { cpu = "1", memory = "1Gi" }
+        limits            = { cpu = "1", memory = local.size.sites.memory }
         cpu_idle          = true
         startup_cpu_boost = true
       }
 
-      env {
-        name  = "SITE_URL"
-        value = local.site_url
-      }
-      # The worker has this program, and the site only tells people that there is one.
-      env {
-        name  = "SPEECH_PROGRAM"
-        value = "/usr/local/lib/speech"
+      dynamic "env" {
+        for_each = local.told_to_site
+        content {
+          name  = env.key
+          value = env.value
+        }
       }
       dynamic "env" {
         for_each = local.secrets_of.site
@@ -93,9 +107,9 @@ resource "google_cloud_run_v2_service" "site" {
     }
   }
 
-  # Which version runs is decided by deploy.sh.
+  # Which version runs, and who sees it, is decided by show.sh.
   lifecycle {
-    ignore_changes = [client, client_version, template[0].containers[0].image]
+    ignore_changes = [client, client_version, template[0].containers[0].image, traffic]
   }
   depends_on = [
     google_project_iam_member.database,

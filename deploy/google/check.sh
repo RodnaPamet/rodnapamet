@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the description of the test site without an account at Google.
+# Checks the description of both sites without an account at Google.
 set -euo pipefail
 cd "$(dirname "$0")"
 

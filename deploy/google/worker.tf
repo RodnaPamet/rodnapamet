@@ -26,9 +26,8 @@ resource "google_cloud_run_v2_worker_pool" "worker" {
   location            = local.region
   deletion_protection = false
 
-  # It sleeps until worker.sh wakes it, because an hour awake costs about eleven cents.
   scaling {
-    manual_instance_count = 0
+    manual_instance_count = local.size.workers.awake
   }
 
   template {
@@ -39,7 +38,7 @@ resource "google_cloud_run_v2_worker_pool" "worker" {
       image = "${local.images}/worker:${var.worker}"
       # Writing down a recording takes the most.
       resources {
-        limits = { cpu = "1", memory = "4Gi" }
+        limits = { cpu = local.size.workers.cores, memory = "4Gi" }
       }
       depends_on = ["scanner"]
 

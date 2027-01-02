@@ -1,120 +1,35 @@
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { PretendedGoogle } from './pretended-google.ts';
+import { pretendedPrograms, SCRIPTS } from './programs.ts';
 
-const SCRIPTS = path.join(import.meta.dirname, '../../../deploy');
-
-/** An empty folder in which programs are pretended, so that nothing leaves this computer. */
-let folder: string;
+let programs: ReturnType<typeof pretendedPrograms>;
 
 beforeEach(() => {
-  folder = mkdtempSync(path.join(tmpdir(), 'deploy-'));
+  programs = pretendedPrograms();
 });
 
 afterEach(() => {
-  rmSync(folder, { recursive: true });
+  programs.remove();
 });
 
-/** Writes a program that notes how it was started, and then does what `script` says. */
-function pretend(name: string, script = '') {
-  const file = path.join(folder, name);
-  mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(
-    file,
-    `#!/usr/bin/env bash\necho "${path.basename(name)} $*" >> "$NOTED"\n${script}\n`,
-  );
-  chmodSync(file, 0o755);
-}
-
-function start(script: string, project: string, input = '', ...more: string[]) {
-  const noted = path.join(folder, 'noted');
-  writeFileSync(noted, '');
-  const result = spawnSync(path.join(SCRIPTS, script), [project, ...more], {
-    encoding: 'utf8',
-    input,
-    env: {
-      ...process.env,
-      PATH: `${folder}:${process.env['PATH'] ?? ''}`,
-      NOTED: noted,
-      XDG_CACHE_HOME: folder,
-    },
-  });
-  return {
-    passed: result.status === 0,
-    output: result.stdout,
-    complaint: result.stderr,
-    did: readFileSync(noted, 'utf8').trim().split('\n'),
-  };
-}
-
-const version = () =>
-  spawnSync(path.join(SCRIPTS, 'version.sh'), { encoding: 'utf8' }).stdout.trim();
+const pretend = (name: string, script?: string) => {
+  programs.pretend(name, script);
+};
+const start = (script: string, project: string, input?: string, ...more: string[]) =>
+  programs.start(script, [project, ...more], {}, input);
 
 it('names a version after the time and the number of its last change', () => {
-  expect(version()).toMatch(/^\d{4}-\d{2}-\d{2}\.\d{4}\.[0-9a-f]{7,}$/u);
+  const { stdout } = spawnSync(path.join(SCRIPTS, 'version.sh'), { encoding: 'utf8' });
+  expect(stdout.trim()).toMatch(/^\d{4}-\d{2}-\d{2}\.\d{4}\.[0-9a-f]{7,}$/u);
 });
 
-describe('bringing a version to the test site', () => {
-  const steps = (did: string[]) =>
-    did
-      .filter((step) => step.startsWith('gcloud run'))
-      .map((step) => step.split(' ').slice(3, 5))
-      .map(([act, what = '']) => (what.startsWith('--') ? act : `${act ?? ''} ${what}`));
+describe('making a site', () => {
+  const SHOWN = '2027-01-02.0800.bbbbbbb';
+  let site: PretendedGoogle;
 
-  beforeEach(() => {
-    pretend('docker');
-    pretend('gcloud');
-    pretend('curl', `echo '{"status":"ok","version":"${version()}"}'`);
-  });
-
-  it('sets up the tables first, then changes the site, and asks it for its version', () => {
-    const { passed, output, did } = start('google/deploy.sh', 'a-project');
-
-    expect(passed).toBe(true);
-    expect(output).toContain(`The test site now shows ${version()}.`);
-    expect(steps(did)).toEqual(['update set-up', 'execute set-up', 'list', 'update site']);
-    for (const image of ['site', 'worker', 'scanner']) {
-      const made = did.filter((step) => step.includes(`docker buildx build`));
-      expect(made.filter((step) => step.includes(`images/${image}:${version()}`))).toHaveLength(1);
-    }
-  });
-
-  it('changes the worker before the site, and tries it at the end', () => {
-    pretend('gcloud', '[[ $* != *"worker-pools list"* ]] || echo worker');
-    const { passed, did } = start('google/deploy.sh', 'a-project');
-
-    expect(passed).toBe(true);
-    expect(steps(did)).toEqual([
-      'update set-up',
-      'execute set-up',
-      'list',
-      'update worker',
-      'update site',
-      'update trial',
-      'execute trial',
-    ]);
-  });
-
-  it('leaves the site as it was when the tables cannot be set up', () => {
-    pretend('gcloud', '[[ $* != *"jobs execute"* ]]');
-    const { passed, did } = start('google/deploy.sh', 'a-project');
-
-    expect(passed).toBe(false);
-    expect(steps(did)).toEqual(['update set-up', 'execute set-up']);
-  });
-
-  it('fails when the site still shows another version', () => {
-    pretend('curl', `echo '{"status":"ok","version":"2026-01-01.0000.0000000"}'`);
-    const { passed, complaint } = start('google/deploy.sh', 'a-project');
-
-    expect(passed).toBe(false);
-    expect(complaint).toContain(`should answer with ${version()}`);
-  });
-});
-
-describe('making the test site', () => {
   /** What Google knows already. */
   function google({
     project = false,
@@ -132,8 +47,8 @@ describe('making the test site', () => {
         'billing accounts list'*) printf '%s\\n' ${accounts.join(' ')} ;;
         'storage buckets describe'*) ${String(bucket)} ;;
         'secrets versions describe'*) ${String(letters)} ;;
-        'run services describe'*) echo registry/images/site:1-version ;;
-        'artifacts docker images describe'*) [[ $* == *"/scanner:1-version "* ]] && ${String(scanner)} ;;
+        'artifacts docker images describe'*) [[ $* == *"/scanner:${SHOWN} "* ]] && ${String(scanner)} ;;
+        'run '* | 'secrets versions access'*) ${site.program} ;;
       esac`,
     );
   }
@@ -141,20 +56,35 @@ describe('making the test site', () => {
   const made = (did: string[]) =>
     did.filter((step) => / (?:create|link|apply|enable)\b/u.test(step));
 
-  beforeEach(() => {
-    const [, tofu] = /^version=(.+)$/mu.exec(
+  /** What was made earlier is known to OpenTofu. */
+  function tofu(held = {}) {
+    const [, version] = /^version=(.+)$/mu.exec(
       readFileSync(path.join(SCRIPTS, 'google/tofu.sh'), 'utf8'),
     ) ?? ['', ''];
     pretend(
-      `rodnapamet/tofu-${tofu}/tofu`,
-      `[[ $1 != output ]] || echo "the $3"
-      [[ $1 != apply ]] || echo "worker \${TF_VAR_worker-none}" >> "$NOTED"`,
+      `rodnapamet/tofu-${version}/tofu`,
+      `case "$*" in
+        'output -json') echo '${JSON.stringify(held)}' ;;
+        'output -json '*) echo "[\\"one of the $3\\", \\"another\\"]" ;;
+        'output -raw '*) echo "the $3" ;;
+        apply*) echo "with worker=\${TF_VAR_worker-none} domain=$TF_VAR_domain" >> "$NOTED" ;;
+      esac`,
     );
+  }
+
+  beforeEach(async () => {
+    tofu();
+    site = new PretendedGoogle();
+    await site.open();
   });
 
-  it('makes everything that is missing, and says what is left to do', () => {
+  afterEach(() => {
+    site.close();
+  });
+
+  it('makes everything that is missing, and says what is left to do', async () => {
     google({});
-    const { passed, output, did } = start('google/up.sh', 'a-project', 'yes\nyes\n');
+    const { passed, output, did } = await start('google/up.sh', 'a-project', 'yes\nyes\n');
 
     expect(passed).toBe(true);
     expect(made(did)).toEqual([
@@ -165,40 +95,108 @@ describe('making the test site', () => {
       'tofu apply',
     ]);
     expect(did).toContainEqual(expect.stringContaining('-backend-config=bucket=a-project-state'));
-    expect(output).toContain('Value:  the for_github');
+    expect(did).toContain('with worker=none domain=');
+    expect(output).toContain('Name:   STAGING\n  Value:  the for_github');
   });
 
-  it('only looks for changes when everything is there', () => {
+  it('only looks for changes when everything is there', async () => {
     google({ project: true, bill: true, bucket: true });
-    const { passed, did } = start('google/up.sh', 'a-project');
+    const { passed, did } = await start('google/up.sh', 'a-project');
 
     expect(passed).toBe(true);
     expect(made(did)).toEqual([expect.stringContaining('services enable'), 'tofu apply']);
   });
 
   it.each([
-    [
-      'somebody sends letters and its program is there',
-      { letters: true, scanner: true },
-      '1-version',
-    ],
+    ['somebody sends letters and its program is there', { letters: true, scanner: true }, SHOWN],
     ['somebody sends letters, but no version has it yet', { letters: true }, 'none'],
     ['nobody sends letters', { scanner: true }, 'none'],
-  ])('asks for the worker as it should when %s', (_what, known, worker) => {
+  ])('asks for the worker as it should when %s', async (_what, known, worker) => {
+    site.show(SHOWN);
     google({ project: true, bill: true, bucket: true, ...known });
-    const { passed, output, did } = start('google/up.sh', 'a-project');
+    const { passed, output, did } = await start('google/up.sh', 'a-project');
 
     expect(passed).toBe(true);
-    expect(did).toContain(`worker ${worker}`);
+    expect(did).toContain(`with worker=${worker} domain=`);
     expect(output.includes('has to wait')).toBe('letters' in known && worker === 'none');
+  });
+
+  it('shows the site again when its settings have changed', async () => {
+    site.show(SHOWN).traffic = { 'site-1': 100 };
+    site.show(SHOWN).traffic = { 'site-2': 100 };
+    google({ project: true, bill: true, bucket: true });
+
+    expect(await start('google/up.sh', 'a-project')).toMatchObject({ passed: true });
+    expect(Object.keys(site.traffic)).toEqual(['site-3']);
+  });
+
+  describe('for visitors', () => {
+    const held = { site: { value: 'https://www.example.org' } };
+
+    it('says what has to be saved for its name, and when', async () => {
+      google({ project: true, bill: true, bucket: true });
+      const { passed, output, did } = await start(
+        'google/up.sh',
+        'a-project',
+        '',
+        'www.example.org',
+      );
+
+      expect(passed).toBe(true);
+      expect(did).toContain('with worker=none domain=www.example.org');
+      expect(did).toContainEqual(expect.stringMatching(/services enable .*certificatemanager/u));
+      expect(output).toMatch(
+        /certificate\.[^]*\n {2}one of the proofs\n {2}another\n[^]*on the day[^]*\n {2}one of the names\n/u,
+      );
+      expect(output).toContain('Name:   PRODUCTION\n  Value:  the for_github');
+      expect(output).not.toContain('STAGING');
+    });
+
+    it('needs the address only once', async () => {
+      google({ project: true, bill: true, bucket: true });
+      tofu(held);
+      const { passed, did } = await start('google/up.sh', 'a-project');
+
+      expect(passed).toBe(true);
+      expect(did).toContain('with worker=none domain=www.example.org');
+    });
+
+    it.each([
+      ['another real site', held],
+      ['the test site', { site: { value: 'https://site-1.europe-west1.run.app' } }],
+    ])('never turns %s into this one', async (_what, earlier) => {
+      google({ project: true, bill: true, bucket: true });
+      tofu(earlier);
+      const { passed, complaint, did } = await start(
+        'google/up.sh',
+        'a-project',
+        '',
+        'www.example.com',
+      );
+
+      expect(passed).toBe(false);
+      expect(complaint).toContain(`holds ${earlier.site.value} already`);
+      expect(did.filter((step) => step.startsWith('tofu apply'))).toEqual([]);
+    });
+
+    it.each(['example.org', 'https://www.example.org', 'www.example', 'www.Example.org'])(
+      'refuses the address %s',
+      async (address) => {
+        google({});
+        expect(await start('google/up.sh', 'a-project', '', address)).toMatchObject({
+          passed: false,
+          did: [''],
+        });
+      },
+    );
   });
 
   it.each([
     ['a project', '', 'no\n'],
     ['a bill', 'yes\n', 'no\n'],
-  ])('does not make %s without a yes', (_what, before, answer) => {
+  ])('does not make %s without a yes', async (_what, before, answer) => {
     google({});
-    const { passed, did } = start('google/up.sh', 'a-project', before + answer);
+    const { passed, did } = await start('google/up.sh', 'a-project', before + answer);
 
     expect(passed).toBe(false);
     expect(made(did)).toHaveLength(before ? 1 : 0);
@@ -207,23 +205,25 @@ describe('making the test site', () => {
   it.each([
     [[], 'needs a way to pay'],
     [['0A-0B-0C', '1A-1B-1C'], 'Several accounts can pay'],
-  ])('stops when it cannot know who pays: %j', (accounts, reason) => {
+  ])('stops when it cannot know who pays: %j', async (accounts, reason) => {
     google({ project: true, accounts });
-    const { passed, complaint, did } = start('google/up.sh', 'a-project', 'yes\n');
+    const { passed, complaint, did } = await start('google/up.sh', 'a-project', 'yes\n');
 
     expect(passed).toBe(false);
     expect(complaint).toContain(reason);
     expect(made(did)).toEqual([]);
   });
 
-  it.each(['', 'short', 'With-Capitals', '-dash-first'])('refuses the name %j', (name) => {
+  it.each(['', 'short', 'With-Capitals', '-dash-first'])('refuses the name %j', async (name) => {
     google({});
-    expect(start('google/up.sh', name)).toMatchObject({ passed: false, did: [''] });
+    expect(await start('google/up.sh', name)).toMatchObject({ passed: false, did: [''] });
   });
 });
 
 describe('asking who sends the letters', () => {
-  const ANSWERS = ['mail.example.invalid', 'post@example.invalid', 'p@ss wörd', '', ''].join('\n');
+  const ANSWERS = ['mail.example.invalid', 'post@example.invalid', '', 'p@ss wörd', '', ''].join(
+    '\n',
+  );
 
   beforeEach(() => {
     // What is saved comes through a pipe, so the pretended program writes it down.
@@ -240,8 +240,8 @@ describe('asking who sends the letters', () => {
         .map(([name, ...value]) => [name, value.join(' ')]),
     ) as Record<string, string>;
 
-  it('saves the mailbox, with its password written as an address needs it', () => {
-    const { did } = start('google/letters.sh', 'a-project', ANSWERS);
+  it('saves the mailbox, with its password written as an address needs it', async () => {
+    const { did } = await start('google/letters.sh', 'a-project', ANSWERS);
     const typed = 'p%40ss%20w%C3%B6rd';
 
     expect(saved(did)).toEqual({
@@ -252,16 +252,46 @@ describe('asking who sends the letters', () => {
     });
   });
 
-  it('never shows the password to the list of programs', () => {
-    const { did, output, complaint } = start('google/letters.sh', 'a-project', ANSWERS);
+  it('signs in with another name, and sends the messages to the team elsewhere, when told so', async () => {
+    const answers = [
+      'mail.example.invalid',
+      'post@example.invalid',
+      'a name',
+      'b',
+      'team@example.invalid',
+      '',
+    ];
+    const { did } = await start('google/letters.sh', 'a-project', answers.join('\n'));
+    const typed = 'b';
+
+    expect(saved(did)).toMatchObject({
+      SMTP_URL: `smtps://a%20name:${typed}@mail.example.invalid`,
+      MAIL_FROM: 'Родна Памет <post@example.invalid>',
+      TEAM_MAILBOX: 'team@example.invalid',
+    });
+  });
+
+  it('keeps no mailbox for telephone codes at the real site, which sends them to telephones', async () => {
+    pretend(
+      'gcloud',
+      `[[ $* != *"versions add"* ]] || echo "saved $4 $(cat)" >> "$NOTED"
+      [[ $* != 'secrets describe STAGING_'* ]]`,
+    );
+    const { did } = await start('google/letters.sh', 'a-project', ANSWERS);
+
+    expect(Object.keys(saved(did))).toEqual(['SMTP_URL', 'MAIL_FROM', 'TEAM_MAILBOX']);
+  });
+
+  it('never shows the password to the list of programs', async () => {
+    const { did, output, complaint } = await start('google/letters.sh', 'a-project', ANSWERS);
 
     expect(did.filter((step) => /^(?:gcloud|curl) .*rd/u.test(step))).toEqual([]);
     expect(output + complaint).not.toContain('rd@');
   });
 
-  it('greets first where the number of the server asks for it', () => {
+  it('greets first where the number of the server asks for it', async () => {
     const answers = ANSWERS.replace('.invalid\n', '.invalid:587\n');
-    const { did } = start('google/letters.sh', 'a-project', answers);
+    const { did } = await start('google/letters.sh', 'a-project', answers);
 
     expect(saved(did)['SMTP_URL']).toMatch(/^smtp:.*:587$/u);
   });
@@ -269,21 +299,21 @@ describe('asking who sends the letters', () => {
   it.each([
     [67, 'does not accept this address and password'],
     [7, 'can not be reached with encryption (curl says 7)'],
-  ])('saves nothing when the server answers %i', (answer, reason) => {
+  ])('saves nothing when the server answers %i', async (answer, reason) => {
     pretend('curl', `cat > /dev/null; exit ${String(answer)}`);
-    const { passed, complaint, did } = start('google/letters.sh', 'a-project', ANSWERS);
+    const { passed, complaint, did } = await start('google/letters.sh', 'a-project', ANSWERS);
 
     expect(passed).toBe(false);
     expect(complaint).toContain(reason);
     expect(saved(did)).toEqual({});
   });
 
-  it('asks for nothing when there is no test site yet', () => {
+  it('asks for nothing when there is no site yet', async () => {
     pretend('gcloud', '[[ $* != "secrets describe"* ]]');
-    const { passed, complaint } = start('google/letters.sh', 'a-project', ANSWERS);
+    const { passed, complaint } = await start('google/letters.sh', 'a-project', ANSWERS);
 
     expect(passed).toBe(false);
-    expect(complaint).toContain('There is no test site in a-project yet');
+    expect(complaint).toContain('There is no site in a-project yet');
   });
 });
 
@@ -295,8 +325,8 @@ describe('waking the worker', () => {
   it.each([
     ['on', 1],
     ['off', 0],
-  ])('%s', (word, instances) => {
-    const { passed, did } = start('google/worker.sh', 'a-project', '', word);
+  ])('%s', async (word, instances) => {
+    const { passed, did } = await start('google/worker.sh', 'a-project', '', word);
 
     expect(passed).toBe(true);
     expect(did).toEqual([
@@ -306,8 +336,8 @@ describe('waking the worker', () => {
     ]);
   });
 
-  it.each(['', 'maybe'])('changes nothing when it is told %j', (word) => {
-    expect(start('google/worker.sh', 'a-project', '', word)).toMatchObject({
+  it.each(['', 'maybe'])('changes nothing when it is told %j', async (word) => {
+    expect(await start('google/worker.sh', 'a-project', '', word)).toMatchObject({
       passed: false,
       did: [''],
     });

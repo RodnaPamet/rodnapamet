@@ -36,12 +36,14 @@ resource "google_iam_workload_identity_pool_provider" "github" {
     "google.subject"          = "assertion.sub"
     "attribute.repository_id" = "assertion.repository_id"
   }
-  # Only this one workflow, and only as it stands on main.
-  attribute_condition = join(" && ", [
+  # Only this one workflow, and only as it stands on main. For the real site somebody has to agree each
+  # time: that is what the environment "production" at GitHub is for.
+  attribute_condition = join(" && ", compact([
     "assertion.repository_id == '${var.repository}'",
     "assertion.ref == 'refs/heads/main'",
-    "assertion.workflow_ref.endsWith('/.github/workflows/staging.yml@refs/heads/main')",
-  ])
+    "assertion.workflow_ref.endsWith('/.github/workflows/${local.stage}.yml@refs/heads/main')",
+    local.is_real ? "assertion.environment == 'production'" : "",
+  ]))
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"
   }
@@ -77,4 +79,20 @@ resource "google_service_account_iam_member" "deployment" {
   service_account_id = each.value.name
   role               = "roles/iam.serviceAccountUser"
   member             = google_service_account.deployment.member
+}
+
+# Tries the test site after each deployment, as somebody who knows its password.
+resource "google_secret_manager_secret_iam_member" "deployment" {
+  count     = local.is_real ? 0 : 1
+  secret_id = google_secret_manager_secret.this["STAGING_PASSWORD"].id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = google_service_account.deployment.member
+}
+
+# Puts the scripts and styles of each version behind the front door.
+resource "google_storage_bucket_iam_member" "deployment" {
+  count  = local.is_real ? 1 : 0
+  bucket = google_storage_bucket.public[0].name
+  role   = "roles/storage.objectUser"
+  member = google_service_account.deployment.member
 }
