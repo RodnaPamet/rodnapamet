@@ -60,6 +60,7 @@ export {
   type PublishedSound,
   type SpeakerToJudge,
 } from './shown-recordings.ts';
+export { openSeal, type Sealed } from './sealed.ts';
 export { stewardsOf } from './stewards.ts';
 export { itemsInArchive, lockItem } from './reviews.ts';
 export { fileToShow, holdStorage, publishedItemWith, type ShownFile } from './storage.ts';

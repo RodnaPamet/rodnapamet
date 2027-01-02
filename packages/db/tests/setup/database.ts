@@ -9,7 +9,7 @@ export type Role = 'rodnapamet_owner' | 'rodnapamet_app' | 'rodnapamet_system';
 
 export interface TestDatabase extends Database {
   /** Addresses for the two roles, for tests of whoever opens the database by its settings. */
-  readonly urls: { readonly app: string; readonly system: string };
+  readonly urls: Readonly<Record<'app' | 'system' | 'owner', string>>;
   /** Runs SQL past all policies, to prepare a test or to see what is really there. */
   readonly admin: pg.Client;
   /** Runs SQL as a role, with the setting exactly as given, as code that forgot something would. */
@@ -30,6 +30,7 @@ export async function testDatabase({ maxConnections = 3 } = {}): Promise<TestDat
   const urls = {
     app: urlFor(adminUrl, name, 'rodnapamet_app'),
     system: urlFor(adminUrl, name, 'rodnapamet_system'),
+    owner: urlFor(adminUrl, name, 'rodnapamet_owner'),
   };
   const database = openDatabase({ appUrl: urls.app, systemUrl: urls.system, maxConnections });
   onTestFinished(async () => {

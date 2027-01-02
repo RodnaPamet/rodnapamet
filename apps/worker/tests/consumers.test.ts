@@ -124,6 +124,17 @@ const EXAMPLES: Record<string, (db: TestDatabase) => Promise<DeliveredEvent>> = 
     ),
   'hand-over-report': async (db) => example(await report(db)),
   'acknowledge-report': async (db) => example(await report(db)),
+  'note-removed-item': async () => Promise.resolve(example()),
+  'hand-over-seal': async (db) => {
+    const id = randomUUID();
+    await db.admin.query(
+      `INSERT INTO item_seal (item_id, member_id, sealed_at, sealed_by, explanation, kept, files, keep_until)
+       VALUES ($1, gen_random_uuid(), now(), gen_random_uuid(), 'Something for the police alone.', '{}', '{}',
+         now() + interval '1 year')`,
+      [id],
+    );
+    return example(id);
+  },
   'send-answer-to-report': async (db) => example(await answeredReport(db)),
   'hand-over-objection': async (db) => {
     const id = await answeredReport(db);

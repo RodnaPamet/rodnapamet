@@ -427,6 +427,15 @@ export const PLANTERS: Record<string, (db: TestDatabase, member: Member) => Prom
       [randomUUID(), await plantItem(db, member), member.id, randomUUID()],
     );
   },
+  item_seal: async (db, member) => {
+    await PLANTERS['member']?.(db, member);
+    await db.admin.query(
+      `INSERT INTO item_seal (item_id, member_id, sealed_at, sealed_by, explanation, kept, files, keep_until)
+       VALUES ($1, $2, now(), $3, 'Something that only the police should look at.', '{"title": "Something"}', $4,
+         now() + interval '1 year')`,
+      [randomUUID(), member.id, randomUUID(), [randomUUID()]],
+    );
+  },
   report: async (db, member) => {
     await PLANTERS['member']?.(db, member);
     await db.admin.query(

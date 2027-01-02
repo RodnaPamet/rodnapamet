@@ -497,6 +497,14 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
     withdrawn: 'keep',
     why: 'Why our team has taken down something of a member. The copy leaves out who did it. Gone a year after its end.',
   },
+  item_seal: {
+    personal: true,
+    member: 'member_id',
+    exported: false,
+    erased: 'keep',
+    withdrawn: 'keep',
+    why: 'What may be evidence of a crime against somebody, until the police have it or a year has passed. The law asks us to tell them what we know, also when whoever brought it has left us. We do not tell a member that there is a seal: it could warn the wrong person.',
+  },
   report: {
     personal: true,
     member: 'email',

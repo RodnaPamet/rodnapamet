@@ -1,3 +1,4 @@
+import type { Database } from '@rodnapamet/db';
 import { createHash } from 'node:crypto';
 import { copiesOf, type KeptName } from '@rodnapamet/domain';
 import { FileExists, type FileStore, type WaitingFile } from '../files.ts';
@@ -45,13 +46,28 @@ export async function keep(
     });
 }
 
-/** Takes away everything that there is of a file. */
+/** Takes away everything that there is of a file, or only what we have made of it. */
 export async function removeKept(
   id: string,
   files: Pick<FileStore, 'list' | 'remove'>,
+  { isSealed = false } = {},
 ): Promise<void> {
-  await files.remove(keptKey(id, 'original'));
+  if (!isSealed) await files.remove(keptKey(id, 'original'));
   for await (const key of files.list(folderOf(id))) await files.remove(key);
+}
+
+/** The same for a file whose row is gone. If it is kept for the police, its original stays where it is. */
+export async function removeGone(
+  id: string,
+  {
+    database,
+    files,
+  }: { readonly database: Pick<Database, 'withSystem'>; readonly files: FileStore },
+): Promise<void> {
+  const seals = await database.withSystem('Look whether a file is kept for the police', (tx) =>
+    tx.itemSeal.count({ where: { files: { has: id } } }),
+  );
+  await removeKept(id, files, { isSealed: seals > 0 });
 }
 
 interface Measured {

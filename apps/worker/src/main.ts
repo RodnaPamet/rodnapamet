@@ -41,5 +41,6 @@ process.exitCode = await run(process.argv.slice(2), {
   log: writeLog,
   print: (line) => process.stdout.write(`${line}\n`),
   stop: stop.signal,
+  ownerUrl: process.env['OWNER_DATABASE_URL'],
 });
 await database.close();

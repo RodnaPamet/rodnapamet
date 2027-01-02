@@ -2,16 +2,21 @@ import { eraseMember, holdMember, type Database, type TakenBack } from '@rodnapa
 import { z } from 'zod';
 import type { Clock } from './clock.ts';
 import { endConsent } from './consent/end.ts';
+import { moveItem } from './archive/move.ts';
 import { FileExists, type FileStore } from './files.ts';
+import { seal } from './reviews/seal.ts';
 
 /*
- * Who has left us and which consents have ended, kept beside the files and not in the database. A backup
- * of the database brings back what was deleted after it was made. With these two lists it goes again
+ * Who has left us, which consents have ended and which items were removed, kept beside the files and not in the
+ * database. A backup of the database brings back what was deleted after it was made. With these lists it goes again
  * before anybody sees it. They hold ids and times, and nothing that tells who somebody was.
  */
 
 const MEMBERS = 'gone/members';
 const CONSENTS = 'gone/consents';
+const ITEMS = 'gone/items';
+/** In the place of what one of us wrote, which is gone with the newer database. */
+const BACK = 'Sealed before, and sealed again after an older copy of the database has come back.';
 /** How many entries are compared with the database at once. */
 const TOGETHER = 500;
 
@@ -26,6 +31,9 @@ const WITHDRAWN = z.discriminatedUnion('way', [
   z.strictObject({ at, way: z.enum(['account', 'code', 'leaving', 'gone']) }),
   z.strictObject({ at, way: z.literal('telephone'), takenBy: z.uuid() }),
 ]);
+
+/** Who of us has sealed it, if it was not only removed. */
+const REMOVED = z.strictObject({ at, sealedBy: z.uuid().optional() });
 
 /** Writes down that a member is gone. */
 export const noteErased = (id: string, { files, clock }: GoneTools): Promise<void> =>
@@ -50,6 +58,17 @@ export async function noteWithdrawn(id: string, { database, files }: GoneTools):
   await write(files, `${CONSENTS}/${id}`, entry);
 }
 
+/** Writes down that an item was removed, and whether it is kept for the police. */
+export async function noteRemoved(
+  id: string,
+  { database, files, clock }: GoneTools,
+): Promise<void> {
+  const seal = await database.withSystem('Read whether a removed item was sealed', (tx) =>
+    tx.itemSeal.findUnique({ where: { itemId: id }, select: { sealedBy: true } }),
+  );
+  await write(files, `${ITEMS}/${id}`, { at: clock.now().toISOString(), ...seal });
+}
+
 /** The first entry stays: the same news may arrive twice. */
 async function write(files: FileStore, key: string, entry: object): Promise<void> {
   const bytes = new TextEncoder().encode(JSON.stringify(entry));
@@ -61,12 +80,40 @@ async function write(files: FileStore, key: string, entry: object): Promise<void
 }
 
 /**
- * Deletes again whoever has left us, and ends the consents that had ended, after an older copy of the
- * database has come back. The consents come first, because they know when and how they ended. Doing it
- * twice changes nothing more.
+ * Deletes again whoever has left us, removes again what was removed, and ends the consents that had ended, after an
+ * older copy of the database has come back. What was sealed comes first, or its files would go with their member, and
+ * the consents come before the members, because they know when and how they ended. Doing it twice changes nothing more.
  */
 export async function forgetAgain(tools: GoneTools) {
-  return { consents: await endAgain(tools), members: await eraseAgain(tools) };
+  return {
+    items: await removeAgain(tools),
+    consents: await endAgain(tools),
+    members: await eraseAgain(tools),
+  };
+}
+
+async function removeAgain({ database, files, clock }: GoneTools): Promise<number> {
+  let removed = 0;
+  for await (const ids of idsIn(files, ITEMS)) {
+    const back = await database.withSystem('Look which removed items are back', (tx) =>
+      tx.archiveItem.findMany({
+        where: { id: { in: ids }, state: { not: 'removed' } },
+        select: { id: true },
+        take: TOGETHER,
+      }),
+    );
+    for (const { id } of back) {
+      const { sealedBy } = REMOVED.parse(await read(files, `${ITEMS}/${id}`));
+      const now = clock.now();
+      await database.withSystem('Remove an item that has come back', (tx) =>
+        sealedBy
+          ? seal(tx, { id, by: sealedBy, explanation: BACK, now })
+          : moveItem(tx, 'server', { id, to: 'removed', now }),
+      );
+      removed += 1;
+    }
+  }
+  return removed;
 }
 
 async function endAgain({ database, files }: GoneTools): Promise<number> {

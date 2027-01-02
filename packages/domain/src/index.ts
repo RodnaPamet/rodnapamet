@@ -266,6 +266,7 @@ export {
   type ReportKind,
   type ReportOutcome,
 } from './archive/report.ts';
+export { sealedUntil } from './archive/seal.ts';
 export {
   canMove,
   isMove,

@@ -5,6 +5,7 @@ import { makeAdmin, signEverybodyOut, signMemberOut } from '@rodnapamet/core/sta
 import type { Database } from '@rodnapamet/db';
 import { CONSUMERS, type Tools } from './consumer.ts';
 import { oldAccounts } from './old-accounts.ts';
+import { bringOutSealed } from './sealed.ts';
 import { startWorker } from './worker.ts';
 
 interface Surroundings {
@@ -15,6 +16,8 @@ interface Surroundings {
   readonly print: (line: string) => void;
   /** Fires when the server asks the program to end. */
   readonly stop: AbortSignal;
+  /** The address of the database for its owner. It is given for one command, and never to a server. */
+  readonly ownerUrl?: string | undefined;
 }
 
 const USAGE = `work                            handles events until it is stopped
@@ -24,6 +27,7 @@ admin <e-mail>                  makes a member an admin: docs/procedures/roles.m
 sign-out <e-mail or telephone>  ends every session of a member: docs/procedures/sign-out.md
 sign-out everybody              ends every session there is
 forget-again                    after a backup: docs/procedures/restore.md
+sealed <item> <folder>          for the police: docs/procedures/urgent-legal-reports.md
 old-accounts <file> [--write]   from the old site: docs/procedures/old-accounts.md
 scanner                         tries whether the scanner finds harmful files
 converters                      tries whether they work, and whether they are locked in`;
@@ -48,7 +52,7 @@ const NEW_ADMIN = {
 /** Runs one command. The answer is the exit code of the program. */
 export async function run(
   [command = 'work', ...args]: readonly string[],
-  { database, tools, log, print, stop }: Surroundings,
+  { database, tools, log, print, stop, ownerUrl }: Surroundings,
 ): Promise<number> {
   if (command === 'work') {
     const worker = startWorker({ database, tools, consumers: CONSUMERS, log });
@@ -87,12 +91,18 @@ export async function run(
     return ended === undefined ? 1 : 0;
   }
   if (command === 'forget-again') {
-    const { consents, members } = await forgetAgain({ ...tools, database });
-    print(`Ended ${consents} consents and deleted ${members} members again.`);
+    const { items, consents, members } = await forgetAgain({ ...tools, database });
+    print(
+      `Removed ${items} items, ended ${consents} consents and deleted ${members} members again.`,
+    );
     return 0;
   }
   if (command === 'old-accounts' && args[0] && (args.length === 1 || args[1] === '--write')) {
     return oldAccounts(args[0], args.length > 1, { ...tools, database, print });
+  }
+  if (command === 'sealed' && args.length === 2) {
+    const [item = '', folder = ''] = args;
+    return bringOutSealed({ item, folder, ownerUrl, files: tools.files, print, stop });
   }
   if (command === 'scanner') {
     const isFine = tools.scanner && (await isAwake(tools.scanner, stop));

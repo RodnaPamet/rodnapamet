@@ -18,7 +18,7 @@ import {
   leaveOut,
   hearFile,
   readFileText,
-  removeKept,
+  removeGone,
   settleItem,
 } from '@rodnapamet/core/archive';
 import type { Clock } from '@rodnapamet/core/clock';
@@ -33,7 +33,7 @@ import {
 } from '@rodnapamet/core/data-requests/letters';
 import type { Converters } from '@rodnapamet/core/converters';
 import type { FileStore } from '@rodnapamet/core/files';
-import { noteErased, noteWithdrawn } from '@rodnapamet/core/gone';
+import { noteErased, noteRemoved, noteWithdrawn } from '@rodnapamet/core/gone';
 import type { Post } from '@rodnapamet/core/mail';
 import type { Quarantine } from '@rodnapamet/core/quarantine';
 import {
@@ -42,6 +42,7 @@ import {
   handOverReport,
   sendAnswer,
 } from '@rodnapamet/core/reports/letters';
+import { handOverSeal } from '@rodnapamet/core/reviews/letters';
 import type { Scanner } from '@rodnapamet/core/scanner';
 import type { Sms } from '@rodnapamet/core/sms';
 import type { Database, DeliveredEvent, EventName } from '@rodnapamet/db';
@@ -208,7 +209,17 @@ export const CONSUMERS: readonly Consumer[] = [
   {
     name: 'remove-file',
     events: ['archive_file.gone'],
-    handle: ({ about }, { files }) => removeKept(about, files),
+    handle: ({ about }, context) => removeGone(about, context),
+  },
+  {
+    name: 'note-removed-item',
+    events: ['archive_item.removed'],
+    handle: ({ about }, context) => noteRemoved(about, context),
+  },
+  {
+    name: 'hand-over-seal',
+    events: ['archive_item.sealed'],
+    handle: ({ about }, context) => handOverSeal(about, context),
   },
   {
     name: 'settle-item',

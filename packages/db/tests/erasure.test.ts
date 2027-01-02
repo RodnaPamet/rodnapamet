@@ -66,7 +66,9 @@ describe('R18: erasing a member', () => {
       expect(after.filter(({ row }) => row.includes(trace))).toEqual([]);
     }
     const stillNamed = after.filter(({ row }) => row.includes(ana.id)).map(({ table }) => table);
-    expect(new Set(stillNamed)).toEqual(new Set(['outbox', 'audit_log', 'consent']));
+    // What is kept for the police is kept with everything that we know: see item_seal in personal-data.ts.
+    const named = ['outbox', 'audit_log', 'consent', 'item_seal'];
+    expect(new Set(stillNamed)).toEqual(new Set(named));
     const kept = Object.entries(DATA_HANDLING).filter(
       ([, handling]) => !handling.personal || handling.erased === 'keep',
     );

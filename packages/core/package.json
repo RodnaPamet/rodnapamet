@@ -40,6 +40,7 @@
     "./converters": "./src/converters/index.ts",
     "./converters/local": "./src/converters/local.ts",
     "./reviews": "./src/reviews/index.ts",
+    "./reviews/letters": "./src/reviews/letters.ts",
     "./scanner": "./src/scanner.ts",
     "./scanner/clamd": "./src/scanner-clamd.ts",
     "./settings": "./src/settings.ts",

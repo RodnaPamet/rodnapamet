@@ -86,6 +86,10 @@
       }
     }
   },
+  "seal": {
+    "subject": "URGENT: {number} is sealed",
+    "text": "One of us has sealed something from the archive, because it may be evidence of a crime against the life or the safety of somebody.\n\nNumber: {item}\nSealed: {moment}\nKept until: {day}\n\nNobody sees it any more, and neither do we.\n\nTell the police now. How to do it stands in docs/procedures/urgent-legal-reports.md.\nDo not write to whoever has brought it.\n"
+  },
   "account": {
     "newAccount": {
       "subject": "Confirm your address",
@@ -960,6 +964,7 @@
             "item_sent_back": "sent back from the archive for a change",
             "item_taken_down": "taken down from the archive",
             "item_removed": "removed from the archive for good",
+            "item_sealed": "sealed for the police",
             "item_reported": "hidden after a report that a person is alive",
             "report_opened": "a report opened by our team",
             "report_answered": "a report answered"
