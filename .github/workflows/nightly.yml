@@ -52,9 +52,14 @@ jobs:
       - run: pnpm crawl
 
   phone-line:
-    name: First sight on a slow phone line
+    name: First sight on a slow phone line (${{ matrix.half }} of 2)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # One page after another takes 20 seconds for each type of page.
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [1, 2]
     # The same browsers as in ci.yml.
     container: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
     # The pages of regions and municipalities come from it. The same server as in ci.yml.
@@ -75,7 +80,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/install
       - run: node packages/db/scripts/set-up.ts
-      - run: pnpm phone-line
+      - run: pnpm phone-line --shard=${{ matrix.half }}/2
 
   watch:
     name: Security holes and ended exceptions
