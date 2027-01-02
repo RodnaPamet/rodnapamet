@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { accessibilityProblems, teachDialogs } from '@rodnapamet/ui/testing';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { takeDownItem } from '@rodnapamet/contracts';
+import { sealItem, takeDownItem } from '@rodnapamet/contracts';
 import {
   addresses,
   alert,
@@ -224,5 +224,58 @@ describe('something on the site that is wrong', () => {
     answer(400, { error: { code: 'bad_request', fields: ['body.item'] } });
     press('Свали го');
     expect(await screen.findByText(/^Тук няма адрес на нещо от архива\./u)).toBeTruthy();
+  });
+});
+
+describe('something that may be evidence of a crime', () => {
+  const SAW = 'На снимката някой бие дете.';
+  const SEALS = sealItem.path;
+
+  /** One of our team opens the form below the list. */
+  async function begin() {
+    await enter();
+    unfold('Запечатай нещо за полицията');
+    await screen.findByLabelText('Какво видя');
+  }
+  const agree = () => {
+    fireEvent.click(screen.getByLabelText('Разбирам, че никой от нас няма да го види повече.'));
+  };
+
+  it('is sealed by the address of its page, and nobody sees it again', async () => {
+    await begin();
+    fill('Адрес на страницата', ADDRESS);
+    fill('Какво видя', SAW);
+    agree();
+    answer(200);
+    answer(200, { items: [], next: null });
+    press('Запечатай го');
+    expect(await screen.findByText(/^Запечатано е\./u)).toBeTruthy();
+    const [to, about] = vi.mocked(fetch).mock.calls.at(-2) ?? [];
+    expect([about?.method, to]).toEqual(['POST', SEALS]);
+    expect(JSON.parse(about?.body as string)).toEqual({
+      ...{ item: OTHER_ID, explanation: SAW, isSure: true },
+    });
+  });
+
+  it('is not sealed without an address, or with a personal number', async () => {
+    await begin();
+    const before = addresses().length;
+    fill('Адрес на страницата', 'https://www.rodnapamet.bg/arhiv');
+    fill('Какво видя', 'Детето е с номер 7523169263, на снимката.');
+    agree();
+    press('Запечатай го');
+    expect(await screen.findByText(/^Тук няма адрес на нещо от архива\./u)).toBeTruthy();
+    expect(screen.getByText('Провери обяснението. Без ЕГН, моля.')).toBeTruthy();
+    expect(addresses()).toHaveLength(before);
+  });
+
+  it('may be gone already', async () => {
+    await begin();
+    fill('Адрес на страницата', ADDRESS);
+    fill('Какво видя', SAW);
+    agree();
+    answer(404);
+    press('Запечатай го');
+    expect(await alert()).toContain('Това вече го няма.');
   });
 });

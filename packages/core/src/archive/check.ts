@@ -18,7 +18,7 @@ import type { Quarantine } from '../quarantine.ts';
 import type { Scanner } from '../scanner.ts';
 import { keyOf } from './files.ts';
 import { fingerprintOf } from './fingerprint.ts';
-import { keep, removeKept, type Kept } from './kept.ts';
+import { keep, removeGone, removeKept, type Kept } from './kept.ts';
 import { drawPages, type BookMeasures } from './pages.ts';
 
 export interface CheckTools {
@@ -46,7 +46,7 @@ export async function checkFile(id: string, tools: CheckTools): Promise<void> {
     }),
   );
   // Somebody has taken it out, perhaps while we made its copies.
-  if (!file) return removeKept(id, files);
+  if (!file) return removeGone(id, tools);
   if (file.state !== 'arrived') return;
 
   const found = await inFolder(async (folder) => {

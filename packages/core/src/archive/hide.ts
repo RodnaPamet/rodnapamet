@@ -13,7 +13,7 @@ import type { Clock } from '../clock.ts';
 import type { Converters } from '../converters/index.ts';
 import type { FileStore } from '../files.ts';
 import { inFolder } from '../folder.ts';
-import { keep, keptKey, removeKept } from './kept.ts';
+import { keep, keptKey, removeGone } from './kept.ts';
 import type { ItemTables } from './move.ts';
 import { muteSpeech } from './speech.ts';
 
@@ -56,7 +56,7 @@ export const isLeftOut = ({ hidden, veiled, muted, silenced }: LeftOut): boolean
  * the contributor gets. Whoever asks a second time changes nothing.
  */
 export async function leaveOut(id: string, tools: HideTools): Promise<void> {
-  const { database, files, clock } = tools;
+  const { database, clock } = tools;
   const file = await database.withSystem('Reads what nobody else shall see or hear', (tx) =>
     tx.archiveFile.findUnique({
       where: { id },
@@ -67,7 +67,7 @@ export async function leaveOut(id: string, tools: HideTools): Promise<void> {
     }),
   );
   // Somebody has taken it out, perhaps while we made these copies.
-  if (!file) return removeKept(id, files);
+  if (!file) return removeGone(id, tools);
   if (isLeftOut(file)) return;
   const { itemId, hidden, muted, seconds } = file;
 

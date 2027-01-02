@@ -38,6 +38,7 @@ export type ActName =
   | 'item_sent_back'
   | 'item_taken_down'
   | 'item_removed'
+  | 'item_sealed'
   | 'report_opened'
   | 'report_answered';
 

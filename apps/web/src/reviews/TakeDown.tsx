@@ -11,10 +11,9 @@ import { SelectField, TextArea, TextField } from '@rodnapamet/ui';
 import { filled } from '../forms/filled.ts';
 import type { Locale } from '../i18n/locales.ts';
 import { TeamForm } from '../team/TeamForm.tsx';
+import { itemIn } from './address.ts';
 import { DOWN } from './down/words.ts';
 import type { ReviewTexts } from './texts.ts';
-
-const ID = /[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/iu;
 
 /**
  * Nobody sees an item any more once its reasons are written here. What stands in them is what its contributor reads.
@@ -44,7 +43,7 @@ export function TakeDown({
       fields={['address', 'ground', 'cause', 'explanation']}
       read={(entries) => {
         const text = (name: string) => entries.get(name) as string;
-        const about = item ?? ID.exec(text('address'))?.[0].toLowerCase();
+        const about = item ?? itemIn(text('address'));
         const explanation = text('explanation').trim();
         const wrong = [
           ...(about === undefined ? ['address'] : []),

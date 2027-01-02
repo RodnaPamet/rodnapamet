@@ -205,6 +205,7 @@ export function openDeliveries(system: PrismaClient): Deliveries {
       });
       // Contributors can remove what we have taken down, and then nobody decides about it any more.
       const isGone = { item: { state: 'removed', changedAt: longOver } } as const;
+      await system.itemSeal.deleteMany({ where: { keepUntil: { lt: now } } });
       await system.itemTakedown.deleteMany({
         where: { OR: [{ endedAt: longOver }, { endedAt: null, ...isGone }] },
       });

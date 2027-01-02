@@ -321,6 +321,14 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
         CASE WHEN n % 20 > 0 THEN now() - interval '1 day' END
       FROM generate_series(1, $1::integer) AS n`,
   },
+  item_seal: {
+    rows: 1_000,
+    why: 'We hope for none. A year with one in 2,000 items would be a terrible one.',
+    sql: `INSERT INTO item_seal (item_id, member_id, sealed_at, sealed_by, explanation, kept, files, keep_until)
+      SELECT gen_random_uuid(), gen_random_uuid(), now(), gen_random_uuid(), 'Something for the police alone.', '{}',
+        ARRAY[gen_random_uuid()], now() + n * interval '8 hours' + interval '1 day'
+      FROM generate_series(1, $1::integer) AS n`,
+  },
   report: {
     rows: 10_000,
     why: 'One item in 200, and about half of those who report leave an address.',

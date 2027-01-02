@@ -14581,6 +14581,62 @@
         }
       }
     },
+    "/api/v1/staff/seals": {
+      "post": {
+        "summary": "Takes an item away from everybody and keeps it for the police, for our team",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "item": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 2000,
+                    "pattern": "^(?:[^\\p{Cc}]|[\\t\\n\\r])+$"
+                  },
+                  "isSure": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": ["item", "explanation", "isSure"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {}
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/steward-applications": {
       "get": {
         "summary": "Lists for our team who wants to become a steward, the oldest first",

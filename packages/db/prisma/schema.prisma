@@ -1232,6 +1232,28 @@ model ItemTakedown {
   @@map("item_takedown")
 }
 
+/// What one of us took away at once, because it may be evidence of a crime against somebody. The site writes it and
+/// cannot read "explanation" and "kept" again. ADR 0062.
+model ItemSeal {
+  /// Of an item that is gone for everybody.
+  itemId       String    @id @map("item_id") @db.Uuid
+  /// Whoever brought it. This id and the one below stay when somebody leaves us.
+  memberId     String    @map("member_id") @db.Uuid
+  sealedAt     DateTime  @map("sealed_at") @db.Timestamptz(3)
+  sealedBy     String    @map("sealed_by") @db.Uuid
+  explanation  String
+  /// All that we knew about the item and about whoever brought it.
+  kept         Json
+  /// Their originals stay in the storage for as long as this row is here.
+  files        String[]  @db.Uuid
+  keepUntil    DateTime  @map("keep_until") @db.Date
+  /// When our mailbox was told of it.
+  handedOverAt DateTime? @map("handed_over_at") @db.Timestamptz(3)
+
+  @@index([keepUntil])
+  @@map("item_seal")
+}
+
 /// REPORT_KINDS in packages/domain.
 enum ReportKind {
   alive

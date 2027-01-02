@@ -10,9 +10,9 @@ ended since. They must be gone again **before anybody can open the site**.
 2. Bring the copy back. Leave the bucket with the files as it is, because the list of who has left is there,
    under `gone/`.
 3. Bring the database up to date with the migrations, as before every new version of the site.
-4. `pnpm worker forget-again`. It deletes and ends everything on the list once more and says how much there
+4. `pnpm worker forget-again`. It removes, deletes and ends everything on the list once more and says how much there
    was. It sends no letters. If it stops with a mistake, start it again: what is done stays done.
-5. Run it a second time. Now it has to say 0 and 0.
+5. Run it a second time. Now it has to say 0 three times.
 6. Start the worker, then let visitors in. Letters that had just not been sent when the copy was made go out
    now, so a few people may get one twice.
 

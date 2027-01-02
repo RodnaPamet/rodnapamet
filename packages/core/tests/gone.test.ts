@@ -71,13 +71,13 @@ describe('after an older copy of the database has come back', () => {
     await restore();
     expect(await count(database, 'member')).toBe(1);
 
-    expect(await forgetAgain(tools)).toEqual({ consents: 1, members: 1 });
+    expect(await forgetAgain(tools)).toEqual({ items: 0, consents: 1, members: 1 });
 
     expect(await count(database, 'member')).toBe(0);
     expect(await count(database, 'profile')).toBe(0);
     expect(await count(database, 'news_reader')).toBe(0);
     expect(await howItEnded()).toEqual([{ at, way: 'leaving', taken_by: null }]);
-    expect(await forgetAgain(tools)).toEqual({ consents: 0, members: 0 });
+    expect(await forgetAgain(tools)).toEqual({ items: 0, consents: 0, members: 0 });
   });
 
   it.each([
@@ -90,7 +90,7 @@ describe('after an older copy of the database has come back', () => {
     clock.advance(HOUR);
     await restore();
 
-    expect(await forgetAgain(tools)).toEqual({ consents: 1, members: 0 });
+    expect(await forgetAgain(tools)).toEqual({ items: 0, consents: 1, members: 0 });
 
     expect(await howItEnded()).toEqual([{ at, way: how.way, taken_by: how.takenBy ?? null }]);
     expect(await count(database, 'news_reader')).toBe(0);
@@ -100,9 +100,9 @@ describe('after an older copy of the database has come back', () => {
   it('nothing happens to anybody else, however long the lists are', async () => {
     const { tools, memberId, database } = await ana();
     for (let entry = 0; entry < 501; entry += 1) await noteErased(randomUUID(), tools);
-    expect(await forgetAgain(tools)).toEqual({ consents: 0, members: 0 });
+    expect(await forgetAgain(tools)).toEqual({ items: 0, consents: 0, members: 0 });
     await noteErased(memberId, tools);
-    expect(await forgetAgain(tools)).toEqual({ consents: 0, members: 1 });
+    expect(await forgetAgain(tools)).toEqual({ items: 0, consents: 0, members: 1 });
     expect(await count(database, 'member')).toBe(0);
   });
 });

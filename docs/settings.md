@@ -98,6 +98,9 @@ settings of its own, and only it may know the first two:
 | `APP_DATABASE_URL`    | As above                                                                               |
 | `SYSTEM_DATABASE_URL` | As above                                                                               |
 
+`pnpm worker sealed` needs `OWNER_DATABASE_URL` too, for that one command
+([urgent-legal-reports.md](procedures/urgent-legal-reports.md)). No running program gets it.
+
 ## On your own computer
 
 `pnpm dev` and `pnpm worker` need no settings. They use the database of `pnpm db:start` and the storage of

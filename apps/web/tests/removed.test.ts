@@ -63,8 +63,8 @@ const statusOf = async (address: string) => {
   return (await bring(new Request(url, { headers }))).status;
 };
 
-it('a removed item is at none of the addresses where it was, not even for our team', async () => {
-  const items = Object.values(EXAMPLES);
+/** Every address at which something of these items can be read now, and which of them still answer later. */
+async function readable(items: readonly string[]) {
   const all = (await Promise.all(items.map(everythingOf))).flat();
   const before = await Promise.all(
     all.map(async (one) => ({ ...one, status: await statusOf(one.address) })),
@@ -72,7 +72,13 @@ it('a removed item is at none of the addresses where it was, not even for our te
   const found = before.filter(({ status }) => status === 200 || status === 307);
   const reached = new Set(found.map(({ path }) => path));
   expect(PATHS.filter((path) => !reached.has(path))).toEqual(OF_THE_CONTRIBUTOR);
+  return async () =>
+    (await Promise.all(found.map(({ address }) => statusOf(address)))).filter((is) => is !== 404);
+}
 
+it('a removed item is at none of the addresses where it was, not even for our team', async () => {
+  const items = Object.values(EXAMPLES);
+  const still = await readable(items);
   const why = {
     ground: 'law',
     cause: 'report',
@@ -81,13 +87,22 @@ it('a removed item is at none of the addresses where it was, not even for our te
   const { ana: one, iva: another } = team();
   const reasons = (item: string) => one.ask(api.takeDownItem, { body: { item, ...why } });
   for (const item of items) await reasons(item);
-  const still = async () =>
-    (await Promise.all(found.map(({ address }) => statusOf(address)))).filter((is) => is !== 404);
   expect(await still()).toEqual([]);
 
   for (const id of items) {
     await another.ask(api.takeReview, { params: { id } });
     await another.ask(api.decideReview, { params: { id }, body: { decision: 'remove' } });
+  }
+  expect(await still()).toEqual([]);
+});
+
+it('neither is an item that is sealed for the police', async () => {
+  const items = Object.values(EXAMPLES);
+  const still = await readable(items);
+  const { iva: one } = team();
+  const explanation = 'На снимката някой бие дете.';
+  for (const item of items) {
+    await one.ask(api.sealItem, { body: { item, explanation, isSure: true } });
   }
   expect(await still()).toEqual([]);
 });

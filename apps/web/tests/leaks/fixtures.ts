@@ -110,6 +110,7 @@ import {
   searchPlaces,
   sendContactMessage,
   sendDataRequest,
+  sealItem,
   sendReport,
   sendItem,
   setNewPassword,
@@ -594,6 +595,9 @@ export const FIXTURES: readonly Fixture[] = [
   target(answerReport, { does: 'review_item' }, (about) => ({
     params: { id: row(about, 'report') },
     body: { outcome: 'not_shown', answer: REASON },
+  })),
+  target(sealItem, { does: 'review_item' }, (about) => ({
+    body: { item: row(about, 'archive_item'), explanation: REASON, isSure: true },
   })),
   target(takeDownItem, { does: 'review_item' }, (about) => ({
     body: {

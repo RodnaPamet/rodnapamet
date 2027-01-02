@@ -145,7 +145,7 @@ it('deletes again who had left us, after a backup', async () => {
   const db = await testDatabase();
   const { code, text } = await command(db, 'forget-again');
   expect(code).toBe(0);
-  expect(text).toBe('Ended 0 consents and deleted 0 members again.');
+  expect(text).toBe('Removed 0 items, ended 0 consents and deleted 0 members again.');
 });
 
 describe('the scanner', () => {

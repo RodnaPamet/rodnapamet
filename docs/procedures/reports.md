@@ -22,8 +22,8 @@ Open the report. That you have opened it stands in the record. Then open the ite
 - **Rights of somebody else.** Ask for what shows it: an edition, a date, a contract. While there is a serious doubt,
   take the item down. Owning a print is not owning its copyright.
 - **A mistake.** Correct it where members correct things, or send the item back with what is wrong.
-- **It is against the law.** Take it down first and think afterwards. If somebody's life or safety is in danger, do
-  not wait for the answer: call our administrator at once.
+- **It is against the law.** Take it down first and think afterwards. If somebody's life or safety is in danger, go by
+  [urgent-legal-reports.md](urgent-legal-reports.md) instead, and do that first.
 
 ## 2. Answer
 
