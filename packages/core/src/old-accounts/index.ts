@@ -4,7 +4,8 @@ import type { FileStore } from '../files.ts';
 import { goneMembers } from '../gone.ts';
 import { readOldAccounts, type OldAccount } from './read.ts';
 
-export { NotTheExport, oldAccountId } from './read.ts';
+export { NotTheExport } from '../old-site/export.ts';
+export { oldAccountId } from './read.ts';
 
 export interface OldAccountsTools {
   readonly database: Pick<Database, 'withSystem'>;

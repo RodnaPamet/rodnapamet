@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import {
   DeleteObjectCommand,
@@ -9,7 +8,7 @@ import {
   PutObjectCommand,
 } from '@aws-sdk/client-s3';
 import { checkedFolder, checkedKey, checkedType, FileExists, type FileStore } from './files.ts';
-import { s3Client, statusOf, unlessGone, type S3Options } from './s3.ts';
+import { contentIn, s3Client, statusOf, unlessGone, type S3Options } from './s3.ts';
 
 export type { S3Options } from './s3.ts';
 
@@ -79,17 +78,3 @@ const contentOf = (bytes: Uint8Array) => ({
   Body: bytes,
   ChecksumSHA256: createHash('sha256').update(bytes).digest('base64'),
 });
-
-/** Reads it twice, because the sum has to be there before the first byte. */
-async function contentIn(path: string) {
-  const sum = createHash('sha256');
-  let size = 0;
-  for await (const piece of createReadStream(path) as AsyncIterable<Buffer>) {
-    sum.update(piece);
-    size += piece.length;
-  }
-  return {
-    ...{ Body: createReadStream(path), ContentLength: size },
-    ChecksumSHA256: sum.digest('base64'),
-  };
-}

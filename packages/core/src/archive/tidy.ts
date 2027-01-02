@@ -3,6 +3,7 @@ import { DRAFT_DAYS, DRAFT_ENDING_DAYS, GIVER_DAYS, UPLOAD_DAYS } from '@rodnapa
 import type { Clock } from '../clock.ts';
 import { tell } from '../notifications/tell.ts';
 import { INCOMING, type Quarantine } from '../quarantine.ts';
+import { NOT_BROUGHT } from './brought.ts';
 import { moveItem } from './move.ts';
 
 export interface TidyTools {
@@ -45,6 +46,7 @@ async function announceEnd(tx: SystemTransaction, untouched: Date, now: Date): P
   const drafts = await tx.archiveItem.findMany({
     where: {
       ...{ state: 'draft', sentAt: null, changedAt: { lt: untouched } },
+      ...NOT_BROUGHT,
       notifications: { none: { kind: 'draft_ending', createdAt: { gte: untouched } } },
     },
     select: { id: true, memberId: true },
@@ -68,6 +70,7 @@ async function giveUpDrafts(
     state: 'draft',
     sentAt: null,
     changedAt: { lt: untouched },
+    ...NOT_BROUGHT,
     notifications: {
       some: { kind: 'draft_ending', createdAt: { gte: untouched, lt: announced } },
     },

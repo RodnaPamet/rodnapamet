@@ -96,6 +96,8 @@ export {
   CORRECTIONS_AT_ONCE,
   emailAddress,
   ITEMS_AT_ONCE,
+  line,
+  lines,
   memberName,
   MISSING_AT_ONCE,
   RECOVERIES_AT_ONCE,

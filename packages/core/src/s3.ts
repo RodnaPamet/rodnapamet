@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { createReadStream } from 'node:fs';
 import { S3Client, S3ServiceException } from '@aws-sdk/client-s3';
 
 export interface S3Options {
@@ -44,4 +46,18 @@ export async function unlessGone<T>(ask: () => Promise<T>): Promise<T | undefine
     if (error instanceof S3ServiceException && GONE.includes(error.name)) return undefined;
     throw error;
   }
+}
+
+/** Reads it twice, because the sum has to be there before the first byte. */
+export async function contentIn(path: string) {
+  const sum = createHash('sha256');
+  let size = 0;
+  for await (const piece of createReadStream(path) as AsyncIterable<Buffer>) {
+    sum.update(piece);
+    size += piece.length;
+  }
+  return {
+    ...{ Body: createReadStream(path), ContentLength: size },
+    ChecksumSHA256: sum.digest('base64'),
+  };
 }

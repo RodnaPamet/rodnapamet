@@ -618,6 +618,7 @@ export const DATA_HANDLING: Readonly<Record<string, DataHandling>> = {
         seconds: 'number',
         arrived_at: 'moment',
         checked_at: 'moment',
+        brought_at: 'moment',
         transcript: 'text',
       },
       leftOut: {

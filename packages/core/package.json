@@ -33,6 +33,7 @@
     "./missing-places": "./src/missing-places/index.ts",
     "./notifications": "./src/notifications/index.ts",
     "./old-accounts": "./src/old-accounts/index.ts",
+    "./old-recordings": "./src/old-recordings/index.ts",
     "./places": "./src/places.ts",
     "./program": "./src/program.ts",
     "./providers": "./src/providers.ts",

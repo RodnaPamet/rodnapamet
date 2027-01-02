@@ -1,4 +1,5 @@
 import type { Part } from '@rodnapamet/domain';
+import type { WaitingFile } from './files.ts';
 
 /**
  * Where files wait that somebody sends, until we have looked at them. Browsers and telephones send the
@@ -19,6 +20,8 @@ export interface Quarantine {
   readonly finish: (upload: Upload, parts: readonly ArrivedPart[]) => Promise<void>;
   /** No longer waits, and forgets the parts. It is no mistake if there are none. */
   readonly giveUp: (upload: Upload) => Promise<void>;
+  /** Puts a file of ours there in one piece. One that is already there under this key is replaced. */
+  readonly put: (key: string, file: WaitingFile) => Promise<void>;
   /** How long a finished file is, or nothing if there is none. */
   readonly size: (key: string) => Promise<number | undefined>;
   /** What is in a finished file, piece by piece, or nothing if there is none. */

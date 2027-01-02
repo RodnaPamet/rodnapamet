@@ -61,6 +61,13 @@ export async function goneMembers(files: Pick<FileStore, 'list'>): Promise<Reado
   return gone;
 }
 
+/** The ids of everything that was written down as removed. */
+export async function goneItems(files: Pick<FileStore, 'list'>): Promise<ReadonlySet<string>> {
+  const gone = new Set<string>();
+  for await (const ids of idsIn(files, ITEMS)) for (const id of ids) gone.add(id);
+  return gone;
+}
+
 /** Writes down that a consent has ended, and how. */
 export async function noteWithdrawn(id: string, { database, files }: GoneTools): Promise<void> {
   const found = await database.withSystem('Read how a consent has ended', (tx) =>

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { systemClock, type Clock } from '../clock.ts';
 import { checkedKey, checkedType } from '../files.ts';
 import { ADDRESS_MINUTES, type ArrivedPart, type Quarantine, type Upload } from '../quarantine.ts';
@@ -72,6 +73,10 @@ export function memoryQuarantine(clock: Clock = systemClock): MemoryQuarantine {
       promised(() => {
         if (found(upload)) waiting.delete(upload.id);
       }),
+    put: async (key, { path, type }) => {
+      checkedType(type);
+      files.set(checkedKey(key), { bytes: await readFile(path), since: clock.now() });
+    },
     size: (key) => promised(() => files.get(checkedKey(key))?.bytes.length),
     read: (key) =>
       promised(() => {

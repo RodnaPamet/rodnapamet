@@ -762,6 +762,7 @@
           "seconds": "Length in seconds",
           "arrived_at": "Arrived on",
           "checked_at": "Checked on",
+          "brought_at": "Brought over from the old site on",
           "transcript": "What is said in the recording"
         },
         "words": {
@@ -1117,5 +1118,10 @@
     "person_recognised": "People whom somebody recognised in your pictures: {count}",
     "recognition_accepted": "People whom you recognised and we marked: {count}",
     "recognition_declined": "People whom you recognised and we did not mark: {count}"
+  },
+  "recordings": {
+    "values": "A conversation about values",
+    "story": "A story",
+    "from": "{title}, {place}"
   }
 }

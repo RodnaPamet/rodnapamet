@@ -56,7 +56,21 @@ const FILMS = 'mp4 m4v mov avi mkv wmv mpg mpeg mts m2ts 3gp 3g2 webm flv vob'.s
 
 export const isFileType = (type: string): type is FileType => Object.hasOwn(TYPES, type);
 
-export const fileKindOf = (type: FileType): FileKind => TYPES[type].kind;
+const FILMS_KEPT = { 'video/mp4': ['mp4', 'm4v'], 'video/quicktime': ['mov', 'qt'] } as const;
+
+/**
+ * The films that people made for the old site. Nobody can send one here, so it is no type that we take. We keep
+ * them as what they are, and play their sound.
+ */
+export type FilmType = keyof typeof FILMS_KEPT;
+
+/** Of what type a file is that lies with us. */
+export type KeptType = FileType | FilmType;
+
+export const isFilm = (type: string): type is FilmType => Object.hasOwn(FILMS_KEPT, type);
+
+/** What we do with a file. For us a film is a sound, because that is all we play of it. */
+export const fileKindOf = (type: KeptType): FileKind => (isFilm(type) ? 'sound' : TYPES[type].kind);
 
 /**
  * What kind of file somebody has chosen. Browsers often do not know a type, such as that of the pictures
@@ -71,7 +85,7 @@ export function fileTypeOf({
   readonly name: string;
 }): FileType | 'film' | undefined {
   const [called = ''] = type.toLowerCase().split(';');
-  const ending = name.toLowerCase().split('.').slice(1).at(-1) ?? '';
+  const ending = endingOf(name);
   const facts: readonly (readonly [FileType, TypeFacts])[] = FILE_TYPES.map((one) => [
     one,
     TYPES[one],
@@ -81,6 +95,18 @@ export function fileTypeOf({
     facts.find(([, { endings }]) => endings.includes(ending));
   if (known) return known[0];
   return called.startsWith('video/') || FILMS.includes(ending) ? 'film' : undefined;
+}
+
+const endingOf = (name: string): string => name.toLowerCase().split('.').slice(1).at(-1) ?? '';
+
+/** Of what type a file from the old site is, by its name. Nobody has ever written down more of it. */
+export function keptTypeOf(name: string): KeptType | undefined {
+  const type = fileTypeOf({ type: '', name });
+  if (type !== 'film') return type;
+  const isNamed = (endings: readonly string[]) => endings.includes(endingOf(name));
+  return Object.keys(FILMS_KEPT)
+    .filter(isFilm)
+    .find((film) => isNamed(FILMS_KEPT[film]));
 }
 
 const MEBIBYTE = 1024 * 1024;
@@ -111,7 +137,7 @@ export type WrongOfFile = 'size' | 'type';
 /** What keeps a file from belonging to an item of this kind. */
 export function wrongOfFile(
   kind: ItemKind,
-  { type, size }: { readonly type: FileType; readonly size: number },
+  { type, size }: { readonly type: KeptType; readonly size: number },
 ): WrongOfFile | undefined {
   const fileKind = fileKindOf(type);
   if (!FILES_OF[kind].kinds.includes(fileKind)) return 'type';
@@ -175,6 +201,6 @@ export const areFilesOf = (kind: ItemKind, files: readonly ItemFile[]): boolean 
   files.every(
     ({ type, size, state }) =>
       ['arrived', 'ready'].includes(state) &&
-      isFileType(type) &&
+      (isFileType(type) || isFilm(type)) &&
       wrongOfFile(kind, { type, size }) === undefined,
   );

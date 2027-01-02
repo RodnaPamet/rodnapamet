@@ -84,13 +84,20 @@ function positionOf(x: number | null, y: number | null, second: number | null): 
 
 /** The columns for what somebody tells of an item. The date must have been looked at before. */
 export function columnsOf(facts: ItemFacts) {
-  const { kind, title, description, dated, date, holder, institution, source } = facts;
+  const { kind, title, description, holder, institution, source } = facts;
   const { rights, rightsNote, language, showsLiving } = facts;
+  return {
+    ...{ kind, title, description, holder, institution, source },
+    ...{ rights, rightsNote, language, showsLiving },
+    ...columnsOfDate(facts),
+  };
+}
+
+/** The columns for when it was made: as it was written, and as it is sorted. */
+export function columnsOfDate({ dated, date }: Pick<ItemFacts, 'dated' | 'date'>) {
   const { earliest, latest } = date ? periodOf(date) : {};
   return {
-    ...{ kind, title, description, dated, holder, institution, source },
-    ...{ rights, rightsNote, language, showsLiving },
-    ...{ dateEdtf: date?.edtf ?? null, calendar: date?.calendar ?? null },
+    ...{ dated, dateEdtf: date?.edtf ?? null, calendar: date?.calendar ?? null },
     ...{ earliest: dayFor(earliest), latest: dayFor(latest) },
   };
 }

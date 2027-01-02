@@ -24,6 +24,7 @@ import {
 import type { Clock } from '../clock.ts';
 import { firstOf } from '../corrections/page.ts';
 import { consentsTo } from './agreed.ts';
+import { NOT_BROUGHT } from './brought.ts';
 import { columnsOf, columnsOfPosition, contentOf, mentionsOf } from './content.ts';
 import { giversFor, hasGiven, isStoodBehind, type Giver } from './givers.ts';
 import { decisionsOf, type Decision } from './decisions.ts';
@@ -92,7 +93,8 @@ export const beginItem = (
 ): Promise<string> =>
   database.withViewer(member, async (tx) => {
     const [id, now] = [randomUUID(), clock.now()];
-    const begun = await tx.archiveItem.count({ where: { memberId: member.id, state: 'draft' } });
+    const drafts = { memberId: member.id, state: 'draft' } as const;
+    const begun = await tx.archiveItem.count({ where: { ...drafts, ...NOT_BROUGHT } });
     if (begun >= MOST_DRAFTS) throw new Refusal('rate_limited');
     const settlements = settlement === undefined ? [] : [settlement];
     if (!(await areThere(tx, settlements))) throw refusal(['settlement']);

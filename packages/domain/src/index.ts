@@ -134,6 +134,8 @@ export {
   FILE_TYPES,
   fileKindOf,
   isFileType,
+  isFilm,
+  keptTypeOf,
   FILES_OF,
   fileTypeOf,
   LARGEST_FILE,
@@ -144,6 +146,8 @@ export {
   type ItemFile,
   type FileState,
   type FileType,
+  type FilmType,
+  type KeptType,
   type WrongOfFile,
 } from './archive/file.ts';
 export {
@@ -213,6 +217,13 @@ export {
   type MentionRole,
   type Position,
 } from './archive/mention.ts';
+export {
+  formOfOldApp,
+  placeOfOldApp,
+  saysNothing,
+  type FormOfOldApp,
+  type PlaceOfOldApp,
+} from './archive/old-recording.ts';
 export {
   CONTRIBUTOR_DAYS,
   MOST_RECOGNISED,

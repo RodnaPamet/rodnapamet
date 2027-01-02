@@ -8,7 +8,7 @@ import {
   HEAD_SIZE,
   lookInside,
   type FileFault,
-  type FileType,
+  type KeptType,
 } from '@rodnapamet/domain';
 import type { Clock } from '../clock.ts';
 import type { Converters, Copy, Measures } from '../converters/index.ts';
@@ -50,7 +50,7 @@ export async function checkFile(id: string, tools: CheckTools): Promise<void> {
   if (file.state !== 'arrived') return;
 
   const found = await inFolder(async (folder) => {
-    const announced = { ...file, type: file.type as FileType, folder };
+    const announced = { ...file, type: file.type as KeptType, folder };
     const outcome = await lookAt(id, announced, tools);
     if ('fault' in outcome) return outcome;
     const { original, copies, measures, checksum } = outcome;
@@ -74,7 +74,7 @@ export async function checkFile(id: string, tools: CheckTools): Promise<void> {
 
 /** What the member has told us about a file, and where we may put it down. */
 interface Announced {
-  readonly type: FileType;
+  readonly type: KeptType;
   readonly size: number;
   readonly fingerprint: Uint8Array;
   readonly folder: string;
@@ -120,7 +120,7 @@ interface Whole {
   /** Those of a book are in their place already. */
   readonly copies: readonly Copy[];
   readonly measures: Measures | BookMeasures;
-  readonly original: Kept & { readonly type: FileType };
+  readonly original: Kept & { readonly type: KeptType };
   /** The ordinary SHA-256 of the whole file, by which anybody can prove in fifty years that it is still the same. */
   readonly checksum: Uint8Array<ArrayBuffer>;
 }

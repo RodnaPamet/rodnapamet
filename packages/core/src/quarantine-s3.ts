@@ -9,12 +9,13 @@ import {
   type ListMultipartUploadsCommandOutput,
   ListPartsCommand,
   paginateListObjectsV2,
+  PutObjectCommand,
   UploadPartCommand,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { checkedFolder, checkedKey, checkedType } from './files.ts';
 import { ADDRESS_MINUTES, INCOMING, type Quarantine, type Upload } from './quarantine.ts';
-import { s3Client, unlessGone, type S3Options } from './s3.ts';
+import { contentIn, s3Client, unlessGone, type S3Options } from './s3.ts';
 
 /**
  * The quarantine in any storage that speaks the language of Amazon S3. It uses only what Google's storage
@@ -60,6 +61,10 @@ export function s3Quarantine(options: S3Options): Quarantine {
     },
     giveUp: async (upload) => {
       await unlessGone(() => client.send(new AbortMultipartUploadCommand(of(upload))));
+    },
+    put: async (key, { path, type }) => {
+      const kept = { ContentType: checkedType(type), ...(await contentIn(path)) };
+      await client.send(new PutObjectCommand({ ...at(key), ...kept }));
     },
     size: (key) =>
       unlessGone(async () =>
