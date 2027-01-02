@@ -7,9 +7,19 @@ import {
   type ReportsWish,
 } from '@rodnapamet/contracts';
 import { emit, lockItem, standingNow, type SignedIn, type SystemTransaction } from '@rodnapamet/db';
-import { may, MOST_SETTLEMENTS, outcomesFor, requestNumber } from '@rodnapamet/domain';
+import {
+  may,
+  MOST_SETTLEMENTS,
+  ofAnswer,
+  outcomesFor,
+  requestNumber,
+  waitOf,
+  type Figure,
+  type ReportOutcome,
+} from '@rodnapamet/domain';
 import { writeDown } from '../audit.ts';
 import { firstOf } from '../corrections/page.ts';
+import { countFigure } from '../figures.ts';
 import { holdContributor, mayReview } from '../reviews/item.ts';
 import type { StaffTools } from '../staff.ts';
 import { ANSWERS, answersTo } from './answers.ts';
@@ -95,17 +105,28 @@ export const answerReport = (
     if (needsAnother(report, staff)) throw new Refusal('forbidden');
     if (!outcomesFor(isShown(report)).includes(outcome)) throw new Refusal('conflict');
     const by = staff.member.id;
-    const { count } = await tx.report.updateMany({
+    const answered = await tx.report.updateMany({
       // Somebody else may have answered in the meantime.
       where: { id, waitingSince: { not: null } },
       data: report.objectedAt
         ? { reconsideredAt: now, reconsideredBy: by, finalOutcome: outcome, finalAnswer: answer }
         : { answeredAt: now, answeredBy: by, outcome, answer },
     });
-    if (count === 0) throw new Refusal('conflict');
+    if (answered.count === 0) throw new Refusal('conflict');
+    await countFigure(tx, now, ...figuresOf(report, outcome, now));
     await emit(tx, { name: 'report.answered', about: id });
     await writeDown(database, staff.member, { action: 'report_answered', item: report.item.id });
   });
+
+/** An objection counts as upheld when our last answer is another one than the first. */
+function figuresOf(
+  { createdAt, objectedAt, outcome: first }: Pick<Row, 'createdAt' | 'objectedAt' | 'outcome'>,
+  outcome: ReportOutcome,
+  now: Date,
+): readonly Figure[] {
+  if (!objectedAt) return [ofAnswer(outcome), waitOf(createdAt, now)];
+  return outcome === first ? [] : ['objection.upheld'];
+}
 
 const readRow = (tx: SystemTransaction, id: string) =>
   tx.report.findUnique({

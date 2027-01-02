@@ -7326,6 +7326,57 @@
         }
       }
     },
+    "/api/v1/figures": {
+      "get": {
+        "summary": "How often we have hidden, answered and removed something, in each of the last years that are over",
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "years": {
+                      "maxItems": 10,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "year": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "figures": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": ["year", "figures"]
+                      }
+                    }
+                  },
+                  "required": ["years"]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "summary": "Whether the process runs, and which version of the site it is",

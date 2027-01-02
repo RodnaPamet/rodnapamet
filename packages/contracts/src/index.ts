@@ -267,6 +267,7 @@ export {
   type ReviewQueue,
   type ReviewsWish,
 } from './reviews.ts';
+export { listFigures, type Figures } from './figures.ts';
 export { sealItem, type SealWish } from './seals.ts';
 export { listTakedowns, takeDownItem, type Takedowns, type TakedownWish } from './takedowns.ts';
 export {

@@ -5,6 +5,7 @@ import { contentOf } from '../archive/content.ts';
 import { interviewOf } from '../archive/interview.ts';
 import { moveItem } from '../archive/move.ts';
 import { writeDown } from '../audit.ts';
+import { countFigure } from '../figures.ts';
 import type { StaffTools } from '../staff.ts';
 import { findInArchive, holdContributor } from './item.ts';
 import { endTakedown } from './takedown.ts';
@@ -26,6 +27,7 @@ export async function sealItem(
     await tx.itemReview.deleteMany({ where: { itemId: id } });
     await endTakedown(tx, id, now);
     await seal(tx, { id, by: who.member.id, explanation, now });
+    await countFigure(tx, now, 'seal');
     // What cannot be written down does not happen.
     await writeDown(database, who.member, { action: 'item_sealed', item: id });
   });

@@ -501,6 +501,12 @@ export const VOLUMES: Readonly<Record<string, Volume>> = {
       FROM generate_series(1, $1::integer) AS n,
         LATERAL (SELECT now() - interval '30 days' * (1 - n / $1::float) AS at) AS moment`,
   },
+  yearly_figure: {
+    rows: 1_000,
+    why: 'Some twenty figures a year, for longer than any of us will look after them.',
+    sql: `INSERT INTO yearly_figure (year, name, count)
+      SELECT 2027 + n / 20, 'figure.' || chr(97 + n % 20), n FROM generate_series(1, $1::integer) AS n`,
+  },
   rate_limit: {
     rows: 10_000,
     why: 'Every caller of the last hour: ten times as many as are online at once.',
