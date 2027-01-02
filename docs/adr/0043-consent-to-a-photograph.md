@@ -53,7 +53,8 @@ happens when somebody changes their mind.
 - The slip names the page and our address for letters. A telephone number for taking a consent back joins them, and it
   has to exist before the first real consent.
 - A lawyer reads the text and the rule about the consent aloud before the first member brings a photograph.
-- The contributor is told when a photograph has been hidden. The messages come with step 5.9.
+- The contributor is told when a photograph has been hidden. See
+  [ADR 0068](0068-notifications.md).
 - Interviews follow the same way in step 5.6. They have a text of their own, and a consent can arrive there before
   the recording does. So the consents to recordings do not end by themselves.
 - If an old copy of the database has to be brought back, the consents that have ended since then end again, and the

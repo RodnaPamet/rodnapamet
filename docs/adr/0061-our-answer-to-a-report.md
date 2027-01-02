@@ -45,8 +45,8 @@ court should not be the first thing that we offer them. ADR 0060 left the answer
   about a family.
 - **Any number of objections.** The second would be read by the same two people. After that a court helps, and so
   does the Commission for Personal Data Protection.
-- **Telling the contributor that we have answered a report.** They hear when something happens to their item. That
-  it is visible again comes with the notifications (5.9).
+- **Telling the contributor that we have answered a report.** They hear when something happens to their item, also
+  that it is visible again ([ADR 0068](0068-notifications.md)).
 
 ## Consequences
 
