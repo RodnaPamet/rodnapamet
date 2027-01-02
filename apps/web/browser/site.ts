@@ -18,6 +18,8 @@ import type {
   ReviewQueue,
   SharedItemPage,
   Deaths,
+  Recognitions,
+  RecognitionsToDecide,
   Figures,
   ListedReports,
   StewardApplications,
@@ -235,7 +237,22 @@ export const REPORTS: ListedReports['reports'] = [
     item: { ...{ id: EXAMPLES.photo, kind: 'photo' }, title: 'Жътва край реката', isShown: true },
   },
 ];
-export const DEATHS: Deaths['deaths'] = [
+export /** Whom a member has recognised in a picture that somebody else has brought. */
+const RECOGNISED: Recognitions['recognitions'] = [
+  {
+    ...{ id: '5d1e7a90-5b6d-4e8f-9a0b-1c2d3e4f5b37', name: 'Стоян Иванов Колев' },
+    ...{ bornIn: 1898, diedIn: 1971, x: 420, y: 380, knownFrom: 'relative' },
+    item: { ...{ id: EXAMPLES.photo, kind: 'photo' }, title: 'Жътва край реката' },
+  },
+];
+
+/** The same with our team, once whoever has brought the picture has said yes. */
+const TO_DECIDE: RecognitionsToDecide['recognitions'] = RECOGNISED.map((one) => ({
+  ...one,
+  isAgreed: true,
+}));
+
+const DEATHS: Deaths['deaths'] = [
   {
     ...{ id: '3f2a91bc-5b6d-4e8f-9a0b-1c2d3e4f5b35', role: 'shown' },
     item: { ...{ id: EXAMPLES.photo, kind: 'photo' }, title: 'Жътва край реката' },
@@ -871,6 +888,12 @@ export const test = plain.extend({
     await page.route('/api/v1/figures', (route) => route.fulfill({ json: { years: YEARS } }));
     await page.route('/api/v1/staff/reports*', (route) =>
       route.fulfill({ json: { reports: REPORTS, next: null } }),
+    );
+    await page.route('/api/v1/account/recognitions?*', (route) =>
+      route.fulfill({ json: { recognitions: RECOGNISED, next: null } }),
+    );
+    await page.route('/api/v1/staff/recognitions?*', (route) =>
+      route.fulfill({ json: { recognitions: TO_DECIDE, next: null } }),
     );
     await page.route('/api/v1/staff/deaths*', (route) =>
       route.fulfill({ json: { deaths: DEATHS, next: null } }),

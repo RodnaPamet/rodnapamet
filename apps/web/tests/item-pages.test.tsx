@@ -79,6 +79,7 @@ it('shows a photograph with everything that is known about it', async () => {
     'Натиснете снимката, за да я видите на цял екран.',
     'Пред къщата в долната махала, след венчавката.',
     'На гърба пише кой е дошъл от другите села.',
+    'Познавате ли някого на снимката?',
     'Съобщете за грешка или нередност',
   ]);
   expect(facts()).toEqual([
@@ -238,7 +239,7 @@ describe('what is not known', () => {
     await change(`UPDATE archive_item SET dated = NULL, date_edtf = NULL, earliest = NULL, latest = NULL,
       calendar = NULL, calendar_by = NULL, source = NULL, description = NULL`);
     await open(photo);
-    expect(written()).toHaveLength(4);
+    expect(written()).toHaveLength(5);
     expect(facts()).toEqual([['Какво може да правите', FREE]]);
   });
 });

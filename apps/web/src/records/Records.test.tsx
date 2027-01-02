@@ -77,6 +77,8 @@ const holding = (about: Partial<Archive> = {}): Archive => {
         return said({ items: sent, next: null });
       case '/api/v1/account/text-corrections?':
         return typeof corrections === 'number' ? said({}, corrections) : said(corrections);
+      case '/api/v1/account/recognitions?':
+        return said({ recognitions: [], next: null });
       default:
         return said({ links });
     }
@@ -299,6 +301,14 @@ describe('a link for one person', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Опитай пак' }));
     await screen.findByRole('button', { name: 'Направи връзка: Жътва' });
   });
+});
+
+test('whom others have recognised comes once somebody opens the list', async () => {
+  holding();
+  await open();
+  expect(addresses()).not.toContain('/api/v1/account/recognitions?');
+  unfold('Кого познават на снимките ти');
+  await screen.findByText('Никой не чака отговора ти.');
 });
 
 describe('the corrections of texts', () => {

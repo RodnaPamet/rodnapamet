@@ -20,6 +20,7 @@ interface OpenTexts {
 export function Open({
   method = 'POST',
   path,
+  content,
   id,
   name,
   texts,
@@ -29,6 +30,8 @@ export function Open({
 }: {
   readonly method?: 'POST' | 'DELETE';
   readonly path: string;
+  /** What the button says to the server. */
+  readonly content?: object;
   readonly id: string;
   /** For screen readers, where the words on the button do not say which one. */
   readonly name?: string;
@@ -44,7 +47,7 @@ export function Open({
   const open = async () => {
     if (state === 'sending') return;
     setState('sending');
-    const answer = await ask(method, path.replace('{id}', id));
+    const answer = await ask(method, path.replace('{id}', id), content);
     if (answer.outcome === 'done') {
       // Some of what it opens leaves the button where it is.
       setState('resting');

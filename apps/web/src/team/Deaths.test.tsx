@@ -31,9 +31,10 @@ const NOBODY = 'Никой не чака потвърждение.';
 async function enter(deaths: Deaths['deaths'] = [LISTED]) {
   answer(200, { roles: ['moderator'] });
   answer(200, { deaths, next: null });
+  answer(200, { recognitions: [], next: null });
   show(<page.default />);
   await waitFor(() => {
-    expect(addresses()).toHaveLength(2);
+    expect(addresses()).toHaveLength(3);
     expect(screen.queryByText('Четем списъка…')).toBeNull();
   });
 }

@@ -10,7 +10,7 @@ export const middle: Spot = { x: POSITIONS / 2, y: POSITIONS / 2 };
 /** Moves something in the picture, for whoever cannot touch it. */
 export const waysOf = (
   { x, y }: Spot,
-  texts: PlacingTexts,
+  texts: Pick<PlacingTexts, 'across' | 'down'>,
   onSpot: (spot: Spot) => void,
 ): Placed['sliders'] => [
   {

@@ -1,0 +1,43 @@
+{
+  "title": "Whom do you know in this picture?",
+  "how": "Tell us who it is. Whoever brought the picture answers first, then our team. Only then can others see the name.",
+  "onlyDead": "Please write only about people who have died. Whoever is alive decides whether their name stands here.",
+  "point": "Touch the person in the picture, or move the two sliders until the red mark is on them.",
+  "across": "Left or right",
+  "down": "Up or down",
+  "name": "Who this is",
+  "nameHint": "For example Petar Stoyanov or Grandpa Kolyo. Please do not write a personal number (ЕГН).",
+  "bornIn": "Year of birth",
+  "diedIn": "Year of death",
+  "yearHint": "If you do not know it, leave it empty.",
+  "knownFrom": "How you know it",
+  "from": {
+    "relative": "They are family",
+    "acquaintance": "I knew this person",
+    "told": "Somebody told me",
+    "written": "It is written somewhere"
+  },
+  "hasDied": "Is this person alive",
+  "died": "No, this person has died.",
+  "submit": "Send",
+  "sending": "Sending…",
+  "wrong": {
+    "x": "Show where in the picture the person is.",
+    "name": "Write the name, without a personal number (ЕГН).",
+    "bornIn": "Write a year such as 1903.",
+    "diedIn": "Write a year after the birth, such as 1978."
+  },
+  "sent": "Thank you! Once it is decided, we will write to you under “Notifications”.",
+  "waiting": "Waiting for an answer",
+  "takeBack": "Take back: {name}",
+  "failed": "That did not work. Please try again.",
+  "gone": "This can no longer be answered here. Please load the page again.",
+  "tooMany": "There are many people about whom you are still waiting for an answer. Please wait a little and try again.",
+  "loading": "Loading…",
+  "notLoaded": "We could not load it.",
+  "again": "Try again",
+  "notYou": "To tell us who is in the picture, you need to sign in.",
+  "signIn": "Sign in or register",
+  "takingBack": "Taking it back…",
+  "isBack": "You have taken it back. Nobody will answer it any more."
+}
