@@ -2,6 +2,7 @@
 import type { MissingPlaces as Listed } from '@rodnapamet/contracts';
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
 import { screen, within } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, test } from 'vitest';
 import * as page from '../../app/[locale]/ekip/lipsvashti-mesta/page.tsx';
@@ -122,20 +123,11 @@ describe('the list', () => {
   });
 
   test('is not in the page itself', () => {
-    const words = {} as never;
-    const bare = (
-      <MissingPlaces
-        paths={words}
-        pages={words}
-        texts={words}
-        kinds={words}
-        missing={words}
-        profile="/"
-        home="/"
-        language="bg"
-      />
-    );
-    expect(renderToStaticMarkup(bare)).toBe('');
+    // The words are left out, because nothing may be made of them yet.
+    const props = { profile: '/', home: '/', language: 'bg' } as ComponentProps<
+      typeof MissingPlaces
+    >;
+    expect(renderToStaticMarkup(<MissingPlaces {...props} />)).toBe('');
   });
 });
 

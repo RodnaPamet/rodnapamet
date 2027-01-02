@@ -2,6 +2,7 @@
 import type { FoundPlaces, OwnMissingPlaces } from '@rodnapamet/contracts';
 import { accessibilityProblems } from '@rodnapamet/ui/testing';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import * as page from '../../app/[locale]/lipsva-myasto/page.tsx';
@@ -124,18 +125,9 @@ describe('whoever opens the page', () => {
   });
 
   test('gets nothing of it with the page itself', () => {
-    const words = {} as never;
-    const bare = (
-      <Missing
-        paths={words}
-        pages={words}
-        texts={words}
-        words={words}
-        missing={words}
-        locale="bg"
-      />
-    );
-    expect(renderToStaticMarkup(bare)).toBe('');
+    // The words are left out, because nothing may be made of them yet.
+    const props = { locale: 'bg' } as ComponentProps<typeof Missing>;
+    expect(renderToStaticMarkup(<Missing {...props} />)).toBe('');
   });
 });
 

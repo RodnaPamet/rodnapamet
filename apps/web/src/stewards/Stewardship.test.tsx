@@ -2,6 +2,7 @@
 import type { OpenedPlacePage, OwnStewardships } from '@rodnapamet/contracts';
 import { accessibilityProblems, teachDialogs } from '@rodnapamet/ui/testing';
 import { screen, waitFor, within } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import * as page from '../../app/[locale]/pazitel/page.tsx';
@@ -114,11 +115,9 @@ describe('whoever opens the page', () => {
   });
 
   test('gets nothing of it with the page itself', () => {
-    const words = {} as never;
-    const bare = (
-      <Stewardship paths={words} pages={words} texts={words} missing={words} language="bg" />
-    );
-    expect(renderToStaticMarkup(bare)).toBe('');
+    // The words are left out, because nothing may be made of them yet.
+    const props = { language: 'bg' } as ComponentProps<typeof Stewardship>;
+    expect(renderToStaticMarkup(<Stewardship {...props} />)).toBe('');
   });
 });
 

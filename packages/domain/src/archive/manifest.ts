@@ -1,4 +1,4 @@
-import { copiesOf, type Extent, type PictureCopy } from './copies.ts';
+import { copiesOf, type Extent } from './copies.ts';
 import { RIGHTS_FOR_MACHINES } from './dublin-core.ts';
 import type { ItemKind, Rights } from './item.ts';
 
@@ -92,7 +92,7 @@ export function manifestOf(item: Lent) {
 
 /** The copies of a page that the site has, from the smallest to the largest. */
 const viewsOf = (address: string, page: Lent['pages'][number]) =>
-  copiesOf(page).map(({ name, width, height }: PictureCopy) => ({
+  copiesOf(page).map(({ name, width, height }) => ({
     ...{ id: `${address}/pages/${page.number}/views/${name}`, type: 'Image' as const },
     ...{ format: 'image/webp' as const, width, height },
   }));

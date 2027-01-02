@@ -56,17 +56,22 @@ export class SettingsError extends Error {
 
 const required = z.string({ error: 'is missing' });
 
+/** For a transformation that answers `undefined` when it can make nothing of a text. Checks behind it do not run then. */
+const isRead = <T extends object>(value: T | undefined): value is T => value !== undefined;
+const unlessRead = (error: string) => ({ error, abort: true });
+
 const address = (...protocols: readonly string[]) =>
-  required.transform((text, { issues }) => {
-    const url = URL.parse(text);
-    if (url && protocols.includes(url.protocol) && url.hostname) return url;
-    issues.push({
-      code: 'custom',
-      message: `is not an address that begins with ${protocols.map((name) => `${name}//`).join(' or ')}`,
-      input: undefined,
-    });
-    return z.NEVER;
-  });
+  required
+    .transform((text) => {
+      const url = URL.parse(text);
+      return url && protocols.includes(url.protocol) && url.hostname ? url : undefined;
+    })
+    .refine(
+      isRead,
+      unlessRead(
+        `is not an address that begins with ${protocols.map((name) => `${name}//`).join(' or ')}`,
+      ),
+    );
 
 /** Swapped addresses would show people what only the system may see, so the role has to be right. */
 const databaseFor = (role: string) =>
@@ -85,11 +90,16 @@ const databasesOf = (values: z.output<z.ZodObject<typeof databases>>) => ({
 
 const NO_ADDRESS = { error: 'is not an e-mail address' };
 
+const word = z.string();
 /** So many words with a space between them, because one without the others is worth nothing. */
-const words = (count: number, problem: string) =>
+const words = <Each extends readonly [typeof word, ...(typeof word)[]]>(
+  each: Each,
+  problem: string,
+) =>
   required
+    .refine((text) => !text.split(' ').includes(''), { error: problem })
     .transform((text) => text.split(' '))
-    .refine((parts) => parts.length === count && !parts.includes(''), { error: problem });
+    .pipe(z.tuple(each, { error: problem }));
 
 /** A key from Apple as its file has it between the first and the last line, without the breaks. */
 function appleKey(text: string): KeyObject | undefined {
@@ -106,18 +116,16 @@ function appleKey(text: string): KeyObject | undefined {
 }
 
 /** A bucket with its key. */
-const storage = words(5, 'is not like "address region bucket key-id secret"').transform(
-  (
-    [endpoint = '', region = '', bucket = '', accessKeyId = '', secretAccessKey = ''],
-    { issues },
-  ): S3Options => {
-    if (/^https?:$/u.test(URL.parse(endpoint)?.protocol ?? '')) {
-      return { endpoint, region, bucket, accessKeyId, secretAccessKey };
-    }
-    issues.push({ code: 'custom', message: 'does not begin with an address', input: '' });
-    return z.NEVER;
-  },
-);
+const storage = words(
+  [word, word, word, word, word],
+  'is not like "address region bucket key-id secret"',
+)
+  .transform(([endpoint, region, bucket, accessKeyId, secretAccessKey]): S3Options | undefined =>
+    /^https?:$/u.test(URL.parse(endpoint)?.protocol ?? '')
+      ? { endpoint, region, bucket, accessKeyId, secretAccessKey }
+      : undefined,
+  )
+  .refine(isRead, unlessRead('does not begin with an address'));
 
 /** One for everybody. Browsers do not agree on how other letters travel, so only the plain ones are allowed. */
 const password = z
@@ -134,16 +142,15 @@ const optional = {
     .optional(),
   /** So that no server sends the codes of other people to a mailbox without being told to. */
   STAGING_SMS_MAILBOX: z.string().refine(isEmailAddress, NO_ADDRESS).optional(),
-  GOOGLE_SIGN_IN: words(2, 'is not like "client secret"')
-    .transform(([clientId = '', clientSecret = '']): GoogleKeys => ({ clientId, clientSecret }))
+  GOOGLE_SIGN_IN: words([word, word], 'is not like "client secret"')
+    .transform(([clientId, clientSecret]): GoogleKeys => ({ clientId, clientSecret }))
     .optional(),
-  APPLE_SIGN_IN: words(4, 'is not like "client team key-id key"')
-    .transform(([clientId = '', teamId = '', keyId = '', key = ''], { issues }): AppleKeys => {
+  APPLE_SIGN_IN: words([word, word, word, word], 'is not like "client team key-id key"')
+    .transform(([clientId, teamId, keyId, key]): AppleKeys | undefined => {
       const privateKey = appleKey(key);
-      if (privateKey) return { clientId, teamId, keyId, privateKey };
-      issues.push({ code: 'custom', message: 'does not end with a key from Apple', input: '' });
-      return z.NEVER;
+      return privateKey && { clientId, teamId, keyId, privateKey };
     })
+    .refine(isRead, unlessRead('does not end with a key from Apple'))
     .optional(),
   /** Apart from the storage of what has been checked, with a key that opens nothing else. */
   UPLOADS: storage.optional(),
@@ -162,12 +169,12 @@ const optional = {
 const secret = required.min(32, { error: 'is shorter than 32 characters' });
 
 /** The first key encrypts. The others open what they have encrypted before. */
-const keys = required.transform((text, { issues }): AppKeys => {
-  const [first = '', ...others] = text.split(/\s+/u);
-  if ([first, ...others].every((key) => key.length >= 32)) return [first, ...others];
-  issues.push({ code: 'custom', message: 'has a key shorter than 32 characters', input: '' });
-  return z.NEVER;
-});
+const keys = required
+  .transform((text) => text.split(/\s+/u))
+  .pipe(z.tuple([word], word))
+  .refine((all) => all.every((key) => key.length >= 32), {
+    error: 'has a key shorter than 32 characters',
+  });
 
 const { STAGING_SMS_MAILBOX, SCANNER_URL, ...optionalForSite } = optional;
 
@@ -199,12 +206,12 @@ const worker = z.object({
       error: 'has something after the name of the server',
     },
   ),
-  MAIL_FROM: required.transform((text, { issues }) => {
-    const [, name, sender] = /^([^<>"\p{Cc}]+) <([^<>]+)>$/u.exec(text) ?? [];
-    if (name && sender && isEmailAddress(sender)) return { name, address: sender };
-    issues.push({ code: 'custom', message: 'is not like "Name <address>"', input: undefined });
-    return z.NEVER;
-  }),
+  MAIL_FROM: required
+    .transform((text) => {
+      const [, name, sender] = /^([^<>"\p{Cc}]+) <([^<>]+)>$/u.exec(text) ?? [];
+      return name && sender && isEmailAddress(sender) ? { name, address: sender } : undefined;
+    })
+    .refine(isRead, unlessRead('is not like "Name <address>"')),
   TEAM_MAILBOX: required.refine(isEmailAddress, NO_ADDRESS),
   STAGING_SMS_MAILBOX,
 });
