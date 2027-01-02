@@ -85,6 +85,15 @@ it('has a contract for every address of the API, and an address for every contra
   expect(unmatched(api, [...new Set(contracts)])).toEqual([]);
 });
 
+/** Pages are made anew after a while, and then Next.js may write some of what stands in the head in another order. */
+const inOneOrder = (html: string) =>
+  html.replaceAll(/(?:<meta [^>]*>)+/gu, (all) =>
+    all
+      .split(/(?=<meta )/u)
+      .toSorted()
+      .join(''),
+  );
+
 /** What is about somebody comes only from the API, so nothing in a page or a file may depend on who asks. */
 it('gives everybody the same pages and files, with nothing about anybody', async () => {
   const database = await testDatabase({ maxConnections: 10 });
@@ -113,7 +122,7 @@ it('gives everybody the same pages and files, with nothing about anybody', async
         // Next.js sends whoever asks for data to the same address with a number for these headers.
         redirect: extra ? 'follow' : 'manual',
       });
-      const text = `${String(answer.status)} ${await answer.text()}`;
+      const text = `${String(answer.status)} ${inOneOrder(await answer.text())}`;
       first ??= text;
       if (![answer.status, 'any'].includes(status)) {
         problems.push(`${address} answers ${String(answer.status)}`);
