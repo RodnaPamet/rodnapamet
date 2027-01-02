@@ -2,7 +2,7 @@ import type NextsOwn from 'next/dist/server/lib/incremental-cache/file-system-ca
 import { createRequire } from 'node:module';
 import { POLICY, scriptsOf } from './src/http/page-scripts.ts';
 import { showsItems } from './src/shell/item-address.ts';
-import { MISSING_PAGE } from './src/shell/missing.ts';
+import { CLOSED_PAGE, MISSING_PAGE } from './src/shell/missing.ts';
 
 // Next builds this class for "require" only.
 const { default: FileSystemCache } = createRequire(import.meta.url)(
@@ -20,7 +20,7 @@ const ITEM_SECONDS = 60;
 /**
  * Keeps finished pages as Next itself does, with three additions. Each page names the scripts that may
  * run in it: see docs/adr/0010-content-policy.md. And the page for addresses that do not exist says so
- * with its status, which Next lets only its own page do. Next would show a page once more when its time
+ * with its status, which Next lets only its own page do, as does the page of a site that is closed. Next would show a page once more when its time
  * is over, however long ago that was. Somebody may have asked us to take something out of the archive, so
  * where its items are shown such a page counts as missing: see docs/adr/0047-the-page-of-an-item.md.
  *
@@ -53,4 +53,5 @@ function complete(address: string, page: Kept[1] | undefined): void {
   if (!page || !('html' in page) || page.headers?.[POLICY]) return;
   page.headers = { ...page.headers, [POLICY]: scriptsOf(page.html) };
   if (address.endsWith(MISSING_PAGE)) page.status = 404;
+  if (address.endsWith(CLOSED_PAGE)) page.status = 503;
 }

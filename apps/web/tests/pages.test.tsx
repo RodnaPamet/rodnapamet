@@ -37,6 +37,7 @@ import * as privacy from '../app/[locale]/lichni-danni/page.tsx';
 import * as contributionData from '../app/[locale]/lichni-danni/prinos/page.tsx';
 import * as profileData from '../app/[locale]/lichni-danni/profil/page.tsx';
 import * as missing from '../app/[locale]/missing/page.tsx';
+import * as closed from '../app/[locale]/closed/page.tsx';
 import * as profile from '../app/[locale]/moyat-profil/page.tsx';
 import * as ways from '../app/[locale]/moyat-profil/vhod/page.tsx';
 import * as newPassword from '../app/[locale]/nova-tayna-duma/page.tsx';
@@ -100,6 +101,7 @@ describe('a visitor who can not see the page finds no obstacle', () => {
       profileData,
       contributionData,
       missing,
+      closed,
       care,
     },
     ...{ reminder, confirm, newPassword, profile, ways, dataRequest, confirmRequest },
@@ -446,4 +448,15 @@ it('an unknown address gets our own page, which leads home and stays out of sear
   show(<missing.default />);
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Няма такава страница');
   expect(screen.getByText('Към началото').getAttribute('href')).toBe('/');
+});
+
+it('a closed site says so', async () => {
+  visit('bg');
+  expect(await closed.generateMetadata()).toEqual({
+    title: 'Сайтът е затворен за малко',
+    robots: { index: false },
+  });
+  show(<closed.default />);
+  const title = screen.getByRole('heading', { level: 1 }).textContent;
+  expect(title).toBe('Сайтът е затворен за малко');
 });

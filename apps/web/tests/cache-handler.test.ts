@@ -23,6 +23,7 @@ beforeEach(() => {
   for (const [name, headers] of [
     ['veruyu', { 'x-made': 'before' }],
     ['missing', undefined],
+    ['closed', undefined],
   ] as const) {
     writeFileSync(path.join(pages, `${name}.html`), `<script>${name}()</script>`);
     writeFileSync(path.join(pages, `${name}.rsc`), '');
@@ -56,12 +57,15 @@ it('gives every page the names of its own scripts', async () => {
   });
 });
 
-it('answers with 404 where there is no page, also from memory', async () => {
+it.each([
+  ['there is no page', '/bg/missing', 404],
+  ['the site is closed', '/bg/closed', 503],
+])('says it where %s, also from memory', async (_, address, status) => {
   const cache = newCache(MEMORY);
-  const first = await pageAt('/bg/missing', cache);
-  expect(first).toMatchObject({ status: 404 });
+  const first = await pageAt(address, cache);
+  expect(first).toMatchObject({ status });
   rmSync(path.join(build, 'app'), { recursive: true });
-  expect(await pageAt('/bg/missing', cache)).toEqual(first);
+  expect(await pageAt(address, cache)).toEqual(first);
 });
 
 it('names the scripts of a page that is made on its first visit, and leaves the disk alone', async () => {

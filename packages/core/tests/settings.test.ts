@@ -188,6 +188,15 @@ describe('a server', () => {
     ]);
   });
 
+  it('keeps everybody out while it is closed', () => {
+    const closed = (CLOSED_PASSWORD: string) => () => siteSettings({ ...ALL, CLOSED_PASSWORD });
+    expect(siteSettings(ALL).closedPassword).toBeUndefined();
+    expect(closed(PASSWORD)().closedPassword).toBe(PASSWORD);
+    expect(problemsOf(closed('short'))).toEqual([
+      'CLOSED_PASSWORD is not at least 16 plain letters, digits and signs.',
+    ]);
+  });
+
   it('knows in which header the program in front of it says who asks', () => {
     const named = (CALLER_HEADER: string) => () => siteSettings({ ...ALL, CALLER_HEADER });
 
@@ -315,7 +324,7 @@ describe('a server', () => {
 it('are all explained in docs/settings.md', () => {
   const page = readFileSync(new URL('../../../docs/settings.md', import.meta.url), 'utf8');
 
-  const others = ['STAGING_PASSWORD', 'CALLER_HEADER', 'VERSION'];
+  const others = ['STAGING_PASSWORD', 'CLOSED_PASSWORD', 'CALLER_HEADER', 'VERSION'];
   for (const name of [...Object.keys(ALL), ...Object.keys(COPIER), ...others])
     expect(page).toContain(`| \`${name}\` `);
 });

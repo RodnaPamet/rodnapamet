@@ -1,6 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
-import { mayEnter } from './src/http/wall.ts';
+import { turnedAway } from './src/http/wall.ts';
 import { type Locale, routing } from './src/i18n/routing.ts';
 import { MAP_FILES } from './src/map-files.ts';
 import { moveOf, readable } from './src/old-addresses.ts';
@@ -9,7 +9,7 @@ import { findMunicipality, findSettlement } from './src/server/places.ts';
 import { settings } from './src/server/settings.ts';
 import { VERSION } from './src/server/version.ts';
 import { itemAt } from './src/shell/item-address.ts';
-import { MISSING_PAGE } from './src/shell/missing.ts';
+import { CLOSED_PAGE, MISSING_PAGE } from './src/shell/missing.ts';
 import {
   isPage,
   isPattern,
@@ -22,8 +22,9 @@ import { VERSION_COOKIE } from './src/version-cookie.ts';
 
 const toItsLanguage = createMiddleware(routing);
 
+const ICONS = new Set(['/icon.png', '/apple-icon.png']);
 /** The only files beside the pages. Any other address is a page, and most likely not found. */
-const FILES = new Set(['/robots.txt', '/sitemap.xml', '/icon.png', '/apple-icon.png']);
+const FILES = new Set(['/robots.txt', '/sitemap.xml', ...ICONS]);
 const isFile = (pathname: string) => FILES.has(pathname) || pathname.startsWith(`${MAP_FILES}/`);
 
 /** "patterns" says whether the samples in /obraztsi may be seen. */
@@ -113,17 +114,42 @@ function missing(request: NextRequest, language: string): NextResponse {
   return answer;
 }
 
+/** Here we get into a site that is closed for a while. Browsers then send the password everywhere. */
+const ENTRANCE = '/enter';
+
+/** What everybody else sees of it. Nothing on the way asks the database, which may be missing. */
+function closed(request: NextRequest): NextResponse {
+  const { pathname } = request.nextUrl;
+  if (pathname === ENTRANCE) return askForPassword();
+  if (ICONS.has(pathname)) return NextResponse.next();
+  const language =
+    routing.locales.find((locale) => `${pathname}/`.startsWith(`/${locale}/`)) ??
+    routing.defaultLocale;
+  const answer = NextResponse.rewrite(new URL(`/${language}${CLOSED_PAGE}`, request.url));
+  answer.headers.set('cache-control', 'no-store');
+  // In seconds. Search engines read it, and keep what they know of us until then.
+  answer.headers.set('retry-after', '3600');
+  return answer;
+}
+
+function askForPassword(): NextResponse {
+  const headers = { 'www-authenticate': 'Basic realm="staging", charset="UTF-8"' };
+  return new NextResponse(null, { status: 401, headers });
+}
+
 /** Stands before every page. The API has its own door: see src/server/route.ts. */
 export default async function proxy(request: NextRequest): Promise<NextResponse> {
-  const { stagingPassword } = settings();
-  if (stagingPassword === undefined) {
+  const passwords = settings();
+  const { stagingPassword, closedPassword } = passwords;
+  if (stagingPassword === undefined && closedPassword === undefined) {
     return leadOn(request, process.env.NODE_ENV === 'development');
   }
-  if (!mayEnter(request.headers, stagingPassword)) {
-    const headers = { 'www-authenticate': 'Basic realm="staging", charset="UTF-8"' };
-    return new NextResponse(null, { status: 401, headers });
+  const reason = turnedAway(request.headers, passwords);
+  if (reason) return reason === 'unavailable' ? closed(request) : askForPassword();
+  if (request.nextUrl.pathname === ENTRANCE) {
+    return NextResponse.redirect(new URL('/', request.url));
   }
-  const answer = await leadOn(request, true);
+  const answer = await leadOn(request, stagingPassword !== undefined);
   // Otherwise a cache between us and the reader could show the page to somebody else.
   answer.headers.set('cache-control', 'private, no-cache');
   answer.cookies.set(VERSION_COOKIE, VERSION, { sameSite: 'lax' });

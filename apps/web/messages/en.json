@@ -2905,6 +2905,10 @@
     "text": "The address may be old or contain a mistake.",
     "back": "Back to the start"
   },
+  "closed": {
+    "title": "The site is closed for a short while",
+    "text": "We are putting something in order and will soon open again. Please try again in a while."
+  },
   "records": {
     "title": "My items",
     "about": "Here are the pictures, books and conversations that you give to the archive. Press a title to go on with it, to change something, to take it back or to delete it.",
