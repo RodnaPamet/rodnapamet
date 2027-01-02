@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { openDeliveries } from '../src/deliveries.ts';
+import type { PrismaClient } from '../src/generated/client.ts';
 import { emit, type Delivery, type NewEvent } from '../src/index.ts';
 import { PLANTERS } from './planters.ts';
 import { newMember, testDatabase, type TestDatabase } from './setup/database.ts';
@@ -134,6 +136,22 @@ describe('delivery', () => {
     expect(again.position).toBe(first.position);
     await db.deliveries.finish(again);
     expect((await take(db)).event.data).toEqual({ to: B });
+  });
+
+  it('gives out at once what is due now', async () => {
+    const db = await testDatabase();
+    await happen(db, renamed(A));
+    await db.deliveries.spread(WANTED);
+    for (let time = 0; time < 20; time += 1) {
+      // One transaction is one moment for the database. It writes the time down in whole thousandths of a second.
+      await db.withSystem('test', async (tx) => {
+        const { take, postpone } = openDeliveries(tx as unknown as PrismaClient);
+        const delivery = await take(['search'], 0);
+        expect(delivery?.attempt).toBe(2 * time + 1);
+        if (delivery) await postpone(delivery, 0, BROKEN);
+        expect(await take(['search'], 0)).toMatchObject({ attempt: 2 * time + 2 });
+      });
+    }
   });
 
   it('keeps the order also when an earlier transaction is slower', async () => {

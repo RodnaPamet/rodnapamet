@@ -88,6 +88,7 @@ test.describe('without JavaScript', () => {
     'ways',
     'passkeys',
     'consents',
+    'notifications',
     'own-data',
     'team',
     'record',

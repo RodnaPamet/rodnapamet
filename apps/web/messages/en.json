@@ -2130,6 +2130,70 @@
     "sending": "Saving…",
     "stays": "Done. Your profile stays."
   },
+  "notifications": {
+    "title": "Notifications",
+    "about": "This is what happened to what you have brought and suggested. We keep it for a year.",
+    "loading": "Looking for your news…",
+    "notLoaded": "We could not show your news.",
+    "news": {
+      "title": "What is new",
+      "none": "There is nothing new yet. Once we publish something of yours or decide about a suggestion, you will see it here.",
+      "untitled": "Without a title",
+      "gone": "This item can no longer be seen on the site.",
+      "near": "Near {name}",
+      "isNew": "New, {day}",
+      "more": "Older news",
+      "loading": "Looking for your news…",
+      "notLoaded": "We could not show the news.",
+      "kinds": {
+        "item_published": "Everybody can see your item",
+        "item_sent_back": "Your item waits for something from you",
+        "item_unreadable": "We could not open the file of your item",
+        "item_hidden": "We have hidden your item",
+        "draft_ending": "We are about to delete your draft",
+        "text_corrected": "The text of your item was corrected",
+        "correction_accepted": "We accepted your correction about the place",
+        "correction_declined": "We did not accept your correction about the place",
+        "text_correction_accepted": "We accepted your correction of the text",
+        "text_correction_declined": "We did not accept your correction of the text",
+        "place_added": "We added the place that was missing",
+        "place_declined": "We did not add the place that you told us about",
+        "steward_declined": "We did not accept your request to look after the place"
+      }
+    },
+    "wishes": {
+      "title": "How we should write to you",
+      "about": "Whatever you choose, the news also stay on this page. About the safety of your profile we always write, for example when somebody changes the password. The letters with news of RodnaPamet are a separate matter, among your <consents>consents</consents>.",
+      "noEmail": "Your profile has no e-mail address, so we cannot send you letters. <ways>Add one</ways> if you would like us to write.",
+      "email": {
+        "items": "Letters about your items",
+        "suggestions": "Letters about your suggestions"
+      },
+      "push": {
+        "items": "Messages on the telephone about your items",
+        "suggestions": "Messages on the telephone about your suggestions"
+      },
+      "paces": {
+        "at_once": "At once",
+        "daily": "Once a day",
+        "never": "Never"
+      },
+      "from": "Quiet hours from",
+      "until": "Quiet hours until",
+      "hours": "During the quiet hours we wait. If both hours are the same, we write at any time.",
+      "clock": "By which clock",
+      "bulgaria": "The time in Bulgaria",
+      "submit": "Keep my choice",
+      "done": "Your choice is kept."
+    },
+    "stop": {
+      "title": "Stop the letters",
+      "how": "Press the button and we will send you no more letters about your items and suggestions. The news stay in your profile, and about its safety we always write.",
+      "submit": "Stop the letters",
+      "done": "We have stopped the letters. If you change your mind, you can start them again on the page <page>Notifications</page>.",
+      "gone": "This link is no longer valid. Sign in and stop the letters on the page <page>Notifications</page>."
+    }
+  },
   "team": {
     "title": "For our team",
     "about": "Here we find the account of somebody who has written or called. Every search and every opening stays in <record>the record</record>, which the whole team reads.",
