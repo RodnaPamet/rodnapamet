@@ -126,6 +126,11 @@ const optional = {
     .string()
     .regex(/^[!-~]{16,}$/u, { error: 'is not at least 16 plain letters, digits and signs' })
     .optional(),
+  /** Google's load balancer adds its own address to the usual list, behind the visitor's. */
+  CALLER_HEADER: z
+    .string()
+    .regex(/^[a-z][a-z0-9-]*$/u, { error: 'is not the name of a header in small letters' })
+    .optional(),
   /** So that no server sends the codes of other people to a mailbox without being told to. */
   STAGING_SMS_MAILBOX: z.string().refine(isEmailAddress, NO_ADDRESS).optional(),
   GOOGLE_SIGN_IN: words(2, 'is not like "client secret"')
@@ -265,6 +270,8 @@ export interface SiteSettings {
   readonly providers: ProviderKeys;
   /** Only on a site that is not for everyone. */
   readonly stagingPassword: string | undefined;
+  /** In which header the program in front of the site says who asks. Without it: the usual one. */
+  readonly callerHeader: string | undefined;
   /** Where files arrive. Without it nobody can send any. */
   readonly uploads: S3Options | undefined;
   /** Where the files are that pages show. Without it they show none. */
@@ -284,6 +291,7 @@ export function siteSettings(environment: Environment): SiteSettings {
     siteUrl: values.SITE_URL.origin,
     providers: { google: values.GOOGLE_SIGN_IN, apple: values.APPLE_SIGN_IN },
     stagingPassword: values.STAGING_PASSWORD,
+    callerHeader: values.CALLER_HEADER,
     uploads: values.UPLOADS,
     downloads: values.DOWNLOADS,
     isHeard: values.SPEECH_PROGRAM !== undefined,

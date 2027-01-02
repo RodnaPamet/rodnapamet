@@ -30,9 +30,11 @@ let records: LogRecord[];
 let ledger: { [K in keyof Ledger]: ReturnType<typeof vi.fn<Ledger[K]>> };
 
 let hasPassword: boolean;
+let callerHeader: string | undefined;
 
 const defineRoute = createKernel({
   mayEnter: () => hasPassword,
+  callerHeader: () => callerHeader,
   whoAsks: () => Promise.resolve(signedIn),
   ledger: () => ledger,
   secret: () => 'secret of the test',
@@ -42,6 +44,7 @@ const defineRoute = createKernel({
 beforeEach(() => {
   signedIn = undefined;
   hasPassword = true;
+  callerHeader = undefined;
   records = [];
   work.mockClear();
   ledger = {
@@ -515,6 +518,19 @@ describe('how often one may ask', () => {
     expect(new Set(buckets).size).toBe(4);
     for (const bucket of buckets) expect(bucket).toMatch(/^[0-9a-f]{64}$/u);
     expect(ledger.count.mock.calls[0]?.[1]).toBe(60);
+  });
+
+  it('goes by what the program in front of the site says, if it has a header of its own', async () => {
+    const from = (seen: string, told: string) => ({
+      headers: { 'x-caller': seen, 'x-forwarded-for': told },
+    });
+    callerHeader = 'x-caller';
+    await send(rename, from('192.0.2.1', '198.51.100.1'));
+    await send(rename, from('192.0.2.1', '198.51.100.2'));
+    await send(rename, from('192.0.2.2', '198.51.100.2'));
+    const [first, second, third] = ledger.count.mock.calls.map(([bucket]) => bucket);
+    expect(second).toBe(first);
+    expect(third).not.toBe(first);
   });
 
   it('has an end for everybody together, to which mistakes do not count', async () => {

@@ -10,6 +10,14 @@ describe('who calls', () => {
     expect(callerOf({ headers: new Headers() })).toBe('unknown');
   });
 
+  it('is what the header says that only our own front door writes', () => {
+    const headers = new Headers({ 'x-caller': '2001:db8:1:2::1', 'x-forwarded-for': '192.0.2.1' });
+
+    expect(callerOf({ headers }, 'x-caller')).toBe('2001:db8:1:2');
+    // Then nobody can choose who they are by sending the usual list.
+    expect(callerOf({ headers }, 'x-other')).toBe('unknown');
+  });
+
   it.each([
     ['2001:db8:1:2::1', '2001:db8:1:2'],
     ['2001:0DB8:0001:0002:aaaa:bbbb:cccc:dddd', '2001:db8:1:2'],

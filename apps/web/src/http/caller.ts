@@ -1,8 +1,15 @@
 import { isIPv6 } from 'node:net';
 
-/** The last address in the list is the one that our own proxy saw. The others may be invented. */
-export const callerOf = ({ headers }: Pick<Request, 'headers'>): string =>
-  homeOf(headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ?? 'unknown');
+/**
+ * From where a request comes. Whoever stands in front of the site says it in a header of their own, if
+ * the settings name one. If not, it is the last address in the usual list: that is the one which our own
+ * proxy saw, and the others may be invented.
+ */
+export const callerOf = ({ headers }: Pick<Request, 'headers'>, header?: string): string =>
+  homeOf(
+    (header ? headers.get(header) : headers.get('x-forwarded-for')?.split(',').at(-1))?.trim() ??
+      'unknown',
+  );
 
 /**
  * One name for everything that comes from one connection. Of the newer addresses (IPv6) a single home

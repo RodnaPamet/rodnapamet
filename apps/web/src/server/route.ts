@@ -13,6 +13,7 @@ export const defineRoute = createKernel({
     const token = tokenOf(request);
     return token === undefined ? undefined : whoHas(token);
   },
+  callerHeader: () => settings().callerHeader,
   ledger: () => openedDatabase().requests,
   secret: () => settings().rateLimitSecret,
   log: writeLog,
