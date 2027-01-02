@@ -16,6 +16,15 @@ import { TOO_LARGE } from './run.ts';
  * nothing that the file tells beside its picture comes along: no place, no device, no name. The numbers are the places
  * that no copy may show.
  */
+// It knows many more kinds of pictures than we take, and some of them may name other files. So it opens from the disk
+// only what we take, whatever a file says it is, and from our own hands the blots that it draws below.
+sharp.block({ operation: ['VipsForeignLoad'] });
+sharp.unblock({
+  operation: ['JpegFile', 'PngFile', 'WebpFile', 'TiffFile', 'SvgBuffer', 'PngBuffer'].map(
+    (kind) => `VipsForeignLoad${kind}`,
+  ),
+});
+
 const [picture = '', folder = '', numbers = ''] = process.argv.slice(2);
 const places = placesFrom(numbers.split(',').map(Number));
 const options = {
