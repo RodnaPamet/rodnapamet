@@ -14,6 +14,7 @@ startWorker({
     {
       name: 'search',
       events: ['village.renamed'],
+      duty: 'rest',
       handle: () => {
         process.stdout.write('took it\n');
         return new Promise(() => undefined);

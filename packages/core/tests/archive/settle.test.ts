@@ -221,6 +221,7 @@ function mortal(tools: CheckTools, deadly: { readonly call: number; readonly isA
       remove: (key: string) => until(() => quarantine.remove(key)),
     },
     scanner: {
+      ...scanner,
       isHarmful: (...args: Parameters<typeof scanner.isHarmful>) =>
         until(() => scanner.isHarmful(...args)),
     },

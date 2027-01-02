@@ -636,6 +636,7 @@ describe('the proof', () => {
   const consumer = (handle: Consumer['handle']): Consumer => ({
     name: 'test',
     events: ['village.renamed'],
+    duty: 'rest',
     handle,
   });
   const emits = consumer((event, { database }) =>

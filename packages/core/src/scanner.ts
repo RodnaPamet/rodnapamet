@@ -5,6 +5,8 @@ export interface Scanner {
    * because the scanner was away.
    */
   readonly isHarmful: (content: AsyncIterable<Uint8Array>, signal: AbortSignal) => Promise<boolean>;
+  /** From when the newest thing is that it knows. Yesterday's list does not find what came up today. */
+  readonly knowsUntil: (signal: AbortSignal) => Promise<Date>;
 }
 
 /**
@@ -27,7 +29,8 @@ export async function isAwake(scanner: Scanner, signal: AbortSignal): Promise<bo
   );
 }
 
+/** A single piece as a stream. */
 // eslint-disable-next-line @typescript-eslint/require-await -- What waits for nothing is a stream as well.
-async function* only(piece: Uint8Array): AsyncGenerator<Uint8Array> {
+export async function* only(piece: Uint8Array): AsyncGenerator<Uint8Array> {
   yield piece;
 }

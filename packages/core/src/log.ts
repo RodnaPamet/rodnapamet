@@ -26,6 +26,8 @@ export interface LogRecord {
   /** "lost" means that it took too long and somebody else may have done it as well. */
   readonly outcome?: 'done' | 'postponed' | 'given up' | 'lost';
   readonly task?: string;
+  /** What should have been done by now, as the watch of the worker calls it. */
+  readonly late?: string;
   readonly milliseconds?: number;
   /** How often this work turned to the database, and how long that took in all. */
   readonly databaseTimes?: number;
@@ -70,6 +72,7 @@ const CHECKS: Record<Exclude<keyof LogRecord, 'broken'>, Check> = {
   attempt: upTo(1000),
   outcome: matches(/^(?:done|postponed|given up|lost)$/u),
   task: WORD,
+  late: WORD,
   milliseconds: upTo(DAY),
   databaseTimes: upTo(10_000),
   databaseMilliseconds: upTo(DAY),

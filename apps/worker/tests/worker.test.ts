@@ -24,12 +24,20 @@ function start(
   options: Partial<WorkerOptions> = {},
 ) {
   const records: LogRecord[] = [];
-  const consumer: Consumer = { name: 'search', events: ['village.renamed'], handle };
+  const consumer: Consumer = {
+    name: 'search',
+    events: ['village.renamed'],
+    duty: 'rest',
+    handle,
+  };
   const worker = startWorker({
     database,
     tools: testTools(),
     consumers: [consumer],
-    log: (record) => records.push(record),
+    // The watch has tests of its own.
+    log: (record) => {
+      if (record.task !== 'watch') records.push(record);
+    },
     pauseMs: 10,
     ...options,
   });
@@ -77,8 +85,8 @@ describe('a worker', () => {
     const { outcomes } = start(db, slow, {
       hands: 3,
       consumers: [
-        { name: 'books', events: ['village.renamed'], isSlow: true, handle: slow },
-        { name: 'letters', events: ['archive_file.arrived'], handle: quick },
+        { name: 'books', events: ['village.renamed'], duty: 'rest', isSlow: true, handle: slow },
+        { name: 'letters', events: ['archive_file.arrived'], duty: 'rest', handle: quick },
       ],
     });
     await vi.waitFor(() => {
@@ -108,8 +116,8 @@ describe('a worker', () => {
     const { outcomes } = start(db, heavy, {
       hands: 3,
       consumers: [
-        { name: 'recordings', events, isSlow: true, isHeavy: true, handle: heavy },
-        { name: 'books', events, isSlow: true, handle: slow },
+        { name: 'recordings', events, duty: 'rest', isSlow: true, isHeavy: true, handle: heavy },
+        { name: 'books', events, duty: 'rest', isSlow: true, handle: slow },
       ],
     });
     await vi.waitFor(() => {
@@ -129,7 +137,7 @@ describe('a worker', () => {
     await rename(db, randomUUID());
     const handle = vi.fn<Consumer['handle']>().mockResolvedValue();
     const consumers = [
-      { name: 'books', events: ['village.renamed'], isSlow: true, handle } as const,
+      { name: 'books', events: ['village.renamed'], duty: 'rest', isSlow: true, handle } as const,
     ];
     start(db, handle, { hands: 1, consumers });
     await vi.waitFor(() => {
@@ -218,7 +226,12 @@ describe('a worker', () => {
 
   it('refuses two consumers with one name', async () => {
     const db = await testDatabase();
-    const consumer: Consumer = { name: 'a', events: [], handle: () => Promise.resolve() };
+    const consumer: Consumer = {
+      name: 'a',
+      events: [],
+      duty: 'rest',
+      handle: () => Promise.resolve(),
+    };
     expect(() => start(db, consumer.handle, { consumers: [consumer, consumer] })).toThrow(
       'the same name',
     );

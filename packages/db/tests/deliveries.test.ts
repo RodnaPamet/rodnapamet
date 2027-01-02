@@ -263,6 +263,73 @@ describe('work that keeps failing', () => {
   });
 });
 
+describe('what is late', () => {
+  const PATIENCE = [
+    { consumer: 'search', duty: 'texts', seconds: 600 },
+    { consumer: 'post', duty: 'letters', seconds: 60 },
+  ];
+  const older = ({ admin }: TestDatabase, seconds: number) =>
+    admin.query('UPDATE outbox SET created_at = created_at - make_interval(secs => $1)', [seconds]);
+
+  it('is what has waited for longer than its consumer may take', async () => {
+    const db = await testDatabase();
+    await happen(db, renamed(A), renamed(B));
+    await db.deliveries.spread([...WANTED, { consumer: 'post', event: 'village.renamed' }]);
+    expect(await db.deliveries.late(PATIENCE)).toEqual([]);
+
+    await older(db, 61);
+    expect(await db.deliveries.late(PATIENCE)).toEqual(['letters']);
+    await older(db, 540);
+    expect(await db.deliveries.late(PATIENCE)).toEqual(['letters', 'texts']);
+  });
+
+  it('is not what somebody works on, until that takes very long as well', async () => {
+    const db = await testDatabase();
+    await happen(db, renamed(A));
+    await db.deliveries.spread(WANTED);
+    const held = await take(db);
+    await older(db, 3590);
+    expect(await db.deliveries.late(PATIENCE)).toEqual([]);
+    await older(db, 20);
+    expect(await db.deliveries.late(PATIENCE)).toEqual(['texts']);
+    await db.deliveries.finish(held);
+    expect(await db.deliveries.late(PATIENCE)).toEqual([]);
+  });
+
+  it('is what a worker held when it died, and what waits for another attempt', async () => {
+    const db = await testDatabase();
+    await happen(db, renamed(A));
+    await db.deliveries.spread(WANTED);
+    const held = await take(db);
+    await older(db, 601);
+    await later(db, 61);
+    expect(await db.deliveries.late(PATIENCE)).toEqual(['texts']);
+    await db.deliveries.postpone(held, 3600, BROKEN);
+    expect(await db.deliveries.late(PATIENCE)).toEqual(['texts']);
+  });
+
+  it('is what was given up, from the first moment', async () => {
+    const db = await testDatabase();
+    await happen(db, renamed(A));
+    await db.deliveries.spread(WANTED);
+    await db.deliveries.giveUp(await take(db), BROKEN);
+    expect(await db.deliveries.late(PATIENCE)).toEqual(['failures']);
+    await older(db, 86_400);
+    expect(await db.deliveries.late(PATIENCE)).toEqual(['failures']);
+  });
+
+  it('is what nobody here knows, after an hour', async () => {
+    const db = await testDatabase();
+    await happen(db, renamed(A));
+    await older(db, 3590);
+    expect(await db.deliveries.late(PATIENCE)).toEqual([]);
+    await older(db, 20);
+    expect(await db.deliveries.late(PATIENCE)).toEqual(['rest']);
+    await db.deliveries.spread(WANTED);
+    expect(await db.deliveries.late([])).toEqual(['rest']);
+  });
+});
+
 describe('tidying', () => {
   it('removes what is old, and never an event that somebody still needs', async () => {
     const db = await testDatabase();

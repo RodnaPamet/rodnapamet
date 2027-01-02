@@ -43,6 +43,19 @@ it.each<[string, () => Promise<Scanner>]>([
   expect(await isHarmful(long)).toBe(false);
   expect(await isHarmful()).toBe(false);
   expect(await isAwake(scanner, signal)).toBe(true);
+  expect(await scanner.knowsUntil(signal)).toEqual(new Date('2099-12-30T09:24:10Z'));
+});
+
+it('says from when its newest list is, and fails when it has none', async () => {
+  const ask = async (answer: string) => clamdScanner(await saying(answer)).knowsUntil(signal);
+
+  // The day of the month has two places.
+  expect(await ask('ClamAV 1.5.1/27892/Fri Jan  1 08:05:59 2027\0')).toEqual(
+    new Date('2027-01-01T08:05:59Z'),
+  );
+  for (const answer of ['', 'ClamAV 1.5.1\0', 'ClamAV 1.5.1/0/\0', 'UNKNOWN COMMAND. ERROR\0']) {
+    await expect(ask(answer), answer).rejects.toThrow('The scanner has no list');
+  }
 });
 
 it('asks as ClamAV wants to be asked, and hides no piece behind an empty one', async () => {
@@ -133,6 +146,7 @@ it('stops when the worker has to stop, or when the file cannot be read', async (
 it('is asleep if it lets everything pass, or nothing', async () => {
   for (const always of [true, false]) {
     const scanner: Scanner = {
+      ...testScanner,
       isHarmful: async (content) => {
         await buffer(content);
         return always;

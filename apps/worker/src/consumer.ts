@@ -48,12 +48,15 @@ import type { Scanner } from '@rodnapamet/core/scanner';
 import { indexItem } from '@rodnapamet/core/search';
 import type { Sms } from '@rodnapamet/core/sms';
 import type { Database, DeliveredEvent, EventName } from '@rodnapamet/db';
+import type { Duty } from './watch.ts';
 
 /** Somebody who wants to know when certain things have happened, and does something about them. */
 export interface Consumer {
   /** Never changes, because work that waits in the database is kept under this name. */
   readonly name: string;
   readonly events: readonly EventName[];
+  /** Says how long an event may wait, and which alarm rings when it waits for longer. */
+  readonly duty: Duty;
   /** It may need half an hour, for example with a book. One hand of the worker never takes such a task. */
   readonly isSlow?: true;
   /** It needs a gigabyte of memory. Only one hand of the worker takes such tasks, so it never does two at once. */
@@ -96,98 +99,118 @@ export const CONSUMERS: readonly Consumer[] = [
   {
     name: 'hand-over-contact-message',
     events: ['contact_message.sent'],
+    duty: 'letters',
     handle: ({ about }, context) => handOver(about, context),
   },
   {
     // Only what the team has is acknowledged.
     name: 'acknowledge-contact-message',
     events: ['contact_message.handed_over'],
+    duty: 'letters',
     handle: ({ about }, context) => acknowledge(about, context),
   },
   {
     name: 'answer-address-proof',
     events: ['address_proof.asked'],
+    duty: 'letters',
     handle: ({ about }, context) => answerProof(about, context),
   },
   {
     name: 'tell-of-new-password',
     events: ['password.changed'],
+    duty: 'letters',
     handle: ({ about }, context) => tellOfNewPassword(about, context),
   },
   {
     name: 'send-phone-code',
     events: ['phone_code.asked'],
+    duty: 'letters',
     handle: ({ about }, context) => sendPhoneCode(about, context),
   },
   {
     name: 'send-identity-code',
     events: ['identity_code.asked'],
+    duty: 'letters',
     handle: ({ about }, context) => sendIdentityCode(about, context),
   },
   // A letter and a text message each, so that one still arrives when the other cannot be sent.
   {
     name: 'send-contact-code',
     events: ['contact_code.asked'],
+    duty: 'letters',
     handle: ({ about }, context) => sendContactCode(about, context),
   },
   {
     name: 'text-contact-code',
     events: ['contact_code.asked'],
+    duty: 'letters',
     handle: ({ about }, context) => textContactCode(about, context),
   },
   {
     name: 'tell-of-new-contact',
     events: ['contact.changed'],
+    duty: 'letters',
     handle: ({ about }, context) => tellOfNewContact(about, context),
   },
   {
     name: 'text-of-new-contact',
     events: ['contact.changed'],
+    duty: 'letters',
     handle: ({ about }, context) => textOfNewContact(about, context),
   },
   {
     name: 'tell-of-second-step',
     events: ['account_notice.added'],
+    duty: 'letters',
     handle: ({ about }, context) => tellOfNotice(about, context),
   },
   {
     name: 'text-of-second-step',
     events: ['account_notice.added'],
+    duty: 'letters',
     handle: ({ about }, context) => textOfNotice(about, context),
   },
   {
     name: 'tell-of-recovery',
     events: ['recovery_notice.added'],
+    duty: 'letters',
     handle: ({ about }, context) => tellOfRecovery(about, context),
   },
   {
     name: 'text-of-recovery',
     events: ['recovery_notice.added'],
+    duty: 'letters',
     handle: ({ about }, context) => textOfRecovery(about, context),
   },
   {
     name: 'letter-of-notifications',
     events: ['notifications.gathered'],
+    // It tells of what has been on the page for a while already.
+    duty: 'rest',
     handle: ({ about }, context) => tellOfNotifications(about, context),
   },
   {
     name: 'send-consent-slip',
     events: ['consent_slip.made'],
+    duty: 'letters',
     handle: ({ about }, context) => sendSlip(about, context),
   },
   {
     name: 'note-erased-member',
     events: ['member.erased'],
+    duty: 'rest',
     handle: ({ about, data }, context) => noteErased(about, data, context),
   },
   {
     name: 'note-ended-consent',
     events: ['consent.withdrawn'],
+    duty: 'rest',
     handle: ({ about }, context) => noteWithdrawn(about, context),
   },
   {
     name: 'check-file',
     events: ['archive_file.arrived'],
+    duty: 'uploads',
     isSlow: true,
     handle: async ({ about }, { quarantine, scanner, ...context }) => {
       if (!quarantine) throw new Error('There is no storage in which a file could have arrived.');
@@ -198,18 +221,21 @@ export const CONSUMERS: readonly Consumer[] = [
   {
     name: 'hide-places',
     events: ['archive_file.hidden'],
+    duty: 'uploads',
     isSlow: true,
     handle: ({ about }, context) => leaveOut(about, context),
   },
   {
     name: 'read-file',
     events: ['archive_file.to_read'],
+    duty: 'texts',
     isSlow: true,
     handle: ({ about }, context) => readFileText(about, context),
   },
   {
     name: 'hear-file',
     events: ['archive_file.to_hear'],
+    duty: 'texts',
     isSlow: true,
     isHeavy: true,
     handle: ({ about }, context) => hearFile(about, context),
@@ -217,73 +243,87 @@ export const CONSUMERS: readonly Consumer[] = [
   {
     name: 'remove-file',
     events: ['archive_file.gone'],
+    duty: 'rest',
     handle: ({ about }, context) => removeGone(about, context),
   },
   {
     name: 'note-removed-item',
     events: ['archive_item.removed'],
+    duty: 'rest',
     handle: ({ about }, context) => noteRemoved(about, context),
   },
   {
     name: 'hand-over-seal',
     events: ['archive_item.sealed'],
+    duty: 'letters',
     handle: ({ about }, context) => handOverSeal(about, context),
   },
   {
     name: 'index-item',
     events: ['archive_item.to_index'],
+    duty: 'rest',
     handle: ({ about }, context) => indexItem(about, context),
   },
   {
     name: 'settle-item',
     events: ['archive_item.sent', 'archive_item.file_checked'],
+    duty: 'uploads',
     handle: ({ about }, context) => settleItem(about, context),
   },
   {
     name: 'ask-to-confirm-data-request',
     events: ['data_request.sent'],
+    duty: 'letters',
     handle: ({ about }, context) => askToConfirm(about, context),
   },
   {
     name: 'hand-over-data-request',
     events: ['data_request.confirmed'],
+    duty: 'letters',
     handle: ({ about }, context) => handOverRequest(about, context),
   },
   {
     // Only what the team has is acknowledged.
     name: 'acknowledge-data-request',
     events: ['data_request.handed_over'],
+    duty: 'letters',
     handle: ({ about }, context) => acknowledgeRequest(about, context),
   },
   {
     name: 'tell-of-more-time',
     events: ['data_request.extended'],
+    duty: 'letters',
     handle: ({ about }, context) => tellOfMoreTime(about, context),
   },
   {
     name: 'bring-answer',
     events: ['data_request.closed'],
+    duty: 'letters',
     handle: ({ about }, context) => bringAnswer(about, context),
   },
   {
     name: 'hand-over-report',
     events: ['report.sent'],
+    duty: 'letters',
     handle: ({ about }, context) => handOverReport(about, context),
   },
   {
     // The receipt stands on the page already. The letter is for whoever wants to find it again.
     name: 'acknowledge-report',
     events: ['report.sent'],
+    duty: 'letters',
     handle: ({ about }, context) => acknowledgeReport(about, context),
   },
   {
     name: 'send-answer-to-report',
     events: ['report.answered'],
+    duty: 'letters',
     handle: ({ about }, context) => sendAnswer(about, context),
   },
   {
     name: 'hand-over-objection',
     events: ['report.objected'],
+    duty: 'letters',
     handle: ({ about }, context) => handOverObjection(about, context),
   },
 ];
